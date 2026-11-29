@@ -1,0 +1,59 @@
+---
+title: "Logs and growth rates"
+subtitle: "Math toolkit"
+---
+
+Macroeconomists take logs of almost everything. Here's why, in three facts.
+
+## Fact 1: logs turn products into sums
+
+$$
+\ln(a \cdot b) = \ln a + \ln b, \qquad \ln\!\left(\frac{a}{b}\right) = \ln a - \ln b, \qquad \ln(a^k) = k\ln a
+$$
+
+So $MV = PY$ becomes $\ln M + \ln V = \ln P + \ln Y$: a product becomes a sum, which is much easier to handle.
+
+## Fact 2: a change in the log ≈ the growth rate
+
+Using calculus: $\dfrac{d \ln x}{dx} = \dfrac{1}{x}$, so a small change satisfies
+
+$$
+\Delta \ln x \approx \frac{\Delta x}{x} = \text{growth rate of } x
+$$
+
+**Example:** $x$ goes from 100 to 103. Growth = 3%. $\;\ln 103 - \ln 100 = 0.02956 \approx 0.03$. ✓
+
+::: {.widget}
+```{ojs}
+viewof gr = Inputs.range([-50, 100], {value: 5, step: 1, label: "True growth rate (%)"})
+md`Exact growth: **${gr}%** · Log difference: **${(100 * Math.log(1 + gr / 100)).toFixed(2)}%** · Error: **${(gr - 100 * Math.log(1 + gr / 100)).toFixed(2)}** pp`
+```
+:::
+
+The approximation is excellent for small rates (a few %) and gets worse for big ones. Good enough for macro, where quarterly growth is small.
+
+## Fact 3: the output gap in logs is a percentage
+
+$$
+\ln Y_t - \ln \bar Y_t = \ln\!\left(\frac{Y_t}{\bar Y_t}\right) \approx \frac{Y_t - \bar Y_t}{\bar Y_t}
+$$
+
+So "$\ln Y - \ln \bar Y = 0.02$" means **output is about 2% above its natural level**.
+
+## Combining them: growth of a product
+
+From Fact 1 then Fact 2: if $Z = X\cdot Y$, then $\Delta\ln Z = \Delta\ln X + \Delta\ln Y$, i.e.
+
+$$
+\text{growth}(X\cdot Y) \approx \text{growth}(X) + \text{growth}(Y), \qquad \text{growth}(X/Y) \approx \text{growth}(X) - \text{growth}(Y)
+$$
+
+::: {.numq answer="2" tol="0.01"}
+Nominal GDP ($P\cdot Y$) grows 5% and prices grow 3%. Approximately how much does real GDP $Y$ grow (%)?
+
+::: {.explain}
+$\text{growth}(Y) \approx \text{growth}(PY) - \text{growth}(P) = 5 - 3 = 2\%$.
+:::
+:::
+
+*Further reading: Chiang & Wainwright, ch. 10 (exponential and log functions), in `books/math/chiang-4e.pdf`.*

@@ -1,0 +1,67 @@
+---
+title: "Matrices you need for VARs"
+subtitle: "Math toolkit"
+---
+
+## Vectors and matrices are just organised numbers
+
+A **vector** stacks numbers in a column; a **matrix** is a grid:
+
+$$
+\mathbf{u} = \begin{bmatrix} u_y \\ u_x \end{bmatrix}, \qquad
+B = \begin{bmatrix} 1 & \theta \\ \phi & 1 \end{bmatrix}
+$$
+
+## Multiplying a matrix by a vector
+
+**Rule:** each row of the matrix "dots" with the vector: multiply element by element, then add.
+
+$$
+\begin{bmatrix} 1 & \theta \\ \phi & 1 \end{bmatrix}\begin{bmatrix} e_y \\ e_x \end{bmatrix}
+= \begin{bmatrix} 1\cdot e_y + \theta\cdot e_x \\ \phi\cdot e_y + 1\cdot e_x \end{bmatrix}
+$$
+
+That's exactly $u = Be$ from the VAR: two equations written as one.
+
+::: {.numq answer="7" tol="0.001"}
+Compute the **first** element of $\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}1\\3\end{bmatrix}$.
+
+::: {.explain}
+Row 1 · vector $= 1\cdot1 + 2\cdot3 = 7$. (The second element is $3\cdot1 + 4\cdot3 = 15$.)
+:::
+:::
+
+## Matrix × matrix and the transpose
+
+**Matrix × matrix:** entry (row $i$, column $j$) = row $i$ of the first · column $j$ of the second.
+
+**Transpose** $B'$: swap rows and columns.
+$\;B = \begin{bmatrix}1&\theta\\\phi&1\end{bmatrix} \Rightarrow B' = \begin{bmatrix}1&\phi\\\theta&1\end{bmatrix}$.
+
+## Variance–covariance matrices {#variance-covariance-matrices}
+
+For a vector of random variables, the **variance–covariance matrix** puts variances on the diagonal and covariances off it:
+
+$$
+\Sigma_u = \begin{bmatrix} \text{Var}(u_y) & \text{Cov}(u_y,u_x) \\ \text{Cov}(u_y,u_x) & \text{Var}(u_x) \end{bmatrix}
+$$
+
+If the components are **uncorrelated**, the off-diagonal entries are 0 and the matrix is **diagonal**, as for structural shocks:
+$\Sigma_e = \begin{bmatrix}\sigma_y^2 & 0\\ 0 & \sigma_x^2\end{bmatrix}$.
+
+**Key rule:** if $\mathbf{u} = B\mathbf{e}$, then $\Sigma_u = B\,\Sigma_e\,B'$.
+
+**Worked out** (this is what the identification page uses):
+
+$$
+B\Sigma_e = \begin{bmatrix}1&\theta\\\phi&1\end{bmatrix}\begin{bmatrix}\sigma_y^2&0\\0&\sigma_x^2\end{bmatrix} = \begin{bmatrix}\sigma_y^2 & \theta\sigma_x^2\\ \phi\sigma_y^2 & \sigma_x^2\end{bmatrix}
+$$
+
+$$
+(B\Sigma_e)B' = \begin{bmatrix}\sigma_y^2 & \theta\sigma_x^2\\ \phi\sigma_y^2 & \sigma_x^2\end{bmatrix}\begin{bmatrix}1&\phi\\\theta&1\end{bmatrix}
+= \begin{bmatrix}\sigma_y^2 + \theta^2\sigma_x^2 & \phi\sigma_y^2 + \theta\sigma_x^2 \\ \phi\sigma_y^2 + \theta\sigma_x^2 & \phi^2\sigma_y^2 + \sigma_x^2\end{bmatrix}
+$$
+
+It's **symmetric**: the two off-diagonal entries are equal. So there are only **3 distinct numbers**: that's the "3 knowns" in the identification problem.
+
+*Further reading: Chiang & Wainwright, ch. 4–5 (`books/math/chiang-4e.pdf`).*
