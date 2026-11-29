@@ -1,0 +1,1060 @@
+[
+  {
+    "objectID": "toolkit/regression.html",
+    "href": "toolkit/regression.html",
+    "title": "Regression in 10 minutes",
+    "section": "",
+    "text": "A regression fits a line through data to measure how \\(y\\) moves with \\(x\\):\n\\[\ny_i = \\beta_0 + \\beta_1 x_i + e_i\n\\]\n\n\\(\\beta_0\\): intercept, the value of \\(y\\) when \\(x = 0\\).\n\\(\\beta_1\\): slope: when \\(x\\) rises by 1, \\(y\\) rises by \\(\\beta_1\\) on average.\n\\(e_i\\): the error: everything else that affects \\(y\\).\n\nOLS (ordinary least squares) picks \\(\\hat\\beta_0, \\hat\\beta_1\\) to make the squared errors as small as possible. For one regressor:\n\\[\n\\hat\\beta_1 = \\frac{\\text{Cov}(x, y)}{\\text{Var}(x)}\n\\]",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Regression in 10 minutes"
+    ]
+  },
+  {
+    "objectID": "toolkit/regression.html#the-idea",
+    "href": "toolkit/regression.html#the-idea",
+    "title": "Regression in 10 minutes",
+    "section": "",
+    "text": "A regression fits a line through data to measure how \\(y\\) moves with \\(x\\):\n\\[\ny_i = \\beta_0 + \\beta_1 x_i + e_i\n\\]\n\n\\(\\beta_0\\): intercept, the value of \\(y\\) when \\(x = 0\\).\n\\(\\beta_1\\): slope: when \\(x\\) rises by 1, \\(y\\) rises by \\(\\beta_1\\) on average.\n\\(e_i\\): the error: everything else that affects \\(y\\).\n\nOLS (ordinary least squares) picks \\(\\hat\\beta_0, \\hat\\beta_1\\) to make the squared errors as small as possible. For one regressor:\n\\[\n\\hat\\beta_1 = \\frac{\\text{Cov}(x, y)}{\\text{Var}(x)}\n\\]",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Regression in 10 minutes"
+    ]
+  },
+  {
+    "objectID": "toolkit/regression.html#is-the-slope-real-t-statistics-and-p-values",
+    "href": "toolkit/regression.html#is-the-slope-real-t-statistics-and-p-values",
+    "title": "Regression in 10 minutes",
+    "section": "Is the slope “real”? t-statistics and p-values",
+    "text": "Is the slope “real”? t-statistics and p-values\nThe estimate \\(\\hat\\beta_1\\) comes from a random sample, so it has a standard error (s.e.), a measure of its uncertainty.\n\nt-statistic \\(= \\hat\\beta_1 / \\text{s.e.}(\\hat\\beta_1)\\). It measures how many standard errors the estimate is from zero.\nRule of thumb: \\(|t| &gt; 1.96\\) ⇒ statistically significant at 5% ⇒ reject \\(H_0: \\beta_1 = 0\\).\np-value: the probability of getting an estimate this far from zero if the true \\(\\beta_1\\) were 0. p &lt; 0.05 ⇒ significant.\n\\(R^2\\): the share of the variation in \\(y\\) explained by the regression (0 to 1).\n\n\n\n\nCode\nimport {rng, randn, olsFull} from \"../js/helpers.js\"\nviewof tb = Inputs.range([-1, 1], {value: 0.3, step: 0.05, label: \"True slope β₁\"})\nviewof ns = Inputs.range([0.2, 5], {value: 1, step: 0.1, label: \"Noise\"})\nviewof nn = Inputs.range([10, 300], {value: 50, step: 10, label: \"Sample size\"})\npts = { const z = randn(rng(5)); return d3.range(nn).map(() =&gt; { const x = z(); return {x, y: 1 + tb * x + ns * z()}; }); }\nfit = olsFull(pts.map(d =&gt; d.y), pts.map(d =&gt; [d.x]))\nPlot.plot({ width: 640, height: 300, grid: true, x: {label: \"x →\"}, y: {label: \"↑ y\"},\n  marks: [Plot.dot(pts, {x: \"x\", y: \"y\", fill: \"#4c6ef5\", fillOpacity: 0.6}),\n          Plot.line([[-3, fit.b[0] - 3 * fit.b[1]], [3, fit.b[0] + 3 * fit.b[1]]], {stroke: \"#e8590c\", strokeWidth: 2.5})] })\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nmd`Estimated slope **${fit.b[1].toFixed(3)}** (s.e. ${fit.se[1].toFixed(3)}), t = **${fit.t[1].toFixed(2)}** → ${Math.abs(fit.t[1]) &gt; 1.96 ? \"significant ✅\" : \"not significant ❌\"} · R² = ${fit.r2.toFixed(2)}`\n\n\n\n\n\n\n\n\n\n\nTry a small true slope with lots of noise and a small sample: the slope becomes “not significant” even though it’s not zero.",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Regression in 10 minutes"
+    ]
+  },
+  {
+    "objectID": "toolkit/regression.html#multiple-regressors-and-lags",
+    "href": "toolkit/regression.html#multiple-regressors-and-lags",
+    "title": "Regression in 10 minutes",
+    "section": "Multiple regressors and lags",
+    "text": "Multiple regressors and lags\nYou can include many regressors: \\(y_t = \\beta_0 + \\beta_1 x_t + \\beta_2 x_{t-1} + \\beta_3 y_{t-1} + e_t\\). Each \\(\\beta\\) is the effect of that variable holding the others fixed. \\(x_{t-1}\\) is a lag: the value one period ago.\nTo test several coefficients at once (e.g. \\(H_0: \\beta_1 = \\beta_2 = 0\\)), use an F-test. That’s what a Granger causality test does.",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Regression in 10 minutes"
+    ]
+  },
+  {
+    "objectID": "toolkit/regression.html#correlation-causation",
+    "href": "toolkit/regression.html#correlation-causation",
+    "title": "Regression in 10 minutes",
+    "section": "Correlation ≠ causation",
+    "text": "Correlation ≠ causation\nA significant \\(\\hat\\beta_1\\) shows association. It is a causal effect only if \\(e\\) is unrelated to \\(x\\). That fails with:\n\nreverse causality (\\(y\\) affects \\(x\\)),\nomitted variables (something else drives both),\nexpectations that depend on policy (the Lucas critique).\n\nFurther reading: Verbeek, ch. 2 (books/econometrics/verbeek-5e.pdf).",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Regression in 10 minutes"
+    ]
+  },
+  {
+    "objectID": "toolkit/matrices.html",
+    "href": "toolkit/matrices.html",
+    "title": "Matrices you need for VARs",
+    "section": "",
+    "text": "A vector stacks numbers in a column; a matrix is a grid:\n\\[\n\\mathbf{u} = \\begin{bmatrix} u_y \\\\ u_x \\end{bmatrix}, \\qquad\nB = \\begin{bmatrix} 1 & \\theta \\\\ \\phi & 1 \\end{bmatrix}\n\\]",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Matrices you need for VARs"
+    ]
+  },
+  {
+    "objectID": "toolkit/matrices.html#vectors-and-matrices-are-just-organised-numbers",
+    "href": "toolkit/matrices.html#vectors-and-matrices-are-just-organised-numbers",
+    "title": "Matrices you need for VARs",
+    "section": "",
+    "text": "A vector stacks numbers in a column; a matrix is a grid:\n\\[\n\\mathbf{u} = \\begin{bmatrix} u_y \\\\ u_x \\end{bmatrix}, \\qquad\nB = \\begin{bmatrix} 1 & \\theta \\\\ \\phi & 1 \\end{bmatrix}\n\\]",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Matrices you need for VARs"
+    ]
+  },
+  {
+    "objectID": "toolkit/matrices.html#multiplying-a-matrix-by-a-vector",
+    "href": "toolkit/matrices.html#multiplying-a-matrix-by-a-vector",
+    "title": "Matrices you need for VARs",
+    "section": "Multiplying a matrix by a vector",
+    "text": "Multiplying a matrix by a vector\nRule: each row of the matrix “dots” with the vector: multiply element by element, then add.\n\\[\n\\begin{bmatrix} 1 & \\theta \\\\ \\phi & 1 \\end{bmatrix}\\begin{bmatrix} e_y \\\\ e_x \\end{bmatrix}\n= \\begin{bmatrix} 1\\cdot e_y + \\theta\\cdot e_x \\\\ \\phi\\cdot e_y + 1\\cdot e_x \\end{bmatrix}\n\\]\nThat’s exactly \\(u = Be\\) from the VAR: two equations written as one.\n\nCompute the first element of \\(\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\begin{bmatrix}1\\\\3\\end{bmatrix}\\).\n\nRow 1 · vector \\(= 1\\cdot1 + 2\\cdot3 = 7\\). (The second element is \\(3\\cdot1 + 4\\cdot3 = 15\\).)",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Matrices you need for VARs"
+    ]
+  },
+  {
+    "objectID": "toolkit/matrices.html#matrix-matrix-and-the-transpose",
+    "href": "toolkit/matrices.html#matrix-matrix-and-the-transpose",
+    "title": "Matrices you need for VARs",
+    "section": "Matrix × matrix and the transpose",
+    "text": "Matrix × matrix and the transpose\nMatrix × matrix: entry (row \\(i\\), column \\(j\\)) = row \\(i\\) of the first · column \\(j\\) of the second.\nTranspose \\(B'\\): swap rows and columns. \\(\\;B = \\begin{bmatrix}1&\\theta\\\\\\phi&1\\end{bmatrix} \\Rightarrow B' = \\begin{bmatrix}1&\\phi\\\\\\theta&1\\end{bmatrix}\\).",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Matrices you need for VARs"
+    ]
+  },
+  {
+    "objectID": "toolkit/matrices.html#variance-covariance-matrices",
+    "href": "toolkit/matrices.html#variance-covariance-matrices",
+    "title": "Matrices you need for VARs",
+    "section": "Variance–covariance matrices",
+    "text": "Variance–covariance matrices\nFor a vector of random variables, the variance–covariance matrix puts variances on the diagonal and covariances off it:\n\\[\n\\Sigma_u = \\begin{bmatrix} \\text{Var}(u_y) & \\text{Cov}(u_y,u_x) \\\\ \\text{Cov}(u_y,u_x) & \\text{Var}(u_x) \\end{bmatrix}\n\\]\nIf the components are uncorrelated, the off-diagonal entries are 0 and the matrix is diagonal, as for structural shocks: \\(\\Sigma_e = \\begin{bmatrix}\\sigma_y^2 & 0\\\\ 0 & \\sigma_x^2\\end{bmatrix}\\).\nKey rule: if \\(\\mathbf{u} = B\\mathbf{e}\\), then \\(\\Sigma_u = B\\,\\Sigma_e\\,B'\\).\nWorked out (this is what the identification page uses):\n\\[\nB\\Sigma_e = \\begin{bmatrix}1&\\theta\\\\\\phi&1\\end{bmatrix}\\begin{bmatrix}\\sigma_y^2&0\\\\0&\\sigma_x^2\\end{bmatrix} = \\begin{bmatrix}\\sigma_y^2 & \\theta\\sigma_x^2\\\\ \\phi\\sigma_y^2 & \\sigma_x^2\\end{bmatrix}\n\\]\n\\[\n(B\\Sigma_e)B' = \\begin{bmatrix}\\sigma_y^2 & \\theta\\sigma_x^2\\\\ \\phi\\sigma_y^2 & \\sigma_x^2\\end{bmatrix}\\begin{bmatrix}1&\\phi\\\\\\theta&1\\end{bmatrix}\n= \\begin{bmatrix}\\sigma_y^2 + \\theta^2\\sigma_x^2 & \\phi\\sigma_y^2 + \\theta\\sigma_x^2 \\\\ \\phi\\sigma_y^2 + \\theta\\sigma_x^2 & \\phi^2\\sigma_y^2 + \\sigma_x^2\\end{bmatrix}\n\\]\nIt’s symmetric: the two off-diagonal entries are equal. So there are only 3 distinct numbers: that’s the “3 knowns” in the identification problem.\nFurther reading: Chiang & Wainwright, ch. 4–5 (books/math/chiang-4e.pdf).",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Matrices you need for VARs"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html",
+    "href": "sergio/01-evidence/09-event-studies.html",
+    "title": "1.9 Announcements and event studies",
+    "section": "",
+    "text": "The Fed cuts rates by 0.25 points and the stock market falls. Another day the Fed does nothing and stocks jump. How can a rate cut be bad news, and no change be good news?",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html#predict-first",
+    "href": "sergio/01-evidence/09-event-studies.html#predict-first",
+    "title": "1.9 Announcements and event studies",
+    "section": "Predict first",
+    "text": "Predict first\n\nMarkets were sure the Fed would cut by 0.50. It cuts by 0.25. For market interest rates, this is effectively:\n\nA big easing (rates were cut!)\nNo news at all\nA tightening surprise: policy is tighter than expected\nImpossible to say\n\n\nMarkets had already priced in a 0.50 cut. Relative to that, 0.25 is a 0.25 tightening surprise. Only the surprise moves asset prices.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html#what-announcements-contain",
+    "href": "sergio/01-evidence/09-event-studies.html#what-announcements-contain",
+    "title": "1.9 Announcements and event studies",
+    "section": "What announcements contain",
+    "text": "What announcements contain\nAfter each FOMC meeting (the Fed’s Federal Open Market Committee), the statement has two parts:\n\nthe current decision on the federal funds rate, and\nguidance about future policy.\n\nGürkaynak, Sack and Swanson (2005) studied 15 years of Fed announcements. Announcements affect asset prices in two ways:\n\nsurprise changes in the current funds rate, and\nsurprise changes in the expected future path of rates (guidance).\n\nAnd only the surprise parts matter.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html#measuring-the-surprise-kuttner-2001",
+    "href": "sergio/01-evidence/09-event-studies.html#measuring-the-surprise-kuttner-2001",
+    "title": "1.9 Announcements and event studies",
+    "section": "Measuring the surprise: Kuttner (2001)",
+    "text": "Measuring the surprise: Kuttner (2001)\nFed funds futures are contracts whose price reveals what markets expect the funds rate to be. So, just before the meeting:\n\\[\n\\text{expected rate} = F_{t-1,t} \\quad (\\text{futures-implied rate for } t, \\text{ observed at } t-1)\n\\]\n\\[\n\\text{surprise} = i_t - F_{t-1,t}, \\qquad \\text{expected change} = F_{t-1,t} - i_{t-1}\n\\]\n(The slides write the difference as \\(F_{t-1,t} - i_t\\), which is the same thing with the opposite sign.)\nResult: only the unexpected part affects Treasury yields. This is a different way of measuring policy shocks than a VAR, though both aim at the unexpected part.\n\n\n\nCode\nviewof prev = Inputs.range([0, 6], {value: 3, step: 0.25, label: \"Rate before the meeting i₍t−1₎ (%)\"})\nviewof fut = Inputs.range([0, 6], {value: 2.5, step: 0.25, label: \"Futures-implied expected rate F (%)\"})\nviewof act = Inputs.range([0, 6], {value: 2.75, step: 0.25, label: \"Actual decision iₜ (%)\"})\nkut = ({expected: fut - prev, surprise: act - fut})\nPlot.plot({\n  width: 640, height: 150, marginLeft: 170,\n  x: {label: \"percentage points\", domain: [-2, 2], grid: true}, y: {label: null},\n  marks: [\n    Plot.barX([\n      {k: \"Total change\", v: act - prev},\n      {k: \"Expected (priced in)\", v: kut.expected},\n      {k: \"Surprise\", v: kut.surprise},\n      {k: \"Bond yield reaction*\", v: 0.8 * kut.surprise}\n    ], {y: \"k\", x: \"v\", sort: null, fill: d =&gt; d.k === \"Surprise\" ? \"#e8590c\" : d.k.startsWith(\"Bond\") ? \"#2f9e44\" : \"#adb5bd\"}),\n    Plot.ruleX([0])\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nmd`*Illustrative: the yield moves by 0.8 × surprise and **ignores** the expected part.`",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html#event-studies",
+    "href": "sergio/01-evidence/09-event-studies.html#event-studies",
+    "title": "1.9 Announcements and event studies",
+    "section": "Event studies",
+    "text": "Event studies\nAn event study measures how financial markets react to an event (an announcement), using high-frequency data (daily or even intraday):\n\\[\n\\Delta a_t = \\alpha\\,\\Delta x_t + z_t + \\varepsilon_t\n\\]\n\n\n\n\n\n\n\nSymbol\nMeaning\n\n\n\n\n\\(\\Delta a_t\\)\nchange in an asset price (bond yield, stock index, …)\n\n\n\\(\\Delta x_t\\)\nthe event/news, its unexpected component\n\n\n\\(z_t\\)\nother variables (controls)\n\n\n\\(\\alpha\\)\nthe effect of the news, estimated by OLS\n\n\n\nUse daily data so the window doesn’t include other events.\nAdvantages\n\nHigh-frequency data isolate the event from everything else happening.\nLess endogeneity (reverse causality): within one day there’s no time for the explanatory variable to respond to the explained one. E.g. if stocks drop on announcement day, it’s hard to argue the central bank changed its announcement because of that drop.\n\nDisadvantage\n\nAnticipation: if markets saw the event coming (leaks, speeches), the price moved before, and the measured effect on the day is ≈ zero.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html#example-moessner-2015-ecb-asset-purchases",
+    "href": "sergio/01-evidence/09-event-studies.html#example-moessner-2015-ecb-asset-purchases",
+    "title": "1.9 Announcements and event studies",
+    "section": "Example: Moessner (2015), ECB asset purchases",
+    "text": "Example: Moessner (2015), ECB asset purchases\nEffect of ECB balance-sheet (asset purchase) announcements on inflation expectations:\n\\[\n\\Delta\\pi^e_t = \\alpha + \\beta A_t + \\gamma Z_t + \\varepsilon_t\n\\]\n\n\\(\\Delta\\pi^e_t = \\pi^e_t - \\pi^e_{t-1}\\): daily change in inflation expectations, measured from inflation-indexed zero-coupon swaps.\n\\(A_t\\): a dummy = 1 on days when asset purchases are announced (the announcements aren’t quantified, so 0/1 is used).\n\\(Z_t\\): controls = unexpected components of macroeconomic data releases.\nAll days are used, not only announcement days, so \\(\\beta\\) = the extra change on announcement days.\n\n\nWhat does \\(\\beta\\) measure in Moessner’s regression?\n\nThe average level of inflation expectations\nThe average extra change in inflation expectations on days when asset purchases were announced\nThe size of the asset purchases in euros\nThe effect of macroeconomic data releases\n\n\n\\(A_t\\) is a 0/1 dummy, so \\(\\beta\\) is the difference between announcement days and other days, after controlling for data surprises \\(Z_t\\).",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html#exercise-from-the-slides",
+    "href": "sergio/01-evidence/09-event-studies.html#exercise-from-the-slides",
+    "title": "1.9 Announcements and event studies",
+    "section": "Exercise from the slides",
+    "text": "Exercise from the slides\n\n\n\n\n\n\nLecture exercise. In 2018 the ECB used forward guidance: it announced it would keep interest rates low for a long period, until inflation returned to target (“…we started to communicate about expectations of future policy…”, P. Praet, 29 Jan 2018). What impact do you expect forward guidance had on stock prices?\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\nExpected effect: positive, to the extent that it was a surprise.\n\nForward guidance lowers the expected path of future short rates, so long-term rates fall too.\nStock price = present value of future dividends. A lower discount rate raises that present value, and the promise of easy policy raises expected growth and profits (higher dividends). Both push stock prices up.\nCaveat (Gürkaynak, Sack and Swanson 2005; Kuttner 2001): only the unexpected part matters. If markets already expected rates to stay low, the effect on announcement day is small. And if the guidance is read as a signal that the economy is weaker than thought (the “information effect”), stocks could even fall.\nTo measure it: an event study on announcement days, with the change in a stock index as \\(\\Delta a_t\\) and a measure of the surprise in expected rates as \\(\\Delta x_t\\).",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/09-event-studies.html#summary",
+    "href": "sergio/01-evidence/09-event-studies.html#summary",
+    "title": "1.9 Announcements and event studies",
+    "section": "Summary",
+    "text": "Summary\n\n\nFed statements contain the current decision + guidance. Both matter, but only their surprise components (GSS 2005).\nKuttner (2001): fed funds futures separate the expected from the unexpected rate change; only the unexpected part moves Treasury yields.\nEvent study: \\(\\Delta a_t = \\alpha\\Delta x_t + z_t + \\varepsilon_t\\) with high-frequency data. ➕ isolation, less endogeneity; ➖ anticipation.\nMoessner (2015): dummy for ECB asset-purchase announcements → effect on inflation expectations.\n\n\nSources: Lecture 2 slides (Lagoa), “Announcement effects”, “Event studies”; Moessner (2015) in sergio/Bibliography.\nNext: 1.10 Review, exercises and the exam →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.9 Announcements and event studies"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/04-lucas.html",
+    "href": "sergio/01-evidence/04-lucas.html",
+    "title": "1.4 Anticipated policy and the Lucas critique",
+    "section": "",
+    "text": "You run a regression and find that money “significantly” affects output. Your boss says: “Great, let’s use your equation to design a new monetary policy.” Lucas (1976) says this is a mistake. Why?",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.4 Anticipated policy and the Lucas critique"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/04-lucas.html#anticipated-vs-unanticipated-policy",
+    "href": "sergio/01-evidence/04-lucas.html#anticipated-vs-unanticipated-policy",
+    "title": "1.4 Anticipated policy and the Lucas critique",
+    "section": "Anticipated vs unanticipated policy",
+    "text": "Anticipated vs unanticipated policy\nA big debate in monetary economics: which kind of monetary policy affects output?\nSuppose the central bank follows a policy rule for money:\n\\[\nm_t = \\underbrace{\\pi_1 m_{t-1} + \\pi_2 z_{t-1}}_{\\text{anticipated (systematic) part}} + \\underbrace{v_t}_{\\text{unanticipated part (shock)}} \\tag{1.4}\n\\]\n\n\n\n\n\n\nWarningNotation trap\n\n\n\nHere \\(\\pi_1, \\pi_2\\) are policy-rule coefficients, not inflation. That’s the slides’ (and Walsh’s) notation.\n\n\n\nAnticipated policy = the rule \\(\\pi_1 m_{t-1} + \\pi_2 z_{t-1}\\). People know the rule and last period’s data, so they can predict this part. It’s similar to a Taylor rule.\nUnanticipated policy = the shock \\(v_t\\), an unpredictable surprise.\n\nLucas’s view: only surprises affect output.\n\nSurprise: \\(M\\uparrow \\Rightarrow P\\uparrow\\) while nominal wages are fixed \\(\\Rightarrow W/P \\downarrow \\Rightarrow\\) firms hire more (\\(L^D\\uparrow\\)) \\(\\Rightarrow Y\\uparrow\\).\nAnticipated: people see it coming, so wages and prices rise together, \\(W/P\\) is unchanged, and policy is ineffective.\n\n\nWorkers know that the central bank always raises money growth by 1% when unemployment rises. Unemployment rises and the bank does exactly that. In Lucas’s view:\n\nOutput doesn’t respond, because the move was anticipated and wages adjust\nOutput rises a lot, because it’s a big monetary expansion\nOutput falls\nIt depends on whether money is M1 or M2\n\n\nThe move followed the known rule, so it was anticipated. Wages and prices adjust at once; real wages, employment and output don’t change.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.4 Anticipated policy and the Lucas critique"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/04-lucas.html#the-regression-trap-step-by-step",
+    "href": "sergio/01-evidence/04-lucas.html#the-regression-trap-step-by-step",
+    "title": "1.4 Anticipated policy and the Lucas critique",
+    "section": "The regression trap, step by step",
+    "text": "The regression trap, step by step\nSuppose the truth is that only surprises matter:\n\\[\ny_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t \\tag{1.5}\n\\]\nWe can’t observe \\(v_t\\) directly. But from the rule (1.4) we can write it in terms of things we can see:\n\\[\nv_t = m_t - \\pi_1 m_{t-1} - \\pi_2 z_{t-1}\n\\]\nSubstitute this into (1.5):\n\\[\ny_t = y_0 + d_0\\,(m_t - \\pi_1 m_{t-1} - \\pi_2 z_{t-1}) + d_1 z_t + d_2 z_{t-1} + u_t\n\\]\nMultiply out \\(d_0\\) and group the \\(z_{t-1}\\) terms:\n\\[\ny_t = y_0 + d_0\\, m_t \\;-\\; d_0\\pi_1\\, m_{t-1} \\;+\\; d_1 z_t \\;+\\; (d_2 - d_0\\pi_2)\\, z_{t-1} + u_t \\tag{1.6}\n\\]\nNow an econometrician who doesn’t know the true model estimates\n\\[\ny_t = y_0 + a_0 m_t + a_1 m_{t-1} + a_2 z_t + a_3 z_{t-1} + u_t\n\\]\nand gets \\(a_0 \\approx d_0\\), \\(\\;a_1 \\approx -d_0\\pi_1\\), \\(\\;a_2 \\approx d_1\\), \\(\\;a_3 \\approx d_2 - d_0\\pi_2\\).\nThe trap: \\(m_t\\) and \\(m_{t-1}\\) look significant, so it seems as though money in general (including its predictable part) drives output. But by construction only the surprise \\(v_t\\) matters. The regression can’t tell anticipated from unanticipated policy.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.4 Anticipated policy and the Lucas critique"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/04-lucas.html#try-it-change-the-policy-rule-watch-the-estimates-move",
+    "href": "sergio/01-evidence/04-lucas.html#try-it-change-the-policy-rule-watch-the-estimates-move",
+    "title": "1.4 Anticipated policy and the Lucas critique",
+    "section": "Try it: change the policy rule, watch the “estimates” move",
+    "text": "Try it: change the policy rule, watch the “estimates” move\nWe simulate 400 periods of the model above (truth: only surprises matter, \\(d_0 = 1\\)) and run the econometrician’s regression. Now change the central bank’s rule \\(\\pi_1\\).\n\n\n\nCode\nimport {rng, randn, olsFull} from \"../../js/helpers.js\"\nviewof p1 = Inputs.range([0, 0.9], {value: 0.5, step: 0.1, label: \"Policy rule π₁\"})\nviewof p2 = Inputs.range([-1, 1], {value: 0.5, step: 0.1, label: \"Policy rule π₂\"})\nest = {\n  const z = randn(rng(11)), n = 400, d0 = 1, d1 = 0.5, d2 = 0.3;\n  const zz = [0], m = [0], y = [0];\n  for (let t = 1; t &lt;= n; t++) {\n    zz[t] = 0.6 * zz[t - 1] + z();\n    const v = z();\n    m[t] = p1 * m[t - 1] + p2 * zz[t - 1] + v;\n    y[t] = d0 * v + d1 * zz[t] + d2 * zz[t - 1] + 0.5 * z();\n  }\n  const Y = [], X = [];\n  for (let t = 2; t &lt;= n; t++) { Y.push(y[t]); X.push([m[t], m[t - 1], zz[t], zz[t - 1]]); }\n  const r = olsFull(Y, X);\n  return [\n    {coef: \"a₀ (on mₜ)\", est: r.b[1], theory: d0, t: r.t[1]},\n    {coef: \"a₁ (on mₜ₋₁)\", est: r.b[2], theory: -d0 * p1, t: r.t[2]},\n    {coef: \"a₂ (on zₜ)\", est: r.b[3], theory: d1, t: r.t[3]},\n    {coef: \"a₃ (on zₜ₋₁)\", est: r.b[4], theory: d2 - d0 * p2, t: r.t[4]}\n  ];\n}\nInputs.table(est, {format: {est: x =&gt; x.toFixed(2), theory: x =&gt; x.toFixed(2), t: x =&gt; x.toFixed(1)},\n  header: {coef: \"Coefficient\", est: \"Estimated\", theory: \"Formula from (1.6)\", t: \"t-stat\"}})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nMove \\(\\pi_1\\): the estimated \\(a_1\\) changes even though nothing about how people behave (\\(d_0, d_1, d_2\\)) changed. Only policy changed.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.4 Anticipated policy and the Lucas critique"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/04-lucas.html#the-lucas-critique",
+    "href": "sergio/01-evidence/04-lucas.html#the-lucas-critique",
+    "title": "1.4 Anticipated policy and the Lucas critique",
+    "section": "The Lucas critique",
+    "text": "The Lucas critique\nWhat you just saw is an example of the Lucas (1976) critique:\n\nThe coefficients of estimated (reduced-form) equations depend on the policy rule. Change the policy, and the coefficients change. So you can’t use an equation estimated under the old policy to predict what a new policy will do.\n\nWhy? Because people’s expectations depend on policy, and expectations shape aggregate relationships.\nExample: the Phillips curve. The true relation includes expected inflation:\n\\[\n\\pi_t = \\pi^e_t + \\lambda(\\ln Y_t - \\ln\\bar Y_t) + \\varepsilon^s_t\n\\]\nIf you estimate it with a fixed “core inflation” \\(\\bar\\pi\\) in place of \\(\\pi^e_t\\):\n\\[\n\\pi_t = \\bar\\pi + \\lambda(\\ln Y_t - \\ln\\bar Y_t) + \\varepsilon^s_t\n\\]\nthis works only while policy stays the same. A new policy changes expected (core) inflation, and then the estimated Phillips curve shifts.\nHistory: in the late 1960s and early 1970s the US output–inflation relationship collapsed. Oil shocks and higher inflation raised expected inflation, so a low output gap could coexist with high inflation: stagflation.\n\nWhich parameters are not subject to the Lucas critique?\n\nCoefficients of any regression with lots of lags\nCoefficients estimated with quarterly rather than annual data\nStructural parameters describing preferences and technology\nThe coefficient on lagged money in a Granger regression\n\n\nStructural (or “deep”) parameters, like how patient people are or how productive labour is, don’t change when the central bank changes its rule. That’s why modern macro builds models from microfoundations.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.4 Anticipated policy and the Lucas critique"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/04-lucas.html#what-do-we-do-about-it",
+    "href": "sergio/01-evidence/04-lucas.html#what-do-we-do-about-it",
+    "title": "1.4 Anticipated policy and the Lucas critique",
+    "section": "What do we do about it?",
+    "text": "What do we do about it?\n\nUse structural equations: derive them from microfoundations (households and firms optimising). Their parameters are about technology and preferences, so they’re invariant to policy. → This leads to the DSGE / New Keynesian model (Part 2).\nModel expectations explicitly: estimate \\(\\pi_t = \\pi^e_t + \\lambda(\\cdot)\\) with \\(\\pi^e_t\\) included, not a fixed constant.\nTest for structural breaks: especially around policy regime changes (e.g. a new central bank, a new currency, inflation targeting).\n\n\n\n\n\n\n\nLecture exercise. You estimate the effect of money on output in Portugal with \\(y_t = \\alpha + \\beta m_t + \\gamma m_{t-1}\\) (not microfounded). Should the sample start in 1990 or 1999 (euro creation)? If you start in 1990, what test should you do?\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\n1999 is safer. In 1999 Portugal moved to the euro: monetary policy passed from Banco de Portugal to the ECB, which has a different policy rule. By the Lucas critique the coefficients \\(\\beta, \\gamma\\) depend on the policy rule, so they probably changed in 1999. Mixing both regimes gives coefficients that describe neither.\nIf you start in 1990, test for a structural break in 1999, e.g. a Chow test: estimate the equation separately for 1990–1998 and 1999–end, and test whether the coefficients are equal. Alternatively, add a dummy \\(D_t = 1\\) from 1999 and interactions \\(D_t m_t\\), \\(D_t m_{t-1}\\), and test that their coefficients are zero.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.4 Anticipated policy and the Lucas critique"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/04-lucas.html#summary",
+    "href": "sergio/01-evidence/04-lucas.html#summary",
+    "title": "1.4 Anticipated policy and the Lucas critique",
+    "section": "Summary",
+    "text": "Summary\n\n\nAnticipated policy = the rule \\(\\pi_1 m_{t-1}+\\pi_2 z_{t-1}\\); unanticipated = the shock \\(v_t\\). Lucas: only surprises move output.\nEven if only surprises matter, a regression of \\(y\\) on \\(m_t, m_{t-1}\\) makes money look significant (eq. 1.6).\nThe estimated coefficients depend on policy (\\(\\pi_1, \\pi_2\\)): the Lucas critique.\nFix: structural, microfounded models with explicit expectations, and test for structural breaks.\n\n\n\nExam 2018, Question 1 (a–c) is exactly this page. A full model answer is on the review page.\n\nSources: Lecture 1 slides (Lagoa), “The problem with using simple regressions”, “Lucas critique”; Walsh (2017), ch. 1.3.3.\nNext: 1.5 Vector autoregressions (VARs) →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.4 Anticipated policy and the Lucas critique"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/03-granger.html",
+    "href": "sergio/01-evidence/03-granger.html",
+    "title": "1.3 Timing and Granger causality",
+    "section": "",
+    "text": "Christmas cards are sent before Christmas. Does sending cards cause Christmas? Money tends to rise before output rises. Does money cause output?",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.3 Timing and Granger causality"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/03-granger.html#friedman-and-schwartz-1963-look-at-timing",
+    "href": "sergio/01-evidence/03-granger.html#friedman-and-schwartz-1963-look-at-timing",
+    "title": "1.3 Timing and Granger causality",
+    "section": "Friedman and Schwartz (1963): look at timing",
+    "text": "Friedman and Schwartz (1963): look at timing\nFriedman and Schwartz studied a century of US monetary history. Their evidence was based on patterns of timing: changes in money growth came before changes in output.\nTheir conclusion was that changes in money growth cause, after long and variable lags, changes in real output.\n\nCan “X happens before Y” prove that X causes Y?\n\nYes, causes always come before effects\nNo: Y might be expected, and people react to the expectation before Y actually happens\nOnly if the lag is longer than one year\nOnly for monetary variables\n\n\nJust like the Christmas cards: people act in anticipation of what they expect. That’s exactly King and Plosser’s (1984) critique, coming next.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.3 Timing and Granger causality"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/03-granger.html#reverse-causality-king-and-plosser-1984",
+    "href": "sergio/01-evidence/03-granger.html#reverse-causality-king-and-plosser-1984",
+    "title": "1.3 Timing and Granger causality",
+    "section": "Reverse causality: King and Plosser (1984)",
+    "text": "Reverse causality: King and Plosser (1984)\nEndogenous money. Modern central banks control the short-term interest rate, not the money stock directly. The amount of money (mostly bank deposits) is also driven by the banking system.\nThe story goes like this:\n\nFirms and banks expect an economic expansion.\nFirms borrow to prepare (inventories, investment), and banks expand credit. New loans create new deposits, so money ↑.\nThen the expansion arrives: output ↑.\n\n\\[\n\\text{Expected } Y\\!\\uparrow \\;\\Longrightarrow\\; M\\!\\uparrow \\;\\;(\\text{now}) \\;\\Longrightarrow\\; \\text{observed } Y\\!\\uparrow\\;(\\text{later})\n\\]\nMoney moves first, yet output is causing money, not the reverse.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.3 Timing and Granger causality"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/03-granger.html#granger-causality",
+    "href": "sergio/01-evidence/03-granger.html#granger-causality",
+    "title": "1.3 Timing and Granger causality",
+    "section": "Granger causality",
+    "text": "Granger causality\nSims (1972) brought a formal test into the debate. Regress output on its own past, the past of money, and the past of other variables:\n\\[\ny_t = y_0 + \\sum_{i=1}^{p} a_i\\, m_{t-i} + \\sum_{i=1}^{p} b_i\\, y_{t-i} + \\sum_{i=1}^{p} c_i\\, z_{t-i} + e_t \\tag{1.2}\n\\]\n\n\n\n\n\n\n\nSymbol\nMeaning\n\n\n\n\n\\(y_t\\)\nreal output (log level, or log first difference = growth rate)\n\n\n\\(m_{t-i}\\)\nmoney, \\(i\\) periods ago (a lag)\n\n\n\\(z_{t-i}\\)\nother variables (e.g. the interest rate)\n\n\n\\(p\\)\nnumber of lags (e.g. 4 for quarterly data = one year)\n\n\n\nDefinition. \\(m\\) Granger-causes \\(y\\) if past values of \\(m\\) help predict \\(y\\), over and above what past \\(y\\) (and \\(z\\)) already tell us. Formally, we test\n\\[\nH_0: a_1 = a_2 = \\dots = a_p = 0 \\quad (\\text{money does not help predict output})\n\\]\nwith an F-test (or a \\(\\chi^2\\)/Wald test). If the p-value &lt; 0.05 we reject \\(H_0\\) and say “money Granger-causes output”. (New to regressions and p-values? See Math toolkit: regression.)\n\n\n\n\n\n\nWarning“Granger-causes” ≠ “causes”\n\n\n\nIt only means “helps to predict”. Christmas cards Granger-cause Christmas.\n\n\nWhat the literature found: money generally does help predict output, but its predictive power shrinks when the nominal interest rate is included among the \\(z\\)’s. The interest rate seems to carry the information that money was carrying. Once again: interpret with caution.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.3 Timing and Granger causality"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/03-granger.html#try-it-fooling-the-granger-test",
+    "href": "sergio/01-evidence/03-granger.html#try-it-fooling-the-granger-test",
+    "title": "1.3 Timing and Granger causality",
+    "section": "Try it: fooling the Granger test",
+    "text": "Try it: fooling the Granger test\nBelow is a simulated economy. Money has a true effect on output that you choose (set it to 0 = money does nothing). Banks may anticipate output: they create money today based on output they expect next period.\nWe then run the Granger regression \\(y_t = y_0 + a_1 m_{t-1} + b_1 y_{t-1} + e_t\\) on 200 quarters of data.\n\n\n\nCode\nimport {rng, randn, olsFull} from \"../../js/helpers.js\"\nviewof beta = Inputs.range([0, 0.5], {value: 0, step: 0.05, label: \"True effect of money on output\"})\nviewof anticip = Inputs.toggle({label: \"Banks anticipate output\", value: true})\nviewof seedG = Inputs.range([1, 50], {value: 3, step: 1, label: \"Random sample #\"})\nsim = {\n  const z = randn(rng(seedG)), n = 201;\n  const s = d3.range(n + 1).map(() =&gt; z());          // \"news\" shocks to output\n  const w = d3.range(n + 1).map(() =&gt; z());          // other money noise\n  const y = [0], m = [0];\n  for (let t = 1; t &lt;= n; t++) {\n    y[t] = 0.7 * y[t - 1] + beta * m[t - 1] + s[t];\n    // banks lend based on output they expect next period (they see next period's news if anticipating)\n    m[t] = 0.8 * (0.7 * y[t] + (anticip ? s[t + 1] : 0)) + 0.6 * w[t];\n  }\n  return {y, m};\n}\nreg = {\n  const Y = [], X = [];\n  for (let t = 1; t &lt; sim.y.length; t++) { Y.push(sim.y[t]); X.push([sim.m[t - 1], sim.y[t - 1]]); }\n  return olsFull(Y, X);\n}\nPlot.plot({\n  width: 640, height: 220, grid: true, x: {label: \"quarter →\"}, y: {label: \"↑ deviation\"},\n  color: {legend: true, domain: [\"output y\", \"money m\"], range: [\"#212529\", \"#4c6ef5\"]},\n  marks: [\n    Plot.line(sim.y.slice(0, 80), {x: (d, i) =&gt; i, y: d =&gt; d, stroke: () =&gt; \"output y\"}),\n    Plot.line(sim.m.slice(0, 80), {x: (d, i) =&gt; i, y: d =&gt; d, stroke: () =&gt; \"money m\"})\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nmd`Estimated $a_1$ (coefficient on $m_{t-1}$) = **${reg.b[1].toFixed(3)}**, t-statistic = **${reg.t[1].toFixed(2)}** →\n${Math.abs(reg.t[1]) &gt; 1.96 ? \"**money Granger-causes output** ✅\" : \"**no Granger causality** ❌\"} (5% level)`\n\n\n\n\n\n\n\n\n\n\nExperiment: leave the true effect at 0 with anticipation on. The test says money Granger-causes output even though money does nothing. Turn anticipation off and the “effect” disappears. The test caught predictive information, not causation.\n\nWith the true effect at 0 and anticipation on, why is \\(a_1\\) significant?\n\nBecause money really affects output\nBecause of a programming error\nBecause 200 observations is too few\nBecause \\(m_{t-1}\\) contains the banks’ information about the shock that hits \\(y_t\\)\n\n\nBanks set \\(m_{t-1}\\) partly based on the news that will hit output at \\(t\\). So \\(m_{t-1}\\) predicts \\(y_t\\). That’s Granger causality without true causality: King and Plosser’s reverse causality.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.3 Timing and Granger causality"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/03-granger.html#the-mozambique-exercise-concept-only",
+    "href": "sergio/01-evidence/03-granger.html#the-mozambique-exercise-concept-only",
+    "title": "1.3 Timing and Granger causality",
+    "section": "The Mozambique exercise (concept only)",
+    "text": "The Mozambique exercise (concept only)\nThe slides ask you to test, with quarterly Mozambique data 1997–2015 (variables in first differences, 4 lags), whether M2 Granger-causes GDP or CPI. In Stata this is var followed by vargranger.\nHow to read the output: for each equation (e.g. the GDP equation), vargranger reports a test of \\(H_0\\): “all 4 lags of M2 have zero coefficients in the GDP equation”.\n\np-value &lt; 0.05 → reject \\(H_0\\) → M2 Granger-causes GDP (it helps predict GDP).\np-value ≥ 0.05 → can’t reject → no evidence that M2 helps predict GDP.\n\nAnd whatever you find, add the caveat: predictive, not structural, causality (reverse causality, omitted interest rate).",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.3 Timing and Granger causality"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/03-granger.html#summary",
+    "href": "sergio/01-evidence/03-granger.html#summary",
+    "title": "1.3 Timing and Granger causality",
+    "section": "Summary",
+    "text": "Summary\n\n\nFriedman and Schwartz (1963): money moves before output, “after long and variable lags”.\nKing and Plosser (1984): reverse causality. Expected expansion → bank credit → money ↑ before output ↑.\nGranger causality: \\(m\\) Granger-causes \\(y\\) if lags of \\(m\\) help predict \\(y\\). Test \\(H_0: a_1=\\dots=a_p=0\\).\nMoney helps predict output, but less once the interest rate is included. Predictive ≠ causal.\n\n\nSources: Lecture 1 slides (Lagoa), “Friedman and Schwartz’s evidence”, “Granger causality”; Walsh (2017), ch. 1.3.1–1.3.2.\nNext: 1.4 Anticipated policy and the Lucas critique →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.3 Timing and Granger causality"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/01-money-inflation.html",
+    "href": "sergio/01-evidence/01-money-inflation.html",
+    "title": "1.1 Money and inflation",
+    "section": "",
+    "text": "Across 110 countries over 30 years, the correlation between money growth and inflation is between 0.92 and 0.96, which is almost perfect. So does printing money cause inflation? Or is something sneakier going on?",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.1 Money and inflation"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/01-money-inflation.html#predict-first",
+    "href": "sergio/01-evidence/01-money-inflation.html#predict-first",
+    "title": "1.1 Money and inflation",
+    "section": "Predict first",
+    "text": "Predict first\n\nCountry A grows its money supply 5% a year. Country B grows it 50% a year. What would you expect?\n\nBoth have about the same inflation, since money doesn’t matter\nA has higher inflation, because B’s economy grows faster\nB has much higher inflation, roughly 45 percentage points more\nYou can’t say anything without knowing the interest rate\n\n\nOver long periods, inflation tracks money growth almost one-for-one. The rest of this page shows why: the quantity theory of money.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.1 Money and inflation"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/01-money-inflation.html#the-quantity-theory-of-money",
+    "href": "sergio/01-evidence/01-money-inflation.html#the-quantity-theory-of-money",
+    "title": "1.1 Money and inflation",
+    "section": "The quantity theory of money",
+    "text": "The quantity theory of money\nStart with an accounting identity:\n\\[\nM \\cdot V = P \\cdot Y\n\\]\n\n\n\nSymbol\nMeaning\nExample\n\n\n\n\n\\(M\\)\nmoney supply (cash + deposits)\n€100 bn\n\n\n\\(V\\)\nvelocity: how many times each euro is spent per year\n5\n\n\n\\(P\\)\nprice level\n1.0\n\n\n\\(Y\\)\nreal output (real GDP)\n€500 bn\n\n\n\nIntuition: the left side is total spending (money × times it changes hands). The right side is the total value of what was sold (prices × quantities). Both measure the same thing, so they must be equal.\n\nFrom levels to growth rates\nWe care about inflation, which is the growth rate of \\(P\\). There’s a handy trick: the growth rate of a product is (approximately) the sum of the growth rates. (Why? See Math toolkit: logs and growth rates.)\nTake logs of both sides:\n\\[\n\\ln M + \\ln V = \\ln P + \\ln Y\n\\]\nNow take the change from one year to the next (write \\(\\Delta\\) for “change in”). A change in a log is a growth rate:\n\\[\n\\underbrace{\\Delta \\ln M}_{\\mu\\ \\text{(money growth)}} + \\underbrace{\\Delta \\ln V}_{\\text{velocity growth}} = \\underbrace{\\Delta \\ln P}_{\\pi\\ \\text{(inflation)}} + \\underbrace{\\Delta \\ln Y}_{g\\ \\text{(real growth)}}\n\\]\nRearrange for inflation:\n\\[\n\\boxed{\\pi = \\mu + \\Delta \\ln V - g}\n\\]\nIf velocity is roughly stable (\\(\\Delta \\ln V \\approx 0\\)) and real growth \\(g\\) is a few percent, inflation ≈ money growth minus a small constant. That’s why the slope is “one-to-one”.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.1 Money and inflation"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/01-money-inflation.html#try-it-the-quantity-theory-calculator",
+    "href": "sergio/01-evidence/01-money-inflation.html#try-it-the-quantity-theory-calculator",
+    "title": "1.1 Money and inflation",
+    "section": "Try it: the quantity-theory calculator",
+    "text": "Try it: the quantity-theory calculator\n\n\n\nCode\nviewof mu = Inputs.range([0, 60], {value: 10, step: 0.5, label: \"Money growth μ (%)\"})\nviewof g  = Inputs.range([-5, 10], {value: 3, step: 0.5, label: \"Real GDP growth g (%)\"})\nviewof dv = Inputs.range([-5, 5], {value: 0, step: 0.5, label: \"Velocity growth ΔlnV (%)\"})\ninfl = mu + dv - g\nmd`**Implied inflation: π = ${mu} + ${dv} − ${g} = ${infl.toFixed(1)}%**`\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nPlot.plot({\n  width: 640, height: 120, marginLeft: 120,\n  x: {label: \"percent per year\", domain: [-10, 70], grid: true},\n  y: {label: null},\n  marks: [\n    Plot.barX([\n      {k: \"Money growth μ\", v: mu},\n      {k: \"Velocity growth\", v: dv},\n      {k: \"− Real growth\", v: -g},\n      {k: \"= Inflation π\", v: infl}\n    ], {y: \"k\", x: \"v\", fill: d =&gt; d.k.startsWith(\"=\") ? \"#e8590c\" : \"#4c6ef5\", sort: null}),\n    Plot.ruleX([0])\n  ]\n})\n\n\n\n\n\n\n\n\n\nMoney grows 10% a year, real GDP grows 3%, and velocity is constant. What is inflation (in %)?\n\n\\(\\pi = \\mu + \\Delta\\ln V - g = 10 + 0 - 3 = 7\\%\\).",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.1 Money and inflation"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/01-money-inflation.html#what-the-cross-country-data-look-like",
+    "href": "sergio/01-evidence/01-money-inflation.html#what-the-cross-country-data-look-like",
+    "title": "1.1 Money and inflation",
+    "section": "What the cross-country data look like",
+    "text": "What the cross-country data look like\nMcCandless and Weber (1995) plotted average money growth against average inflation for 110 countries over 30 years. Below is a simulated version (not their real data) with the same structure: each dot is a country, with inflation \\(= \\mu - g + \\text{noise}\\).\n\n\n\nCode\nimport {rng, randn, corr} from \"../../js/helpers.js\"\nviewof noise = Inputs.range([0, 30], {value: 4, step: 1, label: \"Other factors (noise, % points)\"})\ncountries = {\n  const u = rng(7), z = randn(u);\n  return d3.range(110).map(i =&gt; {\n    const m = Math.exp(1 + 3.2 * u());            // money growth, mostly low, a few very high\n    const gg = 3 + 2 * z();\n    return {m, pi: m - gg + noise * z()};\n  });\n}\nr = corr(countries.map(d =&gt; d.m), countries.map(d =&gt; d.pi))\nPlot.plot({\n  width: 640, height: 360, grid: true,\n  x: {label: \"Average money growth (%) →\"}, y: {label: \"↑ Average inflation (%)\"},\n  marks: [\n    Plot.dot(countries, {x: \"m\", y: \"pi\", fill: \"#4c6ef5\", r: 3.5, fillOpacity: 0.7}),\n    Plot.line([[0, 0], [90, 90]], {stroke: \"#e8590c\", strokeDasharray: \"5,4\"}),\n    Plot.text([[70, 84]], {text: [\"45° line: one-for-one\"], fill: \"#e8590c\"})\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nmd`Correlation: **${r.toFixed(2)}**`\n\n\n\n\n\n\n\n\n\n\nNotice that the high-inflation countries make the correlation very strong: when money growth is 50% or more, everything else becomes small noise next to it. Turn the noise slider up to see when the relationship starts to blur.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.1 Money and inflation"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/01-money-inflation.html#does-money-cause-inflation",
+    "href": "sergio/01-evidence/01-money-inflation.html#does-money-cause-inflation",
+    "title": "1.1 Money and inflation",
+    "section": "Does money cause inflation?",
+    "text": "Does money cause inflation?\nA correlation of 0.95 is not proof that money causes inflation. Here are two stories that produce the same scatter plot:\n\n\n\n\n\n\n\n\nStory\nDirection\nExample\n\n\n\n\nA. Money drives prices\n\\(M \\uparrow \\Rightarrow P \\uparrow\\)\nThe central bank prints money to finance the government. Too much money chases too few goods.\n\n\nB. Money follows the economy\nother shocks \\(\\Rightarrow P \\uparrow\\), and the central bank lets \\(M\\) grow\nPrices rise for other reasons (oil, wages). The central bank accommodates, supplying the money people now need for transactions.\n\n\n\nIn story B, money is endogenous: it responds to economic conditions instead of driving them.\n\nWhich statement is the correct takeaway from the 0.95 correlation?\n\nMoney growth causes inflation, one-for-one\nMoney growth and inflation move together, but correlation alone can’t tell us which causes which\nMoney has no effect on inflation\nThe quantity theory is wrong\n\n\nThe data support the quantity theory (the slope is close to 1), but causality could run either way. Telling the two stories apart is the main job of this whole Part, and it takes better tools: timing, Granger causality, and VARs.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.1 Money and inflation"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/01-money-inflation.html#summary",
+    "href": "sergio/01-evidence/01-money-inflation.html#summary",
+    "title": "1.1 Money and inflation",
+    "section": "Summary",
+    "text": "Summary\n\n\nQuantity theory: \\(MV = PY\\) \\(\\Rightarrow\\) \\(\\pi = \\mu + \\Delta\\ln V - g\\).\nAcross countries, money growth and inflation are almost perfectly correlated (0.92–0.96, McCandless and Weber 1995).\nThis supports the quantity theory, but correlation ≠ causation: the central bank may simply adjust money to economic conditions.\n\n\nSources: Lecture 1 slides (Lagoa), “Basic correlations”; Walsh (2017), Monetary Theory and Policy, ch. 1.1.\nNext: 1.2 Money, output and the Phillips curve →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.1 Money and inflation"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/08-structural.html",
+    "href": "sergio/01-evidence/08-structural.html",
+    "title": "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE",
+    "section": "",
+    "text": "A VAR can tell you what a policy shock did. But a central bank wants to know: “What if we followed a different rule, say, reacting more strongly to inflation?” For that you need a model that survives the Lucas critique.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/08-structural.html#bayesian-vars-combining-beliefs-with-data",
+    "href": "sergio/01-evidence/08-structural.html#bayesian-vars-combining-beliefs-with-data",
+    "title": "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE",
+    "section": "Bayesian VARs: combining beliefs with data",
+    "text": "Bayesian VARs: combining beliefs with data\nVARs have many coefficients (every lag of every variable in every equation), so estimates can be noisy. A Bayesian VAR treats each unknown coefficient as having a probability distribution:\n\nPrior: what you believe before seeing the data. E.g. for \\(\\beta\\) in \\(\\pi_t = \\beta E_t\\pi_{t+1} + \\theta x_t\\), prior \\(\\beta \\sim N(1,\\ 0.5)\\).\nData (the likelihood): what the sample says.\nPosterior: the updated belief, using Bayes’ theorem:\n\n\\[\n\\Pr(A \\mid B) = \\frac{\\Pr(A \\cap B)}{\\Pr(B)}\n\\]\nRead \\(\\Pr(A\\mid B)\\) as “probability of \\(A\\) given \\(B\\)”. Here \\(A\\) = the parameter’s value and \\(B\\) = the observed data. In words: posterior ∝ prior × likelihood.\n\n\n\nCode\nviewof pm = Inputs.range([0, 2], {value: 1, step: 0.05, label: \"Prior mean\"})\nviewof psd = Inputs.range([0.1, 2], {value: 0.71, step: 0.01, label: \"Prior s.d. (uncertainty)\"})\nviewof bhat = Inputs.range([0, 2], {value: 0.6, step: 0.05, label: \"Data estimate\"})\nviewof nobs = Inputs.range([1, 200], {value: 20, step: 1, label: \"Number of observations\"})\npost = {\n  const se = 1 / Math.sqrt(nobs);                  // data precision grows with n\n  const prec = 1 / psd ** 2 + 1 / se ** 2;\n  const mean = (pm / psd ** 2 + bhat / se ** 2) / prec;\n  return {mean, sd: Math.sqrt(1 / prec), se};\n}\ndens = {\n  const pdf = (x, m, s) =&gt; Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));\n  return d3.range(-1, 3.01, 0.01).flatMap(x =&gt; [\n    {x, d: pdf(x, pm, psd), k: \"Prior\"},\n    {x, d: pdf(x, bhat, post.se), k: \"Data (likelihood)\"},\n    {x, d: pdf(x, post.mean, post.sd), k: \"Posterior\"}]);\n}\nPlot.plot({\n  width: 640, height: 260, x: {label: \"β →\"}, y: {label: \"↑ density\"},\n  color: {legend: true, domain: [\"Prior\", \"Data (likelihood)\", \"Posterior\"], range: [\"#adb5bd\", \"#4c6ef5\", \"#e8590c\"]},\n  marks: [Plot.line(dens, {x: \"x\", y: \"d\", stroke: \"k\", strokeWidth: 2.5})]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nmd`Posterior mean = **${post.mean.toFixed(2)}** — a weighted average of prior (${pm}) and data (${bhat}).`\n\n\n\n\n\n\n\n\n\n\nFew observations → posterior close to the prior. Many observations → the data dominate. (EViews can estimate Bayesian VARs.)",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/08-structural.html#sign-restrictions-uhlig-2005",
+    "href": "sergio/01-evidence/08-structural.html#sign-restrictions-uhlig-2005",
+    "title": "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE",
+    "section": "Sign restrictions (Uhlig, 2005)",
+    "text": "Sign restrictions (Uhlig, 2005)\nInstead of “variable X doesn’t react within the period” (1.6), impose restrictions on the signs of responses that theory says are uncontroversial. For example, a contractionary policy shock:\n\nraises the interest rate,\ndoes not raise prices,\ndoes not raise money.\n\nThen leave the response of output unrestricted, the “agnostic” part, and let the data say what output does. Uhlig’s paper: “What are the effects of monetary policy on output? Results from an agnostic identification procedure” (JME, 2005).\n\nWhy leave the output response unrestricted?\n\nBecause output data are unreliable\nBecause output never responds to policy\nBecause the effect on output is the question being asked, so imposing it would assume the answer\nBecause sign restrictions only work on prices\n\n\nRestrict only what you’re confident about, then let the data answer the question you care about.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/08-structural.html#old-structural-models-and-why-they-failed",
+    "href": "sergio/01-evidence/08-structural.html#old-structural-models-and-why-they-failed",
+    "title": "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE",
+    "section": "Old structural models and why they failed",
+    "text": "Old structural models and why they failed\nIn the 1960s–70s, central banks used big structural econometric models: dozens of equations for consumption, investment, labour supply, …\nThe problem was that they assumed adaptive expectations: expectations adjust mechanically to past outcomes, e.g.\n\\[\nE\\pi_t = \\phi\\,\\pi_{t-1}\n\\]\nThat is exactly what the Lucas critique attacks: people don’t mechanically extrapolate. They react immediately to new information, including news about policy.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/08-structural.html#dsge-models-the-modern-answer",
+    "href": "sergio/01-evidence/08-structural.html#dsge-models-the-modern-answer",
+    "title": "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE",
+    "section": "DSGE models: the modern answer",
+    "text": "DSGE models: the modern answer\nDynamic Stochastic General Equilibrium (DSGE) models are now used by central banks:\n\nRational expectations: people use all available information, including the policy rule.\nMicrofoundations: equations come from households and firms optimising.\nNew Keynesian structure: prices and wages are sticky ⇒ monetary policy has real effects.\n\nMajor advantage: they can evaluate different policy rules, not only shocks. E.g. compare the rule \\(i_t = c + \\beta\\pi_t\\) with \\(\\beta = 1.3\\) vs \\(\\beta = 1.5\\).\n\nThe basic structure\n\\[\nE\\,Y_{t+1} = A_1 Y_t + A_2 X_t + B\\,i_t + u_t\n\\]\n\n\n\n\n\n\n\nSymbol\nMeaning\n\n\n\n\n\\(Y_t\\)\nvector of endogenous variables (output, inflation, …)\n\n\n\\(X_t\\)\nvector of exogenous variables\n\n\n\\(i_t\\)\nthe policy instrument\n\n\n\\(u_t\\)\ni.i.d. shocks with mean zero\n\n\n\\(A_1, A_2, B\\)\nstructural parameters, from agents’ behaviour, so invariant to policy rules\n\n\n\nPolicy rule (a Taylor rule):\n\\[\ni_t = C_1 Y_t + C_2 X_t + v_t, \\qquad v_t = \\text{i.i.d. policy shock}\n\\]\nTo evaluate a new rule, change \\(C_1, C_2\\) and keep \\(A_1, A_2, B\\) fixed. That’s legitimate precisely because they’re structural.\n\n\nHow to estimate \\(A_1, A_2, B, C_1, C_2\\)\n\nMatch VAR impulse responses (Christiano, Eichenbaum and Evans, 2005): choose parameters so the model’s IRFs to a policy shock look like the VAR’s.\nBayesian estimation (Smets and Wouters, 2003): priors on structural parameters + data → posteriors (same logic as the widget above).\n\n\nWhy can a DSGE model evaluate a change in the policy rule while a VAR cannot?\n\nDSGE models use more data\nDSGE parameters (\\(A_1, A_2, B\\)) are structural (preferences, technology) and don’t change when the rule changes\nDSGE models don’t have shocks\nVARs can’t include interest rates\n\n\nThis is the direct answer to the Lucas critique: keep the deep parameters, swap the rule.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/08-structural.html#summary",
+    "href": "sergio/01-evidence/08-structural.html#summary",
+    "title": "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE",
+    "section": "Summary",
+    "text": "Summary\n\n\nBayesian VAR: prior × data → posterior. Useful when there are many coefficients.\nSign restrictions (Uhlig 2005): identify the shock by the signs of some responses; leave output free.\nOld structural models failed because of adaptive expectations (Lucas critique).\nDSGE: rational expectations + microfoundations + sticky prices. They can evaluate policy rules. Structure: \\(EY_{t+1} = A_1Y_t + A_2X_t + Bi_t + u_t\\), rule \\(i_t = C_1Y_t + C_2X_t + v_t\\).\nEstimation: matching VAR IRFs (CEE 2005) or Bayesian (Smets–Wouters 2003).\n\n\nSources: Lecture 1–2 slides (Lagoa), “More recent identifying approaches”, “Structural econometric models”, “Estimating DSGE”.\nNext: 1.9 Announcements and event studies →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Advanced Macro, Step by Step",
+    "section": "",
+    "text": "This site goes through the course one idea at a time. Each page works like this:\nPages unfold one step at a time: press Continue → to move on. If you want everything at once (e.g. to revise), click show whole page at the top right.",
+    "crumbs": [
+      "Home",
+      "Advanced Macro, Step by Step"
+    ]
+  },
+  {
+    "objectID": "index.html#roadmap",
+    "href": "index.html#roadmap",
+    "title": "Advanced Macro, Step by Step",
+    "section": "Roadmap",
+    "text": "Roadmap\n\n\n\n\n\n\n\n\n\nModule\nPart\nTopics\nStatus\n\n\n\n\nSérgio\n1. Empirical evidence\ncorrelations, Granger causality, Lucas critique, VARs, identification, event studies\n✅ ready\n\n\nSérgio\n2. New Keynesian model\nhouseholds, firms, Calvo pricing, NKPC, IS curve, Taylor rule\n⏳ next\n\n\nSérgio\n3. Cost channel\ninterest rates in marginal cost, optimal policy\n⏳\n\n\nSérgio\n4. Financial frictions & other topics\nfinancial accelerator, banks, unconventional policy, diff-in-diff\n⏳\n\n\nVivaldo\nn/a\n(later)\n⏳\n\n\n\nHow you’re graded (Sérgio’s module): 20% for 4 small works (MATLAB/Stata), 35% for a text analysis, 45% for the exam. Your final grade is 50% Sérgio + 50% Vivaldo.\nStart with Part 1 →",
+    "crumbs": [
+      "Home",
+      "Advanced Macro, Step by Step"
+    ]
+  },
+  {
+    "objectID": "formulas.html",
+    "href": "formulas.html",
+    "title": "Formula sheet",
+    "section": "",
+    "text": "Two-variable VAR (\\(y_t\\): log real output, \\(x_t\\): monetary policy indicator):\n\\[\n\\begin{bmatrix} y_t \\\\ x_t \\end{bmatrix} = A(L)\\begin{bmatrix} y_{t-1} \\\\ x_{t-1} \\end{bmatrix} + \\begin{bmatrix} u_{yt} \\\\ u_{xt} \\end{bmatrix}\n\\]\nInnovations vs structural shocks:\n\\[\n\\begin{bmatrix} u_{yt} \\\\ u_{xt} \\end{bmatrix} = \\begin{bmatrix} e_{yt} + \\theta e_{xt} \\\\ \\phi e_{yt} + e_{xt} \\end{bmatrix}\n= \\begin{bmatrix} 1 & \\theta \\\\ \\phi & 1 \\end{bmatrix}\\begin{bmatrix} e_{yt} \\\\ e_{xt} \\end{bmatrix} = B\\begin{bmatrix} e_{yt} \\\\ e_{xt} \\end{bmatrix},\n\\qquad \\Sigma_u = B\\Sigma_e B'\n\\]\n★ Quantity theory: \\(MV = PY \\Rightarrow \\pi = \\mu + \\Delta\\ln V - g\\)\n★ Expectations-augmented Phillips curve: \\(\\pi_t = \\pi^e_t + \\lambda(\\ln Y_t - \\ln\\bar Y_t) + \\varepsilon^s_t\\)\n★ Granger regression: \\(y_t = y_0 + \\sum_{i} a_i m_{t-i} + \\sum_i b_i y_{t-i} + \\sum_i c_i z_{t-i} + e_t\\), test \\(H_0: a_i = 0\\ \\forall i\\)\n★ Policy rule / output / reduced form: \\(m_t = \\pi_1 m_{t-1} + \\pi_2 z_{t-1} + v_t\\); \\(\\;y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t\\); \\(\\;y_t = y_0 + d_0 m_t - d_0\\pi_1 m_{t-1} + d_1 z_t + (d_2 - d_0\\pi_2) z_{t-1} + u_t\\)\n★ Liquidity / Fisher: \\(M/P = L(i, Y)\\); \\(\\;i = r + \\pi^e\\)\n★ DSGE structure: \\(EY_{t+1} = A_1Y_t + A_2X_t + Bi_t + u_t\\), \\(\\;i_t = C_1Y_t + C_2X_t + v_t\\)\n★ Event study: \\(\\Delta a_t = \\alpha\\Delta x_t + z_t + \\varepsilon_t\\)"
+  },
+  {
+    "objectID": "formulas.html#part-1-empirical-evidence",
+    "href": "formulas.html#part-1-empirical-evidence",
+    "title": "Formula sheet",
+    "section": "",
+    "text": "Two-variable VAR (\\(y_t\\): log real output, \\(x_t\\): monetary policy indicator):\n\\[\n\\begin{bmatrix} y_t \\\\ x_t \\end{bmatrix} = A(L)\\begin{bmatrix} y_{t-1} \\\\ x_{t-1} \\end{bmatrix} + \\begin{bmatrix} u_{yt} \\\\ u_{xt} \\end{bmatrix}\n\\]\nInnovations vs structural shocks:\n\\[\n\\begin{bmatrix} u_{yt} \\\\ u_{xt} \\end{bmatrix} = \\begin{bmatrix} e_{yt} + \\theta e_{xt} \\\\ \\phi e_{yt} + e_{xt} \\end{bmatrix}\n= \\begin{bmatrix} 1 & \\theta \\\\ \\phi & 1 \\end{bmatrix}\\begin{bmatrix} e_{yt} \\\\ e_{xt} \\end{bmatrix} = B\\begin{bmatrix} e_{yt} \\\\ e_{xt} \\end{bmatrix},\n\\qquad \\Sigma_u = B\\Sigma_e B'\n\\]\n★ Quantity theory: \\(MV = PY \\Rightarrow \\pi = \\mu + \\Delta\\ln V - g\\)\n★ Expectations-augmented Phillips curve: \\(\\pi_t = \\pi^e_t + \\lambda(\\ln Y_t - \\ln\\bar Y_t) + \\varepsilon^s_t\\)\n★ Granger regression: \\(y_t = y_0 + \\sum_{i} a_i m_{t-i} + \\sum_i b_i y_{t-i} + \\sum_i c_i z_{t-i} + e_t\\), test \\(H_0: a_i = 0\\ \\forall i\\)\n★ Policy rule / output / reduced form: \\(m_t = \\pi_1 m_{t-1} + \\pi_2 z_{t-1} + v_t\\); \\(\\;y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t\\); \\(\\;y_t = y_0 + d_0 m_t - d_0\\pi_1 m_{t-1} + d_1 z_t + (d_2 - d_0\\pi_2) z_{t-1} + u_t\\)\n★ Liquidity / Fisher: \\(M/P = L(i, Y)\\); \\(\\;i = r + \\pi^e\\)\n★ DSGE structure: \\(EY_{t+1} = A_1Y_t + A_2X_t + Bi_t + u_t\\), \\(\\;i_t = C_1Y_t + C_2X_t + v_t\\)\n★ Event study: \\(\\Delta a_t = \\alpha\\Delta x_t + z_t + \\varepsilon_t\\)"
+  },
+  {
+    "objectID": "formulas.html#part-2-new-keynesian-model",
+    "href": "formulas.html#part-2-new-keynesian-model",
+    "title": "Formula sheet",
+    "section": "Part 2: New Keynesian model",
+    "text": "Part 2: New Keynesian model\nComing with Part 2."
+  },
+  {
+    "objectID": "glossary.html",
+    "href": "glossary.html",
+    "title": "Glossary",
+    "section": "",
+    "text": "Term\nMeaning\nWhere\n\n\n\n\nAdaptive expectations\nExpectations formed mechanically from the past, e.g. \\(E\\pi_t = \\phi\\pi_{t-1}\\)\n1.8\n\n\nAnticipated policy\nThe systematic, predictable part of policy (the rule)\n1.4\n\n\nBayesian VAR\nVAR whose coefficients get prior distributions, updated with data into posteriors\n1.8\n\n\nCost channel\nHigher interest rates raise firms’ costs (inventories, wages paid in advance) → can raise prices\n1.7\n\n\nDSGE model\nDynamic Stochastic General Equilibrium: microfounded, rational expectations, structural parameters\n1.8\n\n\nEndogenous money\nMoney supply that responds to the economy (e.g. bank credit) rather than being set from outside\n1.3\n\n\nEvent study\nRegression of asset-price changes on news in a narrow time window\n1.9\n\n\nFisher effect\n\\(i = r + \\pi^e\\): higher money growth raises nominal rates one-for-one in the long run\n1.7\n\n\nForward guidance\nCentral bank communication about the future path of policy\n1.9\n\n\nGranger causality\n\\(m\\) Granger-causes \\(y\\) if past \\(m\\) helps predict \\(y\\) beyond past \\(y\\)\n1.3\n\n\nIdentification\nRestrictions that let us recover structural shocks \\(e\\) from innovations \\(u\\)\n1.6\n\n\nImpulse response (IRF)\nPath of variables after a one-time shock\n1.5\n\n\nInnovation (\\(u_t\\))\nOne-step-ahead forecast error of a VAR; a mix of structural shocks\n1.6\n\n\nLag operator \\(L\\)\n\\(Lx_t = x_{t-1}\\)\n1.5\n\n\nLiquidity effect\nShort run: more money lowers the nominal interest rate\n1.7\n\n\nLucas critique\nReduced-form coefficients change when policy changes, so they can’t evaluate new policies\n1.4\n\n\nMicrofoundations\nDeriving aggregate equations from optimising households and firms\n1.4\n\n\nNatural output \\(\\bar Y\\)\nOutput with flexible prices and wages (potential, full-employment output)\n1.2\n\n\nOutput gap\n\\(\\ln Y_t - \\ln\\bar Y_t\\) ≈ % deviation of output from natural\n1.2\n\n\nPrice puzzle\nPrices rise after a contractionary interest-rate shock in a VAR\n1.7\n\n\nQuantity theory\n\\(MV = PY\\); inflation ≈ money growth − real growth\n1.1\n\n\nSign restrictions\nIdentify shocks by the signs of some responses (Uhlig 2005)\n1.8\n\n\nStagflation\nHigh inflation together with weak output\n1.2\n\n\nStructural parameter\nParameter of preferences/technology, invariant to policy\n1.4\n\n\nStructural shock (\\(e_t\\))\nUncorrelated shock with economic meaning (e.g. the policy shock)\n1.6\n\n\nUnanticipated policy\nThe unpredictable policy surprise \\(v_t\\)\n1.4\n\n\nVAR\nVector autoregression: each variable regressed on lags of all variables\n1.5\n\n\nVelocity \\(V\\)\nTimes each unit of money is spent per period\n1.1"
+  },
+  {
+    "objectID": "sergio/01-evidence/07-var-results.html",
+    "href": "sergio/01-evidence/07-var-results.html",
+    "title": "1.7 What VARs found, and the puzzles",
+    "section": "",
+    "text": "A central bank raises interest rates to fight inflation, and in the estimated VAR prices go up. Is monetary policy backwards, or is the VAR fooling us?",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.7 What VARs found, and the puzzles"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/07-var-results.html#eichenbaum-1992-four-puzzles-in-one-var",
+    "href": "sergio/01-evidence/07-var-results.html#eichenbaum-1992-four-puzzles-in-one-var",
+    "title": "1.7 What VARs found, and the puzzles",
+    "section": "Eichenbaum (1992): four puzzles in one VAR",
+    "text": "Eichenbaum (1992): four puzzles in one VAR\nA VAR for the US with four variables: price level, output, M1, federal funds rate.\nShock to M1 (more money):\n\nInterest rate rises and output falls. That’s puzzling! We’d expect more money to lower rates and raise output.\nThis launched a search for the liquidity effect (below).\n\nShock to the short-term interest rate (now seen as the real policy instrument):\n\nOutput falls ✅ as expected.\nThe price level rises ❌. This is the price puzzle. The effect is small and barely statistically significant, but it’s there.\n\n\nWhich variable do VAR researchers now usually treat as the monetary policy instrument?\n\nThe money supply M1\nThe short-term interest rate (e.g. the fed funds rate)\nTotal bank reserves\nThe exchange rate\n\n\nCentral banks actually set a short-term rate, and the interest rate has produced more sensible results for output than money aggregates.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.7 What VARs found, and the puzzles"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/07-var-results.html#the-liquidity-effect-vs-the-fisher-effect",
+    "href": "sergio/01-evidence/07-var-results.html#the-liquidity-effect-vs-the-fisher-effect",
+    "title": "1.7 What VARs found, and the puzzles",
+    "section": "The liquidity effect vs the Fisher effect",
+    "text": "The liquidity effect vs the Fisher effect\nWhat should more money do to the nominal interest rate? There are two forces, at two horizons.\nLiquidity effect (short run, prices fixed). Money-market equilibrium:\n\\[\n\\frac{M}{P} = L(i, Y)\n\\]\nThe left side is real money supply. The right side is real money demand, which falls when the interest rate \\(i\\) rises (holding money costs you the interest) and rises with income \\(Y\\). If \\(M\\uparrow\\) with \\(P\\) and \\(Y\\) fixed, demand must rise to match, which requires \\(i\\downarrow\\).\nFisher effect (long run). Since the nominal rate = real rate + expected inflation,\n\\[\ni = r + \\pi^e\n\\]\na permanent rise in money growth raises inflation one-for-one in the long run (quantity theory), so it raises \\(\\pi^e\\), and \\(i\\) goes up one-for-one. The real rate \\(r\\) is unchanged.\n\n\n\nCode\nviewof dmu = Inputs.range([1, 6], {value: 4, step: 0.5, label: \"Rise in money growth (pp)\"})\nviewof liq = Inputs.range([0, 2], {value: 1.2, step: 0.1, label: \"Strength of liquidity effect\"})\nviewof speed = Inputs.range([0.5, 0.95], {value: 0.8, step: 0.05, label: \"Slowness of expectations\"})\npathLF = d3.range(-4, 25).map(t =&gt; {\n  if (t &lt; 0) return {t, i: 4};\n  const pie = 2 + dmu * (1 - speed ** (t + 1));\n  return {t, i: 2 + pie - liq * dmu * 0.6 ** t};\n})\nPlot.plot({\n  width: 640, height: 280, grid: true,\n  x: {label: \"quarters after money growth rises →\"}, y: {label: \"↑ nominal interest rate (%)\"},\n  marks: [\n    Plot.ruleX([0], {strokeDasharray: \"4,3\"}),\n    Plot.ruleY([4 + dmu], {stroke: \"#e8590c\", strokeDasharray: \"6,4\"}),\n    Plot.text([[18, 4 + dmu + 0.35]], {text: [\"new long-run rate (Fisher)\"], fill: \"#e8590c\"}),\n    Plot.line(pathLF, {x: \"t\", y: \"i\", stroke: \"#4c6ef5\", strokeWidth: 2.5})\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n(Stylised illustration.) With a strong liquidity effect the rate dips first and then climbs to the Fisher level. Eichenbaum’s puzzle was that the data showed the rise without the dip.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.7 What VARs found, and the puzzles"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/07-var-results.html#the-price-puzzle-and-two-explanations",
+    "href": "sergio/01-evidence/07-var-results.html#the-price-puzzle-and-two-explanations",
+    "title": "1.7 What VARs found, and the puzzles",
+    "section": "The price puzzle and two explanations",
+    "text": "The price puzzle and two explanations\nExplanation 1: the VAR is missing the central bank’s information. The central bank raises rates because it sees inflation coming (from information not in the VAR). If it only partly succeeds, prices still rise after the hike, and the VAR wrongly attributes the rise to the hike.\n→ Fix: add forward-looking variables the central bank watches: commodity prices, other asset prices (e.g. the exchange rate). The price puzzle gets smaller but doesn’t disappear.\nExplanation 2: interest rates have supply effects, the cost channel (Barth and Ramey, 2002). Higher rates raise firms’ costs: the opportunity cost of holding inventories and of paying wages in advance (firms borrow to pay workers before sales come in). So a rate hike reduces output and raises prices, like a negative supply shock. They find evidence in industry-level and aggregate data.\n\n\n\n\n\n\nThe cost channel gets a whole Part of the course: Part 3, the NK model with the cost channel.\n\n\n\n\nAdding commodity prices to the VAR reduces the price puzzle. This supports which explanation?\n\nThe cost channel\nThe liquidity effect\nThe Fisher effect\nThe VAR was missing information that the central bank uses to forecast inflation\n\n\nCommodity prices are forward-looking: they signal future inflation. Once the VAR “knows” what the central bank knew, less of the price rise gets wrongly blamed on the rate hike.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.7 What VARs found, and the puzzles"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/07-var-results.html#practical-issues-in-var-estimation",
+    "href": "sergio/01-evidence/07-var-results.html#practical-issues-in-var-estimation",
+    "title": "1.7 What VARs found, and the puzzles",
+    "section": "Practical issues in VAR estimation",
+    "text": "Practical issues in VAR estimation\nCochrane (1998) lists the main ones:\n\nLag length: how many lags to include.\nDetrending: levels, first differences, or removing trends.\nOrdering: which variables don’t react within the period (the identifying restrictions from 1.6).\nVariable selection: which variables to include.\n\nAlso:\n\nWhich policy instrument? Money supply, total reserves, or the interest rate. The interest rate has given better results for output.\nMore variables than just output + policy: forward-looking variables reduce the price puzzle.\nData frequency matters: “no same-period reaction” restrictions need short periods (monthly/quarterly), not annual.\nStability over time: whether the effects of policy have changed over time is an open question, so test for structural breaks.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.7 What VARs found, and the puzzles"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/07-var-results.html#vars-anticipated-policy-and-the-lucas-critique",
+    "href": "sergio/01-evidence/07-var-results.html#vars-anticipated-policy-and-the-lucas-critique",
+    "title": "1.7 What VARs found, and the puzzles",
+    "section": "VARs, anticipated policy and the Lucas critique",
+    "text": "VARs, anticipated policy and the Lucas critique\n\nVARs focus on shocks (unanticipated policy). If policy follows a good rule, shocks are tiny and a VAR may conclude that “policy doesn’t matter”, even though the rule is stabilising the economy.\nThe anticipated part is in the lag coefficients, e.g. \\(a_2\\) in \\(y_t = a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}\\), and those are subject to the Lucas critique.\nA VAR with inflation, output and the interest rate can be seen as a reduced form of a New Keynesian model (IS curve + Phillips curve + Taylor rule).\nRudebusch (2005): in practice, VARs are not much affected by the Lucas critique, given the size of historical policy shifts. But still test for structural change.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.7 What VARs found, and the puzzles"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/07-var-results.html#summary",
+    "href": "sergio/01-evidence/07-var-results.html#summary",
+    "title": "1.7 What VARs found, and the puzzles",
+    "section": "Summary",
+    "text": "Summary\n\n\nEichenbaum (1992): M1 shocks → rate ↑ and output ↓ (liquidity puzzle); rate shocks → output ↓ ✅ but prices ↑ (price puzzle).\nLiquidity effect: short run, \\(M\\uparrow \\Rightarrow i\\downarrow\\) (from \\(M/P = L(i,Y)\\)). Fisher effect: long run, \\(i = r + \\pi^e\\) rises one-for-one with money growth.\nPrice puzzle fixes: add commodity/asset prices (missing information); or the cost channel (Barth and Ramey 2002).\nIssues: lags, detrending, ordering, variables, instrument choice, frequency, stability.\nVARs capture shocks, not rules; their lag coefficients face the Lucas critique, though Rudebusch (2005) finds it small in practice.\n\n\nSources: Lecture 1 slides (Lagoa), “Some results”, “Liquidity effect”, “The price puzzle”, “Some issues in VAR estimations”; Walsh (2017), ch. 1.3.4.\nNext: 1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.7 What VARs found, and the puzzles"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html",
+    "href": "sergio/01-evidence/02-phillips.html",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "",
+    "text": "In the 1960s, economists believed they could “buy” lower unemployment with a bit more inflation. In the 1970s the US got high inflation and low output at the same time (stagflation). What broke?",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html#predict-first",
+    "href": "sergio/01-evidence/02-phillips.html#predict-first",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "Predict first",
+    "text": "Predict first\n\nThe central bank permanently raises money growth from 2% to 10%. Ten years later, what has happened?\n\nOutput is permanently higher and inflation is higher\nInflation is higher, but output is back to where it would have been anyway\nOutput is lower and inflation is lower\nNothing has changed\n\n\nMost economists agree that in the long run, money affects only prices, not real output. In the short run it’s different, and this page explains why.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html#short-run-vs-long-run",
+    "href": "sergio/01-evidence/02-phillips.html#short-run-vs-long-run",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "Short run vs long run",
+    "text": "Short run vs long run\nShort run: money can move output. Prices and wages are sticky: firms don’t re-price every day, and wage contracts last a year or more. So when money and spending rise, firms first sell more (output ↑) and only gradually raise prices.\n\nMore money → more spending → firms produce more and start raising prices.\nSo output and inflation rise together: the short-run aggregate supply (AS) curve slopes upward.\nThat’s why economists often use the inflation–output correlation as a stand-in for the money–output correlation.\n\nLong run: money only moves prices. Eventually all prices and wages catch up. Real output goes back to what technology, labour and capital allow, which is the natural (potential) output \\(\\bar Y_t\\).\nEmpirically: the money–output link is much less robust than the money–inflation link. Some studies find a positive association, others a negative one.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html#the-expectations-augmented-phillips-curve",
+    "href": "sergio/01-evidence/02-phillips.html#the-expectations-augmented-phillips-curve",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "The expectations-augmented Phillips curve",
+    "text": "The expectations-augmented Phillips curve\nThis is the equation behind all of this, and it comes back in the Lucas critique and the New Keynesian model:\n\\[\n\\pi_t = \\pi^e_t + \\lambda\\,(\\ln Y_t - \\ln \\bar Y_t) + \\varepsilon^s_t, \\qquad \\lambda &gt; 0\n\\]\n\n\n\nTerm\nMeaning\n\n\n\n\n\\(\\pi_t\\)\ninflation this period\n\n\n\\(\\pi^e_t\\)\nexpected inflation (what people expected when setting wages and prices)\n\n\n\\(\\ln Y_t - \\ln \\bar Y_t\\)\nthe output gap: how far output is above its natural level, in % (see logs)\n\n\n\\(\\lambda\\)\nhow strongly inflation reacts to the gap\n\n\n\\(\\varepsilon^s_t\\)\nsupply shocks (e.g. oil prices)\n\n\n\nRead it in words: inflation = what people expected + extra pressure from a booming economy + supply shocks.\nThe key point is that the curve shifts whenever expectations change. If the central bank keeps output above natural for years, people start expecting higher inflation, \\(\\pi^e\\) rises, and the whole curve moves up.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html#try-it-chasing-a-permanent-boom",
+    "href": "sergio/01-evidence/02-phillips.html#try-it-chasing-a-permanent-boom",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "Try it: chasing a permanent boom",
+    "text": "Try it: chasing a permanent boom\nThe central bank tries to keep the output gap at a positive level forever. People form expectations adaptively: they expect this year’s inflation to equal last year’s (\\(\\pi^e_t = \\pi_{t-1}\\)).\n\n\n\nCode\nviewof gap = Inputs.range([0, 4], {value: 2, step: 0.5, label: \"Target output gap (%)\"})\nviewof lam = Inputs.range([0.1, 1], {value: 0.5, step: 0.05, label: \"λ (slope)\"})\nviewof yrs = Inputs.range([1, 12], {value: 1, step: 1, label: \"Years elapsed\"})\npath = {\n  const out = [{t: 0, gap: 0, pi: 2, pie: 2}];\n  for (let t = 1; t &lt;= 12; t++) {\n    const pie = out[t - 1].pi;\n    out.push({t, gap, pie, pi: pie + lam * gap});\n  }\n  return out;\n}\nPlot.plot({\n  width: 640, height: 380, grid: true,\n  x: {label: \"Output gap ln Y − ln Ȳ (%) →\", domain: [-1, 5]},\n  y: {label: \"↑ Inflation π (%)\", domain: [0, 16]},\n  marks: [\n    // short-run Phillips curves for each year shown so far\n    ...path.slice(0, yrs + 1).map((p, i) =&gt;\n      Plot.line([[-1, p.pie - lam], [5, p.pie + 5 * lam]], {stroke: i === yrs ? \"#4c6ef5\" : \"#bac8ff\", strokeWidth: i === yrs ? 2.5 : 1})),\n    Plot.ruleX([0], {stroke: \"#e8590c\", strokeWidth: 2, strokeDasharray: \"6,4\"}),\n    Plot.text([[0.1, 15]], {text: [\"Long-run Phillips curve (vertical)\"], textAnchor: \"start\", fill: \"#e8590c\"}),\n    Plot.line(path.slice(0, yrs + 1), {x: \"gap\", y: \"pi\", stroke: \"#212529\", marker: \"circle\"}),\n    Plot.text(path.slice(0, yrs + 1), {x: \"gap\", y: \"pi\", text: d =&gt; `yr ${d.t}`, dx: 18, fontSize: 10})\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nmd`After **${yrs}** years: expected inflation = **${path[yrs].pie.toFixed(1)}%**, actual inflation = **${path[yrs].pi.toFixed(1)}%**.`\n\n\n\n\n\n\n\n\n\n\nDrag Years elapsed. Each year the short-run curve (blue) shifts up, so keeping the same boom takes ever-higher inflation. The only gap that’s consistent with stable inflation is zero: that is the vertical long-run Phillips curve.\n\nIn the widget, why does inflation keep rising even though the output gap stays constant?\n\nλ increases over time\nSupply shocks hit every year\nExpected inflation catches up with actual inflation, shifting the curve up each year\nThe central bank cuts money growth\n\n\nWith \\(\\pi^e_t = \\pi_{t-1}\\), each year’s surprise becomes next year’s expectation. There’s no lasting trade-off: that’s the point of Taylor’s (1996) consensus quote below.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html#the-consensus",
+    "href": "sergio/01-evidence/02-phillips.html#the-consensus",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "The consensus",
+    "text": "The consensus\n\n“…about which there is now little disagreement, … that there is no long-run trade-off between the rate of inflation and the rate of unemployment.” — John B. Taylor (1996, p. 186)\n\nThe long-run Phillips curve is vertical. In the 1970s, oil shocks (\\(\\varepsilon^s\\)) plus rising expected inflation (\\(\\pi^e\\)) let high inflation coexist with weak output. This is stagflation, and we’ll meet it again in the Lucas critique.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html#exercise-from-the-slides",
+    "href": "sergio/01-evidence/02-phillips.html#exercise-from-the-slides",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "Exercise from the slides",
+    "text": "Exercise from the slides\n\n\n\n\n\n\nLecture exercise. A scatter plot of inflation (GDP deflator, %) against real GDP growth (%) for Portugal, 1954–2022 gives the fitted line \\(y = 0.0617x + 7.046\\) with \\(R^2 = 0.0007\\). Is the relationship as expected? Give two reasons.\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\nWhat the data say: the slope is almost zero and \\(R^2 \\approx 0\\). Over 1954–2022 there is no relationship between inflation and growth.\nIs it expected? Largely yes, for long samples. Two reasons:\n\nThe long-run Phillips curve is vertical. Over long periods money and inflation don’t affect real growth, so we shouldn’t expect a stable positive slope.\nDemand and supply shocks pull in opposite directions. Demand shocks move inflation and growth in the same direction (positive slope); supply shocks such as the 1970s oil crises move them in opposite directions (stagflation, negative slope). Mixing both washes out the correlation.\n\nYou could also mention regime changes / shifting expectations: Portugal went through the dictatorship, the 1974 revolution, high inflation in the 1980s, joining the EEC, and the euro in 1999. Expected inflation \\(\\pi^e\\) changed a lot, so the short-run curve kept shifting (the Lucas critique). And the x-axis is growth, not the output gap, which is what the Phillips curve actually uses.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/02-phillips.html#summary",
+    "href": "sergio/01-evidence/02-phillips.html#summary",
+    "title": "1.2 Money, output and the Phillips curve",
+    "section": "Summary",
+    "text": "Summary\n\n\nShort run: sticky prices/wages let money raise output and inflation together (upward-sloping AS).\nLong run: money only affects prices, so the long-run Phillips curve is vertical (Taylor 1996).\n\\(\\pi_t = \\pi^e_t + \\lambda(\\ln Y_t - \\ln\\bar Y_t) + \\varepsilon^s_t\\): the curve shifts with expectations.\nThe money–output correlation is much weaker and less robust than the money–inflation one.\n\n\nSources: Lecture 1 slides (Lagoa), “Money, inflation and the growth rate of real output”; Walsh (2017), ch. 1.2.\nNext: 1.3 Timing and Granger causality →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.2 Money, output and the Phillips curve"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html",
+    "href": "sergio/01-evidence/06-identification.html",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "",
+    "text": "You hear a chord, two notes played at once. Can you tell which notes they were if you only know the total loudness and how the sound co-moves across two microphones? Not without an extra assumption. VARs face exactly this problem.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html#innovations-are-mixtures",
+    "href": "sergio/01-evidence/06-identification.html#innovations-are-mixtures",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "Innovations are mixtures",
+    "text": "Innovations are mixtures\nThe VAR innovations \\(u_{yt}, u_{xt}\\) are forecast errors. Each one can be a mix of two independent, economically meaningful shocks:\n\n\\(e_{yt}\\): a shock to output (demand, technology, …)\n\\(e_{xt}\\): a monetary policy shock ← this is the one we want\n\n\\[\n\\begin{bmatrix} u_{yt} \\\\ u_{xt} \\end{bmatrix}\n= \\begin{bmatrix} e_{yt} + \\theta e_{xt} \\\\ \\phi e_{yt} + e_{xt} \\end{bmatrix}\n= \\underbrace{\\begin{bmatrix} 1 & \\theta \\\\ \\phi & 1 \\end{bmatrix}}_{B}\\begin{bmatrix} e_{yt} \\\\ e_{xt} \\end{bmatrix}\n\\]\n\n\\(\\theta\\): how much the policy shock moves output in the same period.\n\\(\\phi\\): how much the output shock moves policy in the same period (the central bank reacting immediately).\n\n\n\n\n\n\n\n\n\n\n\\(u\\) (innovations)\n\\(e\\) (structural shocks)\n\n\n\n\nWhat it is\nforecast errors from the VAR\nshocks with economic meaning\n\n\nCorrelated?\nyes, in general\nno, independent by assumption\n\n\nCan we estimate it directly?\nyes, VAR residuals\nno, only via \\(u = Be\\) once \\(B\\) is known\n\n\n\nThe problem: we estimate \\(u_{xt}\\), but unless \\(\\phi = 0\\) it contains both shocks, so it isn’t a pure policy shock. Likewise \\(u_{yt}\\) isn’t a pure output shock unless \\(\\theta = 0\\). The VAR is not identified.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html#see-it-how-mixing-creates-correlation",
+    "href": "sergio/01-evidence/06-identification.html#see-it-how-mixing-creates-correlation",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "See it: how mixing creates correlation",
+    "text": "See it: how mixing creates correlation\n\nTwo uncorrelated shock clouds (\\(e_y, e_x\\)) are sheared by the matrix \\(B\\) into a correlated cloud (\\(u_y, u_x\\)). All we see in the data is the final, tilted cloud.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html#counting-knowns-vs-unknowns",
+    "href": "sergio/01-evidence/06-identification.html#counting-knowns-vs-unknowns",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "Counting: knowns vs unknowns",
+    "text": "Counting: knowns vs unknowns\nWe can’t use means to recover \\(B\\): all the shocks have mean zero, so means carry no information. We use variances and covariances.\nSince \\(u = Be\\), the variance–covariance matrices satisfy (see matrices):\n\\[\n\\Sigma_u = B\\,\\Sigma_e\\,B'\n\\]\nLet \\(\\sigma_y^2 = \\text{Var}(e_y)\\), \\(\\sigma_x^2 = \\text{Var}(e_x)\\). Writing it out element by element (using independence of \\(e_y\\) and \\(e_x\\)):\n\\[\n\\begin{aligned}\n\\text{Var}(u_y) &= \\text{Var}(e_y + \\theta e_x) = \\sigma_y^2 + \\theta^2\\sigma_x^2 \\\\\n\\text{Var}(u_x) &= \\text{Var}(\\phi e_y + e_x) = \\phi^2\\sigma_y^2 + \\sigma_x^2 \\\\\n\\text{Cov}(u_y,u_x) &= \\text{Cov}(e_y + \\theta e_x,\\ \\phi e_y + e_x) = \\phi\\sigma_y^2 + \\theta\\sigma_x^2\n\\end{aligned}\n\\]\n\nKnowns (from data): 3 numbers: \\(\\text{Var}(u_y)\\), \\(\\text{Var}(u_x)\\), \\(\\text{Cov}(u_y,u_x)\\).\nUnknowns: 4 numbers: \\(\\theta, \\phi, \\sigma_y^2, \\sigma_x^2\\).\n\n3 equations, 4 unknowns → infinitely many solutions. We need one more restriction.\n\n\n\n\n\n\nSlide typo alert: the slide says \\(\\Sigma_u\\) is “a diagonal matrix”. It’s actually \\(\\Sigma_e\\) that is diagonal (structural shocks are uncorrelated). \\(\\Sigma_u\\) is generally not diagonal, which is why the innovations are correlated.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html#two-classic-restrictions",
+    "href": "sergio/01-evidence/06-identification.html#two-classic-restrictions",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "Two classic restrictions",
+    "text": "Two classic restrictions\n\n\n\n\n\n\n\n\nRestriction\nMeaning\nEconomic story\n\n\n\n\n\\(\\phi = 0\\)\npolicy doesn’t react to output within the period (only at \\(t+1\\))\nthe central bank sees output data with a lag\n\n\n\\(\\theta = 0\\)\noutput doesn’t react to policy within the period (only at \\(t+1\\))\nfirms’ production plans are set in advance\n\n\n\nSolving with \\(\\phi = 0\\): the equations become\n\\[\n\\text{Var}(u_x) = \\sigma_x^2, \\qquad \\text{Cov}(u_y,u_x) = \\theta\\sigma_x^2, \\qquad \\text{Var}(u_y) = \\sigma_y^2 + \\theta^2\\sigma_x^2\n\\]\nso step by step: \\(\\;\\sigma_x^2 = \\text{Var}(u_x)\\), \\(\\;\\theta = \\dfrac{\\text{Cov}(u_y,u_x)}{\\text{Var}(u_x)}\\), \\(\\;\\sigma_y^2 = \\text{Var}(u_y) - \\theta^2\\sigma_x^2\\). Identified!\n\nSuppose the data give \\(\\text{Var}(u_y) = 2\\), \\(\\text{Var}(u_x) = 4\\), \\(\\text{Cov}(u_y,u_x) = 2\\). Assuming \\(\\phi = 0\\), what is \\(\\theta\\)?\n\n\\(\\theta = \\text{Cov}/\\text{Var}(u_x) = 2/4 = 0.5\\). Then \\(\\sigma_x^2 = 4\\) and \\(\\sigma_y^2 = 2 - 0.5^2\\cdot 4 = 1\\).\n\n\nImportant: every identifying restriction is somewhat subjective. It should be justified by economic theory and by the data frequency: “no reaction within the period” is plausible for a month or a quarter, not for a year.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html#try-it-the-restriction-changes-the-answer",
+    "href": "sergio/01-evidence/06-identification.html#try-it-the-restriction-changes-the-answer",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "Try it: the restriction changes the answer",
+    "text": "Try it: the restriction changes the answer\nPick the true \\(\\theta\\) and \\(\\phi\\) (normally unknown!). The widget computes what an econometrician would conclude under each restriction, and the resulting impulse response of output to a policy shock (VAR lag dynamics fixed at \\(a_1{=}0.5, a_2{=}{-0.5}, b_1{=}0.3, b_2{=}0.8\\)).\n\n\n\nCode\nimport {irf2} from \"../../js/helpers.js\"\nviewof thT = Inputs.range([-1, 1], {value: -0.3, step: 0.05, label: \"true θ (policy → output, same period)\"})\nviewof phT = Inputs.range([-1, 1], {value: 0.5, step: 0.05, label: \"true φ (output → policy, same period)\"})\nident = {\n  const sy2 = 1, sx2 = 1;\n  const Vy = sy2 + thT ** 2 * sx2, Vx = phT ** 2 * sy2 + sx2, C = phT * sy2 + thT * sx2;\n  // restriction phi = 0\n  const sx2a = Vx, tha = C / Vx;\n  // restriction theta = 0\n  const sy2b = Vy, phb = C / Vy, sx2b = Vx - phb ** 2 * sy2b;\n  return {Vy, Vx, C,\n    rows: [\n      {method: \"Truth\", theta: thT, phi: phT, sx: 1},\n      {method: \"Assume φ = 0\", theta: tha, phi: 0, sx: Math.sqrt(sx2a)},\n      {method: \"Assume θ = 0\", theta: 0, phi: phb, sx: Math.sqrt(sx2b)}\n    ]};\n}\nmd`Data the econometrician sees: Var(u_y) = **${ident.Vy.toFixed(2)}**, Var(u_x) = **${ident.Vx.toFixed(2)}**, Cov = **${ident.C.toFixed(2)}**`\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nInputs.table(ident.rows, {format: {theta: x =&gt; x.toFixed(2), phi: x =&gt; x.toFixed(2), sx: x =&gt; x.toFixed(2)},\n  header: {method: \"\", theta: \"θ\", phi: \"φ\", sx: \"σₓ (size of policy shock)\"}})\n\n\n\n\n\n\n\n\n\nCode\nirfs = ident.rows.flatMap(r =&gt; irf2([[0.5, -0.5], [0.3, 0.8]], [[1, r.theta], [r.phi, 1]], 1, 16)\n  .map(d =&gt; ({...d, y: d.y * r.sx, method: r.method})))\nPlot.plot({\n  width: 640, height: 280, grid: true,\n  x: {label: \"quarters after a one-s.d. policy shock →\"}, y: {label: \"↑ output response\"},\n  color: {legend: true, domain: [\"Truth\", \"Assume φ = 0\", \"Assume θ = 0\"], range: [\"#212529\", \"#4c6ef5\", \"#e8590c\"]},\n  marks: [Plot.ruleY([0]), Plot.line(irfs, {x: \"h\", y: \"y\", stroke: \"method\", strokeWidth: 2.5,\n    strokeDasharray: d =&gt; d.method === \"Truth\" ? \"4,3\" : null})]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSet true \\(\\phi = 0\\): the “φ = 0” line matches the truth exactly. Set true \\(\\phi = 0.5\\): both restrictions are wrong, and they give different stories about monetary policy from the same data. That’s why identification is the most debated part of VAR work.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html#check-yourself",
+    "href": "sergio/01-evidence/06-identification.html#check-yourself",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "Check yourself",
+    "text": "Check yourself\n\nWhy can’t we identify \\(B\\) from the VAR residuals without extra assumptions?\n\nBecause the residuals have mean zero\nBecause OLS is biased in VARs\nBecause \\(\\Sigma_u\\) gives only 3 distinct numbers but there are 4 unknowns (\\(\\theta, \\phi, \\sigma_y^2, \\sigma_x^2\\))\nBecause \\(B\\) is not invertible\n\n\nThat’s the counting argument. (Mean zero is why we can’t use means, but the core reason is 3 equations vs 4 unknowns.)\n\n\n\nA study with quarterly data assumes the central bank does not react to output in the same quarter. This restriction is:\n\n\\(\\phi = 0\\)\n\\(\\theta = 0\\)\n\\(\\theta = \\phi\\)\n\\(\\sigma_x = 0\\)\n\n\n\\(\\phi\\) is the same-period reaction of policy (\\(u_x\\)) to the output shock (\\(e_y\\)). Setting it to zero says “policy reacts to output only from \\(t+1\\)”.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/06-identification.html#summary",
+    "href": "sergio/01-evidence/06-identification.html#summary",
+    "title": "1.6 Identification: finding the policy shock",
+    "section": "Summary",
+    "text": "Summary\n\n\nVAR innovations \\(u\\) are mixtures of structural shocks \\(e\\): \\(u = Be\\). The \\(e\\)’s have economic meaning, are uncorrelated, and include the policy shock \\(e_x\\).\n\\(\\Sigma_u = B\\Sigma_e B'\\) gives 3 knowns but there are 4 unknowns, so the model is not identified.\nAdd a restriction: \\(\\phi = 0\\) (policy doesn’t react within the period) or \\(\\theta = 0\\) (output doesn’t react within the period).\nRestrictions are subjective: justify them with theory and data frequency. Different restrictions → different results.\n\n\nSources: Lecture 1 slides (Lagoa), “No identification in the VAR model”, “Identification of the structural shocks”; Walsh (2017), ch. 1.3.4.\nNext: 1.7 What VARs found, and the puzzles →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.6 Identification: finding the policy shock"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/10-review.html",
+    "href": "sergio/01-evidence/10-review.html",
+    "title": "1.10 Review, exercises and the exam",
+    "section": "",
+    "text": "This page isn’t step-by-step: it’s for revision. Try each question yourself first, then open the model answer.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.10 Review, exercises and the exam"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/10-review.html#the-big-picture-in-6-lines",
+    "href": "sergio/01-evidence/10-review.html#the-big-picture-in-6-lines",
+    "title": "1.10 Review, exercises and the exam",
+    "section": "The big picture in 6 lines",
+    "text": "The big picture in 6 lines\n\n\nLong run: money affects prices, not output (quantity theory; vertical long-run Phillips curve).\nShort run: policy shocks have a hump-shaped effect on output, peaking after a lag of up to ~3 years. Prices react even later.\nCorrelations, timing and Granger causality can’t prove causation (reverse causality, endogenous money).\nLucas critique: reduced-form coefficients depend on the policy rule. You can’t use them to evaluate new policies.\nVARs identify policy shocks with restrictions on \\(B\\) (\\(u = Be\\)); results depend on the restriction (puzzles: liquidity, price).\nMain conclusion: we need theory (microfounded DSGE/NK models) to assess monetary policy → Part 2.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.10 Review, exercises and the exam"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/10-review.html#mixed-quiz",
+    "href": "sergio/01-evidence/10-review.html#mixed-quiz",
+    "title": "1.10 Review, exercises and the exam",
+    "section": "Mixed quiz",
+    "text": "Mixed quiz\n\nMoney growth and inflation have a cross-country correlation of about 0.95. This shows:\n\nMoney causes inflation\nStrong support for the quantity theory, but not causality by itself\nThat the Phillips curve is vertical\nThat velocity is constant\n\n\nSee 1.1. The central bank may be accommodating other shocks.\n\n\n\n“Money Granger-causes output” means:\n\nMoney is the main cause of output fluctuations\nOutput Granger-causes money\nMoney has a long-run effect on output\nPast money helps predict output beyond what past output already predicts\n\n\nPredictive content only. See 1.3.\n\n\n\nIn \\(u = Be\\) with \\(B = \\begin{bmatrix}1&\\theta\\\\ \\phi&1\\end{bmatrix}\\), the restriction “output doesn’t respond to policy within the period” is:\n\n\\(\\theta = 0\\)\n\\(\\phi = 0\\)\n\\(\\theta = 1\\)\n\\(\\Sigma_u\\) diagonal\n\n\n\\(\\theta\\) multiplies the policy shock \\(e_x\\) in the output innovation \\(u_y\\). See 1.6.\n\n\n\nThe price puzzle is:\n\nPrices fall after a money supply increase\nPrices don’t respond to any shock\nPrices rise after a contractionary interest rate shock\nInterest rates rise after a money supply increase\n\n\nThe last option is the liquidity puzzle. See 1.7.\n\n\n\nThe main advantage of DSGE models over VARs is that they:\n\nFit the data better\nCan evaluate changes in policy rules, because their parameters are structural\nNeed no identifying assumptions\nDon’t use expectations\n\n\nSee 1.8.\n\n\n\nThe main disadvantage of event studies is:\n\nThey need annual data\nThey suffer from strong reverse causality\nThey can’t be estimated by OLS\nThe event may be anticipated, so the measured effect on the day is close to zero\n\n\nSee 1.9.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.10 Review, exercises and the exam"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/10-review.html#exam-2018-question-1",
+    "href": "sergio/01-evidence/10-review.html#exam-2018-question-1",
+    "title": "1.10 Review, exercises and the exam",
+    "section": "Exam 2018, Question 1",
+    "text": "Exam 2018, Question 1\n(2.5 points out of 20.)\n\n\n\n\n\n\na) Explain the difference between an anticipated monetary policy and an unanticipated monetary policy. Indicate an equation for each type of policy.\n\n\n\n\n\n\n\n\n\nTipModel answer (a)\n\n\n\n\n\nSuppose the central bank sets money according to the rule \\(m_t = \\pi_1 m_{t-1} + \\pi_2 z_{t-1} + v_t\\).\n\nAnticipated (systematic) policy is the part agents can predict from the known rule and past information: \\(\\;E_{t-1} m_t = \\pi_1 m_{t-1} + \\pi_2 z_{t-1}\\). It’s like a Taylor rule.\nUnanticipated policy is the unpredictable surprise (shock): \\(\\;v_t = m_t - \\pi_1 m_{t-1} - \\pi_2 z_{t-1}\\).\n\n\n\n\n\n\n\n\n\n\nb) Relate the Lucas critique to the effectiveness of anticipated and unanticipated monetary policy.\n\n\n\n\n\n\n\n\n\nTipModel answer (b)\n\n\n\n\n\n\nEffectiveness: with rational expectations, anticipated policy is built into wages and prices (\\(M\\uparrow \\Rightarrow W, P\\uparrow\\) together, \\(W/P\\) unchanged), so it is ineffective for output. Only unanticipated policy (surprises) changes \\(W/P\\), employment and output: \\(M\\uparrow \\Rightarrow P\\uparrow \\Rightarrow W/P\\downarrow \\Rightarrow L^D\\uparrow \\Rightarrow Y\\uparrow\\).\nLucas critique: because expectations depend on the policy rule, the coefficients of reduced-form equations (e.g. eq. 1.6: \\(-d_0\\pi_1\\), \\(d_2 - d_0\\pi_2\\)) depend on the rule’s parameters. If the rule (the anticipated part) changes, the estimated relationships change. So an equation estimated under one rule can’t be used to predict the effects of a new anticipated policy. This is why the anticipated part of policy (lag coefficients in a VAR) is subject to the critique, while VARs focus on unanticipated shocks.\n\n\n\n\n\n\n\n\n\n\nc) Suppose we estimate \\(y_t = y_0 + d_0 m_t + u_t\\) and \\(m_t\\) comes out statistically significant. Does this mean that anticipated monetary policy affects output? Make a short mathematical proof.\n\n\n\n\n\n\n\n\n\nTipModel answer (c)\n\n\n\n\n\nNo. Even if only the surprise matters, \\(m_t\\) will be significant, because \\(m_t\\) contains the surprise.\nProof. Let the truth be that only unanticipated money matters, with the rule \\(m_t = \\pi_1 m_{t-1} + v_t\\) (with \\(|\\pi_1|&lt;1\\), and \\(v_t\\) i.i.d. with variance \\(\\sigma_v^2\\)):\n\\[\ny_t = y_0 + d_0 v_t + u_t\n\\]\nSubstitute \\(v_t = m_t - \\pi_1 m_{t-1}\\):\n\\[\ny_t = y_0 + d_0 m_t - d_0\\pi_1 m_{t-1} + u_t\n\\]\nSo \\(m_t\\) enters with coefficient \\(d_0 \\neq 0\\), although only \\(v_t\\) matters. In the short regression of \\(y_t\\) on \\(m_t\\) alone, the OLS slope converges to\n\\[\n\\frac{\\text{Cov}(y_t, m_t)}{\\text{Var}(m_t)} = \\frac{d_0\\,\\text{Cov}(v_t, m_t)}{\\text{Var}(m_t)} = \\frac{d_0\\,\\sigma_v^2}{\\sigma_v^2/(1-\\pi_1^2)} = d_0(1-\\pi_1^2) \\neq 0,\n\\]\nusing \\(\\text{Cov}(v_t, m_t) = \\text{Cov}(v_t, \\pi_1 m_{t-1} + v_t) = \\sigma_v^2\\) (past money is uncorrelated with today’s shock) and \\(\\text{Var}(m_t) = \\sigma_v^2/(1-\\pi_1^2)\\) for an AR(1).\nHence \\(m_t\\) is significant because of its unanticipated component. The regression can’t separate anticipated from unanticipated policy. Also note that the coefficient depends on the policy parameter \\(\\pi_1\\): the Lucas critique.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.10 Review, exercises and the exam"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/10-review.html#exercises-2018-exercise-sheet-section-1",
+    "href": "sergio/01-evidence/10-review.html#exercises-2018-exercise-sheet-section-1",
+    "title": "1.10 Review, exercises and the exam",
+    "section": "Exercises (2018 exercise sheet, section 1)",
+    "text": "Exercises (2018 exercise sheet, section 1)\n\n\n\n\n\n\n1. Assume output only depends on unpredicted money: \\(y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t\\), with \\(v_t = m_t - \\pi_2 z_{t-1}\\). Explain why it’s difficult to assess with a regression whether the unpredicted or the predicted movement in money supply affects output.\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\nSubstitute \\(v_t\\): \\(\\;y_t = y_0 + d_0 m_t + d_1 z_t + (d_2 - d_0\\pi_2) z_{t-1} + u_t\\).\nA regression of \\(y_t\\) on \\(m_t, z_t, z_{t-1}\\) finds a significant coefficient \\(d_0\\) on total money \\(m_t\\) (predicted + unpredicted), so it looks like money in general matters. And the coefficient on \\(z_{t-1}\\), \\(d_2 - d_0\\pi_2\\), mixes the structural effect \\(d_2\\) with the policy parameter \\(\\pi_2\\): we can’t tell whether \\(z_{t-1}\\) matters directly or through policy. The same regression is consistent with “only surprises matter” and “all money matters”. Without knowing the policy rule, the two are observationally equivalent. See 1.4.\n\n\n\n\n\n\n\n\n\n2. Explain the contribution of the Lucas critique to the way estimated equations are used to measure monetary policy. In response, which models have been developed to assess different monetary policy rules?\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\nContribution: estimated reduced-form equations embed agents’ expectations, which depend on the policy rule. Their coefficients aren’t invariant to policy, so they can’t be used to simulate the effects of a new rule or regime. It also means you should test for structural breaks around regime changes, and model expectations explicitly (e.g. \\(\\pi^e_t\\) in the Phillips curve).\nResponse: DSGE models (New Keynesian): microfounded (households and firms optimise), with rational expectations and nominal rigidities. Their parameters (preferences, technology: \\(A_1, A_2, B\\)) are structural, so you can change the policy rule (\\(C_1, C_2\\) in \\(i_t = C_1Y_t + C_2X_t + v_t\\)) and evaluate it. They’re estimated by matching VAR IRFs (Christiano, Eichenbaum and Evans 2005) or by Bayesian methods (Smets and Wouters 2003).\n\n\n\n\n\n\n\n\n\n3. In the two-variable VAR with \\(u = Be\\), \\(B = \\begin{bmatrix}1&\\theta\\\\\\phi&1\\end{bmatrix}\\): (i) Explain the difference between structural shocks and \\(u_{it}\\). (ii) Explain why we need restrictions on \\(B\\) to identify the structural shocks, and give an example of a restriction.\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\n(i) \\(u_{it}\\) are the VAR innovations: one-step-ahead forecast errors, estimated as residuals. They’re generally correlated and are mixtures of underlying shocks (\\(u_{yt} = e_{yt} + \\theta e_{xt}\\), \\(u_{xt} = \\phi e_{yt} + e_{xt}\\)). The structural shocks \\(e_{yt}, e_{xt}\\) are uncorrelated and have economic meaning: \\(e_{xt}\\) is the monetary policy shock. Unless \\(\\phi = 0\\), \\(u_{xt}\\) is not a pure policy shock.\n(ii) From \\(u = Be\\): \\(\\Sigma_u = B\\Sigma_e B'\\). The data give 3 moments (\\(\\text{Var}(u_y), \\text{Var}(u_x), \\text{Cov}(u_y,u_x)\\)), but there are 4 unknowns (\\(\\theta, \\phi, \\sigma^2_{e_y}, \\sigma^2_{e_x}\\)). One restriction is needed. Example: \\(\\phi = 0\\), so policy doesn’t react to output shocks within the period (e.g. because output data are released with a lag). Then \\(\\sigma^2_{e_x} = \\text{Var}(u_x)\\), \\(\\theta = \\text{Cov}(u_y,u_x)/\\text{Var}(u_x)\\), \\(\\sigma^2_{e_y} = \\text{Var}(u_y) - \\theta^2\\sigma^2_{e_x}\\). (Alternatively \\(\\theta = 0\\): output doesn’t respond to policy within the period.) Restrictions should come from economic theory and suit the data frequency. See 1.6.\n\n\n\n\n\n\n\n\n\n4. Explain the liquidity and Fisher effects of money supply.\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\nLiquidity effect (short run, prices fixed): money-market equilibrium \\(M/P = L(i, Y)\\), with \\(L\\) decreasing in \\(i\\). If \\(M\\uparrow\\) with \\(P\\) (and \\(Y\\)) fixed, the nominal interest rate must fall so that people willingly hold the extra money.\nFisher effect (long run): \\(i = r + \\pi^e\\). A permanent rise in money growth raises inflation and expected inflation one-for-one, leaving the real rate \\(r\\) unchanged, so the nominal rate rises one-for-one.\nSo more money growth lowers \\(i\\) at first and raises it in the long run. Eichenbaum’s (1992) VAR found rates rising after an M1 shock, the liquidity puzzle. See 1.7.\n\n\n\n\n\n\n\n\n\n5. Describe the main issues normally found in estimating a VAR to assess monetary policy.\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\n\nSpecification (Cochrane 1998): lag length; detrending (levels vs differences); ordering/identifying restrictions (which variables don’t react within the period); choice of variables.\nPolicy instrument: money supply, reserves or interest rate. The interest rate gives better results for output.\nOmitted information → price puzzle: include forward-looking variables (commodity prices, exchange rate) that the central bank uses.\nData frequency: contemporaneous zero restrictions need short periods (monthly/quarterly).\nStability: effects may change over time, so test for structural breaks.\nShocks vs rules: VARs capture unanticipated shocks. Systematic policy shows up in lag coefficients that are subject to the Lucas critique (though Rudebusch 2005 finds this is not severe in practice).\n\n\n\n\n\n\n\n\n\n\n6. (Lecture slides) We estimate \\(y_t = y_0 + d_0 m_t - d_1 m_{t-1} + d_2 z_t + d_3 z_{t-1} + u_t\\) and \\(m_t\\) is statistically significant. Does this mean that anticipated monetary policy affects output?\n\n\n\n\n\n\n\n\n\nTipModel answer\n\n\n\n\n\nNo. This is the form of eq. (1.6) that arises even when only unanticipated money matters: substituting \\(v_t = m_t - \\pi_1 m_{t-1} - \\pi_2 z_{t-1}\\) into \\(y_t = y_0 + d_0 v_t + \\dots\\) gives a significant coefficient on \\(m_t\\) (and \\(-d_0\\pi_1\\) on \\(m_{t-1}\\)). Significance of \\(m_t\\) is equally consistent with “only surprises matter”. Same logic as Exam 2018 Q1(c) above.\n\n\n\nAlso see the exercises on 1.2 (Portugal scatter), 1.4 (1990 vs 1999) and 1.9 (forward guidance).",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.10 Review, exercises and the exam"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/05-var.html",
+    "href": "sergio/01-evidence/05-var.html",
+    "title": "1.5 Vector autoregressions (VARs)",
+    "section": "",
+    "text": "The central bank unexpectedly raises the interest rate by 1 point. What happens to output next quarter? In a year? In three years? A VAR is the workhorse tool for answering this.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.5 Vector autoregressions (VARs)"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/05-var.html#why-a-var",
+    "href": "sergio/01-evidence/05-var.html#why-a-var",
+    "title": "1.5 Vector autoregressions (VARs)",
+    "section": "Why a VAR?",
+    "text": "Why a VAR?\nSingle equations like the Granger regression treat money as if it were set from outside. But output and policy affect each other: policy reacts to output, and output reacts to policy. A vector autoregression (VAR) models them jointly:\n\nVector: several variables at once (output and policy).\nAuto-regression: each variable is regressed on the past (lags) of all the variables.\n\nWhat it’s good for: the effects of unexpected monetary policy shocks. What it’s not good for: evaluating expected/systematic policy changes (remember the Lucas critique).",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.5 Vector autoregressions (VARs)"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/05-var.html#the-simplest-var-two-variables-one-lag",
+    "href": "sergio/01-evidence/05-var.html#the-simplest-var-two-variables-one-lag",
+    "title": "1.5 Vector autoregressions (VARs)",
+    "section": "The simplest VAR: two variables, one lag",
+    "text": "The simplest VAR: two variables, one lag\n\\[\n\\begin{aligned}\ny_t &= a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}\\\\\nx_t &= b_0 + b_1 y_{t-1} + b_2 x_{t-1} + u_{xt}\n\\end{aligned}\n\\]\n\n\n\n\n\n\n\nSymbol\nMeaning\n\n\n\n\n\\(y_t\\)\nlog of real output\n\n\n\\(x_t\\)\nmonetary policy indicator: an interest rate, the money supply, etc.\n\n\n\\(a_2\\)\nhow last period’s policy affects output today\n\n\n\\(b_1\\)\nhow the central bank reacts to last period’s output (the policy rule!)\n\n\n\\(u_{yt}, u_{xt}\\)\ninnovations: the parts we couldn’t predict from the past (“surprises”), serially independent\n\n\n\nEach equation is a plain regression, estimated by OLS one equation at a time.\n\nThe compact form\nThe slides write the general VAR as\n\\[\n\\begin{bmatrix} y_t \\\\ x_t \\end{bmatrix} = A(L)\\begin{bmatrix} y_{t-1} \\\\ x_{t-1} \\end{bmatrix} + \\begin{bmatrix} u_{yt} \\\\ u_{xt} \\end{bmatrix}\n\\]\nwhere \\(A(L)\\) is a matrix polynomial in the lag operator \\(L\\). That sounds scary, but it’s just bookkeeping:\n\n\\(L\\) means “go back one period”: \\(L x_t = x_{t-1}\\), \\(\\;L^2 x_t = x_{t-2}\\).\n\\(A(L) = a_0 + a_1 L + a_2 L^2 + \\dots\\), so \\(A(L)x_t = a_0 x_t + a_1 x_{t-1} + a_2 x_{t-2} + \\dots\\)\nWith matrices \\(a_i\\) (2×2), this packs “all lags of both variables in both equations” into one symbol. (Matrices refresher: Math toolkit: matrices.)",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.5 Vector autoregressions (VARs)"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/05-var.html#impulse-response-functions",
+    "href": "sergio/01-evidence/05-var.html#impulse-response-functions",
+    "title": "1.5 Vector autoregressions (VARs)",
+    "section": "Impulse response functions",
+    "text": "Impulse response functions\nThe main output of a VAR is the impulse response function (IRF): the path of each variable after a one-time shock of size 1, holding all other shocks at zero.\n\nCompute it by hand. Take \\(a_1 = 0.5,\\ a_2 = -0.5,\\ b_1 = 0,\\ b_2 = 0.8\\) (constants don’t matter for IRFs). Shock the policy variable: \\(x_0 = 1\\), \\(y_0 = 0\\).\n\n\n\n\n\n\n\n\nPeriod\n\\(y_t = 0.5\\,y_{t-1} - 0.5\\,x_{t-1}\\)\n\\(x_t = 0\\cdot y_{t-1} + 0.8\\,x_{t-1}\\)\n\n\n\n\n0\n0 (shock hits \\(x\\) only)\n1\n\n\n1\n\\(0.5(0) - 0.5(1) = -0.5\\)\n\\(0.8(1) = 0.8\\)\n\n\n2\n?\n\\(0.8(0.8) = 0.64\\)\n\n\n\n\nFill in the missing cell: what is \\(y_2\\)?\n\n\\(y_2 = 0.5\\,y_1 - 0.5\\,x_1 = 0.5(-0.5) - 0.5(0.8) = -0.25 - 0.40 = -0.65\\). Output keeps falling for a while: the effect builds up before it fades. That’s the famous hump shape.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.5 Vector autoregressions (VARs)"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/05-var.html#try-it-build-your-own-var",
+    "href": "sergio/01-evidence/05-var.html#try-it-build-your-own-var",
+    "title": "1.5 Vector autoregressions (VARs)",
+    "section": "Try it: build your own VAR",
+    "text": "Try it: build your own VAR\n\n\n\nCode\nimport {irf2} from \"../../js/helpers.js\"\nviewof a1 = Inputs.range([0, 0.95], {value: 0.5, step: 0.05, label: \"a₁: output persistence\"})\nviewof a2 = Inputs.range([-1, 1], {value: -0.5, step: 0.05, label: \"a₂: effect of policy on output\"})\nviewof b1 = Inputs.range([-1, 1], {value: 0, step: 0.05, label: \"b₁: policy reaction to output\"})\nviewof b2 = Inputs.range([0, 0.95], {value: 0.8, step: 0.05, label: \"b₂: policy persistence\"})\nirf = irf2([[a1, a2], [b1, b2]], [[1, 0], [0, 1]], 1, 20)\neig = {\n  const tr = a1 + b2, det = a1 * b2 - a2 * b1, disc = tr * tr - 4 * det;\n  return disc &gt;= 0 ? Math.max(Math.abs((tr + Math.sqrt(disc)) / 2), Math.abs((tr - Math.sqrt(disc)) / 2)) : Math.sqrt(det);\n}\nPlot.plot({\n  width: 640, height: 300, grid: true,\n  x: {label: \"quarters after the shock →\"}, y: {label: \"↑ response\"},\n  color: {legend: true, domain: [\"output y\", \"policy rate x\"], range: [\"#e8590c\", \"#4c6ef5\"]},\n  marks: [\n    Plot.ruleY([0]),\n    Plot.line(irf, {x: \"h\", y: \"x\", stroke: () =&gt; \"policy rate x\", strokeWidth: 2.5, marker: \"dot\"}),\n    Plot.line(irf, {x: \"h\", y: \"y\", stroke: () =&gt; \"output y\", strokeWidth: 2.5, marker: \"dot\"})\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCode\nmd`${eig &lt; 1 ? `✅ **Stable** (largest root ${eig.toFixed(2)} &lt; 1): shocks die out.` : `⚠️ **Unstable/explosive** (largest root ${eig.toFixed(2)} ≥ 1): shocks never die out, so this isn't a sensible economy.`}`\n\n\n\n\n\n\n\n\n\n\nThings to try:\n\nSet b₁ = 0.4 (the central bank raises rates when output is high). Output falls, so the rate falls back faster: policy and output interact.\nSet a₂ = 0 (policy doesn’t affect output). Output doesn’t move at all.\nPush a₁ and b₂ close to 1 with large cross-effects and the system can become explosive.\n\n\nIn a VAR, what is the innovation \\(u_{yt}\\)?\n\nThe true effect of monetary policy on output\nThe one-period-ahead forecast error for output: what we couldn’t predict from the past\nThe constant term in the output equation\nThe lagged value of output\n\n\n\\(u_{yt} = y_t - (\\text{prediction from the past})\\). It is a mix of all kinds of surprises (to demand, technology, and policy), which is exactly the problem the next page deals with.",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.5 Vector autoregressions (VARs)"
+    ]
+  },
+  {
+    "objectID": "sergio/01-evidence/05-var.html#summary",
+    "href": "sergio/01-evidence/05-var.html#summary",
+    "title": "1.5 Vector autoregressions (VARs)",
+    "section": "Summary",
+    "text": "Summary\n\n\nA VAR regresses each variable on lags of all variables: \\(\\mathbf{Y}_t = A(L)\\mathbf{Y}_{t-1} + \\mathbf{u}_t\\).\n\\(L\\) is the lag operator: \\(Lx_t = x_{t-1}\\).\nImpulse response: the path of each variable after a one-time shock. Policy shocks typically have a hump-shaped effect on output.\nVARs are good for unexpected policy shocks, but not for systematic policy changes (Lucas critique).\nBut: the innovations \\(u\\) mix different shocks. To find the policy shock we need identification →\n\n\nSources: Lecture 1 slides (Lagoa), “The VAR model”; Walsh (2017), ch. 1.3.4.\nNext: 1.6 Identification →",
+    "crumbs": [
+      "Home",
+      "Sérgio · Part 1: Empirical evidence",
+      "1.5 Vector autoregressions (VARs)"
+    ]
+  },
+  {
+    "objectID": "toolkit/logs-growth.html",
+    "href": "toolkit/logs-growth.html",
+    "title": "Logs and growth rates",
+    "section": "",
+    "text": "Macroeconomists take logs of almost everything. Here’s why, in three facts.",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Logs and growth rates"
+    ]
+  },
+  {
+    "objectID": "toolkit/logs-growth.html#fact-1-logs-turn-products-into-sums",
+    "href": "toolkit/logs-growth.html#fact-1-logs-turn-products-into-sums",
+    "title": "Logs and growth rates",
+    "section": "Fact 1: logs turn products into sums",
+    "text": "Fact 1: logs turn products into sums\n\\[\n\\ln(a \\cdot b) = \\ln a + \\ln b, \\qquad \\ln\\!\\left(\\frac{a}{b}\\right) = \\ln a - \\ln b, \\qquad \\ln(a^k) = k\\ln a\n\\]\nSo \\(MV = PY\\) becomes \\(\\ln M + \\ln V = \\ln P + \\ln Y\\): a product becomes a sum, which is much easier to handle.",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Logs and growth rates"
+    ]
+  },
+  {
+    "objectID": "toolkit/logs-growth.html#fact-2-a-change-in-the-log-the-growth-rate",
+    "href": "toolkit/logs-growth.html#fact-2-a-change-in-the-log-the-growth-rate",
+    "title": "Logs and growth rates",
+    "section": "Fact 2: a change in the log ≈ the growth rate",
+    "text": "Fact 2: a change in the log ≈ the growth rate\nUsing calculus: \\(\\dfrac{d \\ln x}{dx} = \\dfrac{1}{x}\\), so a small change satisfies\n\\[\n\\Delta \\ln x \\approx \\frac{\\Delta x}{x} = \\text{growth rate of } x\n\\]\nExample: \\(x\\) goes from 100 to 103. Growth = 3%. \\(\\;\\ln 103 - \\ln 100 = 0.02956 \\approx 0.03\\). ✓\n\n\n\nCode\nviewof gr = Inputs.range([-50, 100], {value: 5, step: 1, label: \"True growth rate (%)\"})\nmd`Exact growth: **${gr}%** · Log difference: **${(100 * Math.log(1 + gr / 100)).toFixed(2)}%** · Error: **${(gr - 100 * Math.log(1 + gr / 100)).toFixed(2)}** pp`\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe approximation is excellent for small rates (a few %) and gets worse for big ones. Good enough for macro, where quarterly growth is small.",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Logs and growth rates"
+    ]
+  },
+  {
+    "objectID": "toolkit/logs-growth.html#fact-3-the-output-gap-in-logs-is-a-percentage",
+    "href": "toolkit/logs-growth.html#fact-3-the-output-gap-in-logs-is-a-percentage",
+    "title": "Logs and growth rates",
+    "section": "Fact 3: the output gap in logs is a percentage",
+    "text": "Fact 3: the output gap in logs is a percentage\n\\[\n\\ln Y_t - \\ln \\bar Y_t = \\ln\\!\\left(\\frac{Y_t}{\\bar Y_t}\\right) \\approx \\frac{Y_t - \\bar Y_t}{\\bar Y_t}\n\\]\nSo “\\(\\ln Y - \\ln \\bar Y = 0.02\\)” means output is about 2% above its natural level.",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Logs and growth rates"
+    ]
+  },
+  {
+    "objectID": "toolkit/logs-growth.html#combining-them-growth-of-a-product",
+    "href": "toolkit/logs-growth.html#combining-them-growth-of-a-product",
+    "title": "Logs and growth rates",
+    "section": "Combining them: growth of a product",
+    "text": "Combining them: growth of a product\nFrom Fact 1 then Fact 2: if \\(Z = X\\cdot Y\\), then \\(\\Delta\\ln Z = \\Delta\\ln X + \\Delta\\ln Y\\), i.e.\n\\[\n\\text{growth}(X\\cdot Y) \\approx \\text{growth}(X) + \\text{growth}(Y), \\qquad \\text{growth}(X/Y) \\approx \\text{growth}(X) - \\text{growth}(Y)\n\\]\n\nNominal GDP (\\(P\\cdot Y\\)) grows 5% and prices grow 3%. Approximately how much does real GDP \\(Y\\) grow (%)?\n\n\\(\\text{growth}(Y) \\approx \\text{growth}(PY) - \\text{growth}(P) = 5 - 3 = 2\\%\\).\n\n\nFurther reading: Chiang & Wainwright, ch. 10 (exponential and log functions), in books/math/chiang-4e.pdf.",
+    "crumbs": [
+      "Home",
+      "Math toolkit",
+      "Logs and growth rates"
+    ]
+  }
+]
