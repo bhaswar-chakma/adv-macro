@@ -1,0 +1,225 @@
+---
+title: "Lab 1.3: Timing and Granger causality"
+subtitle: "A hands-on version of note 1.3, in three short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done. The full written note is
+[1.3 Timing and Granger causality](../03-granger.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, clickOrder} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {rng, randn, olsFull} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Timing and reverse causality" gate="g1-predict"}
+### Predict first
+
+Christmas cards are sent **before** Christmas. Friedman and Schwartz (1963) found that money growth changes **before** output does,
+"after long and variable lags".
+
+[Does "X happens before Y" prove that X causes Y?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Yes: causes always come before effects", msg: "Causes do come first, but things that come first aren't always causes. Cards don't cause Christmas."},
+  {label: "No: people may act now because they expect Y", ok: true, msg: "Exactly: anticipation. That's King and Plosser's (1984) critique, next."},
+  {label: "Only if the lag is longer than a year", msg: "The length of the lag doesn't fix the problem: anticipation can work over any horizon."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-order"}
+### Endogenous money (King and Plosser, 1984)
+
+Central banks set the **short-term interest rate**; the **money stock** (mostly bank deposits) is driven by banks too.
+When banks lend, they create new deposits, which is new money.
+
+[Click the steps of the reverse-causality story in order.]{.task}
+
+```{ojs}
+clickOrder("g1-order", {
+  items: [
+    {label: "Money rises", hint: "Money rises because of something banks do first."},
+    {label: "Output rises", hint: "The expansion arrives last: that's what makes money look like the cause."},
+    {label: "Firms and banks expect an expansion", hint: "Start with what people expect."},
+    {label: "Banks expand credit", hint: "Banks act on the expectation before money changes."}
+  ],
+  order: ["Firms and banks expect an expansion", "Banks expand credit", "Money rises", "Output rises"],
+  ok: "Expected Y↑ → credit↑ → M↑ (now) → Y↑ (later). Money moves first, but output is driving it.",
+  explain: "Expectation → bank credit → money → output.",
+  start: "Story:"})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-dir"}
+### Who causes whom?
+
+In the story you just built: expected expansion → banks expand credit → money rises → output rises.
+
+[In this story, what causes what?]{.task}
+
+```{ojs}
+choice("g1-dir", [
+  {label: "Money causes output", msg: "Money rises first, but only because of the expected expansion. Remove the expectation and money doesn't move."},
+  {label: "(Expected) output causes money", ok: true, msg: "Right: reverse causality. Timing alone would get the direction wrong."},
+  {label: "Neither is related", msg: "They are related: the expected expansion drives money."}
+], {explain: "<b>Expected output causes money</b>: reverse causality."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Friedman and Schwartz (1963): money moves before output.",
+  "King and Plosser (1984): banks create money in anticipation of expansions, so money can lead output without causing it.",
+  "Timing ≠ causality."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The Granger test" gate="g2-coef"}
+### The Granger regression
+
+Sims (1972) regressed output on its own past, the past of money, and the past of other variables:
+
+$$\begin{aligned} y_t = y_0 &+ \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i}\\ &+ \sum_{i=1}^{p} c_i\, z_{t-i} + e_t \end{aligned}$$
+
+$m$ **Granger-causes** $y$ if past money helps **predict** $y$ beyond what past $y$ and $z$ already tell us.
+
+[Which coefficients does the test set to zero under the null hypothesis?]{.task}
+
+```{ojs}
+choice("g2-coef", [
+  {label: "all the a_i (on lags of money)", ok: true, msg: "Yes: H₀: a₁ = … = a_p = 0, i.e. money's lags add nothing to the forecast."},
+  {label: "all the b_i (on lags of output)", msg: "The b_i are output's own past. We keep them: the question is whether money adds anything beyond them."},
+  {label: "all the c_i (on other variables)", msg: "The c_i are controls. The test is about money's lags."},
+  {label: "the constant y₀", msg: "The constant says nothing about money."}
+], {explain: "H₀: <b>a₁ = a₂ = … = a_p = 0</b>."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-p"}
+### How many restrictions?
+
+$H_0: a_1 = a_2 = \dots = a_p = 0$ is tested jointly with an **F-test**. With quarterly data, a common choice is $p = 4$ lags (one year).
+
+[With $p = 4$ lags of money, how many coefficients does $H_0$ set to zero?]{.task}
+
+```{ojs}
+numberBox("g2-p", 4, 0.001, {
+  hints: [[(x) => Math.abs(x - 8) < 0.001, "Only money's lags are restricted (a₁…a₄), not output's (b₁…b₄)."],
+          [(x) => Math.abs(x - 1) < 0.001, "It's a joint test of all the money lags at once."],
+          [(x) => Math.abs(x - 12) < 0.001, "Only the a's: output's and z's lags stay in."]],
+  hint: "Count a₁, …, a_p.",
+  explain: "a₁, a₂, a₃, a₄: <b>4</b> restrictions.",
+  ok: "4 restrictions: a₁ = a₂ = a₃ = a₄ = 0."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-pval"}
+### Reading the result
+
+The F-test for $H_0: a_1 = \dots = a_4 = 0$ gives a **p-value of 0.01**. (The p-value is the probability of an F this large if $H_0$ were true; below 0.05 we reject.)
+
+[What do you conclude?]{.task}
+
+```{ojs}
+choice("g2-pval", [
+  {label: "Reject H₀: money Granger-causes output", ok: true, msg: "Yes. But remember: that means money helps predict output, not that it causes it."},
+  {label: "Don't reject H₀: money doesn't help predict output", msg: "0.01 < 0.05, so we do reject H₀."},
+  {label: "Money causes output", msg: "Careful: rejecting H₀ shows predictive power only (Christmas cards Granger-cause Christmas)."}
+], {explain: "p = 0.01 < 0.05: <b>reject H₀</b>. Money helps predict output."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g7-sim"}
+### Fool the test
+
+A simulated economy where **banks anticipate output**: money today responds to news that hits output next quarter.
+You choose money's **true** effect on output. We run $y_t = y_0 + a_1 m_{t-1} + b_1 y_{t-1} + e_t$ on 200 quarters (|t| > 1.96 means significant at 5%).
+
+[Set the true effect of money to 0 and read the test result.]{.task}
+
+```{ojs}
+sliderGate("g7-sim", {label: "True effect of money on output", min: 0, max: 0.5, step: 0.05, value: 0.3, digits: 2,
+  readout: (beta) => {
+    const z = randn(rng(3)), n = 201, s = d3.range(n + 1).map(() => z()), w = d3.range(n + 1).map(() => z()), y = [0], m = [0];
+    for (let t = 1; t <= n; t++) { y[t] = 0.7 * y[t - 1] + beta * m[t - 1] + s[t]; m[t] = 0.8 * (0.7 * y[t] + s[t + 1]) + 0.6 * w[t]; }
+    const Y = [], X = []; for (let t = 1; t < y.length; t++) { Y.push(y[t]); X.push([m[t - 1], y[t - 1]]); }
+    const r = olsFull(Y, X);
+    return `a₁ = <b>${r.b[1].toFixed(2)}</b>, t = <b>${r.t[1].toFixed(1)}</b> → ${Math.abs(r.t[1]) > 1.96 ? "money <b>Granger-causes</b> output" : "no Granger causality"}`;
+  },
+  test: (beta) => beta === 0,
+  hint: () => "Money still has a true effect here. Slide it all the way to 0.",
+  ok: "Even with zero true effect, the test says money Granger-causes output (t ≈ 20): money carries the banks' information about next quarter's output."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-rate"}
+### Adding the interest rate
+
+In real data, money helps predict output, but **its predictive power shrinks when the nominal interest rate is added** to the $z$'s.
+
+[What does that suggest?]{.task}
+
+```{ojs}
+choice("g2-rate", [
+  {label: "The interest rate carries much of the information money was carrying", ok: true, msg: "Yes: once the rate is in, money's lags add less. Another reason to read Granger results with caution."},
+  {label: "Interest rates don't matter", msg: "The opposite: adding the rate changes the result, so it matters for prediction."},
+  {label: "The test is broken", msg: "The test works; it measures predictive content, and that content overlaps between money and rates."}
+], {explain: "The <b>interest rate</b> holds much of the predictive information."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Granger regression: y on lags of y, m and z. Test H₀: all a_i = 0 (an F-test, p restrictions).",
+  "p < 0.05: reject, so money Granger-causes output: it helps predict, which is not the same as causing.",
+  "Anticipation can make money Granger-cause output with zero true effect.",
+  "Money's predictive power shrinks once the interest rate is included."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Reading vargranger output" gate="g3-moz"}
+### The Mozambique exercise
+
+Slide exercise: quarterly Mozambique data 1997–2015, variables in **first differences**, **4 lags**: estimate a VAR, then run `vargranger` in Stata.
+Suppose the line for the GDP equation, excluded variable M2, shows **p = 0.32**.
+
+[What do you conclude?]{.task}
+
+```{ojs}
+choice("g3-moz", [
+  {label: "M2 Granger-causes GDP", msg: "0.32 > 0.05, so we can't reject H₀ that the 4 lags of M2 are all zero."},
+  {label: "No evidence that M2 helps predict GDP", ok: true, msg: "Right: we can't reject H₀. (And even a rejection would only show predictive content.)"},
+  {label: "GDP Granger-causes M2", msg: "That's a different line (the M2 equation, excluding GDP). This line tests M2's lags in the GDP equation."}
+], {explain: "p = 0.32 ≥ 0.05: <b>can't reject H₀</b>, no evidence that M2 Granger-causes GDP."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Each vargranger line tests one variable's lags in one equation.",
+  "p < 0.05: Granger-causes. p ≥ 0.05: no evidence.",
+  "Always add the caveat: predictive, not structural, causality.",
+  "Next: 1.4 Anticipated policy and the Lucas critique."])
+```
+::::
+
+:::::::::

@@ -1,0 +1,173 @@
+---
+title: "1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE"
+subtitle: "Part 1 · Empirical evidence on monetary policy (Lecture 2)"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.8 →](lab/08-structural.qmd)
+:::
+
+
+::: {.hook}
+A VAR can tell you what a policy **shock** did. But a central bank wants to know: *"What if we followed a **different rule**,
+say, reacting more strongly to inflation?"* For that you need a model that survives the Lucas critique.
+:::
+
+::::: {.step}
+## Bayesian VARs: combining beliefs with data
+
+VARs have **many** coefficients (every lag of every variable in every equation), so estimates can be noisy.
+A **Bayesian VAR** treats each unknown coefficient as having a **probability distribution**:
+
+1. **Prior**: what you believe *before* seeing the data. E.g. for $\beta$ in $\pi_t = \beta E_t\pi_{t+1} + \theta x_t$, prior $\beta \sim N(1,\ 0.5)$.
+2. **Data** (the **likelihood**): what the sample says.
+3. **Posterior**: the updated belief, using **Bayes' theorem**:
+
+$$
+\Pr(A \mid B) = \frac{\Pr(A \cap B)}{\Pr(B)}
+$$
+
+Read $\Pr(A\mid B)$ as "probability of $A$ **given** $B$". Here $A$ = the parameter's value and $B$ = the observed data.
+In words: **posterior ∝ prior × likelihood**.
+
+::: {.widget}
+```{ojs}
+viewof pm = Inputs.range([0, 2], {value: 1, step: 0.05, label: "Prior mean"})
+viewof psd = Inputs.range([0.1, 2], {value: 0.71, step: 0.01, label: "Prior s.d. (uncertainty)"})
+viewof bhat = Inputs.range([0, 2], {value: 0.6, step: 0.05, label: "Data estimate"})
+viewof nobs = Inputs.range([1, 200], {value: 20, step: 1, label: "Number of observations"})
+post = {
+  const se = 1 / Math.sqrt(nobs);                  // data precision grows with n
+  const prec = 1 / psd ** 2 + 1 / se ** 2;
+  const mean = (pm / psd ** 2 + bhat / se ** 2) / prec;
+  return {mean, sd: Math.sqrt(1 / prec), se};
+}
+dens = {
+  const pdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+  return d3.range(-1, 3.01, 0.01).flatMap(x => [
+    {x, d: pdf(x, pm, psd), k: "Prior"},
+    {x, d: pdf(x, bhat, post.se), k: "Data (likelihood)"},
+    {x, d: pdf(x, post.mean, post.sd), k: "Posterior"}]);
+}
+Plot.plot({
+  width: 640, height: 260, x: {label: "β →"}, y: {label: "↑ density"},
+  color: {legend: true, domain: ["Prior", "Data (likelihood)", "Posterior"], range: ["#adb5bd", "#4c6ef5", "#e8590c"]},
+  marks: [Plot.line(dens, {x: "x", y: "d", stroke: "k", strokeWidth: 2.5})]
+})
+md`Posterior mean = **${post.mean.toFixed(2)}** — a weighted average of prior (${pm}) and data (${bhat}).`
+```
+:::
+
+Few observations → posterior close to the **prior**. Many observations → the **data** dominate. (EViews can estimate Bayesian VARs.)
+:::::
+
+::::: {.step}
+## Sign restrictions (Uhlig, 2005)
+
+Instead of "variable X doesn't react within the period" ([1.6](06-identification.qmd)), impose restrictions on the **signs** of responses that
+theory says are uncontroversial. For example, a **contractionary** policy shock:
+
+- raises the interest rate,
+- does **not** raise prices,
+- does **not** raise money.
+
+Then leave the response of **output** unrestricted, the "agnostic" part, and let the data say what output does.
+Uhlig's paper: *"What are the effects of monetary policy on output? Results from an agnostic identification procedure"* (JME, 2005).
+
+::: {.mcq answer="3"}
+Why leave the output response unrestricted?
+
+- Because output data are unreliable
+- Because output never responds to policy
+- Because the effect on output is the question being asked, so imposing it would assume the answer
+- Because sign restrictions only work on prices
+
+::: {.explain}
+Restrict only what you're confident about, then let the data answer the question you care about.
+:::
+:::
+:::::
+
+::::: {.step}
+## Old structural models and why they failed
+
+In the 1960s–70s, central banks used big **structural econometric models**: dozens of equations for consumption, investment, labour supply, …
+
+The problem was that they assumed **adaptive expectations**: expectations adjust mechanically to past outcomes, e.g.
+
+$$
+E\pi_t = \phi\,\pi_{t-1}
+$$
+
+That is exactly what the **Lucas critique** attacks: people don't mechanically extrapolate. They **react immediately to new information**,
+including news about policy.
+:::::
+
+::::: {.step}
+## DSGE models: the modern answer
+
+**Dynamic Stochastic General Equilibrium (DSGE)** models are now used by central banks:
+
+- **Rational expectations**: people use all available information, including the policy rule.
+- **Microfoundations**: equations come from households and firms optimising.
+- **New Keynesian structure**: prices and wages are sticky ⇒ **monetary policy has real effects**.
+
+**Major advantage:** they can evaluate **different policy rules**, not only shocks. E.g. compare the rule $i_t = c + \beta\pi_t$ with $\beta = 1.3$ vs $\beta = 1.5$.
+
+### The basic structure
+
+$$
+E\,Y_{t+1} = A_1 Y_t + A_2 X_t + B\,i_t + u_t
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $Y_t$ | vector of **endogenous** variables (output, inflation, …) |
+| $X_t$ | vector of **exogenous** variables |
+| $i_t$ | the policy instrument |
+| $u_t$ | i.i.d. shocks with mean zero |
+| $A_1, A_2, B$ | **structural** parameters, from agents' behaviour, so **invariant to policy rules** |
+
+Policy rule (a **Taylor rule**):
+
+$$
+i_t = C_1 Y_t + C_2 X_t + v_t, \qquad v_t = \text{i.i.d. policy shock}
+$$
+
+To evaluate a new rule, change $C_1, C_2$ and keep $A_1, A_2, B$ fixed. That's legitimate precisely **because** they're structural.
+
+### How to estimate $A_1, A_2, B, C_1, C_2$
+
+1. **Match VAR impulse responses** (Christiano, Eichenbaum and Evans, 2005): choose parameters so the model's IRFs to a policy shock look like the VAR's.
+2. **Bayesian estimation** (Smets and Wouters, 2003): priors on structural parameters + data → posteriors (same logic as the widget above).
+
+::: {.mcq answer="2"}
+Why can a DSGE model evaluate a change in the policy **rule** while a VAR cannot?
+
+- DSGE models use more data
+- DSGE parameters ($A_1, A_2, B$) are structural (preferences, technology) and don't change when the rule changes
+- DSGE models don't have shocks
+- VARs can't include interest rates
+
+::: {.explain}
+This is the direct answer to the Lucas critique: keep the deep parameters, swap the rule.
+:::
+:::
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- **Bayesian VAR:** prior × data → posterior. Useful when there are many coefficients.
+- **Sign restrictions** (Uhlig 2005): identify the shock by the signs of some responses; leave output free.
+- Old structural models failed because of **adaptive expectations** (Lucas critique).
+- **DSGE:** rational expectations + microfoundations + sticky prices. They **can evaluate policy rules**.
+  Structure: $EY_{t+1} = A_1Y_t + A_2X_t + Bi_t + u_t$, rule $i_t = C_1Y_t + C_2X_t + v_t$.
+- Estimation: **matching VAR IRFs** (CEE 2005) or **Bayesian** (Smets–Wouters 2003).
+:::
+
+*Sources: Lecture 1–2 slides (Lagoa), "More recent identifying approaches", "Structural econometric models", "Estimating DSGE".*
+
+[Next: 1.9 Announcements and event studies →](09-event-studies.qmd)
+:::::

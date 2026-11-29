@@ -1,0 +1,233 @@
+---
+title: "Lab 1.2: Money, output and the Phillips curve"
+subtitle: "A hands-on version of note 1.2, in three short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done. The full written note is
+[1.2 Money, output and the Phillips curve](../02-phillips.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, sortItems} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Short run vs long run" gate="g1-predict"}
+### Predict first
+
+The central bank **permanently** raises money growth from 2% to 10%.
+
+[Ten years later, what has happened?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Output is permanently higher, and so is inflation", msg: "That's the 1960s view. This lab shows why it breaks down."},
+  {label: "Inflation is higher, but output is back where it would have been anyway", ok: true, msg: "That's the consensus: in the long run money affects prices, not real output."},
+  {label: "Nothing has changed", msg: "Inflation does change: more money growth means more inflation (lab 1.1)."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sr"}
+### Sticky now, flexible later
+
+**Short run:** prices and wages are **sticky** (contracts, menus), so more spending first raises **output**, and prices only gradually.
+**Long run:** all prices catch up, and output returns to its **natural level** $\bar Y$, set by technology, labour and capital.
+
+[Sort each statement into short run or long run.]{.task}
+
+```{ojs}
+sortItems("g1-sr", {
+  cats: ["short run", "long run"],
+  items: [
+    {text: "More money raises output, because wages are fixed by contract", cat: "short run", why: "Sticky wages let output respond.", hint: "Fixed wage contracts are a short-run friction."},
+    {text: "Output is back at its natural level", cat: "long run", why: "Once prices adjust, output is set by real factors.", hint: "When do prices and wages have time to catch up?"},
+    {text: "Output and inflation rise together (upward-sloping AS)", cat: "short run", why: "The short-run AS slopes up because prices are sticky.", hint: "This co-movement needs prices to be slow to adjust."},
+    {text: "Money growth only changes the inflation rate", cat: "long run", why: "Long-run money neutrality.", hint: "Which horizon has money affecting only prices?"}
+  ],
+  ok: "Short run: sticky prices, so money moves output. Long run: money only moves prices."
+})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Short run: sticky prices and wages let money raise output and inflation together.",
+  "Long run: output returns to natural output Ȳ; money only affects prices.",
+  "The money–output link in the data is much weaker than the money–inflation link."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The expectations-augmented Phillips curve" gate="g2-pc"}
+### The equation
+
+$$\pi_t = \pi^e_t + \lambda\,(\ln Y_t - \ln \bar Y_t) + \varepsilon^s_t$$
+
+Inflation = **expected** inflation $\pi^e_t$ + $\lambda$ × **output gap** ($\ln Y_t - \ln\bar Y_t$, % above natural) + **supply shock** $\varepsilon^s_t$.
+
+[Take $\pi^e = 2\%$, $\lambda = 0.5$, a gap of $+2\%$ and no supply shock. What is inflation (%)?]{.task}
+
+```{ojs}
+numberBox("g2-pc", 3, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "That's expected inflation alone. The booming economy adds λ × gap on top."],
+          [(x) => Math.abs(x - 4) < 0.01, "You added the full gap. Multiply it by λ = 0.5 first."],
+          [(x) => Math.abs(x - 1) < 0.01, "That's only λ × gap. Add expected inflation π^e = 2."]],
+  hint: "π = π^e + λ × gap + ε.",
+  explain: "π = 2 + 0.5 × 2 + 0 = <b>3%</b>.",
+  ok: "π = 2 + 0.5 × 2 = 3%."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-stag"}
+### Stagflation in one line
+
+Same curve: $\pi_t = \pi^e_t + \lambda\,(\ln Y_t - \ln \bar Y_t) + \varepsilon^s_t$, with $\lambda = 0.5$.
+Now an oil crisis hits: $\varepsilon^s = +4$. Output is **below** natural (gap $-1\%$) and $\pi^e = 2\%$.
+
+[What is inflation (%)?]{.task}
+
+```{ojs}
+numberBox("g2-stag", 5.5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "You left out the supply shock ε = +4."],
+          [(x) => Math.abs(x - 6.5) < 0.01, "The gap is negative: λ × gap = 0.5 × (−1) = −0.5, so it lowers inflation."],
+          [(x) => Math.abs(x - 5) < 0.01, "Multiply the gap by λ: 0.5 × (−1) = −0.5, not −1."]],
+  hint: "π = 2 + 0.5 × (−1) + 4.",
+  explain: "π = 2 − 0.5 + 4 = <b>5.5%</b>.",
+  ok: "π = 2 − 0.5 + 4 = 5.5%: high inflation with weak output. That's stagflation, the 1970s puzzle."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-adapt"}
+### Expectations catch up
+
+The central bank holds the gap at $+2\%$ forever ($\lambda = 0.5$, no shocks). People expect last year's inflation: $\pi^e_t = \pi_{t-1}$.
+
+| Year | $\pi^e_t = \pi_{t-1}$ | $\pi_t = \pi^e_t + 0.5 \times 2$ |
+|---|---|---|
+| 0 | n/a | 2 |
+| 1 | 2 | 3 |
+| 2 | 3 | 4 |
+| 3 | ? | ? |
+
+[What is inflation in year 3 (%)?]{.task}
+
+```{ojs}
+numberBox("g2-adapt", 5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That keeps expectations at 2. In year 3, people expect year 2's inflation: 4."],
+          [(x) => Math.abs(x - 4) < 0.01, "4 is expected inflation in year 3. Add λ × gap = 1."]],
+  hint: "π₃ = π₂ + 1.",
+  explain: "π^e₃ = π₂ = 4, so π₃ = 4 + 1 = <b>5%</b>.",
+  ok: "π₃ = 4 + 1 = 5%. Each year's inflation becomes next year's expectation, so inflation keeps climbing."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g6-years"}
+### Watch the curve shift
+
+Same setup: gap $+2\%$, $\lambda = 0.5$, $\pi^e_t = \pi_{t-1}$, starting at 2%. Each blue line is one year's short-run Phillips curve.
+
+[Move the slider to the first year in which inflation reaches 6%.]{.task}
+
+```{ojs}
+sliderGate("g6-years", {label: "Years elapsed", min: 1, max: 8, step: 1, value: 1,
+  readout: (t) => `Year ${t}: expected inflation <b>${1 + t}%</b>, actual inflation <b>${2 + t}%</b>`,
+  plot: (t) => Plot.plot({width: 520, height: 300, grid: true, x: {label: "output gap (%) →", domain: [-1, 4]}, y: {label: "↑ inflation (%)", domain: [0, 12]},
+    marks: [...d3.range(0, t + 1).map((j) => Plot.line([[-1, 2 + j - 1 - 0.5], [4, 2 + j - 1 + 2]], {stroke: j === t ? "#4f46e5" : "#c7d2fe", strokeWidth: j === t ? 2.5 : 1})),
+      Plot.ruleX([0], {stroke: "#f59e0b", strokeDasharray: "6,4", strokeWidth: 2}),
+      Plot.dot(d3.range(1, t + 1).map((j) => ({g: 2, p: 2 + j})), {x: "g", y: "p", fill: "#1f2330"}),
+      Plot.ruleY([6], {stroke: "#10b981", strokeDasharray: "3,3"})]}),
+  test: (t) => t === 4,
+  hint: (t) => 2 + t < 6 ? "Not yet 6%: move forward in time." : "Past the first year at 6%: go back.",
+  ok: "Year 4: inflation = 2 + 4 × 1 = 6%. The same boom needs ever-higher inflation, because the curve shifts up by 1 point a year."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-stable"}
+### The long-run Phillips curve
+
+In the last screen, inflation rose by $\lambda \times \text{gap}$ every year: $\pi_t - \pi_{t-1} = 0.5 \times \text{gap}$.
+
+[Which output gap keeps inflation **stable** year after year?]{.task}
+
+```{ojs}
+choice("g2-stable", [
+  {label: "+2%", msg: "With a +2% gap inflation rises by 0.5 × 2 = 1 point a year, which you just saw."},
+  {label: "0%", ok: true, msg: "Only a zero gap keeps π_t = π_{t−1}. Any inflation rate is possible with zero gap: the long-run Phillips curve is vertical at natural output."},
+  {label: "−2%", msg: "With a −2% gap inflation falls by 1 point a year."}
+], {explain: "Stable inflation needs 0.5 × gap = 0, so <b>gap = 0</b>: a vertical long-run curve."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["π_t = π^e_t + λ(ln Y_t − ln Ȳ_t) + ε^s_t.",
+  "Supply shocks give high inflation with weak output (stagflation).",
+  "With adaptive expectations, a permanent boom means ever-rising inflation.",
+  "Only a zero gap gives stable inflation: the long-run Phillips curve is vertical (Taylor 1996)."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Reading real data" gate="g3-r2"}
+### Portugal 1954–2022
+
+A scatter of inflation (GDP deflator, %) against real GDP growth (%) for Portugal gives the fitted line $y = 0.0617x + 7.046$, $R^2 = 0.0007$
+(slide exercise).
+
+[What does $R^2 = 0.0007$ tell you?]{.task}
+
+```{ojs}
+choice("g3-r2", [
+  {label: "Growth strongly raises inflation", msg: "The slope is tiny (0.06) and R² is almost 0, so there's no strong link."},
+  {label: "Growth explains almost none of the variation in inflation", ok: true, msg: "Right: R² is the share of inflation's variation explained by growth, here 0.07%."},
+  {label: "Inflation was 7% every year", msg: "7.046 is the intercept, not a constant inflation rate."}
+], {explain: "R² ≈ 0: growth explains <b>essentially none</b> of inflation's movements."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-shocks"}
+### Why the cloud has no slope
+
+**Demand shocks** move output and inflation in the **same** direction (a positive slope). **Supply shocks** move them in **opposite** directions (a negative slope).
+Mixing both over 70 years washes out the slope.
+
+[Sort each event by the type of shock.]{.task}
+
+```{ojs}
+sortItems("g3-shocks", {
+  cats: ["demand (same direction)", "supply (opposite)"],
+  items: [
+    {text: "Oil prices triple (1973)", cat: "supply (opposite)", why: "Costs up: inflation up, output down.", hint: "Higher costs push prices up while firms cut production."},
+    {text: "A consumer spending boom", cat: "demand (same direction)", why: "More spending: output and prices both up.", hint: "More demand raises both quantities and prices."},
+    {text: "A drought ruins the harvest", cat: "supply (opposite)", why: "Less food: prices up, output down.", hint: "What happens to output when the harvest fails?"},
+    {text: "Exports surge as trading partners boom", cat: "demand (same direction)", why: "Foreign demand: output and prices up.", hint: "Exports are a source of demand."}
+  ],
+  ok: "Positive and negative slopes cancel out, plus a vertical long-run curve: no relationship over long samples."
+})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Over long samples, inflation and growth are essentially unrelated (Portugal: R² ≈ 0).",
+  "Reasons: the long-run curve is vertical; demand and supply shocks pull in opposite directions; regimes and expectations shift.",
+  "Next: 1.3 Timing and Granger causality."])
+```
+::::
+
+:::::::::

@@ -1,0 +1,182 @@
+---
+title: "1.9 Announcements and event studies"
+subtitle: "Part 1 · Empirical evidence on monetary policy (Lecture 2)"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.9 →](lab/09-event-studies.qmd)
+:::
+
+
+::: {.hook}
+The Fed cuts rates by 0.25 points and **the stock market falls**. Another day the Fed does *nothing* and **stocks jump**.
+How can a rate cut be bad news, and no change be good news?
+:::
+
+::::: {.step}
+## Predict first
+
+::: {.mcq answer="3" data-kind="Predict"}
+Markets were sure the Fed would cut by **0.50**. It cuts by **0.25**. For market interest rates, this is effectively:
+
+- A big easing (rates were cut!)
+- No news at all
+- A **tightening** surprise: policy is tighter than expected
+- Impossible to say
+
+::: {.explain}
+Markets had already priced in a 0.50 cut. Relative to that, 0.25 is a **0.25 tightening surprise**. **Only the surprise moves asset prices.**
+:::
+:::
+:::::
+
+::::: {.step}
+## What announcements contain
+
+After each **FOMC** meeting (the Fed's Federal Open Market Committee), the statement has two parts:
+
+1. the **current** decision on the federal funds rate, and
+2. **guidance** about **future** policy.
+
+**Gürkaynak, Sack and Swanson (2005)** studied 15 years of Fed announcements. Announcements affect asset prices in **two ways**:
+
+- surprise changes in the **current** funds rate, and
+- surprise changes in the **expected future path** of rates (guidance).
+
+And **only the surprise parts matter**.
+:::::
+
+::::: {.step}
+## Measuring the surprise: Kuttner (2001)
+
+**Fed funds futures** are contracts whose price reveals what markets **expect** the funds rate to be. So, just before the meeting:
+
+$$
+\text{expected rate} = F_{t-1,t} \quad (\text{futures-implied rate for } t, \text{ observed at } t-1)
+$$
+
+$$
+\text{surprise} = i_t - F_{t-1,t}, \qquad \text{expected change} = F_{t-1,t} - i_{t-1}
+$$
+
+(The slides write the difference as $F_{t-1,t} - i_t$, which is the same thing with the opposite sign.)
+
+**Result:** only the **unexpected** part affects **Treasury yields**. This is a different way of measuring policy shocks than a VAR,
+though both aim at the **unexpected** part.
+
+::: {.widget}
+```{ojs}
+viewof prev = Inputs.range([0, 6], {value: 3, step: 0.25, label: "Rate before the meeting i₍t−1₎ (%)"})
+viewof fut = Inputs.range([0, 6], {value: 2.5, step: 0.25, label: "Futures-implied expected rate F (%)"})
+viewof act = Inputs.range([0, 6], {value: 2.75, step: 0.25, label: "Actual decision iₜ (%)"})
+kut = ({expected: fut - prev, surprise: act - fut})
+Plot.plot({
+  width: 640, height: 150, marginLeft: 170,
+  x: {label: "percentage points", domain: [-2, 2], grid: true}, y: {label: null},
+  marks: [
+    Plot.barX([
+      {k: "Total change", v: act - prev},
+      {k: "Expected (priced in)", v: kut.expected},
+      {k: "Surprise", v: kut.surprise},
+      {k: "Bond yield reaction*", v: 0.8 * kut.surprise}
+    ], {y: "k", x: "v", sort: null, fill: d => d.k === "Surprise" ? "#e8590c" : d.k.startsWith("Bond") ? "#2f9e44" : "#adb5bd"}),
+    Plot.ruleX([0])
+  ]
+})
+md`*Illustrative: the yield moves by 0.8 × surprise and **ignores** the expected part.`
+```
+:::
+:::::
+
+::::: {.step}
+## Event studies
+
+An **event study** measures how financial markets react to an **event** (an announcement), using **high-frequency** data (daily or even intraday):
+
+$$
+\Delta a_t = \alpha\,\Delta x_t + z_t + \varepsilon_t
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $\Delta a_t$ | change in an **asset price** (bond yield, stock index, …) |
+| $\Delta x_t$ | the event/news, its **unexpected** component |
+| $z_t$ | other variables (controls) |
+| $\alpha$ | the effect of the news, estimated by **OLS** |
+
+Use daily data so the window **doesn't include other events**.
+
+**Advantages**
+
+- High-frequency data **isolate** the event from everything else happening.
+- **Less endogeneity** (reverse causality): within one day there's no time for the explanatory variable to respond to the explained one.
+  E.g. if stocks drop on announcement day, it's hard to argue the central bank **changed its announcement because of** that drop.
+
+**Disadvantage**
+
+- **Anticipation**: if markets saw the event coming (leaks, speeches), the price moved **before**, and the measured effect on the day is **≈ zero**.
+:::::
+
+::::: {.step}
+## Example: Moessner (2015), ECB asset purchases
+
+Effect of ECB **balance-sheet (asset purchase) announcements** on **inflation expectations**:
+
+$$
+\Delta\pi^e_t = \alpha + \beta A_t + \gamma Z_t + \varepsilon_t
+$$
+
+- $\Delta\pi^e_t = \pi^e_t - \pi^e_{t-1}$: daily change in inflation expectations, measured from **inflation-indexed zero-coupon swaps**.
+- $A_t$: a **dummy** = 1 on days when asset purchases are announced (the announcements aren't quantified, so 0/1 is used).
+- $Z_t$: controls = **unexpected components** of macroeconomic data releases.
+- **All days** are used, not only announcement days, so $\beta$ = the *extra* change on announcement days.
+
+::: {.mcq answer="2"}
+What does $\beta$ measure in Moessner's regression?
+
+- The average level of inflation expectations
+- The average extra change in inflation expectations on days when asset purchases were announced
+- The size of the asset purchases in euros
+- The effect of macroeconomic data releases
+
+::: {.explain}
+$A_t$ is a 0/1 dummy, so $\beta$ is the difference between announcement days and other days, after controlling for data surprises $Z_t$.
+:::
+:::
+:::::
+
+::::: {.step}
+## Exercise from the slides
+
+::: {.callout-note appearance="simple"}
+**Lecture exercise.** In 2018 the ECB used **forward guidance**: it announced it would keep interest rates low for a long period, until inflation returned to target
+("…we started to communicate about expectations of future policy…", P. Praet, 29 Jan 2018). What impact do you expect forward guidance had on **stock prices**?
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+**Expected effect: positive**, *to the extent that it was a surprise*.
+
+- Forward guidance lowers the **expected path of future short rates**, so long-term rates fall too.
+- Stock price = present value of future dividends. A **lower discount rate** raises that present value, and the promise of easy policy raises expected
+  **growth and profits** (higher dividends). Both push stock prices **up**.
+- **Caveat (Gürkaynak, Sack and Swanson 2005; Kuttner 2001):** only the **unexpected** part matters. If markets already expected rates to stay low,
+  the effect on announcement day is small. And if the guidance is read as a signal that the **economy is weaker** than thought (the "information effect"),
+  stocks could even fall.
+- To measure it: an **event study** on announcement days, with the change in a stock index as $\Delta a_t$ and a measure of the surprise in expected rates as $\Delta x_t$.
+:::
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- Fed statements contain the **current decision** + **guidance**. Both matter, but **only their surprise components** (GSS 2005).
+- **Kuttner (2001):** fed funds **futures** separate the expected from the unexpected rate change; only the unexpected part moves Treasury yields.
+- **Event study:** $\Delta a_t = \alpha\Delta x_t + z_t + \varepsilon_t$ with high-frequency data. ➕ isolation, less endogeneity; ➖ anticipation.
+- **Moessner (2015):** dummy for ECB asset-purchase announcements → effect on inflation expectations.
+:::
+
+*Sources: Lecture 2 slides (Lagoa), "Announcement effects", "Event studies"; Moessner (2015) in `sergio/Bibliography`.*
+
+[Next: 1.10 Review, exercises and the exam →](10-review.qmd)
+:::::

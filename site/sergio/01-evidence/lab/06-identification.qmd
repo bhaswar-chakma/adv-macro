@@ -1,0 +1,299 @@
+---
+title: "Lab 1.6: Identification"
+subtitle: "A hands-on version of note 1.6, in three short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done. The full written note is
+[1.6 Identification: finding the policy shock](../06-identification.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, sortItems} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {irf2} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Innovations are mixtures" gate="g1-predict"}
+### Predict first
+
+You hear a **chord**: two notes at once. You're told only the total loudness at two microphones and how the two signals move together.
+
+[Can you tell exactly which two notes were played?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Yes, always", msg: "Let's see: with only those summary numbers, several combinations of notes fit."},
+  {label: "Not without an extra assumption", ok: true, msg: "Right. VARs face the same problem: the data are mixtures, and unmixing them needs an assumption."},
+  {label: "Never, whatever we assume", msg: "With one well-chosen assumption it becomes possible, as this lab shows."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-uy"}
+### Mixing two shocks
+
+Two independent, meaningful shocks: $e_y$ (output shock) and $e_x$ (**monetary policy shock**). The VAR innovations mix them:
+
+$$\begin{aligned} u_y &= e_y + \theta\, e_x\\ u_x &= \phi\, e_y + e_x \end{aligned}$$
+
+[With $\theta = 0.5$, $\phi = 0.2$, $e_y = 1$ and $e_x = 2$, what is $u_y$?]{.task}
+
+```{ojs}
+numberBox("g1-uy", 2, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "That's e_y alone. Add θ × e_x = 0.5 × 2."],
+          [(x) => Math.abs(x - 3) < 0.001, "Multiply e_x by θ = 0.5 before adding."],
+          [(x) => Math.abs(x - 2.2) < 0.001, "That's u_x. For u_y use e_y + θ e_x."]],
+  hint: "u_y = e_y + θ e_x.",
+  explain: "1 + 0.5 × 2 = <b>2</b>.",
+  ok: "u_y = 1 + 0.5 × 2 = 2: part output shock, part policy shock."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-ux"}
+### And the policy innovation
+
+Same numbers: $\theta = 0.5$, $\phi = 0.2$, $e_y = 1$, $e_x = 2$, and $u_x = \phi\, e_y + e_x$.
+
+[What is $u_x$?]{.task}
+
+```{ojs}
+numberBox("g1-ux", 2.2, 0.001, {
+  hints: [[(x) => Math.abs(x - 2) < 0.001, "That's e_x alone. The output shock leaks in: add φ × e_y = 0.2."],
+          [(x) => Math.abs(x - 2.5) < 0.001, "Use φ = 0.2 (not θ) in u_x."]],
+  hint: "u_x = φ e_y + e_x.",
+  explain: "0.2 × 1 + 2 = <b>2.2</b>.",
+  ok: "u_x = 0.2 + 2 = 2.2. The 'policy' innovation isn't the pure policy shock (2) unless φ = 0."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sort"}
+### u or e?
+
+$u$ = VAR innovations (residuals). $e$ = structural shocks. $u = Be$ with $B = \begin{bmatrix}1&\theta\\\phi&1\end{bmatrix}$.
+
+[Sort each property to u or e.]{.task}
+
+```{ojs}
+sortItems("g1-sort", {
+  cats: ["u (innovations)", "e (structural shocks)"],
+  items: [
+    {text: "Uncorrelated with each other by assumption", cat: "e (structural shocks)", why: "Structural shocks are independent.", hint: "Which ones get mixed and so become correlated?"},
+    {text: "Estimated directly as VAR residuals", cat: "u (innovations)", why: "u are the residuals.", hint: "The other kind can only be recovered once B is known."},
+    {text: "Have economic meaning (e.g. the policy shock)", cat: "e (structural shocks)", why: "e_x is the monetary policy shock.", hint: "Which ones are mixtures with no single meaning?"},
+    {text: "Generally correlated with each other", cat: "u (innovations)", why: "Mixing makes them co-move.", hint: "Mixing two shocks into both makes them move together."}
+  ],
+  ok: "u: residuals, correlated mixtures. e: meaningful, uncorrelated, and not directly observed."
+})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: mixing tilts the cloud
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/shock-mixing-poster.jpg" src="../../../media/shock-mixing.mp4">
+Your browser cannot play this video. Its four ideas: (1) two independent shocks e_y, e_x: a round cloud, correlation 0.01;
+(2) mix them with B = [[1, 0.6], [0.5, 1]]; (3) the cloud tilts, correlation 0.84; (4) we see only the tilted cloud: 3 numbers, 4 unknowns.
+</video>
+
+[After the clip: why does the cloud tilt?]{.task}
+
+```{ojs}
+choice("g1-watch", [
+  {label: "Because each innovation contains both shocks", ok: true, msg: "Yes: u_y and u_x share e_y and e_x, so they move together (correlation 0.84 in the clip)."},
+  {label: "Because the shocks became larger", msg: "Size alone stretches a round cloud evenly; the tilt comes from mixing."},
+  {label: "Because policy shocks are always positive", msg: "The shocks have mean zero; the tilt is about co-movement, not sign."}
+], {explain: "Each u contains <b>both</b> shocks, so the u's are correlated."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["u = Be: innovations are mixtures of structural shocks.",
+  "Example: θ = 0.5, φ = 0.2, e = (1, 2) gives u = (2, 2.2).",
+  "u_x is a pure policy shock only if φ = 0."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Counting knowns and unknowns" gate="g2-var"}
+### Variance of a mixture
+
+With $e_y, e_x$ independent, $\sigma_y^2 = \text{Var}(e_y)$, $\sigma_x^2 = \text{Var}(e_x)$:
+
+$$\begin{aligned} \text{Var}(u_y) &= \text{Var}(e_y + \theta e_x)\\ &= \sigma_y^2 + \theta^2\sigma_x^2 \end{aligned}$$
+
+[With $\sigma_y^2 = 1$, $\sigma_x^2 = 4$ and $\theta = 0.5$, what is $\text{Var}(u_y)$?]{.task}
+
+```{ojs}
+numberBox("g2-var", 2, 0.001, {
+  hints: [[(x) => Math.abs(x - 3) < 0.001, "Square θ: θ² = 0.25, not 0.5."],
+          [(x) => Math.abs(x - 5) < 0.001, "Multiply σ²ₓ by θ² = 0.25 first."],
+          [(x) => Math.abs(x - 1) < 0.001, "That's σ²_y alone. Add θ²σ²ₓ = 0.25 × 4."]],
+  hint: "1 + 0.5² × 4.",
+  explain: "1 + 0.25 × 4 = <b>2</b>.",
+  ok: "Var(u_y) = 1 + 0.25 × 4 = 2. Constants come out of a variance squared."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-known"}
+### What the data give us
+
+$$\Sigma_u = \begin{bmatrix} \text{Var}(u_y) & \text{Cov} \\ \text{Cov} & \text{Var}(u_x) \end{bmatrix}$$
+
+where Cov is short for $\text{Cov}(u_y,u_x)$.
+
+[How many **distinct** numbers does $\Sigma_u$ contain?]{.task}
+
+```{ojs}
+numberBox("g2-known", 3, 0.001, {
+  hints: [[(x) => Math.abs(x - 4) < 0.001, "The two off-diagonal entries are the same covariance: count it once."],
+          [(x) => Math.abs(x - 2) < 0.001, "Two variances plus the covariance."]],
+  hint: "Var(u_y), Var(u_x), Cov.",
+  explain: "Two variances + one covariance = <b>3</b>.",
+  ok: "3 knowns: Var(u_y), Var(u_x), Cov(u_y, u_x)."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-unk"}
+### What we want to know
+
+Earlier: the data give **3** numbers. The model $u_y = e_y + \theta e_x$, $u_x = \phi e_y + e_x$ has the unknowns $\theta$, $\phi$, $\sigma_y^2$, $\sigma_x^2$.
+
+[How many unknowns?]{.task}
+
+```{ojs}
+numberBox("g2-unk", 4, 0.001, {
+  hints: [[(x) => Math.abs(x - 2) < 0.001, "Don't forget the shock variances σ²_y and σ²ₓ."],
+          [(x) => Math.abs(x - 3) < 0.001, "θ, φ, σ²_y, σ²ₓ: count again."]],
+  hint: "θ, φ, σ²_y, σ²ₓ.",
+  explain: "<b>4</b> unknowns, 3 equations: not identified.",
+  ok: "4 unknowns but only 3 equations: infinitely many solutions. We need one more restriction."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-mean"}
+### Why not use means?
+
+Identification uses **variances and covariances**. The shocks $e$ and innovations $u$ all have mean zero.
+
+[Why can't the means of $u$ help pin down $B$?]{.task}
+
+```{ojs}
+choice("g2-mean", [
+  {label: "All the means are zero, so they say nothing about θ or φ", ok: true, msg: "Right: 0 = B × 0 for any B."},
+  {label: "Means are too hard to estimate", msg: "Means are easy to estimate; they're just all zero here."},
+  {label: "Means are only for levels, not shocks", msg: "The point is simpler: E(u) = B E(e) = 0 holds for every B."}
+], {explain: "E(u) = B·E(e) = 0 for <b>any</b> B."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Σ_u = BΣ_eB′: Var(u_y) = σ²_y + θ²σ²ₓ, and so on.",
+  "Data: 3 numbers. Unknowns: 4 (θ, φ, σ²_y, σ²ₓ).",
+  "Means are zero, so they don't help. We need one extra restriction."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Restrictions" gate="g3-rest"}
+### Pick a restriction
+
+$u_y = e_y + \theta e_x$, $\;u_x = \phi e_y + e_x$. With **quarterly** data, a study assumes: "the central bank sees output data with a lag, so it can't react to output shocks within the quarter".
+
+[Which restriction is that?]{.task}
+
+```{ojs}
+choice("g3-rest", [
+  {label: "φ = 0", ok: true, msg: "Yes: φ is the within-quarter response of policy (u_x) to the output shock e_y."},
+  {label: "θ = 0", msg: "θ = 0 means output doesn't react to policy within the quarter: a different assumption."},
+  {label: "θ = φ", msg: "That's a restriction too, but not this story."}
+], {explain: "<b>φ = 0</b>: policy reacts to output only from t + 1."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-theta"}
+### Solve for θ
+
+With $\phi = 0$: $\text{Var}(u_x) = \sigma_x^2$ and $\text{Cov}(u_y,u_x) = \theta\sigma_x^2$, so $\theta = \text{Cov}/\text{Var}(u_x)$.
+The data: $\text{Var}(u_y) = 2$, $\text{Var}(u_x) = 4$, $\text{Cov} = 2$.
+
+[What is $\theta$?]{.task}
+
+```{ojs}
+numberBox("g3-theta", 0.5, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "That's Cov / Var(u_y). With φ = 0, divide by Var(u_x) = 4."],
+          [(x) => Math.abs(x - 2) < 0.001, "Divide the covariance by Var(u_x)."],
+          [(x) => Math.abs(x - 8) < 0.001, "Divide, don't multiply."]],
+  hint: "θ = Cov / Var(u_x).",
+  explain: "θ = 2 / 4 = <b>0.5</b>.",
+  ok: "θ = 2/4 = 0.5."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-sy"}
+### And the output shock's variance
+
+Earlier: $\theta = 0.5$, $\sigma_x^2 = \text{Var}(u_x) = 4$, $\text{Var}(u_y) = 2$. From $\text{Var}(u_y) = \sigma_y^2 + \theta^2\sigma_x^2$:
+
+[What is $\sigma_y^2$?]{.task}
+
+```{ojs}
+numberBox("g3-sy", 1, 0.001, {
+  hints: [[(x) => Math.abs(x - 2) < 0.001, "That's Var(u_y). Subtract the policy part θ²σ²ₓ."],
+          [(x) => Math.abs(x) < 0.001, "θ² = 0.25, so θ²σ²ₓ = 1, not 2."],
+          [(x) => Math.abs(x - 3) < 0.001, "Subtract θ²σ²ₓ, don't add it."]],
+  hint: "σ²_y = 2 − 0.25 × 4.",
+  explain: "2 − 1 = <b>1</b>.",
+  ok: "σ²_y = 2 − 1 = 1. All four unknowns found: identified."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g13-phi"}
+### When the restriction is wrong
+
+True $\theta = -0.3$, $\sigma_y = \sigma_x = 1$. You choose the **true** $\phi$. The econometrician always assumes $\phi = 0$ and estimates $\theta$ as $\text{Cov}/\text{Var}(u_x)$.
+
+[Find the true φ at which the assumption φ = 0 recovers θ exactly.]{.task}
+
+```{ojs}
+sliderGate("g13-phi", {label: "true φ", min: -1, max: 1, step: 0.1, value: 0.5, digits: 1,
+  readout: (ph) => { const th = -0.3, Vx = ph * ph + 1, C = ph + th; const est = C / Vx;
+    return `estimated θ = <b>${est.toFixed(2).replace("-", "−")}</b> vs true θ = −0.30`; },
+  plot: (ph) => { const th = -0.3, Vx = ph * ph + 1, C = ph + th, est = C / Vx;
+    const truth = irf2([[0.5, -0.5], [0.3, 0.8]], [[1, th], [ph, 1]], 1, 12).map((d) => ({...d, k: "truth"}));
+    const fit = irf2([[0.5, -0.5], [0.3, 0.8]], [[1, est], [0, 1]], 1, 12).map((d) => ({...d, y: d.y * Math.sqrt(Vx), k: "assume φ = 0"}));
+    return Plot.plot({width: 520, height: 220, grid: true, x: {label: "quarters after a policy shock →"}, y: {label: "↑ output"},
+      color: {legend: true, domain: ["truth", "assume φ = 0"], range: ["#1f2330", "#4f46e5"]},
+      marks: [Plot.ruleY([0]), Plot.line([...truth, ...fit], {x: "h", y: "y", stroke: "k", strokeWidth: 2.5})]}); },
+  test: (ph) => Math.abs(ph) < 1e-9,
+  hint: (ph) => "The estimate is off: the assumption φ = 0 is false at this φ. Where would it be true?",
+  ok: "Only when the restriction is actually true (φ = 0) does it give the right answer. A wrong restriction gives a wrong story about policy."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["φ = 0: policy doesn't react to output within the period. θ = 0: output doesn't react to policy within the period.",
+  "With φ = 0: σ²ₓ = Var(u_x), θ = Cov/Var(u_x), σ²_y = Var(u_y) − θ²σ²ₓ.",
+  "Example: Var(u_y) = 2, Var(u_x) = 4, Cov = 2 gives θ = 0.5, σ²_y = 1.",
+  "Restrictions are subjective: justify them with theory and the data frequency.",
+  "Next: 1.7 What VARs found."])
+```
+::::
+
+:::::::::

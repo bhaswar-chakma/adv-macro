@@ -1,0 +1,217 @@
+---
+title: "Lab 1.7: What VARs found, and the puzzles"
+subtitle: "A hands-on version of note 1.7, in three short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done. The full written note is
+[1.7 What VARs found, and the puzzles](../07-var-results.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, sortItems} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Eichenbaum's puzzles" gate="g1-predict"}
+### Predict first
+
+A VAR needs a **monetary policy indicator** $x_t$. Candidates include money (M1), bank reserves, and the short-term interest rate.
+
+[Which one do researchers now usually treat as the policy instrument?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "The money supply M1", msg: "That was the early choice, and it gave puzzling results (next screen)."},
+  {label: "The short-term interest rate", ok: true, msg: "Yes: central banks set a short rate, and it gives more sensible results for output."},
+  {label: "The exchange rate", msg: "Exchange rates are sometimes added as information variables, but not as the US policy instrument."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sort"}
+### Eichenbaum (1992)
+
+A US VAR with the **price level, output, M1 and the federal funds rate**. Expected effects of a monetary **tightening**: rate up, output down, prices down (eventually).
+
+[Sort each finding: as expected, or a puzzle?]{.task}
+
+```{ojs}
+sortItems("g1-sort", {
+  cats: ["as expected", "puzzle"],
+  items: [
+    {text: "M1 rises → interest rate rises", cat: "puzzle", why: "More money should lower rates at first (the liquidity effect).", hint: "What should more money do to the rate in the short run?"},
+    {text: "Interest rate rises → output falls", cat: "as expected", why: "A tightening reduces output.", hint: "Is falling output after a hike surprising?"},
+    {text: "Interest rate rises → price level rises", cat: "puzzle", why: "That's the price puzzle.", hint: "A tightening is meant to lower inflation."},
+    {text: "M1 rises → output falls", cat: "puzzle", why: "More money should raise output in the short run.", hint: "What should more money do to output in the short run?"}
+  ],
+  ok: "Only the rate → output result is as expected. The rest launched the liquidity-effect search and the price-puzzle literature."
+})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Eichenbaum (1992): M1 shocks raise rates and lower output (puzzling).",
+  "Rate shocks lower output (as expected) but raise prices: the price puzzle (small, barely significant).",
+  "The interest rate is now the standard policy indicator."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Liquidity vs Fisher" gate="g2-liq"}
+### The liquidity effect
+
+Money-market equilibrium: $\dfrac{M}{P} = L(i, Y)$. Real money **supply** = real money **demand**; demand **falls** when $i$ rises (holding money costs the interest).
+
+[Money $M$ rises while $P$ and $Y$ are fixed. What must happen to $i$?]{.task}
+
+```{ojs}
+choice("g2-liq", [
+  {label: "i falls, so that people want to hold the extra money", ok: true, msg: "Yes: a lower rate raises money demand to match the bigger supply. That's the liquidity effect."},
+  {label: "i rises", msg: "With higher i, people want less money, but there's more of it. Demand has to rise, so i must fall."},
+  {label: "i doesn't change", msg: "Supply rose with P and Y fixed, so demand must rise, which needs a change in i."}
+], {explain: "<b>i falls</b>: the liquidity effect."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-fisher"}
+### The Fisher effect
+
+Long run: nominal rate = real rate + expected inflation, $\;i = r + \pi^e$. Money growth passes one for one into inflation in the long run (lab 1.1).
+Take $r = 2\%$ and zero real growth. Money growth rises **permanently** from 2% to 6%.
+
+[What is the long-run nominal interest rate (%)?]{.task}
+
+```{ojs}
+numberBox("g2-fisher", 8, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "That's the old rate (2 + 2). Expected inflation is now 6%."],
+          [(x) => Math.abs(x - 6) < 0.01, "That's expected inflation. Add the real rate r = 2."],
+          [(x) => Math.abs(x - 2) < 0.01, "The real rate stays at 2, but the nominal rate adds expected inflation."]],
+  hint: "i = r + π^e = 2 + 6.",
+  explain: "i = 2 + 6 = <b>8%</b>.",
+  ok: "i = 2 + 6 = 8%: up one for one with money growth. In the long run, more money means higher nominal rates."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g5-liq"}
+### Dip, then climb
+
+Before the change the rate is 4%. Money growth rises 4 points. A **liquidity effect** pulls the rate down at first; the **Fisher effect** pushes it up to 8% as expectations adjust. *(Stylised illustration.)*
+
+[Set the liquidity effect's strength to reproduce Eichenbaum's finding: the rate rises with no dip.]{.task}
+
+```{ojs}
+sliderGate("g5-liq", {label: "Strength of the liquidity effect", min: 0, max: 2, step: 0.1, value: 1.2, digits: 1,
+  plot: (liq) => Plot.plot({width: 520, height: 240, grid: true, x: {label: "quarters →"}, y: {label: "↑ nominal rate (%)", domain: [-1, 9]},
+    marks: [Plot.ruleY([8], {stroke: "#f59e0b", strokeDasharray: "6,4"}), Plot.ruleY([4], {stroke: "#9ca3af", strokeDasharray: "2,3"}), Plot.ruleX([0], {strokeDasharray: "4,3"}),
+      Plot.line(d3.range(-4, 25).map((t) => ({t, i: t < 0 ? 4 : 2 + 2 + 4 * (1 - 0.8 ** (t + 1)) - liq * 4 * 0.6 ** t})), {x: "t", y: "i", stroke: "#4f46e5", strokeWidth: 2.5})]}),
+  readout: (liq) => { const i0 = 2 + 2 + 4 * 0.2 - liq * 4; return i0 < 4 ? `rate first <b>dips to ${i0.toFixed(1).replace("-", "−")}%</b>, then climbs to 8%` : `rate <b>rises straight away</b> (${i0.toFixed(1)}% in quarter 0) toward 8%`; },
+  test: (liq) => Math.abs(liq) < 1e-9,
+  hint: (liq) => "There's still a dip below 4%: weaken the liquidity effect.",
+  ok: "Strength 0: no dip, only the Fisher climb. That's what Eichenbaum saw after M1 shocks, and why economists went looking for the missing liquidity effect."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Liquidity effect (short run): M/P = L(i, Y), so more money lowers i.",
+  "Fisher effect (long run): i = r + π^e, so higher money growth raises i one for one (e.g. 4% → 8%).",
+  "Eichenbaum's M1 VAR showed the rise but not the dip: the liquidity puzzle."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The price puzzle and VAR issues" gate="g3-sort"}
+### Two explanations
+
+**1. Missing information:** the central bank hikes because it **foresees** inflation, using information that isn't in the VAR.
+**2. Cost channel (Barth and Ramey, 2002):** higher rates raise firms' **costs**, like a supply shock.
+
+[Sort each statement to the explanation it belongs to.]{.task}
+
+```{ojs}
+sortItems("g3-sort", {
+  cats: ["missing information", "cost channel"],
+  items: [
+    {text: "Holding inventories gets costlier when rates rise", cat: "cost channel", why: "Interest is a cost of holding stock.", hint: "Is this about what the central bank knows, or about firms' costs?"},
+    {text: "The central bank watches commodity prices that the VAR leaves out", cat: "missing information", why: "That's information the VAR lacks.", hint: "This is about information, not costs."},
+    {text: "Firms borrow to pay wages before sales come in", cat: "cost channel", why: "Higher rates raise the cost of paying workers in advance.", hint: "Think about firms' financing costs."},
+    {text: "The rate hike responds to an inflation forecast", cat: "missing information", why: "Prices would have risen anyway; the VAR blames the hike.", hint: "Who has the forecast, and is it in the VAR?"}
+  ],
+  ok: "Missing information makes the puzzle an artefact; the cost channel makes it real. Part 3 of the course is the cost channel."
+})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-comm"}
+### A test of explanation 1
+
+Adding **commodity prices** (forward-looking: they signal future inflation) to the VAR makes the price puzzle **smaller but not zero**.
+
+[What does that support?]{.task}
+
+```{ojs}
+choice("g3-comm", [
+  {label: "That missing information explains part of the puzzle", ok: true, msg: "Yes: once the VAR knows some of what the central bank knew, less of the price rise is blamed on the hike. What's left may be the cost channel."},
+  {label: "That the cost channel is wrong", msg: "The puzzle didn't vanish, so there's room for the cost channel too."},
+  {label: "That commodity prices cause inflation", msg: "The point is about information the central bank uses, not causation."}
+], {explain: "Missing information explains <b>part</b> of it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-freq"}
+### Frequency and restrictions
+
+A common identifying restriction: "output doesn't respond to policy **within the period**" ($\theta = 0$, lab 1.6).
+
+[With which data is this restriction least believable?]{.task}
+
+```{ojs}
+choice("g3-freq", [
+  {label: "Monthly data", msg: "A month is short: plausible that output can't react within it."},
+  {label: "Quarterly data", msg: "The usual choice; still fairly plausible."},
+  {label: "Annual data", ok: true, msg: "Yes: within a year, output surely reacts. Zero within-period restrictions need short periods."}
+], {explain: "<b>Annual</b>: too long for a zero within-period response."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-rule"}
+### Shocks vs rules
+
+A central bank follows a good stabilising **rule**, so its **shocks** are tiny. A VAR finds that policy shocks explain almost nothing of output.
+
+[Can we conclude that monetary policy doesn't matter?]{.task}
+
+```{ojs}
+choice("g3-rule", [
+  {label: "Yes: the shocks have no effect", msg: "Small shocks say nothing about the rule, which may be doing all the stabilising."},
+  {label: "No: VARs measure shocks; the rule (in the lag coefficients) may matter a lot", ok: true, msg: "Right. And the lag coefficients are subject to the Lucas critique, though Rudebusch (2005) finds this matters little in practice."},
+  {label: "Yes, if the VAR has many lags", msg: "More lags don't turn a shock analysis into a rule evaluation."}
+], {explain: "<b>No</b>: VARs capture shocks, not the systematic rule."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Price puzzle: missing central-bank information (add commodity or asset prices), and/or the cost channel (Barth and Ramey 2002).",
+  "Issues (Cochrane 1998): lags, detrending, ordering, variable choice; plus instrument choice, frequency, stability over time.",
+  "VARs measure shocks, not rules; a VAR with π, y, i is a reduced form of an NK model (IS + PC + Taylor rule).",
+  "Next: 1.8 Beyond simple VARs."])
+```
+::::
+
+:::::::::

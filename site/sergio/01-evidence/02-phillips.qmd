@@ -1,0 +1,177 @@
+---
+title: "1.2 Money, output and the Phillips curve"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.2 →](lab/02-phillips.qmd)
+:::
+
+
+::: {.hook}
+In the 1960s, economists believed they could "buy" lower unemployment with a bit more inflation.
+In the 1970s the US got **high inflation *and* low output at the same time** (stagflation). What broke?
+:::
+
+::::: {.step}
+## Predict first
+
+::: {.mcq answer="2" data-kind="Predict"}
+The central bank permanently raises money growth from 2% to 10%. **Ten years later**, what has happened?
+
+- Output is permanently higher and inflation is higher
+- Inflation is higher, but output is back to where it would have been anyway
+- Output is lower and inflation is lower
+- Nothing has changed
+
+::: {.explain}
+Most economists agree that **in the long run, money affects only prices, not real output**. In the *short* run it's
+different, and this page explains why.
+:::
+:::
+:::::
+
+::::: {.step}
+## Short run vs long run
+
+**Short run: money can move output.** Prices and wages are **sticky**: firms don't re-price every day, and wage contracts last a year or more.
+So when money and spending rise, firms first sell *more* (output ↑) and only gradually raise prices.
+
+- More money → more spending → firms produce more **and** start raising prices.
+- So output and inflation rise together: the short-run aggregate supply (AS) curve slopes upward.
+- That's why economists often use the **inflation–output** correlation as a stand-in for the **money–output** correlation.
+
+**Long run: money only moves prices.** Eventually all prices and wages catch up. Real output goes back to what
+technology, labour and capital allow, which is the **natural (potential) output** $\bar Y_t$.
+
+**Empirically:** the money–output link is **much less robust** than the money–inflation link. Some studies find a positive association,
+others a negative one.
+:::::
+
+::::: {.step}
+## The expectations-augmented Phillips curve
+
+This is the equation behind all of this, and it comes back in the Lucas critique and the New Keynesian model:
+
+$$
+\pi_t = \pi^e_t + \lambda\,(\ln Y_t - \ln \bar Y_t) + \varepsilon^s_t, \qquad \lambda > 0
+$$
+
+| Term | Meaning |
+|---|---|
+| $\pi_t$ | inflation this period |
+| $\pi^e_t$ | **expected** inflation (what people expected when setting wages and prices) |
+| $\ln Y_t - \ln \bar Y_t$ | the **output gap**: how far output is above its natural level, in % (see [logs](../../toolkit/logs-growth.qmd)) |
+| $\lambda$ | how strongly inflation reacts to the gap |
+| $\varepsilon^s_t$ | **supply shocks** (e.g. oil prices) |
+
+**Read it in words:** inflation = what people expected + extra pressure from a booming economy + supply shocks.
+
+The key point is that **the curve shifts whenever expectations change**. If the central bank keeps output above natural for years,
+people start *expecting* higher inflation, $\pi^e$ rises, and the whole curve moves up.
+:::::
+
+::::: {.step}
+## Try it: chasing a permanent boom
+
+The central bank tries to keep the output gap at a positive level **forever**. People form expectations **adaptively**:
+they expect this year's inflation to equal last year's ($\pi^e_t = \pi_{t-1}$).
+
+::: {.widget}
+```{ojs}
+viewof gap = Inputs.range([0, 4], {value: 2, step: 0.5, label: "Target output gap (%)"})
+viewof lam = Inputs.range([0.1, 1], {value: 0.5, step: 0.05, label: "λ (slope)"})
+viewof yrs = Inputs.range([1, 12], {value: 1, step: 1, label: "Years elapsed"})
+path = {
+  const out = [{t: 0, gap: 0, pi: 2, pie: 2}];
+  for (let t = 1; t <= 12; t++) {
+    const pie = out[t - 1].pi;
+    out.push({t, gap, pie, pi: pie + lam * gap});
+  }
+  return out;
+}
+Plot.plot({
+  width: 640, height: 380, grid: true,
+  x: {label: "Output gap ln Y − ln Ȳ (%) →", domain: [-1, 5]},
+  y: {label: "↑ Inflation π (%)", domain: [0, 16]},
+  marks: [
+    // short-run Phillips curves for each year shown so far
+    ...path.slice(0, yrs + 1).map((p, i) =>
+      Plot.line([[-1, p.pie - lam], [5, p.pie + 5 * lam]], {stroke: i === yrs ? "#4c6ef5" : "#bac8ff", strokeWidth: i === yrs ? 2.5 : 1})),
+    Plot.ruleX([0], {stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "6,4"}),
+    Plot.text([[0.1, 15]], {text: ["Long-run Phillips curve (vertical)"], textAnchor: "start", fill: "#e8590c"}),
+    Plot.line(path.slice(0, yrs + 1), {x: "gap", y: "pi", stroke: "#212529", marker: "circle"}),
+    Plot.text(path.slice(0, yrs + 1), {x: "gap", y: "pi", text: d => `yr ${d.t}`, dx: 18, fontSize: 10})
+  ]
+})
+md`After **${yrs}** years: expected inflation = **${path[yrs].pie.toFixed(1)}%**, actual inflation = **${path[yrs].pi.toFixed(1)}%**.`
+```
+:::
+
+Drag *Years elapsed*. Each year the short-run curve (blue) **shifts up**, so keeping the same boom takes ever-higher inflation.
+The only gap that's consistent with **stable** inflation is zero: that is the **vertical long-run Phillips curve**.
+
+::: {.mcq answer="3"}
+In the widget, why does inflation keep rising even though the output gap stays constant?
+
+- λ increases over time
+- Supply shocks hit every year
+- Expected inflation catches up with actual inflation, shifting the curve up each year
+- The central bank cuts money growth
+
+::: {.explain}
+With $\pi^e_t = \pi_{t-1}$, each year's surprise becomes next year's expectation. There's no lasting trade-off:
+that's the point of Taylor's (1996) consensus quote below.
+:::
+:::
+:::::
+
+::::: {.step}
+## The consensus
+
+> "…about which there is now little disagreement, … that there is **no long-run trade-off between the rate of inflation and the rate of unemployment**."
+> — John B. Taylor (1996, p. 186)
+
+**The long-run Phillips curve is vertical.** In the 1970s, oil shocks ($\varepsilon^s$) plus rising expected inflation ($\pi^e$) let
+high inflation coexist with weak output. This is **stagflation**, and we'll meet it again in the [Lucas critique](04-lucas.qmd).
+:::::
+
+::::: {.step}
+## Exercise from the slides
+
+::: {.callout-note appearance="simple"}
+**Lecture exercise.** A scatter plot of inflation (GDP deflator, %) against real GDP growth (%) for **Portugal, 1954–2022**
+gives the fitted line $y = 0.0617x + 7.046$ with $R^2 = 0.0007$. Is the relationship as expected? Give two reasons.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+**What the data say:** the slope is almost zero and $R^2 \approx 0$. Over 1954–2022 there is **no relationship** between inflation and growth.
+
+**Is it expected? Largely yes, for long samples.** Two reasons:
+
+1. **The long-run Phillips curve is vertical.** Over long periods money and inflation don't affect real growth, so we shouldn't
+   expect a stable positive slope.
+2. **Demand and supply shocks pull in opposite directions.** Demand shocks move inflation and growth in the *same* direction
+   (positive slope); supply shocks such as the 1970s oil crises move them in *opposite* directions (stagflation, negative slope).
+   Mixing both washes out the correlation.
+
+You could also mention **regime changes / shifting expectations**: Portugal went through the dictatorship, the 1974 revolution, high
+inflation in the 1980s, joining the EEC, and the euro in 1999. Expected inflation $\pi^e$ changed a lot, so the short-run curve kept shifting
+(the Lucas critique). And the x-axis is **growth**, not the **output gap**, which is what the Phillips curve actually uses.
+:::
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- **Short run:** sticky prices/wages let money raise output and inflation together (upward-sloping AS).
+- **Long run:** money only affects prices, so the long-run Phillips curve is **vertical** (Taylor 1996).
+- $\pi_t = \pi^e_t + \lambda(\ln Y_t - \ln\bar Y_t) + \varepsilon^s_t$: the curve **shifts with expectations**.
+- The money–output correlation is much weaker and less robust than the money–inflation one.
+:::
+
+*Sources: Lecture 1 slides (Lagoa), "Money, inflation and the growth rate of real output"; Walsh (2017), ch. 1.2.*
+
+[Next: 1.3 Timing and Granger causality →](03-granger.qmd)
+:::::

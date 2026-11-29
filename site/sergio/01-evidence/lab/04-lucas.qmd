@@ -1,0 +1,266 @@
+---
+title: "Lab 1.4: Anticipated policy and the Lucas critique"
+subtitle: "A hands-on version of note 1.4, in three short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done. The full written note is
+[1.4 Anticipated policy and the Lucas critique](../04-lucas.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, sortItems, clickOrder} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {rng, randn, olsFull} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Anticipated vs unanticipated" gate="g1-ant"}
+### The policy rule
+
+The central bank sets money by a rule plus a surprise:
+
+$$m_t = \underbrace{\pi_1 m_{t-1} + \pi_2 z_{t-1}}_{\text{anticipated}} + \underbrace{v_t}_{\text{surprise}}$$
+
+Here $\pi_1, \pi_2$ are **rule coefficients** (not inflation!). People know the rule and last period's data, so they can predict the first part.
+
+[With $\pi_1 = 0.5$, $\pi_2 = 0.2$, $m_{t-1} = 4$ and $z_{t-1} = 5$, what is the anticipated part of $m_t$?]{.task}
+
+```{ojs}
+numberBox("g1-ant", 3, 0.001, {
+  hints: [[(x) => Math.abs(x - 2) < 0.001, "That's π₁ m₍t−1₎ only. Add π₂ z₍t−1₎ = 0.2 × 5."],
+          [(x) => Math.abs(x - 1) < 0.001, "That's π₂ z₍t−1₎ only. Add π₁ m₍t−1₎ = 0.5 × 4."],
+          [(x) => Math.abs(x - 9) < 0.001, "That's m + z. Multiply each by its coefficient first."]],
+  hint: "π₁ m₍t−1₎ + π₂ z₍t−1₎.",
+  explain: "0.5 × 4 + 0.2 × 5 = 2 + 1 = <b>3</b>.",
+  ok: "0.5 × 4 + 0.2 × 5 = 3. Everyone could predict this part."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-v"}
+### The surprise
+
+Earlier: the anticipated part was $\pi_1 m_{t-1} + \pi_2 z_{t-1} = 3$. Money actually comes out at $m_t = 3.6$.
+
+[What is the surprise $v_t$?]{.task}
+
+```{ojs}
+numberBox("g1-v", 0.6, 0.001, {
+  hints: [[(x) => Math.abs(x - 3.6) < 0.001, "That's all of m_t. The surprise is only the part nobody predicted."],
+          [(x) => Math.abs(x + 0.6) < 0.001, "Check the sign: v_t = m_t − anticipated = 3.6 − 3."],
+          [(x) => Math.abs(x - 3) < 0.001, "3 is the anticipated part. Subtract it from 3.6."]],
+  hint: "v_t = m_t − (anticipated part).",
+  explain: "v_t = 3.6 − 3 = <b>0.6</b>.",
+  ok: "v_t = 3.6 − 3 = 0.6: the unanticipated policy."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-predict"}
+### What moves output?
+
+Workers know the central bank **always** raises money growth by 1% when unemployment rises. Unemployment rises, and the bank does exactly that.
+
+[In Lucas's view, what happens to output?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Nothing: the move was anticipated, so wages adjust at once", ok: true, msg: "That's Lucas's view: anticipated policy is built into wages and prices, so real wages and output don't change."},
+  {label: "Output rises a lot: it's a monetary expansion", msg: "Lucas says only surprises work, and this one followed the known rule."},
+  {label: "Output falls", msg: "In Lucas's view the anticipated move has no real effect at all."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-chain"}
+### How a surprise works
+
+Only a **surprise** $v_t$ moves output, because nominal wages $W$ were set **before** it happened.
+
+[Click the chain of a monetary surprise in order.]{.task}
+
+```{ojs}
+clickOrder("g1-chain", {
+  items: [
+    {label: "Firms hire more", hint: "Firms hire more because labour got cheaper. What made it cheaper?"},
+    {label: "Prices rise", hint: "Prices rise because of the extra money. What came first?"},
+    {label: "Money rises unexpectedly", hint: "Start with the policy surprise."},
+    {label: "Output rises", hint: "Output is the last step: more workers produce more."},
+    {label: "Real wage W/P falls", hint: "W is fixed, P has risen: so W/P falls. What raised P?"}
+  ],
+  order: ["Money rises unexpectedly", "Prices rise", "Real wage W/P falls", "Firms hire more", "Output rises"],
+  ok: "M↑ (surprise) → P↑ → W/P↓ (W fixed) → labour demand↑ → Y↑. If anticipated, W rises with P and the chain stops.",
+  explain: "M↑ → P↑ → W/P↓ → hiring↑ → Y↑.",
+  start: "Chain:"})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Rule: m_t = π₁m₍t−1₎ + π₂z₍t−1₎ + v_t. The rule part is anticipated; v_t is the surprise.",
+  "Example: anticipated 3, actual 3.6, surprise 0.6.",
+  "Lucas: only surprises move output (via W/P); anticipated policy is ineffective."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The regression trap" gate="g2-a1"}
+### Substitute the rule
+
+Truth: only surprises matter, $y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t$. Substituting $v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}$ gives
+
+$$\begin{aligned} y_t = y_0 &+ d_0 m_t - d_0\pi_1 m_{t-1}\\ &+ d_1 z_t\\ &+ (d_2 - d_0\pi_2) z_{t-1} + u_t \end{aligned}$$
+
+[With $d_0 = 1$ and $\pi_1 = 0.5$, what is the coefficient on $m_{t-1}$?]{.task}
+
+```{ojs}
+numberBox("g2-a1", -0.5, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.001, "Check the sign: the term is −d₀π₁ m₍t−1₎."],
+          [(x) => Math.abs(x - 1) < 0.001, "1 is d₀, the coefficient on m_t. For m₍t−1₎ it's −d₀π₁."]],
+  hint: "Coefficient on m₍t−1₎ = −d₀ π₁.",
+  explain: "−d₀π₁ = −1 × 0.5 = <b>−0.5</b>.",
+  ok: "−1 × 0.5 = −0.5. Lagged money looks 'significant' though only surprises matter."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-a3"}
+### The coefficient on z₍t−1₎
+
+Same equation as before; the term with $z_{t-1}$ is $(d_2 - d_0\pi_2)\, z_{t-1}$.
+
+[With $d_0 = 1$, $d_2 = 0.3$ and $\pi_2 = 0.5$, what is the coefficient on $z_{t-1}$?]{.task}
+
+```{ojs}
+numberBox("g2-a3", -0.2, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.3) < 0.001, "That's d₂ alone. The rule adds −d₀π₂ = −0.5."],
+          [(x) => Math.abs(x - 0.8) < 0.001, "Subtract d₀π₂, don't add it."],
+          [(x) => Math.abs(x + 0.5) < 0.001, "That's only −d₀π₂. Add d₂ = 0.3."]],
+  hint: "d₂ − d₀π₂.",
+  explain: "0.3 − 1 × 0.5 = <b>−0.2</b>.",
+  ok: "0.3 − 0.5 = −0.2: it mixes behaviour (d₂) with policy (π₂). Even the sign flips."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g7-p1"}
+### Change the rule
+
+We simulate 400 periods where **only surprises matter** ($d_0 = 1$) and estimate $y_t = y_0 + a_0 m_t + a_1 m_{t-1} + a_2 z_t + a_3 z_{t-1}$.
+Theory says $a_1 = -d_0\pi_1 = -\pi_1$ here.
+
+[Change the central bank's rule π₁ until the estimated a₁ is about −0.8.]{.task}
+
+```{ojs}
+estA1 = (p1) => {
+  const z = randn(rng(11)), n = 400, zz = [0], m = [0], y = [0];
+  for (let t = 1; t <= n; t++) { zz[t] = 0.6 * zz[t - 1] + z(); const v = z(); m[t] = p1 * m[t - 1] + 0.5 * zz[t - 1] + v; y[t] = v + 0.5 * zz[t] + 0.3 * zz[t - 1] + 0.5 * z(); }
+  const Y = [], X = []; for (let t = 2; t <= n; t++) { Y.push(y[t]); X.push([m[t], m[t - 1], zz[t], zz[t - 1]]); }
+  return olsFull(Y, X).b[2];
+}
+sliderGate("g7-p1", {label: "Rule coefficient π₁", min: 0, max: 0.9, step: 0.1, value: 0.2, digits: 1,
+  readout: (p1) => `estimated a₁ = <b>${estA1(p1).toFixed(2).replace("-", "−")}</b> (theory −π₁ = ${(-p1).toFixed(1).replace("-", "−")}). How people behave (d₀ = 1) never changed.`,
+  test: (p1) => Math.abs(p1 - 0.8) < 1e-9,
+  hint: (p1) => p1 < 0.8 ? "a₁ is not negative enough: raise π₁." : "Too negative: lower π₁.",
+  ok: "π₁ = 0.8 gives a₁ ≈ −0.8. The 'effect of lagged money' moved only because policy moved."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-what"}
+### What changed?
+
+When you moved $\pi_1$, the estimated $a_1$ moved one for one, but $d_0, d_1, d_2$ (how people behave) stayed fixed.
+
+[What made the estimated coefficient change?]{.task}
+
+```{ojs}
+choice("g2-what", [
+  {label: "People's behaviour changed", msg: "d₀, d₁, d₂ were fixed in the simulation."},
+  {label: "Only the policy rule changed", ok: true, msg: "Yes: reduced-form coefficients depend on the policy rule. That's the Lucas critique."},
+  {label: "Random noise", msg: "It moved systematically with π₁ (a₁ ≈ −π₁), so it's not noise."}
+], {explain: "<b>Only the policy rule</b> changed."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["If only surprises matter, substituting the rule still makes m_t and m₍t−1₎ look significant (eq. 1.6).",
+  "a₁ = −d₀π₁ and a₃ = d₂ − d₀π₂ depend on policy parameters.",
+  "A regression can't tell anticipated from unanticipated policy."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The Lucas critique" gate="g3-sort"}
+### Structural or not?
+
+**Lucas (1976):** reduced-form coefficients change when policy changes, because expectations change.
+**Structural** parameters (preferences, technology) don't.
+
+[Sort each parameter.]{.task}
+
+```{ojs}
+sortItems("g3-sort", {
+  cats: ["structural (policy-invariant)", "shifts with policy"],
+  items: [
+    {text: "The coefficient on m₍t−1₎ in eq. (1.6)", cat: "shifts with policy", why: "It equals −d₀π₁.", hint: "Look at the formula: −d₀π₁ contains a policy parameter."},
+    {text: "How patient households are", cat: "structural (policy-invariant)", why: "A preference: the central bank can't change it.", hint: "Does a new monetary rule change how patient people are?"},
+    {text: "A fixed 'core inflation' π̄ in an estimated Phillips curve", cat: "shifts with policy", why: "It stands in for π^e, which moves with policy.", hint: "π̄ stands in for expected inflation. Do expectations react to policy?"},
+    {text: "Labour productivity in production", cat: "structural (policy-invariant)", why: "Technology.", hint: "Productivity is technology, not policy."}
+  ],
+  ok: "Deep (structural) parameters survive a change in policy; reduced-form ones don't."
+})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-start"}
+### Slide exercise: 1990 or 1999?
+
+You estimate $y_t = \alpha + \beta m_t + \gamma m_{t-1}$ for Portugal (not microfounded). In **1999** the euro arrived, and monetary policy moved from Banco de Portugal to the ECB.
+
+[Where should the sample start?]{.task}
+
+```{ojs}
+choice("g3-start", [
+  {label: "1990: more data is always better", msg: "More data helps only if the coefficients are stable, and β, γ depend on the policy rule, which changed in 1999."},
+  {label: "1999: one policy regime", ok: true, msg: "Yes: by the Lucas critique, β and γ probably changed when the ECB took over."},
+  {label: "It doesn't matter", msg: "It matters: mixing two regimes gives coefficients that describe neither."}
+], {explain: "<b>1999</b>: a single policy regime."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-test"}
+### If you start in 1990
+
+Starting in 1990 means mixing the Banco de Portugal regime (1990–1998) with the ECB regime (1999 onwards).
+
+[Which test should you run?]{.task}
+
+```{ojs}
+choice("g3-test", [
+  {label: "A structural-break test at 1999 (e.g. a Chow test)", ok: true, msg: "Yes: estimate on 1990–98 and 1999–end and test equality, or add a 1999 dummy with interactions and test them."},
+  {label: "A Granger causality test", msg: "That tests prediction, not whether the coefficients changed in 1999."},
+  {label: "A test that the mean of y is zero", msg: "That says nothing about a regime change in the coefficients."}
+], {explain: "A <b>structural-break (Chow) test</b> at 1999."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Lucas critique: policy changes → expectations change → reduced-form coefficients change.",
+  "Fixes: structural, microfounded models (DSGE); explicit expectations; structural-break tests.",
+  "Exam 2018 Q1 is exactly this topic (model answer on page 1.10).",
+  "Next: 1.5 Vector autoregressions."])
+```
+::::
+
+:::::::::

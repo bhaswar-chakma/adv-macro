@@ -1,0 +1,206 @@
+---
+title: "1.6 Identification: finding the policy shock"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.6 →](lab/06-identification.qmd)
+:::
+
+
+::: {.hook}
+You hear a chord, two notes played at once. Can you tell which notes they were if you only know the **total loudness** and
+how the sound **co-moves** across two microphones? Not without an extra assumption. VARs face exactly this problem.
+:::
+
+::::: {.step}
+## Innovations are mixtures
+
+The VAR innovations $u_{yt}, u_{xt}$ are **forecast errors**. Each one can be a mix of two **independent, economically meaningful** shocks:
+
+- $e_{yt}$: a shock to **output** (demand, technology, …)
+- $e_{xt}$: a **monetary policy** shock ← this is the one we want
+
+$$
+\begin{bmatrix} u_{yt} \\ u_{xt} \end{bmatrix}
+= \begin{bmatrix} e_{yt} + \theta e_{xt} \\ \phi e_{yt} + e_{xt} \end{bmatrix}
+= \underbrace{\begin{bmatrix} 1 & \theta \\ \phi & 1 \end{bmatrix}}_{B}\begin{bmatrix} e_{yt} \\ e_{xt} \end{bmatrix}
+$$
+
+- $\theta$: how much the **policy** shock moves output **in the same period**.
+- $\phi$: how much the **output** shock moves policy **in the same period** (the central bank reacting immediately).
+
+| | $u$ (innovations) | $e$ (structural shocks) |
+|---|---|---|
+| What it is | forecast errors from the VAR | shocks with **economic meaning** |
+| Correlated? | **yes**, in general | **no**, independent by assumption |
+| Can we estimate it directly? | yes, VAR residuals | **no**, only via $u = Be$ once $B$ is known |
+
+**The problem:** we estimate $u_{xt}$, but unless $\phi = 0$ it contains **both** shocks, so it isn't a pure policy shock.
+Likewise $u_{yt}$ isn't a pure output shock unless $\theta = 0$. **The VAR is not identified.**
+:::::
+
+::::: {.step}
+## See it: how mixing creates correlation
+
+::: {#fig-shock-mixing}
+<video controls playsinline preload="metadata" poster="../../media/shock-mixing-poster.jpg" src="../../media/shock-mixing.mp4">
+Your browser cannot play this video. Its four ideas: (1) two independent shocks e_y, e_x: a round cloud, correlation 0.01;
+(2) mix them with B = [[1, 0.6], [0.5, 1]]; (3) the cloud tilts, correlation 0.84; (4) we see only the tilted cloud: 3 numbers, 4 unknowns.
+</video>
+
+Mixing two independent shocks with $B$ tilts the cloud (silent, 18 s).
+:::
+
+In @fig-shock-mixing, two **uncorrelated** shock clouds ($e_y, e_x$) are **sheared** by the matrix $B$ into a **correlated** cloud ($u_y, u_x$).
+All we see in the data is the final, tilted cloud.
+:::::
+
+::::: {.step}
+## Counting: knowns vs unknowns
+
+We can't use **means** to recover $B$: all the shocks have mean zero, so means carry no information. We use **variances and covariances**.
+
+Since $u = Be$, the variance–covariance matrices satisfy (see [matrices](../../toolkit/matrices.qmd#variance-covariance-matrices)):
+
+$$
+\Sigma_u = B\,\Sigma_e\,B'
+$$
+
+Let $\sigma_y^2 = \text{Var}(e_y)$, $\sigma_x^2 = \text{Var}(e_x)$. Writing it out element by element (using independence of $e_y$ and $e_x$):
+
+$$
+\begin{aligned}
+\text{Var}(u_y) &= \text{Var}(e_y + \theta e_x) = \sigma_y^2 + \theta^2\sigma_x^2 \\
+\text{Var}(u_x) &= \text{Var}(\phi e_y + e_x) = \phi^2\sigma_y^2 + \sigma_x^2 \\
+\text{Cov}(u_y,u_x) &= \text{Cov}(e_y + \theta e_x,\ \phi e_y + e_x) = \phi\sigma_y^2 + \theta\sigma_x^2
+\end{aligned}
+$$
+
+- **Knowns (from data):** 3 numbers: $\text{Var}(u_y)$, $\text{Var}(u_x)$, $\text{Cov}(u_y,u_x)$.
+- **Unknowns:** 4 numbers: $\theta, \phi, \sigma_y^2, \sigma_x^2$.
+
+**3 equations, 4 unknowns → infinitely many solutions.** We need **one more restriction**.
+
+::: {.callout-note appearance="simple"}
+**Slide typo alert:** the slide says $\Sigma_u$ is "a diagonal matrix". It's actually $\Sigma_e$ that is **diagonal** (structural shocks are uncorrelated).
+$\Sigma_u$ is generally **not** diagonal, which is why the innovations are correlated.
+:::
+:::::
+
+::::: {.step}
+## Two classic restrictions
+
+| Restriction | Meaning | Economic story |
+|---|---|---|
+| $\phi = 0$ | **policy doesn't react to output within the period** (only at $t+1$) | the central bank sees output data with a lag |
+| $\theta = 0$ | **output doesn't react to policy within the period** (only at $t+1$) | firms' production plans are set in advance |
+
+**Solving with $\phi = 0$:** the equations become
+
+$$
+\text{Var}(u_x) = \sigma_x^2, \qquad \text{Cov}(u_y,u_x) = \theta\sigma_x^2, \qquad \text{Var}(u_y) = \sigma_y^2 + \theta^2\sigma_x^2
+$$
+
+so step by step: $\;\sigma_x^2 = \text{Var}(u_x)$, $\;\theta = \dfrac{\text{Cov}(u_y,u_x)}{\text{Var}(u_x)}$, $\;\sigma_y^2 = \text{Var}(u_y) - \theta^2\sigma_x^2$. Identified!
+
+::: {.numq answer="0.5" tol="0.01"}
+Suppose the data give $\text{Var}(u_y) = 2$, $\text{Var}(u_x) = 4$, $\text{Cov}(u_y,u_x) = 2$. Assuming $\phi = 0$, what is $\theta$?
+
+::: {.explain}
+$\theta = \text{Cov}/\text{Var}(u_x) = 2/4 = 0.5$. Then $\sigma_x^2 = 4$ and $\sigma_y^2 = 2 - 0.5^2\cdot 4 = 1$.
+:::
+:::
+
+**Important:** every identifying restriction is somewhat **subjective**. It should be justified by **economic theory** and by the **data frequency**:
+"no reaction within the period" is plausible for a month or a quarter, not for a year.
+:::::
+
+::::: {.step}
+## Try it: the restriction changes the answer
+
+Pick the **true** $\theta$ and $\phi$ (normally unknown!). The widget computes what an econometrician would conclude under each restriction,
+and the resulting **impulse response of output to a policy shock** (VAR lag dynamics fixed at $a_1{=}0.5, a_2{=}{-0.5}, b_1{=}0.3, b_2{=}0.8$).
+
+::: {.widget}
+```{ojs}
+import {irf2} from "../../js/helpers.js"
+viewof thT = Inputs.range([-1, 1], {value: -0.3, step: 0.05, label: "true θ (policy → output, same period)"})
+viewof phT = Inputs.range([-1, 1], {value: 0.5, step: 0.05, label: "true φ (output → policy, same period)"})
+ident = {
+  const sy2 = 1, sx2 = 1;
+  const Vy = sy2 + thT ** 2 * sx2, Vx = phT ** 2 * sy2 + sx2, C = phT * sy2 + thT * sx2;
+  // restriction phi = 0
+  const sx2a = Vx, tha = C / Vx;
+  // restriction theta = 0
+  const sy2b = Vy, phb = C / Vy, sx2b = Vx - phb ** 2 * sy2b;
+  return {Vy, Vx, C,
+    rows: [
+      {method: "Truth", theta: thT, phi: phT, sx: 1},
+      {method: "Assume φ = 0", theta: tha, phi: 0, sx: Math.sqrt(sx2a)},
+      {method: "Assume θ = 0", theta: 0, phi: phb, sx: Math.sqrt(sx2b)}
+    ]};
+}
+md`Data the econometrician sees: Var(u_y) = **${ident.Vy.toFixed(2)}**, Var(u_x) = **${ident.Vx.toFixed(2)}**, Cov = **${ident.C.toFixed(2)}**`
+Inputs.table(ident.rows, {format: {theta: x => x.toFixed(2), phi: x => x.toFixed(2), sx: x => x.toFixed(2)},
+  header: {method: "", theta: "θ", phi: "φ", sx: "σₓ (size of policy shock)"}})
+irfs = ident.rows.flatMap(r => irf2([[0.5, -0.5], [0.3, 0.8]], [[1, r.theta], [r.phi, 1]], 1, 16)
+  .map(d => ({...d, y: d.y * r.sx, method: r.method})))
+Plot.plot({
+  width: 640, height: 280, grid: true,
+  x: {label: "quarters after a one-s.d. policy shock →"}, y: {label: "↑ output response"},
+  color: {legend: true, domain: ["Truth", "Assume φ = 0", "Assume θ = 0"], range: ["#212529", "#4c6ef5", "#e8590c"]},
+  marks: [Plot.ruleY([0]), Plot.line(irfs, {x: "h", y: "y", stroke: "method", strokeWidth: 2.5,
+    strokeDasharray: d => d.method === "Truth" ? "4,3" : null})]
+})
+```
+:::
+
+Set true $\phi = 0$: the "φ = 0" line matches the truth exactly. Set true $\phi = 0.5$: **both** restrictions are wrong, and they give
+**different** stories about monetary policy from the **same data**. That's why identification is the most debated part of VAR work.
+:::::
+
+::::: {.step}
+## Check yourself
+
+::: {.mcq answer="3"}
+Why can't we identify $B$ from the VAR residuals without extra assumptions?
+
+- Because the residuals have mean zero
+- Because OLS is biased in VARs
+- Because $\Sigma_u$ gives only 3 distinct numbers but there are 4 unknowns ($\theta, \phi, \sigma_y^2, \sigma_x^2$)
+- Because $B$ is not invertible
+
+::: {.explain}
+That's the counting argument. (Mean zero is why we **can't use means**, but the core reason is 3 equations vs 4 unknowns.)
+:::
+:::
+
+::: {.mcq answer="1"}
+A study with **quarterly** data assumes the central bank does not react to output in the same quarter. This restriction is:
+
+- $\phi = 0$
+- $\theta = 0$
+- $\theta = \phi$
+- $\sigma_x = 0$
+
+::: {.explain}
+$\phi$ is the same-period reaction of policy ($u_x$) to the output shock ($e_y$). Setting it to zero says "policy reacts to output only from $t+1$".
+:::
+:::
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- VAR innovations $u$ are **mixtures** of structural shocks $e$: $u = Be$. The $e$'s have economic meaning, are uncorrelated, and include the **policy shock** $e_x$.
+- $\Sigma_u = B\Sigma_e B'$ gives **3 knowns** but there are **4 unknowns**, so the model is **not identified**.
+- Add a restriction: $\phi = 0$ (policy doesn't react within the period) or $\theta = 0$ (output doesn't react within the period).
+- Restrictions are **subjective**: justify them with theory and data frequency. Different restrictions → different results.
+:::
+
+*Sources: Lecture 1 slides (Lagoa), "No identification in the VAR model", "Identification of the structural shocks"; Walsh (2017), ch. 1.3.4.*
+
+[Next: 1.7 What VARs found, and the puzzles →](07-var-results.qmd)
+:::::

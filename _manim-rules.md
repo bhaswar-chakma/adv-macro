@@ -15,7 +15,6 @@ Adapted from tidylearning (2026-11-29). Read before making or reviewing a clip.
 - **Files:** scenes in `manim/partN.py`. Output goes to `site/media/<name>.mp4` + `<name>-poster.jpg` (a frame from before the answer shows).
 - **Render:** `.venv/bin/manim -r 1920,1080 --fps 30 --media_dir manim/_build manim/partN.py Scene`, then remux with
   faststart and a poster: `.venv/bin/python checks/lib/remux.py <in.mp4> site/media/<name>.mp4 site/media/<name>-poster.jpg <t>`.
-  (`manim/render.sh` does the quick 720p version for drafts.)
 - **Embed** as a numbered figure:
   `::: {#fig-name}` + `<video controls playsinline preload="metadata" poster="…-poster.jpg" src="….mp4"></video>` +
   a text fallback with the steps and numbers + caption. In a lab, add a "Watch" screen with a question about the clip that gates Continue.

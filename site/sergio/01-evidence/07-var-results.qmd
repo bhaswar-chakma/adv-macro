@@ -1,0 +1,169 @@
+---
+title: "1.7 What VARs found, and the puzzles"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.7 →](lab/07-var-results.qmd)
+:::
+
+
+::: {.hook}
+A central bank **raises** interest rates to fight inflation, and in the estimated VAR **prices go up**.
+Is monetary policy backwards, or is the VAR fooling us?
+:::
+
+::::: {.step}
+## Eichenbaum (1992): four puzzles in one VAR
+
+A VAR for the US with four variables: **price level, output, M1, federal funds rate**.
+
+**Shock to M1 (more money):**
+
+- Interest rate **rises** and output **falls**. That's puzzling! We'd expect more money to *lower* rates and *raise* output.
+- This launched a search for the **liquidity effect** (below).
+
+**Shock to the short-term interest rate** (now seen as the real policy instrument):
+
+- Output **falls** ✅ as expected.
+- The price level **rises** ❌. This is the **price puzzle**. The effect is small and barely statistically significant, but it's there.
+
+::: {.mcq answer="2" data-kind="Predict"}
+Which variable do VAR researchers now usually treat as the monetary policy instrument?
+
+- The money supply M1
+- The short-term interest rate (e.g. the fed funds rate)
+- Total bank reserves
+- The exchange rate
+
+::: {.explain}
+Central banks actually set a short-term rate, and the interest rate has produced more sensible results for output than money aggregates.
+:::
+:::
+:::::
+
+::::: {.step}
+## The liquidity effect vs the Fisher effect
+
+What *should* more money do to the nominal interest rate? There are two forces, at two horizons.
+
+**Liquidity effect (short run, prices fixed).** Money-market equilibrium:
+
+$$
+\frac{M}{P} = L(i, Y)
+$$
+
+The left side is real money **supply**. The right side is real money **demand**, which falls when the interest rate $i$ rises (holding money costs you the interest)
+and rises with income $Y$. If $M\uparrow$ with $P$ and $Y$ fixed, demand must rise to match, which requires **$i\downarrow$**.
+
+**Fisher effect (long run).** Since the nominal rate = real rate + expected inflation,
+
+$$
+i = r + \pi^e
+$$
+
+a permanent rise in money **growth** raises inflation one-for-one in the long run ([quantity theory](01-money-inflation.qmd)), so it raises $\pi^e$, and
+$i$ goes **up** one-for-one. The real rate $r$ is unchanged.
+
+::: {.widget}
+```{ojs}
+viewof dmu = Inputs.range([1, 6], {value: 4, step: 0.5, label: "Rise in money growth (pp)"})
+viewof liq = Inputs.range([0, 2], {value: 1.2, step: 0.1, label: "Strength of liquidity effect"})
+viewof speed = Inputs.range([0.5, 0.95], {value: 0.8, step: 0.05, label: "Slowness of expectations"})
+pathLF = d3.range(-4, 25).map(t => {
+  if (t < 0) return {t, i: 4};
+  const pie = 2 + dmu * (1 - speed ** (t + 1));
+  return {t, i: 2 + pie - liq * dmu * 0.6 ** t};
+})
+Plot.plot({
+  width: 640, height: 280, grid: true,
+  x: {label: "quarters after money growth rises →"}, y: {label: "↑ nominal interest rate (%)"},
+  marks: [
+    Plot.ruleX([0], {strokeDasharray: "4,3"}),
+    Plot.ruleY([4 + dmu], {stroke: "#e8590c", strokeDasharray: "6,4"}),
+    Plot.text([[18, 4 + dmu + 0.35]], {text: ["new long-run rate (Fisher)"], fill: "#e8590c"}),
+    Plot.line(pathLF, {x: "t", y: "i", stroke: "#4c6ef5", strokeWidth: 2.5})
+  ]
+})
+```
+:::
+
+*(Stylised illustration.)* With a strong liquidity effect the rate **dips first** and then **climbs** to the Fisher level.
+Eichenbaum's puzzle was that the data showed the rise without the dip.
+:::::
+
+::::: {.step}
+## The price puzzle and two explanations
+
+**Explanation 1: the VAR is missing the central bank's information.**
+The central bank raises rates **because** it sees inflation coming (from information not in the VAR). If it only partly succeeds,
+prices still rise after the hike, and the VAR wrongly attributes the rise *to* the hike.
+
+→ **Fix:** add **forward-looking variables** the central bank watches: **commodity prices**, other asset prices (e.g. the **exchange rate**).
+The price puzzle **gets smaller but doesn't disappear**.
+
+**Explanation 2: interest rates have supply effects, the cost channel (Barth and Ramey, 2002).**
+Higher rates raise firms' **costs**: the opportunity cost of holding **inventories** and of paying **wages in advance** (firms borrow to pay workers before sales come in).
+So a rate hike **reduces output *and* raises prices**, like a negative supply shock. They find evidence in industry-level and aggregate data.
+
+::: {.callout-tip appearance="simple"}
+The cost channel gets a whole Part of the course: **Part 3, the NK model with the cost channel**.
+:::
+
+::: {.mcq answer="4"}
+Adding commodity prices to the VAR reduces the price puzzle. This supports which explanation?
+
+- The cost channel
+- The liquidity effect
+- The Fisher effect
+- The VAR was missing information that the central bank uses to forecast inflation
+
+::: {.explain}
+Commodity prices are **forward-looking**: they signal future inflation. Once the VAR "knows" what the central bank knew, less of the price rise gets wrongly blamed on the rate hike.
+:::
+:::
+:::::
+
+::::: {.step}
+## Practical issues in VAR estimation
+
+Cochrane (1998) lists the main ones:
+
+1. **Lag length**: how many lags to include.
+2. **Detrending**: levels, first differences, or removing trends.
+3. **Ordering**: which variables *don't* react within the period (the identifying restrictions from [1.6](06-identification.qmd)).
+4. **Variable selection**: which variables to include.
+
+Also:
+
+- **Which policy instrument?** Money supply, total reserves, or the interest rate. The **interest rate** has given better results for output.
+- **More variables than just output + policy:** forward-looking variables reduce the price puzzle.
+- **Data frequency matters:** "no same-period reaction" restrictions need **short** periods (monthly/quarterly), not annual.
+- **Stability over time:** whether the effects of policy have changed over time is an **open question**, so test for **structural breaks**.
+:::::
+
+::::: {.step}
+## VARs, anticipated policy and the Lucas critique
+
+- VARs focus on **shocks** (unanticipated policy). If policy follows a good **rule**, shocks are tiny and a VAR may conclude that "policy doesn't matter", even though the
+  **rule** is stabilising the economy.
+- The **anticipated** part is in the **lag coefficients**, e.g. $a_2$ in $y_t = a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}$, and those **are** subject to the Lucas critique.
+- A VAR with **inflation, output and the interest rate** can be seen as a **reduced form of a New Keynesian model** (IS curve + Phillips curve + Taylor rule).
+- **Rudebusch (2005):** in practice, VARs are **not much affected** by the Lucas critique, given the size of historical policy shifts. But still **test for structural change**.
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- **Eichenbaum (1992):** M1 shocks → rate ↑ and output ↓ (liquidity puzzle); rate shocks → output ↓ ✅ but prices ↑ (**price puzzle**).
+- **Liquidity effect:** short run, $M\uparrow \Rightarrow i\downarrow$ (from $M/P = L(i,Y)$). **Fisher effect:** long run, $i = r + \pi^e$ rises one-for-one with money growth.
+- **Price puzzle fixes:** add commodity/asset prices (missing information); or the **cost channel** (Barth and Ramey 2002).
+- **Issues:** lags, detrending, ordering, variables, instrument choice, frequency, stability.
+- VARs capture shocks, not rules; their lag coefficients face the Lucas critique, though Rudebusch (2005) finds it small in practice.
+:::
+
+*Sources: Lecture 1 slides (Lagoa), "Some results", "Liquidity effect", "The price puzzle", "Some issues in VAR estimations"; Walsh (2017), ch. 1.3.4.*
+
+[Next: 1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE →](08-structural.qmd)
+:::::

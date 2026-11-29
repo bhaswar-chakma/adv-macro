@@ -1,0 +1,172 @@
+---
+title: "Lab 1.9: Announcements and event studies"
+subtitle: "A hands-on version of note 1.9, in two short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done. The full written note is
+[1.9 Announcements and event studies](../09-event-studies.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, sortItems} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Only surprises matter" gate="g1-predict"}
+### Predict first
+
+Markets were sure the Fed would cut rates by **0.50** points. It cuts by **0.25**.
+
+[For market interest rates, what is this?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "A big easing: rates were cut", msg: "Markets had already priced in a bigger cut. Compared with that, see the next screens."},
+  {label: "No news at all", msg: "It differs from what was expected, so it is news."},
+  {label: "A tightening surprise: policy is tighter than expected", ok: true, msg: "Yes: 0.25 less easing than priced in. Market rates react to the surprise, not the cut itself."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-surp"}
+### Measuring the surprise (Kuttner, 2001)
+
+**Fed funds futures** reveal the rate markets expect: $F_{t-1,t}$, observed just before the meeting. The **surprise** is $i_t - F_{t-1,t}$.
+(The slides write $F_{t-1,t} - i_t$: same size, opposite sign.)
+
+[Before the meeting the rate was 3.00%; futures implied 2.50%; the Fed set 2.75%. What is the surprise $i_t - F_{t-1,t}$, in points?]{.task}
+
+```{ojs}
+numberBox("g1-surp", 0.25, 0.001, {
+  hints: [[(x) => Math.abs(x + 0.25) < 0.001, "−0.25 is either the total change (2.75 − 3.00) or the sign flipped. Surprise = actual − expected = 2.75 − 2.50."],
+          [(x) => Math.abs(x + 0.5) < 0.001, "−0.5 is the expected change (2.50 − 3.00). The surprise compares the actual rate with the futures."]],
+  hint: "i_t − F = 2.75 − 2.50.",
+  explain: "2.75 − 2.50 = <b>+0.25</b>: a tightening surprise.",
+  ok: "+0.25: tighter than expected, even though the Fed cut."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-exp"}
+### The expected part
+
+Same meeting: before 3.00%, futures 2.50%, actual 2.75%. The **expected** change is $F_{t-1,t} - i_{t-1}$.
+
+[What is the expected change, in points?]{.task}
+
+```{ojs}
+numberBox("g1-exp", -0.5, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.001, "Check the sign: markets expected a cut, so the expected change is negative."],
+          [(x) => Math.abs(x + 0.25) < 0.001, "That's the total change (2.75 − 3.00). Expected uses the futures: 2.50 − 3.00."]],
+  hint: "F − i₍t−1₎ = 2.50 − 3.00.",
+  explain: "2.50 − 3.00 = <b>−0.50</b>.",
+  ok: "−0.50 expected + 0.25 surprise = −0.25 total. Only the +0.25 moves Treasury yields (Kuttner 2001)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g4-zero"}
+### A fully expected decision
+
+Futures imply $F = 2.50\%$; the rate before was 3.00%. Bond yields react to the surprise $i_t - F$ (illustrative: by 0.8 × surprise).
+
+[Set the Fed's decision so that there's no surprise.]{.task}
+
+```{ojs}
+sliderGate("g4-zero", {label: "Fed decision iₜ (%)", min: 1.5, max: 3.5, step: 0.25, value: 3, digits: 2,
+  plot: (a) => Plot.plot({width: 520, height: 140, marginLeft: 150, x: {domain: [-1.5, 1.5], grid: true, label: "points"}, y: {label: null, domain: ["total change", "expected", "surprise", "yield reaction"]},
+    marks: [Plot.barX([{k: "total change", v: a - 3}, {k: "expected", v: -0.5}, {k: "surprise", v: a - 2.5}, {k: "yield reaction", v: 0.8 * (a - 2.5)}],
+      {y: "k", x: "v", fill: (d) => d.k === "surprise" ? "#f59e0b" : d.k === "yield reaction" ? "#10b981" : "#9ca3af"}), Plot.ruleX([0])]}),
+  readout: (a) => `surprise = ${a.toFixed(2)} − 2.50 = <b>${(a - 2.5).toFixed(2).replace("-", "−")}</b>; yield moves <b>${(0.8 * (a - 2.5)).toFixed(2).replace("-", "−")}</b>`,
+  test: (a) => Math.abs(a - 2.5) < 1e-9,
+  hint: (a) => a > 2.5 ? "Tighter than the futures expected: lower the decision." : "Looser than expected: raise the decision.",
+  ok: "At 2.50 the Fed cuts by 0.50, yet yields don't move: it was all priced in."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["FOMC statements: the current decision + guidance on future policy. Only their surprises matter (Gürkaynak, Sack and Swanson 2005).",
+  "Kuttner (2001): futures give the expected rate; surprise = actual − expected.",
+  "Example: 3.00 → 2.75 with futures at 2.50: expected −0.50, surprise +0.25."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Event studies" gate="g2-sort"}
+### Pros and cons
+
+An **event study** regresses the change in an asset price on the news, in a narrow window: $\Delta a_t = \alpha\,\Delta x_t + z_t + \varepsilon_t$, estimated by OLS on daily (or intraday) data.
+
+[Sort each point: advantage or disadvantage?]{.task}
+
+```{ojs}
+sortItems("g2-sort", {
+  cats: ["advantage", "disadvantage"],
+  items: [
+    {text: "If markets anticipated the event, the measured effect on the day is ≈ 0", cat: "disadvantage", why: "Anticipation moves prices before the window.", hint: "Does this help or hurt measuring the effect?"},
+    {text: "A narrow window isolates the event from other news", cat: "advantage", why: "High frequency means less contamination.", hint: "Fewer other events in the window: good or bad?"},
+    {text: "Little room for reverse causality within a day", cat: "advantage", why: "The central bank can't rewrite its statement because stocks fell that afternoon.", hint: "Is it good that the news can't respond to the asset price?"}
+  ],
+  ok: "Pluses: isolation and little endogeneity. Minus: anticipation."
+})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-beta"}
+### Moessner (2015)
+
+Effect of ECB **asset-purchase announcements** on inflation expectations (from inflation-indexed swaps):
+
+$$\Delta\pi^e_t = \alpha + \beta A_t + \gamma Z_t + \varepsilon_t$$
+
+$A_t$ = 1 on announcement days, 0 otherwise; $Z_t$ = surprises in macro data releases. All days are used.
+
+[What does β measure?]{.task}
+
+```{ojs}
+choice("g2-beta", [
+  {label: "The extra change in inflation expectations on announcement days", ok: true, msg: "Yes: with a 0/1 dummy, β is announcement days minus other days, after controlling for data surprises."},
+  {label: "The size of the purchases in euros", msg: "The announcements aren't quantified: A_t is just 0 or 1."},
+  {label: "The average level of inflation expectations", msg: "The dependent variable is the change, and β is only the announcement-day difference."}
+], {explain: "β = the <b>extra change on announcement days</b>."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-fg"}
+### Slide exercise: forward guidance
+
+In 2018 the ECB said it would keep rates **low for a long period**, until inflation returned to target.
+
+[What effect do you expect on stock prices?]{.task}
+
+```{ojs}
+choice("g2-fg", [
+  {label: "Up, to the extent it was a surprise: lower expected rates, higher present value of dividends", ok: true, msg: "Yes. Only the unexpected part matters; and if markets read it as bad news about the economy, the effect could be weaker."},
+  {label: "Up by the full amount, whether expected or not", msg: "Expected guidance is already in prices: only the surprise moves them."},
+  {label: "No effect, since rates didn't change that day", msg: "Guidance changes the expected future path of rates, which matters for asset prices."}
+], {explain: "<b>Up, if unexpected</b>: lower discount rates and better growth prospects."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Event study: Δa_t = αΔx_t + z_t + ε_t on high-frequency data.",
+  "Advantages: isolation, little endogeneity. Disadvantage: anticipation.",
+  "Moessner (2015): a dummy for ECB announcements → β = the extra change in expected inflation.",
+  "Next: 1.10 Review, exercises and the exam."])
+```
+::::
+
+:::::::::

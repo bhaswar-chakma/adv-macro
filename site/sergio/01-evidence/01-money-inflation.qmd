@@ -1,0 +1,196 @@
+---
+title: "1.1 Money and inflation"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.1 →](lab/01-money-inflation.qmd)
+:::
+
+
+::: {.hook}
+Across **110 countries over 30 years**, the correlation between money growth and inflation is between **0.92 and 0.96**,
+which is almost perfect. So does printing money *cause* inflation? Or is something sneakier going on?
+:::
+
+::::: {.step}
+## Predict first
+
+::: {.mcq answer="3" data-kind="Predict"}
+Country A grows its money supply 5% a year. Country B grows it 50% a year. What would you expect?
+
+- Both have about the same inflation, since money doesn't matter
+- A has higher inflation, because B's economy grows faster
+- B has much higher inflation, roughly 45 percentage points more
+- You can't say anything without knowing the interest rate
+
+::: {.explain}
+Over long periods, inflation tracks money growth almost one-for-one. The rest of this page shows why: the
+**quantity theory of money**.
+:::
+:::
+:::::
+
+::::: {.step}
+## The quantity theory of money
+
+Start with an accounting identity:
+
+$$
+M \cdot V = P \cdot Y
+$$
+
+| Symbol | Meaning | Example |
+|---|---|---|
+| $M$ | money supply (cash + deposits) | €100 bn |
+| $V$ | **velocity**: how many times each euro is spent per year | 5 |
+| $P$ | price level | 1.0 |
+| $Y$ | real output (real GDP) | €500 bn |
+
+**Intuition:** the left side is total *spending* (money × times it changes hands). The right side is the total *value of what was sold*
+(prices × quantities). Both measure the same thing, so they must be equal.
+
+### From levels to growth rates
+
+We care about **inflation**, which is the *growth rate* of $P$. There's a handy trick:
+the growth rate of a product is (approximately) the sum of the growth rates.
+(Why? See [Math toolkit: logs and growth rates](../../toolkit/logs-growth.qmd).)
+
+Take logs of both sides:
+
+$$
+\ln M + \ln V = \ln P + \ln Y
+$$
+
+Now take the change from one year to the next (write $\Delta$ for "change in"). A change in a log is a growth rate:
+
+$$
+\underbrace{\Delta \ln M}_{\mu\ \text{(money growth)}} + \underbrace{\Delta \ln V}_{\text{velocity growth}} = \underbrace{\Delta \ln P}_{\pi\ \text{(inflation)}} + \underbrace{\Delta \ln Y}_{g\ \text{(real growth)}}
+$$
+
+Rearrange for inflation:
+
+$$
+\boxed{\pi = \mu + \Delta \ln V - g}
+$$
+
+If velocity is roughly stable ($\Delta \ln V \approx 0$) and real growth $g$ is a few percent, **inflation ≈ money growth minus a small constant**.
+That's why the slope is "one-to-one".
+:::::
+
+::::: {.step}
+## Try it: the quantity-theory calculator
+
+::: {.widget}
+```{ojs}
+viewof mu = Inputs.range([0, 60], {value: 10, step: 0.5, label: "Money growth μ (%)"})
+viewof g  = Inputs.range([-5, 10], {value: 3, step: 0.5, label: "Real GDP growth g (%)"})
+viewof dv = Inputs.range([-5, 5], {value: 0, step: 0.5, label: "Velocity growth ΔlnV (%)"})
+infl = mu + dv - g
+md`**Implied inflation: π = ${mu} + ${dv} − ${g} = ${infl.toFixed(1)}%**`
+```
+
+```{ojs}
+Plot.plot({
+  width: 640, height: 120, marginLeft: 120,
+  x: {label: "percent per year", domain: [-10, 70], grid: true},
+  y: {label: null},
+  marks: [
+    Plot.barX([
+      {k: "Money growth μ", v: mu},
+      {k: "Velocity growth", v: dv},
+      {k: "− Real growth", v: -g},
+      {k: "= Inflation π", v: infl}
+    ], {y: "k", x: "v", fill: d => d.k.startsWith("=") ? "#e8590c" : "#4c6ef5", sort: null}),
+    Plot.ruleX([0])
+  ]
+})
+```
+:::
+
+::: {.numq answer="7" tol="0.05"}
+Money grows 10% a year, real GDP grows 3%, and velocity is constant. What is inflation (in %)?
+
+::: {.explain}
+$\pi = \mu + \Delta\ln V - g = 10 + 0 - 3 = 7\%$.
+:::
+:::
+:::::
+
+::::: {.step}
+## What the cross-country data look like
+
+McCandless and Weber (1995) plotted average money growth against average inflation for 110 countries over 30 years.
+Below is a **simulated** version (not their real data) with the same structure: each dot is a country, with
+inflation $= \mu - g + \text{noise}$.
+
+::: {.widget}
+```{ojs}
+import {rng, randn, corr} from "../../js/helpers.js"
+viewof noise = Inputs.range([0, 30], {value: 4, step: 1, label: "Other factors (noise, % points)"})
+countries = {
+  const u = rng(7), z = randn(u);
+  return d3.range(110).map(i => {
+    const m = Math.exp(1 + 3.2 * u());            // money growth, mostly low, a few very high
+    const gg = 3 + 2 * z();
+    return {m, pi: m - gg + noise * z()};
+  });
+}
+r = corr(countries.map(d => d.m), countries.map(d => d.pi))
+Plot.plot({
+  width: 640, height: 360, grid: true,
+  x: {label: "Average money growth (%) →"}, y: {label: "↑ Average inflation (%)"},
+  marks: [
+    Plot.dot(countries, {x: "m", y: "pi", fill: "#4c6ef5", r: 3.5, fillOpacity: 0.7}),
+    Plot.line([[0, 0], [90, 90]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
+    Plot.text([[70, 84]], {text: ["45° line: one-for-one"], fill: "#e8590c"})
+  ]
+})
+md`Correlation: **${r.toFixed(2)}**`
+```
+:::
+
+Notice that the high-inflation countries make the correlation very strong: when money growth is 50% or more,
+everything else becomes small noise next to it. Turn the noise slider up to see when the relationship starts to blur.
+:::::
+
+::::: {.step}
+## Does money *cause* inflation?
+
+A correlation of 0.95 is not proof that money *causes* inflation. Here are two stories that produce the **same scatter plot**:
+
+| Story | Direction | Example |
+|---|---|---|
+| **A. Money drives prices** | $M \uparrow \Rightarrow P \uparrow$ | The central bank prints money to finance the government. Too much money chases too few goods. |
+| **B. Money follows the economy** | other shocks $\Rightarrow P \uparrow$, and the central bank *lets* $M$ grow | Prices rise for other reasons (oil, wages). The central bank accommodates, supplying the money people now need for transactions. |
+
+In story B, money is **endogenous**: it responds to economic conditions instead of driving them.
+
+::: {.mcq answer="2"}
+Which statement is the correct takeaway from the 0.95 correlation?
+
+- Money growth causes inflation, one-for-one
+- Money growth and inflation move together, but correlation alone can't tell us which causes which
+- Money has no effect on inflation
+- The quantity theory is wrong
+
+::: {.explain}
+The data **support** the quantity theory (the slope is close to 1), but causality could run either way.
+Telling the two stories apart is the main job of this whole Part, and it takes better tools: timing, Granger causality, and VARs.
+:::
+:::
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- **Quantity theory:** $MV = PY$ $\Rightarrow$ $\pi = \mu + \Delta\ln V - g$.
+- Across countries, money growth and inflation are almost perfectly correlated (0.92–0.96, McCandless and Weber 1995).
+- This **supports** the quantity theory, but **correlation ≠ causation**: the central bank may simply adjust money to economic conditions.
+:::
+
+*Sources: Lecture 1 slides (Lagoa), "Basic correlations"; Walsh (2017), *Monetary Theory and Policy*, ch. 1.1.*
+
+[Next: 1.2 Money, output and the Phillips curve →](02-phillips.qmd)
+:::::

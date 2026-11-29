@@ -1,0 +1,215 @@
+---
+title: "1.4 Anticipated policy and the Lucas critique"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.4 →](lab/04-lucas.qmd)
+:::
+
+
+::: {.hook}
+You run a regression and find that money "significantly" affects output. Your boss says: *"Great, let's use your
+equation to design a new monetary policy."* Lucas (1976) says this is a mistake. Why?
+:::
+
+::::: {.step}
+## Anticipated vs unanticipated policy
+
+A big debate in monetary economics: **which kind of monetary policy affects output?**
+
+Suppose the central bank follows a **policy rule** for money:
+
+$$
+m_t = \underbrace{\pi_1 m_{t-1} + \pi_2 z_{t-1}}_{\text{anticipated (systematic) part}} + \underbrace{v_t}_{\text{unanticipated part (shock)}} \tag{1.4}
+$$
+
+::: {.callout-warning}
+## Notation trap
+Here $\pi_1, \pi_2$ are **policy-rule coefficients**, *not* inflation. That's the slides' (and Walsh's) notation.
+:::
+
+- **Anticipated policy** = the rule $\pi_1 m_{t-1} + \pi_2 z_{t-1}$. People know the rule and last period's data, so they can **predict** this part.
+  It's similar to a **Taylor rule**.
+- **Unanticipated policy** = the shock $v_t$, an unpredictable surprise.
+
+**Lucas's view:** only **surprises** affect output.
+
+- *Surprise:* $M\uparrow \Rightarrow P\uparrow$ while nominal wages are fixed $\Rightarrow W/P \downarrow \Rightarrow$ firms hire more ($L^D\uparrow$) $\Rightarrow Y\uparrow$.
+- *Anticipated:* people see it coming, so wages **and** prices rise together, $W/P$ is unchanged, and **policy is ineffective**.
+
+::: {.mcq answer="1" data-kind="Predict"}
+Workers know that the central bank always raises money growth by 1% when unemployment rises. Unemployment rises and the bank does exactly that. In Lucas's view:
+
+- Output doesn't respond, because the move was anticipated and wages adjust
+- Output rises a lot, because it's a big monetary expansion
+- Output falls
+- It depends on whether money is M1 or M2
+
+::: {.explain}
+The move followed the known rule, so it was anticipated. Wages and prices adjust at once; real wages, employment and output don't change.
+:::
+:::
+:::::
+
+::::: {.step}
+## The regression trap, step by step
+
+Suppose the truth is that **only surprises matter**:
+
+$$
+y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t \tag{1.5}
+$$
+
+We **can't observe** $v_t$ directly. But from the rule (1.4) we can write it in terms of things we *can* see:
+
+$$
+v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}
+$$
+
+Substitute this into (1.5):
+
+$$
+y_t = y_0 + d_0\,(m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}) + d_1 z_t + d_2 z_{t-1} + u_t
+$$
+
+Multiply out $d_0$ and group the $z_{t-1}$ terms:
+
+$$
+y_t = y_0 + d_0\, m_t \;-\; d_0\pi_1\, m_{t-1} \;+\; d_1 z_t \;+\; (d_2 - d_0\pi_2)\, z_{t-1} + u_t \tag{1.6}
+$$
+
+Now an econometrician who doesn't know the true model estimates
+
+$$
+y_t = y_0 + a_0 m_t + a_1 m_{t-1} + a_2 z_t + a_3 z_{t-1} + u_t
+$$
+
+and gets $a_0 \approx d_0$, $\;a_1 \approx -d_0\pi_1$, $\;a_2 \approx d_1$, $\;a_3 \approx d_2 - d_0\pi_2$.
+
+**The trap:** $m_t$ and $m_{t-1}$ look significant, so it seems as though **money in general** (including its predictable part) drives output.
+But by construction **only the surprise $v_t$ matters**. The regression **can't tell** anticipated from unanticipated policy.
+:::::
+
+::::: {.step}
+## Try it: change the policy rule, watch the "estimates" move
+
+We simulate 400 periods of the model above (truth: only surprises matter, $d_0 = 1$) and run the econometrician's regression.
+Now **change the central bank's rule** $\pi_1$.
+
+::: {.widget}
+```{ojs}
+import {rng, randn, olsFull} from "../../js/helpers.js"
+viewof p1 = Inputs.range([0, 0.9], {value: 0.5, step: 0.1, label: "Policy rule π₁"})
+viewof p2 = Inputs.range([-1, 1], {value: 0.5, step: 0.1, label: "Policy rule π₂"})
+est = {
+  const z = randn(rng(11)), n = 400, d0 = 1, d1 = 0.5, d2 = 0.3;
+  const zz = [0], m = [0], y = [0];
+  for (let t = 1; t <= n; t++) {
+    zz[t] = 0.6 * zz[t - 1] + z();
+    const v = z();
+    m[t] = p1 * m[t - 1] + p2 * zz[t - 1] + v;
+    y[t] = d0 * v + d1 * zz[t] + d2 * zz[t - 1] + 0.5 * z();
+  }
+  const Y = [], X = [];
+  for (let t = 2; t <= n; t++) { Y.push(y[t]); X.push([m[t], m[t - 1], zz[t], zz[t - 1]]); }
+  const r = olsFull(Y, X);
+  return [
+    {coef: "a₀ (on mₜ)", est: r.b[1], theory: d0, t: r.t[1]},
+    {coef: "a₁ (on mₜ₋₁)", est: r.b[2], theory: -d0 * p1, t: r.t[2]},
+    {coef: "a₂ (on zₜ)", est: r.b[3], theory: d1, t: r.t[3]},
+    {coef: "a₃ (on zₜ₋₁)", est: r.b[4], theory: d2 - d0 * p2, t: r.t[4]}
+  ];
+}
+Inputs.table(est, {format: {est: x => x.toFixed(2), theory: x => x.toFixed(2), t: x => x.toFixed(1)},
+  header: {coef: "Coefficient", est: "Estimated", theory: "Formula from (1.6)", t: "t-stat"}})
+```
+:::
+
+Move $\pi_1$: the estimated $a_1$ changes even though **nothing about how people behave** ($d_0, d_1, d_2$) changed. Only **policy** changed.
+:::::
+
+::::: {.step}
+## The Lucas critique
+
+What you just saw is an example of the **Lucas (1976) critique**:
+
+> The coefficients of estimated (reduced-form) equations depend on the **policy rule**. Change the policy, and the coefficients change.
+> So you **can't** use an equation estimated under the old policy to predict what a new policy will do.
+
+**Why?** Because people's **expectations** depend on policy, and expectations shape aggregate relationships.
+
+**Example: the Phillips curve.** The true relation includes expected inflation:
+
+$$
+\pi_t = \pi^e_t + \lambda(\ln Y_t - \ln\bar Y_t) + \varepsilon^s_t
+$$
+
+If you estimate it with a **fixed** "core inflation" $\bar\pi$ in place of $\pi^e_t$:
+
+$$
+\pi_t = \bar\pi + \lambda(\ln Y_t - \ln\bar Y_t) + \varepsilon^s_t
+$$
+
+this works **only while policy stays the same**. A new policy changes expected (core) inflation, and then the estimated Phillips curve **shifts**.
+
+**History:** in the late 1960s and early 1970s the US output–inflation relationship **collapsed**. Oil shocks and higher inflation raised
+expected inflation, so a *low* output gap could coexist with *high* inflation: **stagflation**.
+
+::: {.mcq answer="3"}
+Which parameters are **not** subject to the Lucas critique?
+
+- Coefficients of any regression with lots of lags
+- Coefficients estimated with quarterly rather than annual data
+- **Structural** parameters describing preferences and technology
+- The coefficient on lagged money in a Granger regression
+
+::: {.explain}
+**Structural** (or "deep") parameters, like how patient people are or how productive labour is, don't change when the central bank changes its rule.
+That's why modern macro builds models from **microfoundations**.
+:::
+:::
+:::::
+
+::::: {.step}
+## What do we do about it?
+
+1. **Use structural equations:** derive them from **microfoundations** (households and firms optimising). Their parameters are about
+   **technology and preferences**, so they're invariant to policy. → This leads to the **DSGE / New Keynesian model** (Part 2).
+2. **Model expectations explicitly:** estimate $\pi_t = \pi^e_t + \lambda(\cdot)$ with $\pi^e_t$ included, not a fixed constant.
+3. **Test for structural breaks:** especially around **policy regime changes** (e.g. a new central bank, a new currency, inflation targeting).
+
+::: {.callout-note appearance="simple"}
+**Lecture exercise.** You estimate the effect of money on output in Portugal with $y_t = \alpha + \beta m_t + \gamma m_{t-1}$ (not microfounded).
+Should the sample start in **1990** or **1999** (euro creation)? If you start in 1990, what test should you do?
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+**1999 is safer.** In 1999 Portugal moved to the euro: monetary policy passed from Banco de Portugal to the **ECB**, which has a different policy rule.
+By the Lucas critique the coefficients $\beta, \gamma$ depend on the policy rule, so they probably **changed in 1999**. Mixing both regimes gives
+coefficients that describe neither.
+
+**If you start in 1990,** test for a **structural break** in 1999, e.g. a **Chow test**: estimate the equation separately for 1990–1998 and 1999–end,
+and test whether the coefficients are equal. Alternatively, add a dummy $D_t = 1$ from 1999 and interactions $D_t m_t$, $D_t m_{t-1}$, and test
+that their coefficients are zero.
+:::
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- **Anticipated** policy = the rule $\pi_1 m_{t-1}+\pi_2 z_{t-1}$; **unanticipated** = the shock $v_t$. Lucas: only surprises move output.
+- Even if only surprises matter, a regression of $y$ on $m_t, m_{t-1}$ makes money look significant (eq. 1.6).
+- The estimated coefficients **depend on policy** ($\pi_1, \pi_2$): the **Lucas critique**.
+- Fix: structural, microfounded models with explicit expectations, and **test for structural breaks**.
+:::
+
+::: {.examlink}
+**Exam 2018, Question 1 (a–c)** is exactly this page. A full model answer is on the [review page](10-review.qmd#exam-2018-question-1).
+:::
+
+*Sources: Lecture 1 slides (Lagoa), "The problem with using simple regressions", "Lucas critique"; Walsh (2017), ch. 1.3.3.*
+
+[Next: 1.5 Vector autoregressions (VARs) →](05-var.qmd)
+:::::

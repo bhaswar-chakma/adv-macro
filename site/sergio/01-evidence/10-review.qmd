@@ -1,0 +1,236 @@
+---
+title: "1.10 Review, exercises and the exam"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+This page isn't step-by-step: it's for **revision**. Try each question yourself first, then open the model answer.
+
+## The big picture in 6 lines
+
+::: {.takeaways}
+1. **Long run:** money affects **prices**, not output (quantity theory; vertical long-run Phillips curve).
+2. **Short run:** policy shocks have a **hump-shaped** effect on output, peaking after a lag of up to ~3 years. Prices react even later.
+3. **Correlations, timing and Granger causality** can't prove causation (reverse causality, endogenous money).
+4. **Lucas critique:** reduced-form coefficients depend on the policy rule. You can't use them to evaluate new policies.
+5. **VARs** identify policy **shocks** with restrictions on $B$ ($u = Be$); results depend on the restriction (puzzles: liquidity, price).
+6. **Main conclusion:** we need **theory** (microfounded DSGE/NK models) to assess monetary policy → **Part 2**.
+:::
+
+## Mixed quiz
+
+::: {.mcq answer="2"}
+Money growth and inflation have a cross-country correlation of about 0.95. This shows:
+
+- Money causes inflation
+- Strong support for the quantity theory, but not causality by itself
+- That the Phillips curve is vertical
+- That velocity is constant
+
+::: {.explain}
+See [1.1](01-money-inflation.qmd). The central bank may be accommodating other shocks.
+:::
+:::
+
+::: {.mcq answer="4"}
+"Money Granger-causes output" means:
+
+- Money is the main cause of output fluctuations
+- Output Granger-causes money
+- Money has a long-run effect on output
+- Past money helps predict output beyond what past output already predicts
+
+::: {.explain}
+Predictive content only. See [1.3](03-granger.qmd).
+:::
+:::
+
+::: {.mcq answer="1"}
+In $u = Be$ with $B = \begin{bmatrix}1&\theta\\ \phi&1\end{bmatrix}$, the restriction "output doesn't respond to policy within the period" is:
+
+- $\theta = 0$
+- $\phi = 0$
+- $\theta = 1$
+- $\Sigma_u$ diagonal
+
+::: {.explain}
+$\theta$ multiplies the policy shock $e_x$ in the output innovation $u_y$. See [1.6](06-identification.qmd).
+:::
+:::
+
+::: {.mcq answer="3"}
+The price puzzle is:
+
+- Prices fall after a money supply increase
+- Prices don't respond to any shock
+- Prices rise after a contractionary interest rate shock
+- Interest rates rise after a money supply increase
+
+::: {.explain}
+The last option is the *liquidity* puzzle. See [1.7](07-var-results.qmd).
+:::
+:::
+
+::: {.mcq answer="2"}
+The main advantage of DSGE models over VARs is that they:
+
+- Fit the data better
+- Can evaluate changes in **policy rules**, because their parameters are structural
+- Need no identifying assumptions
+- Don't use expectations
+
+::: {.explain}
+See [1.8](08-structural.qmd).
+:::
+:::
+
+::: {.mcq answer="4"}
+The main disadvantage of event studies is:
+
+- They need annual data
+- They suffer from strong reverse causality
+- They can't be estimated by OLS
+- The event may be anticipated, so the measured effect on the day is close to zero
+
+::: {.explain}
+See [1.9](09-event-studies.qmd).
+:::
+:::
+
+## Exam 2018, Question 1 {#exam-2018-question-1}
+
+*(2.5 points out of 20.)*
+
+::: {.callout-note appearance="simple"}
+**a)** Explain the difference between an anticipated monetary policy and an unanticipated monetary policy. Indicate an equation for each type of policy.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer (a)"}
+Suppose the central bank sets money according to the rule $m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t$.
+
+- **Anticipated (systematic) policy** is the part agents can predict from the known rule and past information:
+  $\;E_{t-1} m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1}$. It's like a Taylor rule.
+- **Unanticipated policy** is the unpredictable surprise (shock):
+  $\;v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}$.
+:::
+
+::: {.callout-note appearance="simple"}
+**b)** Relate the Lucas critique to the effectiveness of anticipated and unanticipated monetary policy.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer (b)"}
+- **Effectiveness:** with rational expectations, **anticipated** policy is built into wages and prices ($M\uparrow \Rightarrow W, P\uparrow$ together, $W/P$ unchanged), so it is **ineffective** for output.
+  Only **unanticipated** policy (surprises) changes $W/P$, employment and output: $M\uparrow \Rightarrow P\uparrow \Rightarrow W/P\downarrow \Rightarrow L^D\uparrow \Rightarrow Y\uparrow$.
+- **Lucas critique:** because expectations depend on the policy rule, the coefficients of reduced-form equations (e.g. eq. 1.6: $-d_0\pi_1$, $d_2 - d_0\pi_2$) **depend on the rule's parameters**.
+  If the rule (the anticipated part) changes, the estimated relationships change. So an equation estimated under one rule **can't** be used to predict the effects of a new anticipated policy.
+  This is why the anticipated part of policy (lag coefficients in a VAR) is subject to the critique, while VARs focus on **unanticipated shocks**.
+:::
+
+::: {.callout-note appearance="simple"}
+**c)** Suppose we estimate $y_t = y_0 + d_0 m_t + u_t$ and $m_t$ comes out statistically significant. Does this mean that anticipated monetary policy affects output? Make a short mathematical proof.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer (c)"}
+**No.** Even if **only the surprise** matters, $m_t$ will be significant, because $m_t$ **contains** the surprise.
+
+*Proof.* Let the truth be that only unanticipated money matters, with the rule $m_t = \pi_1 m_{t-1} + v_t$ (with $|\pi_1|<1$, and $v_t$ i.i.d. with variance $\sigma_v^2$):
+
+$$
+y_t = y_0 + d_0 v_t + u_t
+$$
+
+Substitute $v_t = m_t - \pi_1 m_{t-1}$:
+
+$$
+y_t = y_0 + d_0 m_t - d_0\pi_1 m_{t-1} + u_t
+$$
+
+So $m_t$ enters with coefficient $d_0 \neq 0$, **although only $v_t$ matters**. In the short regression of $y_t$ on $m_t$ alone, the OLS slope converges to
+
+$$
+\frac{\text{Cov}(y_t, m_t)}{\text{Var}(m_t)} = \frac{d_0\,\text{Cov}(v_t, m_t)}{\text{Var}(m_t)} = \frac{d_0\,\sigma_v^2}{\sigma_v^2/(1-\pi_1^2)} = d_0(1-\pi_1^2) \neq 0,
+$$
+
+using $\text{Cov}(v_t, m_t) = \text{Cov}(v_t, \pi_1 m_{t-1} + v_t) = \sigma_v^2$ (past money is uncorrelated with today's shock) and $\text{Var}(m_t) = \sigma_v^2/(1-\pi_1^2)$ for an AR(1).
+
+Hence $m_t$ is significant because of its **unanticipated** component. The regression can't separate anticipated from unanticipated policy.
+Also note that the coefficient depends on the policy parameter $\pi_1$: the **Lucas critique**.
+:::
+
+## Exercises (2018 exercise sheet, section 1)
+
+::: {.callout-note appearance="simple"}
+**1.** Assume output only depends on unpredicted money: $y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t$, with $v_t = m_t - \pi_2 z_{t-1}$.
+Explain why it's difficult to assess with a regression whether the unpredicted or the predicted movement in money supply affects output.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+Substitute $v_t$: $\;y_t = y_0 + d_0 m_t + d_1 z_t + (d_2 - d_0\pi_2) z_{t-1} + u_t$.
+
+A regression of $y_t$ on $m_t, z_t, z_{t-1}$ finds a significant coefficient $d_0$ on **total** money $m_t$ (predicted + unpredicted), so it **looks like** money in general matters.
+And the coefficient on $z_{t-1}$, $d_2 - d_0\pi_2$, mixes the structural effect $d_2$ with the policy parameter $\pi_2$: we can't tell whether $z_{t-1}$ matters directly or through policy.
+The **same regression** is consistent with "only surprises matter" and "all money matters". Without knowing the policy rule, the two are **observationally equivalent**. See [1.4](04-lucas.qmd).
+:::
+
+::: {.callout-note appearance="simple"}
+**2.** Explain the contribution of the Lucas critique to the way estimated equations are used to measure monetary policy. In response, which models have been developed to assess different monetary policy rules?
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+**Contribution:** estimated reduced-form equations embed agents' **expectations**, which depend on the policy rule. Their coefficients aren't invariant to policy, so they **can't** be used to simulate
+the effects of a **new rule** or regime. It also means you should test for **structural breaks** around regime changes, and model expectations explicitly (e.g. $\pi^e_t$ in the Phillips curve).
+
+**Response:** **DSGE models** (New Keynesian): **microfounded** (households and firms optimise), with **rational expectations** and **nominal rigidities**. Their parameters
+(preferences, technology: $A_1, A_2, B$) are **structural**, so you can change the policy rule ($C_1, C_2$ in $i_t = C_1Y_t + C_2X_t + v_t$) and evaluate it. They're estimated by matching VAR IRFs
+(Christiano, Eichenbaum and Evans 2005) or by Bayesian methods (Smets and Wouters 2003).
+:::
+
+::: {.callout-note appearance="simple"}
+**3.** In the two-variable VAR with $u = Be$, $B = \begin{bmatrix}1&\theta\\\phi&1\end{bmatrix}$: (i) Explain the difference between structural shocks and $u_{it}$. (ii) Explain why we need restrictions on $B$ to identify the structural shocks, and give an example of a restriction.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+**(i)** $u_{it}$ are the VAR **innovations**: one-step-ahead **forecast errors**, estimated as residuals. They're generally **correlated** and are **mixtures** of underlying shocks
+($u_{yt} = e_{yt} + \theta e_{xt}$, $u_{xt} = \phi e_{yt} + e_{xt}$). The **structural shocks** $e_{yt}, e_{xt}$ are **uncorrelated** and have **economic meaning**: $e_{xt}$ is the monetary policy shock.
+Unless $\phi = 0$, $u_{xt}$ is **not** a pure policy shock.
+
+**(ii)** From $u = Be$: $\Sigma_u = B\Sigma_e B'$. The data give **3** moments ($\text{Var}(u_y), \text{Var}(u_x), \text{Cov}(u_y,u_x)$), but there are **4** unknowns
+($\theta, \phi, \sigma^2_{e_y}, \sigma^2_{e_x}$). One restriction is needed. **Example:** $\phi = 0$, so policy doesn't react to output shocks within the period (e.g. because output data are released with a lag).
+Then $\sigma^2_{e_x} = \text{Var}(u_x)$, $\theta = \text{Cov}(u_y,u_x)/\text{Var}(u_x)$, $\sigma^2_{e_y} = \text{Var}(u_y) - \theta^2\sigma^2_{e_x}$.
+(Alternatively $\theta = 0$: output doesn't respond to policy within the period.) Restrictions should come from economic theory and suit the data frequency. See [1.6](06-identification.qmd).
+:::
+
+::: {.callout-note appearance="simple"}
+**4.** Explain the liquidity and Fisher effects of money supply.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+**Liquidity effect (short run, prices fixed):** money-market equilibrium $M/P = L(i, Y)$, with $L$ decreasing in $i$. If $M\uparrow$ with $P$ (and $Y$) fixed, the nominal interest rate must **fall** so that people willingly hold the extra money.
+
+**Fisher effect (long run):** $i = r + \pi^e$. A permanent rise in money **growth** raises inflation and expected inflation one-for-one, leaving the real rate $r$ unchanged, so the nominal rate **rises** one-for-one.
+
+So more money growth **lowers** $i$ at first and **raises** it in the long run. Eichenbaum's (1992) VAR found rates *rising* after an M1 shock, the **liquidity puzzle**. See [1.7](07-var-results.qmd).
+:::
+
+::: {.callout-note appearance="simple"}
+**5.** Describe the main issues normally found in estimating a VAR to assess monetary policy.
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+- **Specification** (Cochrane 1998): lag length; detrending (levels vs differences); **ordering**/identifying restrictions (which variables don't react within the period); choice of variables.
+- **Policy instrument:** money supply, reserves or interest rate. The interest rate gives better results for output.
+- **Omitted information → price puzzle:** include forward-looking variables (commodity prices, exchange rate) that the central bank uses.
+- **Data frequency:** contemporaneous zero restrictions need short periods (monthly/quarterly).
+- **Stability:** effects may change over time, so test for **structural breaks**.
+- **Shocks vs rules:** VARs capture unanticipated shocks. Systematic policy shows up in lag coefficients that are subject to the **Lucas critique** (though Rudebusch 2005 finds this is not severe in practice).
+:::
+
+::: {.callout-note appearance="simple"}
+**6. (Lecture slides)** We estimate $y_t = y_0 + d_0 m_t - d_1 m_{t-1} + d_2 z_t + d_3 z_{t-1} + u_t$ and $m_t$ is statistically significant. Does this mean that anticipated monetary policy affects output?
+:::
+
+::: {.callout-tip collapse="true" title="Model answer"}
+**No.** This is the form of eq. (1.6) that arises even when **only unanticipated** money matters: substituting $v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}$ into $y_t = y_0 + d_0 v_t + \dots$ gives a significant coefficient on $m_t$
+(and $-d_0\pi_1$ on $m_{t-1}$). Significance of $m_t$ is equally consistent with "only surprises matter". Same logic as Exam 2018 Q1(c) above.
+:::
+
+*Also see the exercises on [1.2](02-phillips.qmd#exercise-from-the-slides) (Portugal scatter), [1.4](04-lucas.qmd#what-do-we-do-about-it) (1990 vs 1999) and [1.9](09-event-studies.qmd#exercise-from-the-slides) (forward guidance).*

@@ -96,5 +96,6 @@ before the reveal, and widgets they can play with.
 - Run `quarto render` in `site/` after changes and fix any errors before reporting done.
 
 ## Progress
-- Done: Sérgio Part 1 (1.1–1.10) as step-reveal notes, plus 2 Manim clips (720p, pre-rules). Ported the tidylearning lab system (2026-11-29).
-- Next: user decides whether to add labs for Part 1 (and bring the clips up to `_manim-rules.md`), or move on to Part 2 (NK model) with note + lab.
+- Done: Sérgio Part 1. Notes 1.1–1.10 + labs 1.1–1.9 (108 screens; walkers `checks/part1-lab.mjs`, all of them via `checks/part1-labs-all.sh`)
+  + 2 Full HD clips (`manim/part1.py`), hub table on the home page. Ported the tidylearning lab system (2026-11-29).
+- Next: Part 2 (New Keynesian model). Plan it as note + lab per topic, with clips where motion helps; read the NK slides, proofs and the 2018 exam Q2 first.

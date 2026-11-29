@@ -5,6 +5,11 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 
 ## adv-macro specific
 
+- Running several CDP scripts in parallel (labshots, walkers) can crash or stall them: random-port collisions, or the
+  unlock-all reload not finishing, so every screenshot shows screen 1. Run screenshot sets one at a time; walkers are OK
+  four at a time, but re-run a single failure before believing it. (2026-11-29)
+- `clipped.mjs` misses some wide display math (e.g. `\text{…}` inside `$…$` on one line); look at the 390 px dark contact sheets too. (2026-11-29)
+- Root-only patterns in .gitignore: `sergio/` also matched `site/sergio/`, so lesson sources were silently untracked. Use `/sergio/`. (2026-11-29)
 - OJS pages don't work from `file://` ("The OJS runtime does not work with
   file:// URLs"). View through `quarto preview --port 4322` or the live site. (2026-11-29)
 - `quarto publish gh-pages` needs the remote `gh-pages` branch to exist first.

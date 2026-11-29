@@ -1,0 +1,164 @@
+---
+title: "1.5 Vector autoregressions (VARs)"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🧪 **Study order: lab first, then this note.** [Open Lab 1.5 →](lab/05-var.qmd)
+:::
+
+
+::: {.hook}
+The central bank unexpectedly raises the interest rate by 1 point. What happens to output **next quarter? In a year? In three years?**
+A VAR is the workhorse tool for answering this.
+:::
+
+::::: {.step}
+## Why a VAR?
+
+Single equations like the Granger regression treat money as if it were set from outside. But output and policy **affect each other**:
+policy reacts to output, and output reacts to policy. A **vector autoregression (VAR)** models them **jointly**:
+
+- **Vector**: several variables at once (output *and* policy).
+- **Auto-regression**: each variable is regressed on the **past** (lags) of **all** the variables.
+
+**What it's good for:** the effects of **unexpected** monetary policy **shocks**.
+**What it's not good for:** evaluating **expected/systematic** policy changes (remember the [Lucas critique](04-lucas.qmd)).
+:::::
+
+::::: {.step}
+## The simplest VAR: two variables, one lag
+
+$$
+\begin{aligned}
+y_t &= a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}\\
+x_t &= b_0 + b_1 y_{t-1} + b_2 x_{t-1} + u_{xt}
+\end{aligned}
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $y_t$ | log of real output |
+| $x_t$ | **monetary policy indicator**: an interest rate, the money supply, etc. |
+| $a_2$ | how last period's **policy** affects output today |
+| $b_1$ | how the central bank reacts to last period's **output** (the policy rule!) |
+| $u_{yt}, u_{xt}$ | **innovations**: the parts we couldn't predict from the past ("surprises"), serially independent |
+
+Each equation is a plain regression, estimated by OLS one equation at a time.
+
+### The compact form
+
+The slides write the general VAR as
+
+$$
+\begin{bmatrix} y_t \\ x_t \end{bmatrix} = A(L)\begin{bmatrix} y_{t-1} \\ x_{t-1} \end{bmatrix} + \begin{bmatrix} u_{yt} \\ u_{xt} \end{bmatrix}
+$$
+
+where $A(L)$ is a **matrix polynomial in the lag operator** $L$. That sounds scary, but it's just bookkeeping:
+
+- $L$ means "go back one period": $L x_t = x_{t-1}$, $\;L^2 x_t = x_{t-2}$.
+- $A(L) = a_0 + a_1 L + a_2 L^2 + \dots$, so $A(L)x_t = a_0 x_t + a_1 x_{t-1} + a_2 x_{t-2} + \dots$
+- With **matrices** $a_i$ (2×2), this packs "all lags of both variables in both equations" into one symbol.
+  (Matrices refresher: [Math toolkit: matrices](../../toolkit/matrices.qmd).)
+:::::
+
+::::: {.step}
+## Impulse response functions
+
+The main output of a VAR is the **impulse response function (IRF)**: the path of each variable after a one-time **shock** of size 1,
+holding all other shocks at zero.
+
+::: {#fig-var-shock}
+<video controls playsinline preload="metadata" poster="../../media/var-shock-poster.jpg" src="../../media/var-shock.mp4">
+Your browser cannot play this video. Its five steps: (1) the policy rate x jumps by 1 at t = 0, y is 0; (2) x decays: 0.8, 0.64, …;
+(3) output reacts with a lag: y₁ = −0.5; (4) momentum: y₂ = 0.5 × (−0.5) − 0.5 × 0.8 = −0.65; (5) the fall peaks after two quarters, then fades: a hump.
+</video>
+
+A 1-point policy shock moving through the VAR $y_t = 0.5y_{t-1} - 0.5x_{t-1}$, $x_t = 0.8x_{t-1}$ (silent, 25 s).
+:::
+
+@fig-var-shock computes the same example as the table below.
+
+**Compute it by hand.** Take $a_1 = 0.5,\ a_2 = -0.5,\ b_1 = 0,\ b_2 = 0.8$ (constants don't matter for IRFs). Shock the policy variable: $x_0 = 1$, $y_0 = 0$.
+
+| Period | $y_t = 0.5\,y_{t-1} - 0.5\,x_{t-1}$ | $x_t = 0\cdot y_{t-1} + 0.8\,x_{t-1}$ |
+|---|---|---|
+| 0 | 0 (shock hits $x$ only) | **1** |
+| 1 | $0.5(0) - 0.5(1) = -0.5$ | $0.8(1) = 0.8$ |
+| 2 | ? | $0.8(0.8) = 0.64$ |
+
+::: {.numq answer="-0.65" tol="0.005"}
+Fill in the missing cell: what is $y_2$?
+
+::: {.explain}
+$y_2 = 0.5\,y_1 - 0.5\,x_1 = 0.5(-0.5) - 0.5(0.8) = -0.25 - 0.40 = -0.65$.
+Output keeps falling for a while: the effect **builds up** before it fades. That's the famous **hump shape**.
+:::
+:::
+:::::
+
+::::: {.step}
+## Try it: build your own VAR
+
+::: {.widget}
+```{ojs}
+import {irf2} from "../../js/helpers.js"
+viewof a1 = Inputs.range([0, 0.95], {value: 0.5, step: 0.05, label: "a₁: output persistence"})
+viewof a2 = Inputs.range([-1, 1], {value: -0.5, step: 0.05, label: "a₂: effect of policy on output"})
+viewof b1 = Inputs.range([-1, 1], {value: 0, step: 0.05, label: "b₁: policy reaction to output"})
+viewof b2 = Inputs.range([0, 0.95], {value: 0.8, step: 0.05, label: "b₂: policy persistence"})
+irf = irf2([[a1, a2], [b1, b2]], [[1, 0], [0, 1]], 1, 20)
+eig = {
+  const tr = a1 + b2, det = a1 * b2 - a2 * b1, disc = tr * tr - 4 * det;
+  return disc >= 0 ? Math.max(Math.abs((tr + Math.sqrt(disc)) / 2), Math.abs((tr - Math.sqrt(disc)) / 2)) : Math.sqrt(det);
+}
+Plot.plot({
+  width: 640, height: 300, grid: true,
+  x: {label: "quarters after the shock →"}, y: {label: "↑ response"},
+  color: {legend: true, domain: ["output y", "policy rate x"], range: ["#e8590c", "#4c6ef5"]},
+  marks: [
+    Plot.ruleY([0]),
+    Plot.line(irf, {x: "h", y: "x", stroke: () => "policy rate x", strokeWidth: 2.5, marker: "dot"}),
+    Plot.line(irf, {x: "h", y: "y", stroke: () => "output y", strokeWidth: 2.5, marker: "dot"})
+  ]
+})
+md`${eig < 1 ? `✅ **Stable** (largest root ${eig.toFixed(2)} < 1): shocks die out.` : `⚠️ **Unstable/explosive** (largest root ${eig.toFixed(2)} ≥ 1): shocks never die out, so this isn't a sensible economy.`}`
+```
+:::
+
+Things to try:
+
+- Set **b₁ = 0.4** (the central bank raises rates when output is high). Output falls, so the rate falls back faster: **policy and output interact**.
+- Set **a₂ = 0** (policy doesn't affect output). Output doesn't move at all.
+- Push a₁ and b₂ close to 1 with large cross-effects and the system can become explosive.
+
+::: {.mcq answer="2"}
+In a VAR, what is the innovation $u_{yt}$?
+
+- The true effect of monetary policy on output
+- The one-period-ahead forecast error for output: what we couldn't predict from the past
+- The constant term in the output equation
+- The lagged value of output
+
+::: {.explain}
+$u_{yt} = y_t - (\text{prediction from the past})$. It is a **mix** of all kinds of surprises (to demand, technology, *and* policy), which is exactly the
+problem the next page deals with.
+:::
+:::
+:::::
+
+::::: {.step}
+## Summary
+
+::: {.takeaways}
+- A **VAR** regresses each variable on lags of **all** variables: $\mathbf{Y}_t = A(L)\mathbf{Y}_{t-1} + \mathbf{u}_t$.
+- $L$ is the lag operator: $Lx_t = x_{t-1}$.
+- **Impulse response:** the path of each variable after a one-time shock. Policy shocks typically have a **hump-shaped** effect on output.
+- VARs are good for **unexpected** policy shocks, but not for systematic policy changes (Lucas critique).
+- **But:** the innovations $u$ mix different shocks. To find the *policy* shock we need **identification** →
+:::
+
+*Sources: Lecture 1 slides (Lagoa), "The VAR model"; Walsh (2017), ch. 1.3.4.*
+
+[Next: 1.6 Identification →](06-identification.qmd)
+:::::

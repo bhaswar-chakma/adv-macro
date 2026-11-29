@@ -1,0 +1,208 @@
+---
+title: "Lab 1.8: Bayesian VARs, sign restrictions, DSGE"
+subtitle: "A hands-on version of note 1.8, in three short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done. The full written note is
+[1.8 Beyond simple VARs](../08-structural.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, sortItems} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Bayesian VARs" gate="g1-bayes"}
+### Beliefs plus data
+
+A **Bayesian VAR** gives each coefficient a **prior** (a belief before the data). The data update it into a **posterior**, using Bayes' theorem
+$\Pr(A\mid B) = \Pr(A \cap B)/\Pr(B)$. Read $\Pr(A\mid B)$ as "the probability of A given B".
+
+[Which line summarises how the posterior is formed?]{.task}
+
+```{ojs}
+choice("g1-bayes", [
+  {label: "posterior ∝ prior × likelihood (what the data say)", ok: true, msg: "Yes: the posterior combines the prior with the data's evidence."},
+  {label: "posterior = prior", msg: "Then the data would be ignored."},
+  {label: "posterior = data estimate", msg: "That ignores the prior; it's what you get only with very many observations."}
+], {explain: "<b>posterior ∝ prior × likelihood</b>."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-post"}
+### A weighted average
+
+With normal distributions, the posterior mean is a **precision-weighted average** (precision = 1 / variance):
+
+$$\bar\beta = \frac{p_0\, m_0 + p_d\, \hat b}{p_0 + p_d}$$
+
+$\bar\beta$ = posterior mean, $m_0$ = prior mean, $\hat b$ = data estimate, $p_0$ and $p_d$ = their precisions.
+
+[Prior for β: mean 1, variance 1. The data's estimate is 0.6, with variance 1. What is the posterior mean?]{.task}
+
+```{ojs}
+numberBox("g1-post", 0.8, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.001, "That's the data alone. The prior is just as precise here, so it gets equal weight."],
+          [(x) => Math.abs(x - 1) < 0.001, "That's the prior alone. Weight in the data estimate too."],
+          [(x) => Math.abs(x - 1.6) < 0.001, "Divide by the sum of the precisions (1 + 1 = 2)."]],
+  hint: "(1 × 1 + 1 × 0.6) / (1 + 1).",
+  explain: "(1 + 0.6) / 2 = <b>0.8</b>.",
+  ok: "(1 × 1 + 1 × 0.6) / 2 = 0.8: halfway, because prior and data are equally precise."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g3-n"}
+### More data, less prior
+
+The slide's example prior: $\beta \sim N(1,\ 0.5)$, so precision 2. The data estimate is 0.6, and its precision grows with the number of observations $n$.
+
+[Increase n until the posterior mean is within 0.05 of the data estimate 0.6.]{.task}
+
+```{ojs}
+sliderGate("g3-n", {label: "observations n", min: 1, max: 60, step: 1, value: 5,
+  plot: (n) => { const pdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+    const pm = (2 * 1 + n * 0.6) / (2 + n), ps = Math.sqrt(1 / (2 + n));
+    const d = d3.range(-0.5, 2.51, 0.01).flatMap((x) => [{x, d: pdf(x, 1, Math.sqrt(0.5)), k: "prior"}, {x, d: pdf(x, 0.6, 1 / Math.sqrt(n)), k: "data"}, {x, d: pdf(x, pm, ps), k: "posterior"}]);
+    return Plot.plot({width: 520, height: 220, x: {label: "β →"}, y: {label: "↑ density"},
+      color: {legend: true, domain: ["prior", "data", "posterior"], range: ["#9ca3af", "#4f46e5", "#f59e0b"]},
+      marks: [Plot.line(d, {x: "x", y: "d", stroke: "k", strokeWidth: 2.5})]}); },
+  readout: (n) => { const pm = (2 + 0.6 * n) / (2 + n); return `posterior mean = <b>${pm.toFixed(3)}</b> (distance to 0.6: ${(pm - 0.6).toFixed(3)})`; },
+  test: (n) => n >= 14,
+  hint: (n) => "The prior still pulls the posterior toward 1: add observations.",
+  ok: "From n = 14 the data dominate: (2 + 0.6n)/(2 + n) − 0.6 = 0.8/(2 + n) ≤ 0.05. With few observations, the prior matters a lot."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Bayesian VAR: priors on coefficients + data → posteriors (Bayes' theorem).",
+  "Posterior mean = precision-weighted average of prior mean and data estimate (example: 0.8).",
+  "Few observations: the prior dominates. Many: the data do."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Sign restrictions" gate="g2-sign"}
+### Agnostic identification (Uhlig, 2005)
+
+Instead of zero restrictions, define a **contractionary policy shock** by the **signs** of some responses that theory is sure about,
+and leave the response you want to learn **free**.
+
+[Sort each response: restricted, or left free?]{.task}
+
+```{ojs}
+sortItems("g2-sign", {
+  cats: ["restricted", "left free"],
+  items: [
+    {text: "Output's response", cat: "left free", why: "That's the question: what does policy do to output?", hint: "Imposing this would assume the answer to the research question."},
+    {text: "The interest rate goes up", cat: "restricted", why: "That's what a tightening means.", hint: "Theory is sure about this one: it defines the tightening."},
+    {text: "Prices don't go up", cat: "restricted", why: "A tightening shouldn't raise prices.", hint: "Uhlig restricts prices to avoid the price puzzle by definition."},
+    {text: "Money doesn't go up", cat: "restricted", why: "A tightening shouldn't expand money.", hint: "Theory says a contraction doesn't raise money."}
+  ],
+  ok: "Restrict what you're sure of; let the data answer the question (output)."
+})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Sign restrictions identify a shock by the signs of some responses (rate up, prices and money not up).",
+  "Output is left unrestricted: the 'agnostic' part."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="DSGE models" gate="g3-adapt"}
+### Why the old models failed
+
+1960s–70s structural models had dozens of equations, with **adaptive expectations** such as $E\pi_t = \phi\,\pi_{t-1}$.
+
+[What's wrong with that, by the Lucas critique?]{.task}
+
+```{ojs}
+choice("g3-adapt", [
+  {label: "People don't extrapolate mechanically; they react to news, including policy changes", ok: true, msg: "Yes. With a new policy, expectations change, but the model assumes they don't."},
+  {label: "It uses too many equations", msg: "Size wasn't the problem; the expectations assumption was."},
+  {label: "φ can't be estimated", msg: "φ can be estimated, but it shifts when policy changes."}
+], {explain: "Expectations react to <b>new information</b>, including policy."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-sort"}
+### Structural vs policy parameters
+
+DSGE structure: $E\,Y_{t+1} = A_1 Y_t + A_2 X_t + B\,i_t + u_t$, with policy rule (Taylor rule) $i_t = C_1 Y_t + C_2 X_t + v_t$.
+
+[Sort each parameter.]{.task}
+
+```{ojs}
+sortItems("g3-sort", {
+  cats: ["structural (behaviour)", "policy rule"],
+  items: [
+    {text: "C₁: how the rate reacts to the endogenous variables", cat: "policy rule", why: "Part of the Taylor rule.", hint: "Look at which equation it's in: the one for i_t."},
+    {text: "A₁: how today's variables shape tomorrow's", cat: "structural (behaviour)", why: "From agents' optimising behaviour.", hint: "A₁ comes from households and firms, not the central bank."},
+    {text: "B: how the policy rate affects the economy", cat: "structural (behaviour)", why: "It's how agents respond to i_t: behaviour, not the rule.", hint: "B describes agents' response to i, not how i is set."},
+    {text: "C₂: how the rate reacts to exogenous variables", cat: "policy rule", why: "Part of the Taylor rule.", hint: "It's in the equation for i_t."}
+  ],
+  ok: "A₁, A₂, B are structural (invariant to policy); C₁, C₂ are the rule."
+})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-rule"}
+### Evaluating a new rule
+
+The central bank compares $i_t = c + \beta\pi_t$ with $\beta = 1.3$ and $\beta = 1.5$, using a DSGE model.
+
+[What changes between the two simulations?]{.task}
+
+```{ojs}
+choice("g3-rule", [
+  {label: "Only the rule coefficients (the C's); A₁, A₂, B stay the same", ok: true, msg: "Yes: that's legitimate because A₁, A₂, B are structural. This is the DSGE answer to the Lucas critique."},
+  {label: "Everything is re-estimated", msg: "No need: the structural parameters don't depend on the rule."},
+  {label: "Only A₁", msg: "A₁ is structural; the rule lives in the C's."}
+], {explain: "Swap the <b>C's</b>, keep A₁, A₂, B."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-est"}
+### Estimating a DSGE
+
+Two approaches: **Christiano, Eichenbaum and Evans (2005)**, and **Smets and Wouters (2003)**.
+
+[Which describes Christiano, Eichenbaum and Evans (2005)?]{.task}
+
+```{ojs}
+choice("g3-est", [
+  {label: "Choose the parameters so the model's impulse responses match a VAR's", ok: true, msg: "Yes. Smets and Wouters (2003) instead use Bayesian estimation: priors on structural parameters plus data give posteriors."},
+  {label: "Bayesian estimation with priors on structural parameters", msg: "That's Smets and Wouters (2003)."},
+  {label: "A Granger causality test", msg: "No: they estimate structural parameters by matching IRFs."}
+], {explain: "CEE (2005): <b>match VAR impulse responses</b>."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Old structural models used adaptive expectations, and fell to the Lucas critique.",
+  "DSGE: rational expectations + microfoundations + sticky prices.",
+  "Structural A₁, A₂, B are fixed; the rule C₁, C₂ can be swapped, so DSGE models can evaluate rules.",
+  "Estimation: match VAR IRFs (CEE 2005) or Bayesian (Smets–Wouters 2003).",
+  "Next: 1.9 Announcements and event studies."])
+```
+::::
+
+:::::::::
