@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Lab 1.5: Vector autoregressions (VARs) – Advanced Macro, Step by Step</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-4c16e6a7dd9201d93b95fe55a277f674.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-b627caac90cd119471240c1cc27f8311.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-84edc0751f115c9f317368dc6a08cf2d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-b627caac90cd119471240c1cc27f8311.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script type="module" src="../../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+<link rel="stylesheet" href="../../../lab.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed fullcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Advanced Macro, Step by Step</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../formulas.html"> 
+<span class="menu-text">Formula sheet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Lab 1.5: Vector autoregressions (VARs)</li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Advanced Macro, Step by Step</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Math toolkit</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../toolkit/logs-growth.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Logs and growth rates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../toolkit/regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Regression in 10 minutes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../toolkit/matrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Matrices you need for VARs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 1: Empirical evidence</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/01-money-inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Money and inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/02-phillips.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Money, output and the Phillips curve</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/03-granger.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.3 Timing and Granger causality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/04-lucas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.4 Anticipated policy and the Lucas critique</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/05-var.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.5 Vector autoregressions (VARs)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/06-identification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Identification: finding the policy shock</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/07-var-results.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.7 What VARs found, and the puzzles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/08-structural.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.8 Beyond simple VARs: Bayesian VARs, sign restrictions, DSGE</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/09-event-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.9 Announcements and event studies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/10-review.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.10 Review, exercises and the exam</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 2: New Keynesian model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../index.html#roadmap" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Coming next</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lab 1.5: Vector autoregressions (VARs)</h1>
+<p class="subtitle lead">A hands-on version of note 1.5, in two short lessons.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>One small step per screen. <strong>Continue</strong> unlocks when the task is done. The full written note is <a href="../../../sergio/01-evidence/05-var.html">1.5 Vector autoregressions</a>.</p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="15" data-source-offset="-0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 14;"><span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {initLab<span class="op">,</span> choice<span class="op">,</span> numberBox<span class="op">,</span> unlock} <span class="im">from</span> <span class="st">"../../../lab.js"</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {sliderGate<span class="op">,</span> recap} <span class="im">from</span> <span class="st">"../../../js/labkit.js"</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {irf2} <span class="im">from</span> <span class="st">"../../../js/helpers.js"</span></span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb2" data-startfrom="20" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 19;"><span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">initLab</span>(<span class="bu">document</span><span class="op">.</span><span class="fu">getElementById</span>(<span class="st">"lab"</span>))</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div id="lab">
+<section id="why-model-them-jointly" class="level3 screen" data-lesson="1" data-ltitle="The VAR system" data-gate="g1-why">
+<h3 class="anchored" data-anchor-id="why-model-them-jointly">Why model them jointly?</h3>
+<p>The central bank <strong>reacts to output</strong>, and output <strong>reacts to policy</strong>. A single regression of output on money treats money as set from outside.</p>
+<p><span class="task">Why use a system where each variable depends on the past of all of them?</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb3" data-startfrom="33" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 32;"><span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="fu">choice</span>(<span class="st">"g1-why"</span><span class="op">,</span> [</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"Because policy and output affect each other"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"Yes: a vector autoregression lets each variable respond to the past of every variable."</span>}<span class="op">,</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"Because single regressions can't use lags"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"Single regressions can use lags (the Granger regression did). The issue is the feedback between policy and output."</span>}<span class="op">,</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"Because VARs remove the Lucas critique"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"They don't: VAR lag coefficients are still reduced-form. VARs are for shocks, not rule changes."</span>}</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>]<span class="op">,</span> {<span class="dt">explain</span><span class="op">:</span> <span class="st">"Policy and output &lt;b&gt;affect each other&lt;/b&gt;, so model them jointly."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="reading-the-equations" class="level3 screen" data-lesson="1" data-gate="g1-rule">
+<h3 class="anchored" data-anchor-id="reading-the-equations">Reading the equations</h3>
+<p><span class="math display">\[
+\begin{aligned}
+y_t &amp;= a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}\\
+x_t &amp;= b_0 + b_1 y_{t-1} + b_2 x_{t-1} + u_{xt}
+\end{aligned}
+\]</span></p>
+<p><span class="math inline">\(y_t\)</span> = log real output, <span class="math inline">\(x_t\)</span> = policy indicator (an interest rate), <span class="math inline">\(u\)</span> = <strong>innovations</strong> (what the past can’t predict).</p>
+<p><span class="task">Which coefficient describes how the central bank reacts to last quarter’s output?</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb4" data-startfrom="56" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 55;"><span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a><span class="fu">choice</span>(<span class="st">"g1-rule"</span><span class="op">,</span> [</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"a₂"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"a₂ is in the output equation: how last quarter's policy affects output today."</span>}<span class="op">,</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"b₁"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"Yes: b₁ multiplies y₍t−1₎ in the policy equation. It's part of the policy rule."</span>}<span class="op">,</span></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"a₁"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"a₁ is output's own persistence."</span>}<span class="op">,</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"b₂"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"b₂ is the persistence of policy itself."</span>}</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>]<span class="op">,</span> {<span class="dt">explain</span><span class="op">:</span> <span class="st">"&lt;b&gt;b₁&lt;/b&gt;: policy responding to past output."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="the-lag-operator" class="level3 screen" data-lesson="1" data-gate="g1-lag">
+<h3 class="anchored" data-anchor-id="the-lag-operator">The lag operator</h3>
+<p>The slides write a VAR as <span class="math inline">\(\mathbf{Y}_t = A(L)\,\mathbf{Y}_{t-1} + \mathbf{u}_t\)</span>. The <strong>lag operator</strong> <span class="math inline">\(L\)</span> shifts a variable back one period: <span class="math inline">\(L x_t = x_{t-1}\)</span>.</p>
+<p><span class="task">What is <span class="math inline">\(L^2 x_t\)</span>?</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb5" data-startfrom="73" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 72;"><span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="fu">choice</span>(<span class="st">"g1-lag"</span><span class="op">,</span> [</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"x₍t−2₎"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"Yes: apply L twice, so go back two periods."</span>}<span class="op">,</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"x_t squared"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"L² isn't a square of x: it means applying the lag twice."</span>}<span class="op">,</span></span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"2 x₍t−1₎"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"L² means lagging twice, not doubling."</span>}</span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>]<span class="op">,</span> {<span class="dt">explain</span><span class="op">:</span> <span class="st">"L²x_t = L(Lx_t) = L x₍t−1₎ = &lt;b&gt;x₍t−2₎&lt;/b&gt;."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-5" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="a-lag-polynomial" class="level3 screen" data-lesson="1" data-gate="g1-alx">
+<h3 class="anchored" data-anchor-id="a-lag-polynomial">A lag polynomial</h3>
+<p><span class="math inline">\(A(L) = a_0 + a_1 L + a_2 L^2\)</span>, so <span class="math inline">\(A(L)x_t = a_0 x_t + a_1 x_{t-1} + a_2 x_{t-2}\)</span>.</p>
+<p><span class="task">With <span class="math inline">\(a_0 = 1\)</span>, <span class="math inline">\(a_1 = 0.5\)</span>, <span class="math inline">\(a_2 = 0.25\)</span> and <span class="math inline">\(x_t = 4\)</span>, <span class="math inline">\(x_{t-1} = 2\)</span>, <span class="math inline">\(x_{t-2} = 8\)</span>: compute <span class="math inline">\(A(L)x_t\)</span>.</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb6" data-startfrom="89" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 88;"><span id="cb6-89"><a href="#cb6-89" aria-hidden="true" tabindex="-1"></a><span class="fu">numberBox</span>(<span class="st">"g1-alx"</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="fl">0.001</span><span class="op">,</span> {</span>
+<span id="cb6-90"><a href="#cb6-90" aria-hidden="true" tabindex="-1"></a>  <span class="dt">hints</span><span class="op">:</span> [[(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">-</span> <span class="dv">14</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"That's x_t + x₍t−1₎ + x₍t−2₎. Multiply each by its coefficient."</span>]<span class="op">,</span></span>
+<span id="cb6-91"><a href="#cb6-91" aria-hidden="true" tabindex="-1"></a>          [(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">-</span> <span class="dv">3</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"You left out a₀x_t = 4."</span>]<span class="op">,</span></span>
+<span id="cb6-92"><a href="#cb6-92" aria-hidden="true" tabindex="-1"></a>          [(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">-</span> <span class="dv">5</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"Check a₂x₍t−2₎ = 0.25 × 8 = 2."</span>]]<span class="op">,</span></span>
+<span id="cb6-93"><a href="#cb6-93" aria-hidden="true" tabindex="-1"></a>  <span class="dt">hint</span><span class="op">:</span> <span class="st">"1 × 4 + 0.5 × 2 + 0.25 × 8."</span><span class="op">,</span></span>
+<span id="cb6-94"><a href="#cb6-94" aria-hidden="true" tabindex="-1"></a>  <span class="dt">explain</span><span class="op">:</span> <span class="st">"4 + 1 + 2 = &lt;b&gt;7&lt;/b&gt;."</span><span class="op">,</span></span>
+<span id="cb6-95"><a href="#cb6-95" aria-hidden="true" tabindex="-1"></a>  <span class="dt">ok</span><span class="op">:</span> <span class="st">"4 + 1 + 2 = 7. With 2×2 matrices for the a's, the same notation covers both equations at once."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-6" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="recap-lesson-1" class="level3 screen" data-lesson="1">
+<h3 class="anchored" data-anchor-id="recap-lesson-1">Recap: lesson 1</h3>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb7" data-startfrom="103" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 102;"><span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a><span class="fu">recap</span>([<span class="st">"VAR: each variable regressed on lags of all variables, estimated by OLS equation by equation."</span><span class="op">,</span></span>
+<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a>  <span class="st">"b₁ is the policy reaction to output; a₂ is policy's effect on output."</span><span class="op">,</span></span>
+<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a>  <span class="st">"L x_t = x₍t−1₎; A(L) packs all the lags into one symbol."</span>])</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-7" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="watch-a-shock-moving-through-the-var" class="level3 screen" data-lesson="2" data-ltitle="Impulse responses" data-gate="g2-watch">
+<h3 class="anchored" data-anchor-id="watch-a-shock-moving-through-the-var">Watch: a shock moving through the VAR</h3>
+<p><span class="math inline">\(y_t = 0.5\,y_{t-1} - 0.5\,x_{t-1}\)</span>, <span class="math inline">\(\;x_t = 0.8\,x_{t-1}\)</span>, and a 1-point policy shock at <span class="math inline">\(t = 0\)</span>.</p>
+<video class="lab-video" controls="" playsinline="" preload="metadata" poster="../../../media/var-shock-poster.jpg" src="../../../media/var-shock.mp4">
+Your browser cannot play this video. Its five steps: (1) the policy rate x jumps by 1 at t = 0; y is 0; (2) x decays: 0.8, 0.64, …; (3) output reacts with a lag: y₁ = −0.5; (4) momentum: y₂ = 0.5 × (−0.5) − 0.5 × 0.8 = −0.65; (5) the fall peaks after two quarters, then fades: a hump.
+</video>
+<p><span class="task">After the clip: when is output’s fall largest?</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb8" data-startfrom="122" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 121;"><span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a><span class="fu">choice</span>(<span class="st">"g2-watch"</span><span class="op">,</span> [</span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"Immediately, at t = 0"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"At t = 0 output hasn't moved: it reacts to last quarter's rate."</span>}<span class="op">,</span></span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"After about two quarters"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"Yes: y₂ = −0.65 is the low point. The effect builds, then fades: a hump."</span>}<span class="op">,</span></span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"It keeps falling forever"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"The rate decays (0.8 per quarter), so output recovers."</span>}</span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a>]<span class="op">,</span> {<span class="dt">explain</span><span class="op">:</span> <span class="st">"Lowest at &lt;b&gt;t = 2&lt;/b&gt; (−0.65): hump-shaped."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-8" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="compute-it-yourself-quarter-1" class="level3 screen" data-lesson="2" data-gate="g2-y1">
+<h3 class="anchored" data-anchor-id="compute-it-yourself-quarter-1">Compute it yourself: quarter 1</h3>
+<p><span class="math inline">\(y_t = 0.5\,y_{t-1} - 0.5\,x_{t-1}\)</span> and <span class="math inline">\(x_t = 0.8\,x_{t-1}\)</span>. At <span class="math inline">\(t = 0\)</span>: <span class="math inline">\(x_0 = 1\)</span>, <span class="math inline">\(y_0 = 0\)</span>.</p>
+<p><span class="task">What is <span class="math inline">\(y_1\)</span>?</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb9" data-startfrom="138" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 137;"><span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a><span class="fu">numberBox</span>(<span class="st">"g2-y1"</span><span class="op">,</span> <span class="op">-</span><span class="fl">0.5</span><span class="op">,</span> <span class="fl">0.001</span><span class="op">,</span> {</span>
+<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a>  <span class="dt">hints</span><span class="op">:</span> [[(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">-</span> <span class="fl">0.5</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"Check the sign: the coefficient on x₍t−1₎ is −0.5."</span>]<span class="op">,</span></span>
+<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a>          [(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"y₀ = 0, but x₀ = 1 feeds into y₁ through −0.5 x₀."</span>]<span class="op">,</span></span>
+<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a>          [(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">-</span> <span class="fl">0.8</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"0.8 is x₁. For y₁ use y's equation."</span>]]<span class="op">,</span></span>
+<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a>  <span class="dt">hint</span><span class="op">:</span> <span class="st">"y₁ = 0.5 y₀ − 0.5 x₀."</span><span class="op">,</span></span>
+<span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1"></a>  <span class="dt">explain</span><span class="op">:</span> <span class="st">"y₁ = 0.5 × 0 − 0.5 × 1 = &lt;b&gt;−0.5&lt;/b&gt;."</span><span class="op">,</span></span>
+<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a>  <span class="dt">ok</span><span class="op">:</span> <span class="st">"y₁ = 0 − 0.5 = −0.5."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-9" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="quarter-2" class="level3 screen" data-lesson="2" data-gate="g2-y2">
+<h3 class="anchored" data-anchor-id="quarter-2">Quarter 2</h3>
+<p>Same equations. Earlier: <span class="math inline">\(y_1 = -0.5\)</span> and <span class="math inline">\(x_1 = 0.8 \times 1 = 0.8\)</span>.</p>
+<p><span class="task">What is <span class="math inline">\(y_2 = 0.5\,y_1 - 0.5\,x_1\)</span>?</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb10" data-startfrom="156" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 155;"><span id="cb10-156"><a href="#cb10-156" aria-hidden="true" tabindex="-1"></a><span class="fu">numberBox</span>(<span class="st">"g2-y2"</span><span class="op">,</span> <span class="op">-</span><span class="fl">0.65</span><span class="op">,</span> <span class="fl">0.001</span><span class="op">,</span> {</span>
+<span id="cb10-157"><a href="#cb10-157" aria-hidden="true" tabindex="-1"></a>  <span class="dt">hints</span><span class="op">:</span> [[(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">+</span> <span class="fl">0.4</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"That's only −0.5 × x₁. Add output's momentum 0.5 × y₁ = −0.25."</span>]<span class="op">,</span></span>
+<span id="cb10-158"><a href="#cb10-158" aria-hidden="true" tabindex="-1"></a>          [(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">+</span> <span class="fl">0.25</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"That's only 0.5 × y₁. Add −0.5 × x₁ = −0.4."</span>]<span class="op">,</span></span>
+<span id="cb10-159"><a href="#cb10-159" aria-hidden="true" tabindex="-1"></a>          [(x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(x <span class="op">+</span> <span class="fl">0.9</span>) <span class="op">&lt;</span> <span class="fl">0.001</span><span class="op">,</span> <span class="st">"Use x₁ = 0.8 (not 1) and y₁ = −0.5: −0.25 − 0.4."</span>]]<span class="op">,</span></span>
+<span id="cb10-160"><a href="#cb10-160" aria-hidden="true" tabindex="-1"></a>  <span class="dt">hint</span><span class="op">:</span> <span class="st">"0.5 × (−0.5) − 0.5 × 0.8."</span><span class="op">,</span></span>
+<span id="cb10-161"><a href="#cb10-161" aria-hidden="true" tabindex="-1"></a>  <span class="dt">explain</span><span class="op">:</span> <span class="st">"−0.25 − 0.40 = &lt;b&gt;−0.65&lt;/b&gt;."</span><span class="op">,</span></span>
+<span id="cb10-162"><a href="#cb10-162" aria-hidden="true" tabindex="-1"></a>  <span class="dt">ok</span><span class="op">:</span> <span class="st">"y₂ = −0.25 − 0.40 = −0.65: deeper than y₁. The effect builds up."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-10" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="switch-policys-effect-off" class="level3 screen" data-lesson="2" data-gate="g8-a2">
+<h3 class="anchored" data-anchor-id="switch-policys-effect-off">Switch policy’s effect off</h3>
+<p>Output equation <span class="math inline">\(y_t = 0.5\,y_{t-1} + a_2\,x_{t-1}\)</span>, policy <span class="math inline">\(x_t = 0.8\,x_{t-1}\)</span>, shock <span class="math inline">\(x_0 = 1\)</span>.</p>
+<p><span class="task">Set a₂ so that output does not respond to the policy shock at all.</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb11" data-startfrom="174" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 173;"><span id="cb11-174"><a href="#cb11-174" aria-hidden="true" tabindex="-1"></a><span class="fu">sliderGate</span>(<span class="st">"g8-a2"</span><span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"a₂: effect of policy on output"</span><span class="op">,</span> <span class="dt">min</span><span class="op">:</span> <span class="op">-</span><span class="dv">1</span><span class="op">,</span> <span class="dt">max</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.1</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="op">-</span><span class="fl">0.5</span><span class="op">,</span> <span class="dt">digits</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span></span>
+<span id="cb11-175"><a href="#cb11-175" aria-hidden="true" tabindex="-1"></a>  <span class="dt">plot</span><span class="op">:</span> (a2) <span class="kw">=&gt;</span> { <span class="kw">const</span> d <span class="op">=</span> <span class="fu">irf2</span>([[<span class="fl">0.5</span><span class="op">,</span> a2]<span class="op">,</span> [<span class="dv">0</span><span class="op">,</span> <span class="fl">0.8</span>]]<span class="op">,</span> [[<span class="dv">1</span><span class="op">,</span> <span class="dv">0</span>]<span class="op">,</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]]<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">16</span>)<span class="op">;</span></span>
+<span id="cb11-176"><a href="#cb11-176" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Plot<span class="op">.</span><span class="fu">plot</span>({<span class="dt">width</span><span class="op">:</span> <span class="dv">520</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">240</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"quarters →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ response"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="fl">1.2</span><span class="op">,</span> <span class="fl">1.2</span>]}<span class="op">,</span></span>
+<span id="cb11-177"><a href="#cb11-177" aria-hidden="true" tabindex="-1"></a>      <span class="dt">color</span><span class="op">:</span> {<span class="dt">legend</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="st">"policy x"</span><span class="op">,</span> <span class="st">"output y"</span>]<span class="op">,</span> <span class="dt">range</span><span class="op">:</span> [<span class="st">"#4f46e5"</span><span class="op">,</span> <span class="st">"#f59e0b"</span>]}<span class="op">,</span></span>
+<span id="cb11-178"><a href="#cb11-178" aria-hidden="true" tabindex="-1"></a>      <span class="dt">marks</span><span class="op">:</span> [Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>])<span class="op">,</span> Plot<span class="op">.</span><span class="fu">line</span>(d<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"h"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> () <span class="kw">=&gt;</span> <span class="st">"policy x"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">2.5</span>})<span class="op">,</span> Plot<span class="op">.</span><span class="fu">line</span>(d<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"h"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> () <span class="kw">=&gt;</span> <span class="st">"output y"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">2.5</span>})]})<span class="op">;</span> }<span class="op">,</span></span>
+<span id="cb11-179"><a href="#cb11-179" aria-hidden="true" tabindex="-1"></a>  <span class="dt">readout</span><span class="op">:</span> (a2) <span class="kw">=&gt;</span> { <span class="kw">const</span> d <span class="op">=</span> <span class="fu">irf2</span>([[<span class="fl">0.5</span><span class="op">,</span> a2]<span class="op">,</span> [<span class="dv">0</span><span class="op">,</span> <span class="fl">0.8</span>]]<span class="op">,</span> [[<span class="dv">1</span><span class="op">,</span> <span class="dv">0</span>]<span class="op">,</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>]]<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">16</span>)<span class="op">;</span> <span class="kw">const</span> m <span class="op">=</span> d3<span class="op">.</span><span class="fu">min</span>(d<span class="op">,</span> (r) <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">y</span>)<span class="op">,</span> M <span class="op">=</span> d3<span class="op">.</span><span class="fu">max</span>(d<span class="op">,</span> (r) <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">y</span>)<span class="op">;</span></span>
+<span id="cb11-180"><a href="#cb11-180" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="vs">`largest output response: &lt;b&gt;</span><span class="sc">${</span>(<span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(m) <span class="op">&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(M) <span class="op">?</span> m <span class="op">:</span> M)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="op">.</span><span class="fu">replace</span>(<span class="st">"-"</span><span class="op">,</span> <span class="st">"−"</span>)<span class="sc">}</span><span class="vs">&lt;/b&gt;`</span><span class="op">;</span> }<span class="op">,</span></span>
+<span id="cb11-181"><a href="#cb11-181" aria-hidden="true" tabindex="-1"></a>  <span class="dt">test</span><span class="op">:</span> (a2) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(a2) <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">,</span></span>
+<span id="cb11-182"><a href="#cb11-182" aria-hidden="true" tabindex="-1"></a>  <span class="dt">hint</span><span class="op">:</span> (a2) <span class="kw">=&gt;</span> a2 <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">?</span> <span class="st">"Output still falls after the shock: move a₂ toward 0."</span> <span class="op">:</span> <span class="st">"Now output rises after a hike: move a₂ back toward 0."</span><span class="op">,</span></span>
+<span id="cb11-183"><a href="#cb11-183" aria-hidden="true" tabindex="-1"></a>  <span class="dt">ok</span><span class="op">:</span> <span class="st">"a₂ = 0: output stays flat. In this VAR, the only channel from policy to output is a₂."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-11" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="what-is-an-innovation" class="level3 screen" data-lesson="2" data-gate="g2-u">
+<h3 class="anchored" data-anchor-id="what-is-an-innovation">What is an innovation?</h3>
+<p><span class="math inline">\(u_{yt}\)</span> is actual output <span class="math inline">\(y_t\)</span> minus what the VAR predicts for it from the past.</p>
+<p><span class="task">Which description of <span class="math inline">\(u_{yt}\)</span> is right?</span></p>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb12" data-startfrom="195" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 194;"><span id="cb12-195"><a href="#cb12-195" aria-hidden="true" tabindex="-1"></a><span class="fu">choice</span>(<span class="st">"g2-u"</span><span class="op">,</span> [</span>
+<span id="cb12-196"><a href="#cb12-196" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"The effect of monetary policy on output"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"u_yt mixes all sorts of surprises (demand, technology and policy). It isn't a pure policy effect."</span>}<span class="op">,</span></span>
+<span id="cb12-197"><a href="#cb12-197" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"The one-step-ahead forecast error for output"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"Yes. It's a mix of different shocks, which is the identification problem in lab 1.6."</span>}<span class="op">,</span></span>
+<span id="cb12-198"><a href="#cb12-198" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">label</span><span class="op">:</span> <span class="st">"Output's lagged value"</span><span class="op">,</span> <span class="dt">msg</span><span class="op">:</span> <span class="st">"Lagged output is y₍t−1₎, a regressor. u is the part the regressors can't explain."</span>}</span>
+<span id="cb12-199"><a href="#cb12-199" aria-hidden="true" tabindex="-1"></a>]<span class="op">,</span> {<span class="dt">explain</span><span class="op">:</span> <span class="st">"u_yt is the &lt;b&gt;forecast error&lt;/b&gt;: a mixture of shocks."</span>})</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-12" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="recap-lesson-2" class="level3 screen" data-lesson="2">
+<h3 class="anchored" data-anchor-id="recap-lesson-2">Recap: lesson 2</h3>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="sourceCode cell-code hidden" id="cb13" data-startfrom="207" data-source-offset="0"><pre class="sourceCode js"><code class="sourceCode javascript" style="counter-reset: source-line 206;"><span id="cb13-207"><a href="#cb13-207" aria-hidden="true" tabindex="-1"></a><span class="fu">recap</span>([<span class="st">"Impulse response: the path of each variable after a one-time shock."</span><span class="op">,</span></span>
+<span id="cb13-208"><a href="#cb13-208" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Example: y₁ = −0.5, y₂ = −0.65, then recovery: a hump."</span><span class="op">,</span></span>
+<span id="cb13-209"><a href="#cb13-209" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Innovations u are forecast errors and mix several shocks."</span><span class="op">,</span></span>
+<span id="cb13-210"><a href="#cb13-210" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Next: 1.6 Identification, which pulls the policy shock out of u."</span>])</span></code></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-13" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+</div>
+
+
+
+</main> <!-- /main -->
+<script>
+// Same parser as answer-box.js: accepts 0,5 and 0.5, Unicode minus, thousands separators.
+function parseAnswer(v) {
+  let s = String(v).trim().replace(/[−‒–—]/g, "-").replace(/[\s ']/g, "");
+  const commas = (s.match(/,/g) || []).length, dots = (s.match(/\./g) || []).length;
+  if (commas >= 2 && dots <= 1) s = s.replace(/,/g, "");
+  else if (dots >= 2 && commas <= 1) s = s.replace(/\./g, "").replace(",", ".");
+  else if (commas === 1 && dots === 1) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(".", "").replace(",", ".") : s.replace(",", "");
+  else if (commas === 1) s = s.replace(",", ".");
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+// Small interaction layer: multiple-choice (.mcq), numeric answers (.numq), and step-by-step reveal (.step).
+document.addEventListener("DOMContentLoaded", () => {
+  // ---------- Multiple choice ----------
+  document.querySelectorAll(".mcq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Quick check";
+    const ans = parseInt(q.dataset.answer, 10); // 1-based
+    const list = q.querySelector(":scope > ul, :scope > ol");
+    if (!list) return;
+    const ul = document.createElement("ul");
+    ul.className = "mcq-options";
+    [...list.children].forEach(li => ul.appendChild(li));
+    list.replaceWith(ul);
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    if (explain) q.insertBefore(verdict, explain); else q.appendChild(verdict);
+    [...ul.children].forEach((li, i) => {
+      li.addEventListener("click", () => {
+        if (q.classList.contains("answered")) return;
+        q.classList.add("answered");
+        const right = i + 1 === ans;
+        li.classList.add(right ? "correct" : "wrong");
+        ul.children[ans - 1].classList.add("correct");
+        verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. The right answer is highlighted in green.";
+        verdict.classList.add(right ? "ok" : "no");
+      });
+    });
+  });
+
+  // ---------- Numeric answer ----------
+  document.querySelectorAll(".numq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Your turn";
+    const ans = parseFloat(q.dataset.answer);
+    const tol = parseFloat(q.dataset.tol || "0.01");
+    const row = document.createElement("div");
+    row.className = "num-row";
+    row.innerHTML = '<input type="text" placeholder="your answer"><button class="num-btn" style="margin:0">Check</button>';
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    q.insertBefore(row, explain || null);
+    q.insertBefore(verdict, explain || null);
+    const input = row.querySelector("input");
+    const check = () => {
+      const v = parseAnswer(input.value);
+      if (isNaN(v)) { verdict.textContent = "Type a number, e.g. 0.5 or 0,5."; verdict.className = "verdict no"; return; }
+      const right = Math.abs(v - ans) <= tol;
+      verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. Try again, or read the explanation below.";
+      verdict.className = "verdict " + (right ? "ok" : "no");
+      q.classList.add("answered");
+    };
+    row.querySelector("button").addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  });
+
+  // ---------- Step-by-step reveal ----------
+  const steps = [...document.querySelectorAll("main .step")];
+  if (steps.length > 1) {
+    const KEY = "steps:" + location.pathname;
+    let shown = Math.max(1, parseInt(localStorage.getItem(KEY) || "1", 10));
+    if (new URLSearchParams(location.search).has("all")) shown = steps.length;
+    const render = () => {
+      steps.forEach((s, i) => {
+        s.classList.toggle("hidden-step", i >= shown);
+        const b = s.querySelector(":scope > .step-btn");
+        if (b) b.style.display = i === shown - 1 && i < steps.length - 1 ? "" : "none";
+      });
+      localStorage.setItem(KEY, shown);
+      window.dispatchEvent(new Event("resize")); // let OJS plots re-measure
+    };
+    steps.forEach((s, i) => {
+      if (i === steps.length - 1) return;
+      const b = document.createElement("button");
+      b.className = "step-btn";
+      b.textContent = "Continue →";
+      b.addEventListener("click", () => {
+        shown = i + 2; render();
+        steps[i + 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      s.appendChild(b);
+    });
+    const all = document.createElement("span");
+    all.className = "show-all";
+    all.textContent = "show whole page";
+    all.addEventListener("click", () => { shown = steps.length; render(); });
+    const title = document.querySelector("main header, #title-block-header");
+    (title || steps[0]).appendChild(all);
+    // Jumping to a heading (TOC link) reveals everything up to it
+    const reveal = () => {
+      if (!location.hash) return;
+      const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!t) return;
+      const idx = steps.findIndex(s => s.contains(t));
+      if (idx >= shown) { shown = idx + 1; render(); t.scrollIntoView(); }
+    };
+    window.addEventListener("hashchange", reveal);
+    render(); reveal();
+  }
+});
+</script>
+<!-- Show slider values with a dot decimal, whatever the browser's region.
+     Observable's Inputs.range pairs each slider with an <input type=number>,
+     which Chrome displays in the OS region format (e.g. 0,01 in Portugal).
+     We hide that box and show its value (always dot-formatted) as text. -->
+<style>
+  form input[type=number][name=number].sv-hidden { display: none !important; }
+  .sv-value { display: inline-block; min-width: 3.5em; margin-left: .6em;
+              font-variant-numeric: tabular-nums; font-weight: 600; }
+</style>
+<script>
+(() => {
+  const SEL = "input[type=number][name=number]";
+  const fix = (num) => {
+    if (num.dataset.svFixed) return;
+    num.dataset.svFixed = "1";
+    const out = document.createElement("output");
+    out.className = "sv-value";
+    num.classList.add("sv-hidden");
+    num.after(out);
+    const sync = () => { out.textContent = num.value; };
+    sync();
+    (num.form || num.parentElement).addEventListener("input", () => requestAnimationFrame(sync));
+  };
+  const scan = (root) => root.querySelectorAll(SEL).forEach(fix);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches(SEL)) fix(n);
+    scan(n);
+  }))).observe(document.body, {childList: true, subtree: true});
+  scan(document);
+})();
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7aW5pdExhYiwgY2hvaWNlLCBudW1iZXJCb3gsIHVubG9ja30gZnJvbSBcIi4uLy4uLy4uL2xhYi5qc1wiXG5pbXBvcnQge3NsaWRlckdhdGUsIHJlY2FwfSBmcm9tIFwiLi4vLi4vLi4vanMvbGFia2l0LmpzXCJcbmltcG9ydCB7aXJmMn0gZnJvbSBcIi4uLy4uLy4uL2pzL2hlbHBlcnMuanNcIlxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiaW5pdExhYihkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcImxhYlwiKSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImNob2ljZShcImcxLXdoeVwiLCBbXG4gIHtsYWJlbDogXCJCZWNhdXNlIHBvbGljeSBhbmQgb3V0cHV0IGFmZmVjdCBlYWNoIG90aGVyXCIsIG9rOiB0cnVlLCBtc2c6IFwiWWVzOiBhIHZlY3RvciBhdXRvcmVncmVzc2lvbiBsZXRzIGVhY2ggdmFyaWFibGUgcmVzcG9uZCB0byB0aGUgcGFzdCBvZiBldmVyeSB2YXJpYWJsZS5cIn0sXG4gIHtsYWJlbDogXCJCZWNhdXNlIHNpbmdsZSByZWdyZXNzaW9ucyBjYW4ndCB1c2UgbGFnc1wiLCBtc2c6IFwiU2luZ2xlIHJlZ3Jlc3Npb25zIGNhbiB1c2UgbGFncyAodGhlIEdyYW5nZXIgcmVncmVzc2lvbiBkaWQpLiBUaGUgaXNzdWUgaXMgdGhlIGZlZWRiYWNrIGJldHdlZW4gcG9saWN5IGFuZCBvdXRwdXQuXCJ9LFxuICB7bGFiZWw6IFwiQmVjYXVzZSBWQVJzIHJlbW92ZSB0aGUgTHVjYXMgY3JpdGlxdWVcIiwgbXNnOiBcIlRoZXkgZG9uJ3Q6IFZBUiBsYWcgY29lZmZpY2llbnRzIGFyZSBzdGlsbCByZWR1Y2VkLWZvcm0uIFZBUnMgYXJlIGZvciBzaG9ja3MsIG5vdCBydWxlIGNoYW5nZXMuXCJ9XG5dLCB7ZXhwbGFpbjogXCJQb2xpY3kgYW5kIG91dHB1dCA8Yj5hZmZlY3QgZWFjaCBvdGhlcjwvYj4sIHNvIG1vZGVsIHRoZW0gam9pbnRseS5cIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTQiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJjaG9pY2UoXCJnMS1ydWxlXCIsIFtcbiAge2xhYmVsOiBcImHigoJcIiwgbXNnOiBcImHigoIgaXMgaW4gdGhlIG91dHB1dCBlcXVhdGlvbjogaG93IGxhc3QgcXVhcnRlcidzIHBvbGljeSBhZmZlY3RzIG91dHB1dCB0b2RheS5cIn0sXG4gIHtsYWJlbDogXCJi4oKBXCIsIG9rOiB0cnVlLCBtc2c6IFwiWWVzOiBi4oKBIG11bHRpcGxpZXMgeeKCjXTiiJIx4oKOIGluIHRoZSBwb2xpY3kgZXF1YXRpb24uIEl0J3MgcGFydCBvZiB0aGUgcG9saWN5IHJ1bGUuXCJ9LFxuICB7bGFiZWw6IFwiYeKCgVwiLCBtc2c6IFwiYeKCgSBpcyBvdXRwdXQncyBvd24gcGVyc2lzdGVuY2UuXCJ9LFxuICB7bGFiZWw6IFwiYuKCglwiLCBtc2c6IFwiYuKCgiBpcyB0aGUgcGVyc2lzdGVuY2Ugb2YgcG9saWN5IGl0c2VsZi5cIn1cbl0sIHtleHBsYWluOiBcIjxiPmLigoE8L2I+OiBwb2xpY3kgcmVzcG9uZGluZyB0byBwYXN0IG91dHB1dC5cIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTUiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJjaG9pY2UoXCJnMS1sYWdcIiwgW1xuICB7bGFiZWw6IFwieOKCjXTiiJIy4oKOXCIsIG9rOiB0cnVlLCBtc2c6IFwiWWVzOiBhcHBseSBMIHR3aWNlLCBzbyBnbyBiYWNrIHR3byBwZXJpb2RzLlwifSxcbiAge2xhYmVsOiBcInhfdCBzcXVhcmVkXCIsIG1zZzogXCJMwrIgaXNuJ3QgYSBzcXVhcmUgb2YgeDogaXQgbWVhbnMgYXBwbHlpbmcgdGhlIGxhZyB0d2ljZS5cIn0sXG4gIHtsYWJlbDogXCIyIHjigo104oiSMeKCjlwiLCBtc2c6IFwiTMKyIG1lYW5zIGxhZ2dpbmcgdHdpY2UsIG5vdCBkb3VibGluZy5cIn1cbl0sIHtleHBsYWluOiBcIkzCsnhfdCA9IEwoTHhfdCkgPSBMIHjigo104oiSMeKCjiA9IDxiPnjigo104oiSMuKCjjwvYj4uXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC02IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoibnVtYmVyQm94KFwiZzEtYWx4XCIsIDcsIDAuMDAxLCB7XG4gIGhpbnRzOiBbWyh4KSA9PiBNYXRoLmFicyh4IC0gMTQpIDwgMC4wMDEsIFwiVGhhdCdzIHhfdCArIHjigo104oiSMeKCjiArIHjigo104oiSMuKCji4gTXVsdGlwbHkgZWFjaCBieSBpdHMgY29lZmZpY2llbnQuXCJdLFxuICAgICAgICAgIFsoeCkgPT4gTWF0aC5hYnMoeCAtIDMpIDwgMC4wMDEsIFwiWW91IGxlZnQgb3V0IGHigoB4X3QgPSA0LlwiXSxcbiAgICAgICAgICBbKHgpID0+IE1hdGguYWJzKHggLSA1KSA8IDAuMDAxLCBcIkNoZWNrIGHigoJ44oKNdOKIkjLigo4gPSAwLjI1IMOXIDggPSAyLlwiXV0sXG4gIGhpbnQ6IFwiMSDDlyA0ICsgMC41IMOXIDIgKyAwLjI1IMOXIDguXCIsXG4gIGV4cGxhaW46IFwiNCArIDEgKyAyID0gPGI+NzwvYj4uXCIsXG4gIG9rOiBcIjQgKyAxICsgMiA9IDcuIFdpdGggMsOXMiBtYXRyaWNlcyBmb3IgdGhlIGEncywgdGhlIHNhbWUgbm90YXRpb24gY292ZXJzIGJvdGggZXF1YXRpb25zIGF0IG9uY2UuXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC03IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoicmVjYXAoW1wiVkFSOiBlYWNoIHZhcmlhYmxlIHJlZ3Jlc3NlZCBvbiBsYWdzIG9mIGFsbCB2YXJpYWJsZXMsIGVzdGltYXRlZCBieSBPTFMgZXF1YXRpb24gYnkgZXF1YXRpb24uXCIsXG4gIFwiYuKCgSBpcyB0aGUgcG9saWN5IHJlYWN0aW9uIHRvIG91dHB1dDsgYeKCgiBpcyBwb2xpY3kncyBlZmZlY3Qgb24gb3V0cHV0LlwiLFxuICBcIkwgeF90ID0geOKCjXTiiJIx4oKOOyBBKEwpIHBhY2tzIGFsbCB0aGUgbGFncyBpbnRvIG9uZSBzeW1ib2wuXCJdKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC04IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiY2hvaWNlKFwiZzItd2F0Y2hcIiwgW1xuICB7bGFiZWw6IFwiSW1tZWRpYXRlbHksIGF0IHQgPSAwXCIsIG1zZzogXCJBdCB0ID0gMCBvdXRwdXQgaGFzbid0IG1vdmVkOiBpdCByZWFjdHMgdG8gbGFzdCBxdWFydGVyJ3MgcmF0ZS5cIn0sXG4gIHtsYWJlbDogXCJBZnRlciBhYm91dCB0d28gcXVhcnRlcnNcIiwgb2s6IHRydWUsIG1zZzogXCJZZXM6IHnigoIgPSDiiJIwLjY1IGlzIHRoZSBsb3cgcG9pbnQuIFRoZSBlZmZlY3QgYnVpbGRzLCB0aGVuIGZhZGVzOiBhIGh1bXAuXCJ9LFxuICB7bGFiZWw6IFwiSXQga2VlcHMgZmFsbGluZyBmb3JldmVyXCIsIG1zZzogXCJUaGUgcmF0ZSBkZWNheXMgKDAuOCBwZXIgcXVhcnRlciksIHNvIG91dHB1dCByZWNvdmVycy5cIn1cbl0sIHtleHBsYWluOiBcIkxvd2VzdCBhdCA8Yj50ID0gMjwvYj4gKOKIkjAuNjUpOiBodW1wLXNoYXBlZC5cIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTkiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJudW1iZXJCb3goXCJnMi15MVwiLCAtMC41LCAwLjAwMSwge1xuICBoaW50czogW1soeCkgPT4gTWF0aC5hYnMoeCAtIDAuNSkgPCAwLjAwMSwgXCJDaGVjayB0aGUgc2lnbjogdGhlIGNvZWZmaWNpZW50IG9uIHjigo104oiSMeKCjiBpcyDiiJIwLjUuXCJdLFxuICAgICAgICAgIFsoeCkgPT4gTWF0aC5hYnMoeCkgPCAwLjAwMSwgXCJ54oKAID0gMCwgYnV0IHjigoAgPSAxIGZlZWRzIGludG8geeKCgSB0aHJvdWdoIOKIkjAuNSB44oKALlwiXSxcbiAgICAgICAgICBbKHgpID0+IE1hdGguYWJzKHggLSAwLjgpIDwgMC4wMDEsIFwiMC44IGlzIHjigoEuIEZvciB54oKBIHVzZSB5J3MgZXF1YXRpb24uXCJdXSxcbiAgaGludDogXCJ54oKBID0gMC41IHnigoAg4oiSIDAuNSB44oKALlwiLFxuICBleHBsYWluOiBcInnigoEgPSAwLjUgw5cgMCDiiJIgMC41IMOXIDEgPSA8Yj7iiJIwLjU8L2I+LlwiLFxuICBvazogXCJ54oKBID0gMCDiiJIgMC41ID0g4oiSMC41LlwifSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMTAiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJudW1iZXJCb3goXCJnMi15MlwiLCAtMC42NSwgMC4wMDEsIHtcbiAgaGludHM6IFtbKHgpID0+IE1hdGguYWJzKHggKyAwLjQpIDwgMC4wMDEsIFwiVGhhdCdzIG9ubHkg4oiSMC41IMOXIHjigoEuIEFkZCBvdXRwdXQncyBtb21lbnR1bSAwLjUgw5cgeeKCgSA9IOKIkjAuMjUuXCJdLFxuICAgICAgICAgIFsoeCkgPT4gTWF0aC5hYnMoeCArIDAuMjUpIDwgMC4wMDEsIFwiVGhhdCdzIG9ubHkgMC41IMOXIHnigoEuIEFkZCDiiJIwLjUgw5cgeOKCgSA9IOKIkjAuNC5cIl0sXG4gICAgICAgICAgWyh4KSA9PiBNYXRoLmFicyh4ICsgMC45KSA8IDAuMDAxLCBcIlVzZSB44oKBID0gMC44IChub3QgMSkgYW5kIHnigoEgPSDiiJIwLjU6IOKIkjAuMjUg4oiSIDAuNC5cIl1dLFxuICBoaW50OiBcIjAuNSDDlyAo4oiSMC41KSDiiJIgMC41IMOXIDAuOC5cIixcbiAgZXhwbGFpbjogXCLiiJIwLjI1IOKIkiAwLjQwID0gPGI+4oiSMC42NTwvYj4uXCIsXG4gIG9rOiBcInnigoIgPSDiiJIwLjI1IOKIkiAwLjQwID0g4oiSMC42NTogZGVlcGVyIHRoYW4geeKCgS4gVGhlIGVmZmVjdCBidWlsZHMgdXAuXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0xMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InNsaWRlckdhdGUoXCJnOC1hMlwiLCB7bGFiZWw6IFwiYeKCgjogZWZmZWN0IG9mIHBvbGljeSBvbiBvdXRwdXRcIiwgbWluOiAtMSwgbWF4OiAxLCBzdGVwOiAwLjEsIHZhbHVlOiAtMC41LCBkaWdpdHM6IDEsXG4gIHBsb3Q6IChhMikgPT4geyBjb25zdCBkID0gaXJmMihbWzAuNSwgYTJdLCBbMCwgMC44XV0sIFtbMSwgMF0sIFswLCAxXV0sIDEsIDE2KTtcbiAgICByZXR1cm4gUGxvdC5wbG90KHt3aWR0aDogNTIwLCBoZWlnaHQ6IDI0MCwgZ3JpZDogdHJ1ZSwgeDoge2xhYmVsOiBcInF1YXJ0ZXJzIOKGklwifSwgeToge2xhYmVsOiBcIuKGkSByZXNwb25zZVwiLCBkb21haW46IFstMS4yLCAxLjJdfSxcbiAgICAgIGNvbG9yOiB7bGVnZW5kOiB0cnVlLCBkb21haW46IFtcInBvbGljeSB4XCIsIFwib3V0cHV0IHlcIl0sIHJhbmdlOiBbXCIjNGY0NmU1XCIsIFwiI2Y1OWUwYlwiXX0sXG4gICAgICBtYXJrczogW1Bsb3QucnVsZVkoWzBdKSwgUGxvdC5saW5lKGQsIHt4OiBcImhcIiwgeTogXCJ4XCIsIHN0cm9rZTogKCkgPT4gXCJwb2xpY3kgeFwiLCBzdHJva2VXaWR0aDogMi41fSksIFBsb3QubGluZShkLCB7eDogXCJoXCIsIHk6IFwieVwiLCBzdHJva2U6ICgpID0+IFwib3V0cHV0IHlcIiwgc3Ryb2tlV2lkdGg6IDIuNX0pXX0pOyB9LFxuICByZWFkb3V0OiAoYTIpID0+IHsgY29uc3QgZCA9IGlyZjIoW1swLjUsIGEyXSwgWzAsIDAuOF1dLCBbWzEsIDBdLCBbMCwgMV1dLCAxLCAxNik7IGNvbnN0IG0gPSBkMy5taW4oZCwgKHIpID0+IHIueSksIE0gPSBkMy5tYXgoZCwgKHIpID0+IHIueSk7XG4gICAgcmV0dXJuIGBsYXJnZXN0IG91dHB1dCByZXNwb25zZTogPGI+JHsoTWF0aC5hYnMobSkgPiBNYXRoLmFicyhNKSA/IG0gOiBNKS50b0ZpeGVkKDIpLnJlcGxhY2UoXCItXCIsIFwi4oiSXCIpfTwvYj5gOyB9LFxuICB0ZXN0OiAoYTIpID0+IE1hdGguYWJzKGEyKSA8IDFlLTksXG4gIGhpbnQ6IChhMikgPT4gYTIgPCAwID8gXCJPdXRwdXQgc3RpbGwgZmFsbHMgYWZ0ZXIgdGhlIHNob2NrOiBtb3ZlIGHigoIgdG93YXJkIDAuXCIgOiBcIk5vdyBvdXRwdXQgcmlzZXMgYWZ0ZXIgYSBoaWtlOiBtb3ZlIGHigoIgYmFjayB0b3dhcmQgMC5cIixcbiAgb2s6IFwiYeKCgiA9IDA6IG91dHB1dCBzdGF5cyBmbGF0LiBJbiB0aGlzIFZBUiwgdGhlIG9ubHkgY2hhbm5lbCBmcm9tIHBvbGljeSB0byBvdXRwdXQgaXMgYeKCgi5cIn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTEyIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiY2hvaWNlKFwiZzItdVwiLCBbXG4gIHtsYWJlbDogXCJUaGUgZWZmZWN0IG9mIG1vbmV0YXJ5IHBvbGljeSBvbiBvdXRwdXRcIiwgbXNnOiBcInVfeXQgbWl4ZXMgYWxsIHNvcnRzIG9mIHN1cnByaXNlcyAoZGVtYW5kLCB0ZWNobm9sb2d5IGFuZCBwb2xpY3kpLiBJdCBpc24ndCBhIHB1cmUgcG9saWN5IGVmZmVjdC5cIn0sXG4gIHtsYWJlbDogXCJUaGUgb25lLXN0ZXAtYWhlYWQgZm9yZWNhc3QgZXJyb3IgZm9yIG91dHB1dFwiLCBvazogdHJ1ZSwgbXNnOiBcIlllcy4gSXQncyBhIG1peCBvZiBkaWZmZXJlbnQgc2hvY2tzLCB3aGljaCBpcyB0aGUgaWRlbnRpZmljYXRpb24gcHJvYmxlbSBpbiBsYWIgMS42LlwifSxcbiAge2xhYmVsOiBcIk91dHB1dCdzIGxhZ2dlZCB2YWx1ZVwiLCBtc2c6IFwiTGFnZ2VkIG91dHB1dCBpcyB54oKNdOKIkjHigo4sIGEgcmVncmVzc29yLiB1IGlzIHRoZSBwYXJ0IHRoZSByZWdyZXNzb3JzIGNhbid0IGV4cGxhaW4uXCJ9XG5dLCB7ZXhwbGFpbjogXCJ1X3l0IGlzIHRoZSA8Yj5mb3JlY2FzdCBlcnJvcjwvYj46IGEgbWl4dHVyZSBvZiBzaG9ja3MuXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0xMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InJlY2FwKFtcIkltcHVsc2UgcmVzcG9uc2U6IHRoZSBwYXRoIG9mIGVhY2ggdmFyaWFibGUgYWZ0ZXIgYSBvbmUtdGltZSBzaG9jay5cIixcbiAgXCJFeGFtcGxlOiB54oKBID0g4oiSMC41LCB54oKCID0g4oiSMC42NSwgdGhlbiByZWNvdmVyeTogYSBodW1wLlwiLFxuICBcIklubm92YXRpb25zIHUgYXJlIGZvcmVjYXN0IGVycm9ycyBhbmQgbWl4IHNldmVyYWwgc2hvY2tzLlwiLFxuICBcIk5leHQ6IDEuNiBJZGVudGlmaWNhdGlvbiwgd2hpY2ggcHVsbHMgdGhlIHBvbGljeSBzaG9jayBvdXQgb2YgdS5cIl0pXG4ifV19
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../sergio/01-evidence/lab";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bhaswar-chakma\.github\.io\/adv-macro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
