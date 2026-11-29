@@ -9,5 +9,5 @@ One row per piece built (note, lab, clip). "Reviewed by" and "Issues found" are 
 |---|---|---|---|---|---|---|
 | 2026-11-29 | 1.1–1.10 (10 pages) + toolkit (3) + glossary + formulas | note | Claude Opus 5.5 | see git log | — | — |
 | 2026-11-29 | VarShock, ShockMixing (720p, before the clip rules) | clip | Claude Opus 5.5 | see git log | — | replaced by the Full HD versions below |
-| 2026-11-29 | Labs 1.1–1.9 (108 screens) | lab | Claude Opus 5.5 | (this commit) | — | — |
-| 2026-11-29 | var-shock, shock-mixing (Full HD, step captions, posters) | clip | Claude Opus 5.5 | (this commit) | — | — |
+| 2026-11-29 | Labs 1.1–1.9 (108 screens) | lab | Claude Opus 5.5 | 9710c7d | — | — |
+| 2026-11-29 | var-shock, shock-mixing (Full HD, step captions, posters) | clip | Claude Opus 5.5 | 9710c7d | — | — |
