@@ -1,4 +1,14 @@
 <script>
+// Same parser as answer-box.js: accepts 0,5 and 0.5, Unicode minus, thousands separators.
+function parseAnswer(v) {
+  let s = String(v).trim().replace(/[−‒–—]/g, "-").replace(/[\s ']/g, "");
+  const commas = (s.match(/,/g) || []).length, dots = (s.match(/\./g) || []).length;
+  if (commas >= 2 && dots <= 1) s = s.replace(/,/g, "");
+  else if (dots >= 2 && commas <= 1) s = s.replace(/\./g, "").replace(",", ".");
+  else if (commas === 1 && dots === 1) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(".", "").replace(",", ".") : s.replace(",", "");
+  else if (commas === 1) s = s.replace(",", ".");
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
 // Small interaction layer: multiple-choice (.mcq), numeric answers (.numq), and step-by-step reveal (.step).
 document.addEventListener("DOMContentLoaded", () => {
   // ---------- Multiple choice ----------
@@ -43,8 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
     q.insertBefore(verdict, explain || null);
     const input = row.querySelector("input");
     const check = () => {
-      const v = parseFloat(input.value.replace(",", "."));
-      if (isNaN(v)) { verdict.textContent = "Type a number."; verdict.className = "verdict no"; return; }
+      const v = parseAnswer(input.value);
+      if (isNaN(v)) { verdict.textContent = "Type a number, e.g. 0.5 or 0,5."; verdict.className = "verdict no"; return; }
       const right = Math.abs(v - ans) <= tol;
       verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. Try again, or read the explanation below.";
       verdict.className = "verdict " + (right ? "ok" : "no");

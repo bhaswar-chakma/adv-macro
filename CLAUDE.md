@@ -35,35 +35,51 @@ before the reveal, and widgets they can play with.
 ## Scope decisions
 - **Theory only.** Don't write MATLAB/Stata/Dynare tutorials. (The user does the software work on their own.)
   Computing in the browser to *illustrate* a concept, such as simulating IRFs in JS, is fine.
-- Break each lecture into several section pages when it's long. Aim for one concept per page.
-- Build one lecture at a time and let the user review it before starting the next.
+- Break each lecture into several section pages ("topics") when it's long. Aim for one concept per page.
+- Each topic gets a **note** and a **lab** (study order lab → note). See `_lab-rules.md`. Quizzes only when asked.
+- Build one lecture part at a time and let the user review it before starting the next.
 
 ## Tech stack
 - Quarto website (`quarto` at /usr/local/bin) in `site/`, separate from the source material.
 - Interactivity: **Observable JS (`{ojs}` cells)** only. Use sliders, live Plot charts, and reveal-on-click
   answers. No Pyodide or Shiny; the site must be fully static.
 - Math: LaTeX via MathJax. Use callouts for definitions, intuition, "common mistake", and exam tips.
-- Manim (Community Edition) is installed in `.venv` (Python 3.12, via uv), with LaTeX from TinyTeX (`~/Library/TinyTeX`) and ffmpeg from brew.
-  Use it only where motion really helps (shock propagation, IRFs, geometry). Scenes go in `manim/partN.py`, and you render them with
-  `manim/render.sh manim/partN.py Scene1 Scene2`, which builds 720p MP4s and copies them to `site/media/`. Embed with `{{< video ../../media/X.mp4 >}}`.
-  Check a frame after rendering (`ffmpeg -sseof -0.5 -i X.mp4 -frames:v 1 out.png`) for overlapping labels.
+- Manim (Community Edition) is in `.venv` (Python 3.12, via uv), with LaTeX from TinyTeX (`~/Library/TinyTeX`) and ffmpeg from brew.
+  Rules (when to use it, Full HD, step captions, poster, embed, checks): `_manim-rules.md`.
 
 ## Site mechanics (site/)
-- `js/interact.html` (included on every page) powers the components below. `js/helpers.js` holds the OJS simulation helpers
-  (rng, randn, corr, ols, olsFull, irf2, simulate). Import it with a relative path, e.g. `import {irf2} from "../../js/helpers.js"`.
-- Components (Quarto fenced divs):
-  - `::::: {.step}` … `:::::` wraps each page section. Steps are revealed one by one with "Continue →". Adding `?all` to the URL shows everything.
-  - `::: {.mcq answer="2"}` holds a question, a bullet list of options and an optional `::: {.explain}`. `data-kind="Predict"` changes the label.
-  - `::: {.numq answer="7" tol="0.05"}` is a numeric-answer question with `.explain`.
+- **Never open pages via `file://`**: OJS refuses to run there. Use the preview server
+  (`cd site && nohup quarto preview --port 4322 --no-browser > /dev/null 2>&1 &`, then http://localhost:4322)
+  or the live site. Port 4322, because tidylearning uses 4321.
+- Light/dark themes (`theme-light.scss`, `theme-dark.scss`). Note components are in `styles.css`, labs in `lab.css`. Plot charts must
+  read well in both themes.
+- **Labs**: `lab.js` + `lab.css` + `answer-box.js` (ported from tidylearning; reuse, don't copy). Rules in `_lab-rules.md`.
+- **Notes**: `js/interact.html` (included on every page) powers the note components. `js/helpers.js` holds the OJS simulation helpers
+  (rng, randn, corr, ols, olsFull, irf2, simulate). Import with a relative path, e.g. `import {irf2} from "../../js/helpers.js"`.
+  - `::::: {.step}` … `:::::` wraps each section, revealed one by one with "Continue →". `?all` in the URL shows everything.
+  - `::: {.mcq answer="2"}` holds a question, a bullet list of options and `::: {.explain}`. `data-kind="Predict"` changes the label.
+  - `::: {.numq answer="7" tol="0.05"}` is a numeric answer (dot or comma decimals) with `.explain`.
   - `.hook`, `.widget` (wraps OJS cells), `.takeaways` and `.examlink` are styled boxes. Model answers go in `callout-tip collapse="true"`.
-- OJS plots use a fixed `width: 640`. Simulated data must be labelled as simulated: never present invented numbers as real data.
-- Lesson files live in `site/sergio/NN-topic/NN-name.qmd`. Add each new page to the sidebar in `_quarto.yml`, plus the glossary, the formula sheet and the index roadmap.
-- Verify: `quarto render` should give no warnings. Then serve `_site` (`python3 -m http.server 8765`) and screenshot with headless Chrome
-  (`--headless=new --virtual-time-budget=15000 --screenshot=… "…page.html?all"`) to check the widgets.
+- `slider-value.html` shows slider values with dot decimals, whatever the browser's region (the user is in Portugal).
+- Simulated data must be labelled as simulated: never present invented numbers as real data.
+- Add each new page to the sidebar in `_quarto.yml`, plus the glossary, the formula sheet and the index roadmap.
+- **Checks** (`checks/`, gitignored, reused): `checks/lib/serve.mjs` (Range server for `_site`), `cdp.mjs` (headless Chrome driver),
+  `labwalk.mjs`, `labshots.mjs`, `clipped.mjs`, `figshots.mjs`, `links.mjs`, `frames.py`, `remux.py`. Per-page scripts are named
+  `checks/<part>-<topic>-{lab,note,video}.mjs`. Known traps: `_gotchas.md` (read the sections a build touches; add new ones).
 
-## Deployment
-- GitHub Pages via `quarto publish gh-pages --no-prompt` from `site/` (pushes the rendered site to the `gh-pages` branch).
-- The repo is public, so `books/`, `sergio/` and `vivaldo/` (copyrighted PDFs, course materials) are gitignored and must never be committed.
+## How we work (adapted from tidylearning)
+- Once the user approves a plan ("ok", "go", "build"), do everything the build needs without asking again: notes, labs, clips,
+  render, checks, preview. Still ask before starting something unapproved.
+- **Checkpoints:** at the start of a build, write the plan as a checklist in `BUILD.md` (gitignored) and tick it as you go.
+  Make local `WIP:` commits after each milestone; never push them unasked. On "continue", read `BUILD.md`, `git status` and `git log`,
+  then resume from the first unticked step.
+- **Build log:** `_build-log.md` gets one row per piece built (date, piece, format, model, commit).
+- **Always double-check before saying "done":** recompute every number; check quotes and cites against the PDFs; test every answer box
+  (right and wrong, dot and comma) and every choice key. Expect 0 OJS/math/console errors in headless Chrome at 1280 and 390 px, light and dark.
+  All links must resolve. Do a coherence check across the topic's note, lab and clip (same notation and numbers, nothing used before it's taught,
+  no screen giving away a later answer, recaps and takeaways that agree, correct Next pointers). Report what was checked.
+- **Open in the browser after building:** `open http://localhost:4322/<path>.html`.
+- **Review:** "review <piece>" / "review next" follows `_review-checklist.md`. **Push:** "push" follows `_push-checklist.md` (push + publish).
 
 ## Page template (brilliant.org-style)
 1. **Hook**: a real-world question or puzzle (e.g. "Does raising rates lower inflation right away?").
@@ -77,4 +93,8 @@ before the reveal, and widgets they can play with.
 - Use the slides' notation. If a book uses different notation, state the mapping explicitly.
 - Every symbol gets defined at first use on each page, with a hover or a glossary link.
 - Keep a site-wide glossary page and a formula sheet (based on `Formulas_2021.pdf`).
-- Run `quarto render` (or `quarto preview`) in `site/` after changes and fix any errors before reporting done.
+- Run `quarto render` in `site/` after changes and fix any errors before reporting done.
+
+## Progress
+- Done: Sérgio Part 1 (1.1–1.10) as step-reveal notes, plus 2 Manim clips (720p, pre-rules). Ported the tidylearning lab system (2026-11-29).
+- Next: user decides whether to add labs for Part 1 (and bring the clips up to `_manim-rules.md`), or move on to Part 2 (NK model) with note + lab.

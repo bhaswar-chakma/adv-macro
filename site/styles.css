@@ -1,0 +1,48 @@
+/* Note-page components (hook, mcq, numq, step reveal, boxes). Colours follow lab.css variables, so dark mode works. */
+:root {
+  --c-accent: #4f46e5; --c-accent-soft: rgba(79,70,229,.10);
+  --c-ok: #10b981; --c-ok-soft: rgba(16,185,129,.12);
+  --c-no: #ef4444; --c-no-soft: rgba(239,68,68,.10);
+  --c-warm: #f59e0b; --c-warm-soft: rgba(245,158,11,.12);
+  --c-violet: #7048e8; --c-violet-soft: rgba(112,72,232,.10);
+  --c-line: #e5e2da; --c-card: #ffffff; --c-panel: #f8f8fb; --c-soft: #6b7280;
+}
+body.quarto-dark {
+  --c-accent: #8b85ff; --c-accent-soft: rgba(139,133,255,.14);
+  --c-line: #30363d; --c-card: #161b22; --c-panel: #12161d; --c-soft: #9ca3af;
+}
+main.content { max-width: 780px; }
+
+.hook { border-left: 5px solid var(--c-warm); background: var(--c-warm-soft); padding: .9rem 1.2rem; border-radius: 10px; margin: 1rem 0 1.5rem; font-size: 1.05rem; }
+.hook::before { content: "🤔 Puzzle"; display: block; font-weight: 700; color: var(--c-warm); margin-bottom: .3rem; }
+
+.mcq, .numq { border: 1px solid var(--c-line); border-radius: 14px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: var(--c-panel); }
+.mcq::before, .numq::before { content: attr(data-kind); display: block; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--c-accent); font-weight: 700; margin-bottom: .4rem; }
+.mcq ul.mcq-options { list-style: none; padding-left: 0; margin: .6rem 0 0; }
+.mcq ul.mcq-options li { border: 2px solid var(--c-line); border-radius: 12px; padding: .55rem .9rem; margin: .45rem 0; cursor: pointer; background: var(--c-card); transition: border-color .15s, background .15s; }
+.mcq ul.mcq-options li:hover { border-color: var(--c-accent); }
+.mcq ul.mcq-options li.correct { border-color: var(--c-ok); background: var(--c-ok-soft); }
+.mcq ul.mcq-options li.wrong { border-color: var(--c-no); background: var(--c-no-soft); }
+.mcq.answered ul.mcq-options li { cursor: default; }
+.explain { display: none; margin-top: .8rem; padding-top: .6rem; border-top: 1px dashed var(--c-line); }
+.answered .explain { display: block; }
+.verdict { font-weight: 700; margin-top: .6rem; }
+.verdict.ok { color: var(--c-ok); } .verdict.no { color: var(--c-no); }
+.numq .num-row { display: flex; gap: .5rem; margin-top: .6rem; align-items: center; }
+.numq input { width: 9rem; padding: .35rem .6rem; border: 2px solid var(--c-line); border-radius: 8px; background: var(--c-card); color: inherit; }
+
+.step.hidden-step { display: none; }
+.step-btn, .num-btn { background: var(--c-accent); color: #fff; border: none; border-radius: 999px; padding: .5rem 1.4rem; font-weight: 600; margin: 1rem 0 .5rem; cursor: pointer; }
+.step-btn:hover, .num-btn:hover { filter: brightness(1.1); }
+.show-all { font-size: .85rem; float: right; cursor: pointer; color: var(--c-soft); text-decoration: underline; }
+
+.widget { border: 1px solid var(--c-line); background: var(--c-accent-soft); border-radius: 14px; padding: .8rem 1rem; margin: 1.2rem 0; }
+.widget::before { content: "🎛️ Try it"; display: block; font-weight: 700; color: var(--c-accent); margin-bottom: .3rem; }
+.takeaways { background: var(--c-ok-soft); border-radius: 12px; padding: .8rem 1.2rem; border-left: 5px solid var(--c-ok); }
+.takeaways::before { content: "✅ Key takeaways"; display: block; font-weight: 700; color: var(--c-ok); margin-bottom: .3rem; }
+.examlink { background: var(--c-violet-soft); border-radius: 12px; padding: .8rem 1.2rem; border-left: 5px solid var(--c-violet); margin: 1.2rem 0; }
+.examlink::before { content: "📝 Exam link"; display: block; font-weight: 700; color: var(--c-violet); margin-bottom: .3rem; }
+video { width: 100%; border-radius: 10px; }
+
+/* Observable Plot in dark mode: no white box, light text */
+body.quarto-dark svg[class^="plot-"], body.quarto-dark figure[class^="plot-"] { --plot-background: transparent; background: transparent !important; color: var(--bs-body-color); }

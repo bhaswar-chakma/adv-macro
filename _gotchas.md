@@ -1,0 +1,124 @@
+# Gotchas
+
+Traps found while building, grouped by tool. Most were inherited from the
+tidylearning repo (dates in brackets are from there); add new ones here.
+
+## adv-macro specific
+
+- OJS pages don't work from `file://` ("The OJS runtime does not work with
+  file:// URLs"). View through `quarto preview --port 4322` or the live site. (2026-11-29)
+- `quarto publish gh-pages` needs the remote `gh-pages` branch to exist first.
+  Create it as an empty orphan branch once. (2026-11-29)
+- TinyTeX's `tlmgr` must be self-updated (`tlmgr update --self`) before it
+  installs packages. Manim needs `dvisvgm`, `standalone`, `preview` and the others. (2026-11-29)
+- Manim's Python is `.venv` (3.12): Manim doesn't support the system Python 3.14. (2026-11-29)
+- OJS imports from a note use relative paths (`../../js/helpers.js`); absolute
+  `/js/…` breaks under the GitHub Pages subpath `/adv-macro/`. (2026-11-29)
+
+## Quarto render and preview
+
+- `quarto render` while preview runs can race ("readLines cannot open
+  the connection", "writefile … html.json", wrong page served, stray
+  `<note>.knit.md` next to the note). Stop preview, render, test from
+  `python3 -m http.server` in `_site`, restart preview; delete any stray
+  `.knit.md`. (11-09, 11-10, 11-13)
+- `pkill -f "quarto preview"` can leave the deno server holding port
+  4321; kill the listener (`kill $(lsof -t -i :4321)`). (11-09)
+- OJS helper code goes in a separate cell from the labelled figure, or
+  Quarto adds "(b)" subcaptions. (11-09)
+- Mermaid needs `%%| echo: false` when the page sets `echo: true`;
+  `linkStyle` indices count arrows in source order. (11-09)
+- pandoc turns `title=` on a div into an HTML title; use another
+  attribute (`ltitle`). (11-19)
+- Cross-page figure refs (`@fig-cloud` from another note) don't
+  resolve; link to `note.qmd#fig-cloud`. (11-17)
+- Strings inside OJS `html` templates don't get Quarto cross-refs
+  (`@eq-…` stays literal). (11-17)
+
+## Math (MathJax / pandoc)
+
+- A closing `$` after a space ("= $ **0.2**") is not math; write
+  "=$ **0.2**". (11-17)
+- A combining hat (β̂) renders offset in headings/TOC with the site
+  font; keep it out of headings (and Mermaid labels). (11-17)
+- Use `\checkmark`, not ✓, inside `$$ … $$`. (11-13)
+- A combining hat in plain text (f̂ in captions, OJS strings, labels)
+  renders without the hat in the site font; write "f-hat" or use math
+  (`$\hat f$`). Precomposed Ŷ is fine. (11-25)
+- Two asterisks in an OJS `fig-cap` pair up as emphasis; write `f\\*`.
+  (11-19)
+
+## OJS and Observable Plot
+
+- An OJS cell starting with an object literal (`x = {"a": 1}[k]`) fails
+  to parse; wrap it in parentheses. (11-17)
+- Inputs label column is 120px; widen with
+  `input.style.setProperty("--label-width", "180px")`. (11-09)
+- Plot shows a ⚠ icon if band-scale values are numeric strings; pass
+  numbers. (11-10)
+- Two Plot panels side by side must total about 650px or they stack;
+  `curve: "monotone-y"` for a supply curve (catmull-rom bulges). (11-11)
+- Plot drops some log-axis tick labels with `tickFormat: "d"`; pass a
+  function. (11-13)
+- Dark mode: Plot charts need `color: "var(--lab-ink)"`, and the
+  background goes in `style: {background: "transparent"}`: a top-level
+  `background: "transparent"` is ignored, so the chart stays a white box
+  with light tick labels (found 11-27; the 2a note and older pages still
+  have it). (11-19, 11-27)
+- OJS answer feedback lives in the enclosing `div.cell`. (11-17)
+- `checks/lib/answers.mjs` reads the **last** feedback in a cell: give a
+  multiple-choice question its own ```` ```{ojs} ```` block when a text box
+  follows it, or the box's ✓ is credited to every option. (11-27)
+- Answer boxes read "1,000" as 1.0 (one comma = decimal); keep answers
+  below 1,000. (11-10)
+
+## Labs
+
+- `miniTable` scrolls sideways at 390 px when it has more than ~4 short
+  columns or long headers, hiding the column the task needs. Keep headers
+  short (explain them in a `<small>` line), split long rows into two
+  tables, and break display math with `aligned`. The 2b lab walker checks
+  every screen for cut tables and formulas. (11-27)
+
+- A readout above a drag figure must keep one height, or put it below
+  the figure (text length changes shift the points). (11-19)
+- The in-app browser pane, when hidden, pauses all OJS cells (looks
+  like a broken page); use headless Chrome for tests. (11-19)
+
+## Manim
+
+- 3-D: `focal_distance=80` makes the top view nearly orthographic.
+  (11-19)
+- Register an `always_redraw` readout with
+  `add_fixed_in_frame_mobjects` once, outside its updater. (11-19)
+- A glyph can land misplaced when a readout's digit count changes; keep
+  the glyph count fixed. (11-21)
+
+## Headless Chrome tests (CDP from plain Node, no puppeteer)
+
+- Headless Chrome hangs on `file://` pages; test via an HTTP URL with a
+  kill timer. (11-09)
+- Hidden elements have empty `innerText`; use `textContent`. (11-10)
+- Find an answer box's button by its "Check" text; wait ~100 ms after
+  the input event before clicking. (11-10)
+- After Continue the lab smooth-scrolls; wait ~800 ms before drags.
+  Bootstrap sets `scroll-behavior: smooth`, so scroll with
+  `behavior: 'instant'` before reading positions. (11-19)
+- Stray Chrome processes from a crashed test keep their localStorage on
+  reuse of the port; kill them. (11-19)
+- No WebGL unless started with `--use-angle=swiftshader
+  --enable-unsafe-swiftshader`. (11-19)
+- In CDP screenshots, `clip` is in page coordinates (add `scrollY`).
+  Screenshots show videos blank; grab frames via canvas. (11-18)
+- On live pages don't await `Page.navigate`; print each result as it
+  lands. (11-20)
+- Quarto's cross-ref hover preview (`.tippy-content`) clones a figure;
+  a mouse resting on a "Figure N" link then drags the dead copy. (11-21)
+
+## Shell (zsh on macOS)
+
+- No `timeout` command. (11-20)
+- zsh does not word-split `$var`: use `while read`, or `${=a}`.
+  (11-17, 11-19) A check run as `node x.mjs $a` gets one argument; the
+  CDP error is "Invalid parameters in Emulation.setDeviceMetricsOverride
+  {width: null}" (cdp.mjs now names the failing command). (11-25)
