@@ -499,15 +499,18 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#predict-first" id="toc-predict-first" class="nav-link active" data-scroll-target="#predict-first">Predict first</a></li>
-  <li><a href="#the-quantity-theory-of-money" id="toc-the-quantity-theory-of-money" class="nav-link" data-scroll-target="#the-quantity-theory-of-money">The quantity theory of money</a>
-  <ul class="collapse">
-  <li><a href="#from-levels-to-growth-rates" id="toc-from-levels-to-growth-rates" class="nav-link" data-scroll-target="#from-levels-to-growth-rates">From levels to growth rates</a></li>
-  </ul></li>
-  <li><a href="#try-it-the-quantity-theory-calculator" id="toc-try-it-the-quantity-theory-calculator" class="nav-link" data-scroll-target="#try-it-the-quantity-theory-calculator">Try it: the quantity-theory calculator</a></li>
-  <li><a href="#what-the-cross-country-data-look-like" id="toc-what-the-cross-country-data-look-like" class="nav-link" data-scroll-target="#what-the-cross-country-data-look-like">What the cross-country data look like</a></li>
-  <li><a href="#does-money-cause-inflation" id="toc-does-money-cause-inflation" class="nav-link" data-scroll-target="#does-money-cause-inflation">Does money <em>cause</em> inflation?</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  <li><a href="#predict-first" id="toc-predict-first" class="nav-link active" data-scroll-target="#predict-first">1. Predict first</a></li>
+  <li><a href="#measuring-money-prices-and-inflation" id="toc-measuring-money-prices-and-inflation" class="nav-link" data-scroll-target="#measuring-money-prices-and-inflation">2. Measuring money, prices and inflation</a></li>
+  <li><a href="#logs-the-tool-that-turns-growth-into-sums" id="toc-logs-the-tool-that-turns-growth-into-sums" class="nav-link" data-scroll-target="#logs-the-tool-that-turns-growth-into-sums">3. Logs: the tool that turns growth into sums</a></li>
+  <li><a href="#the-quantity-equation-mv-py" id="toc-the-quantity-equation-mv-py" class="nav-link" data-scroll-target="#the-quantity-equation-mv-py">4. The quantity equation <span class="math inline">\(MV = PY\)</span></a></li>
+  <li><a href="#from-levels-to-growth-rates-pi-mu-deltaln-v---g" id="toc-from-levels-to-growth-rates-pi-mu-deltaln-v---g" class="nav-link" data-scroll-target="#from-levels-to-growth-rates-pi-mu-deltaln-v---g">5. From levels to growth rates: <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span></a></li>
+  <li><a href="#measuring-moving-together-the-correlation-coefficient" id="toc-measuring-moving-together-the-correlation-coefficient" class="nav-link" data-scroll-target="#measuring-moving-together-the-correlation-coefficient">6. Measuring “moving together”: the correlation coefficient</a></li>
+  <li><a href="#the-cross-country-evidence-mccandless-and-weber-1995" id="toc-the-cross-country-evidence-mccandless-and-weber-1995" class="nav-link" data-scroll-target="#the-cross-country-evidence-mccandless-and-weber-1995">7. The cross-country evidence: McCandless and Weber (1995)</a></li>
+  <li><a href="#short-run-versus-long-run-filtering-the-us-data" id="toc-short-run-versus-long-run-filtering-the-us-data" class="nav-link" data-scroll-target="#short-run-versus-long-run-filtering-the-us-data">8. Short run versus long run: filtering the US data</a></li>
+  <li><a href="#when-the-link-disappears-policy-matters" id="toc-when-the-link-disappears-policy-matters" class="nav-link" data-scroll-target="#when-the-link-disappears-policy-matters">9. When the link disappears: policy matters</a></li>
+  <li><a href="#does-money-cause-inflation" id="toc-does-money-cause-inflation" class="nav-link" data-scroll-target="#does-money-cause-inflation">10. Does money cause inflation?</a></li>
+  <li><a href="#exam-link" id="toc-exam-link" class="nav-link" data-scroll-target="#exam-link">11. Exam link</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">12. Summary</a></li>
   </ul>
 </nav>
     </div>
@@ -546,30 +549,170 @@ window.Quarto = {
 </div>
 </div>
 <div class="hook">
-<p>Across <strong>110 countries over 30 years</strong>, the correlation between money growth and inflation is between <strong>0.92 and 0.96</strong>, which is almost perfect. So does printing money <em>cause</em> inflation? Or is something sneakier going on?</p>
+<p>Across <strong>110 countries over 30 years</strong>, the correlation between money growth and inflation is between <strong>0.92 and 0.96</strong>: almost perfect. Yet in US data since the mid-1980s it is about <strong>zero</strong>. So does printing money <em>cause</em> inflation? And why does the link sometimes vanish?</p>
 </div>
+<p>This page follows the slides (“Basic correlations” and the figure “M2 growth and inflation”) and fills them in from Walsh (2017, ch.&nbsp;1, §1.1–1.2, pp.&nbsp;1–4). The math (growth rates, logs, correlation, regression slope) is built from scratch here, following Chiang and Wainwright (2005, ch.&nbsp;10) and Verbeek (2017, Appendix B).</p>
+<p><strong>What you’ll learn:</strong> how inflation and money growth are measured; why logs turn growth rates into simple sums; the quantity equation <span class="math inline">\(MV = PY\)</span> and how it becomes “inflation = money growth − output growth”; how a correlation is computed; what the cross-country and US data show; why filtering the data matters; and why a correlation can’t tell us whether money causes inflation.</p>
 <section id="predict-first" class="level2 step">
-<h2 class="anchored" data-anchor-id="predict-first">Predict first</h2>
+<h2 class="anchored" data-anchor-id="predict-first">1. Predict first</h2>
 <div class="mcq" data-answer="3" data-kind="Predict">
-<p>Country A grows its money supply 5% a year. Country B grows it 50% a year. What would you expect?</p>
+<p>Country A grows its money supply 5% a year, for decades. Country B grows it 50% a year. Both economies grow about 3% a year in real terms. What would you expect?</p>
 <ul>
-<li>Both have about the same inflation, since money doesn’t matter</li>
-<li>A has higher inflation, because B’s economy grows faster</li>
+<li>Both have about the same inflation, since money doesn’t matter for prices</li>
+<li>A has higher inflation, because it grows faster relative to its money</li>
 <li>B has much higher inflation, roughly 45 percentage points more</li>
 <li>You can’t say anything without knowing the interest rate</li>
 </ul>
 <div class="explain">
-<p>Over long periods, inflation tracks money growth almost one-for-one. The rest of this page shows why: the <strong>quantity theory of money</strong>.</p>
+<p>Over long periods, inflation tracks money growth almost one-for-one: roughly 2% in A and 47% in B. The rest of this page shows where that comes from (the <strong>quantity theory of money</strong>), what the data say, and why “tracks” is not the same as “causes”.</p>
 </div>
 </div>
 </section>
-<section id="the-quantity-theory-of-money" class="level2 step">
-<h2 class="anchored" data-anchor-id="the-quantity-theory-of-money">The quantity theory of money</h2>
-<p>Start with an accounting identity:</p>
+<section id="measuring-money-prices-and-inflation" class="level2 step">
+<h2 class="anchored" data-anchor-id="measuring-money-prices-and-inflation">2. Measuring money, prices and inflation</h2>
+<p><strong>Money.</strong> “The money supply” is not one number. Central banks publish several <strong>monetary aggregates</strong>, from narrow to broad:</p>
+<ul>
+<li>a narrow measure, <strong>M1</strong>: currency plus checking (demand) deposits, the money people spend directly;</li>
+<li>a broad measure, <strong>M2</strong>: “the sum of currency, checkable deposits, savings accounts, small time deposits, and retail money market mutual funds” (Walsh 2017, p.&nbsp;13).</li>
+</ul>
+<p>McCandless and Weber used several definitions; that’s why their correlation is a range (0.92–0.96), one number per definition (Walsh 2017, p.&nbsp;1). The US figures on this page use <strong>M2</strong>.</p>
+<p><strong>Prices.</strong> The <strong>price level</strong> <span class="math inline">\(P_t\)</span> is an index: the cost of a fixed basket of goods in period <span class="math inline">\(t\)</span>, relative to a base year. Walsh’s US figures use the <strong>GDP deflator</strong>, the price index of everything counted in GDP.</p>
+<p><strong>Inflation</strong> is the <strong>growth rate</strong> of the price level: by how much, in percent, prices rose since last period.</p>
+<p><span class="math display">\[
+\pi_t = \frac{P_t - P_{t-1}}{P_{t-1}} \times 100
+\]</span></p>
+<p>Read it as: the change in prices (<span class="math inline">\(P_t - P_{t-1}\)</span>), measured relative to where prices started (<span class="math inline">\(P_{t-1}\)</span>), in percent. The same formula applied to the money stock <span class="math inline">\(M_t\)</span> gives <strong>money growth</strong>, written <span class="math inline">\(\mu_t\)</span> (Greek “mu”), and applied to real output <span class="math inline">\(Y_t\)</span> it gives <strong>real growth</strong> <span class="math inline">\(g_t\)</span>.</p>
+<p><strong>Minimal example</strong> (illustrative numbers). A price index over four years:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>year <span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(P_t\)</span></th>
+<th><span class="math inline">\(P_t - P_{t-1}\)</span></th>
+<th><span class="math inline">\(\pi_t\)</span> (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>200</td>
+<td>NA</td>
+<td>NA</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>206</td>
+<td>6</td>
+<td>6/200 = 3.0</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>216.3</td>
+<td>10.3</td>
+<td>10.3/206 = 5.0</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>216.3</td>
+<td>0</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+<p>Year 0 has no previous year, so its inflation is missing (NA). Notice that in year 2 the 5% is measured on the <strong>new</strong> base, 206, not on 200.</p>
+<div class="numq" data-answer="2" data-tol="0.001">
+<p>In year 4 the index is 220.626. What is inflation <span class="math inline">\(\pi_4\)</span>, in %?</p>
+<div class="explain">
+<p><span class="math inline">\(\pi_4 = (220.626 - 216.3)/216.3 \times 100 = 4.326/216.3 \times 100 = 2.0\%\)</span>.</p>
+</div>
+</div>
+<p><strong>Annual rates.</strong> Walsh’s US data are <strong>quarterly</strong>. A quarterly growth rate is converted to an <strong>annual rate</strong> so it is comparable with yearly numbers. As a rule of thumb, multiply by 4: 1% a quarter ≈ 4% a year. (Exactly: <span class="math inline">\(1.01^4 - 1 = 4.06\%\)</span>, because growth compounds.)</p>
+</section>
+<section id="logs-the-tool-that-turns-growth-into-sums" class="level2 step">
+<h2 class="anchored" data-anchor-id="logs-the-tool-that-turns-growth-into-sums">3. Logs: the tool that turns growth into sums</h2>
+<p>Macroeconomists take <strong>natural logarithms</strong> (<span class="math inline">\(\ln\)</span>) of almost everything. Here is why, in three facts, each with a check.</p>
+<p><strong>Fact 1: logs turn products into sums</strong> (Chiang and Wainwright 2005, §10.4, pp.&nbsp;272–275). The log is the inverse of the exponential: <span class="math inline">\(\ln x = a\)</span> means <span class="math inline">\(e^a = x\)</span>, where <span class="math inline">\(e \approx 2.718\)</span>. Because exponents add when you multiply (<span class="math inline">\(e^a e^b = e^{a+b}\)</span>), logs obey</p>
+<p><span class="math display">\[
+\begin{aligned}
+\ln(a \cdot b) &amp;= \ln a + \ln b\\
+\ln(a/b) &amp;= \ln a - \ln b\\
+\ln(a^k) &amp;= k \ln a
+\end{aligned}
+\]</span></p>
+<p>Check: <span class="math inline">\(\ln(2 \times 3) = \ln 6 = 1.792\)</span>, and <span class="math inline">\(\ln 2 + \ln 3 = 0.693 + 1.099 = 1.792\)</span>. ✓</p>
+<p><strong>Fact 2: a change in the log ≈ the growth rate.</strong> The derivative of the log is (the “log-function rule”, Chiang and Wainwright 2005, §10.5, pp.&nbsp;277–278)</p>
+<p><span class="math display">\[
+\frac{d \ln x}{dx} = \frac{1}{x}
+\]</span></p>
+<p>A derivative tells you how much the function changes per unit change in <span class="math inline">\(x\)</span>, for small changes. So for a small change <span class="math inline">\(\Delta x\)</span> (the Greek <span class="math inline">\(\Delta\)</span>, “delta”, means “change in”):</p>
+<p><span class="math display">\[
+\Delta \ln x \approx \frac{1}{x}\,\Delta x = \frac{\Delta x}{x}
+\]</span></p>
+<p>and <span class="math inline">\(\Delta x / x\)</span> is exactly the growth rate. <strong>The change in a log is (approximately) the growth rate.</strong> How good is “approximately”? The exact log change for a growth rate <span class="math inline">\(r\)</span> is <span class="math inline">\(\ln(1 + r)\)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>exact growth (%)</th>
+<th><span class="math inline">\(100 \cdot \ln(1 + r)\)</span></th>
+<th>gap (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.995</td>
+<td>0.005</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>4.879</td>
+<td>0.12</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>9.531</td>
+<td>0.47</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>18.232</td>
+<td>1.77</td>
+</tr>
+<tr class="odd">
+<td>50</td>
+<td>40.547</td>
+<td>9.45</td>
+</tr>
+</tbody>
+</table>
+<p>Excellent for small rates, poor for big ones. Quarterly macro data are mostly a few percent, so the approximation is safe there; for hyperinflations (50% and up) it isn’t.</p>
+<p><strong>Fact 3: the growth rate of a product is the sum of the growth rates</strong> (Chiang and Wainwright 2005, §10.7, pp.&nbsp;287–288). Combine facts 1 and 2. If <span class="math inline">\(Z = X \cdot Y\)</span>, then <span class="math inline">\(\ln Z = \ln X + \ln Y\)</span>, so the changes add too:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\Delta \ln (X Y) &amp;= \Delta \ln X + \Delta \ln Y\\
+\Delta \ln (X / Y) &amp;= \Delta \ln X - \Delta \ln Y
+\end{aligned}
+\]</span></p>
+<p>In words: growth of a product ≈ sum of growths; growth of a ratio ≈ difference of growths. (Chiang’s version uses instantaneous growth rates, <span class="math inline">\(r_{uv} = r_u + r_v\)</span> (eq. 10.24) and <span class="math inline">\(r_{u/v} = r_u - r_v\)</span> (eq. 10.25), where the rule is exact.)</p>
+<div class="numq" data-answer="2" data-tol="0.01">
+<p>Nominal GDP (<span class="math inline">\(P \cdot Y\)</span>) grows 5% and prices <span class="math inline">\(P\)</span> grow 3%. About how much does real GDP <span class="math inline">\(Y = (PY)/P\)</span> grow, in %?</p>
+<div class="explain">
+<p>Growth of a ratio ≈ difference of growths: <span class="math inline">\(5 - 3 = 2\%\)</span>. (Exactly: <span class="math inline">\(1.05/1.03 - 1 = 1.94\%\)</span>.)</p>
+</div>
+</div>
+</section>
+<section id="the-quantity-equation-mv-py" class="level2 step">
+<h2 class="anchored" data-anchor-id="the-quantity-equation-mv-py">4. The quantity equation <span class="math inline">\(MV = PY\)</span></h2>
+<p>Now the economics. Start with an <strong>accounting identity</strong>, an equation that holds by definition (slides, “Basic correlations”):</p>
 <p><span class="math display">\[
 M \cdot V = P \cdot Y
 \]</span></p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Symbol</th>
@@ -580,56 +723,195 @@ M \cdot V = P \cdot Y
 <tbody>
 <tr class="odd">
 <td><span class="math inline">\(M\)</span></td>
-<td>money supply (cash + deposits)</td>
+<td>the money stock (e.g.&nbsp;M2)</td>
 <td>€100 bn</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(V\)</span></td>
-<td><strong>velocity</strong>: how many times each euro is spent per year</td>
+<td><strong>velocity</strong>: how many times a year the average euro is spent</td>
 <td>5</td>
 </tr>
 <tr class="odd">
 <td><span class="math inline">\(P\)</span></td>
-<td>price level</td>
-<td>1.0</td>
+<td>the price level</td>
+<td>1</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(Y\)</span></td>
-<td>real output (real GDP)</td>
+<td>real output (real GDP): the <em>quantity</em> of goods and services</td>
 <td>€500 bn</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Intuition:</strong> the left side is total <em>spending</em> (money × times it changes hands). The right side is the total <em>value of what was sold</em> (prices × quantities). Both measure the same thing, so they must be equal.</p>
-<section id="from-levels-to-growth-rates" class="level3">
-<h3 class="anchored" data-anchor-id="from-levels-to-growth-rates">From levels to growth rates</h3>
-<p>We care about <strong>inflation</strong>, which is the <em>growth rate</em> of <span class="math inline">\(P\)</span>. There’s a handy trick: the growth rate of a product is (approximately) the sum of the growth rates. (Why? See <a href="../../toolkit/logs-growth.html">Math toolkit: logs and growth rates</a>.)</p>
-<p>Take logs of both sides:</p>
+<p><strong>Each side.</strong> The left side is <strong>total spending</strong>: €100 bn, each euro spent 5 times, makes €500 bn of purchases. The right side is the <strong>value of what was bought</strong>: 500 bn units of output at a price of 1. These are the same purchases counted twice, once as money paid and once as goods received, so they must be equal.</p>
+<p><strong>Why it’s an identity, not a theory.</strong> Nobody counts how often each euro changes hands. Velocity is <em>defined</em> as whatever makes the equation hold:</p>
 <p><span class="math display">\[
-\ln M + \ln V = \ln P + \ln Y
+V \equiv \frac{P\,Y}{M}
 \]</span></p>
-<p>Now take the change from one year to the next (write <span class="math inline">\(\Delta\)</span> for “change in”). A change in a log is a growth rate:</p>
-<p><span class="math display">\[
-\underbrace{\Delta \ln M}_{\mu\ \text{(money growth)}} + \underbrace{\Delta \ln V}_{\text{velocity growth}} = \underbrace{\Delta \ln P}_{\pi\ \text{(inflation)}} + \underbrace{\Delta \ln Y}_{g\ \text{(real growth)}}
-\]</span></p>
-<p>Rearrange for inflation:</p>
-<p><span class="math display">\[
-\boxed{\pi = \mu + \Delta \ln V - g}
-\]</span></p>
-<p>If velocity is roughly stable (<span class="math inline">\(\Delta \ln V \approx 0\)</span>) and real growth <span class="math inline">\(g\)</span> is a few percent, <strong>inflation ≈ money growth minus a small constant</strong>. That’s why the slope is “one-to-one”.</p>
+<p>(<span class="math inline">\(\equiv\)</span> means “equal by definition”). <span class="math inline">\(PY\)</span> is <strong>nominal GDP</strong>. So <span class="math inline">\(MV = PY\)</span> is true for any data. It only becomes a <strong>theory</strong> once we add assumptions about how <span class="math inline">\(V\)</span> and <span class="math inline">\(Y\)</span> behave (section 5).</p>
+<p><strong>Worked example: one year later</strong> (illustrative numbers). Money grows 10% to €110 bn, velocity stays at 5, and real output grows 3% to €515 bn.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(M\)</span></th>
+<th><span class="math inline">\(V\)</span></th>
+<th><span class="math inline">\(Y\)</span></th>
+<th><span class="math inline">\(P = MV/Y\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>year 0</td>
+<td>100</td>
+<td>5</td>
+<td>500</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>year 1</td>
+<td>110</td>
+<td>5</td>
+<td>515</td>
+<td>550/515 = 1.0680</td>
+</tr>
+</tbody>
+</table>
+<div class="numq" data-answer="6.8" data-tol="0.05">
+<p>What is inflation from year 0 to year 1, in % (one decimal)?</p>
+<div class="explain">
+<p><span class="math inline">\(\pi = (1.0680 - 1)/1 \times 100 = 6.8\%\)</span>. Now compare with the shortcut “money growth − real growth” <span class="math inline">\(= 10 - 3 = 7\%\)</span>, and with the log version <span class="math inline">\(100(\ln 1.10 - \ln 1.03) = 9.531 - 2.956 = 6.58\%\)</span>. All close: the shortcut is section 5’s formula.</p>
+</div>
+</div>
 </section>
-</section>
-<section id="try-it-the-quantity-theory-calculator" class="level2 step">
-<h2 class="anchored" data-anchor-id="try-it-the-quantity-theory-calculator">Try it: the quantity-theory calculator</h2>
+<section id="from-levels-to-growth-rates-pi-mu-deltaln-v---g" class="level2 step">
+<h2 class="anchored" data-anchor-id="from-levels-to-growth-rates-pi-mu-deltaln-v---g">5. From levels to growth rates: <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span></h2>
+<p>We care about <strong>inflation</strong>, the growth of <span class="math inline">\(P\)</span>, not the level. Derive it from <span class="math inline">\(MV = PY\)</span> in four steps, using the log facts from section 3.</p>
+<p><strong>Step 1: take logs of both sides.</strong> A product becomes a sum (Fact 1), at every date <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[
+\ln M_t + \ln V_t = \ln P_t + \ln Y_t
+\]</span></p>
+<p><strong>Step 2: write the same equation one period earlier:</strong></p>
+<p><span class="math display">\[
+\ln M_{t-1} + \ln V_{t-1} = \ln P_{t-1} + \ln Y_{t-1}
+\]</span></p>
+<p><strong>Step 3: subtract step 2 from step 1,</strong> term by term (the earlier equation from the later one). Each difference <span class="math inline">\(\ln X_t - \ln X_{t-1}\)</span> is a change in a log, <span class="math inline">\(\Delta \ln X_t\)</span>:</p>
+<p><span class="math display">\[
+\Delta \ln M_t + \Delta \ln V_t = \Delta \ln P_t + \Delta \ln Y_t
+\]</span></p>
+<p><strong>Step 4: name the growth rates</strong> (Fact 2: each <span class="math inline">\(\Delta\ln\)</span> is a growth rate) and solve for inflation:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\underbrace{\Delta \ln M_t}_{\mu_t} &amp;+ \Delta \ln V_t\\
+&amp;= \underbrace{\Delta \ln P_t}_{\pi_t} + \underbrace{\Delta \ln Y_t}_{g_t}
+\end{aligned}
+\]</span></p>
+<p>Move <span class="math inline">\(g_t\)</span> to the left-hand side and read the equation from right to left:</p>
+<p><span class="math display">\[
+\boxed{\pi_t = \mu_t + \Delta\ln V_t - g_t}
+\]</span></p>
+<p><strong>Each term, and its sign:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+<th>Sign in <span class="math inline">\(\pi\)</span></th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\mu_t\)</span></td>
+<td>money growth</td>
+<td><span class="math inline">\(+\)</span></td>
+<td>more money chasing the same goods pushes prices up</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Delta \ln V_t\)</span></td>
+<td>velocity growth</td>
+<td><span class="math inline">\(+\)</span></td>
+<td>if each euro is spent more often, spending rises just as if there were more money</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(g_t\)</span></td>
+<td>real output growth</td>
+<td><span class="math inline">\(-\)</span></td>
+<td>more goods to buy with the same spending: each unit’s price can be lower</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The table version</strong> (illustrative numbers, in %):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>country</th>
+<th><span class="math inline">\(\mu\)</span></th>
+<th><span class="math inline">\(\Delta\ln V\)</span></th>
+<th><span class="math inline">\(g\)</span></th>
+<th><span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>5</td>
+<td>0</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>50</td>
+<td>0</td>
+<td>3</td>
+<td>47</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>10</td>
+<td>2</td>
+<td>3</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>10</td>
+<td>−2</td>
+<td>3</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>A and B are the opening question: the 45-point gap in money growth becomes a 45-point gap in inflation. C and D have the same money growth, but velocity moves inflation by 2 points either way.</p>
+<p><strong>From identity to theory.</strong> The formula is still an identity. The <strong>quantity theory of money</strong> adds two assumptions about the long run:</p>
+<ol type="1">
+<li><strong>Velocity is roughly stable</strong>, so <span class="math inline">\(\Delta \ln V \approx 0\)</span> on average (it depends on payment habits and technology, which change slowly).</li>
+<li><strong>Real growth <span class="math inline">\(g\)</span> doesn’t depend on money growth</strong> in the long run (it’s set by technology, labour and capital: the subject of 1.2).</li>
+</ol>
+<p>Then <span class="math inline">\(\pi \approx \mu - g\)</span>: in the long run, <strong>a change in money growth changes inflation one-for-one</strong>. In Lucas’s words, a change in the growth rate of money induces “an equal change in the rate of price inflation” (Lucas 1980, quoted in Walsh 2017, p.&nbsp;2). On a chart of inflation against money growth, the points should lie along a <strong>45° line shifted down by <span class="math inline">\(g\)</span></strong>.</p>
 <div class="widget">
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="86" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 85;"><span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>viewof mu <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">60</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">10</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Money growth μ (%)"</span>})</span>
-<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>viewof g  <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="op">-</span><span class="dv">5</span><span class="op">,</span> <span class="dv">10</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Real GDP growth g (%)"</span>})</span>
-<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>viewof dv <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="op">-</span><span class="dv">5</span><span class="op">,</span> <span class="dv">5</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Velocity growth ΔlnV (%)"</span>})</span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>infl <span class="op">=</span> mu <span class="op">+</span> dv <span class="op">-</span> g</span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`**Implied inflation: π = </span><span class="sc">${</span>mu<span class="sc">}</span><span class="vs"> + </span><span class="sc">${</span>dv<span class="sc">}</span><span class="vs"> − </span><span class="sc">${</span>g<span class="sc">}</span><span class="vs"> = </span><span class="sc">${</span>infl<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">%**`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="273" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 272;"><span id="cb1-273"><a href="#cb1-273" aria-hidden="true" tabindex="-1"></a>viewof mu <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">60</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">10</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Money growth μ (%)"</span>})</span>
+<span id="cb1-274"><a href="#cb1-274" aria-hidden="true" tabindex="-1"></a>viewof dv <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="op">-</span><span class="dv">5</span><span class="op">,</span> <span class="dv">5</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Velocity growth ΔlnV (%)"</span>})</span>
+<span id="cb1-275"><a href="#cb1-275" aria-hidden="true" tabindex="-1"></a>viewof g  <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="op">-</span><span class="dv">5</span><span class="op">,</span> <span class="dv">10</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Real GDP growth g (%)"</span>})</span>
+<span id="cb1-276"><a href="#cb1-276" aria-hidden="true" tabindex="-1"></a>infl <span class="op">=</span> mu <span class="op">+</span> dv <span class="op">-</span> g</span>
+<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`**Implied inflation: π = </span><span class="sc">${</span>mu<span class="sc">}</span><span class="vs"> + </span><span class="sc">${</span>dv<span class="sc">}</span><span class="vs"> − </span><span class="sc">${</span>g<span class="sc">}</span><span class="vs"> = </span><span class="sc">${</span>infl<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">%**`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -670,20 +952,20 @@ M \cdot V = P \cdot Y
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="93" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 92;"><span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">120</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">120</span><span class="op">,</span></span>
-<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"percent per year"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="dv">70</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
-<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="kw">null</span>}<span class="op">,</span></span>
-<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">barX</span>([</span>
-<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"Money growth μ"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> mu}<span class="op">,</span></span>
-<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"Velocity growth"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> dv}<span class="op">,</span></span>
-<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"− Real growth"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> <span class="op">-</span>g}<span class="op">,</span></span>
-<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"= Inflation π"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> infl}</span>
-<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>    ]<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"v"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">k</span><span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"="</span>) <span class="op">?</span> <span class="st">"#e8590c"</span> <span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">sort</span><span class="op">:</span> <span class="kw">null</span>})<span class="op">,</span></span>
-<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([<span class="dv">0</span>])</span>
-<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="280" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 279;"><span id="cb2-280"><a href="#cb2-280" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb2-281"><a href="#cb2-281" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">150</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">120</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb2-282"><a href="#cb2-282" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"percent per year"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">15</span><span class="op">,</span> <span class="dv">70</span>]<span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span></span>
+<span id="cb2-283"><a href="#cb2-283" aria-hidden="true" tabindex="-1"></a>  <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="kw">null</span>}<span class="op">,</span></span>
+<span id="cb2-284"><a href="#cb2-284" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb2-285"><a href="#cb2-285" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">barX</span>([</span>
+<span id="cb2-286"><a href="#cb2-286" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"Money growth μ"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> mu}<span class="op">,</span></span>
+<span id="cb2-287"><a href="#cb2-287" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"+ Velocity growth"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> dv}<span class="op">,</span></span>
+<span id="cb2-288"><a href="#cb2-288" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"− Real growth g"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> <span class="op">-</span>g}<span class="op">,</span></span>
+<span id="cb2-289"><a href="#cb2-289" aria-hidden="true" tabindex="-1"></a>      {<span class="dt">k</span><span class="op">:</span> <span class="st">"= Inflation π"</span><span class="op">,</span> <span class="dt">v</span><span class="op">:</span> infl}</span>
+<span id="cb2-290"><a href="#cb2-290" aria-hidden="true" tabindex="-1"></a>    ]<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"v"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">k</span><span class="op">.</span><span class="fu">startsWith</span>(<span class="st">"="</span>) <span class="op">?</span> <span class="st">"#e8590c"</span> <span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">sort</span><span class="op">:</span> <span class="kw">null</span>})<span class="op">,</span></span>
+<span id="cb2-291"><a href="#cb2-291" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([<span class="dv">0</span>])</span>
+<span id="cb2-292"><a href="#cb2-292" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb2-293"><a href="#cb2-293" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="expression">
@@ -693,39 +975,162 @@ M \cdot V = P \cdot Y
 </div>
 </div>
 <div class="numq" data-answer="7" data-tol="0.05">
-<p>Money grows 10% a year, real GDP grows 3%, and velocity is constant. What is inflation (in %)?</p>
+<p>Money grows 10% a year, real GDP grows 3%, and velocity is constant. What does the quantity theory predict for inflation (in %)?</p>
 <div class="explain">
-<p><span class="math inline">\(\pi = \mu + \Delta\ln V - g = 10 + 0 - 3 = 7\%\)</span>.</p>
+<p><span class="math inline">\(\pi = \mu + \Delta\ln V - g = 10 + 0 - 3 = 7\%\)</span>. (Section 4’s exact answer was 6.8%: the gap is the log approximation.)</p>
 </div>
 </div>
 </section>
-<section id="what-the-cross-country-data-look-like" class="level2 step">
-<h2 class="anchored" data-anchor-id="what-the-cross-country-data-look-like">What the cross-country data look like</h2>
-<p>McCandless and Weber (1995) plotted average money growth against average inflation for 110 countries over 30 years. Below is a <strong>simulated</strong> version (not their real data) with the same structure: each dot is a country, with inflation <span class="math inline">\(= \mu - g + \text{noise}\)</span>.</p>
+<section id="measuring-moving-together-the-correlation-coefficient" class="level2 step">
+<h2 class="anchored" data-anchor-id="measuring-moving-together-the-correlation-coefficient">6. Measuring “moving together”: the correlation coefficient</h2>
+<p>The evidence below is stated as <strong>correlations</strong>, so we build one from scratch (Verbeek 2017, Appendix B.4, pp.&nbsp;461–462).</p>
+<p><strong>Step 1: deviations from the average.</strong> For each observation, subtract the average (the <strong>mean</strong>, written with a bar: <span class="math inline">\(\bar\mu\)</span>, <span class="math inline">\(\bar\pi\)</span>). A positive deviation means “above average”.</p>
+<p><strong>Step 2: the covariance.</strong> Multiply the two deviations, row by row, and average the products:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{cov}(\mu, \pi) &amp;= \frac{1}{N-1}\\
+&amp;\quad \times \sum_{i=1}^{N} (\mu_i - \bar\mu)(\pi_i - \bar\pi)
+\end{aligned}
+\]</span></p>
+<p><span class="math inline">\(\sum_{i=1}^{N}\)</span> means “add up over the <span class="math inline">\(N\)</span> observations”. A product is <strong>positive</strong> when both are above average or both below (they move together), and <strong>negative</strong> when one is above and the other below. So a positive covariance means “high with high, low with low”. (Dividing by <span class="math inline">\(N - 1\)</span> rather than <span class="math inline">\(N\)</span> is the usual sample convention; it cancels out of the correlation anyway.)</p>
+<p><strong>Step 3: standardise.</strong> The covariance depends on units (percent or fractions give different numbers). Dividing by both <strong>standard deviations</strong> (the typical size of a deviation, <span class="math inline">\(s_\mu = \sqrt{\frac{1}{N-1}\sum_i(\mu_i - \bar\mu)^2}\)</span>, and the same for <span class="math inline">\(\pi\)</span>) removes the units:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\rho &amp;= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}\\
+&amp;= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}
+\end{aligned}
+\]</span></p>
+<p><span class="math inline">\(\rho\)</span> (Greek “rho”) is the <strong>correlation coefficient</strong>. It is always between −1 and 1 and doesn’t change if you rescale a variable (Verbeek 2017, p.&nbsp;461). <span class="math inline">\(\rho = 1\)</span>: all points on an upward-sloping straight line. <span class="math inline">\(\rho = 0\)</span>: no linear relation. <span class="math inline">\(\rho = -1\)</span>: a downward line.</p>
+<p><strong>Minimal example</strong> (illustrative numbers): five countries’ average money growth and inflation, in %.</p>
+<p><strong>Steps 1 and 2: deviations.</strong> Averages: <span class="math inline">\(\bar\mu = 30/5 = 6\)</span>, <span class="math inline">\(\bar\pi = 20/5 = 4\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>country</th>
+<th><span class="math inline">\(\mu_i\)</span></th>
+<th><span class="math inline">\(\pi_i\)</span></th>
+<th><span class="math inline">\(\mu_i - \bar\mu\)</span></th>
+<th><span class="math inline">\(\pi_i - \bar\pi\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>−4</td>
+<td>−3</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>4</td>
+<td>2</td>
+<td>−2</td>
+<td>−2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>6</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>8</td>
+<td>5</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>10</td>
+<td>8</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td><strong>sum</strong></td>
+<td>30</td>
+<td>20</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Products and squares.</strong> Same five countries, in the same order. “prod.” is <span class="math inline">\((\mu_i - \bar\mu)(\pi_i - \bar\pi)\)</span>; the other two columns are the squared deviations; the last row holds the sums.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>prod.</th>
+<th><span class="math inline">\((\mu_i - \bar\mu)^2\)</span></th>
+<th><span class="math inline">\((\pi_i - \bar\pi)^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12</td>
+<td>16</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td>16</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td><strong>34</strong></td>
+<td><strong>40</strong></td>
+<td><strong>30</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Every product is ≥ 0: each country is on the same side of both averages.</p>
+<div class="numq" data-answer="0.98" data-tol="0.006">
+<p>Use the column sums: <span class="math inline">\(\rho = 34/\sqrt{40 \times 30} = {}\)</span>? (Two decimals.)</p>
+<div class="explain">
+<p><span class="math inline">\(\rho = 34/\sqrt{1200} = 34/34.64 = 0.98\)</span>. Almost a straight line: the same strength as McCandless and Weber’s result.</p>
+</div>
+</div>
+</section>
+<section id="the-cross-country-evidence-mccandless-and-weber-1995" class="level2 step">
+<h2 class="anchored" data-anchor-id="the-cross-country-evidence-mccandless-and-weber-1995">7. The cross-country evidence: McCandless and Weber (1995)</h2>
+<p>McCandless and Weber (1995) took data on inflation, output and several measures of money for <strong>110 countries over 30 years</strong> (slides; Walsh 2017, p.&nbsp;1). For each country they used <strong>long-run averages</strong> over the 30 years. Their first main conclusion: the correlation between inflation and money growth is <strong>almost 1, between 0.92 and 0.96</strong> depending on the money definition. Many studies with other samples agree (Walsh 2017, pp.&nbsp;1–2).</p>
+<p><strong>Why many countries and long averages?</strong> Averaging over 30 years washes out the short-run ups and downs. Comparing 110 countries means the result can’t hinge on “unique, country-specific events”, such as how one central bank happened to run its policy (Walsh 2017, p.&nbsp;1).</p>
+<p>The widget below is a <strong>simulated</strong> version (not their data) with the same structure: each dot is a country, and its inflation is <span class="math inline">\(\pi = \mu - g + \text{other factors}\)</span>. The dashed line is the 45° line shifted down by average real growth (3%), the quantity theory’s prediction.</p>
 <div class="widget">
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="129" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 128;"><span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {rng<span class="op">,</span> randn<span class="op">,</span> corr} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
-<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>viewof noise <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">30</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Other factors (noise, % points)"</span>})</span>
-<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> {</span>
-<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> u <span class="op">=</span> <span class="fu">rng</span>(<span class="dv">7</span>)<span class="op">,</span> z <span class="op">=</span> <span class="fu">randn</span>(u)<span class="op">;</span></span>
-<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">110</span>)<span class="op">.</span><span class="fu">map</span>(i <span class="kw">=&gt;</span> {</span>
-<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> m <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="dv">1</span> <span class="op">+</span> <span class="fl">3.2</span> <span class="op">*</span> <span class="fu">u</span>())<span class="op">;</span>            <span class="co">// money growth, mostly low, a few very high</span></span>
-<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gg <span class="op">=</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> <span class="fu">z</span>()<span class="op">;</span></span>
-<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {m<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> m <span class="op">-</span> gg <span class="op">+</span> noise <span class="op">*</span> <span class="fu">z</span>()}<span class="op">;</span></span>
-<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
-<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="fu">corr</span>(countries<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">m</span>)<span class="op">,</span> countries<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span>
-<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Average money growth (%) →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Average inflation (%)"</span>}<span class="op">,</span></span>
-<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(countries<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"m"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">3.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.7</span>})<span class="op">,</span></span>
-<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="dv">0</span><span class="op">,</span> <span class="dv">0</span>]<span class="op">,</span> [<span class="dv">90</span><span class="op">,</span> <span class="dv">90</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
-<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([[<span class="dv">70</span><span class="op">,</span> <span class="dv">84</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="st">"45° line: one-for-one"</span>]<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#e8590c"</span>})</span>
-<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="393" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 392;"><span id="cb3-393"><a href="#cb3-393" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {rng<span class="op">,</span> randn<span class="op">,</span> corr<span class="op">,</span> movingAvg<span class="op">,</span> moneySim} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
+<span id="cb3-394"><a href="#cb3-394" aria-hidden="true" tabindex="-1"></a>viewof noise <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">30</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Other factors (noise, % points)"</span>})</span>
+<span id="cb3-395"><a href="#cb3-395" aria-hidden="true" tabindex="-1"></a>viewof lowOnly <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">toggle</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Only countries with μ &lt; 10%"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="kw">false</span>})</span>
+<span id="cb3-396"><a href="#cb3-396" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> {</span>
+<span id="cb3-397"><a href="#cb3-397" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> u <span class="op">=</span> <span class="fu">rng</span>(<span class="dv">7</span>)<span class="op">,</span> z <span class="op">=</span> <span class="fu">randn</span>(u)<span class="op">;</span></span>
+<span id="cb3-398"><a href="#cb3-398" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">110</span>)<span class="op">.</span><span class="fu">map</span>(i <span class="kw">=&gt;</span> {</span>
+<span id="cb3-399"><a href="#cb3-399" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> m <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="dv">1</span> <span class="op">+</span> <span class="fl">3.2</span> <span class="op">*</span> <span class="fu">u</span>())<span class="op">;</span>            <span class="co">// money growth: mostly low, a few very high</span></span>
+<span id="cb3-400"><a href="#cb3-400" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gg <span class="op">=</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> <span class="fu">z</span>()<span class="op">;</span></span>
+<span id="cb3-401"><a href="#cb3-401" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> e <span class="op">=</span> <span class="fu">z</span>()<span class="op">;</span></span>
+<span id="cb3-402"><a href="#cb3-402" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {m<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> m <span class="op">-</span> gg <span class="op">+</span> noise <span class="op">*</span> e}<span class="op">;</span></span>
+<span id="cb3-403"><a href="#cb3-403" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb3-404"><a href="#cb3-404" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-405"><a href="#cb3-405" aria-hidden="true" tabindex="-1"></a>shown <span class="op">=</span> lowOnly <span class="op">?</span> countries<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">m</span> <span class="op">&lt;</span> <span class="dv">10</span>) <span class="op">:</span> countries</span>
+<span id="cb3-406"><a href="#cb3-406" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="fu">corr</span>(shown<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">m</span>)<span class="op">,</span> shown<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -757,29 +1162,372 @@ M \cdot V = P \cdot Y
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-3-5" data-nodetype="expression">
+<div id="ojs-cell-3-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-3-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="410" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 409;"><span id="cb4-410"><a href="#cb4-410" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb4-411"><a href="#cb4-411" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb4-412"><a href="#cb4-412" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Average money growth μ (%) →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Average inflation π (%)"</span>}<span class="op">,</span></span>
+<span id="cb4-413"><a href="#cb4-413" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb4-414"><a href="#cb4-414" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(shown<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"m"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">3.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.7</span>})<span class="op">,</span></span>
+<span id="cb4-415"><a href="#cb4-415" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="dv">3</span>]<span class="op">,</span> [lowOnly <span class="op">?</span> <span class="dv">10</span> <span class="op">:</span> <span class="dv">90</span><span class="op">,</span> lowOnly <span class="op">?</span> <span class="dv">7</span> <span class="op">:</span> <span class="dv">87</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
+<span id="cb4-416"><a href="#cb4-416" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([lowOnly <span class="op">?</span> [<span class="dv">7</span><span class="op">,</span> <span class="dv">9</span>] <span class="op">:</span> [<span class="dv">62</span><span class="op">,</span> <span class="dv">80</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="st">"π = μ − 3"</span>]<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#e8590c"</span>})</span>
+<span id="cb4-417"><a href="#cb4-417" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb4-418"><a href="#cb4-418" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-1" data-nodetype="expression">
 
 </div>
 </div>
 </div>
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="149" data-source-offset="-865"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 148;"><span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Correlation: **</span><span class="sc">${</span>r<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">**`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="419" data-source-offset="-495"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 418;"><span id="cb5-419"><a href="#cb5-419" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Countries shown: **</span><span class="sc">${</span>shown<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs">** · Correlation: **</span><span class="sc">${</span>r<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-3-6" data-nodetype="expression">
+<div id="ojs-cell-4-2" data-nodetype="expression">
 
 </div>
 </div>
 </div>
 </div>
 </div>
-<p>Notice that the high-inflation countries make the correlation very strong: when money growth is 50% or more, everything else becomes small noise next to it. Turn the noise slider up to see when the relationship starts to blur.</p>
+<p>Two things to try. Turn the noise up: the correlation falls, but slowly, because the <strong>high-money-growth countries</strong> (50%, 80%) dwarf the noise. Then switch on “only μ &lt; 10%”: among low-inflation countries the other factors are as big as the money differences, and the correlation drops sharply. Haldane (1997) found exactly this in real data: the correlation is “much less than 1 among low-inflation countries” (Walsh 2017, p.&nbsp;2, n.&nbsp;3).</p>
+<div class="mcq" data-answer="2">
+<p>Why does the correlation fall when you keep only low-money-growth countries?</p>
+<ul>
+<li>Money stops affecting prices below 10%</li>
+<li>The spread in money growth is small, so other factors (velocity, real growth) are no longer swamped</li>
+<li>There are fewer dots, and correlations need at least 100 observations</li>
+<li>Low-inflation countries have a vertical Phillips curve</li>
+</ul>
+<div class="explain">
+<p>The quantity relation <span class="math inline">\(\pi = \mu - g + \ldots\)</span> still holds for every dot. But when all countries have μ between 1% and 10%, a few points of velocity or growth noise are as large as the differences in money growth, so the cloud is fat relative to its length.</p>
+</div>
+</div>
+</section>
+<section id="short-run-versus-long-run-filtering-the-us-data" class="level2 step">
+<h2 class="anchored" data-anchor-id="short-run-versus-long-run-filtering-the-us-data">8. Short run versus long run: filtering the US data</h2>
+<p>Cross-country averages are one thing. What about <strong>one country, quarter by quarter</strong>? Walsh’s Figure 1.1 (the slides’ figure “M2 growth and inflation”) plots US quarterly M2 growth against quarterly inflation (GDP deflator), both at annual rates, for 1960:1–2015:4 (Walsh 2017, p.&nbsp;3):</p>
+<ul>
+<li><strong>Upper panel, raw quarterly data:</strong> a weak relationship. The correlation is only <strong>0.21</strong>.</li>
+<li><strong>Lower panel, filtered data:</strong> a clearly positive relationship, with correlation <strong>0.66</strong>. The fitted regression line lies close to the 45° line shifted down by <strong>3.02%</strong>, the average US real growth rate over the period: almost one-for-one, as the quantity theory predicts.</li>
+</ul>
+<p><strong>What “filtered” means.</strong> Quarterly growth rates jump around for short-run reasons (a holiday quarter, a shift in deposits, a temporary price spike). A <strong>filter</strong> removes these short-run wiggles and keeps the slow-moving part. The simplest filter is a <strong>centred moving average</strong>: replace each value by the average of itself and its neighbours. With a 3-quarter window, <span class="math inline">\(\tilde\mu_t = (\mu_{t-1} + \mu_t + \mu_{t+1})/3\)</span> (the tilde marks the filtered series).</p>
+<p><strong>Minimal example</strong> (illustrative numbers, in %):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(\mu_t\)</span></th>
+<th><span class="math inline">\(\tilde\mu_t\)</span></th>
+<th><span class="math inline">\(\pi_t\)</span></th>
+<th><span class="math inline">\(\tilde\pi_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>3</td>
+<td>NA</td>
+<td>7</td>
+<td>NA</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>9</td>
+<td>5</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>3</td>
+<td>6</td>
+<td>4</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>6</td>
+<td>7</td>
+<td>10</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>12</td>
+<td>8</td>
+<td>4</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>6</td>
+<td>9</td>
+<td>7</td>
+<td>8</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>9</td>
+<td>NA</td>
+<td>13</td>
+<td>NA</td>
+</tr>
+</tbody>
+</table>
+<p>The first and last rows have no neighbour on one side, so they’re NA. The raw columns look unrelated: their correlation is <strong>−0.08</strong>. The filtered columns both rise steadily by 1 point a quarter: their correlation is <strong>1</strong>. The slow-moving trend was there all along, hidden by noise.</p>
+<div class="numq" data-answer="7" data-tol="0.001">
+<p>Check one filtered value: <span class="math inline">\(\tilde\mu_4 = (\mu_3 + \mu_4 + \mu_5)/3 = {}\)</span>?</p>
+<div class="explain">
+<p><span class="math inline">\((3 + 6 + 12)/3 = 21/3 = 7\)</span>. ✓</p>
+</div>
+</div>
+<p><strong>The filter Walsh uses.</strong> Walsh’s figures use the <strong>Hodrick–Prescott (HP) filter</strong> with a smoothing weight of 16,000. It does the same job as a moving average more flexibly: it finds a smooth curve that stays close to the data, and the <strong>smoothing weight</strong> sets how much a wiggly curve is penalised. A bigger weight gives a smoother curve, i.e.&nbsp;it removes more of the short-run fluctuation.</p>
+<p><strong>The same finding elsewhere.</strong> Lucas (1980) plotted US annual inflation against money growth for 1955–1975: a loose relation in raw data, a much stronger one once short-run volatility was filtered out. Berentsen, Menzio and Wright (2011) redid this for 1955–2005, raising the HP smoothing weight step by step from 0 to 160,000: the more short-run fluctuation they removed, the stronger the correlation (Walsh 2017, p.&nbsp;2 and n.&nbsp;2).</p>
+<p><strong>Try it.</strong> Below are <strong>simulated</strong> quarterly data (224 quarters, like 1960–2015) built from section 5’s identity, <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span>. Money growth has a slow-moving part plus temporary blips in money demand (the money stock jumps, then returns) that velocity absorbs, and real growth is noisy. Widen the moving-average window.</p>
+<div class="widget">
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb6" data-startfrom="494" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 493;"><span id="cb6-494"><a href="#cb6-494" aria-hidden="true" tabindex="-1"></a>viewof win <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">41</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Moving-average window (quarters)"</span>})</span>
+<span id="cb6-495"><a href="#cb6-495" aria-hidden="true" tabindex="-1"></a>sim8 <span class="op">=</span> <span class="fu">moneySim</span>(<span class="dv">5</span><span class="op">,</span> <span class="dv">2</span>)</span>
+<span id="cb6-496"><a href="#cb6-496" aria-hidden="true" tabindex="-1"></a>f8 <span class="op">=</span> {</span>
+<span id="cb6-497"><a href="#cb6-497" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> a <span class="op">=</span> <span class="fu">movingAvg</span>(sim8<span class="op">.</span><span class="at">mu</span><span class="op">,</span> win)<span class="op">,</span> b <span class="op">=</span> <span class="fu">movingAvg</span>(sim8<span class="op">.</span><span class="at">pi</span><span class="op">,</span> win)<span class="op">;</span></span>
+<span id="cb6-498"><a href="#cb6-498" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">.</span><span class="fu">map</span>((x<span class="op">,</span> t) <span class="kw">=&gt;</span> ({<span class="dt">mu</span><span class="op">:</span> x<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> b[t]}))<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span> <span class="op">!==</span> <span class="kw">null</span>)<span class="op">;</span></span>
+<span id="cb6-499"><a href="#cb6-499" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-500"><a href="#cb6-500" aria-hidden="true" tabindex="-1"></a>r8 <span class="op">=</span> <span class="fu">corr</span>(f8<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> f8<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-5-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb7" data-startfrom="504" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 503;"><span id="cb7-504"><a href="#cb7-504" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb7-505"><a href="#cb7-505" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">340</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb7-506"><a href="#cb7-506" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Money growth μ (%, annual rate) →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="dv">22</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Inflation π (%, annual rate)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">12</span><span class="op">,</span> <span class="dv">18</span>]}<span class="op">,</span></span>
+<span id="cb7-507"><a href="#cb7-507" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb7-508"><a href="#cb7-508" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(f8<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
+<span id="cb7-509"><a href="#cb7-509" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="op">-</span><span class="dv">13</span>]<span class="op">,</span> [<span class="dv">22</span><span class="op">,</span> <span class="dv">19</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
+<span id="cb7-510"><a href="#cb7-510" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([[<span class="dv">17</span><span class="op">,</span> <span class="dv">17</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="st">"π = μ − 3"</span>]<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#e8590c"</span>})</span>
+<span id="cb7-511"><a href="#cb7-511" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb7-512"><a href="#cb7-512" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-6-1" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb8" data-startfrom="513" data-source-offset="-496"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 512;"><span id="cb8-513"><a href="#cb8-513" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Window: **</span><span class="sc">${</span>win<span class="sc">}</span><span class="vs">** quarter</span><span class="sc">${</span>win <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"s"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs"> · Correlation: **</span><span class="sc">${</span>r8<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-6-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>With window 1 (no filtering) the correlation is 0.23, close to Walsh’s raw 0.21. At 17 quarters it is 0.83 (higher than Walsh’s 0.66: this simulated economy is simpler than the real one), and the cloud lines up along <span class="math inline">\(\pi = \mu - 3\)</span>. Nothing about the economy changed: filtering only removed the short-run noise and revealed the long-run, one-for-one link.</p>
+<div class="mcq" data-answer="1">
+<p>Why is the raw quarterly correlation (0.21) so much weaker than the filtered one (0.66)?</p>
+<ul>
+<li>Short-run swings in velocity and real growth add noise that hides the long-run link</li>
+<li>Money only affects inflation in years with high growth</li>
+<li>The GDP deflator is measured with error only after filtering</li>
+<li>Filtering adds a trend to both series, which creates a fake correlation</li>
+</ul>
+<div class="explain">
+<p>In the short run, <span class="math inline">\(\Delta\ln V\)</span> and <span class="math inline">\(g\)</span> move a lot, so <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span> is far from <span class="math inline">\(\mu - g\)</span> in any one quarter. Over longer horizons those swings average out and the one-for-one link shows. (Filtering doesn’t <em>add</em> a trend; it removes the fast wiggles around the slow part.)</p>
+</div>
+</div>
+</section>
+<section id="when-the-link-disappears-policy-matters" class="level2 step">
+<h2 class="anchored" data-anchor-id="when-the-link-disappears-policy-matters">9. When the link disappears: policy matters</h2>
+<p><strong>A regression slope.</strong> Besides a correlation, we can summarise a scatter with the slope of its best-fitting line. Regressing <span class="math inline">\(\pi\)</span> on <span class="math inline">\(\mu\)</span> gives the slope</p>
+<p><span class="math display">\[
+\begin{aligned}
+\hat\beta &amp;= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sum_i (\mu_i - \bar\mu)^2}\\
+&amp;= \frac{\text{cov}(\mu, \pi)}{\text{var}(\mu)}
+\end{aligned}
+\]</span></p>
+<p>the co-movement (the numerator of the correlation) per unit of variation in money growth. The hat marks an <strong>estimate</strong> from data. Where this formula comes from (minimising squared errors) is derived step by step in <a href="../../sergio/01-evidence/03-granger.html">1.3, section 4</a>. Unlike the correlation, the slope has units: “points of inflation per point of money growth”. The quantity theory predicts a slope of <strong>1</strong>.</p>
+<div class="numq" data-answer="0.85" data-tol="0.006">
+<p>Use section 6’s five-country table (column sums 34 and 40). What is the slope <span class="math inline">\(\hat\beta\)</span>? (Two decimals.)</p>
+<div class="explain">
+<p><span class="math inline">\(\hat\beta = 34/40 = 0.85\)</span>: one more point of money growth goes with 0.85 more points of inflation in that illustrative sample. Same numerator as the correlation, different denominator.</p>
+</div>
+</div>
+<p><strong>Sargent and Surico (2011).</strong> They regressed filtered US inflation on filtered money growth in two periods (Walsh 2017, p.&nbsp;2):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>sample</th>
+<th>slope <span class="math inline">\(\hat\beta\)</span></th>
+<th>reading</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1960–1983</td>
+<td>1.01</td>
+<td>one-for-one, as the quantity theory says</td>
+</tr>
+<tr class="even">
+<td>1984–2005</td>
+<td>−0.03</td>
+<td>essentially zero: no relation</td>
+</tr>
+</tbody>
+</table>
+<p>Walsh’s Figure 1.2 (p.&nbsp;4) shows the same for 1985–2006, the <strong>Great Moderation</strong> (an era of much lower macroeconomic volatility): the raw correlation is actually negative (<strong>−0.15</strong>) and the filtered one is <strong>−0.05</strong>. Money growth varied a lot, while inflation stayed in a narrow band.</p>
+<p><strong>Why?</strong> Sargent and Surico’s explanation is <strong>monetary policy</strong> (Walsh 2017, pp.&nbsp;2–4). The tight money–inflation link appears when the central bank <strong>allows persistent movements in money growth</strong> and doesn’t respond enough to inflation. When the central bank responds strongly to inflation, it keeps inflation stable; the remaining swings in money growth are short-run shifts in money demand that velocity absorbs, and they don’t move prices. Then the correlation collapses, even though <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span> still holds every quarter.</p>
+<p><strong>Try it</strong> (simulated data, same economy as section 8, filtered with a 17-quarter window). The slider sets how large the persistent swings in money growth are that policy allows.</p>
+<div class="widget">
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb9" data-startfrom="582" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 581;"><span id="cb9-582"><a href="#cb9-582" aria-hidden="true" tabindex="-1"></a>viewof sdS <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">3</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Persistent money-growth swings allowed (sd, points)"</span>})</span>
+<span id="cb9-583"><a href="#cb9-583" aria-hidden="true" tabindex="-1"></a>f9 <span class="op">=</span> {</span>
+<span id="cb9-584"><a href="#cb9-584" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> s <span class="op">=</span> <span class="fu">moneySim</span>(<span class="dv">5</span><span class="op">,</span> sdS)<span class="op">,</span> a <span class="op">=</span> <span class="fu">movingAvg</span>(s<span class="op">.</span><span class="at">mu</span><span class="op">,</span> <span class="dv">17</span>)<span class="op">,</span> b <span class="op">=</span> <span class="fu">movingAvg</span>(s<span class="op">.</span><span class="at">pi</span><span class="op">,</span> <span class="dv">17</span>)<span class="op">;</span></span>
+<span id="cb9-585"><a href="#cb9-585" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">.</span><span class="fu">map</span>((x<span class="op">,</span> t) <span class="kw">=&gt;</span> ({<span class="dt">mu</span><span class="op">:</span> x<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> b[t]}))<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span> <span class="op">!==</span> <span class="kw">null</span>)<span class="op">;</span></span>
+<span id="cb9-586"><a href="#cb9-586" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-587"><a href="#cb9-587" aria-hidden="true" tabindex="-1"></a>r9 <span class="op">=</span> <span class="fu">corr</span>(f9<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> f9<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span>
+<span id="cb9-588"><a href="#cb9-588" aria-hidden="true" tabindex="-1"></a>b9 <span class="op">=</span> {</span>
+<span id="cb9-589"><a href="#cb9-589" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> mx <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> my <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>)<span class="op">;</span></span>
+<span id="cb9-590"><a href="#cb9-590" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">sum</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> (d<span class="op">.</span><span class="at">mu</span> <span class="op">-</span> mx) <span class="op">*</span> (d<span class="op">.</span><span class="at">pi</span> <span class="op">-</span> my)) <span class="op">/</span> d3<span class="op">.</span><span class="fu">sum</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> (d<span class="op">.</span><span class="at">mu</span> <span class="op">-</span> mx) <span class="op">**</span> <span class="dv">2</span>)<span class="op">;</span></span>
+<span id="cb9-591"><a href="#cb9-591" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb10" data-startfrom="595" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 594;"><span id="cb10-595"><a href="#cb10-595" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb10-596"><a href="#cb10-596" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">320</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb10-597"><a href="#cb10-597" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Filtered money growth (%) →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">12</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Filtered inflation (%)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">4</span><span class="op">,</span> <span class="dv">9</span>]}<span class="op">,</span></span>
+<span id="cb10-598"><a href="#cb10-598" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb10-599"><a href="#cb10-599" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(f9<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
+<span id="cb10-600"><a href="#cb10-600" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="dv">3</span>]<span class="op">,</span> [<span class="dv">12</span><span class="op">,</span> <span class="dv">9</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
+<span id="cb10-601"><a href="#cb10-601" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">linearRegressionY</span>(f9<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#2f9e44"</span><span class="op">,</span> <span class="dt">ci</span><span class="op">:</span> <span class="dv">0</span>})</span>
+<span id="cb10-602"><a href="#cb10-602" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb10-603"><a href="#cb10-603" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-8-1" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb11" data-startfrom="604" data-source-offset="-487"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 603;"><span id="cb11-604"><a href="#cb11-604" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Correlation: **</span><span class="sc">${</span>r9<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** · Slope (green line): **</span><span class="sc">${</span>b9<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** · dashed: π = μ − 3 (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-8-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>At 2 the filtered points line up along the 45° line: correlation 0.83, slope 1.06, like 1960–1983. Slide it down and the cloud shrinks towards a blob. At <strong>0</strong>, inflation still equals money growth plus velocity growth minus real growth every quarter, yet the correlation (−0.02) and the slope (−0.08) are about zero, like 1984–2005. The data didn’t refute the identity; they reflect what the central bank was doing.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“The money–inflation correlation fell to zero after 1984, so money no longer matters for inflation.” Not so: a correlation describes how the data <strong>happened to move</strong> under a given policy. With a central bank that keeps inflation stable, money growth and inflation can be uncorrelated even though money growth would still raise inflation if it were allowed to persist.</p>
+</div>
+</div>
 </section>
 <section id="does-money-cause-inflation" class="level2 step">
-<h2 class="anchored" data-anchor-id="does-money-cause-inflation">Does money <em>cause</em> inflation?</h2>
-<p>A correlation of 0.95 is not proof that money <em>causes</em> inflation. Here are two stories that produce the <strong>same scatter plot</strong>:</p>
+<h2 class="anchored" data-anchor-id="does-money-cause-inflation">10. Does money cause inflation?</h2>
+<p>The slides ask: “Does this mean that money causes inflation? Not necessarily.” Here’s why (Walsh 2017, p.&nbsp;2).</p>
+<p>Two words first. A variable is <strong>exogenous</strong> if it is set from outside the economic system we’re studying (like the weather, or a policy chosen regardless of the economy). It is <strong>endogenous</strong> if it is determined inside the system, responding to other variables.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -790,46 +1538,85 @@ M \cdot V = P \cdot Y
 <tr class="header">
 <th>Story</th>
 <th>Direction</th>
-<th>Example</th>
+<th>What’s going on</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><strong>A. Money drives prices</strong></td>
-<td><span class="math inline">\(M \uparrow \Rightarrow P \uparrow\)</span></td>
-<td>The central bank prints money to finance the government. Too much money chases too few goods.</td>
+<td><span class="math inline">\(\mu \uparrow \Rightarrow \pi \uparrow\)</span></td>
+<td>Money growth is set <strong>exogenously</strong> (e.g.&nbsp;printing money to finance the government). Too much money chases too few goods.</td>
 </tr>
 <tr class="even">
 <td><strong>B. Money follows the economy</strong></td>
-<td>other shocks <span class="math inline">\(\Rightarrow P \uparrow\)</span>, and the central bank <em>lets</em> <span class="math inline">\(M\)</span> grow</td>
-<td>Prices rise for other reasons (oil, wages). The central bank accommodates, supplying the money people now need for transactions.</td>
+<td>other shocks <span class="math inline">\(\Rightarrow \pi \uparrow\)</span>, and the central bank <em>lets</em> <span class="math inline">\(\mu\)</span> rise</td>
+<td>Inflation comes from other factors (e.g.&nbsp;wages, oil); the central bank <strong>accommodates</strong>, supplying the extra money people need to pay the higher prices.</td>
 </tr>
 </tbody>
 </table>
-<p>In story B, money is <strong>endogenous</strong>: it responds to economic conditions instead of driving them.</p>
+<p>Both stories produce the <strong>same</strong> high correlation. Story A would justify reading it as “money growth causes inflation, one-for-one”. Story B is “equally consistent with the high correlation” (Walsh 2017, p.&nbsp;2).</p>
+<p>In fact, Walsh stresses, money growth is <strong>not</strong> exogenous: it depends on the actions of both the central bank and the private sector (banks and households). Inflation isn’t exogenous either. When both are endogenous, their correlation “depends on the types of disturbances affecting the economy as well as on changes in policy” (Walsh 2017, p.&nbsp;2). Section 9 was an example: same economy, different policy, different correlation.</p>
 <div class="mcq" data-answer="2">
-<p>Which statement is the correct takeaway from the 0.95 correlation?</p>
+<p>Which statement is the correct takeaway from the 0.92–0.96 correlation?</p>
 <ul>
 <li>Money growth causes inflation, one-for-one</li>
-<li>Money growth and inflation move together, but correlation alone can’t tell us which causes which</li>
+<li>Money growth and inflation move together one-for-one in the long run, but the correlation alone can’t tell us which causes which</li>
 <li>Money has no effect on inflation</li>
-<li>The quantity theory is wrong</li>
+<li>The quantity theory is wrong, because velocity isn’t constant</li>
 </ul>
 <div class="explain">
-<p>The data <strong>support</strong> the quantity theory (the slope is close to 1), but causality could run either way. Telling the two stories apart is the main job of this whole Part, and it takes better tools: timing, Granger causality, and VARs.</p>
+<p>The data <strong>support</strong> the quantity theory’s long-run prediction (slope ≈ 1), but correlation isn’t causation: in story B the central bank simply adjusts money to economic conditions. Telling the stories apart is the job of the rest of Part 1: timing and Granger causality (1.3), and VARs with identified shocks (1.5–1.6).</p>
+</div>
+</div>
+</section>
+<section id="exam-link" class="level2 step">
+<h2 class="anchored" data-anchor-id="exam-link">11. Exam link</h2>
+<p>The 2018 exam has no question on this topic, and it isn’t in the exercise sheet. The slides’ own question (“Does this mean that money causes inflation?”) is the natural exam question. Here is a practice question in the exam’s style (not from the exam):</p>
+<blockquote class="blockquote">
+<p><em>“The correlation between money growth and inflation is close to one.” Explain what theory this supports, and whether it shows that money causes inflation.</em></p>
+</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Fact.</strong> McCandless and Weber (1995): over 30 years and 110 countries, the correlation between inflation and money growth is 0.92–0.96, depending on the money definition.</li>
+<li><strong>Theory supported.</strong> The quantity theory. From <span class="math inline">\(MV = PY\)</span>, taking logs and differences, <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span>. If velocity is stable and real growth doesn’t depend on money in the long run, <span class="math inline">\(\pi \approx \mu - g\)</span>: a one-for-one link between money growth and inflation.</li>
+<li><strong>Not causality.</strong> The correlation is equally consistent with inflation caused by other factors, with the central bank letting money growth adjust (money is endogenous). Both money growth and inflation are endogenous, so their correlation depends on the shocks hitting the economy and on policy.</li>
+<li><strong>Supporting evidence.</strong> The link is strong in long-run or filtered data (US 1960–2015: 0.21 raw vs 0.66 filtered) but disappeared in the US after the mid-1980s (Sargent and Surico 2011: slope 1.01 for 1960–83, −0.03 for 1984–2005), when policy responded strongly to inflation.</li>
+</ol>
+</div>
 </div>
 </div>
 </section>
 <section id="summary" class="level2 step">
-<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<h2 class="anchored" data-anchor-id="summary">12. Summary</h2>
 <div class="takeaways">
 <ul>
-<li><strong>Quantity theory:</strong> <span class="math inline">\(MV = PY\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span>.</li>
-<li>Across countries, money growth and inflation are almost perfectly correlated (0.92–0.96, McCandless and Weber 1995).</li>
-<li>This <strong>supports</strong> the quantity theory, but <strong>correlation ≠ causation</strong>: the central bank may simply adjust money to economic conditions.</li>
+<li><strong>Growth rates via logs:</strong> <span class="math inline">\(\Delta \ln x \approx \Delta x / x\)</span>; growth of a product = sum of growths, of a ratio = difference.</li>
+<li><strong>Quantity equation:</strong> <span class="math inline">\(MV = PY\)</span> is an identity (<span class="math inline">\(V \equiv PY/M\)</span>). In growth rates, <span class="math inline">\(\pi = \mu + \Delta\ln V - g\)</span>. With stable velocity and real growth independent of money, <span class="math inline">\(\pi \approx \mu - g\)</span>: one-for-one.</li>
+<li><strong>Correlation:</strong> <span class="math inline">\(\rho = \text{cov}(\mu,\pi)/(s_\mu s_\pi)\)</span>, between −1 and 1. Slope <span class="math inline">\(\hat\beta = \text{cov}/\text{var}(\mu)\)</span>.</li>
+<li><strong>Evidence:</strong> 0.92–0.96 across 110 countries (McCandless and Weber 1995), weaker among low-inflation countries. US: weak in raw quarterly data (0.21), strong when filtered (0.66), and gone after the mid-1980s (slope −0.03), because of policy.</li>
+<li><strong>Correlation ≠ causation:</strong> money growth and inflation are both endogenous; the central bank may just adjust money to economic conditions.</li>
 </ul>
 </div>
-<p><em>Sources: Lecture 1 slides (Lagoa), “Basic correlations”; Walsh (2017), </em>Monetary Theory and Policy<em>, ch.&nbsp;1.1.</em></p>
+<p><strong>Key equations</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+M V &amp;= P Y\\
+\pi &amp;= \mu + \Delta \ln V - g\\
+\rho &amp;= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}
+\end{aligned}
+\]</span></p>
+<p><em>Sources: Lecture 1 slides (Lagoa), “Basic correlations” and “M2 growth and inflation”; Walsh (2017), </em>Monetary Theory and Policy<em>, 4th ed., ch.&nbsp;1, §1.1–1.2, pp.&nbsp;1–4 (and p.&nbsp;13 for M2); Chiang and Wainwright (2005), </em>Fundamental Methods of Mathematical Economics<em>, 4th ed., §10.4–10.5 and §10.7, pp.&nbsp;272–288; Verbeek (2017), </em>A Guide to Modern Econometrics<em>, 5th ed., Appendix B.4, pp.&nbsp;461–462. Worked numbers computed with NumPy; widgets use simulated data.</em></p>
 <p><a href="../../sergio/01-evidence/02-phillips.html">Next: 1.2 Money, output and the Phillips curve →</a></p>
 </section>
 
@@ -980,7 +1767,7 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 <script type="ojs-module-contents">
-eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBtdSA9IElucHV0cy5yYW5nZShbMCwgNjBdLCB7dmFsdWU6IDEwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIk1vbmV5IGdyb3d0aCDOvCAoJSlcIn0pXG52aWV3b2YgZyAgPSBJbnB1dHMucmFuZ2UoWy01LCAxMF0sIHt2YWx1ZTogMywgc3RlcDogMC41LCBsYWJlbDogXCJSZWFsIEdEUCBncm93dGggZyAoJSlcIn0pXG52aWV3b2YgZHYgPSBJbnB1dHMucmFuZ2UoWy01LCA1XSwge3ZhbHVlOiAwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIlZlbG9jaXR5IGdyb3d0aCDOlGxuViAoJSlcIn0pXG5pbmZsID0gbXUgKyBkdiAtIGdcbm1kYCoqSW1wbGllZCBpbmZsYXRpb246IM+AID0gJHttdX0gKyAke2R2fSDiiJIgJHtnfSA9ICR7aW5mbC50b0ZpeGVkKDEpfSUqKmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMTIwLCBtYXJnaW5MZWZ0OiAxMjAsXG4gIHg6IHtsYWJlbDogXCJwZXJjZW50IHBlciB5ZWFyXCIsIGRvbWFpbjogWy0xMCwgNzBdLCBncmlkOiB0cnVlfSxcbiAgeToge2xhYmVsOiBudWxsfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmJhclgoW1xuICAgICAge2s6IFwiTW9uZXkgZ3Jvd3RoIM68XCIsIHY6IG11fSxcbiAgICAgIHtrOiBcIlZlbG9jaXR5IGdyb3d0aFwiLCB2OiBkdn0sXG4gICAgICB7azogXCLiiJIgUmVhbCBncm93dGhcIiwgdjogLWd9LFxuICAgICAge2s6IFwiPSBJbmZsYXRpb24gz4BcIiwgdjogaW5mbH1cbiAgICBdLCB7eTogXCJrXCIsIHg6IFwidlwiLCBmaWxsOiBkID0+IGQuay5zdGFydHNXaXRoKFwiPVwiKSA/IFwiI2U4NTkwY1wiIDogXCIjNGM2ZWY1XCIsIHNvcnQ6IG51bGx9KSxcbiAgICBQbG90LnJ1bGVYKFswXSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7cm5nLCByYW5kbiwgY29ycn0gZnJvbSBcIi4uLy4uL2pzL2hlbHBlcnMuanNcIlxudmlld29mIG5vaXNlID0gSW5wdXRzLnJhbmdlKFswLCAzMF0sIHt2YWx1ZTogNCwgc3RlcDogMSwgbGFiZWw6IFwiT3RoZXIgZmFjdG9ycyAobm9pc2UsICUgcG9pbnRzKVwifSlcbmNvdW50cmllcyA9IHtcbiAgY29uc3QgdSA9IHJuZyg3KSwgeiA9IHJhbmRuKHUpO1xuICByZXR1cm4gZDMucmFuZ2UoMTEwKS5tYXAoaSA9PiB7XG4gICAgY29uc3QgbSA9IE1hdGguZXhwKDEgKyAzLjIgKiB1KCkpOyAgICAgICAgICAgIC8vIG1vbmV5IGdyb3d0aCwgbW9zdGx5IGxvdywgYSBmZXcgdmVyeSBoaWdoXG4gICAgY29uc3QgZ2cgPSAzICsgMiAqIHooKTtcbiAgICByZXR1cm4ge20sIHBpOiBtIC0gZ2cgKyBub2lzZSAqIHooKX07XG4gIH0pO1xufVxuciA9IGNvcnIoY291bnRyaWVzLm1hcChkID0+IGQubSksIGNvdW50cmllcy5tYXAoZCA9PiBkLnBpKSlcblBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMzYwLCBncmlkOiB0cnVlLFxuICB4OiB7bGFiZWw6IFwiQXZlcmFnZSBtb25leSBncm93dGggKCUpIOKGklwifSwgeToge2xhYmVsOiBcIuKGkSBBdmVyYWdlIGluZmxhdGlvbiAoJSlcIn0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5kb3QoY291bnRyaWVzLCB7eDogXCJtXCIsIHk6IFwicGlcIiwgZmlsbDogXCIjNGM2ZWY1XCIsIHI6IDMuNSwgZmlsbE9wYWNpdHk6IDAuN30pLFxuICAgIFBsb3QubGluZShbWzAsIDBdLCBbOTAsIDkwXV0sIHtzdHJva2U6IFwiI2U4NTkwY1wiLCBzdHJva2VEYXNoYXJyYXk6IFwiNSw0XCJ9KSxcbiAgICBQbG90LnRleHQoW1s3MCwgODRdXSwge3RleHQ6IFtcIjQ1wrAgbGluZTogb25lLWZvci1vbmVcIl0sIGZpbGw6IFwiI2U4NTkwY1wifSlcbiAgXVxufSlcbm1kYENvcnJlbGF0aW9uOiAqKiR7ci50b0ZpeGVkKDIpfSoqYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdtdScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdnJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2R2JykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ25vaXNlJykifV19
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBtdSA9IElucHV0cy5yYW5nZShbMCwgNjBdLCB7dmFsdWU6IDEwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIk1vbmV5IGdyb3d0aCDOvCAoJSlcIn0pXG52aWV3b2YgZHYgPSBJbnB1dHMucmFuZ2UoWy01LCA1XSwge3ZhbHVlOiAwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIlZlbG9jaXR5IGdyb3d0aCDOlGxuViAoJSlcIn0pXG52aWV3b2YgZyAgPSBJbnB1dHMucmFuZ2UoWy01LCAxMF0sIHt2YWx1ZTogMywgc3RlcDogMC41LCBsYWJlbDogXCJSZWFsIEdEUCBncm93dGggZyAoJSlcIn0pXG5pbmZsID0gbXUgKyBkdiAtIGdcbm1kYCoqSW1wbGllZCBpbmZsYXRpb246IM+AID0gJHttdX0gKyAke2R2fSDiiJIgJHtnfSA9ICR7aW5mbC50b0ZpeGVkKDEpfSUqKmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMTUwLCBtYXJnaW5MZWZ0OiAxMjAsIGNvbG9yOiBcInZhcigtLWxhYi1pbmspXCIsIHN0eWxlOiB7YmFja2dyb3VuZDogXCJ0cmFuc3BhcmVudFwifSxcbiAgeDoge2xhYmVsOiBcInBlcmNlbnQgcGVyIHllYXJcIiwgZG9tYWluOiBbLTE1LCA3MF0sIGdyaWQ6IHRydWV9LFxuICB5OiB7bGFiZWw6IG51bGx9LFxuICBtYXJrczogW1xuICAgIFBsb3QuYmFyWChbXG4gICAgICB7azogXCJNb25leSBncm93dGggzrxcIiwgdjogbXV9LFxuICAgICAge2s6IFwiKyBWZWxvY2l0eSBncm93dGhcIiwgdjogZHZ9LFxuICAgICAge2s6IFwi4oiSIFJlYWwgZ3Jvd3RoIGdcIiwgdjogLWd9LFxuICAgICAge2s6IFwiPSBJbmZsYXRpb24gz4BcIiwgdjogaW5mbH1cbiAgICBdLCB7eTogXCJrXCIsIHg6IFwidlwiLCBmaWxsOiBkID0+IGQuay5zdGFydHNXaXRoKFwiPVwiKSA/IFwiI2U4NTkwY1wiIDogXCIjNGM2ZWY1XCIsIHNvcnQ6IG51bGx9KSxcbiAgICBQbG90LnJ1bGVYKFswXSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7cm5nLCByYW5kbiwgY29yciwgbW92aW5nQXZnLCBtb25leVNpbX0gZnJvbSBcIi4uLy4uL2pzL2hlbHBlcnMuanNcIlxudmlld29mIG5vaXNlID0gSW5wdXRzLnJhbmdlKFswLCAzMF0sIHt2YWx1ZTogNCwgc3RlcDogMSwgbGFiZWw6IFwiT3RoZXIgZmFjdG9ycyAobm9pc2UsICUgcG9pbnRzKVwifSlcbnZpZXdvZiBsb3dPbmx5ID0gSW5wdXRzLnRvZ2dsZSh7bGFiZWw6IFwiT25seSBjb3VudHJpZXMgd2l0aCDOvCA8IDEwJVwiLCB2YWx1ZTogZmFsc2V9KVxuY291bnRyaWVzID0ge1xuICBjb25zdCB1ID0gcm5nKDcpLCB6ID0gcmFuZG4odSk7XG4gIHJldHVybiBkMy5yYW5nZSgxMTApLm1hcChpID0+IHtcbiAgICBjb25zdCBtID0gTWF0aC5leHAoMSArIDMuMiAqIHUoKSk7ICAgICAgICAgICAgLy8gbW9uZXkgZ3Jvd3RoOiBtb3N0bHkgbG93LCBhIGZldyB2ZXJ5IGhpZ2hcbiAgICBjb25zdCBnZyA9IDMgKyAyICogeigpO1xuICAgIGNvbnN0IGUgPSB6KCk7XG4gICAgcmV0dXJuIHttLCBwaTogbSAtIGdnICsgbm9pc2UgKiBlfTtcbiAgfSk7XG59XG5zaG93biA9IGxvd09ubHkgPyBjb3VudHJpZXMuZmlsdGVyKGQgPT4gZC5tIDwgMTApIDogY291bnRyaWVzXG5yID0gY29ycihzaG93bi5tYXAoZCA9PiBkLm0pLCBzaG93bi5tYXAoZCA9PiBkLnBpKSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMzYwLCBncmlkOiB0cnVlLCBjb2xvcjogXCJ2YXIoLS1sYWItaW5rKVwiLCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIn0sXG4gIHg6IHtsYWJlbDogXCJBdmVyYWdlIG1vbmV5IGdyb3d0aCDOvCAoJSkg4oaSXCJ9LCB5OiB7bGFiZWw6IFwi4oaRIEF2ZXJhZ2UgaW5mbGF0aW9uIM+AICglKVwifSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmRvdChzaG93biwge3g6IFwibVwiLCB5OiBcInBpXCIsIGZpbGw6IFwiIzRjNmVmNVwiLCByOiAzLjUsIGZpbGxPcGFjaXR5OiAwLjd9KSxcbiAgICBQbG90LmxpbmUoW1swLCAtM10sIFtsb3dPbmx5ID8gMTAgOiA5MCwgbG93T25seSA/IDcgOiA4N11dLCB7c3Ryb2tlOiBcIiNlODU5MGNcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjUsNFwifSksXG4gICAgUGxvdC50ZXh0KFtsb3dPbmx5ID8gWzcsIDldIDogWzYyLCA4MF1dLCB7dGV4dDogW1wiz4AgPSDOvCDiiJIgM1wiXSwgZmlsbDogXCIjZTg1OTBjXCJ9KVxuICBdXG59KVxubWRgQ291bnRyaWVzIHNob3duOiAqKiR7c2hvd24ubGVuZ3RofSoqIMK3IENvcnJlbGF0aW9uOiAqKiR7ci50b0ZpeGVkKDIpfSoqIChzaW11bGF0ZWQgZGF0YSlgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTUiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2Ygd2luID0gSW5wdXRzLnJhbmdlKFsxLCA0MV0sIHt2YWx1ZTogMSwgc3RlcDogMiwgbGFiZWw6IFwiTW92aW5nLWF2ZXJhZ2Ugd2luZG93IChxdWFydGVycylcIn0pXG5zaW04ID0gbW9uZXlTaW0oNSwgMilcbmY4ID0ge1xuICBjb25zdCBhID0gbW92aW5nQXZnKHNpbTgubXUsIHdpbiksIGIgPSBtb3ZpbmdBdmcoc2ltOC5waSwgd2luKTtcbiAgcmV0dXJuIGEubWFwKCh4LCB0KSA9PiAoe211OiB4LCBwaTogYlt0XX0pKS5maWx0ZXIoZCA9PiBkLm11ICE9PSBudWxsKTtcbn1cbnI4ID0gY29ycihmOC5tYXAoZCA9PiBkLm11KSwgZjgubWFwKGQgPT4gZC5waSkpXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTYiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDM0MCwgZ3JpZDogdHJ1ZSwgY29sb3I6IFwidmFyKC0tbGFiLWluaylcIiwgc3R5bGU6IHtiYWNrZ3JvdW5kOiBcInRyYW5zcGFyZW50XCJ9LFxuICB4OiB7bGFiZWw6IFwiTW9uZXkgZ3Jvd3RoIM68ICglLCBhbm51YWwgcmF0ZSkg4oaSXCIsIGRvbWFpbjogWy0xMCwgMjJdfSwgeToge2xhYmVsOiBcIuKGkSBJbmZsYXRpb24gz4AgKCUsIGFubnVhbCByYXRlKVwiLCBkb21haW46IFstMTIsIDE4XX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5kb3QoZjgsIHt4OiBcIm11XCIsIHk6IFwicGlcIiwgZmlsbDogXCIjNGM2ZWY1XCIsIHI6IDIuNSwgZmlsbE9wYWNpdHk6IDAuNn0pLFxuICAgIFBsb3QubGluZShbWy0xMCwgLTEzXSwgWzIyLCAxOV1dLCB7c3Ryb2tlOiBcIiNlODU5MGNcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjUsNFwifSksXG4gICAgUGxvdC50ZXh0KFtbMTcsIDE3XV0sIHt0ZXh0OiBbXCLPgCA9IM68IOKIkiAzXCJdLCBmaWxsOiBcIiNlODU5MGNcIn0pXG4gIF1cbn0pXG5tZGBXaW5kb3c6ICoqJHt3aW59KiogcXVhcnRlciR7d2luID4gMSA/IFwic1wiIDogXCJcIn0gwrcgQ29ycmVsYXRpb246ICoqJHtyOC50b0ZpeGVkKDIpfSoqIChzaW11bGF0ZWQgZGF0YSlgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTciLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2Ygc2RTID0gSW5wdXRzLnJhbmdlKFswLCAzXSwge3ZhbHVlOiAyLCBzdGVwOiAwLjUsIGxhYmVsOiBcIlBlcnNpc3RlbnQgbW9uZXktZ3Jvd3RoIHN3aW5ncyBhbGxvd2VkIChzZCwgcG9pbnRzKVwifSlcbmY5ID0ge1xuICBjb25zdCBzID0gbW9uZXlTaW0oNSwgc2RTKSwgYSA9IG1vdmluZ0F2ZyhzLm11LCAxNyksIGIgPSBtb3ZpbmdBdmcocy5waSwgMTcpO1xuICByZXR1cm4gYS5tYXAoKHgsIHQpID0+ICh7bXU6IHgsIHBpOiBiW3RdfSkpLmZpbHRlcihkID0+IGQubXUgIT09IG51bGwpO1xufVxucjkgPSBjb3JyKGY5Lm1hcChkID0+IGQubXUpLCBmOS5tYXAoZCA9PiBkLnBpKSlcbmI5ID0ge1xuICBjb25zdCBteCA9IGQzLm1lYW4oZjksIGQgPT4gZC5tdSksIG15ID0gZDMubWVhbihmOSwgZCA9PiBkLnBpKTtcbiAgcmV0dXJuIGQzLnN1bShmOSwgZCA9PiAoZC5tdSAtIG14KSAqIChkLnBpIC0gbXkpKSAvIGQzLnN1bShmOSwgZCA9PiAoZC5tdSAtIG14KSAqKiAyKTtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtOCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMzIwLCBncmlkOiB0cnVlLCBjb2xvcjogXCJ2YXIoLS1sYWItaW5rKVwiLCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIn0sXG4gIHg6IHtsYWJlbDogXCJGaWx0ZXJlZCBtb25leSBncm93dGggKCUpIOKGklwiLCBkb21haW46IFswLCAxMl19LCB5OiB7bGFiZWw6IFwi4oaRIEZpbHRlcmVkIGluZmxhdGlvbiAoJSlcIiwgZG9tYWluOiBbLTQsIDldfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmRvdChmOSwge3g6IFwibXVcIiwgeTogXCJwaVwiLCBmaWxsOiBcIiM0YzZlZjVcIiwgcjogMi41LCBmaWxsT3BhY2l0eTogMC42fSksXG4gICAgUGxvdC5saW5lKFtbMCwgLTNdLCBbMTIsIDldXSwge3N0cm9rZTogXCIjZTg1OTBjXCIsIHN0cm9rZURhc2hhcnJheTogXCI1LDRcIn0pLFxuICAgIFBsb3QubGluZWFyUmVncmVzc2lvblkoZjksIHt4OiBcIm11XCIsIHk6IFwicGlcIiwgc3Ryb2tlOiBcIiMyZjllNDRcIiwgY2k6IDB9KVxuICBdXG59KVxubWRgQ29ycmVsYXRpb246ICoqJHtyOS50b0ZpeGVkKDIpfSoqIMK3IFNsb3BlIChncmVlbiBsaW5lKTogKioke2I5LnRvRml4ZWQoMil9KiogwrcgZGFzaGVkOiDPgCA9IM68IOKIkiAzIChzaW11bGF0ZWQgZGF0YSlgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ211JykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2R2JykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2cnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnbm9pc2UnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnbG93T25seScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCd3aW4nKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnc2RTJykifV19
 </script>
 <script type="module">
 if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }

@@ -175,3 +175,30 @@ export function grangerSim(seed, beta, anticip, withRate, n = 200) {
   const F = ((R.ssr - U.ssr) / p) / (U.ssr / (n - U.k));
   return {y: y.slice(N - 80), m: m.slice(N - 80), S0: R.ssr, S1: U.ssr, K: U.k, n, J: p, F, pv: fpval(F, p, n - U.k)};
 }
+
+// Note/Lab 1.1: centred moving average over k periods (k odd). Ends without a full window are null.
+export function movingAvg(xs, k) {
+  const h = (k - 1) / 2;
+  return xs.map((_, t) => {
+    if (t - h < 0 || t + h >= xs.length) return null;
+    let s = 0; for (let j = t - h; j <= t + h; j++) s += xs[j];
+    return s / k;
+  });
+}
+
+// Note/Lab 1.1: simulated quarterly money growth μ and inflation π (annual rates, %), built on π = μ + ΔlnV − g.
+//   μ_t = 6 + s_t + v_t, with s_t a persistent swing in money growth that policy allows (sd = sdS, AR(1) ρ = 0.97)
+//   and v_t = 3(η_t − η_{t−1}) a temporary money-demand blip (the money stock jumps, then returns) that velocity absorbs:
+//   ΔlnV_t = −v_t + e_t (e sd 2); g_t = 3 + w_t (w sd 3).
+export function moneySim(seed, sdS, n = 224) {
+  const z = randn(rng(seed)), rho = 0.97, burn = 100;
+  let s = 0, etaPrev = 0; const mu = [], pi = [];
+  for (let t = 0; t < n + burn; t++) {
+    s = rho * s + sdS * Math.sqrt(1 - rho * rho) * z();
+    const eta = z(), v = 3 * (eta - etaPrev); etaPrev = eta;
+    const e = 2 * z(), w = 3 * z();
+    const m = 6 + s + v, dV = -v + e, g = 3 + w;
+    if (t >= burn) { mu.push(m); pi.push(m + dV - g); }
+  }
+  return {mu, pi};
+}
