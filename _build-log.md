@@ -11,4 +11,6 @@ One row per piece built (note, lab, clip). "Reviewed by" and "Issues found" are 
 | 2026-11-29 | VarShock, ShockMixing (720p, before the clip rules) | clip | Claude Opus 5.5 | see git log | — | replaced by the Full HD versions below |
 | 2026-11-29 | Labs 1.1–1.9 (108 screens) | lab | Claude Opus 5.5 | 9710c7d | — | — |
 | 2026-11-29 | var-shock, shock-mixing (Full HD, step captions, posters) | clip | Claude Opus 5.5 | 9710c7d | — | — |
-| 2026-11-30 | 1.3 depth pilot: note (12 steps) + lab (36 screens) | note+lab | Claude Opus 5.5 | 09c7394 | — | rewrite under the new rules |
+| 2026-11-30 | 1.3 depth pilot: note (12 steps) + lab (36 screens) | note+lab | Claude Opus 5.5 | bbc13e6 | — | rewrite under the new rules |
+
+Pushed (bbc13e6, the WIP commits squashed) and published the 1.3 depth pilot (note + lab).
