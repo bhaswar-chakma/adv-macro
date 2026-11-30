@@ -19,8 +19,8 @@ before the reveal, and widgets they can play with.
 - **Explain every equation:** say what it means in words, what each term does, and why it has that sign or shape.
 - **Minimal dataframe approach:** where it applies, show the equation working on a tiny table (a few rows: inputs → each term
   → result), so the learner sees the numbers move before the general formula. Label invented numbers as illustrative or simulated.
-- **Clips have no audio:** every idea or step on screen needs its own on-screen text (step captions, see `_manim-rules.md`),
-  plus the same steps in the text fallback.
+- **Clips are narrated (Kokoro voice am_michael, chosen 2026-11-30) on a dark background, and also captioned:** every idea or step on screen needs its own
+  on-screen text (step captions, see `_manim-rules.md`), plus the same steps in the text fallback.
 - Keep chat replies short (see global prefs). The detail belongs in the site.
 
 ## Course structure
@@ -47,6 +47,7 @@ before the reveal, and widgets they can play with.
 - **Theory only.** Don't write MATLAB/Stata/Dynare tutorials. (The user does the software work on their own.)
   Computing in the browser to *illustrate* a concept, such as simulating IRFs in JS, is fine.
 - Break each lecture into several section pages ("topics") when it's long. Aim for one concept per page.
+- **Always make a clip wherever there is scope** (anything that moves: a series building up, a shock propagating, a line fitting, an algebra chain). Don't wait to be asked; include it in the plan. Topics 1.2, 1.4 and later still need theirs.
 - Each topic gets a **note** and a **lab** (study order lab → note). See `_lab-rules.md`. Quizzes only when asked.
 - Build one lecture part at a time and let the user review it before starting the next.
 
@@ -110,5 +111,6 @@ before the reveal, and widgets they can play with.
 - Done: Sérgio Part 1. Notes 1.1–1.10 + labs 1.1–1.9 (133 screens; walkers `checks/part1-lab.mjs`, all of them via `checks/part1-labs-all.sh`)
   + 2 Full HD clips (`manim/part1.py`), hub table on the home page. Ported the tidylearning lab system (2026-11-29).
 - Depth rewrite under the new rules (books, math inside topics, small tables): pilot **1.3 done** (2026-11-30; note 12 steps, lab 36 screens,
-  note checker `checks/part1-03-granger-note.mjs`). Rollout approved: **1.1 done** (2026-11-30; note 12 steps, lab 34 screens, checker `checks/part1-01-money-note.mjs`). Next 1.2, then 1.4–1.10, then remove `toolkit/`.
-- Next: Part 2 (New Keynesian model). Plan it as note + lab per topic, with clips where motion helps; read the NK slides, proofs and the 2018 exam Q2 first.
+  note checker `checks/part1-03-granger-note.mjs`). Rollout approved: **1.1 done** (2026-11-30; note 12 steps, lab 35 screens, narrated clip `mv-growth` (voice Kokoro am_michael), checker `checks/part1-01-money-note.mjs`),
+  **1.2 done** (2026-11-30; note 14 steps, lab 38 screens, checker `checks/part1-02-phillips-note.mjs`; walker now handles `pickSet`). Next 1.4–1.10, then remove `toolkit/`.
+- Next: Part 2 (New Keynesian model). Plan it as note + lab per topic, with a clip for every topic where motion can show the idea (see Scope decisions); read the NK slides, proofs and the 2018 exam Q2 first.

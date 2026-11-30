@@ -202,3 +202,14 @@ export function moneySim(seed, sdS, n = 224) {
   }
   return {mu, pi};
 }
+
+// Note/lab 1.2: simulated AD–AS economy hit by demand shocks d (sd sdD) and supply shocks s (sd sdS).
+// AS: π = π̄ + λx + s; AD: x = −b(π − π̄) + d, with λ = 0.5, b = 1. Solved: x = (d − b s)/(1 + bλ), π − π̄ = (λd + s)/(1 + bλ).
+export function shockSim(seed, sdD, sdS, n = 69, lam = 0.5, b = 1, pibar = 4) {
+  const z = randn(rng(seed)), k = 1 + b * lam, out = [];
+  for (let t = 0; t < n; t++) {
+    const d = sdD * z(), s = sdS * z();
+    out.push({x: (d - b * s) / k, pi: pibar + (lam * d + s) / k});
+  }
+  return out;
+}

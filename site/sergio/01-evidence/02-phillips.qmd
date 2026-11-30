@@ -7,109 +7,457 @@ subtitle: "Part 1 · Empirical evidence on monetary policy"
 🧪 **Study order: lab first, then this note.** [Open Lab 1.2 →](lab/02-phillips.qmd)
 :::
 
-
 ::: {.hook}
-In the 1960s, economists believed they could "buy" lower unemployment with a bit more inflation.
-In the 1970s the US got **high inflation *and* low output at the same time** (stagflation). What broke?
+In the 1960s, many policymakers believed they could "buy" permanently lower unemployment with a little more inflation. In the 1970s the
+US got **high inflation *and* weak growth at the same time**: inflation averaged 7.1% a year, against 2.2% in 1950–70 (Chugh 2015, p. 167).
+What went wrong, and what do the data say about money and output?
 :::
 
+This page follows the slides ("Money, inflation and the growth rate of real output", the Taylor quote, the figures "Vertical Phillips curve"
+and "Inflation and output growth, US 1960:1–2015:4") and the Phillips curve with expected inflation from the Lucas critique slides. It fills
+them in from Walsh (2017, ch. 1, §1.2, pp. 6–7, and ch. 5, §5.2.1, pp. 194–195) and Chugh (2015, ch. 12, pp. 179–183). The math (the output gap in
+logs, difference equations, $R^2$) is built from scratch here, following Chiang and Wainwright (2005, §16.5, §17.1–17.2, §18.3) and Verbeek (2017, §2.4).
+
+**What you'll learn:** why money can move output in the short run but not in the long run; what natural output and the output gap are; the
+expectations-augmented Phillips curve, term by term; how adaptive expectations turn it into a difference equation, and how to solve one; why the
+long-run Phillips curve is vertical; what caused stagflation; what the data say about money and output; and how to read a fitted line and its $R^2$.
+
 ::::: {.step}
-## Predict first
+## 1. Predict first
 
 ::: {.mcq answer="2" data-kind="Predict"}
-The central bank permanently raises money growth from 2% to 10%. **Ten years later**, what has happened?
+The central bank permanently raises money growth from 2% to 10% a year. **Ten years later**, what has happened?
 
-- Output is permanently higher and inflation is higher
+- Output is permanently higher, and inflation is higher
 - Inflation is higher, but output is back to where it would have been anyway
 - Output is lower and inflation is lower
 - Nothing has changed
 
 ::: {.explain}
-Most economists agree that **in the long run, money affects only prices, not real output**. In the *short* run it's
-different, and this page explains why.
+The consensus is that **in the long run, money affects only prices, not real output**: inflation ends up about 8 points higher (1.1's
+$\pi \approx \mu - g$), and output is back on its normal path. In the *short run* it's different. This page explains both halves, and why
+"buying" a permanent boom with inflation fails.
 :::
 :::
 :::::
 
 ::::: {.step}
-## Short run vs long run
+## 2. Short run versus long run
 
-**Short run: money can move output.** Prices and wages are **sticky**: firms don't re-price every day, and wage contracts last a year or more.
-So when money and spending rise, firms first sell *more* (output ↑) and only gradually raise prices.
+**What the slides claim.** Theory predicts a positive correlation between money and inflation (1.1), and between money and **output in the short
+run**: the **Phillips curve**. Two reasons are given:
 
-- More money → more spending → firms produce more **and** start raising prices.
-- So output and inflation rise together: the short-run aggregate supply (AS) curve slopes upward.
-- That's why economists often use the **inflation–output** correlation as a stand-in for the **money–output** correlation.
+- **Short run:** "the short run effect of money on output is due to price and wages stickiness". So the aggregate supply (AS) curve slopes **up**:
+  output and inflation rise together. That's why the inflation–output correlation is often used as a stand-in for the money–output correlation.
+- **Long run:** "the increase in money only affects prices".
 
-**Long run: money only moves prices.** Eventually all prices and wages catch up. Real output goes back to what
-technology, labour and capital allow, which is the **natural (potential) output** $\bar Y_t$.
+This long-run claim has a name: **money is neutral** in the long run. A variable that doesn't affect real quantities (output, employment, real
+wages) is **neutral** for them.
 
-**Empirically:** the money–output link is **much less robust** than the money–inflation link. Some studies find a positive association,
-others a negative one.
+**Why stickiness lets money move output** (Chugh 2015, ch. 12, pp. 179–182). Take the labour market. Firms hire hours until the **real wage** $W/P$
+(the nominal wage $W$ divided by the price level $P$: what an hour costs in goods) equals what one more hour produces. Each extra hour produces a
+bit less than the last, so firms hire **fewer** hours when the real wage is **higher**. Many workers have contracts that fix the **nominal**
+wage $W$ for a year or more: the wage is **sticky**.
+
+Now suppose spending falls and prices drop 5%. With $W$ stuck, the real wage **rises**, so firms cut hours and output falls. Only when contracts are
+renegotiated does $W$ fall too, and hours return to normal.
+
+**Minimal example** (illustrative numbers). Labour demand is $n = 140 - 4\,(W/P)$ hours: each extra unit of real wage costs 4 hours.
+
+| stage | $W$ | $P$ | $W/P$ | $n$ |
+|---|---|---|---|---|
+| before | 20 | 1.00 | 20.00 | 60.0 |
+| short run | 20 | 0.95 | 21.05 | 55.8 |
+| long run | 19 | 0.95 | 20.00 | 60.0 |
+
+(Short run: the wage is stuck. Long run: the wage has been renegotiated. $n$ is hours.)
+
+In the short run, the fall in demand lowers **both** prices and hours (output): they move together, the short-run Phillips curve. In the long
+run the nominal wage catches up, the real wage is back at 20, and hours are back at 60: the price level is lower, but nothing real has changed.
+
+::: {.numq answer="55.8" tol="0.06"}
+Check the short-run row: with $W = 20$ and $P = 0.95$, how many hours do firms demand? (One decimal.)
+
+::: {.explain}
+$W/P = 20/0.95 = 21.05$, so $n = 140 - 4 \times 21.05 = 140 - 84.2 = 55.8$ hours. A 5% fall in prices with a sticky wage costs about 4.2 hours (7%).
+:::
+:::
+
+**The evidence is weaker.** The slides add: "the relationship between money and output is not as robust as the relationship between money and
+inflation", with some studies finding a positive association and others a negative one. Section 10 shows the evidence.
 :::::
 
 ::::: {.step}
-## The expectations-augmented Phillips curve
+## 3. Natural output and the output gap
 
-This is the equation behind all of this, and it comes back in the Lucas critique and the New Keynesian model:
+To say "output is above normal" we need a benchmark. The slides define **natural output** $\bar Y_t$ as "the level of output that would prevail if
+prices and wages were flexible". It also goes by **potential**, **full-employment** or **flexible-price** output. It's set by real things:
+technology, labour, capital, preferences. In section 2's table, natural hours are 60.
+
+**The output gap** is how far actual output $Y_t$ is from natural output, in percent. Macroeconomists write it in logs:
 
 $$
-\pi_t = \pi^e_t + \lambda\,(\ln Y_t - \ln \bar Y_t) + \varepsilon^s_t, \qquad \lambda > 0
+x_t \equiv \ln Y_t - \ln \bar Y_t
 $$
 
-| Term | Meaning |
-|---|---|
-| $\pi_t$ | inflation this period |
-| $\pi^e_t$ | **expected** inflation (what people expected when setting wages and prices) |
-| $\ln Y_t - \ln \bar Y_t$ | the **output gap**: how far output is above its natural level, in % (see [logs](../../toolkit/logs-growth.qmd)) |
-| $\lambda$ | how strongly inflation reacts to the gap |
-| $\varepsilon^s_t$ | **supply shocks** (e.g. oil prices) |
+Why logs? Use the two log facts from [1.1, section 3](01-money-inflation.qmd): a difference of logs is the log of a ratio, and the log of
+$1 + r$ is about $r$ for small $r$:
 
-**Read it in words:** inflation = what people expected + extra pressure from a booming economy + supply shocks.
+$$
+\begin{aligned}
+\ln Y_t - \ln \bar Y_t &= \ln\!\left(\frac{Y_t}{\bar Y_t}\right)\\
+&= \ln\!\left(1 + \frac{Y_t - \bar Y_t}{\bar Y_t}\right)\\
+&\approx \frac{Y_t - \bar Y_t}{\bar Y_t}
+\end{aligned}
+$$
 
-The key point is that **the curve shifts whenever expectations change**. If the central bank keeps output above natural for years,
-people start *expecting* higher inflation, $\pi^e$ rises, and the whole curve moves up.
+So $x_t = 0.02$ means output is about **2% above** natural; $x_t = -0.02$ means 2% below. On this page gaps are in percent ($100 \times x_t$).
+
+**Minimal example** (illustrative numbers, $\bar Y = 100$):
+
+| $Y$ | exact gap (%) | log gap $100\ln(Y/\bar Y)$ |
+|---|---|---|
+| 98 | −2 | −2.02 |
+| 100 | 0 | 0 |
+| 102 | 2 | 1.98 |
+| 110 | 10 | 9.53 |
+
+Close for small gaps, a bit off for big ones, just like growth rates in 1.1.
+
+::: {.numq answer="2.96" tol="0.006"}
+Output is 103 and natural output is 100. What is the log gap $100 \ln(Y/\bar Y)$, in %? (Two decimals.)
+
+::: {.explain}
+$100 \ln(1.03) = 2.96\%$, against an exact gap of 3%.
+:::
+:::
+
+**Unemployment or output?** The original Phillips curve (Phillips 1958) linked **wage growth** to the **unemployment rate**: lower unemployment, faster
+wage growth. Later versions use **price** inflation, because firms pass wage costs on to prices (Chiang and Wainwright 2005, §16.5, pp. 532–533).
+When output is above natural, firms hire more and unemployment is below its natural rate. So "inflation is high when **unemployment is low**" and
+"inflation is high when **the output gap is positive**" are the same curve, drawn against different axes. Taylor's quote in section 8 uses
+unemployment; the slides' equation uses the output gap.
 :::::
 
 ::::: {.step}
-## Try it: chasing a permanent boom
+## 4. Aggregate demand and supply in growth rates
 
-The central bank tries to keep the output gap at a positive level **forever**. People form expectations **adaptively**:
-they expect this year's inflation to equal last year's ($\pi^e_t = \pi_{t-1}$).
+The slides' figure "Vertical Phillips curve" plots inflation $\pi$ against output growth $\Delta y$ with a falling **AD** line and a vertical
+**AS** line. Here is where both come from.
+
+**AD comes from 1.1's quantity equation.** In growth rates, $\pi = \mu + \Delta\ln V - g$, where $\mu$ is money growth and $g$ is real output growth
+(the slides' $\Delta y$). With stable velocity ($\Delta \ln V = 0$):
+
+$$
+\pi = \mu - g
+$$
+
+For a given money growth $\mu$, this is a line in the $(g, \pi)$ plane with **slope −1**: the more prices rise, the less real growth the same
+money growth can buy. That's aggregate demand. A higher $\mu$ shifts the whole line **up**, by the same amount.
+
+**Long-run AS is vertical.** In the long run, real growth is set by technology, labour and capital: it's natural growth $\bar g$, whatever the
+inflation rate. So long-run AS is the vertical line $g = \bar g$.
+
+**Equilibrium.** Put $g = \bar g$ into AD: $\pi = \mu - \bar g$. Money growth only moves inflation, one-for-one.
+
+| | $\mu$ | $g$ | $\pi$ |
+|---|---|---|---|
+| before | 5 | 3 | 2 |
+| long run, $\mu$ up | 10 | 3 | 7 |
+
+**Short-run AS slopes up.** Before expectations adjust, firms and workers still expect the old inflation, $\pi^e = 2$. With sticky prices, extra
+spending raises both growth and inflation. An illustrative short-run AS is $\pi = \pi^e + (g - \bar g)$: inflation exceeds what was expected only
+when growth exceeds normal. Section 5 derives the proper version, the Phillips curve.
 
 ::: {.widget}
 ```{ojs}
-viewof gap = Inputs.range([0, 4], {value: 2, step: 0.5, label: "Target output gap (%)"})
-viewof lam = Inputs.range([0.1, 1], {value: 0.5, step: 0.05, label: "λ (slope)"})
-viewof yrs = Inputs.range([1, 12], {value: 1, step: 1, label: "Years elapsed"})
-path = {
-  const out = [{t: 0, gap: 0, pi: 2, pie: 2}];
-  for (let t = 1; t <= 12; t++) {
-    const pie = out[t - 1].pi;
-    out.push({t, gap, pie, pi: pie + lam * gap});
-  }
-  return out;
+viewof muAD = Inputs.range([0, 15], {value: 10, step: 0.5, label: "Money growth μ (%)"})
+viewof lrAD = Inputs.toggle({label: "Expectations have adjusted (long run)", value: false})
+adPt = {
+  const gbar = 3, pie = 2;                 // old expectations: π^e = 5 − 3 = 2
+  if (lrAD) return {g: gbar, pi: muAD - gbar};
+  const g = (muAD - pie + gbar) / 2;       // solve π^e + (g − ḡ) = μ − g
+  return {g, pi: muAD - g};
 }
+```
+
+```{ojs}
 Plot.plot({
-  width: 640, height: 380, grid: true,
-  x: {label: "Output gap ln Y − ln Ȳ (%) →", domain: [-1, 5]},
-  y: {label: "↑ Inflation π (%)", domain: [0, 16]},
+  width: 640, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Real growth g (%) →", domain: [-2, 10]}, y: {label: "↑ Inflation π (%)", domain: [-2, 14]},
   marks: [
-    // short-run Phillips curves for each year shown so far
-    ...path.slice(0, yrs + 1).map((p, i) =>
-      Plot.line([[-1, p.pie - lam], [5, p.pie + 5 * lam]], {stroke: i === yrs ? "#4c6ef5" : "#bac8ff", strokeWidth: i === yrs ? 2.5 : 1})),
-    Plot.ruleX([0], {stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "6,4"}),
-    Plot.text([[0.1, 15]], {text: ["Long-run Phillips curve (vertical)"], textAnchor: "start", fill: "#e8590c"}),
-    Plot.line(path.slice(0, yrs + 1), {x: "gap", y: "pi", stroke: "#212529", marker: "circle"}),
-    Plot.text(path.slice(0, yrs + 1), {x: "gap", y: "pi", text: d => `yr ${d.t}`, dx: 18, fontSize: 10})
+    Plot.line([[-2, 7], [10, -5]], {stroke: "#adb5bd", strokeDasharray: "4,4"}),
+    Plot.line([[-2, muAD + 2], [10, muAD - 10]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.ruleX([3], {stroke: "#e8590c", strokeWidth: 2}),
+    lrAD ? null : Plot.line([[-2, -3], [10, 9]], {stroke: "#2f9e44", strokeWidth: 2}),
+    Plot.dot([[3, 2]], {fill: "#adb5bd", r: 5}),
+    Plot.dot([[adPt.g, adPt.pi]], {fill: "#212529", r: 6}),
+    Plot.text([[9.8, muAD - 9.2]], {text: ["AD"], fill: "#4c6ef5", textAnchor: "end"}),
+    Plot.text([[3.2, 13]], {text: ["long-run AS"], fill: "#e8590c", textAnchor: "start"}),
+    lrAD ? null : Plot.text([[9.8, 7.6]], {text: ["short-run AS"], fill: "#2f9e44", textAnchor: "end"})
   ]
 })
-md`After **${yrs}** years: expected inflation = **${path[yrs].pie.toFixed(1)}%**, actual inflation = **${path[yrs].pi.toFixed(1)}%**.`
+md`**${lrAD ? "Long run" : "Short run"}:** growth **${adPt.g.toFixed(1)}%**, inflation **${adPt.pi.toFixed(1)}%** (grey dot: before, μ = 5).`
 ```
 :::
 
-Drag *Years elapsed*. Each year the short-run curve (blue) **shifts up**, so keeping the same boom takes ever-higher inflation.
-The only gap that's consistent with **stable** inflation is zero: that is the **vertical long-run Phillips curve**.
+With μ = 10 in the short run, growth rises to 5.5% and inflation to 4.5%: money moved output. Switch on "expectations have adjusted": growth is
+back at 3%, and inflation is 7%, all of the 5-point rise in money growth.
+
+::: {.numq answer="9" tol="0.01"}
+Natural growth is 3% and velocity is stable. Money growth rises from 5% to 12% and stays there. What is inflation in the long run, in %?
+
+::: {.explain}
+Long run: $g = \bar g = 3$, so $\pi = \mu - \bar g = 12 - 3 = 9\%$. The 7-point rise in money growth all goes into inflation.
+:::
+:::
+:::::
+
+::::: {.step}
+## 5. The expectations-augmented Phillips curve
+
+The slides write the Phillips curve with expected inflation:
+
+$$
+\begin{aligned}
+\pi_t = \pi^e_t &+ \lambda\,(\ln Y_t - \ln \bar Y_t)\\
+&+ \varepsilon^s_t
+\end{aligned}
+$$
+
+with $\lambda > 0$.
+
+**Each term, and its sign:**
+
+| Term | Meaning | Sign | Why |
+|---|---|---|---|
+| $\pi_t$ | inflation this period | | what we explain |
+| $\pi^e_t$ | **expected** inflation | $+$, one-for-one | wages and prices are set expecting it, so it passes straight into inflation |
+| $\ln Y_t - \ln \bar Y_t$ | the output gap $x_t$ | $+$ | a booming economy pushes up costs and prices |
+| $\lambda$ | slope | $> 0$ | how strongly inflation reacts to the gap |
+| $\varepsilon^s_t$ | **supply shock** (e.g. oil prices) | $+$ | higher costs raise prices at any output |
+
+**Read it in words:** inflation = what people expected + extra pressure from a booming economy + supply shocks. If output is at its natural level
+and there's no shock, inflation equals expected inflation.
+
+**Where the $\pi^e_t$ comes from: Friedman and Phelps.** In 1968, Milton Friedman and Edmund Phelps argued that the inflation–unemployment trade-off
+is "only a short-run trade-off at best" (Walsh 2017, §5.2.1, p. 194). Friedman's story (pp. 194–195): when inflation is **unexpectedly** high, workers see their
+nominal wages rise faster but don't yet notice that all prices are rising too. They think their real wage went up and work more, so output rises.
+Once they see the higher prices, they ask for wages that keep up, and output returns to normal. Only **surprises** in inflation ($\pi_t - \pi^e_t$)
+move output. Rearranged, the curve says exactly that:
+
+$$
+\pi_t - \pi^e_t = \lambda\, x_t + \varepsilon^s_t
+$$
+
+**Mapping to Chiang's notation.** Chiang and Wainwright (2005, eq. 16.33, p. 533) write $p = \alpha - T - \beta U + g\pi$, with $p$ actual inflation,
+$\pi$ expected inflation, $U$ unemployment, and a coefficient $0 < g \le 1$ on expected inflation (Chiang's $g$, not a growth rate). So Chiang's $p$ is
+our $\pi_t$, Chiang's $\pi$ is our $\pi^e_t$, and $-\beta U$ plays the role of $\lambda x_t$ (low unemployment ↔ positive gap). The slides set
+Chiang's $g$ to 1: expectations pass through one-for-one.
+
+**Minimal example** (illustrative numbers, $\lambda = 0.5$, in %):
+
+| case | $\pi^e$ | $x$ | $\lambda x$ | $\varepsilon^s$ | $\pi$ |
+|---|---|---|---|---|---|
+| normal | 2 | 0 | 0 | 0 | 2 |
+| boom | 2 | 2 | 1 | 0 | 3 |
+| slump | 2 | −2 | −1 | 0 | 1 |
+| high expectations | 6 | 0 | 0 | 0 | 6 |
+| oil shock | 2 | −1 | −0.5 | 4 | 5.5 |
+
+The "high expectations" row has the same output as "normal" but 4 points more inflation: changing $\pi^e$ **shifts** the whole curve. The "oil shock"
+row has weak output **and** high inflation: that's stagflation (section 9).
+
+::: {.numq answer="3" tol="0.01"}
+$\pi^e = 3$, the gap is $-2\%$, $\varepsilon^s = 1$, and $\lambda = 0.5$. What is inflation, in %?
+
+::: {.explain}
+$\pi = 3 + 0.5 \times (-2) + 1 = 3 - 1 + 1 = 3\%$. The slump and the supply shock cancel out.
+:::
+:::
+
+**Try it.** The blue line is the short-run Phillips curve for the chosen $\pi^e$, $\varepsilon^s$ and $\lambda$; the dot is the economy at gap $x$.
+
+::: {.widget}
+```{ojs}
+viewof pe5 = Inputs.range([0, 10], {value: 2, step: 0.5, label: "Expected inflation πᵉ (%)"})
+viewof es5 = Inputs.range([-3, 5], {value: 0, step: 0.5, label: "Supply shock εˢ"})
+viewof lam5 = Inputs.range([0.1, 1], {value: 0.5, step: 0.05, label: "Slope λ"})
+viewof x5 = Inputs.range([-4, 4], {value: 0, step: 0.5, label: "Output gap x (%)"})
+pi5 = pe5 + lam5 * x5 + es5
+```
+
+```{ojs}
+Plot.plot({
+  width: 640, height: 320, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Output gap x (%) →", domain: [-4, 4]}, y: {label: "↑ Inflation π (%)", domain: [-6, 18]},
+  marks: [
+    Plot.line([[-4, 2 - 2], [4, 2 + 2]], {stroke: "#adb5bd", strokeDasharray: "4,4"}),
+    Plot.line([[-4, pe5 - 4 * lam5 + es5], [4, pe5 + 4 * lam5 + es5]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.ruleX([0], {stroke: "#e8590c", strokeDasharray: "6,4"}),
+    Plot.dot([[x5, pi5]], {fill: "#212529", r: 6})
+  ]
+})
+md`π = ${pe5} + ${lam5} × (${x5}) + (${es5}) = **${pi5.toFixed(2)}%** (grey dashed: πᵉ = 2, λ = 0.5, no shock)`
+```
+:::
+
+Move $\pi^e$: the line shifts up one-for-one. Move $\varepsilon^s$: it shifts too. Move $\lambda$: it rotates around the point at $x = 0$. Only the
+gap moves the economy **along** the line.
+
+::: {.mcq answer="3"}
+Which change moves the economy **along** a given short-run Phillips curve rather than shifting the curve?
+
+- A rise in expected inflation
+- An oil-price shock
+- A rise in demand that pushes output above natural
+- A change in wage contracts that build in higher expected inflation
+
+::: {.explain}
+Only the output gap is on the horizontal axis. Expected inflation and supply shocks are in the intercept, so they shift the curve.
+:::
+:::
+:::::
+
+::::: {.step}
+## 6. How are expectations formed? Adaptive expectations
+
+The equation needs a theory of $\pi^e_t$. The simplest, used in the 1960s–70s, is **adaptive expectations**: revise your forecast by part of last
+period's mistake (Chiang and Wainwright 2005, eq. 18.19, p. 581, and its continuous-time version eq. 16.34, p. 533):
+
+$$
+\pi^e_{t+1} - \pi^e_t = j\,(\pi_t - \pi^e_t)
+$$
+
+with $0 < j \le 1$.
+
+**Read it.** $\pi_t - \pi^e_t$ is last period's forecast error. If inflation came in above the forecast, the error is positive and the next forecast
+is raised; if it came in below, the forecast is lowered. $j$ says how much of the error you correct each period.
+
+**Rearranged** (move $\pi^e_t$ to the right and collect terms):
+
+$$
+\pi^e_{t+1} = j\,\pi_t + (1 - j)\,\pi^e_t
+$$
+
+The new forecast is a **weighted average** of the latest inflation and the old forecast, with weights $j$ and $1 - j$.
+
+**The slides' special case: $j = 1$.** Then $\pi^e_{t+1} = \pi_t$: you expect this year's inflation to equal last year's. That's the version used
+from here on.
+
+**Minimal example** (illustrative). Inflation jumps from 2% to 4% and stays there. With $j = 0.5$, each period closes half the remaining gap:
+
+| $t$ | $\pi^e_t$ | $\pi_t$ | error $\pi_t - \pi^e_t$ | $\pi^e_{t+1}$ |
+|---|---|---|---|---|
+| 0 | 2 | 2 | 0 | 2 |
+| 1 | 2 | 4 | 2 | 3 |
+| 2 | 3 | 4 | 1 | 3.5 |
+| 3 | 3.5 | 4 | 0.5 | 3.75 |
+
+Expectations creep towards 4 but always lag behind. That lag is what a central bank could exploit in the short run, and why it can't forever.
+
+::: {.numq answer="3.875" tol="0.001"}
+Continue the table: what is $\pi^e_5$ (the forecast made after period 4, when $\pi_4 = 4$ and $\pi^e_4 = 3.75$)?
+
+::: {.explain}
+$\pi^e_5 = 0.5 \times 4 + 0.5 \times 3.75 = 2 + 1.875 = 3.875$. The gap to 4 halves every period: 0.25 → 0.125.
+:::
+:::
+
+Mechanical rules like this fell out of favour with the Lucas critique, which "emphasized the problems inherent in the assumption" that expectations
+adjust mechanically to past outcomes (Walsh 2017, p. 26): people who see a policy change coming revise their expectations at once. That's
+[1.4 The Lucas critique](04-lucas.qmd).
+:::::
+
+::::: {.step}
+## 7. Chasing a permanent boom: a difference equation
+
+Now combine the Phillips curve (no supply shocks) with $j = 1$, $\pi^e_t = \pi_{t-1}$. Suppose the central bank keeps the gap at the same positive
+level $x$ forever:
+
+$$
+\pi_t = \pi_{t-1} + \lambda x
+$$
+
+This is a **difference equation**: it gives each period's value in terms of the previous one (Chiang and Wainwright 2005, §17.1, pp. 544–546). It's
+**first order** (only one lag) and **linear** with a constant term $\lambda x$.
+
+**Solving it by iteration** (Chiang and Wainwright 2005, §17.2, pp. 546–547). A **solution** is a formula for $\pi_t$ with no $\pi_{t-1}$ in it.
+Start from a known $\pi_0$ and apply the rule again and again:
+
+$$
+\begin{aligned}
+\pi_1 &= \pi_0 + \lambda x\\
+\pi_2 &= \pi_1 + \lambda x = \pi_0 + 2\lambda x\\
+\pi_3 &= \pi_2 + \lambda x = \pi_0 + 3\lambda x
+\end{aligned}
+$$
+
+The pattern is clear, so for any period $t$:
+
+$$
+\boxed{\pi_t = \pi_0 + t\,\lambda x}
+$$
+
+(Chiang's Example 1 is the same: $y_{t+1} = y_t + 2$ with $y_0 = 15$ gives $y_t = 15 + 2t$.) Check that it solves the equation:
+$\pi_t - \pi_{t-1} = (\pi_0 + t\lambda x) - (\pi_0 + (t-1)\lambda x) = \lambda x$. ✓
+
+**Minimal example** ($\pi_0 = 2$, $\lambda = 0.5$, $x = 2$, so $\lambda x = 1$):
+
+| year $t$ | $\pi^e_t = \pi_{t-1}$ | $\lambda x$ | $\pi_t$ | $\pi_0 + t\lambda x$ |
+|---|---|---|---|---|
+| 0 | NA | NA | 2 | 2 |
+| 1 | 2 | 1 | 3 | 3 |
+| 2 | 3 | 1 | 4 | 4 |
+| 3 | 4 | 1 | 5 | 5 |
+
+Inflation climbs **without limit**: a permanent boom needs ever-rising inflation, one point more each year here.
+
+::: {.numq answer="12" tol="0.01"}
+Same numbers. Use the solution: what is inflation after 10 years, in %?
+
+::: {.explain}
+$\pi_{10} = \pi_0 + 10 \lambda x = 2 + 10 \times 1 = 12\%$.
+:::
+:::
+
+**Try it.** Each blue line is one year's short-run Phillips curve, shifted up by that year's expected inflation. $j$ sets how fast expectations
+catch up ($j = 1$: the slides' case).
+
+::: {.widget}
+```{ojs}
+viewof gap7 = Inputs.range([-2, 4], {value: 2, step: 0.5, label: "Gap held forever x (%)"})
+viewof lam7 = Inputs.range([0.1, 1], {value: 0.5, step: 0.05, label: "Slope λ"})
+viewof j7 = Inputs.range([0.1, 1], {value: 1, step: 0.1, label: "Adjustment speed j"})
+viewof yrs7 = Inputs.range([1, 12], {value: 1, step: 1, label: "Years elapsed"})
+path7 = {
+  const out = [{t: 0, x: 0, pie: 2, pi: 2}];
+  for (let t = 1; t <= 12; t++) {
+    const p = out[t - 1], pie = p.pie + j7 * (p.pi - p.pie);
+    out.push({t, x: gap7, pie, pi: pie + lam7 * gap7});
+  }
+  return out;
+}
+```
+
+```{ojs}
+Plot.plot({
+  width: 640, height: 380, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Output gap x (%) →", domain: [-3, 5]}, y: {label: "↑ Inflation π (%)", domain: [-6, 16]},
+  marks: [
+    ...path7.slice(0, yrs7 + 1).map((p, i) =>
+      Plot.line([[-3, p.pie - 3 * lam7], [5, p.pie + 5 * lam7]], {stroke: i === yrs7 ? "#4c6ef5" : "#bac8ff", strokeWidth: i === yrs7 ? 2.5 : 1})),
+    Plot.ruleX([0], {stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "6,4"}),
+    Plot.text([[0.15, 15]], {text: ["long-run Phillips curve"], textAnchor: "start", fill: "#e8590c"}),
+    Plot.line(path7.slice(0, yrs7 + 1), {x: "x", y: "pi", stroke: "var(--lab-ink)", marker: "circle"})
+  ]
+})
+md`After **${yrs7}** year${yrs7 > 1 ? "s" : ""}: expected inflation **${path7[yrs7].pie.toFixed(1)}%**, actual inflation **${path7[yrs7].pi.toFixed(1)}%**.`
+```
+:::
+
+With the defaults, inflation reaches 6% after 4 years: $2 + 4 \times 1$. Set $j = 0.5$: inflation still rises every year, just more slowly
+(expectations lag more). Set the gap to $-2$: inflation falls a point a year, which is the cost of bringing inflation down.
 
 ::: {.mcq answer="3"}
 In the widget, why does inflation keep rising even though the output gap stays constant?
@@ -120,58 +468,349 @@ In the widget, why does inflation keep rising even though the output gap stays c
 - The central bank cuts money growth
 
 ::: {.explain}
-With $\pi^e_t = \pi_{t-1}$, each year's surprise becomes next year's expectation. There's no lasting trade-off:
-that's the point of Taylor's (1996) consensus quote below.
+With $\pi^e_t = \pi_{t-1}$, each year's inflation becomes next year's expectation, so the curve shifts up by $\lambda x$ every year.
 :::
 :::
 :::::
 
 ::::: {.step}
-## The consensus
+## 8. Why the long-run Phillips curve is vertical
 
-> "…about which there is now little disagreement, … that there is **no long-run trade-off between the rate of inflation and the rate of unemployment**."
-> — John B. Taylor (1996, p. 186)
+**The derivation.** In a **long-run steady state** inflation is constant: $\pi_t = \pi_{t-1} = \pi^*$. Put that into section 7's equation, with
+$x$ the constant gap:
 
-**The long-run Phillips curve is vertical.** In the 1970s, oil shocks ($\varepsilon^s$) plus rising expected inflation ($\pi^e$) let
-high inflation coexist with weak output. This is **stagflation**, and we'll meet it again in the [Lucas critique](04-lucas.qmd).
+$$
+\begin{aligned}
+\pi^* &= \pi^* + \lambda x\\
+\Longrightarrow\quad \lambda x &= 0\\
+\Longrightarrow\quad x &= 0
+\end{aligned}
+$$
+
+(because $\lambda > 0$). The steady state pins down the **gap** (zero) but says nothing about the **level** $\pi^*$: any constant inflation rate,
+2% or 20%, is consistent with output at its natural level. Plotted in the (gap, inflation) plane, the long-run combinations are a **vertical line at
+$x = 0$**: the long-run Phillips curve. The same holds with any $0 < j \le 1$: in a steady state expectations are right, $\pi^e = \pi$, so the
+Phillips curve gives $\lambda x = 0$ again.
+
+**In words.** Output can be above natural only while inflation surprises people. Surprises can't last: expectations catch up. So, in the long run,
+output is at its natural level and money only sets the inflation rate. This is the vertical AS of section 4, and the neutrality of section 2.
+
+**The consensus.** The slides summarise the evidence with John Taylor's proposition, "about which there is now little disagreement": there is
+"no long-run trade-off between the rate of inflation and the rate of unemployment" (Taylor 1996, p. 186, quoted in Walsh 2017, p. 7). Friedman and
+Phelps proposed the vertical long-run curve in the 1960s; it gained ground during the stagflation of the 1970s (Chugh 2015, p. 182; Figure 12.5, p. 183,
+draws it next to the short-run curve).
+
+**The 1960s mistake.** Many central banks in the 1960s and into the 1970s treated the Phillips curve as "a menu" of inflation–unemployment
+pairs to choose from; Romer and Romer (2002) blame policy mistakes and high US inflation in that period on this wrong model (Walsh 2017, ch. 6,
+p. 268). Section 7's widget is the result: choosing a point with low unemployment only bought rising inflation.
+
+::: {.mcq answer="2"}
+With $\pi_t = \pi_{t-1} + 0.5\,x$, which output gap keeps inflation stable year after year?
+
+- +2%: the economy needs a boom to keep inflation steady
+- 0%, and then any constant inflation rate is possible
+- −2%: inflation is only stable in a slump
+- No gap does: inflation always drifts
+
+::: {.explain}
+Stable inflation needs $\pi_t - \pi_{t-1} = 0.5\,x = 0$, so $x = 0$. Nothing in the equation fixes the level of inflation: 2%, 5% or 10% are all
+steady states with a zero gap. That's a vertical long-run Phillips curve.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake
+"The Phillips curve is vertical." Only the **long-run** curve is. The **short-run** curve slopes up (in gap–inflation space): with expectations given,
+a positive gap does raise inflation. The two are compatible: the short-run curve shifts with $\pi^e$, and the long-run curve is the set of points
+where it stops shifting.
+:::
 :::::
 
 ::::: {.step}
-## Exercise from the slides
+## 9. Stagflation in the 1970s
 
-::: {.callout-note appearance="simple"}
-**Lecture exercise.** A scatter plot of inflation (GDP deflator, %) against real GDP growth (%) for **Portugal, 1954–2022**
-gives the fitted line $y = 0.0617x + 7.046$ with $R^2 = 0.0007$. Is the relationship as expected? Give two reasons.
+**The facts** (Chugh 2015, ch. 10, p. 167). US inflation averaged about 2.2% a year in 1950–70, 7.1% in the 1970s, and 10.4% in 1979–83. Growth fell:
+2.3% a year in 1970–75, and only 0.5% a year in 1979–83. The term **stagflation** (stagnation + inflation) was coined for this mix. A stable
+downward-sloping Phillips curve in unemployment (upward in the gap) can't produce it: high inflation should come with **strong** output.
+
+**The slides' explanation** (the Lucas critique slides). In the US of the late 1960s and early 1970s the usual positive link between output and
+inflation collapsed because inflation expectations changed: "Oil shocks and higher inflation increased expected inflation", so a low output gap could
+coexist with high inflation. In the equation, two terms did it:
+
+- **$\varepsilon^s_t > 0$:** the oil shocks of 1973 and 1979 raised costs directly;
+- **$\pi^e_t$ rising:** years of high inflation raised expected inflation, which shifted the curve up (section 7).
+
+Walsh (2017, ch. 6, p. 268) notes the debate on the weights: Blinder and Rudd (2013) stress the oil supply shocks; Levin and Taylor (2013) blame stop-start
+monetary policy.
+
+**Decomposing a stagflation year** (illustrative numbers, $\lambda = 0.5$, in %):
+
+| | $\pi^e$ | $\lambda x$ | $\varepsilon^s$ | $\pi$ |
+|---|---|---|---|---|
+| a 1960s year | 2 | 1 | 0 | 3 |
+| a 1970s year | 7 | −1 | 3 | 9 |
+
+Output went from 2% above natural to 2% below, yet inflation **tripled**: 5 points from expectations, 3 from the supply shock, minus 2 from the slump.
+
+::: {.numq answer="6" tol="0.01"}
+In the 1970s row, how much would inflation have been **without** the supply shock (same $\pi^e = 7$ and gap)? In %.
+
+::: {.explain}
+$\pi = 7 + 0.5 \times (-2) + 0 = 6\%$. Still double the 1960s rate, even in a slump: that part is expectations.
+:::
 :::
 
-::: {.callout-tip collapse="true" title="Model answer"}
-**What the data say:** the slope is almost zero and $R^2 \approx 0$. Over 1954–2022 there is **no relationship** between inflation and growth.
+1.4 returns to this episode: an equation estimated on 1960s data with a fixed $\pi^e$ broke down once expectations shifted (the Lucas critique).
+:::::
 
-**Is it expected? Largely yes, for long samples.** Two reasons:
+::::: {.step}
+## 10. What the data say about money and output
 
-1. **The long-run Phillips curve is vertical.** Over long periods money and inflation don't affect real growth, so we shouldn't
-   expect a stable positive slope.
-2. **Demand and supply shocks pull in opposite directions.** Demand shocks move inflation and growth in the *same* direction
-   (positive slope); supply shocks such as the 1970s oil crises move them in *opposite* directions (stagflation, negative slope).
-   Mixing both washes out the correlation.
+**Cross-country.** McCandless and Weber's (1995) second conclusion (their first was 1.1's 0.92–0.96): across their 110 countries there is **no
+correlation** between either inflation or money growth and the growth rate of real output. Some countries have low output growth with low money growth
+and inflation, others low output growth with high money growth and inflation, "and countries with every other combination as well" (Walsh 2017, p. 6).
 
-You could also mention **regime changes / shifting expectations**: Portugal went through the dictatorship, the 1974 revolution, high
-inflation in the 1980s, joining the EEC, and the euro in 1999. Expected inflation $\pi^e$ changed a lot, so the short-run curve kept shifting
-(the Lucas critique). And the x-axis is **growth**, not the **output gap**, which is what the Phillips curve actually uses.
+**The US.** The slides' figure "Inflation and output growth, US 1960:1–2015:4" is Walsh's Figure 1.5 (p. 6). The upper panel plots quarterly real GDP
+growth against inflation (both at annual rates): a shapeless cloud. The lower panel filters both series (the HP filter of 1.1, section 8): the
+filtered points trace loops, and the fitted line is almost flat. Filtering, which revealed the money–inflation link in 1.1, reveals no
+inflation–growth link.
+
+**The rest of the literature** (Walsh 2017, pp. 6–7) is mixed, which is the slides' point that the money–output link is "not as robust":
+
+| study | finding |
+|---|---|
+| McCandless and Weber (1995), OECD subsample | real growth positively correlated with money growth (but not inflation) |
+| Kormendi and Meguire (1984), ~50 countries; Geweke (1986), US | no long-run effect of money growth on real growth |
+| Barro (1995; 1996), cross-country | negative correlation between inflation and growth |
+| Bullard and Keating (1995), 58 countries | weak overall; some positive effects among low-inflation countries, zero or negative among high-inflation ones |
+| Boschen and Mills (1995a); King and Watson (1997), US | permanent monetary shocks don't shift GDP permanently |
+
+"Despite this diversity", Walsh writes, the consensus is Taylor's (section 8): no long-run trade-off (Walsh 2017, p. 7).
+
+::: {.mcq answer="1"}
+Which statement matches the evidence?
+
+- The money–inflation link is robust in the long run; the money–output link is weak and its sign differs across studies
+- Money growth raises long-run output growth one-for-one, like inflation
+- Inflation and output growth are strongly negatively correlated in all samples
+- Filtering reveals a strong positive inflation–growth link, as it does for money and inflation
+
+::: {.explain}
+McCandless and Weber find 0.92–0.96 for money and inflation, but no correlation with real growth; other studies find positive, zero or negative
+links. US filtered data (Figure 1.5) show no clear relationship.
+:::
 :::
 :::::
 
 ::::: {.step}
-## Summary
+## 11. Why the cloud has no slope: demand and supply shocks
+
+The Phillips curve says inflation and output move **together** in the short run. So why is the cloud shapeless? Because different shocks move the
+economy in different directions (the AD–AS logic of section 4, now in gap form):
+
+- A **demand shock** (a spending boom, an export surge) shifts AD along a given short-run AS: output **and** inflation rise. Positive slope.
+- A **supply shock** (an oil-price rise, a bad harvest) shifts AS along a given AD: inflation rises but output **falls**. Negative slope.
+
+**A tiny model** (illustrative). AS: $\pi_t = \bar\pi + \lambda x_t + s_t$ (the Phillips curve with $\pi^e = \bar\pi$). AD:
+$x_t = -b(\pi_t - \bar\pi) + d_t$: higher inflation lowers demand, and $d_t$ is a demand shock. Substitute AS into AD and solve for $x_t$:
+
+$$
+\begin{aligned}
+x_t &= -b(\lambda x_t + s_t) + d_t\\
+x_t(1 + b\lambda) &= d_t - b\,s_t\\
+x_t &= \frac{d_t - b\,s_t}{1 + b\lambda}
+\end{aligned}
+$$
+
+and, putting $x_t$ back into AS,
+
+$$
+\pi_t - \bar\pi = \frac{\lambda d_t + s_t}{1 + b\lambda}
+$$
+
+**Read the signs.** $d_t$ enters both with a **plus**: demand moves them together. $s_t$ raises inflation (plus) but lowers the gap (minus $b$):
+supply moves them apart. If the two kinds of shock are independent, the covariance of the gap and inflation is
+
+$$
+\text{cov}(x, \pi) = \frac{\lambda\,\sigma_d^2 - b\,\sigma_s^2}{(1 + b\lambda)^2}
+$$
+
+where $\sigma_d$ and $\sigma_s$ are the shocks' standard deviations. It's positive when demand shocks dominate, negative when supply shocks do, and
+**zero** when $\lambda \sigma_d^2 = b\,\sigma_s^2$.
+
+::: {.numq answer="1.41" tol="0.01"}
+With $\lambda = 0.5$, $b = 1$ and $\sigma_d = 2$, what size of supply shocks $\sigma_s$ makes the covariance zero? (Two decimals.)
+
+::: {.explain}
+$\lambda \sigma_d^2 = b \sigma_s^2$ gives $\sigma_s^2 = 0.5 \times 4 / 1 = 2$, so $\sigma_s = \sqrt 2 = 1.41$.
+:::
+:::
+
+**Try it** (simulated data, 69 "years" like Portugal 1954–2022, $\lambda = 0.5$, $b = 1$, $\sigma_d = 2$, $\bar\pi = 4$).
+
+::: {.widget}
+```{ojs}
+import {shockSim, corr} from "../../js/helpers.js"
+viewof sS = Inputs.range([0, 4], {value: 0, step: 0.1, label: "Supply shocks σₛ"})
+sim11 = shockSim(7, 2, sS)
+r11 = corr(sim11.map(d => d.x), sim11.map(d => d.pi))
+b11 = {
+  const mx = d3.mean(sim11, d => d.x), my = d3.mean(sim11, d => d.pi);
+  return d3.sum(sim11, d => (d.x - mx) * (d.pi - my)) / d3.sum(sim11, d => (d.x - mx) ** 2);
+}
+```
+
+```{ojs}
+Plot.plot({
+  width: 640, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Output gap x (%) →", domain: [-7, 7]}, y: {label: "↑ Inflation π (%)", domain: [-3, 11]},
+  marks: [
+    Plot.dot(sim11, {x: "x", y: "pi", fill: "#4c6ef5", r: 3, fillOpacity: 0.7}),
+    Plot.linearRegressionY(sim11, {x: "x", y: "pi", stroke: "#2f9e44", ci: 0})
+  ]
+})
+md`Correlation: **${r11.toFixed(2)}** · Slope (green line): **${b11.toFixed(2)}** · R²: **${(r11 * r11).toFixed(2)}** (simulated data)`
+```
+:::
+
+With no supply shocks the points lie on a line of slope 0.5 (correlation 1.00): the short-run Phillips curve itself. At $\sigma_s = 1.5$, close to
+$\sqrt 2$, the correlation is 0.02 and $R^2$ is 0.00: a shapeless cloud, though the Phillips curve holds in every year. At $\sigma_s = 3$ the slope
+turns negative (−0.42): supply shocks dominate, as in the 1970s.
+
+::: {.callout-warning}
+## Common mistake
+"No correlation between inflation and output, so there is no short-run Phillips curve." Not so: a zero correlation can come from a true upward short-run
+curve hit by both demand and supply shocks. A scatter only shows the **mix of shocks**, not the curve itself. (Picking out one kind of shock is what VARs
+with identification do: 1.5–1.6.)
+:::
+:::::
+
+::::: {.step}
+## 12. Reading a fitted line: slope and $R^2$
+
+The slides' exercise reports a fitted line and an $R^2$. Here is what both mean, on a tiny example first.
+
+**The fitted line.** Regressing inflation $\pi_i$ on growth $g_i$ fits $\hat\pi_i = \hat\alpha + \hat\beta g_i$, with slope
+$\hat\beta = \sum_i (g_i - \bar g)(\pi_i - \bar\pi) / \sum_i (g_i - \bar g)^2$ (from 1.1, section 9) and intercept $\hat\alpha = \bar\pi - \hat\beta \bar g$
+(the line passes through the averages). The **residual** $e_i = \pi_i - \hat\pi_i$ is the part the line misses.
+
+**$R^2$** (Verbeek 2017, §2.4, pp. 20–21) is the share of the variation in $\pi$ that the line explains:
+
+$$
+R^2 = 1 - \frac{\sum_i e_i^2}{\sum_i (\pi_i - \bar\pi)^2}
+$$
+
+The denominator is the total variation of inflation around its mean (the "sum of squares total"); the numerator is what's left after the line (the
+"sum of squared residuals"). $R^2 = 1$: every point on the line. $R^2 = 0$: the line does no better than just predicting the mean $\bar\pi$ for every
+observation. With one regressor and an intercept, $R^2$ is also the **squared correlation** between the two variables (Verbeek 2017, eq. 2.44, p. 22).
+
+**Minimal example** (illustrative): five years, $\bar g = 3$, $\bar\pi = 4$. The slope is $\hat\beta = 5/10 = 0.5$ and the intercept
+$\hat\alpha = 4 - 0.5 \times 3 = 2.5$.
+
+| $g_i$ | $\pi_i$ | $\hat\pi_i$ | $e_i$ | $e_i^2$ | $(\pi_i - \bar\pi)^2$ |
+|---|---|---|---|---|---|
+| 1 | 4 | 3 | 1 | 1 | 0 |
+| 2 | 2 | 3.5 | −1.5 | 2.25 | 4 |
+| 3 | 5 | 4 | 1 | 1 | 1 |
+| 4 | 3 | 4.5 | −1.5 | 2.25 | 1 |
+| 5 | 6 | 5 | 1 | 1 | 4 |
+| **sum** | | | 0 | **7.5** | **10** |
+
+::: {.numq answer="0.25" tol="0.006"}
+Use the column sums: $R^2 = 1 - 7.5/10 = {}$?
+
+::: {.explain}
+$R^2 = 1 - 0.75 = 0.25$: the line explains a quarter of the variation in inflation. Check: the correlation is $5/\sqrt{10 \times 10} = 0.5$, and
+$0.5^2 = 0.25$. ✓
+:::
+:::
+
+**The Portugal line.** For Portugal 1954–2022, inflation (GDP deflator, %) against real GDP growth (%), the slides report $y = 0.0617x + 7.046$
+with $R^2 = 0.0007$. Read each number:
+
+- **slope 0.0617:** one more point of growth goes with 0.06 more points of inflation: almost nothing;
+- **intercept 7.046:** the line's inflation at zero growth, about 7%: roughly Portugal's typical inflation over the period;
+- **$R^2 = 0.0007$:** growth explains 0.07% of the variation in inflation, i.e. essentially none.
+
+::: {.numq answer="0.026" tol="0.001"}
+Since $R^2 = \rho^2$ here, what is the size of the correlation $|\rho|$ between inflation and growth in Portugal? (Three decimals.)
+
+::: {.explain}
+$|\rho| = \sqrt{0.0007} = 0.026$ (positive, since the slope is positive). Compare 1.1's 0.92–0.96 for money and inflation.
+:::
+:::
+:::::
+
+::::: {.step}
+## 13. Exam link
+
+**Lecture exercise** (slides, "Exercises"):
+
+> *A scatter of inflation (GDP deflator, %) against real GDP growth (%) for Portugal, 1954–2022, gives the fitted line $y = 0.0617x + 7.046$
+> with $R^2 = 0.0007$. Is the relationship as expected? Indicate two possible reasons for your answer.*
+
+::: {.callout-tip collapse="true"}
+## Model answer
+**What the data say.** The slope is almost zero (0.06 points of inflation per point of growth) and $R^2 = 0.0007$: growth explains essentially none of
+the variation in inflation (correlation about 0.03). There is no relationship.
+
+**Is it expected? Yes, for a long sample like this.** Two reasons:
+
+1. **The long-run Phillips curve is vertical.** Over 70 years, output growth is set by real factors (technology, labour, capital), not by
+   inflation: there is "no long-run trade-off" (Taylor 1996). Money is neutral in the long run, so no stable slope is expected. This matches the
+   cross-country (McCandless and Weber 1995: no correlation with real growth) and US (Walsh 2017, Fig. 1.5) evidence.
+2. **Demand and supply shocks pull in opposite directions.** Demand shocks move inflation and output in the same direction (positive slope); supply shocks,
+   such as the 1970s oil crises, move them in opposite directions (stagflation, negative slope). A sample mixing both can show a zero correlation even
+   though a short-run Phillips curve holds every year.
+
+**Also worth mentioning:**
+
+- **Shifting expectations.** $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$: the short-run curve shifts whenever $\pi^e$ changes. Portugal went from
+  dictatorship to the 1974 revolution, high inflation in the 1980s, EEC entry (1986) and the euro (1999): expected inflation changed a lot, so the
+  points come from many different short-run curves.
+- **The wrong variable.** The Phillips curve uses the **output gap**, not output **growth**. Growth can be high while the gap is negative (a recovery).
+- **Not causal.** Even a strong correlation wouldn't say which variable causes which (1.1, section 10).
+:::
+
+**Looking ahead.** The 2018 exam's question 2(c) asks for the "flexible price output" in deviations from the steady state, and "Is it money neutral
+in the long run?". That's natural output $\bar Y$ (section 3) in the New Keynesian model of Part 2: the answer will be that money doesn't enter its formula,
+the model version of section 8's vertical long-run curve.
+:::::
+
+::::: {.step}
+## 14. Summary
 
 ::: {.takeaways}
-- **Short run:** sticky prices/wages let money raise output and inflation together (upward-sloping AS).
-- **Long run:** money only affects prices, so the long-run Phillips curve is **vertical** (Taylor 1996).
-- $\pi_t = \pi^e_t + \lambda(\ln Y_t - \ln\bar Y_t) + \varepsilon^s_t$: the curve **shifts with expectations**.
-- The money–output correlation is much weaker and less robust than the money–inflation one.
+- **Short run:** sticky wages and prices let money move output, so output and inflation rise together (upward-sloping short-run AS).
+  **Long run:** money is neutral, output returns to natural output $\bar Y$ and only inflation changes.
+- **Output gap** $x_t = \ln Y_t - \ln \bar Y_t \approx (Y_t - \bar Y_t)/\bar Y_t$.
+- **Expectations-augmented Phillips curve:** $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$. Only inflation **surprises** move output; $\pi^e$ and
+  supply shocks **shift** the curve.
+- **Adaptive expectations** $\pi^e_{t+1} = j\pi_t + (1-j)\pi^e_t$; with $j = 1$, $\pi_t = \pi_{t-1} + \lambda x$, solved by iteration:
+  $\pi_t = \pi_0 + t\lambda x$. A permanent boom needs ever-rising inflation.
+- **Long-run Phillips curve is vertical** at $x = 0$: no long-run trade-off (Taylor 1996). Stagflation = supply shocks + rising $\pi^e$.
+- **Evidence:** the money–output link is weak and mixed (no correlation with real growth across countries; Portugal $R^2 = 0.0007$), because the
+  long-run curve is vertical and demand and supply shocks offset each other.
 :::
 
-*Sources: Lecture 1 slides (Lagoa), "Money, inflation and the growth rate of real output"; Walsh (2017), ch. 1.2.*
+**Key equations**
+
+$$
+\begin{aligned}
+x_t &= \ln Y_t - \ln \bar Y_t\\
+\pi_t &= \pi^e_t + \lambda x_t + \varepsilon^s_t\\
+\pi^e_{t+1} &= j\,\pi_t + (1 - j)\,\pi^e_t\\
+\pi_t &= \pi_0 + t\,\lambda x \quad (j = 1)\\
+R^2 &= 1 - \frac{\sum_i e_i^2}{\sum_i (\pi_i - \bar\pi)^2}
+\end{aligned}
+$$
+
+*Sources: Lecture 1 slides (Lagoa), "Money, inflation and the growth rate of real output", "Vertical Phillips curve", "Inflation and output growth,
+US 1960:1–2015:4", "Lucas critique" (Phillips curve with expected inflation; the stagflation example) and "Exercises"; Walsh (2017), *Monetary Theory
+and Policy*, 4th ed., ch. 1, §1.2, pp. 6–7, ch. 5, §5.2.1, p. 194, and ch. 6, p. 268; Chugh (2015), *Modern Macroeconomics*, ch. 10, p. 167, and
+ch. 12, pp. 179–183; Chiang and Wainwright (2005), *Fundamental Methods of Mathematical Economics*, 4th ed., §16.5, pp. 532–534, §17.1–17.2,
+pp. 544–547, and §18.3, p. 581; Verbeek (2017), *A Guide to Modern Econometrics*, 5th ed., §2.4, pp. 20–22. Worked numbers computed with NumPy;
+widgets use simulated data.*
 
 [Next: 1.3 Timing and Granger causality →](03-granger.qmd)
 :::::
