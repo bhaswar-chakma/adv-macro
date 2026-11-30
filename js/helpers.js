@@ -91,7 +91,7 @@ export function olsFull(y, X) {
     const e = Array(k).fill(0); e[j] = 1;
     return Math.sqrt(s2 * solve(XtX, e)[j]);
   });
-  return { b, se, t: b.map((v, j) => v / se[j]), r2: 1 - (s2 * (n - k)) / tss };
+  return { b, se, t: b.map((v, j) => v / se[j]), r2: 1 - (s2 * (n - k)) / tss, ssr: s2 * (n - k), n, k };
 }
 
 // Simulate a time series of length n with a step function: next(prev, t) -> new state
@@ -99,4 +99,79 @@ export function simulate(n, init, step) {
   const out = [init];
   for (let t = 1; t < n; t++) out.push(step(out[t - 1], t));
   return out;
+}
+
+// p-values for F and chi-squared tests (upper tail), via the regularized incomplete beta / gamma functions.
+function gammaln(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, tmp = x + 5.5, ser = 1.000000000190015;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  for (const ci of c) ser += ci / ++y;
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
+}
+function betacf(a, b, x) {
+  const EPS = 3e-14, FPMIN = 1e-300;
+  let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d; let h = d;
+  for (let m = 1; m <= 300; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN; c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN; c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function ibeta(a, b, x) { // regularized I_x(a, b)
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+// P(F > f) for F with (d1, d2) degrees of freedom
+export function fpval(f, d1, d2) { return f <= 0 ? 1 : ibeta(d2 / 2, d1 / 2, d2 / (d2 + d1 * f)); }
+// P(t > |t|) two-sided, t with df degrees of freedom
+export function tpval(t, df) { return ibeta(df / 2, 0.5, df / (df + t * t)); }
+// P(chi2 > x) with k degrees of freedom
+export function chi2pval(x, k) {
+  if (x <= 0) return 1;
+  const a = k / 2, z = x / 2, gl = gammaln(a);
+  if (z < a + 1) { // series for the lower tail
+    let sum = 1 / a, del = sum, ap = a;
+    for (let n = 0; n < 500; n++) { del *= z / ++ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 3e-14) break; }
+    return 1 - sum * Math.exp(-z + a * Math.log(z) - gl);
+  }
+  let b = z + 1 - a, c = 1e300, d = 1 / b, h = d; // continued fraction for the upper tail
+  for (let i = 1; i < 500; i++) {
+    const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 3e-14) break;
+  }
+  return Math.exp(-z + a * Math.log(z) - gl) * h;
+}
+
+// Note/Lab 1.3: simulated economy for the Granger test (simulated data).
+//   y_t = 0.7 y_{t-1} + beta m_{t-1} + s_t;  i_t = A s_{t+1} + 0.5 y_t + 0.5 u_t (A = 0.8 if anticip);  m_t = i_t + 0.7 w_t
+// Granger F-test with p = 4 lags on n = 200 quarters: unrestricted adds 4 lags of m to 4 lags of y (and of i if withRate).
+export function grangerSim(seed, beta, anticip, withRate, n = 200) {
+  const p = 4, N = n + p + 2, z = randn(rng(seed));
+  const s = Array.from({length: N + 1}, z), w = Array.from({length: N + 1}, z), u = Array.from({length: N + 1}, z);
+  const y = [0], m = [0], i = [0];
+  for (let t = 1; t < N; t++) {
+    y[t] = 0.7 * y[t - 1] + beta * m[t - 1] + s[t];
+    i[t] = (anticip ? 0.8 * s[t + 1] : 0) + 0.5 * y[t] + 0.5 * u[t];
+    m[t] = i[t] + 0.7 * w[t];
+  }
+  const L = (v, t) => [1, 2, 3, 4].map(k => v[t - k]);
+  const Y = [], XU = [], XR = [];
+  for (let t = N - n; t < N; t++) {
+    const base = withRate ? [...L(y, t), ...L(i, t)] : L(y, t);
+    Y.push(y[t]); XR.push(base); XU.push([...base, ...L(m, t)]);
+  }
+  const U = olsFull(Y, XU), R = olsFull(Y, XR);
+  const F = ((R.ssr - U.ssr) / p) / (U.ssr / (n - U.k));
+  return {y: y.slice(N - 80), m: m.slice(N - 80), S0: R.ssr, S1: U.ssr, K: U.k, n, J: p, F, pv: fpval(F, p, n - U.k)};
 }

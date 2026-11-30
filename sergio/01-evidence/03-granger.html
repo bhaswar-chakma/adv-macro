@@ -499,12 +499,18 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#friedman-and-schwartz-1963-look-at-timing" id="toc-friedman-and-schwartz-1963-look-at-timing" class="nav-link active" data-scroll-target="#friedman-and-schwartz-1963-look-at-timing">Friedman and Schwartz (1963): look at timing</a></li>
-  <li><a href="#reverse-causality-king-and-plosser-1984" id="toc-reverse-causality-king-and-plosser-1984" class="nav-link" data-scroll-target="#reverse-causality-king-and-plosser-1984">Reverse causality: King and Plosser (1984)</a></li>
-  <li><a href="#granger-causality" id="toc-granger-causality" class="nav-link" data-scroll-target="#granger-causality">Granger causality</a></li>
-  <li><a href="#try-it-fooling-the-granger-test" id="toc-try-it-fooling-the-granger-test" class="nav-link" data-scroll-target="#try-it-fooling-the-granger-test">Try it: fooling the Granger test</a></li>
-  <li><a href="#the-mozambique-exercise-concept-only" id="toc-the-mozambique-exercise-concept-only" class="nav-link" data-scroll-target="#the-mozambique-exercise-concept-only">The Mozambique exercise (concept only)</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  <li><a href="#time-series-notation-subscripts-and-lags" id="toc-time-series-notation-subscripts-and-lags" class="nav-link active" data-scroll-target="#time-series-notation-subscripts-and-lags">1. Time-series notation: subscripts and lags</a></li>
+  <li><a href="#friedman-and-schwartz-1963-the-timing-evidence" id="toc-friedman-and-schwartz-1963-the-timing-evidence" class="nav-link" data-scroll-target="#friedman-and-schwartz-1963-the-timing-evidence">2. Friedman and Schwartz (1963): the timing evidence</a></li>
+  <li><a href="#reverse-causality-output-may-be-causing-money" id="toc-reverse-causality-output-may-be-causing-money" class="nav-link" data-scroll-target="#reverse-causality-output-may-be-causing-money">3. Reverse causality: output may be causing money</a></li>
+  <li><a href="#a-regression-by-hand" id="toc-a-regression-by-hand" class="nav-link" data-scroll-target="#a-regression-by-hand">4. A regression, by hand</a></li>
+  <li><a href="#is-the-slope-real-standard-errors-and-the-t-test" id="toc-is-the-slope-real-standard-errors-and-the-t-test" class="nav-link" data-scroll-target="#is-the-slope-real-standard-errors-and-the-t-test">5. Is the slope “real”? Standard errors and the t-test</a></li>
+  <li><a href="#the-granger-regression" id="toc-the-granger-regression" class="nav-link" data-scroll-target="#the-granger-regression">6. The Granger regression</a></li>
+  <li><a href="#testing-several-coefficients-at-once-the-f-test" id="toc-testing-several-coefficients-at-once-the-f-test" class="nav-link" data-scroll-target="#testing-several-coefficients-at-once-the-f-test">7. Testing several coefficients at once: the F-test</a></li>
+  <li><a href="#try-it-fooling-the-granger-test" id="toc-try-it-fooling-the-granger-test" class="nav-link" data-scroll-target="#try-it-fooling-the-granger-test">8. Try it: fooling the Granger test</a></li>
+  <li><a href="#what-the-literature-found" id="toc-what-the-literature-found" class="nav-link" data-scroll-target="#what-the-literature-found">9. What the literature found</a></li>
+  <li><a href="#the-mozambique-exercise-reading-vargranger" id="toc-the-mozambique-exercise-reading-vargranger" class="nav-link" data-scroll-target="#the-mozambique-exercise-reading-vargranger">10. The Mozambique exercise: reading <code>vargranger</code></a></li>
+  <li><a href="#exam-link" id="toc-exam-link" class="nav-link" data-scroll-target="#exam-link">11. Exam link</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">12. Summary</a></li>
   </ul>
 </nav>
     </div>
@@ -545,42 +551,167 @@ window.Quarto = {
 <div class="hook">
 <p>Christmas cards are sent <em>before</em> Christmas. Does sending cards <strong>cause</strong> Christmas? Money tends to rise <em>before</em> output rises. Does money cause output?</p>
 </div>
-<section id="friedman-and-schwartz-1963-look-at-timing" class="level2 step">
-<h2 class="anchored" data-anchor-id="friedman-and-schwartz-1963-look-at-timing">Friedman and Schwartz (1963): look at timing</h2>
-<p>Friedman and Schwartz studied a century of US monetary history. Their evidence was based on <strong>patterns of timing</strong>: changes in money growth came <strong>before</strong> changes in output.</p>
-<p>Their conclusion was that changes in money growth <strong>cause</strong>, after <strong>long and variable lags</strong>, changes in real output.</p>
+<p>This page follows the slides (“Friedman and Schwartz’s (1963) evidence”, “Granger causality”, and the Mozambique exercise) and fills them in from Walsh (2017, ch.&nbsp;1, §1.3.1–1.3.2, pp.&nbsp;9–14). The econometrics (regression, t-tests, F-tests, p-values) is built from scratch here, following Verbeek (2017, ch.&nbsp;2 and §9.4).</p>
+<p><strong>What you’ll learn:</strong> what “money leads output” means; why timing can mislead (reverse causality); how a regression is estimated by hand; how to test whether a coefficient, or a group of coefficients, is zero; and what a Granger-causality test can and can’t tell you.</p>
+<section id="time-series-notation-subscripts-and-lags" class="level2 step">
+<h2 class="anchored" data-anchor-id="time-series-notation-subscripts-and-lags">1. Time-series notation: subscripts and lags</h2>
+<p>Before looking at the evidence, we need the notation every page from here on uses.</p>
+<ul>
+<li><span class="math inline">\(m_t\)</span> is the value of money in period <span class="math inline">\(t\)</span> (for us, a quarter). <span class="math inline">\(y_t\)</span> is output in period <span class="math inline">\(t\)</span>.</li>
+<li><span class="math inline">\(m_{t-1}\)</span> is money <strong>one period earlier</strong>: the <strong>first lag</strong> of <span class="math inline">\(m\)</span>. <span class="math inline">\(m_{t-2}\)</span> is the second lag, and so on.</li>
+<li>A <strong>lag column</strong> is just the original column shifted down by one row. The first row has no “previous” value, so it’s missing (NA).</li>
+</ul>
+<p><strong>Minimal example</strong> (illustrative numbers). Money moves in a wave and output copies it two quarters later:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(m_t\)</span></th>
+<th><span class="math inline">\(m_{t-1}\)</span></th>
+<th><span class="math inline">\(m_{t-2}\)</span></th>
+<th><span class="math inline">\(y_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0</td>
+<td>NA</td>
+<td>NA</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>NA</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>−1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>−2</td>
+<td>−1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Read row 5: <span class="math inline">\(m_5 = 0\)</span>, last quarter’s money was <span class="math inline">\(m_4 = 1\)</span>, and two quarters ago it was <span class="math inline">\(m_3 = 2\)</span>. Output <span class="math inline">\(y_5 = 2\)</span>.</p>
+<div class="numq" data-answer="2" data-tol="0.001">
+<p>Compare the <span class="math inline">\(y_t\)</span> column with the lag columns from row 3 on. Output equals money lagged by how many quarters?</p>
+<div class="explain">
+<p>From row 3 on, the <span class="math inline">\(y_t\)</span> column is identical to the <span class="math inline">\(m_{t-2}\)</span> column: <span class="math inline">\(y_t = m_{t-2}\)</span>. (Rows 1–2 have no <span class="math inline">\(m_{t-2}\)</span> to compare.) Money <strong>leads</strong> output by 2 quarters; equivalently, output <strong>lags</strong> money by 2. Every peak and trough in <span class="math inline">\(m\)</span> shows up in <span class="math inline">\(y\)</span> two rows later.</p>
+</div>
+</div>
+<p>Two words to keep straight: if <span class="math inline">\(m\)</span> moves first, <span class="math inline">\(m\)</span> <strong>leads</strong> <span class="math inline">\(y\)</span>, and <span class="math inline">\(y\)</span> <strong>lags</strong> <span class="math inline">\(m\)</span>. “A long lead of money over output” means money’s turning points come well before output’s.</p>
+</section>
+<section id="friedman-and-schwartz-1963-the-timing-evidence" class="level2 step">
+<h2 class="anchored" data-anchor-id="friedman-and-schwartz-1963-the-timing-evidence">2. Friedman and Schwartz (1963): the timing evidence</h2>
+<p>Friedman and Schwartz’s <em>A Monetary History of the United States</em> used almost <strong>100 years</strong> of US data. It is still probably the most influential evidence that money matters for business cycles (Walsh 2017, p.&nbsp;9). Their method was <strong>patterns of timing</strong>:</p>
+<ul>
+<li>They compared money-growth turning points with the <strong>reference cycle</strong>, the official dating of US booms and recessions.</li>
+<li>They found that money growth “conform[s] to the reference cycle positively with a long lead” (quoted in Walsh 2017, p.&nbsp;9). Faster money growth tends to be <strong>followed</strong> by output above trend. Slowdowns in money growth tend to be followed by output <strong>declines</strong>.</li>
+<li>Their inference was that changes in money growth <strong>cause</strong>, after <strong>long and variable lags</strong>, changes in real output.</li>
+</ul>
+<p>Walsh’s Figure 1.7 (p.&nbsp;10) shows the same pattern in later data: detrended log M2 and real GDP, US 1960–2015. Slowdowns in money lead most downturns <strong>until the early 1980s</strong>. After 1982 the pattern is much weaker, which B. Friedman and Kuttner (1992) documented as a seeming “breakdown” of the money–output relationship (Walsh 2017, p.&nbsp;10).</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Words in this section
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Detrended</strong>: the long-run trend has been removed, so the series shows only the ups and downs around the trend (the cycle).</li>
+<li><strong>M2</strong>: a broad money measure: currency, checking and savings deposits, small time deposits and retail money-market funds (Walsh 2017, p.&nbsp;13).</li>
+<li><strong>Long and variable lags</strong>: the delay from money to output is long (several quarters) and not the same in every episode.</li>
+</ul>
+</div>
+</div>
 <div class="mcq" data-answer="2" data-kind="Predict">
 <p>Can “X happens before Y” prove that X causes Y?</p>
 <ul>
 <li>Yes, causes always come before effects</li>
-<li>No: Y might be <em>expected</em>, and people react to the expectation before Y actually happens</li>
+<li>No: Y might be <em>expected</em>, and people act on the expectation before Y happens</li>
 <li>Only if the lag is longer than one year</li>
 <li>Only for monetary variables</li>
 </ul>
 <div class="explain">
-<p>Just like the Christmas cards: people act <strong>in anticipation</strong> of what they expect. That’s exactly King and Plosser’s (1984) critique, coming next.</p>
+<p>Just like the Christmas cards: people act <strong>in anticipation</strong> of what they expect. Causes do come before effects, but things that come before are not always causes. That’s the reverse-causality critique, next.</p>
 </div>
 </div>
 </section>
-<section id="reverse-causality-king-and-plosser-1984" class="level2 step">
-<h2 class="anchored" data-anchor-id="reverse-causality-king-and-plosser-1984">Reverse causality: King and Plosser (1984)</h2>
-<p><strong>Endogenous money.</strong> Modern central banks control the <strong>short-term interest rate</strong>, not the money stock directly. The amount of money (mostly bank deposits) is also driven by the <strong>banking system</strong>.</p>
-<p>The story goes like this:</p>
-<ol type="1">
-<li>Firms and banks <em>expect</em> an economic expansion.</li>
-<li>Firms borrow to prepare (inventories, investment), and banks expand <strong>credit</strong>. New loans create new deposits, so <strong>money ↑</strong>.</li>
-<li><em>Then</em> the expansion arrives: <strong>output ↑</strong>.</li>
-</ol>
+<section id="reverse-causality-output-may-be-causing-money" class="level2 step">
+<h2 class="anchored" data-anchor-id="reverse-causality-output-may-be-causing-money">3. Reverse causality: output may be causing money</h2>
+<p>The slides’ argument (following King and Plosser 1984) goes in three steps.</p>
+<p><strong>Step 1: the central bank does not set the money stock.</strong> Modern central banks set a <strong>short-term interest rate</strong>. The stock of money then depends on how much the public and banks want to hold at that rate. Most money is <strong>bank deposits</strong>, and deposits are created when banks lend.</p>
+<p><strong>Step 2: banks lend ahead of booms.</strong> When firms and banks <strong>expect</strong> an expansion, firms borrow to build inventories and invest, and banks expand credit. New loans create new deposits, so <strong>money rises now</strong>.</p>
+<p><strong>Step 3: the boom arrives later.</strong> Output rises after money did.</p>
 <p><span class="math display">\[
-\text{Expected } Y\!\uparrow \;\Longrightarrow\; M\!\uparrow \;\;(\text{now}) \;\Longrightarrow\; \text{observed } Y\!\uparrow\;(\text{later})
+\begin{aligned}&amp;\text{Expected } Y\!\uparrow\\ &amp;\Longrightarrow \text{credit}\!\uparrow\\ &amp;\Longrightarrow M\!\uparrow \;(\text{now})\\ &amp;\Longrightarrow \text{observed } Y\!\uparrow\;(\text{later})\end{aligned}
 \]</span></p>
-<p>Money moves first, yet <strong>output is causing money</strong>, not the reverse.</p>
+<p>How to read it: each arrow is “leads to”. Money moves first, yet the <strong>cause</strong> is the expected expansion: output (expected) causes money. Economists call money that responds to the economy like this <strong>endogenous money</strong> (determined <em>inside</em> the economy, not set from outside).</p>
+<p><strong>The evidence behind it</strong> (Walsh 2017, pp.&nbsp;10–11):</p>
+<ul>
+<li>Tobin (1970) was the first to model formally the idea that output might cause money.</li>
+<li>King and Plosser (1984) split money into two parts:
+<ul>
+<li><strong>outside money</strong>: the liabilities of the central bank (currency and bank reserves), which the central bank controls;</li>
+<li><strong>inside money</strong>: the liabilities of the banking sector (deposits), which banks create when they lend.</li>
+</ul>
+<strong>Inside money</strong> is more closely correlated with output than <strong>outside money</strong> is. That’s what you’d expect if the money–output correlation comes mostly from banks responding to the economy, not from central-bank actions.</li>
+</ul>
+<div class="mcq" data-answer="3">
+<p>If the money–output correlation came mainly from <strong>central-bank</strong> actions, which part of money should track output most closely?</p>
+<ul>
+<li>Inside money (bank deposits)</li>
+<li>Both equally, by construction</li>
+<li>Outside money (currency and reserves)</li>
+<li>Neither: money never tracks output</li>
+</ul>
+<div class="explain">
+<p>The central bank controls <strong>outside</strong> money, so policy-driven effects would show up there first. King and Plosser found the opposite: <strong>inside</strong> money tracks output more closely. That points to banks responding to the economy, i.e.&nbsp;reverse causality.</p>
+</div>
+</div>
+<p><strong>Why this gets worse when policy targets an interest rate</strong> (Walsh 2017, p.&nbsp;11). If the central bank sets a rate, the money stock moves with <em>both</em> policy actions <em>and</em> everything else that changes money demand. So movements in money can’t be read as policy actions. Walsh’s Figure 1.8 shows interest rates typically <strong>rose before</strong> US downturns. That too is only suggestive: rates may just be the Fed responding to the economy.</p>
 </section>
-<section id="granger-causality" class="level2 step">
-<h2 class="anchored" data-anchor-id="granger-causality">Granger causality</h2>
-<p>Sims (1972) brought a formal test into the debate. Regress output on its <strong>own past</strong>, the <strong>past of money</strong>, and the past of other variables:</p>
+<section id="a-regression-by-hand" class="level2 step">
+<h2 class="anchored" data-anchor-id="a-regression-by-hand">4. A regression, by hand</h2>
+<p>To go beyond eyeballing timing, Sims (1972) used a <strong>regression</strong>. We build one from scratch first, on five data points.</p>
+<p><strong>The idea.</strong> We want the straight line that best predicts <span class="math inline">\(y\)</span> from <span class="math inline">\(x\)</span>:</p>
 <p><span class="math display">\[
-y_t = y_0 + \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i} + \sum_{i=1}^{p} c_i\, z_{t-i} + e_t \tag{1.2}
+y_t = \beta_0 + \beta_1 x_t + e_t
 \]</span></p>
 <table class="caption-top table">
 <colgroup>
@@ -596,27 +727,430 @@ y_t = y_0 + \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i} + \sum_{
 <tbody>
 <tr class="odd">
 <td><span class="math inline">\(y_t\)</span></td>
-<td>real output (log level, or log first difference = growth rate)</td>
+<td>the variable we want to explain (the <strong>dependent</strong> variable)</td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(m_{t-i}\)</span></td>
-<td>money, <span class="math inline">\(i\)</span> periods ago (a <strong>lag</strong>)</td>
+<td><span class="math inline">\(x_t\)</span></td>
+<td>the variable we use to explain it (the <strong>regressor</strong>)</td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(z_{t-i}\)</span></td>
-<td>other variables (e.g.&nbsp;the interest rate)</td>
+<td><span class="math inline">\(\beta_0\)</span></td>
+<td>the <strong>intercept</strong>: the predicted <span class="math inline">\(y\)</span> when <span class="math inline">\(x = 0\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(p\)</span></td>
-<td>number of lags (e.g.&nbsp;4 for quarterly data = one year)</td>
+<td><span class="math inline">\(\beta_1\)</span></td>
+<td>the <strong>slope</strong>: how much <span class="math inline">\(y\)</span> rises, on average, when <span class="math inline">\(x\)</span> rises by 1</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(e_t\)</span></td>
+<td>the <strong>error</strong> (residual): the part of <span class="math inline">\(y_t\)</span> the line doesn’t explain</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Definition.</strong> <span class="math inline">\(m\)</span> <strong>Granger-causes</strong> <span class="math inline">\(y\)</span> if past values of <span class="math inline">\(m\)</span> help <strong>predict</strong> <span class="math inline">\(y\)</span>, <em>over and above</em> what past <span class="math inline">\(y\)</span> (and <span class="math inline">\(z\)</span>) already tell us. Formally, we test</p>
+<p><strong>Ordinary least squares (OLS)</strong> picks the <span class="math inline">\(\beta_0, \beta_1\)</span> that make the <strong>sum of squared residuals</strong> as small as possible:</p>
 <p><span class="math display">\[
-H_0: a_1 = a_2 = \dots = a_p = 0 \quad (\text{money does not help predict output})
+S(\beta_0, \beta_1) = \sum_{t=1}^{N} \big(y_t - \beta_0 - \beta_1 x_t\big)^2
 \]</span></p>
-<p>with an F-test (or a <span class="math inline">\(\chi^2\)</span>/Wald test). If the p-value &lt; 0.05 we <strong>reject</strong> <span class="math inline">\(H_0\)</span> and say “money Granger-causes output”. (New to regressions and p-values? See <a href="../../toolkit/regression.html">Math toolkit: regression</a>.)</p>
+<p>Read it as: for each observation, take the prediction error, square it (so that misses above and below the line both count as positive, and big misses count a lot), then add them up. <span class="math inline">\(\sum_{t=1}^{N}\)</span> means “add the expression for <span class="math inline">\(t = 1, 2, \dots, N\)</span>”, and <span class="math inline">\(N\)</span> is the number of observations.</p>
+<p><strong>Deriving the formula</strong> (Verbeek 2017, §2.1.2, pp.&nbsp;9–10). To minimise <span class="math inline">\(S\)</span>, set both partial derivatives to zero. A <strong>partial derivative</strong> <span class="math inline">\(\partial S/\partial\beta_0\)</span> is the ordinary derivative with respect to <span class="math inline">\(\beta_0\)</span>, treating <span class="math inline">\(\beta_1\)</span> as a constant. By the chain rule, the derivative of <span class="math inline">\((\text{stuff})^2\)</span> is <span class="math inline">\(2\cdot\text{stuff}\cdot(\text{derivative of stuff})\)</span>. The derivative of the stuff <span class="math inline">\(y_t - \beta_0 - \beta_1 x_t\)</span> is <span class="math inline">\(-1\)</span> with respect to <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\(-x_t\)</span> with respect to <span class="math inline">\(\beta_1\)</span>, so:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\partial S/\partial \beta_0 &amp;= -2\sum_t \big(y_t - \beta_0 - \beta_1 x_t\big)\\ &amp;= 0\\
+\partial S/\partial \beta_1 &amp;= -2\sum_t x_t\big(y_t - \beta_0 - \beta_1 x_t\big)\\ &amp;= 0
+\end{aligned}
+\]</span></p>
+<p>From the first condition, divide by <span class="math inline">\(-2\)</span> and split the sum: <span class="math inline">\(\sum_t y_t - N\beta_0 - \beta_1\sum_t x_t = 0\)</span>. Divide by <span class="math inline">\(N\)</span> and write <span class="math inline">\(\bar y = \frac1N\sum_t y_t\)</span> and <span class="math inline">\(\bar x = \frac1N\sum_t x_t\)</span> for the averages:</p>
+<p><span class="math display">\[
+\hat\beta_0 = \bar y - \hat\beta_1 \bar x
+\]</span></p>
+<p>So the line always passes through the point of averages <span class="math inline">\((\bar x, \bar y)\)</span>. The hat (<span class="math inline">\(\hat{\ }\)</span>) marks an <strong>estimate</strong> computed from the data. Substituting this into the second condition and rearranging (Verbeek 2017, eq. 2.16, p.&nbsp;10) gives the slope:</p>
+<p><span class="math display">\[
+\hat\beta_1 = \frac{\sum_t (x_t - \bar x)(y_t - \bar y)}{\sum_t (x_t - \bar x)^2}
+\]</span></p>
+<p>The numerator adds up “<span class="math inline">\(x\)</span> above its average <strong>and</strong> <span class="math inline">\(y\)</span> above its average” (positive products) minus the opposite cases (negative products): it measures how <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> <strong>move together</strong>. The denominator measures how much <span class="math inline">\(x\)</span> varies. The slope is co-movement per unit of variation in <span class="math inline">\(x\)</span>.</p>
+<p><strong>Worked example</strong> (illustrative numbers). Let <span class="math inline">\(x_t = m_{t-1}\)</span> (last quarter’s money growth) and <span class="math inline">\(y_t\)</span> = output growth:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x_t\)</span></th>
+<th><span class="math inline">\(y_t\)</span></th>
+<th><span class="math inline">\(x_t - \bar x\)</span></th>
+<th><span class="math inline">\(y_t - \bar y\)</span></th>
+<th>prod.</th>
+<th><span class="math inline">\((x_t - \bar x)^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2</td>
+<td>−2</td>
+<td>−2</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>3</td>
+<td>−1</td>
+<td>−1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>5</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>6</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td><strong>15</strong></td>
+<td><strong>20</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>9</strong></td>
+<td><strong>10</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The last row holds the column sums; “prod.” is the product <span class="math inline">\((x_t - \bar x)(y_t - \bar y)\)</span>. Averages: <span class="math inline">\(\bar x = 15/5 = 3\)</span> and <span class="math inline">\(\bar y = 20/5 = 4\)</span>.</p>
+<div class="numq" data-answer="0.9" data-tol="0.001">
+<p>Use the column sums: what is the OLS slope <span class="math inline">\(\hat\beta_1\)</span>?</p>
+<div class="explain">
+<p><span class="math inline">\(\hat\beta_1 = 9/10 = 0.9\)</span>. One extra point of money growth last quarter goes with 0.9 extra points of output growth this quarter, on average.</p>
+</div>
+</div>
+<div class="numq" data-answer="1.3" data-tol="0.001">
+<p>Now the intercept: <span class="math inline">\(\hat\beta_0 = \bar y - \hat\beta_1\bar x = {}\)</span>?</p>
+<div class="explain">
+<p><span class="math inline">\(\hat\beta_0 = 4 - 0.9 \times 3 = 4 - 2.7 = 1.3\)</span>. The fitted line is <span class="math inline">\(\hat y_t = 1.3 + 0.9\,x_t\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="is-the-slope-real-standard-errors-and-the-t-test" class="level2 step">
+<h2 class="anchored" data-anchor-id="is-the-slope-real-standard-errors-and-the-t-test">5. Is the slope “real”? Standard errors and the t-test</h2>
+<p>Our five points are one <strong>sample</strong>. A different five quarters would give a different <span class="math inline">\(\hat\beta_1\)</span>. So we ask: could the true slope be <strong>zero</strong>, with 0.9 just luck?</p>
+<p><strong>Step 1: residuals.</strong> The fitted value is <span class="math inline">\(\hat y_t = 1.3 + 0.9x_t\)</span>, and the residual is <span class="math inline">\(\hat e_t = y_t - \hat y_t\)</span> (here <span class="math inline">\(x_t = m_{t-1}\)</span>, as before):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(x_t\)</span></th>
+<th><span class="math inline">\(y_t\)</span></th>
+<th><span class="math inline">\(\hat y_t\)</span></th>
+<th><span class="math inline">\(\hat e_t\)</span></th>
+<th><span class="math inline">\(\hat e_t^{\,2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2.2</td>
+<td>−0.2</td>
+<td>0.04</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>3.1</td>
+<td>−0.1</td>
+<td>0.01</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>3</td>
+<td>5</td>
+<td>4.0</td>
+<td>1.0</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>4.9</td>
+<td>−0.9</td>
+<td>0.81</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>5</td>
+<td>6</td>
+<td>5.8</td>
+<td>0.2</td>
+<td>0.04</td>
+</tr>
+<tr class="even">
+<td><strong>sum</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>0</strong></td>
+<td><strong>1.90</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The residuals sum to zero: that’s the first condition <span class="math inline">\(\partial S/\partial\beta_0 = 0\)</span> at work (Verbeek 2017, p.&nbsp;9). The <strong>sum of squared residuals</strong> is <span class="math inline">\(S_1 = 1.90\)</span>.</p>
+<p><strong>Step 2: the error variance.</strong> Estimate how big the errors typically are (Verbeek 2017, eq. 2.35, p.&nbsp;18):</p>
+<p><span class="math display">\[
+\begin{aligned} s^2 &amp;= \frac{\sum_t \hat e_t^{\,2}}{N - K} = \frac{1.90}{5 - 2} = 0.633\\ s &amp;= \sqrt{0.633} = 0.796\end{aligned}
+\]</span></p>
+<p><span class="math inline">\(K\)</span> is the number of estimated coefficients (here 2: <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\(\beta_1\)</span>). We divide by <span class="math inline">\(N - K\)</span>, the <strong>degrees of freedom</strong>, not by <span class="math inline">\(N\)</span>: OLS chose <span class="math inline">\(K\)</span> coefficients to make the residuals small, so the residuals understate the true errors, and dividing by a smaller number corrects for that.</p>
+<p><strong>Step 3: the standard error of the slope.</strong> For a regression with one regressor:</p>
+<p><span class="math display">\[
+\begin{aligned}\text{se}(\hat\beta_1) &amp;= \frac{s}{\sqrt{\sum_t (x_t - \bar x)^2}}\\ &amp;= \frac{0.796}{\sqrt{10}} = 0.252\end{aligned}
+\]</span></p>
+<p>The <strong>standard error</strong> measures how much <span class="math inline">\(\hat\beta_1\)</span> would vary across samples. It’s smaller when the errors are small (<span class="math inline">\(s\)</span> small) and when <span class="math inline">\(x\)</span> varies a lot (big denominator: more spread in <span class="math inline">\(x\)</span> pins the slope down better).</p>
+<p><strong>Step 4: the t-statistic</strong> (Verbeek 2017, §2.5.1, pp.&nbsp;23–24). To test <span class="math inline">\(H_0: \beta_1 = 0\)</span> (the <strong>null hypothesis</strong>, “no relationship”):</p>
+<p><span class="math display">\[
+t = \frac{\hat\beta_1 - 0}{\text{se}(\hat\beta_1)} = \frac{0.9}{0.252} = 3.58
+\]</span></p>
+<p><span class="math inline">\(t\)</span> counts how many standard errors the estimate is away from zero. If <span class="math inline">\(H_0\)</span> is true, <span class="math inline">\(t\)</span> follows a <strong>t distribution with <span class="math inline">\(N - K\)</span> degrees of freedom</strong>. We reject <span class="math inline">\(H_0\)</span> at the 5% level if <span class="math inline">\(|t|\)</span> exceeds the <strong>critical value</strong>, the number that <span class="math inline">\(|t|\)</span> exceeds only 5% of the time when <span class="math inline">\(H_0\)</span> is true.</p>
+<ul>
+<li>In large samples the critical value is <strong>1.96</strong> (the normal distribution).</li>
+<li>In small samples it’s bigger, because <span class="math inline">\(s\)</span> is itself noisy. With <span class="math inline">\(N - K = 3\)</span> it is <strong>3.18</strong>.</li>
+</ul>
+<p>Here <span class="math inline">\(3.58 &gt; 3.18\)</span>, so we <strong>reject</strong> <span class="math inline">\(H_0\)</span>: the slope is <strong>statistically significant</strong> at 5%.</p>
+<p><strong>Step 5: the p-value</strong> (Verbeek 2017, §2.5.7, pp.&nbsp;30–31). The <strong>p-value</strong> is the probability, <em>if <span class="math inline">\(H_0\)</span> were true</em>, of getting a test statistic at least as extreme as the one we got. Here p = 0.037. <strong>Rule:</strong> p &lt; 0.05 ⇔ reject at 5%. Same decision as comparing <span class="math inline">\(t\)</span> with the critical value.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake: what a p-value is not
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A p-value of 0.037 does <strong>not</strong> mean “there’s a 3.7% chance that <span class="math inline">\(H_0\)</span> is true”. It is the probability of data this extreme <strong>given</strong> <span class="math inline">\(H_0\)</span>, not the probability of <span class="math inline">\(H_0\)</span> given the data (Verbeek 2017, p.&nbsp;31). And “significant” means “unlikely to be zero”, not “large” or “important”.</p>
+</div>
+</div>
+<div class="mcq" data-answer="1">
+<p>Another regression gives <span class="math inline">\(t = 1.5\)</span> with 200 observations. At the 5% level you…</p>
+<ul>
+<li>can’t reject <span class="math inline">\(H_0\)</span>: the estimate is less than 1.96 standard errors from zero</li>
+<li>reject <span class="math inline">\(H_0\)</span>: the estimate is positive</li>
+<li>reject <span class="math inline">\(H_0\)</span>: 200 observations is a large sample</li>
+<li>accept that the true coefficient is exactly zero</li>
+</ul>
+<div class="explain">
+<p><span class="math inline">\(|t| = 1.5 &lt; 1.96\)</span>: can’t reject. Note the wording: “can’t reject” is <strong>not</strong> “the coefficient is zero”. The data just aren’t precise enough to tell it apart from zero (Verbeek 2017, p.&nbsp;31).</p>
+</div>
+</div>
+</section>
+<section id="the-granger-regression" class="level2 step">
+<h2 class="anchored" data-anchor-id="the-granger-regression">6. The Granger regression</h2>
+<p>Now the real thing. Sims (1972) brought <strong>Granger causality</strong> (Granger 1969) into the money–output debate (slides; Walsh 2017, p.&nbsp;13). Regress output on its <strong>own past</strong>, the <strong>past of money</strong>, and the past of other variables:</p>
+<p><span class="math display">\[
+\begin{aligned} y_t = y_0 &amp;+ \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i}\\ &amp;+ \sum_{i=1}^{p} c_i\, z_{t-i} + e_t \end{aligned} \tag{1.2}
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(y_t\)</span></td>
+<td>real output this quarter (log level, or log first difference = growth rate)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y_0\)</span></td>
+<td>the constant (intercept). Not output in period 0!</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(m_{t-i}\)</span></td>
+<td>money <span class="math inline">\(i\)</span> quarters ago; <span class="math inline">\(a_i\)</span> is its coefficient</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y_{t-i}\)</span></td>
+<td>output’s own past; <span class="math inline">\(b_i\)</span> is its coefficient</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(z_{t-i}\)</span></td>
+<td>other variables’ past (e.g.&nbsp;prices, an interest rate); <span class="math inline">\(c_i\)</span> are their coefficients</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p\)</span></td>
+<td>number of lags (4 for quarterly data = one year)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(e_t\)</span></td>
+<td>the error: what nothing in the past predicts</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Unpacking the sums.</strong> With <span class="math inline">\(p = 2\)</span> and no <span class="math inline">\(z\)</span>, equation (1.2) is just</p>
+<p><span class="math display">\[
+\begin{aligned} y_t = y_0 &amp;+ a_1 m_{t-1} + a_2 m_{t-2}\\ &amp;+ b_1 y_{t-1} + b_2 y_{t-2} + e_t\end{aligned}
+\]</span></p>
+<p>It’s an ordinary regression like section 4, only with more regressors: each lag is one column. Here’s the data frame OLS actually uses (illustrative numbers):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(y_t\)</span></th>
+<th><span class="math inline">\(m_{t-1}\)</span></th>
+<th><span class="math inline">\(m_{t-2}\)</span></th>
+<th><span class="math inline">\(y_{t-1}\)</span></th>
+<th><span class="math inline">\(y_{t-2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.5</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+<td>NA</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.8</td>
+<td>1.2</td>
+<td>NA</td>
+<td>0.5</td>
+<td>NA</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>1.1</td>
+<td>0.9</td>
+<td>1.2</td>
+<td>0.8</td>
+<td>0.5</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>0.7</td>
+<td>0.4</td>
+<td>0.9</td>
+<td>1.1</td>
+<td>0.8</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>0.2</td>
+<td>−0.3</td>
+<td>0.4</td>
+<td>0.7</td>
+<td>1.1</td>
+</tr>
+</tbody>
+</table>
+<p>Rows 1 and 2 have missing lags, so OLS drops them: <strong>with <span class="math inline">\(p\)</span> lags you lose the first <span class="math inline">\(p\)</span> observations.</strong></p>
+<div class="numq" data-answer="9" data-tol="0.001">
+<p>With <span class="math inline">\(p = 4\)</span> lags of money and of output and no <span class="math inline">\(z\)</span>, how many coefficients does equation (1.2) estimate (count the constant)?</p>
+<div class="explain">
+<p>1 constant + 4 money lags (<span class="math inline">\(a_1\)</span>–<span class="math inline">\(a_4\)</span>) + 4 output lags (<span class="math inline">\(b_1\)</span>–<span class="math inline">\(b_4\)</span>) = <strong>9</strong>. So <span class="math inline">\(K = 9\)</span>.</p>
+</div>
+</div>
+<p><strong>Why include output’s own past?</strong> Output is <strong>persistent</strong>: a good quarter tends to follow a good quarter. If we left out <span class="math inline">\(y_{t-1}, \dots\)</span>, money’s lags could look useful just because money is correlated with past output, which already predicts <span class="math inline">\(y_t\)</span>. The <span class="math inline">\(b_i\)</span> terms soak up everything output’s own history tells us, so the <span class="math inline">\(a_i\)</span> only get credit for <strong>new</strong> information.</p>
+<p><strong>Levels or growth rates?</strong> Some studies use <strong>log levels</strong> (<span class="math inline">\(\ln Y_t\)</span>, often with a time trend), others <strong>log first differences</strong> <span class="math inline">\(\Delta\ln Y_t = \ln Y_t - \ln Y_{t-1}\)</span>, which is approximately the <strong>growth rate</strong>. For example, if <span class="math inline">\(Y\)</span> goes from 100 to 102, <span class="math inline">\(\ln 102 - \ln 100 = 0.0198 \approx 2\%\)</span>. The choice matters for the results (see section 9).</p>
+<p><strong>The definition</strong> (Walsh 2017, p.&nbsp;13; Verbeek 2017, p.&nbsp;363): <span class="math inline">\(m\)</span> <strong>Granger-causes</strong> <span class="math inline">\(y\)</span> if lagged values of <span class="math inline">\(m\)</span> have <strong>marginal predictive content</strong> for <span class="math inline">\(y\)</span>: they help predict <span class="math inline">\(y\)</span> <em>beyond</em> what past <span class="math inline">\(y\)</span> (and <span class="math inline">\(z\)</span>) already tell us. The test is</p>
+<p><span class="math display">\[
+H_0: a_1 = a_2 = \dots = a_p = 0
+\]</span></p>
+<p>(in words: money’s lags add nothing)</p>
+<p>against <span class="math inline">\(H_1\)</span>: at least one <span class="math inline">\(a_i \neq 0\)</span>.</p>
+</section>
+<section id="testing-several-coefficients-at-once-the-f-test" class="level2 step">
+<h2 class="anchored" data-anchor-id="testing-several-coefficients-at-once-the-f-test">7. Testing several coefficients at once: the F-test</h2>
+<p><span class="math inline">\(H_0\)</span> restricts <span class="math inline">\(p\)</span> coefficients <strong>jointly</strong>. Why not run a t-test on each <span class="math inline">\(a_i\)</span>?</p>
+<ul>
+<li>With <span class="math inline">\(p\)</span> separate tests at 5%, the chance of at least one false “significant” is well above 5%.</li>
+<li>Money’s lags are usually <strong>correlated with each other</strong>, so each one’s separate contribution can look small even when together they matter a lot. Individual t-tests can all fail to reject while the joint test rejects (and the reverse can happen too) (Verbeek 2017, p.&nbsp;27).</li>
+</ul>
+<p><strong>The idea of the F-test</strong> (Verbeek 2017, §2.5.4, pp.&nbsp;26–27): estimate the model twice and compare the fit.</p>
+<ul>
+<li><strong>Unrestricted</strong> model: all regressors, including money’s lags. Sum of squared residuals <span class="math inline">\(S_1\)</span>.</li>
+<li><strong>Restricted</strong> model: impose <span class="math inline">\(H_0\)</span>, i.e.&nbsp;drop money’s lags. Sum of squared residuals <span class="math inline">\(S_0\)</span>.</li>
+</ul>
+<p>Dropping regressors can only make the fit worse, so <span class="math inline">\(S_0 \ge S_1\)</span>. The question is whether it gets <strong>much</strong> worse:</p>
+<p><span class="math display">\[
+F = \frac{(S_0 - S_1)/J}{S_1/(N - K)}
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(S_0 - S_1\)</span></td>
+<td>how much worse the fit gets without money’s lags</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(J\)</span></td>
+<td>the number of restrictions (here <span class="math inline">\(J = p\)</span>)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(S_1/(N - K)\)</span></td>
+<td>the error variance <span class="math inline">\(s^2\)</span> of the unrestricted model, as in section 5</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(F\)</span></td>
+<td>the loss of fit <strong>per restriction</strong>, measured in units of error variance</td>
+</tr>
+</tbody>
+</table>
+<p>If <span class="math inline">\(H_0\)</span> is true, <span class="math inline">\(F\)</span> follows an <strong>F distribution with <span class="math inline">\(J\)</span> and <span class="math inline">\(N - K\)</span> degrees of freedom</strong>. Large <span class="math inline">\(F\)</span> ⇒ reject. The critical values are one-sided: only large values count against <span class="math inline">\(H_0\)</span>.</p>
+<p><strong>Check it on the five-point example.</strong> There <span class="math inline">\(J = 1\)</span> (one slope). The restricted model is “<span class="math inline">\(y_t = \beta_0\)</span> only”, whose best fit is <span class="math inline">\(\hat\beta_0 = \bar y\)</span>, so <span class="math inline">\(S_0 = \sum_t (y_t - \bar y)^2 = 4 + 1 + 1 + 0 + 4 = 10\)</span>. With <span class="math inline">\(S_1 = 1.90\)</span>, <span class="math inline">\(N - K = 3\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned} F &amp;= \frac{(10 - 1.90)/1}{1.90/3} = \frac{8.10}{0.633}\\ &amp;= 12.79 = 3.58^2 = t^2\end{aligned}
+\]</span></p>
+<p>With one restriction, <strong>F is the t-statistic squared</strong> and the two tests agree (Verbeek 2017, p.&nbsp;30). The F-test generalises the t-test to many restrictions.</p>
+<p><strong>A Granger example</strong> (illustrative numbers). 84 quarters of data, <span class="math inline">\(p = 4\)</span>, so <span class="math inline">\(N = 80\)</span> usable quarters and <span class="math inline">\(K = 9\)</span> (from section 6). The unrestricted regression has <span class="math inline">\(S_1 = 42.6\)</span>; dropping the four money lags gives <span class="math inline">\(S_0 = 50.0\)</span>.</p>
+<div class="numq" data-answer="3.08" data-tol="0.01">
+<p>Compute <span class="math inline">\(F = \dfrac{(S_0 - S_1)/J}{S_1/(N-K)}\)</span> (two decimals).</p>
+<div class="explain">
+<p><span class="math inline">\(J = 4\)</span>, <span class="math inline">\(N - K = 80 - 9 = 71\)</span>. Numerator: <span class="math inline">\((50.0 - 42.6)/4 = 7.4/4 = 1.85\)</span>. Denominator: <span class="math inline">\(42.6/71 = 0.60\)</span>. <span class="math inline">\(F = 1.85/0.60 = 3.08\)</span>.</p>
+</div>
+</div>
+<p>The 5% critical value of <span class="math inline">\(F(4, 71)\)</span> is <strong>2.50</strong>, and <span class="math inline">\(3.08 &gt; 2.50\)</span>, so we <strong>reject</strong> <span class="math inline">\(H_0\)</span>: money Granger-causes output in this sample (p = 0.021).</p>
+<p><strong>The χ² (Wald) version.</strong> Software often reports <span class="math inline">\(\chi^2 = J \times F\)</span> instead, compared with a <strong>chi-squared distribution with <span class="math inline">\(J\)</span> degrees of freedom</strong>. It’s the large-sample version of the same test (Verbeek 2017, eqs. 2.63–2.64, pp.&nbsp;29–30). Here <span class="math inline">\(\chi^2 = 4 \times 3.08 = 12.3\)</span>, against a 5% critical value of <span class="math inline">\(\chi^2_4 = 9.49\)</span>: reject again (p = 0.015). Stata’s <code>vargranger</code> reports this χ² form (section 10).</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -627,48 +1161,36 @@ H_0: a_1 = a_2 = \dots = a_p = 0 \quad (\text{money does not help predict output
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>It only means <strong>“helps to predict”</strong>. Christmas cards Granger-cause Christmas.</p>
+<p>It only means <strong>“helps to predict”</strong>. Christmas cards Granger-cause Christmas. Granger causality can also run both ways at once: <span class="math inline">\(m\)</span> can Granger-cause <span class="math inline">\(y\)</span> while <span class="math inline">\(y\)</span> Granger-causes <span class="math inline">\(m\)</span> (Verbeek 2017, p.&nbsp;363).</p>
 </div>
 </div>
-<p><strong>What the literature found:</strong> money generally <strong>does</strong> help predict output, but its predictive power <strong>shrinks when the nominal interest rate is included</strong> among the <span class="math inline">\(z\)</span>’s. The interest rate seems to carry the information that money was carrying. Once again: interpret with caution.</p>
 </section>
 <section id="try-it-fooling-the-granger-test" class="level2 step">
-<h2 class="anchored" data-anchor-id="try-it-fooling-the-granger-test">Try it: fooling the Granger test</h2>
-<p>Below is a simulated economy. Money has a <strong>true effect</strong> on output that you choose (set it to 0 = money does nothing). Banks may <strong>anticipate</strong> output: they create money today based on output they expect <em>next</em> period.</p>
-<p>We then run the Granger regression <span class="math inline">\(y_t = y_0 + a_1 m_{t-1} + b_1 y_{t-1} + e_t\)</span> on 200 quarters of data.</p>
+<h2 class="anchored" data-anchor-id="try-it-fooling-the-granger-test">8. Try it: fooling the Granger test</h2>
+<p>Below is a simulated economy (simulated data, not real). Three equations generate it:</p>
+<p><span class="math display">\[
+\begin{aligned}
+y_t &amp;= 0.7\,y_{t-1} + \beta\, m_{t-1} + s_t\\
+i_t &amp;= A\, s_{t+1} + 0.5\,y_t + 0.5\,u_t\\
+m_t &amp;= i_t + 0.7\,w_t
+\end{aligned}
+\]</span></p>
+<p>In words: output is persistent and gets money’s true effect <span class="math inline">\(\beta\)</span> plus news <span class="math inline">\(s_t\)</span>; the interest rate <span class="math inline">\(i_t\)</span> reacts to output and to <strong>next</strong> quarter’s news; money is the rate plus noise.</p>
+<ul>
+<li><span class="math inline">\(s_t\)</span> is <strong>news</strong> that hits output in quarter <span class="math inline">\(t\)</span>; <span class="math inline">\(u_t\)</span> and <span class="math inline">\(w_t\)</span> are pure noise. All are random draws with mean 0 and variance 1.</li>
+<li><span class="math inline">\(\beta\)</span> is money’s <strong>true</strong> causal effect on output. At <span class="math inline">\(\beta = 0\)</span>, money does nothing.</li>
+<li><span class="math inline">\(A\)</span> is <strong>anticipation</strong>: with <span class="math inline">\(A = 0.8\)</span>, banks and the central bank see next quarter’s news <span class="math inline">\(s_{t+1}\)</span> a quarter early, and the rate and money move on it. With <span class="math inline">\(A = 0\)</span> they don’t.</li>
+</ul>
+<p>We run the Granger test on 200 quarters with <span class="math inline">\(p = 4\)</span>: unrestricted = 4 lags of <span class="math inline">\(y\)</span> and of <span class="math inline">\(m\)</span> (plus 4 lags of <span class="math inline">\(i\)</span> if you include the rate as <span class="math inline">\(z\)</span>), restricted = the same without money’s lags.</p>
 <div class="widget">
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="102" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 101;"><span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {rng<span class="op">,</span> randn<span class="op">,</span> olsFull} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>viewof beta <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.5</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"True effect of money on output"</span>})</span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>viewof anticip <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">toggle</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Banks anticipate output"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="kw">true</span>})</span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>viewof seedG <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">50</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">3</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Random sample #"</span>})</span>
-<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> {</span>
-<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> z <span class="op">=</span> <span class="fu">randn</span>(<span class="fu">rng</span>(seedG))<span class="op">,</span> n <span class="op">=</span> <span class="dv">201</span><span class="op">;</span></span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> s <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(n <span class="op">+</span> <span class="dv">1</span>)<span class="op">.</span><span class="fu">map</span>(() <span class="kw">=&gt;</span> <span class="fu">z</span>())<span class="op">;</span>          <span class="co">// "news" shocks to output</span></span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> w <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(n <span class="op">+</span> <span class="dv">1</span>)<span class="op">.</span><span class="fu">map</span>(() <span class="kw">=&gt;</span> <span class="fu">z</span>())<span class="op">;</span>          <span class="co">// other money noise</span></span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> y <span class="op">=</span> [<span class="dv">0</span>]<span class="op">,</span> m <span class="op">=</span> [<span class="dv">0</span>]<span class="op">;</span></span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> t <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> t <span class="op">&lt;=</span> n<span class="op">;</span> t<span class="op">++</span>) {</span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>    y[t] <span class="op">=</span> <span class="fl">0.7</span> <span class="op">*</span> y[t <span class="op">-</span> <span class="dv">1</span>] <span class="op">+</span> beta <span class="op">*</span> m[t <span class="op">-</span> <span class="dv">1</span>] <span class="op">+</span> s[t]<span class="op">;</span></span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>    <span class="co">// banks lend based on output they expect next period (they see next period's news if anticipating)</span></span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>    m[t] <span class="op">=</span> <span class="fl">0.8</span> <span class="op">*</span> (<span class="fl">0.7</span> <span class="op">*</span> y[t] <span class="op">+</span> (anticip <span class="op">?</span> s[t <span class="op">+</span> <span class="dv">1</span>] <span class="op">:</span> <span class="dv">0</span>)) <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> w[t]<span class="op">;</span></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {y<span class="op">,</span> m}<span class="op">;</span></span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>reg <span class="op">=</span> {</span>
-<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> Y <span class="op">=</span> []<span class="op">,</span> X <span class="op">=</span> []<span class="op">;</span></span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> t <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> t <span class="op">&lt;</span> sim<span class="op">.</span><span class="at">y</span><span class="op">.</span><span class="at">length</span><span class="op">;</span> t<span class="op">++</span>) { Y<span class="op">.</span><span class="fu">push</span>(sim<span class="op">.</span><span class="at">y</span>[t])<span class="op">;</span> X<span class="op">.</span><span class="fu">push</span>([sim<span class="op">.</span><span class="at">m</span>[t <span class="op">-</span> <span class="dv">1</span>]<span class="op">,</span> sim<span class="op">.</span><span class="at">y</span>[t <span class="op">-</span> <span class="dv">1</span>]])<span class="op">;</span> }</span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">olsFull</span>(Y<span class="op">,</span> X)<span class="op">;</span></span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">220</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"quarter →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ deviation"</span>}<span class="op">,</span></span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>  <span class="dt">color</span><span class="op">:</span> {<span class="dt">legend</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="st">"output y"</span><span class="op">,</span> <span class="st">"money m"</span>]<span class="op">,</span> <span class="dt">range</span><span class="op">:</span> [<span class="st">"#212529"</span><span class="op">,</span> <span class="st">"#4c6ef5"</span>]}<span class="op">,</span></span>
-<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(sim<span class="op">.</span><span class="at">y</span><span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">80</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> (d<span class="op">,</span> i) <span class="kw">=&gt;</span> i<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> () <span class="kw">=&gt;</span> <span class="st">"output y"</span>})<span class="op">,</span></span>
-<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(sim<span class="op">.</span><span class="at">m</span><span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">80</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> (d<span class="op">,</span> i) <span class="kw">=&gt;</span> i<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> () <span class="kw">=&gt;</span> <span class="st">"money m"</span>})</span>
-<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="465" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 464;"><span id="cb1-465"><a href="#cb1-465" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {grangerSim} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
+<span id="cb1-466"><a href="#cb1-466" aria-hidden="true" tabindex="-1"></a>viewof beta <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.5</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"β: true effect of money"</span>})</span>
+<span id="cb1-467"><a href="#cb1-467" aria-hidden="true" tabindex="-1"></a>viewof anticip <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">toggle</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Anticipation (A = 0.8)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="kw">true</span>})</span>
+<span id="cb1-468"><a href="#cb1-468" aria-hidden="true" tabindex="-1"></a>viewof withRate <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">toggle</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Include the interest rate as z"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="kw">false</span>})</span>
+<span id="cb1-469"><a href="#cb1-469" aria-hidden="true" tabindex="-1"></a>viewof seedG <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">50</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Random sample #"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -705,69 +1227,244 @@ H_0: a_1 = a_2 = \dots = a_p = 0 \quad (\text{money does not help predict output
 </div>
 </div>
 </div>
-<div class="cell-output cell-output-display">
-<div>
-<div id="ojs-cell-1-6" data-nodetype="declaration">
-
 </div>
-</div>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<div id="ojs-cell-1-7" data-nodetype="expression">
-
-</div>
-</div>
-</div>
+<div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="131" data-source-offset="-1380"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 130;"><span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Estimated $a_1$ (coefficient on $m_{t-1}$) = **</span><span class="sc">${</span>reg<span class="op">.</span><span class="at">b</span>[<span class="dv">1</span>]<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">**, t-statistic = **</span><span class="sc">${</span>reg<span class="op">.</span><span class="at">t</span>[<span class="dv">1</span>]<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** →</span></span>
-<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a><span class="sc">${</span><span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(reg<span class="op">.</span><span class="at">t</span>[<span class="dv">1</span>]) <span class="op">&gt;</span> <span class="fl">1.96</span> <span class="op">?</span> <span class="st">"**money Granger-causes output** ✅"</span> <span class="op">:</span> <span class="st">"**no Granger causality** ❌"</span><span class="sc">}</span><span class="vs"> (5% level)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="472" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 471;"><span id="cb2-472"><a href="#cb2-472" aria-hidden="true" tabindex="-1"></a>sim <span class="op">=</span> <span class="fu">grangerSim</span>(seedG<span class="op">,</span> beta<span class="op">,</span> anticip<span class="op">,</span> withRate)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
-<div>
-<div id="ojs-cell-1-8" data-nodetype="expression">
+<div id="ojs-cell-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="476" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 475;"><span id="cb3-476"><a href="#cb3-476" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-477"><a href="#cb3-477" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">220</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> {<span class="dt">legend</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="st">"output y"</span><span class="op">,</span> <span class="st">"money m"</span>]<span class="op">,</span> <span class="dt">range</span><span class="op">:</span> [<span class="st">"#e8590c"</span><span class="op">,</span> <span class="st">"#4c6ef5"</span>]}<span class="op">,</span></span>
+<span id="cb3-478"><a href="#cb3-478" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"quarter →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ deviation"</span>}<span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink, currentColor)"</span>}<span class="op">,</span></span>
+<span id="cb3-479"><a href="#cb3-479" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb3-480"><a href="#cb3-480" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(sim<span class="op">.</span><span class="at">y</span><span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> (d<span class="op">,</span> i) <span class="kw">=&gt;</span> i<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> () <span class="kw">=&gt;</span> <span class="st">"output y"</span>})<span class="op">,</span></span>
+<span id="cb3-481"><a href="#cb3-481" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(sim<span class="op">.</span><span class="at">m</span><span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> (d<span class="op">,</span> i) <span class="kw">=&gt;</span> i<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> () <span class="kw">=&gt;</span> <span class="st">"money m"</span>})</span>
+<span id="cb3-482"><a href="#cb3-482" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-483"><a href="#cb3-483" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="487" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 486;"><span id="cb4-487"><a href="#cb4-487" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Restricted S₀ = **</span><span class="sc">${</span>sim<span class="op">.</span><span class="at">S0</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">**, unrestricted S₁ = **</span><span class="sc">${</span>sim<span class="op">.</span><span class="at">S1</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">**, J = 4, N − K = </span><span class="sc">${</span>sim<span class="op">.</span><span class="at">n</span> <span class="op">-</span> sim<span class="op">.</span><span class="at">K</span><span class="sc">}</span><span class="vs">.</span></span>
+<span id="cb4-488"><a href="#cb4-488" aria-hidden="true" tabindex="-1"></a><span class="vs">F = **</span><span class="sc">${</span>sim<span class="op">.</span><span class="at">F</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">**, p = **</span><span class="sc">${</span>sim<span class="op">.</span><span class="at">pv</span> <span class="op">&lt;</span> <span class="fl">0.001</span> <span class="op">?</span> <span class="st">"&lt; 0.001"</span> <span class="op">:</span> sim<span class="op">.</span><span class="at">pv</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">** →</span></span>
+<span id="cb4-489"><a href="#cb4-489" aria-hidden="true" tabindex="-1"></a><span class="sc">${</span>sim<span class="op">.</span><span class="at">pv</span> <span class="op">&lt;</span> <span class="fl">0.05</span> <span class="op">?</span> <span class="st">"**reject H₀: money Granger-causes output** ✅"</span> <span class="op">:</span> <span class="st">"**can't reject H₀: no Granger causality** ❌"</span><span class="sc">}</span><span class="vs"> (5% level)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
 
 </div>
 </div>
 </div>
 </div>
-</div>
-<p><strong>Experiment:</strong> leave the true effect at <strong>0</strong> with anticipation <strong>on</strong>. The test says money Granger-causes output even though money does <em>nothing</em>. Turn anticipation <strong>off</strong> and the “effect” disappears. The test caught <em>predictive</em> information, not causation.</p>
+<p><strong>Experiments:</strong></p>
+<ol type="1">
+<li><span class="math inline">\(\beta = 0\)</span>, anticipation <strong>on</strong>, rate <strong>off</strong>: the test rejects strongly, even though money does <strong>nothing</strong>. Money’s lags carry the news.</li>
+<li>Turn anticipation <strong>off</strong>: the “effect” disappears (in most samples).</li>
+<li>Anticipation back <strong>on</strong>, and <strong>include the rate</strong>: money’s predictive power vanishes. The rate already carries the news, and money is just the rate plus noise. This mirrors what Sims (1980) found in real data (next section).</li>
+<li>Set <span class="math inline">\(\beta = 0.3\)</span>: now money really matters, and the test rejects with or without the rate.</li>
+<li>With <span class="math inline">\(\beta = 0\)</span> and anticipation off, click through the 50 samples: a few still reject (7 of the 50 here). That’s the <strong>false-positive rate</strong>: when <span class="math inline">\(H_0\)</span> is true, a 5% test rejects in about 1 sample in 20 in the long run, and 50 samples is a short run.</li>
+</ol>
 <div class="mcq" data-answer="4">
-<p>With the true effect at 0 and anticipation on, why is <span class="math inline">\(a_1\)</span> significant?</p>
+<p>With <span class="math inline">\(\beta = 0\)</span>, anticipation on and the rate excluded, why is <span class="math inline">\(F\)</span> so large?</p>
 <ul>
 <li>Because money really affects output</li>
-<li>Because of a programming error</li>
 <li>Because 200 observations is too few</li>
-<li>Because <span class="math inline">\(m_{t-1}\)</span> contains the banks’ information about the shock that hits <span class="math inline">\(y_t\)</span></li>
+<li>Because four lags are too many</li>
+<li>Because <span class="math inline">\(m_{t-1}\)</span> contains information about the news <span class="math inline">\(s_t\)</span> that hits <span class="math inline">\(y_t\)</span></li>
 </ul>
 <div class="explain">
-<p>Banks set <span class="math inline">\(m_{t-1}\)</span> partly based on the news that will hit output at <span class="math inline">\(t\)</span>. So <span class="math inline">\(m_{t-1}\)</span> <strong>predicts</strong> <span class="math inline">\(y_t\)</span>. That’s Granger causality without true causality: King and Plosser’s reverse causality.</p>
+<p><span class="math inline">\(m_{t-1} = i_{t-1} + \text{noise}\)</span>, and <span class="math inline">\(i_{t-1}\)</span> includes <span class="math inline">\(0.8\,s_t\)</span>: money moved on the news a quarter before it hit output. So <span class="math inline">\(m_{t-1}\)</span> <strong>predicts</strong> <span class="math inline">\(y_t\)</span>. That’s Granger causality without true causality: the King–Plosser reverse-causality story in equations.</p>
 </div>
 </div>
 </section>
-<section id="the-mozambique-exercise-concept-only" class="level2 step">
-<h2 class="anchored" data-anchor-id="the-mozambique-exercise-concept-only">The Mozambique exercise (concept only)</h2>
-<p>The slides ask you to test, with quarterly Mozambique data 1997–2015 (variables in first differences, 4 lags), whether <strong>M2 Granger-causes GDP or CPI</strong>. In Stata this is <code>var</code> followed by <code>vargranger</code>.</p>
-<p><strong>How to read the output:</strong> for each equation (e.g.&nbsp;the GDP equation), <code>vargranger</code> reports a test of <span class="math inline">\(H_0\)</span>: <em>“all 4 lags of M2 have zero coefficients in the GDP equation”</em>.</p>
+<section id="what-the-literature-found" class="level2 step">
+<h2 class="anchored" data-anchor-id="what-the-literature-found">9. What the literature found</h2>
+<p>Walsh (2017, pp.&nbsp;13–14) reviews the Granger evidence. The slides’ summary: <em>money generally helps predict output, but the effect shrinks when a nominal interest rate is included. Interpret causality with caution.</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th>Setup → finding</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sims (1972)</td>
+<td>US, log levels; nominal GNP; M1 and the monetary base → money Granger-causes GNP</td>
+</tr>
+<tr class="even">
+<td>Sims (1980)</td>
+<td>industrial production; <span class="math inline">\(z\)</span> = log prices <strong>and an interest rate</strong> → money’s share of output variation falls sharply</td>
+</tr>
+<tr class="odd">
+<td>Eichenbaum and Singleton (1986)</td>
+<td>log <strong>first differences</strong> instead of log levels with a trend → money looks less important</td>
+</tr>
+<tr class="even">
+<td>Stock and Watson (1989)</td>
+<td>careful treatment of trends → money <strong>does</strong> help predict output, even with prices and a rate included</td>
+</tr>
+<tr class="odd">
+<td>B. Friedman and Kuttner (1992)</td>
+<td>other money definitions and samples → the relationship is <strong>unstable</strong> and “deteriorated in the 1990s”</td>
+</tr>
+<tr class="even">
+<td>Bernanke and Blinder (1992)</td>
+<td>interest rates vs money → the federal funds rate “dominates both money and the bill and bond rates in forecasting real variables”</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to read this.</strong> One interpretation of Sims (1980): in the US, a <strong>short-term interest rate</strong>, not money, is the better measure of what monetary policy is doing (Walsh 2017, p.&nbsp;14). Once the rate is in the regression, money’s lags carry little extra information. That’s exactly experiment 3 in the widget. And the results depend on choices: levels or differences, lag length, which <span class="math inline">\(z\)</span>’s (Walsh 2017, p.&nbsp;14).</p>
+<div class="mcq" data-answer="3">
+<p>Bernanke and Blinder (1992) found the federal funds rate beats money at forecasting output. What does that suggest for measuring monetary policy?</p>
 <ul>
-<li>p-value <strong>&lt; 0.05</strong> → reject <span class="math inline">\(H_0\)</span> → M2 Granger-causes GDP (it helps predict GDP).</li>
-<li>p-value <strong>≥ 0.05</strong> → can’t reject → no evidence that M2 helps predict GDP.</li>
+<li>Money is the best indicator of policy</li>
+<li>Granger tests can’t be run with interest rates</li>
+<li>The policy rate is a better indicator of policy actions than money</li>
+<li>Monetary policy has no effect on output</li>
 </ul>
-<p>And whatever you find, add the caveat: <strong>predictive, not structural, causality</strong> (reverse causality, omitted interest rate).</p>
+<div class="explain">
+<p>The Fed sets the funds rate, so it reflects policy actions more directly than the money stock, which also moves with bank behaviour and money demand. (It still doesn’t prove causation: the rate also reacts to the economy.)</p>
+</div>
+</div>
+<p>Barro’s anticipated-vs-unanticipated money regressions (Walsh 2017, p.&nbsp;14) are the subject of the next page, 1.4.</p>
+</section>
+<section id="the-mozambique-exercise-reading-vargranger" class="level2 step">
+<h2 class="anchored" data-anchor-id="the-mozambique-exercise-reading-vargranger">10. The Mozambique exercise: reading <code>vargranger</code></h2>
+<p>The slides ask you to test, with quarterly Mozambique data 1997–2015 (log GDP, log M2, log CPI, the money-market rate TJ2), whether <strong>M2 Granger-causes GDP or CPI</strong>. Use the variables in first differences with 4 lags: estimate a VAR with <code>var</code>, then run <code>vargranger</code>. (A VAR is a system of Granger-type regressions, one for each variable. It’s the subject of 1.5.)</p>
+<p><code>vargranger</code> prints one line per (equation, excluded variable). Here’s the <strong>shape</strong> of the output for a VAR in D.GDP, D.M2 and D.CPI (the “D.” means first difference), with <strong>illustrative numbers</strong> (not the real results):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Eq.</th>
+<th>Excluded</th>
+<th>chi2</th>
+<th>df</th>
+<th>Prob</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D.GDP</td>
+<td>D.M2</td>
+<td>4.70</td>
+<td>4</td>
+<td>0.319</td>
+</tr>
+<tr class="even">
+<td>D.GDP</td>
+<td>D.CPI</td>
+<td>2.10</td>
+<td>4</td>
+<td>0.717</td>
+</tr>
+<tr class="odd">
+<td>D.GDP</td>
+<td>ALL</td>
+<td>7.90</td>
+<td>8</td>
+<td>0.443</td>
+</tr>
+<tr class="even">
+<td>D.CPI</td>
+<td>D.M2</td>
+<td>14.20</td>
+<td>4</td>
+<td>0.007</td>
+</tr>
+</tbody>
+</table>
+<p>How to read a line, e.g.&nbsp;the first one: <em>in the GDP equation, test <span class="math inline">\(H_0\)</span>: all 4 lags of M2 have zero coefficients.</em></p>
+<ul>
+<li><strong>chi2</strong> is the Wald statistic <span class="math inline">\(J \times F\)</span> from section 7. <strong>df</strong> = <span class="math inline">\(J\)</span> = the number of restrictions = 4 lags.</li>
+<li><strong>Eq.</strong> is the equation (Stata: “Equation”). <strong>Prob</strong> (Stata’s header is “Prob &gt; chi2”) is the p-value. &lt; 0.05 → reject → M2 Granger-causes GDP. ≥ 0.05 → no evidence that M2 helps predict GDP.</li>
+<li><strong>ALL</strong> tests all the other variables’ lags together (<span class="math inline">\(J = 8\)</span>: 4 lags × 2 variables).</li>
+</ul>
+<div class="mcq" data-answer="2">
+<p>In the illustrative table, what do you conclude about money?</p>
+<ul>
+<li>M2 Granger-causes both GDP and CPI</li>
+<li>M2 helps predict CPI (p = 0.007) but there’s no evidence it helps predict GDP (p = 0.319)</li>
+<li>M2 causes inflation</li>
+<li>GDP Granger-causes M2</li>
+</ul>
+<div class="explain">
+<p>GDP equation: p = 0.319 ≥ 0.05, can’t reject. CPI equation: p = 0.007 &lt; 0.05, reject. “GDP Granger-causes M2” would be a line with Equation = D.M2, Excluded = D.GDP, which isn’t shown. And “causes” is too strong: predictive, not structural, causality.</p>
+</div>
+</div>
+<div class="numq" data-answer="3.55" data-tol="0.01">
+<p>For the D.CPI / D.M2 line, <span class="math inline">\(\chi^2 = 14.20\)</span> with <span class="math inline">\(J = 4\)</span> restrictions. What is the equivalent <span class="math inline">\(F = \chi^2/J\)</span>? (Two decimals.)</p>
+<div class="explain">
+<p><span class="math inline">\(F = 14.20/4 = 3.55\)</span>. Compared with the 5% critical value of <span class="math inline">\(F(4, \cdot)\)</span>, about 2.5 in samples this size, it rejects too: the same verdict as the χ² p-value of 0.007.</p>
+</div>
+</div>
+<p>Whatever you find, add the caveats: <strong>predictive, not structural, causality</strong> (reverse causality, as in section 3), and money’s role may shrink once the <strong>interest rate</strong> is in (section 9).</p>
+</section>
+<section id="exam-link" class="level2 step">
+<h2 class="anchored" data-anchor-id="exam-link">11. Exam link</h2>
+<p>The 2018 exam has no direct Granger question (its Question 1 is on anticipated policy and the Lucas critique: page 1.4). The slides’ Mozambique exercise above is the course’s Granger practice. Here is a practice question in the exam’s style (not from the exam):</p>
+<blockquote class="blockquote">
+<p><em>Explain the concept of Granger causality, how it is tested, and why finding that money Granger-causes output does not prove that monetary policy affects output.</em></p>
+</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Model answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Definition.</strong> <span class="math inline">\(m\)</span> Granger-causes <span class="math inline">\(y\)</span> if past values of <span class="math inline">\(m\)</span> help predict <span class="math inline">\(y\)</span> beyond what past <span class="math inline">\(y\)</span> (and other variables <span class="math inline">\(z\)</span>) already predict.</li>
+<li><strong>Test.</strong> Estimate <span class="math inline">\(y_t = y_0 + \sum_{i=1}^p a_i m_{t-i} + \sum_{i=1}^p b_i y_{t-i} + \sum_{i=1}^p c_i z_{t-i} + e_t\)</span> by OLS and test <span class="math inline">\(H_0: a_1 = \dots = a_p = 0\)</span> jointly with an F-test (or a χ²/Wald test): compare the fit with and without money’s lags. Reject if p &lt; 0.05.</li>
+<li><strong>Why it isn’t causality.</strong> (a) <strong>Reverse causality / anticipation</strong> (King and Plosser 1984): banks expand credit and money ahead of expected expansions, so money leads output without causing it; inside money tracks output more closely than outside money. (b) <strong>Omitted variables</strong>: money’s predictive power falls when an interest rate is included (Sims 1980), so money may just proxy for the policy rate. (c) <strong>Sensitivity</strong> to levels vs differences and lag length (Eichenbaum and Singleton 1986; Stock and Watson 1989).</li>
+<li><strong>Conclusion.</strong> Granger causality is <strong>predictive</strong>, not structural, causality. Identifying causal effects of policy needs identified shocks (VARs, 1.5–1.6).</li>
+</ol>
+</div>
+</div>
+</div>
 </section>
 <section id="summary" class="level2 step">
-<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<h2 class="anchored" data-anchor-id="summary">12. Summary</h2>
 <div class="takeaways">
 <ul>
-<li>Friedman and Schwartz (1963): money moves <strong>before</strong> output, “after long and variable lags”.</li>
-<li>King and Plosser (1984): <strong>reverse causality</strong>. Expected expansion → bank credit → money ↑ before output ↑.</li>
-<li><strong>Granger causality:</strong> <span class="math inline">\(m\)</span> Granger-causes <span class="math inline">\(y\)</span> if lags of <span class="math inline">\(m\)</span> help predict <span class="math inline">\(y\)</span>. Test <span class="math inline">\(H_0: a_1=\dots=a_p=0\)</span>.</li>
-<li>Money helps predict output, but less once the <strong>interest rate</strong> is included. Predictive ≠ causal.</li>
+<li><strong>Friedman and Schwartz (1963):</strong> money growth <strong>leads</strong> output, “after long and variable lags”. The lead weakens after the early 1980s.</li>
+<li><strong>King and Plosser (1984):</strong> reverse causality. Expected expansion → bank credit → money ↑ before output ↑. Inside money tracks output more than outside money.</li>
+<li><strong>OLS</strong> picks coefficients to minimise the sum of squared residuals; <span class="math inline">\(\hat\beta_1 = \sum(x-\bar x)(y-\bar y)/\sum(x-\bar x)^2\)</span>. <span class="math inline">\(t = \hat\beta/\text{se}(\hat\beta)\)</span>; reject <span class="math inline">\(H_0: \beta = 0\)</span> if <span class="math inline">\(|t|\)</span> &gt; critical value (1.96 in large samples), i.e.&nbsp;p &lt; 0.05.</li>
+<li><strong>Granger causality:</strong> <span class="math inline">\(m\)</span> Granger-causes <span class="math inline">\(y\)</span> if lags of <span class="math inline">\(m\)</span> help predict <span class="math inline">\(y\)</span>. Test <span class="math inline">\(H_0: a_1 = \dots = a_p = 0\)</span> with <span class="math inline">\(F = \frac{(S_0-S_1)/J}{S_1/(N-K)}\)</span>, or <span class="math inline">\(\chi^2 = J \cdot F\)</span>.</li>
+<li>Money helps predict output, but less once the <strong>interest rate</strong> is included. <strong>Predictive ≠ causal.</strong></li>
 </ul>
 </div>
-<p><em>Sources: Lecture 1 slides (Lagoa), “Friedman and Schwartz’s evidence”, “Granger causality”; Walsh (2017), ch.&nbsp;1.3.1–1.3.2.</em></p>
+<p><strong>Key equations</strong></p>
+<p><span class="math display">\[
+\begin{aligned} y_t &amp;= y_0 + \sum_{i=1}^{p} a_i m_{t-i} + \sum_{i=1}^{p} b_i y_{t-i}\\ &amp;\quad + \sum_{i=1}^{p} c_i z_{t-i} + e_t\\
+H_0 &amp;: a_1 = \dots = a_p = 0\\
+F &amp;= \frac{(S_0 - S_1)/J}{S_1/(N-K)} \end{aligned}
+\]</span></p>
+<p><em>Sources: Lecture 1 slides (Lagoa), “Friedman and Schwartz’s (1963) evidence”, “Granger causality”, “Exercise”; Walsh (2017), </em>Monetary Theory and Policy<em>, 4th ed., ch.&nbsp;1, §1.3.1–1.3.2, pp.&nbsp;9–14; Verbeek (2017), </em>A Guide to Modern Econometrics<em>, 5th ed., §2.1.2 (pp.&nbsp;9–10), §2.3 (p.&nbsp;18), §2.5.1 (pp.&nbsp;23–24), §2.5.4–2.5.7 (pp.&nbsp;26–31), §9.4 (p.&nbsp;363). Critical values and p-values computed with SciPy.</em></p>
 <p><a href="../../sergio/01-evidence/04-lucas.html">Next: 1.4 Anticipated policy and the Lucas critique →</a></p>
 </section>
 
@@ -918,7 +1615,7 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 <script type="ojs-module-contents">
-eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7cm5nLCByYW5kbiwgb2xzRnVsbH0gZnJvbSBcIi4uLy4uL2pzL2hlbHBlcnMuanNcIlxudmlld29mIGJldGEgPSBJbnB1dHMucmFuZ2UoWzAsIDAuNV0sIHt2YWx1ZTogMCwgc3RlcDogMC4wNSwgbGFiZWw6IFwiVHJ1ZSBlZmZlY3Qgb2YgbW9uZXkgb24gb3V0cHV0XCJ9KVxudmlld29mIGFudGljaXAgPSBJbnB1dHMudG9nZ2xlKHtsYWJlbDogXCJCYW5rcyBhbnRpY2lwYXRlIG91dHB1dFwiLCB2YWx1ZTogdHJ1ZX0pXG52aWV3b2Ygc2VlZEcgPSBJbnB1dHMucmFuZ2UoWzEsIDUwXSwge3ZhbHVlOiAzLCBzdGVwOiAxLCBsYWJlbDogXCJSYW5kb20gc2FtcGxlICNcIn0pXG5zaW0gPSB7XG4gIGNvbnN0IHogPSByYW5kbihybmcoc2VlZEcpKSwgbiA9IDIwMTtcbiAgY29uc3QgcyA9IGQzLnJhbmdlKG4gKyAxKS5tYXAoKCkgPT4geigpKTsgICAgICAgICAgLy8gXCJuZXdzXCIgc2hvY2tzIHRvIG91dHB1dFxuICBjb25zdCB3ID0gZDMucmFuZ2UobiArIDEpLm1hcCgoKSA9PiB6KCkpOyAgICAgICAgICAvLyBvdGhlciBtb25leSBub2lzZVxuICBjb25zdCB5ID0gWzBdLCBtID0gWzBdO1xuICBmb3IgKGxldCB0ID0gMTsgdCA8PSBuOyB0KyspIHtcbiAgICB5W3RdID0gMC43ICogeVt0IC0gMV0gKyBiZXRhICogbVt0IC0gMV0gKyBzW3RdO1xuICAgIC8vIGJhbmtzIGxlbmQgYmFzZWQgb24gb3V0cHV0IHRoZXkgZXhwZWN0IG5leHQgcGVyaW9kICh0aGV5IHNlZSBuZXh0IHBlcmlvZCdzIG5ld3MgaWYgYW50aWNpcGF0aW5nKVxuICAgIG1bdF0gPSAwLjggKiAoMC43ICogeVt0XSArIChhbnRpY2lwID8gc1t0ICsgMV0gOiAwKSkgKyAwLjYgKiB3W3RdO1xuICB9XG4gIHJldHVybiB7eSwgbX07XG59XG5yZWcgPSB7XG4gIGNvbnN0IFkgPSBbXSwgWCA9IFtdO1xuICBmb3IgKGxldCB0ID0gMTsgdCA8IHNpbS55Lmxlbmd0aDsgdCsrKSB7IFkucHVzaChzaW0ueVt0XSk7IFgucHVzaChbc2ltLm1bdCAtIDFdLCBzaW0ueVt0IC0gMV1dKTsgfVxuICByZXR1cm4gb2xzRnVsbChZLCBYKTtcbn1cblBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMjIwLCBncmlkOiB0cnVlLCB4OiB7bGFiZWw6IFwicXVhcnRlciDihpJcIn0sIHk6IHtsYWJlbDogXCLihpEgZGV2aWF0aW9uXCJ9LFxuICBjb2xvcjoge2xlZ2VuZDogdHJ1ZSwgZG9tYWluOiBbXCJvdXRwdXQgeVwiLCBcIm1vbmV5IG1cIl0sIHJhbmdlOiBbXCIjMjEyNTI5XCIsIFwiIzRjNmVmNVwiXX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5saW5lKHNpbS55LnNsaWNlKDAsIDgwKSwge3g6IChkLCBpKSA9PiBpLCB5OiBkID0+IGQsIHN0cm9rZTogKCkgPT4gXCJvdXRwdXQgeVwifSksXG4gICAgUGxvdC5saW5lKHNpbS5tLnNsaWNlKDAsIDgwKSwge3g6IChkLCBpKSA9PiBpLCB5OiBkID0+IGQsIHN0cm9rZTogKCkgPT4gXCJtb25leSBtXCJ9KVxuICBdXG59KVxubWRgRXN0aW1hdGVkICRhXzEkIChjb2VmZmljaWVudCBvbiAkbV97dC0xfSQpID0gKioke3JlZy5iWzFdLnRvRml4ZWQoMyl9KiosIHQtc3RhdGlzdGljID0gKioke3JlZy50WzFdLnRvRml4ZWQoMil9Kiog4oaSXG4ke01hdGguYWJzKHJlZy50WzFdKSA+IDEuOTYgPyBcIioqbW9uZXkgR3Jhbmdlci1jYXVzZXMgb3V0cHV0Kiog4pyFXCIgOiBcIioqbm8gR3JhbmdlciBjYXVzYWxpdHkqKiDinYxcIn0gKDUlIGxldmVsKWBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnYmV0YScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdhbnRpY2lwJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3NlZWRHJykifV19
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7Z3JhbmdlclNpbX0gZnJvbSBcIi4uLy4uL2pzL2hlbHBlcnMuanNcIlxudmlld29mIGJldGEgPSBJbnB1dHMucmFuZ2UoWzAsIDAuNV0sIHt2YWx1ZTogMCwgc3RlcDogMC4wNSwgbGFiZWw6IFwizrI6IHRydWUgZWZmZWN0IG9mIG1vbmV5XCJ9KVxudmlld29mIGFudGljaXAgPSBJbnB1dHMudG9nZ2xlKHtsYWJlbDogXCJBbnRpY2lwYXRpb24gKEEgPSAwLjgpXCIsIHZhbHVlOiB0cnVlfSlcbnZpZXdvZiB3aXRoUmF0ZSA9IElucHV0cy50b2dnbGUoe2xhYmVsOiBcIkluY2x1ZGUgdGhlIGludGVyZXN0IHJhdGUgYXMgelwiLCB2YWx1ZTogZmFsc2V9KVxudmlld29mIHNlZWRHID0gSW5wdXRzLnJhbmdlKFsxLCA1MF0sIHt2YWx1ZTogMSwgc3RlcDogMSwgbGFiZWw6IFwiUmFuZG9tIHNhbXBsZSAjXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoic2ltID0gZ3JhbmdlclNpbShzZWVkRywgYmV0YSwgYW50aWNpcCwgd2l0aFJhdGUpXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDIyMCwgZ3JpZDogdHJ1ZSwgY29sb3I6IHtsZWdlbmQ6IHRydWUsIGRvbWFpbjogW1wib3V0cHV0IHlcIiwgXCJtb25leSBtXCJdLCByYW5nZTogW1wiI2U4NTkwY1wiLCBcIiM0YzZlZjVcIl19LFxuICB4OiB7bGFiZWw6IFwicXVhcnRlciDihpJcIn0sIHk6IHtsYWJlbDogXCLihpEgZGV2aWF0aW9uXCJ9LCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIiwgY29sb3I6IFwidmFyKC0tbGFiLWluaywgY3VycmVudENvbG9yKVwifSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmxpbmUoc2ltLnksIHt4OiAoZCwgaSkgPT4gaSwgeTogZCA9PiBkLCBzdHJva2U6ICgpID0+IFwib3V0cHV0IHlcIn0pLFxuICAgIFBsb3QubGluZShzaW0ubSwge3g6IChkLCBpKSA9PiBpLCB5OiBkID0+IGQsIHN0cm9rZTogKCkgPT4gXCJtb25leSBtXCJ9KVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC00IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoibWRgUmVzdHJpY3RlZCBT4oKAID0gKioke3NpbS5TMC50b0ZpeGVkKDEpfSoqLCB1bnJlc3RyaWN0ZWQgU+KCgSA9ICoqJHtzaW0uUzEudG9GaXhlZCgxKX0qKiwgSiA9IDQsIE4g4oiSIEsgPSAke3NpbS5uIC0gc2ltLkt9LlxuRiA9ICoqJHtzaW0uRi50b0ZpeGVkKDIpfSoqLCBwID0gKioke3NpbS5wdiA8IDAuMDAxID8gXCI8IDAuMDAxXCIgOiBzaW0ucHYudG9GaXhlZCgzKX0qKiDihpJcbiR7c2ltLnB2IDwgMC4wNSA/IFwiKipyZWplY3QgSOKCgDogbW9uZXkgR3Jhbmdlci1jYXVzZXMgb3V0cHV0Kiog4pyFXCIgOiBcIioqY2FuJ3QgcmVqZWN0IEjigoA6IG5vIEdyYW5nZXIgY2F1c2FsaXR5Kiog4p2MXCJ9ICg1JSBsZXZlbClgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2JldGEnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnYW50aWNpcCcpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCd3aXRoUmF0ZScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzZWVkRycpIn1dfQ==
 </script>
 <script type="module">
 if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
