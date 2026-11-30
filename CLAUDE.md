@@ -110,5 +110,5 @@ before the reveal, and widgets they can play with.
 - Done: Sérgio Part 1. Notes 1.1–1.10 + labs 1.1–1.9 (133 screens; walkers `checks/part1-lab.mjs`, all of them via `checks/part1-labs-all.sh`)
   + 2 Full HD clips (`manim/part1.py`), hub table on the home page. Ported the tidylearning lab system (2026-11-29).
 - Depth rewrite under the new rules (books, math inside topics, small tables): pilot **1.3 done** (2026-11-30; note 12 steps, lab 36 screens,
-  note checker `checks/part1-03-granger-note.mjs`). Awaiting user review before redoing 1.1, 1.2, 1.4–1.10 and removing `toolkit/`.
+  note checker `checks/part1-03-granger-note.mjs`). Rollout approved: **1.1 done** (2026-11-30; note 12 steps, lab 34 screens, checker `checks/part1-01-money-note.mjs`). Next 1.2, then 1.4–1.10, then remove `toolkit/`.
 - Next: Part 2 (New Keynesian model). Plan it as note + lab per topic, with clips where motion helps; read the NK slides, proofs and the 2018 exam Q2 first.
