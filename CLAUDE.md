@@ -10,6 +10,17 @@ before the reveal, and widgets they can play with.
 - Explain everything else from scratch when it first appears: Lagrangians, dynamic optimisation / Euler
   equations, log-linearisation, difference equations, expectations operators, matrices, regressions, VARs.
 - Prefer intuition → small worked example → general formula. Never skip algebra steps in derivations.
+- **The slides are not self-contained.** For the detailed explanations, use the relevant book chapters (mainly Walsh, Chugh for
+  intuition) and only those chapters. Cite them (book, chapter, page).
+- **Math lives inside the topic,** never on separate refresher pages. Introduce each tool (Lagrangian, Euler equation,
+  log-linearisation, …) in full detail at the point the topic first needs it, with worked examples (Chiang/Dowling for the math).
+- **Depth over brevity:** the learner wants to learn in depth. Draw on the books as much as possible, but stay within the
+  syllabus: no topics beyond what the slides cover.
+- **Explain every equation:** say what it means in words, what each term does, and why it has that sign or shape.
+- **Minimal dataframe approach:** where it applies, show the equation working on a tiny table (a few rows: inputs → each term
+  → result), so the learner sees the numbers move before the general formula. Label invented numbers as illustrative or simulated.
+- **Clips have no audio:** every idea or step on screen needs its own on-screen text (step captions, see `_manim-rules.md`),
+  plus the same steps in the text fallback.
 - Keep chat replies short (see global prefs). The detail belongs in the site.
 
 ## Course structure
@@ -96,6 +107,8 @@ before the reveal, and widgets they can play with.
 - Run `quarto render` in `site/` after changes and fix any errors before reporting done.
 
 ## Progress
-- Done: Sérgio Part 1. Notes 1.1–1.10 + labs 1.1–1.9 (108 screens; walkers `checks/part1-lab.mjs`, all of them via `checks/part1-labs-all.sh`)
+- Done: Sérgio Part 1. Notes 1.1–1.10 + labs 1.1–1.9 (133 screens; walkers `checks/part1-lab.mjs`, all of them via `checks/part1-labs-all.sh`)
   + 2 Full HD clips (`manim/part1.py`), hub table on the home page. Ported the tidylearning lab system (2026-11-29).
+- Depth rewrite under the new rules (books, math inside topics, small tables): pilot **1.3 done** (2026-11-30; note 12 steps, lab 36 screens,
+  note checker `checks/part1-03-granger-note.mjs`). Awaiting user review before redoing 1.1, 1.2, 1.4–1.10 and removing `toolkit/`.
 - Next: Part 2 (New Keynesian model). Plan it as note + lab per topic, with clips where motion helps; read the NK slides, proofs and the 2018 exam Q2 first.

@@ -7,175 +7,644 @@ subtitle: "Part 1 · Empirical evidence on monetary policy"
 🧪 **Study order: lab first, then this note.** [Open Lab 1.3 →](lab/03-granger.qmd)
 :::
 
-
 ::: {.hook}
 Christmas cards are sent *before* Christmas. Does sending cards **cause** Christmas?
 Money tends to rise *before* output rises. Does money cause output?
 :::
 
+This page follows the slides ("Friedman and Schwartz's (1963) evidence", "Granger causality", and the Mozambique exercise) and fills
+them in from Walsh (2017, ch. 1, §1.3.1–1.3.2, pp. 9–14). The econometrics (regression, t-tests, F-tests, p-values) is built from
+scratch here, following Verbeek (2017, ch. 2 and §9.4).
+
+**What you'll learn:** what "money leads output" means; why timing can mislead (reverse causality); how a regression is estimated by hand;
+how to test whether a coefficient, or a group of coefficients, is zero; and what a Granger-causality test can and can't tell you.
+
 ::::: {.step}
-## Friedman and Schwartz (1963): look at timing
+## 1. Time-series notation: subscripts and lags
 
-Friedman and Schwartz studied a century of US monetary history. Their evidence was based on **patterns of timing**:
-changes in money growth came **before** changes in output.
+Before looking at the evidence, we need the notation every page from here on uses.
 
-Their conclusion was that changes in money growth **cause**, after **long and variable lags**, changes in real output.
+- $m_t$ is the value of money in period $t$ (for us, a quarter). $y_t$ is output in period $t$.
+- $m_{t-1}$ is money **one period earlier**: the **first lag** of $m$. $m_{t-2}$ is the second lag, and so on.
+- A **lag column** is just the original column shifted down by one row. The first row has no "previous" value, so it's missing (NA).
+
+**Minimal example** (illustrative numbers). Money moves in a wave and output copies it two quarters later:
+
+| $t$ | $m_t$ | $m_{t-1}$ | $m_{t-2}$ | $y_t$ |
+|---|---|---|---|---|
+| 1 | 0 | NA | NA | 0 |
+| 2 | 1 | 0 | NA | 0 |
+| 3 | 2 | 1 | 0 | 0 |
+| 4 | 1 | 2 | 1 | 1 |
+| 5 | 0 | 1 | 2 | 2 |
+| 6 | −1 | 0 | 1 | 1 |
+| 7 | −2 | −1 | 0 | 0 |
+
+Read row 5: $m_5 = 0$, last quarter's money was $m_4 = 1$, and two quarters ago it was $m_3 = 2$. Output $y_5 = 2$.
+
+::: {.numq answer="2" tol="0.001"}
+Compare the $y_t$ column with the lag columns from row 3 on. Output equals money lagged by how many quarters?
+
+::: {.explain}
+From row 3 on, the $y_t$ column is identical to the $m_{t-2}$ column: $y_t = m_{t-2}$. (Rows 1–2 have no $m_{t-2}$ to compare.)
+Money **leads** output by 2 quarters; equivalently, output **lags** money by 2. Every peak and trough in $m$ shows up in $y$ two rows later.
+:::
+:::
+
+Two words to keep straight: if $m$ moves first, $m$ **leads** $y$, and $y$ **lags** $m$. "A long lead of money over output" means money's
+turning points come well before output's.
+:::::
+
+::::: {.step}
+## 2. Friedman and Schwartz (1963): the timing evidence
+
+Friedman and Schwartz's *A Monetary History of the United States* used almost **100 years** of US data. It is still probably the most
+influential evidence that money matters for business cycles (Walsh 2017, p. 9). Their method was **patterns of timing**:
+
+- They compared money-growth turning points with the **reference cycle**, the official dating of US booms and recessions.
+- They found that money growth "conform[s] to the reference cycle positively with a long lead" (quoted in Walsh 2017, p. 9). Faster money
+  growth tends to be **followed** by output above trend. Slowdowns in money growth tend to be followed by output **declines**.
+- Their inference was that changes in money growth **cause**, after **long and variable lags**, changes in real output.
+
+Walsh's Figure 1.7 (p. 10) shows the same pattern in later data: detrended log M2 and real GDP, US 1960–2015. Slowdowns in money lead most
+downturns **until the early 1980s**. After 1982 the pattern is much weaker, which B. Friedman and Kuttner (1992) documented as a seeming "breakdown" of the
+money–output relationship (Walsh 2017, p. 10).
+
+::: {.callout-note}
+## Words in this section
+- **Detrended**: the long-run trend has been removed, so the series shows only the ups and downs around the trend (the cycle).
+- **M2**: a broad money measure: currency, checking and savings deposits, small time deposits and retail money-market funds (Walsh 2017, p. 13).
+- **Long and variable lags**: the delay from money to output is long (several quarters) and not the same in every episode.
+:::
 
 ::: {.mcq answer="2" data-kind="Predict"}
 Can "X happens before Y" prove that X causes Y?
 
 - Yes, causes always come before effects
-- No: Y might be *expected*, and people react to the expectation before Y actually happens
+- No: Y might be *expected*, and people act on the expectation before Y happens
 - Only if the lag is longer than one year
 - Only for monetary variables
 
 ::: {.explain}
-Just like the Christmas cards: people act **in anticipation** of what they expect. That's exactly King and Plosser's (1984) critique, coming next.
+Just like the Christmas cards: people act **in anticipation** of what they expect. Causes do come before effects, but things that come before
+are not always causes. That's the reverse-causality critique, next.
 :::
 :::
 :::::
 
 ::::: {.step}
-## Reverse causality: King and Plosser (1984)
+## 3. Reverse causality: output may be causing money
 
-**Endogenous money.** Modern central banks control the **short-term interest rate**, not the money stock directly.
-The amount of money (mostly bank deposits) is also driven by the **banking system**.
+The slides' argument (following King and Plosser 1984) goes in three steps.
 
-The story goes like this:
+**Step 1: the central bank does not set the money stock.** Modern central banks set a **short-term interest rate**. The stock of money then
+depends on how much the public and banks want to hold at that rate. Most money is **bank deposits**, and deposits are created when banks lend.
 
-1. Firms and banks *expect* an economic expansion.
-2. Firms borrow to prepare (inventories, investment), and banks expand **credit**. New loans create new deposits, so **money ↑**.
-3. *Then* the expansion arrives: **output ↑**.
+**Step 2: banks lend ahead of booms.** When firms and banks **expect** an expansion, firms borrow to build inventories and invest, and banks
+expand credit. New loans create new deposits, so **money rises now**.
+
+**Step 3: the boom arrives later.** Output rises after money did.
 
 $$
-\text{Expected } Y\!\uparrow \;\Longrightarrow\; M\!\uparrow \;\;(\text{now}) \;\Longrightarrow\; \text{observed } Y\!\uparrow\;(\text{later})
+\begin{aligned}&\text{Expected } Y\!\uparrow\\ &\Longrightarrow \text{credit}\!\uparrow\\ &\Longrightarrow M\!\uparrow \;(\text{now})\\ &\Longrightarrow \text{observed } Y\!\uparrow\;(\text{later})\end{aligned}
 $$
 
-Money moves first, yet **output is causing money**, not the reverse.
+How to read it: each arrow is "leads to". Money moves first, yet the **cause** is the expected expansion: output (expected) causes money.
+Economists call money that responds to the economy like this **endogenous money** (determined *inside* the economy, not set from outside).
+
+**The evidence behind it** (Walsh 2017, pp. 10–11):
+
+- Tobin (1970) was the first to model formally the idea that output might cause money.
+- King and Plosser (1984) split money into two parts:
+  - **outside money**: the liabilities of the central bank (currency and bank reserves), which the central bank controls;
+  - **inside money**: the liabilities of the banking sector (deposits), which banks create when they lend.
+
+  **Inside money** is more closely correlated with output than **outside money** is. That's what you'd expect if the money–output correlation
+  comes mostly from banks responding to the economy, not from central-bank actions.
+
+::: {.mcq answer="3"}
+If the money–output correlation came mainly from **central-bank** actions, which part of money should track output most closely?
+
+- Inside money (bank deposits)
+- Both equally, by construction
+- Outside money (currency and reserves)
+- Neither: money never tracks output
+
+::: {.explain}
+The central bank controls **outside** money, so policy-driven effects would show up there first. King and Plosser found the opposite: **inside**
+money tracks output more closely. That points to banks responding to the economy, i.e. reverse causality.
+:::
+:::
+
+**Why this gets worse when policy targets an interest rate** (Walsh 2017, p. 11). If the central bank sets a rate, the money stock moves
+with *both* policy actions *and* everything else that changes money demand. So movements in money can't be read as policy actions. Walsh's
+Figure 1.8 shows interest rates typically **rose before** US downturns. That too is only suggestive: rates may just be the Fed responding to
+the economy.
 :::::
 
 ::::: {.step}
-## Granger causality
+## 4. A regression, by hand
 
-Sims (1972) brought a formal test into the debate. Regress output on its **own past**, the **past of money**, and the past of other variables:
+To go beyond eyeballing timing, Sims (1972) used a **regression**. We build one from scratch first, on five data points.
+
+**The idea.** We want the straight line that best predicts $y$ from $x$:
 
 $$
-y_t = y_0 + \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i} + \sum_{i=1}^{p} c_i\, z_{t-i} + e_t \tag{1.2}
+y_t = \beta_0 + \beta_1 x_t + e_t
 $$
 
 | Symbol | Meaning |
 |---|---|
-| $y_t$ | real output (log level, or log first difference = growth rate) |
-| $m_{t-i}$ | money, $i$ periods ago (a **lag**) |
-| $z_{t-i}$ | other variables (e.g. the interest rate) |
-| $p$ | number of lags (e.g. 4 for quarterly data = one year) |
+| $y_t$ | the variable we want to explain (the **dependent** variable) |
+| $x_t$ | the variable we use to explain it (the **regressor**) |
+| $\beta_0$ | the **intercept**: the predicted $y$ when $x = 0$ |
+| $\beta_1$ | the **slope**: how much $y$ rises, on average, when $x$ rises by 1 |
+| $e_t$ | the **error** (residual): the part of $y_t$ the line doesn't explain |
 
-**Definition.** $m$ **Granger-causes** $y$ if past values of $m$ help **predict** $y$, *over and above* what past $y$ (and $z$) already tell us.
-Formally, we test
+**Ordinary least squares (OLS)** picks the $\beta_0, \beta_1$ that make the **sum of squared residuals** as small as possible:
 
 $$
-H_0: a_1 = a_2 = \dots = a_p = 0 \quad (\text{money does not help predict output})
+S(\beta_0, \beta_1) = \sum_{t=1}^{N} \big(y_t - \beta_0 - \beta_1 x_t\big)^2
 $$
 
-with an F-test (or a $\chi^2$/Wald test). If the p-value < 0.05 we **reject** $H_0$ and say "money Granger-causes output".
-(New to regressions and p-values? See [Math toolkit: regression](../../toolkit/regression.qmd).)
+Read it as: for each observation, take the prediction error, square it (so that misses above and below the line both count as positive,
+and big misses count a lot), then add them up. $\sum_{t=1}^{N}$ means "add the expression for $t = 1, 2, \dots, N$", and $N$ is the number of observations.
+
+**Deriving the formula** (Verbeek 2017, §2.1.2, pp. 9–10). To minimise $S$, set both partial derivatives to zero. A **partial derivative**
+$\partial S/\partial\beta_0$ is the ordinary derivative with respect to $\beta_0$, treating $\beta_1$ as a constant. By the chain rule, the
+derivative of $(\text{stuff})^2$ is $2\cdot\text{stuff}\cdot(\text{derivative of stuff})$. The derivative of the stuff
+$y_t - \beta_0 - \beta_1 x_t$ is $-1$ with respect to $\beta_0$ and $-x_t$ with respect to $\beta_1$, so:
+
+$$
+\begin{aligned}
+\partial S/\partial \beta_0 &= -2\sum_t \big(y_t - \beta_0 - \beta_1 x_t\big)\\ &= 0\\
+\partial S/\partial \beta_1 &= -2\sum_t x_t\big(y_t - \beta_0 - \beta_1 x_t\big)\\ &= 0
+\end{aligned}
+$$
+
+From the first condition, divide by $-2$ and split the sum: $\sum_t y_t - N\beta_0 - \beta_1\sum_t x_t = 0$. Divide by $N$ and write
+$\bar y = \frac1N\sum_t y_t$ and $\bar x = \frac1N\sum_t x_t$ for the averages:
+
+$$
+\hat\beta_0 = \bar y - \hat\beta_1 \bar x
+$$
+
+So the line always passes through the point of averages $(\bar x, \bar y)$. The hat ($\hat{\ }$) marks an **estimate** computed from the data.
+Substituting this into the second condition and rearranging (Verbeek 2017, eq. 2.16, p. 10) gives the slope:
+
+$$
+\hat\beta_1 = \frac{\sum_t (x_t - \bar x)(y_t - \bar y)}{\sum_t (x_t - \bar x)^2}
+$$
+
+The numerator adds up "$x$ above its average **and** $y$ above its average" (positive products) minus the opposite cases (negative
+products): it measures how $x$ and $y$ **move together**. The denominator measures how much $x$ varies. The slope is co-movement per unit of variation in $x$.
+
+**Worked example** (illustrative numbers). Let $x_t = m_{t-1}$ (last quarter's money growth) and $y_t$ = output growth:
+
+| $x_t$ | $y_t$ | $x_t - \bar x$ | $y_t - \bar y$ | prod. | $(x_t - \bar x)^2$ |
+|---|---|---|---|---|---|
+| 1 | 2 | −2 | −2 | 4 | 4 |
+| 2 | 3 | −1 | −1 | 1 | 1 |
+| 3 | 5 | 0 | 1 | 0 | 0 |
+| 4 | 4 | 1 | 0 | 0 | 1 |
+| 5 | 6 | 2 | 2 | 4 | 4 |
+| **15** | **20** | 0 | 0 | **9** | **10** |
+
+The last row holds the column sums; "prod." is the product $(x_t - \bar x)(y_t - \bar y)$. Averages: $\bar x = 15/5 = 3$ and $\bar y = 20/5 = 4$.
+
+::: {.numq answer="0.9" tol="0.001"}
+Use the column sums: what is the OLS slope $\hat\beta_1$?
+
+::: {.explain}
+$\hat\beta_1 = 9/10 = 0.9$. One extra point of money growth last quarter goes with 0.9 extra points of output growth this quarter, on average.
+:::
+:::
+
+::: {.numq answer="1.3" tol="0.001"}
+Now the intercept: $\hat\beta_0 = \bar y - \hat\beta_1\bar x = {}$?
+
+::: {.explain}
+$\hat\beta_0 = 4 - 0.9 \times 3 = 4 - 2.7 = 1.3$. The fitted line is $\hat y_t = 1.3 + 0.9\,x_t$.
+:::
+:::
+:::::
+
+::::: {.step}
+## 5. Is the slope "real"? Standard errors and the t-test
+
+Our five points are one **sample**. A different five quarters would give a different $\hat\beta_1$. So we ask: could the true slope be **zero**,
+with 0.9 just luck?
+
+**Step 1: residuals.** The fitted value is $\hat y_t = 1.3 + 0.9x_t$, and the residual is $\hat e_t = y_t - \hat y_t$ (here $x_t = m_{t-1}$, as before):
+
+| $t$ | $x_t$ | $y_t$ | $\hat y_t$ | $\hat e_t$ | $\hat e_t^{\,2}$ |
+|---|---|---|---|---|---|
+| 1 | 1 | 2 | 2.2 | −0.2 | 0.04 |
+| 2 | 2 | 3 | 3.1 | −0.1 | 0.01 |
+| 3 | 3 | 5 | 4.0 | 1.0 | 1.00 |
+| 4 | 4 | 4 | 4.9 | −0.9 | 0.81 |
+| 5 | 5 | 6 | 5.8 | 0.2 | 0.04 |
+| **sum** | | | | **0** | **1.90** |
+
+The residuals sum to zero: that's the first condition $\partial S/\partial\beta_0 = 0$ at work (Verbeek 2017, p. 9). The **sum of squared
+residuals** is $S_1 = 1.90$.
+
+**Step 2: the error variance.** Estimate how big the errors typically are (Verbeek 2017, eq. 2.35, p. 18):
+
+$$
+\begin{aligned} s^2 &= \frac{\sum_t \hat e_t^{\,2}}{N - K} = \frac{1.90}{5 - 2} = 0.633\\ s &= \sqrt{0.633} = 0.796\end{aligned}
+$$
+
+$K$ is the number of estimated coefficients (here 2: $\beta_0$ and $\beta_1$). We divide by $N - K$, the **degrees of freedom**, not by $N$:
+OLS chose $K$ coefficients to make the residuals small, so the residuals understate the true errors, and dividing by a smaller number corrects for that.
+
+**Step 3: the standard error of the slope.** For a regression with one regressor:
+
+$$
+\begin{aligned}\text{se}(\hat\beta_1) &= \frac{s}{\sqrt{\sum_t (x_t - \bar x)^2}}\\ &= \frac{0.796}{\sqrt{10}} = 0.252\end{aligned}
+$$
+
+The **standard error** measures how much $\hat\beta_1$ would vary across samples. It's smaller when the errors are small ($s$ small) and when
+$x$ varies a lot (big denominator: more spread in $x$ pins the slope down better).
+
+**Step 4: the t-statistic** (Verbeek 2017, §2.5.1, pp. 23–24). To test $H_0: \beta_1 = 0$ (the **null hypothesis**, "no relationship"):
+
+$$
+t = \frac{\hat\beta_1 - 0}{\text{se}(\hat\beta_1)} = \frac{0.9}{0.252} = 3.58
+$$
+
+$t$ counts how many standard errors the estimate is away from zero. If $H_0$ is true, $t$ follows a **t distribution with $N - K$ degrees of
+freedom**. We reject $H_0$ at the 5% level if $|t|$ exceeds the **critical value**, the number that $|t|$ exceeds only 5% of the time when $H_0$ is true.
+
+- In large samples the critical value is **1.96** (the normal distribution).
+- In small samples it's bigger, because $s$ is itself noisy. With $N - K = 3$ it is **3.18**.
+
+Here $3.58 > 3.18$, so we **reject** $H_0$: the slope is **statistically significant** at 5%.
+
+**Step 5: the p-value** (Verbeek 2017, §2.5.7, pp. 30–31). The **p-value** is the probability, *if $H_0$ were true*, of getting a test statistic
+at least as extreme as the one we got. Here p = 0.037. **Rule:** p < 0.05 ⇔ reject at 5%. Same decision as comparing $t$ with the critical value.
+
+::: {.callout-warning}
+## Common mistake: what a p-value is not
+A p-value of 0.037 does **not** mean "there's a 3.7% chance that $H_0$ is true". It is the probability of data this extreme **given** $H_0$,
+not the probability of $H_0$ given the data (Verbeek 2017, p. 31). And "significant" means "unlikely to be zero", not "large" or "important".
+:::
+
+::: {.mcq answer="1"}
+Another regression gives $t = 1.5$ with 200 observations. At the 5% level you…
+
+- can't reject $H_0$: the estimate is less than 1.96 standard errors from zero
+- reject $H_0$: the estimate is positive
+- reject $H_0$: 200 observations is a large sample
+- accept that the true coefficient is exactly zero
+
+::: {.explain}
+$|t| = 1.5 < 1.96$: can't reject. Note the wording: "can't reject" is **not** "the coefficient is zero". The data just aren't precise enough to
+tell it apart from zero (Verbeek 2017, p. 31).
+:::
+:::
+:::::
+
+::::: {.step}
+## 6. The Granger regression
+
+Now the real thing. Sims (1972) brought **Granger causality** (Granger 1969) into the money–output debate (slides; Walsh 2017, p. 13).
+Regress output on its **own past**, the **past of money**, and the past of other variables:
+
+$$
+\begin{aligned} y_t = y_0 &+ \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i}\\ &+ \sum_{i=1}^{p} c_i\, z_{t-i} + e_t \end{aligned} \tag{1.2}
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $y_t$ | real output this quarter (log level, or log first difference = growth rate) |
+| $y_0$ | the constant (intercept). Not output in period 0! |
+| $m_{t-i}$ | money $i$ quarters ago; $a_i$ is its coefficient |
+| $y_{t-i}$ | output's own past; $b_i$ is its coefficient |
+| $z_{t-i}$ | other variables' past (e.g. prices, an interest rate); $c_i$ are their coefficients |
+| $p$ | number of lags (4 for quarterly data = one year) |
+| $e_t$ | the error: what nothing in the past predicts |
+
+**Unpacking the sums.** With $p = 2$ and no $z$, equation (1.2) is just
+
+$$
+\begin{aligned} y_t = y_0 &+ a_1 m_{t-1} + a_2 m_{t-2}\\ &+ b_1 y_{t-1} + b_2 y_{t-2} + e_t\end{aligned}
+$$
+
+It's an ordinary regression like section 4, only with more regressors: each lag is one column. Here's the data frame OLS actually uses
+(illustrative numbers):
+
+| $t$ | $y_t$ | $m_{t-1}$ | $m_{t-2}$ | $y_{t-1}$ | $y_{t-2}$ |
+|---|---|---|---|---|---|
+| 1 | 0.5 | NA | NA | NA | NA |
+| 2 | 0.8 | 1.2 | NA | 0.5 | NA |
+| 3 | 1.1 | 0.9 | 1.2 | 0.8 | 0.5 |
+| 4 | 0.7 | 0.4 | 0.9 | 1.1 | 0.8 |
+| 5 | 0.2 | −0.3 | 0.4 | 0.7 | 1.1 |
+
+Rows 1 and 2 have missing lags, so OLS drops them: **with $p$ lags you lose the first $p$ observations.**
+
+::: {.numq answer="9" tol="0.001"}
+With $p = 4$ lags of money and of output and no $z$, how many coefficients does equation (1.2) estimate (count the constant)?
+
+::: {.explain}
+1 constant + 4 money lags ($a_1$–$a_4$) + 4 output lags ($b_1$–$b_4$) = **9**. So $K = 9$.
+:::
+:::
+
+**Why include output's own past?** Output is **persistent**: a good quarter tends to follow a good quarter. If we left out $y_{t-1}, \dots$,
+money's lags could look useful just because money is correlated with past output, which already predicts $y_t$. The $b_i$ terms soak up
+everything output's own history tells us, so the $a_i$ only get credit for **new** information.
+
+**Levels or growth rates?** Some studies use **log levels** ($\ln Y_t$, often with a time trend), others **log first differences**
+$\Delta\ln Y_t = \ln Y_t - \ln Y_{t-1}$, which is approximately the **growth rate**. For example, if $Y$ goes from 100 to 102,
+$\ln 102 - \ln 100 = 0.0198 \approx 2\%$. The choice matters for the results (see section 9).
+
+**The definition** (Walsh 2017, p. 13; Verbeek 2017, p. 363): $m$ **Granger-causes** $y$ if lagged values of $m$ have **marginal predictive
+content** for $y$: they help predict $y$ *beyond* what past $y$ (and $z$) already tell us. The test is
+
+$$
+H_0: a_1 = a_2 = \dots = a_p = 0
+$$
+
+(in words: money's lags add nothing)
+
+against $H_1$: at least one $a_i \neq 0$.
+:::::
+
+::::: {.step}
+## 7. Testing several coefficients at once: the F-test
+
+$H_0$ restricts $p$ coefficients **jointly**. Why not run a t-test on each $a_i$?
+
+- With $p$ separate tests at 5%, the chance of at least one false "significant" is well above 5%.
+- Money's lags are usually **correlated with each other**, so each one's separate contribution can look small even when together they matter
+  a lot. Individual t-tests can all fail to reject while the joint test rejects (and the reverse can happen too) (Verbeek 2017, p. 27).
+
+**The idea of the F-test** (Verbeek 2017, §2.5.4, pp. 26–27): estimate the model twice and compare the fit.
+
+- **Unrestricted** model: all regressors, including money's lags. Sum of squared residuals $S_1$.
+- **Restricted** model: impose $H_0$, i.e. drop money's lags. Sum of squared residuals $S_0$.
+
+Dropping regressors can only make the fit worse, so $S_0 \ge S_1$. The question is whether it gets **much** worse:
+
+$$
+F = \frac{(S_0 - S_1)/J}{S_1/(N - K)}
+$$
+
+| Piece | Meaning |
+|---|---|
+| $S_0 - S_1$ | how much worse the fit gets without money's lags |
+| $J$ | the number of restrictions (here $J = p$) |
+| $S_1/(N - K)$ | the error variance $s^2$ of the unrestricted model, as in section 5 |
+| $F$ | the loss of fit **per restriction**, measured in units of error variance |
+
+If $H_0$ is true, $F$ follows an **F distribution with $J$ and $N - K$ degrees of freedom**. Large $F$ ⇒ reject. The critical values are one-sided:
+only large values count against $H_0$.
+
+**Check it on the five-point example.** There $J = 1$ (one slope). The restricted model is "$y_t = \beta_0$ only", whose best fit is
+$\hat\beta_0 = \bar y$, so $S_0 = \sum_t (y_t - \bar y)^2 = 4 + 1 + 1 + 0 + 4 = 10$. With $S_1 = 1.90$, $N - K = 3$:
+
+$$
+\begin{aligned} F &= \frac{(10 - 1.90)/1}{1.90/3} = \frac{8.10}{0.633}\\ &= 12.79 = 3.58^2 = t^2\end{aligned}
+$$
+
+With one restriction, **F is the t-statistic squared** and the two tests agree (Verbeek 2017, p. 30). The F-test generalises the t-test to many restrictions.
+
+**A Granger example** (illustrative numbers). 84 quarters of data, $p = 4$, so $N = 80$ usable quarters and $K = 9$ (from section 6).
+The unrestricted regression has $S_1 = 42.6$; dropping the four money lags gives $S_0 = 50.0$.
+
+::: {.numq answer="3.08" tol="0.01"}
+Compute $F = \dfrac{(S_0 - S_1)/J}{S_1/(N-K)}$ (two decimals).
+
+::: {.explain}
+$J = 4$, $N - K = 80 - 9 = 71$. Numerator: $(50.0 - 42.6)/4 = 7.4/4 = 1.85$. Denominator: $42.6/71 = 0.60$. $F = 1.85/0.60 = 3.08$.
+:::
+:::
+
+The 5% critical value of $F(4, 71)$ is **2.50**, and $3.08 > 2.50$, so we **reject** $H_0$: money Granger-causes output in this sample
+(p = 0.021).
+
+**The χ² (Wald) version.** Software often reports $\chi^2 = J \times F$ instead, compared with a **chi-squared distribution with $J$ degrees of freedom**.
+It's the large-sample version of the same test (Verbeek 2017, eqs. 2.63–2.64, pp. 29–30). Here $\chi^2 = 4 \times 3.08 = 12.3$, against a 5%
+critical value of $\chi^2_4 = 9.49$: reject again (p = 0.015). Stata's `vargranger` reports this χ² form (section 10).
 
 ::: {.callout-warning}
 ## "Granger-causes" ≠ "causes"
-It only means **"helps to predict"**. Christmas cards Granger-cause Christmas.
+It only means **"helps to predict"**. Christmas cards Granger-cause Christmas. Granger causality can also run both ways at once:
+$m$ can Granger-cause $y$ while $y$ Granger-causes $m$ (Verbeek 2017, p. 363).
 :::
-
-**What the literature found:** money generally **does** help predict output, but its predictive power **shrinks when the nominal interest
-rate is included** among the $z$'s. The interest rate seems to carry the information that money was carrying. Once again: interpret with caution.
 :::::
 
 ::::: {.step}
-## Try it: fooling the Granger test
+## 8. Try it: fooling the Granger test
 
-Below is a simulated economy. Money has a **true effect** on output that you choose (set it to 0 = money does nothing).
-Banks may **anticipate** output: they create money today based on output they expect *next* period.
+Below is a simulated economy (simulated data, not real). Three equations generate it:
 
-We then run the Granger regression $y_t = y_0 + a_1 m_{t-1} + b_1 y_{t-1} + e_t$ on 200 quarters of data.
+$$
+\begin{aligned}
+y_t &= 0.7\,y_{t-1} + \beta\, m_{t-1} + s_t\\
+i_t &= A\, s_{t+1} + 0.5\,y_t + 0.5\,u_t\\
+m_t &= i_t + 0.7\,w_t
+\end{aligned}
+$$
+
+In words: output is persistent and gets money's true effect $\beta$ plus news $s_t$; the interest rate $i_t$ reacts to output and to
+**next** quarter's news; money is the rate plus noise.
+
+- $s_t$ is **news** that hits output in quarter $t$; $u_t$ and $w_t$ are pure noise. All are random draws with mean 0 and variance 1.
+- $\beta$ is money's **true** causal effect on output. At $\beta = 0$, money does nothing.
+- $A$ is **anticipation**: with $A = 0.8$, banks and the central bank see next quarter's news $s_{t+1}$ a quarter early, and the rate and money
+  move on it. With $A = 0$ they don't.
+
+We run the Granger test on 200 quarters with $p = 4$: unrestricted = 4 lags of $y$ and of $m$ (plus 4 lags of $i$ if you include the rate as $z$),
+restricted = the same without money's lags.
 
 ::: {.widget}
 ```{ojs}
-import {rng, randn, olsFull} from "../../js/helpers.js"
-viewof beta = Inputs.range([0, 0.5], {value: 0, step: 0.05, label: "True effect of money on output"})
-viewof anticip = Inputs.toggle({label: "Banks anticipate output", value: true})
-viewof seedG = Inputs.range([1, 50], {value: 3, step: 1, label: "Random sample #"})
-sim = {
-  const z = randn(rng(seedG)), n = 201;
-  const s = d3.range(n + 1).map(() => z());          // "news" shocks to output
-  const w = d3.range(n + 1).map(() => z());          // other money noise
-  const y = [0], m = [0];
-  for (let t = 1; t <= n; t++) {
-    y[t] = 0.7 * y[t - 1] + beta * m[t - 1] + s[t];
-    // banks lend based on output they expect next period (they see next period's news if anticipating)
-    m[t] = 0.8 * (0.7 * y[t] + (anticip ? s[t + 1] : 0)) + 0.6 * w[t];
-  }
-  return {y, m};
-}
-reg = {
-  const Y = [], X = [];
-  for (let t = 1; t < sim.y.length; t++) { Y.push(sim.y[t]); X.push([sim.m[t - 1], sim.y[t - 1]]); }
-  return olsFull(Y, X);
-}
+import {grangerSim} from "../../js/helpers.js"
+viewof beta = Inputs.range([0, 0.5], {value: 0, step: 0.05, label: "β: true effect of money"})
+viewof anticip = Inputs.toggle({label: "Anticipation (A = 0.8)", value: true})
+viewof withRate = Inputs.toggle({label: "Include the interest rate as z", value: false})
+viewof seedG = Inputs.range([1, 50], {value: 1, step: 1, label: "Random sample #"})
+```
+
+```{ojs}
+sim = grangerSim(seedG, beta, anticip, withRate)
+```
+
+```{ojs}
 Plot.plot({
-  width: 640, height: 220, grid: true, x: {label: "quarter →"}, y: {label: "↑ deviation"},
-  color: {legend: true, domain: ["output y", "money m"], range: ["#212529", "#4c6ef5"]},
+  width: 640, height: 220, grid: true, color: {legend: true, domain: ["output y", "money m"], range: ["#e8590c", "#4c6ef5"]},
+  x: {label: "quarter →"}, y: {label: "↑ deviation"}, style: {background: "transparent", color: "var(--lab-ink, currentColor)"},
   marks: [
-    Plot.line(sim.y.slice(0, 80), {x: (d, i) => i, y: d => d, stroke: () => "output y"}),
-    Plot.line(sim.m.slice(0, 80), {x: (d, i) => i, y: d => d, stroke: () => "money m"})
+    Plot.line(sim.y, {x: (d, i) => i, y: d => d, stroke: () => "output y"}),
+    Plot.line(sim.m, {x: (d, i) => i, y: d => d, stroke: () => "money m"})
   ]
 })
-md`Estimated $a_1$ (coefficient on $m_{t-1}$) = **${reg.b[1].toFixed(3)}**, t-statistic = **${reg.t[1].toFixed(2)}** →
-${Math.abs(reg.t[1]) > 1.96 ? "**money Granger-causes output** ✅" : "**no Granger causality** ❌"} (5% level)`
+```
+
+```{ojs}
+md`Restricted S₀ = **${sim.S0.toFixed(1)}**, unrestricted S₁ = **${sim.S1.toFixed(1)}**, J = 4, N − K = ${sim.n - sim.K}.
+F = **${sim.F.toFixed(2)}**, p = **${sim.pv < 0.001 ? "< 0.001" : sim.pv.toFixed(3)}** →
+${sim.pv < 0.05 ? "**reject H₀: money Granger-causes output** ✅" : "**can't reject H₀: no Granger causality** ❌"} (5% level)`
 ```
 :::
 
-**Experiment:** leave the true effect at **0** with anticipation **on**. The test says money Granger-causes output even though money does
-*nothing*. Turn anticipation **off** and the "effect" disappears. The test caught *predictive* information, not causation.
+**Experiments:**
+
+1. $\beta = 0$, anticipation **on**, rate **off**: the test rejects strongly, even though money does **nothing**. Money's lags carry the news.
+2. Turn anticipation **off**: the "effect" disappears (in most samples).
+3. Anticipation back **on**, and **include the rate**: money's predictive power vanishes. The rate already carries the news, and money is just
+   the rate plus noise. This mirrors what Sims (1980) found in real data (next section).
+4. Set $\beta = 0.3$: now money really matters, and the test rejects with or without the rate.
+5. With $\beta = 0$ and anticipation off, click through the 50 samples: a few still reject (7 of the 50 here). That's the **false-positive rate**:
+   when $H_0$ is true, a 5% test rejects in about 1 sample in 20 in the long run, and 50 samples is a short run.
 
 ::: {.mcq answer="4"}
-With the true effect at 0 and anticipation on, why is $a_1$ significant?
+With $\beta = 0$, anticipation on and the rate excluded, why is $F$ so large?
 
 - Because money really affects output
-- Because of a programming error
 - Because 200 observations is too few
-- Because $m_{t-1}$ contains the banks' information about the shock that hits $y_t$
+- Because four lags are too many
+- Because $m_{t-1}$ contains information about the news $s_t$ that hits $y_t$
 
 ::: {.explain}
-Banks set $m_{t-1}$ partly based on the news that will hit output at $t$. So $m_{t-1}$ **predicts** $y_t$. That's Granger causality without true causality: King and Plosser's reverse causality.
+$m_{t-1} = i_{t-1} + \text{noise}$, and $i_{t-1}$ includes $0.8\,s_t$: money moved on the news a quarter before it hit output. So $m_{t-1}$ **predicts** $y_t$.
+That's Granger causality without true causality: the King–Plosser reverse-causality story in equations.
 :::
 :::
 :::::
 
 ::::: {.step}
-## The Mozambique exercise (concept only)
+## 9. What the literature found
 
-The slides ask you to test, with quarterly Mozambique data 1997–2015 (variables in first differences, 4 lags), whether **M2 Granger-causes GDP or CPI**.
-In Stata this is `var` followed by `vargranger`.
+Walsh (2017, pp. 13–14) reviews the Granger evidence. The slides' summary: *money generally helps predict output, but the effect shrinks when a
+nominal interest rate is included. Interpret causality with caution.*
 
-**How to read the output:** for each equation (e.g. the GDP equation), `vargranger` reports a test of
-$H_0$: *"all 4 lags of M2 have zero coefficients in the GDP equation"*.
+| Study | Setup → finding |
+|---|---|
+| Sims (1972) | US, log levels; nominal GNP; M1 and the monetary base → money Granger-causes GNP |
+| Sims (1980) | industrial production; $z$ = log prices **and an interest rate** → money's share of output variation falls sharply |
+| Eichenbaum and Singleton (1986) | log **first differences** instead of log levels with a trend → money looks less important |
+| Stock and Watson (1989) | careful treatment of trends → money **does** help predict output, even with prices and a rate included |
+| B. Friedman and Kuttner (1992) | other money definitions and samples → the relationship is **unstable** and "deteriorated in the 1990s" |
+| Bernanke and Blinder (1992) | interest rates vs money → the federal funds rate "dominates both money and the bill and bond rates in forecasting real variables" |
 
-- p-value **< 0.05** → reject $H_0$ → M2 Granger-causes GDP (it helps predict GDP).
-- p-value **≥ 0.05** → can't reject → no evidence that M2 helps predict GDP.
+**How to read this.** One interpretation of Sims (1980): in the US, a **short-term interest rate**, not money, is the better measure of what
+monetary policy is doing (Walsh 2017, p. 14). Once the rate is in the regression, money's lags carry little extra information. That's exactly
+experiment 3 in the widget. And the results depend on choices: levels or differences, lag length, which $z$'s (Walsh 2017, p. 14).
 
-And whatever you find, add the caveat: **predictive, not structural, causality** (reverse causality, omitted interest rate).
+::: {.mcq answer="3"}
+Bernanke and Blinder (1992) found the federal funds rate beats money at forecasting output. What does that suggest for measuring monetary policy?
+
+- Money is the best indicator of policy
+- Granger tests can't be run with interest rates
+- The policy rate is a better indicator of policy actions than money
+- Monetary policy has no effect on output
+
+::: {.explain}
+The Fed sets the funds rate, so it reflects policy actions more directly than the money stock, which also moves with bank behaviour and money demand.
+(It still doesn't prove causation: the rate also reacts to the economy.)
+:::
+:::
+
+Barro's anticipated-vs-unanticipated money regressions (Walsh 2017, p. 14) are the subject of the next page, 1.4.
 :::::
 
 ::::: {.step}
-## Summary
+## 10. The Mozambique exercise: reading `vargranger`
+
+The slides ask you to test, with quarterly Mozambique data 1997–2015 (log GDP, log M2, log CPI, the money-market rate TJ2), whether **M2
+Granger-causes GDP or CPI**. Use the variables in first differences with 4 lags: estimate a VAR with `var`, then run `vargranger`.
+(A VAR is a system of Granger-type regressions, one for each variable. It's the subject of 1.5.)
+
+`vargranger` prints one line per (equation, excluded variable). Here's the **shape** of the output for a VAR in D.GDP, D.M2 and D.CPI (the "D." means first difference), with **illustrative numbers** (not the real results):
+
+| Eq. | Excluded | chi2 | df | Prob |
+|---|---|---|---|---|
+| D.GDP | D.M2 | 4.70 | 4 | 0.319 |
+| D.GDP | D.CPI | 2.10 | 4 | 0.717 |
+| D.GDP | ALL | 7.90 | 8 | 0.443 |
+| D.CPI | D.M2 | 14.20 | 4 | 0.007 |
+
+How to read a line, e.g. the first one: *in the GDP equation, test $H_0$: all 4 lags of M2 have zero coefficients.*
+
+- **chi2** is the Wald statistic $J \times F$ from section 7. **df** = $J$ = the number of restrictions = 4 lags.
+- **Eq.** is the equation (Stata: "Equation"). **Prob** (Stata's header is "Prob > chi2") is the p-value. < 0.05 → reject → M2 Granger-causes GDP. ≥ 0.05 → no evidence that M2 helps predict GDP.
+- **ALL** tests all the other variables' lags together ($J = 8$: 4 lags × 2 variables).
+
+::: {.mcq answer="2"}
+In the illustrative table, what do you conclude about money?
+
+- M2 Granger-causes both GDP and CPI
+- M2 helps predict CPI (p = 0.007) but there's no evidence it helps predict GDP (p = 0.319)
+- M2 causes inflation
+- GDP Granger-causes M2
+
+::: {.explain}
+GDP equation: p = 0.319 ≥ 0.05, can't reject. CPI equation: p = 0.007 < 0.05, reject. "GDP Granger-causes M2" would be a line with
+Equation = D.M2, Excluded = D.GDP, which isn't shown. And "causes" is too strong: predictive, not structural, causality.
+:::
+:::
+
+::: {.numq answer="3.55" tol="0.01"}
+For the D.CPI / D.M2 line, $\chi^2 = 14.20$ with $J = 4$ restrictions. What is the equivalent $F = \chi^2/J$? (Two decimals.)
+
+::: {.explain}
+$F = 14.20/4 = 3.55$. Compared with the 5% critical value of $F(4, \cdot)$, about 2.5 in samples this size, it rejects too: the same verdict as the χ² p-value of 0.007.
+:::
+:::
+
+Whatever you find, add the caveats: **predictive, not structural, causality** (reverse causality, as in section 3), and money's role may shrink
+once the **interest rate** is in (section 9).
+:::::
+
+::::: {.step}
+## 11. Exam link
+
+The 2018 exam has no direct Granger question (its Question 1 is on anticipated policy and the Lucas critique: page 1.4). The slides' Mozambique
+exercise above is the course's Granger practice. Here is a practice question in the exam's style (not from the exam):
+
+> *Explain the concept of Granger causality, how it is tested, and why finding that money Granger-causes output does not prove that monetary policy affects output.*
+
+::: {.callout-tip collapse="true"}
+## Model answer
+1. **Definition.** $m$ Granger-causes $y$ if past values of $m$ help predict $y$ beyond what past $y$ (and other variables $z$) already predict.
+2. **Test.** Estimate $y_t = y_0 + \sum_{i=1}^p a_i m_{t-i} + \sum_{i=1}^p b_i y_{t-i} + \sum_{i=1}^p c_i z_{t-i} + e_t$ by OLS and test
+   $H_0: a_1 = \dots = a_p = 0$ jointly with an F-test (or a χ²/Wald test): compare the fit with and without money's lags. Reject if p < 0.05.
+3. **Why it isn't causality.** (a) **Reverse causality / anticipation** (King and Plosser 1984): banks expand credit and money ahead of expected
+   expansions, so money leads output without causing it; inside money tracks output more closely than outside money. (b) **Omitted variables**:
+   money's predictive power falls when an interest rate is included (Sims 1980), so money may just proxy for the policy rate. (c) **Sensitivity**
+   to levels vs differences and lag length (Eichenbaum and Singleton 1986; Stock and Watson 1989).
+4. **Conclusion.** Granger causality is **predictive**, not structural, causality. Identifying causal effects of policy needs identified shocks (VARs, 1.5–1.6).
+:::
+:::::
+
+::::: {.step}
+## 12. Summary
 
 ::: {.takeaways}
-- Friedman and Schwartz (1963): money moves **before** output, "after long and variable lags".
-- King and Plosser (1984): **reverse causality**. Expected expansion → bank credit → money ↑ before output ↑.
-- **Granger causality:** $m$ Granger-causes $y$ if lags of $m$ help predict $y$. Test $H_0: a_1=\dots=a_p=0$.
-- Money helps predict output, but less once the **interest rate** is included. Predictive ≠ causal.
+- **Friedman and Schwartz (1963):** money growth **leads** output, "after long and variable lags". The lead weakens after the early 1980s.
+- **King and Plosser (1984):** reverse causality. Expected expansion → bank credit → money ↑ before output ↑. Inside money tracks output more than outside money.
+- **OLS** picks coefficients to minimise the sum of squared residuals; $\hat\beta_1 = \sum(x-\bar x)(y-\bar y)/\sum(x-\bar x)^2$.
+  $t = \hat\beta/\text{se}(\hat\beta)$; reject $H_0: \beta = 0$ if $|t|$ > critical value (1.96 in large samples), i.e. p < 0.05.
+- **Granger causality:** $m$ Granger-causes $y$ if lags of $m$ help predict $y$. Test $H_0: a_1 = \dots = a_p = 0$ with
+  $F = \frac{(S_0-S_1)/J}{S_1/(N-K)}$, or $\chi^2 = J \cdot F$.
+- Money helps predict output, but less once the **interest rate** is included. **Predictive ≠ causal.**
 :::
 
-*Sources: Lecture 1 slides (Lagoa), "Friedman and Schwartz's evidence", "Granger causality"; Walsh (2017), ch. 1.3.1–1.3.2.*
+**Key equations**
+
+$$
+\begin{aligned} y_t &= y_0 + \sum_{i=1}^{p} a_i m_{t-i} + \sum_{i=1}^{p} b_i y_{t-i}\\ &\quad + \sum_{i=1}^{p} c_i z_{t-i} + e_t\\
+H_0 &: a_1 = \dots = a_p = 0\\
+F &= \frac{(S_0 - S_1)/J}{S_1/(N-K)} \end{aligned}
+$$
+
+*Sources: Lecture 1 slides (Lagoa), "Friedman and Schwartz's (1963) evidence", "Granger causality", "Exercise"; Walsh (2017),
+*Monetary Theory and Policy*, 4th ed., ch. 1, §1.3.1–1.3.2, pp. 9–14; Verbeek (2017), *A Guide to Modern Econometrics*, 5th ed., §2.1.2
+(pp. 9–10), §2.3 (p. 18), §2.5.1 (pp. 23–24), §2.5.4–2.5.7 (pp. 26–31), §9.4 (p. 363). Critical values and p-values computed with SciPy.*
 
 [Next: 1.4 Anticipated policy and the Lucas critique →](04-lucas.qmd)
 :::::

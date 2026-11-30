@@ -127,3 +127,13 @@ tidylearning repo (dates in brackets are from there); add new ones here.
   (11-17, 11-19) A check run as `node x.mjs $a` gets one argument; the
   CDP error is "Invalid parameters in Emulation.setDeviceMetricsOverride
   {width: null}" (cdp.mjs now names the failing command). (11-25)
+
+## Added 2026-11-30 (1.3 pilot)
+- OJS `md\`…\`` does not render `$…$` math: the reader sees raw `$S_0$`. Use Unicode (S₀, N − K) in OJS strings.
+- Lab strings (dataTable headers, choice labels, recaps) are plain text: `m_{t−1}`, `a_i` show raw. Use Unicode subscripts (mₜ₋₁, aᵢ)
+  and write "β₁-hat", not β̂ (combining hat renders offset).
+- `checks/lib/answers.mjs` only finds OJS answer boxes; notes use `.mcq`/`.numq` from interact.html. Use a per-note checker
+  (pattern: `checks/part1-03-granger-note.mjs`).
+- Display math and tables clip at 390 px without any overflow error; the per-note checker now flags them. Break long equations with
+  `aligned`, keep tables ≤ 6 short columns, move `\text{…}` annotations out of the math.
+- `quarto render <one page>` while preview runs can fail with "lstat … quarto-nav.js": stop preview, render, restart.

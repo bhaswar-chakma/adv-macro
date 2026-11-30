@@ -1,6 +1,6 @@
 ---
 title: "Lab 1.3: Timing and Granger causality"
-subtitle: "A hands-on version of note 1.3, in three short lessons."
+subtitle: "A hands-on version of note 1.3, in six short lessons."
 toc: false
 code-copy: false
 css: ../../../lab.css
@@ -12,9 +12,9 @@ One small step per screen. **Continue** unlocks when the task is done. The full 
 [1.3 Timing and Granger causality](../03-granger.qmd).
 
 ```{ojs}
-import {initLab, choice, numberBox, unlock, clickOrder} from "../../../lab.js"
+import {initLab, choice, numberBox, unlock, clickOrder, sortItems, dataTable} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
-import {rng, randn, olsFull} from "../../../js/helpers.js"
+import {grangerSim} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -23,33 +23,106 @@ initLab(document.getElementById("lab"))
 
 ::::::::: {#lab}
 
-:::: {.screen lesson="1" ltitle="Timing and reverse causality" gate="g1-predict"}
+:::: {.screen lesson="1" ltitle="Timing and lags" gate="g1-predict"}
 ### Predict first
 
-Christmas cards are sent **before** Christmas. Friedman and Schwartz (1963) found that money growth changes **before** output does,
-"after long and variable lags".
+Christmas cards are sent **before** Christmas. Friedman and Schwartz (1963) found that money growth changes **before** output does.
 
 [Does "X happens before Y" prove that X causes Y?]{.task}
 
 ```{ojs}
 choice("g1-predict", [
   {label: "Yes: causes always come before effects", msg: "Causes do come first, but things that come first aren't always causes. Cards don't cause Christmas."},
-  {label: "No: people may act now because they expect Y", ok: true, msg: "Exactly: anticipation. That's King and Plosser's (1984) critique, next."},
+  {label: "No: people may act now because they expect Y", ok: true, msg: "Exactly: anticipation. We'll see how that works for money in lesson 2."},
   {label: "Only if the lag is longer than a year", msg: "The length of the lag doesn't fix the problem: anticipation can work over any horizon."}
 ], {anyUnlocks: true})
 ```
 ::::
 
-:::: {.screen lesson="1" gate="g1-order"}
+:::: {.screen lesson="1" gate="g1-lag"}
+### A lag column
+
+$m_t$ is money in quarter $t$. Its **first lag** $m_{t-1}$ is last quarter's money: the same column shifted down one row.
+Row 1 has no previous quarter, so its lag is missing (NA). Illustrative numbers:
+
+```{ojs}
+dataTable(["t", "mₜ", "mₜ₋₁"], [[1, 0, null], [2, 1, 0], [3, 2, 1], [4, 1, "?"], [5, 0, 1]])
+```
+
+[What is $m_{t-1}$ in row 4?]{.task}
+
+```{ojs}
+numberBox("g1-lag", 2, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "1 is m₄ itself (row 4's own value). The lag is the value from the row above."],
+          [(x) => Math.abs(x - 0) < 0.001, "0 is m₅, the row below. The lag looks back: row 3."]],
+  hint: "Look one row up, in the mₜ column.",
+  explain: "Row 4's lag is row 3's money: m₃ = <b>2</b>.",
+  ok: "m₄₋₁ = m₃ = 2. A lag column is just the column shifted down."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-lead"}
+### Who moves first?
+
+Same money series, now with output $y_t$ and the second lag $m_{t-2}$ (illustrative numbers):
+
+```{ojs}
+dataTable(["t", "mₜ", "mₜ₋₂", "yₜ"], [[3, 2, 0, 0], [4, 1, 1, 1], [5, 0, 2, 2], [6, -1, 1, 1], [7, -2, 0, 0]])
+```
+
+[Output copies money with a delay. By how many quarters does money **lead** output?]{.task}
+
+```{ojs}
+numberBox("g1-lead", 2, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "Compare yₜ with mₜ: y peaks at t = 5, m peaks at t = 3. That's more than one quarter."],
+          [(x) => Math.abs(x + 2) < 0.001, "Money moves first, so its lead is a positive number of quarters."]],
+  hint: "Find which column yₜ matches exactly.",
+  explain: "yₜ equals the mₜ₋₂ column: money leads output by <b>2</b> quarters.",
+  ok: "yₜ = mₜ₋₂: money leads by 2 quarters (output lags money by 2)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-fs"}
+### Friedman and Schwartz (1963)
+
+Using almost 100 years of US data, they found money growth "conform[s] to the reference cycle positively with a long lead": faster money growth
+is followed by output above trend, slowdowns by declines (Walsh 2017, p. 9).
+
+[What did they conclude?]{.task}
+
+```{ojs}
+choice("g1-fs", [
+  {label: "Money growth causes output, after long and variable lags", ok: true, msg: "Yes: a causal reading of the timing. Whether timing justifies that is the question of this lab."},
+  {label: "Output causes money growth", msg: "That's the critique of their reading (King and Plosser), coming in lesson 2."},
+  {label: "Money and output are unrelated", msg: "They found a strong, systematic relation: money leads the cycle."}
+], {explain: "<b>Money growth causes output changes, after long and variable lags.</b>"})
+```
+
+::: {.after}
+Walsh's Figure 1.7 shows the lead in US data up to the early 1980s, then a much weaker pattern after 1982.
+:::
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["mₜ₋₁ is the first lag: the column shifted down one row (first row NA).",
+  "If yₜ = mₜ₋₂, money leads output by 2 quarters.",
+  "Friedman and Schwartz (1963): money growth leads output, \"after long and variable lags\", and they read that as causal.",
+  "Timing alone can't prove causality."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Reverse causality" gate="g2-order"}
 ### Endogenous money (King and Plosser, 1984)
 
-Central banks set the **short-term interest rate**; the **money stock** (mostly bank deposits) is driven by banks too.
-When banks lend, they create new deposits, which is new money.
+Central banks set the **short-term interest rate**. The **money stock** is mostly bank deposits, and banks create new deposits when they lend.
 
 [Click the steps of the reverse-causality story in order.]{.task}
 
 ```{ojs}
-clickOrder("g1-order", {
+clickOrder("g2-order", {
   items: [
     {label: "Money rises", hint: "Money rises because of something banks do first."},
     {label: "Output rises", hint: "The expansion arrives last: that's what makes money look like the cause."},
@@ -57,21 +130,54 @@ clickOrder("g1-order", {
     {label: "Banks expand credit", hint: "Banks act on the expectation before money changes."}
   ],
   order: ["Firms and banks expect an expansion", "Banks expand credit", "Money rises", "Output rises"],
-  ok: "Expected Y↑ → credit↑ → M↑ (now) → Y↑ (later). Money moves first, but output is driving it.",
+  ok: "Expected Y↑ → credit↑ → M↑ (now) → Y↑ (later). Money moves first, but the expected expansion is driving it.",
   explain: "Expectation → bank credit → money → output.",
   start: "Story:"})
 ```
 ::::
 
-:::: {.screen lesson="1" gate="g1-dir"}
+:::: {.screen lesson="2" gate="g2-sort"}
+### Inside and outside money
+
+**Outside money** is a liability of the central bank (it controls it). **Inside money** is a liability of the banking sector (banks create it when they lend).
+
+[Sort each item.]{.task}
+
+```{ojs}
+sortItems("g2-sort", {cats: ["Outside", "Inside"], items: [
+  {text: "Currency (notes and coins)", cat: "Outside", why: "Currency is issued by the central bank.", hint: "Who issues notes and coins? The central bank."},
+  {text: "Banks' reserves at the central bank", cat: "Outside", why: "Reserves are central-bank liabilities.", hint: "Reserves are accounts held at the central bank: its liabilities."},
+  {text: "Checking deposits", cat: "Inside", why: "Deposits are bank liabilities.", hint: "A checking deposit is something your bank owes you."},
+  {text: "Savings deposits", cat: "Inside", why: "Also bank liabilities, created when banks lend.", hint: "Savings deposits are owed by commercial banks, not the central bank."}
+], ok: "Currency and reserves are outside money; deposits are inside money."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-km"}
+### What King and Plosser found
+
+They found that **inside** money (deposits) is more closely correlated with output than **outside** money (currency and reserves) is.
+
+[What does that suggest?]{.task}
+
+```{ojs}
+choice("g2-km", [
+  {label: "The correlation comes mostly from banks responding to the economy", ok: true, msg: "Yes: if policy drove it, outside money (which the central bank controls) should track output best."},
+  {label: "Central-bank actions drive output", msg: "Then outside money, the part the central bank controls, should track output best. It doesn't."},
+  {label: "Money is unrelated to output", msg: "Both parts are related to output; the question is which part is more closely related, and why."}
+], {explain: "Inside money tracks output best, so the correlation mostly reflects <b>banks responding to the economy</b>."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-dir"}
 ### Who causes whom?
 
-In the story you just built: expected expansion → banks expand credit → money rises → output rises.
+In the story: expected expansion → banks expand credit → money rises → output rises.
 
 [In this story, what causes what?]{.task}
 
 ```{ojs}
-choice("g1-dir", [
+choice("g2-dir", [
   {label: "Money causes output", msg: "Money rises first, but only because of the expected expansion. Remove the expectation and money doesn't move."},
   {label: "(Expected) output causes money", ok: true, msg: "Right: reverse causality. Timing alone would get the direction wrong."},
   {label: "Neither is related", msg: "They are related: the expected expansion drives money."}
@@ -79,135 +185,95 @@ choice("g1-dir", [
 ```
 ::::
 
-:::: {.screen lesson="1"}
-### Recap: lesson 1
-
-```{ojs}
-recap(["Friedman and Schwartz (1963): money moves before output.",
-  "King and Plosser (1984): banks create money in anticipation of expansions, so money can lead output without causing it.",
-  "Timing ≠ causality."])
-```
-::::
-
-:::: {.screen lesson="2" ltitle="The Granger test" gate="g2-coef"}
-### The Granger regression
-
-Sims (1972) regressed output on its own past, the past of money, and the past of other variables:
-
-$$\begin{aligned} y_t = y_0 &+ \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i}\\ &+ \sum_{i=1}^{p} c_i\, z_{t-i} + e_t \end{aligned}$$
-
-$m$ **Granger-causes** $y$ if past money helps **predict** $y$ beyond what past $y$ and $z$ already tell us.
-
-[Which coefficients does the test set to zero under the null hypothesis?]{.task}
-
-```{ojs}
-choice("g2-coef", [
-  {label: "all the a_i (on lags of money)", ok: true, msg: "Yes: H₀: a₁ = … = a_p = 0, i.e. money's lags add nothing to the forecast."},
-  {label: "all the b_i (on lags of output)", msg: "The b_i are output's own past. We keep them: the question is whether money adds anything beyond them."},
-  {label: "all the c_i (on other variables)", msg: "The c_i are controls. The test is about money's lags."},
-  {label: "the constant y₀", msg: "The constant says nothing about money."}
-], {explain: "H₀: <b>a₁ = a₂ = … = a_p = 0</b>."})
-```
-::::
-
-:::: {.screen lesson="2" gate="g2-p"}
-### How many restrictions?
-
-$H_0: a_1 = a_2 = \dots = a_p = 0$ is tested jointly with an **F-test**. With quarterly data, a common choice is $p = 4$ lags (one year).
-
-[With $p = 4$ lags of money, how many coefficients does $H_0$ set to zero?]{.task}
-
-```{ojs}
-numberBox("g2-p", 4, 0.001, {
-  hints: [[(x) => Math.abs(x - 8) < 0.001, "Only money's lags are restricted (a₁…a₄), not output's (b₁…b₄)."],
-          [(x) => Math.abs(x - 1) < 0.001, "It's a joint test of all the money lags at once."],
-          [(x) => Math.abs(x - 12) < 0.001, "Only the a's: output's and z's lags stay in."]],
-  hint: "Count a₁, …, a_p.",
-  explain: "a₁, a₂, a₃, a₄: <b>4</b> restrictions.",
-  ok: "4 restrictions: a₁ = a₂ = a₃ = a₄ = 0."})
-```
-::::
-
-:::: {.screen lesson="2" gate="g2-pval"}
-### Reading the result
-
-The F-test for $H_0: a_1 = \dots = a_4 = 0$ gives a **p-value of 0.01**. (The p-value is the probability of an F this large if $H_0$ were true; below 0.05 we reject.)
-
-[What do you conclude?]{.task}
-
-```{ojs}
-choice("g2-pval", [
-  {label: "Reject H₀: money Granger-causes output", ok: true, msg: "Yes. But remember: that means money helps predict output, not that it causes it."},
-  {label: "Don't reject H₀: money doesn't help predict output", msg: "0.01 < 0.05, so we do reject H₀."},
-  {label: "Money causes output", msg: "Careful: rejecting H₀ shows predictive power only (Christmas cards Granger-cause Christmas)."}
-], {explain: "p = 0.01 < 0.05: <b>reject H₀</b>. Money helps predict output."})
-```
-::::
-
-:::: {.screen lesson="2" gate="g7-sim"}
-### Fool the test
-
-A simulated economy where **banks anticipate output**: money today responds to news that hits output next quarter.
-You choose money's **true** effect on output. We run $y_t = y_0 + a_1 m_{t-1} + b_1 y_{t-1} + e_t$ on 200 quarters (|t| > 1.96 means significant at 5%).
-
-[Set the true effect of money to 0 and read the test result.]{.task}
-
-```{ojs}
-sliderGate("g7-sim", {label: "True effect of money on output", min: 0, max: 0.5, step: 0.05, value: 0.3, digits: 2,
-  readout: (beta) => {
-    const z = randn(rng(3)), n = 201, s = d3.range(n + 1).map(() => z()), w = d3.range(n + 1).map(() => z()), y = [0], m = [0];
-    for (let t = 1; t <= n; t++) { y[t] = 0.7 * y[t - 1] + beta * m[t - 1] + s[t]; m[t] = 0.8 * (0.7 * y[t] + s[t + 1]) + 0.6 * w[t]; }
-    const Y = [], X = []; for (let t = 1; t < y.length; t++) { Y.push(y[t]); X.push([m[t - 1], y[t - 1]]); }
-    const r = olsFull(Y, X);
-    return `a₁ = <b>${r.b[1].toFixed(2)}</b>, t = <b>${r.t[1].toFixed(1)}</b> → ${Math.abs(r.t[1]) > 1.96 ? "money <b>Granger-causes</b> output" : "no Granger causality"}`;
-  },
-  test: (beta) => beta === 0,
-  hint: () => "Money still has a true effect here. Slide it all the way to 0.",
-  ok: "Even with zero true effect, the test says money Granger-causes output (t ≈ 20): money carries the banks' information about next quarter's output."})
-```
-::::
-
-:::: {.screen lesson="2" gate="g2-rate"}
-### Adding the interest rate
-
-In real data, money helps predict output, but **its predictive power shrinks when the nominal interest rate is added** to the $z$'s.
-
-[What does that suggest?]{.task}
-
-```{ojs}
-choice("g2-rate", [
-  {label: "The interest rate carries much of the information money was carrying", ok: true, msg: "Yes: once the rate is in, money's lags add less. Another reason to read Granger results with caution."},
-  {label: "Interest rates don't matter", msg: "The opposite: adding the rate changes the result, so it matters for prediction."},
-  {label: "The test is broken", msg: "The test works; it measures predictive content, and that content overlaps between money and rates."}
-], {explain: "The <b>interest rate</b> holds much of the predictive information."})
-```
-::::
-
 :::: {.screen lesson="2"}
 ### Recap: lesson 2
 
 ```{ojs}
-recap(["Granger regression: y on lags of y, m and z. Test H₀: all a_i = 0 (an F-test, p restrictions).",
-  "p < 0.05: reject, so money Granger-causes output: it helps predict, which is not the same as causing.",
-  "Anticipation can make money Granger-cause output with zero true effect.",
-  "Money's predictive power shrinks once the interest rate is included."])
+recap(["When the central bank sets an interest rate, money is endogenous: banks create it by lending.",
+  "Banks lend ahead of expected booms, so money can lead output without causing it.",
+  "Inside money (deposits) tracks output more than outside money (currency, reserves): evidence of banks responding.",
+  "Next: a statistical test of \"helps predict\". First we need regressions."])
 ```
 ::::
 
-:::: {.screen lesson="3" ltitle="Reading vargranger output" gate="g3-moz"}
-### The Mozambique exercise
+:::: {.screen lesson="3" ltitle="A regression by hand" gate="g3-sq"}
+### Least squares
 
-Slide exercise: quarterly Mozambique data 1997–2015, variables in **first differences**, **4 lags**: estimate a VAR, then run `vargranger` in Stata.
-Suppose the line for the GDP equation, excluded variable M2, shows **p = 0.32**.
+A regression line $\hat y_t = \beta_0 + \beta_1 x_t$ predicts $y$ from $x$. **OLS** picks $\beta_0, \beta_1$ to minimise the
+**sum of squared residuals** $S = \sum_t (y_t - \beta_0 - \beta_1 x_t)^2$.
 
-[What do you conclude?]{.task}
+[Why square the residuals before adding them?]{.task}
 
 ```{ojs}
-choice("g3-moz", [
-  {label: "M2 Granger-causes GDP", msg: "0.32 > 0.05, so we can't reject H₀ that the 4 lags of M2 are all zero."},
-  {label: "No evidence that M2 helps predict GDP", ok: true, msg: "Right: we can't reject H₀. (And even a rejection would only show predictive content.)"},
-  {label: "GDP Granger-causes M2", msg: "That's a different line (the M2 equation, excluding GDP). This line tests M2's lags in the GDP equation."}
-], {explain: "p = 0.32 ≥ 0.05: <b>can't reject H₀</b>, no evidence that M2 Granger-causes GDP."})
+choice("g3-sq", [
+  {label: "So misses above and below the line don't cancel out", ok: true, msg: "Yes: +1 and −1 would add to 0. Squared, both count, and big misses count a lot."},
+  {label: "To make the numbers bigger", msg: "Size isn't the point: without squaring, misses above (+) and below (−) the line would cancel."},
+  {label: "Because residuals are always negative", msg: "Residuals can be positive or negative. That's exactly why we square them."}
+], {explain: "Squares stop <b>positive and negative misses from cancelling</b>."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-ybar"}
+### Five quarters of data
+
+$x_t = m_{t-1}$ is last quarter's money growth, $y_t$ is output growth (illustrative numbers).
+
+```{ojs}
+dataTable(["t", "xₜ", "yₜ"], [[1, 1, 2], [2, 2, 3], [3, 3, 5], [4, 4, 4], [5, 5, 6]])
+```
+
+The average of $x$ is $\bar x = (1+2+3+4+5)/5 = 3$.
+
+[What is the average of $y$, $\bar y$?]{.task}
+
+```{ojs}
+numberBox("g3-ybar", 4, 0.001, {
+  hints: [[(x) => Math.abs(x - 20) < 0.001, "20 is the sum. Divide by the number of quarters, 5."],
+          [(x) => Math.abs(x - 5) < 0.001, "5 is just y₃, one quarter. The average is the sum divided by 5."]],
+  hint: "Add the y's, divide by 5.",
+  explain: "(2 + 3 + 5 + 4 + 6)/5 = 20/5 = <b>4</b>.",
+  ok: "ȳ = 20/5 = 4."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-b1"}
+### The slope
+
+$$\hat\beta_1 = \frac{\sum_t (x_t - \bar x)(y_t - \bar y)}{\sum_t (x_t - \bar x)^2}$$
+
+The numerator measures how $x$ and $y$ move together, the denominator how much $x$ varies. With $\bar x = 3$, $\bar y = 4$:
+
+```{ojs}
+dataTable(["t", "x−x̄", "y−ȳ", "product", "(x−x̄)²"], [[1, -2, -2, 4, 4], [2, -1, -1, 1, 1], [3, 0, 1, 0, 0], [4, 1, 0, 0, 1], [5, 2, 2, 4, 4], ["sum", 0, 0, 9, 10]])
+```
+
+[Compute $\hat\beta_1$.]{.task}
+
+```{ojs}
+numberBox("g3-b1", 0.9, 0.001, {
+  hints: [[(x) => Math.abs(x - 10 / 9) < 0.01, "Upside down: the products (9) go on top, the squares (10) below."],
+          [(x) => Math.abs(x - 9) < 0.001, "9 is just the numerator. Divide by the sum of squares, 10."]],
+  hint: "Sum of products ÷ sum of squares.",
+  explain: "9/10 = <b>0.9</b>.",
+  ok: "β₁-hat = 9/10 = 0.9: one extra point of money growth goes with 0.9 points more output growth next quarter."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-b0"}
+### The intercept
+
+The first-order condition $\partial S/\partial\beta_0 = 0$ gives $\hat\beta_0 = \bar y - \hat\beta_1\bar x$: the line passes through the averages.
+Earlier: $\bar x = 3$, $\bar y = 4$, $\hat\beta_1 = 0.9$.
+
+[Compute $\hat\beta_0$.]{.task}
+
+```{ojs}
+numberBox("g3-b0", 1.3, 0.001, {
+  hints: [[(x) => Math.abs(x - 6.7) < 0.001, "Subtract β₁-hatx̄, don't add it: 4 − 0.9 × 3."],
+          [(x) => Math.abs(x - 3.1) < 0.001, "That's 4 − 0.9: multiply 0.9 by x̄ = 3 first."]],
+  hint: "4 − 0.9 × 3.",
+  explain: "4 − 0.9 × 3 = 4 − 2.7 = <b>1.3</b>.",
+  ok: "β₀-hat = 1.3, so the fitted line is ŷ = 1.3 + 0.9x."})
 ```
 ::::
 
@@ -215,8 +281,372 @@ choice("g3-moz", [
 ### Recap: lesson 3
 
 ```{ojs}
-recap(["Each vargranger line tests one variable's lags in one equation.",
-  "p < 0.05: Granger-causes. p ≥ 0.05: no evidence.",
+recap(["OLS minimises the sum of squared residuals.",
+  "Slope: β₁-hat = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)². Intercept: β₀-hat = ȳ − β₁-hatx̄.",
+  "Our example: ŷ = 1.3 + 0.9x."])
+```
+::::
+
+:::: {.screen lesson="4" ltitle="Is the slope real?" gate="g4-res"}
+### Residuals
+
+The **residual** is what the line misses: $\hat e_t = y_t - \hat y_t$, with $\hat y_t = 1.3 + 0.9x_t$.
+
+```{ojs}
+dataTable(["t", "xₜ", "yₜ", "ŷₜ", "êₜ"], [[1, 1, 2, 2.2, -0.2], [2, 2, 3, 3.1, -0.1], [3, 3, 5, "?", "?"], [4, 4, 4, 4.9, -0.9], [5, 5, 6, 5.8, 0.2]])
+```
+
+[What is the residual $\hat e_3$?]{.task}
+
+```{ojs}
+numberBox("g4-res", 1, 0.001, {
+  hints: [[(x) => Math.abs(x - 4) < 0.001, "4.0 is the fitted value ŷ₃ = 1.3 + 0.9 × 3. The residual is y₃ − ŷ₃."],
+          [(x) => Math.abs(x + 1) < 0.001, "Sign flipped: it's y − ŷ = 5 − 4, not ŷ − y."]],
+  hint: "ŷ₃ = 1.3 + 0.9 × 3; then subtract it from y₃ = 5.",
+  explain: "ŷ₃ = 1.3 + 2.7 = 4.0, so ê₃ = 5 − 4 = <b>1</b>.",
+  ok: "ê₃ = 1. The five residuals sum to 0, as OLS guarantees."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-s2"}
+### How big are the errors?
+
+The squared residuals sum to $S_1 = 0.04 + 0.01 + 1 + 0.81 + 0.04 = 1.90$. Estimate the error variance with
+$s^2 = S_1/(N - K)$, where $N = 5$ observations and $K = 2$ coefficients.
+
+[Compute $s^2$ (three decimals).]{.task}
+
+```{ojs}
+numberBox("g4-s2", 0.633, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.38) < 0.002, "That divides by N = 5. Divide by N − K = 3: OLS used up 2 degrees of freedom."],
+          [(x) => Math.abs(x - 0.475) < 0.002, "That divides by 4. N − K = 5 − 2 = 3."]],
+  hint: "1.90 ÷ (5 − 2).",
+  explain: "1.90/3 = <b>0.633</b>.",
+  ok: "s² = 1.90/3 = 0.633, so s = 0.796."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-t"}
+### The t-statistic
+
+$\text{se}(\hat\beta_1) = s/\sqrt{\sum(x - \bar x)^2} = 0.796/\sqrt{10} = 0.252$. To test $H_0: \beta_1 = 0$, compute
+$t = \hat\beta_1/\text{se}(\hat\beta_1)$. Earlier: $\hat\beta_1 = 0.9$.
+
+[Compute $t$ (two decimals).]{.task}
+
+```{ojs}
+numberBox("g4-t", 3.58, 0.02, {
+  hints: [[(x) => Math.abs(x - 0.28) < 0.01, "Upside down: the estimate goes on top, t = 0.9 / 0.252."],
+          [(x) => Math.abs(x - 1.13) < 0.02, "That uses s = 0.796 instead of the standard error 0.252."]],
+  hint: "0.9 ÷ 0.252.",
+  explain: "0.9/0.252 = <b>3.58</b>: the estimate is 3.58 standard errors away from zero.",
+  ok: "t = 3.58."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-crit"}
+### Significant?
+
+Reject $H_0$ at 5% if $|t|$ > the critical value. In large samples it's 1.96. With only $N - K = 3$ degrees of freedom, it's **3.18**
+(a noisy $s$ needs a stricter bar). Earlier: $t = 3.58$.
+
+[What do you conclude at 5%?]{.task}
+
+```{ojs}
+choice("g4-crit", [
+  {label: "Reject H₀: the slope is significant", ok: true, msg: "3.58 > 3.18: reject. The p-value is 0.037 < 0.05: same decision."},
+  {label: "Can't reject: 5 observations are too few to ever reject", msg: "Small samples raise the bar (3.18 instead of 1.96), but 3.58 still clears it."},
+  {label: "Reject, because 3.58 > 1.96", msg: "Right decision, wrong bar: with 3 degrees of freedom the critical value is 3.18, not 1.96."}
+], {explain: "|t| = 3.58 > 3.18: <b>reject H₀</b>."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-pv"}
+### What a p-value means
+
+The p-value here is 0.037.
+
+[Which statement is correct?]{.task}
+
+```{ojs}
+choice("g4-pv", [
+  {label: "There's a 3.7% chance that H₀ is true", msg: "The common mistake. The p-value assumes H₀ is true; it can't be the probability of H₀."},
+  {label: "If H₀ were true, a t this extreme would happen 3.7% of the time", ok: true, msg: "Exactly: the probability of data this extreme given H₀ (Verbeek 2017, p. 31)."},
+  {label: "The effect is large and important", msg: "Significant means 'unlikely to be zero', not 'large'. Size is the coefficient's job."}
+], {explain: "p = P(a result this extreme | H₀ true) = <b>0.037</b>."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4
+
+```{ojs}
+recap(["Residual: ê = y − ŷ. s² = Σê² / (N − K).",
+  "se(β₁-hat) = s / √Σ(x − x̄)²; t = β₁-hat / se.",
+  "Reject H₀: β = 0 if |t| > critical value (1.96 in large samples), i.e. p < 0.05.",
+  "A p-value is P(data this extreme | H₀), not P(H₀ | data)."])
+```
+::::
+
+:::: {.screen lesson="5" ltitle="The Granger test" gate="g5-coef"}
+### The Granger regression
+
+Sims (1972) regressed output on its own past, the past of money, and the past of other variables $z$:
+
+$$\begin{aligned} y_t = y_0 &+ \sum_{i=1}^{p} a_i\, m_{t-i} + \sum_{i=1}^{p} b_i\, y_{t-i}\\ &+ \sum_{i=1}^{p} c_i\, z_{t-i} + e_t \end{aligned}$$
+
+$m$ **Granger-causes** $y$ if past money helps **predict** $y$ beyond what past $y$ and $z$ already tell us.
+
+[Which coefficients does the null hypothesis set to zero?]{.task}
+
+```{ojs}
+choice("g5-coef", [
+  {label: "all the aᵢ (on lags of money)", ok: true, msg: "Yes: H₀: a₁ = … = aₚ = 0, i.e. money's lags add nothing to the forecast."},
+  {label: "all the bᵢ (on lags of output)", msg: "The bᵢ are output's own past. We keep them: the question is whether money adds anything beyond them."},
+  {label: "all the cᵢ (on other variables)", msg: "The cᵢ are controls. The test is about money's lags."},
+  {label: "the constant y₀", msg: "y₀ is the intercept. It says nothing about money."}
+], {explain: "H₀: <b>a₁ = a₂ = … = aₚ = 0</b>."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-own"}
+### Why keep output's own past?
+
+Output is **persistent**: a good quarter tends to follow a good quarter. And money is correlated with past output.
+
+[What could go wrong if we dropped the $b_i\,y_{t-i}$ terms?]{.task}
+
+```{ojs}
+choice("g5-own", [
+  {label: "Money's lags could look useful only because they proxy for past output", ok: true, msg: "Yes: with y's own past in, money's lags only get credit for new information."},
+  {label: "Nothing: past output doesn't predict output", msg: "It does: output is persistent. That's why its lags must be in."},
+  {label: "The regression couldn't be estimated", msg: "It could, but the aᵢ would pick up past output's predictive power."}
+], {explain: "Without y's own lags, money would get <b>credit for information past output already carries</b>."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-n"}
+### Lags cost observations
+
+Each lag is a column shifted down, so the first rows have NAs and OLS drops them. With $p$ lags you lose the first $p$ quarters.
+
+[You have 84 quarters and use $p = 4$ lags. How many quarters does OLS use?]{.task}
+
+```{ojs}
+numberBox("g5-n", 80, 0.001, {
+  hints: [[(x) => Math.abs(x - 84) < 0.001, "The first 4 quarters have missing lags, so they drop out."],
+          [(x) => Math.abs(x - 76) < 0.001, "You lose p = 4 rows in total, not 4 per variable: all lag columns start in the same row."]],
+  hint: "84 − p.",
+  explain: "84 − 4 = <b>80</b> usable quarters.",
+  ok: "N = 80."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-k"}
+### Counting coefficients
+
+The unrestricted regression: a constant, 4 lags of money ($a_1$–$a_4$) and 4 lags of output ($b_1$–$b_4$), no $z$.
+
+[How many coefficients $K$ does it estimate?]{.task}
+
+```{ojs}
+numberBox("g5-k", 9, 0.001, {
+  hints: [[(x) => Math.abs(x - 8) < 0.001, "Don't forget the constant y₀."],
+          [(x) => Math.abs(x - 4) < 0.001, "That's only money's lags. Add output's 4 lags and the constant."]],
+  hint: "1 + 4 + 4.",
+  explain: "1 + 4 + 4 = <b>9</b>.",
+  ok: "K = 9, so N − K = 80 − 9 = 71."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-joint"}
+### A joint test
+
+$H_0: a_1 = a_2 = a_3 = a_4 = 0$ restricts four coefficients at once.
+
+[Why not run four separate t-tests?]{.task}
+
+```{ojs}
+choice("g5-joint", [
+  {label: "Correlated lags can each look insignificant while jointly mattering", ok: true, msg: "Yes. And four separate 5% tests give more than a 5% chance of a false 'significant'."},
+  {label: "t-tests only work for intercepts", msg: "t-tests work for any single coefficient. The issue is testing four at once."},
+  {label: "Separate tests always give the same answer", msg: "They don't: individual tests can all fail to reject while the joint test rejects (Verbeek 2017, p. 27)."}
+], {explain: "Money's lags are correlated: test them <b>jointly</b> with an F-test."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-f"}
+### The F-statistic
+
+Fit the model twice: **unrestricted** (with money's lags), residual sum of squares $S_1 = 42.6$; **restricted** (without), $S_0 = 50.0$.
+$J = 4$ restrictions; earlier: $N - K = 71$. (Illustrative numbers.)
+
+$$F = \frac{(S_0 - S_1)/J}{S_1/(N - K)}$$
+
+[Compute $F$ (two decimals).]{.task}
+
+```{ojs}
+numberBox("g5-f", 3.08, 0.01, {
+  hints: [[(x) => Math.abs(x - 12.33) < 0.02, "You forgot to divide the top by J = 4: (50.0 − 42.6)/4 = 1.85."],
+          [(x) => Math.abs(x - 1.85) < 0.01, "That's only the numerator. Divide by S₁/(N − K) = 42.6/71 = 0.60."],
+          [(x) => Math.abs(x - 0.0434) < 0.002, "Wrong denominator: it's S₁/(N − K) = 42.6/71, not S₁ alone."]],
+  hint: "Numerator (50.0 − 42.6)/4; denominator 42.6/71.",
+  explain: "(7.4/4)/(42.6/71) = 1.85/0.60 = <b>3.08</b>.",
+  ok: "F = 3.08: the fit loses 3.08 error variances per restriction without money's lags."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-dec"}
+### Decision
+
+Under $H_0$, $F$ follows an $F(4, 71)$ distribution. Its 5% critical value is **2.50**. Earlier: $F = 3.08$ (p = 0.021).
+
+[What do you conclude?]{.task}
+
+```{ojs}
+choice("g5-dec", [
+  {label: "Reject H₀: money Granger-causes output", ok: true, msg: "3.08 > 2.50, p = 0.021 < 0.05. Money's lags help predict output, which is not the same as causing it."},
+  {label: "Can't reject H₀", msg: "3.08 is above the critical value 2.50, so we do reject."},
+  {label: "Money causes output", msg: "Careful: rejecting H₀ shows predictive power only (Christmas cards Granger-cause Christmas)."}
+], {explain: "3.08 > 2.50: <b>reject H₀</b>. Money helps predict output."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-tsq"}
+### F and t
+
+With **one** restriction, the F-test and the t-test are the same test: $F = t^2$. In lesson 4's five-point example, $t = 3.576$.
+
+[What is $F$ for $H_0: \beta_1 = 0$ there (two decimals)?]{.task}
+
+```{ojs}
+numberBox("g5-tsq", 12.79, 0.03, {
+  hints: [[(x) => Math.abs(x - 7.15) < 0.03, "That's 2t. F is t squared: 3.576 × 3.576."],
+          [(x) => Math.abs(x - 1.89) < 0.02, "That's √t. Square it instead."]],
+  hint: "3.576².",
+  explain: "3.576² = <b>12.79</b>. Check: S₀ = Σ(y − ȳ)² = 10, S₁ = 1.90, F = (10 − 1.90)/(1.90/3) = 12.79.",
+  ok: "F = t² = 12.79."})
+```
+::::
+
+:::: {.screen lesson="5"}
+### Recap: lesson 5
+
+```{ojs}
+recap(["Granger regression: y on lags of y, m (and z). H₀: a₁ = … = aₚ = 0.",
+  "With p lags, the first p observations drop out; K = 1 + p + p (+ p per z).",
+  "F = [(S₀ − S₁)/J] / [S₁/(N − K)]. Large F (p < 0.05): money Granger-causes output.",
+  "With one restriction, F = t²."])
+```
+::::
+
+:::: {.screen lesson="6" ltitle="Fooling the test" gate="g7-sim"}
+### Fool the test
+
+A simulated economy (simulated data): output $y_t = 0.7y_{t-1} + \beta m_{t-1} + s_t$, where $s_t$ is news. Banks and the central bank see
+next quarter's news early, and money moves on it. $\beta$ is money's **true** effect. We run the Granger F-test with 4 lags on 200 quarters.
+
+[Set the true effect of money $\beta$ to 0 and read the test result.]{.task}
+
+```{ojs}
+sliderGate("g7-sim", {label: "β: true effect of money", min: 0, max: 0.5, step: 0.05, value: 0.3, digits: 2,
+  readout: (beta) => {
+    const r = grangerSim(1, beta, true, false);
+    return `F = <b>${r.F.toFixed(1)}</b>, p ${r.pv < 0.001 ? "< 0.001" : "= " + r.pv.toFixed(3)} → ${r.pv < 0.05 ? "money <b>Granger-causes</b> output" : "no Granger causality"}`;
+  },
+  test: (beta) => beta === 0,
+  hint: () => "Money still has a true effect here. Slide β all the way to 0.",
+  ok: "Even with zero true effect, the test rejects strongly (F ≈ 37): money's lags carry the news that hits output next quarter."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-rate"}
+### Add the interest rate
+
+Same simulated economy, $\beta = 0$. The interest rate also reacts to the news, and money is the rate plus noise.
+Now add 4 lags of the rate as $z$:
+
+```{ojs}
+{
+  const a = grangerSim(1, 0, true, false), b = grangerSim(1, 0, true, true);
+  const f = (r) => r.pv < 0.001 ? "< 0.001" : r.pv.toFixed(3);
+  return dataTable(["z in model", "F", "p-value"], [["none", a.F.toFixed(2), f(a)], ["interest rate", b.F.toFixed(2), f(b)]]);
+}
+```
+
+[What happened to money's predictive power, and why?]{.task}
+
+```{ojs}
+choice("g6-rate", [
+  {label: "It vanished: the rate already carries the news money was carrying", ok: true, msg: "Yes. That's what Sims (1980) found in US data: money's role shrinks once an interest rate is included."},
+  {label: "It grew: the rate makes money more useful", msg: "Look at the p-value: with the rate in, it's well above 0.05."},
+  {label: "Nothing changed", msg: "Compare the two rows: F falls from about 37 to about 1.3."}
+], {explain: "F falls to about 1.3 (p = 0.27): <b>the rate carries the information</b>."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-lit"}
+### The literature
+
+Sims (1972): money Granger-causes nominal GNP. Sims (1980): adding an interest rate sharply reduces money's role. Bernanke and Blinder (1992):
+the federal funds rate "dominates both money and the bill and bond rates in forecasting real variables" (Walsh 2017, pp. 13–14).
+
+[What's the most common interpretation?]{.task}
+
+```{ojs}
+choice("g6-lit", [
+  {label: "The policy rate is a better measure of monetary policy than money", ok: true, msg: "Yes: the Fed sets a short-term rate, so the rate reflects policy actions more directly. (It still reacts to the economy too.)"},
+  {label: "Monetary policy has no effect on output", msg: "Granger tests measure prediction, not effects. The point is which variable carries the information."},
+  {label: "Granger tests can't include interest rates", msg: "They can: the rate goes into z. That's how Sims (1980) did it."}
+], {explain: "The <b>short-term interest rate</b> is the better policy indicator."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-moz"}
+### Reading `vargranger`
+
+The slide exercise: Mozambique, quarterly 1997–2015, first differences (D.), 4 lags, then `vargranger` in Stata.
+Each line tests one variable's lags (Excluded) in one equation; **Prob** is the p-value. Illustrative numbers, not the real results:
+
+```{ojs}
+dataTable(["Equation", "Excluded", "chi2", "df", "Prob"], [["D.GDP", "D.M2", 4.70, 4, 0.319], ["D.CPI", "D.M2", 14.20, 4, 0.007]])
+```
+
+[What do you conclude about M2?]{.task}
+
+```{ojs}
+choice("g6-moz", [
+  {label: "M2 Granger-causes both GDP and CPI", msg: "The GDP line has p = 0.319 > 0.05: no evidence there."},
+  {label: "M2 helps predict CPI, but not GDP", ok: true, msg: "Right: reject in the CPI equation (0.007), can't reject in the GDP equation (0.319). Predictive, not structural, causality."},
+  {label: "GDP Granger-causes M2", msg: "That would be a line with Equation = D.M2 and Excluded = D.GDP. Neither line shown is that."}
+], {explain: "CPI: p = 0.007, reject. GDP: p = 0.319, can't reject. <b>M2 helps predict CPI, not GDP.</b>"})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-chi"}
+### chi2 and F
+
+`vargranger` reports the Wald form $\chi^2 = J \times F$, with df $= J$. Earlier: the D.CPI line has $\chi^2 = 14.20$ with df $= 4$.
+
+[What is the equivalent $F$ (two decimals)?]{.task}
+
+```{ojs}
+numberBox("g6-chi", 3.55, 0.01, {
+  hints: [[(x) => Math.abs(x - 56.8) < 0.05, "Divide by J, don't multiply: F = χ² / J."],
+          [(x) => Math.abs(x - 14.2) < 0.01, "That's χ² itself. F = χ² / J = 14.20 / 4."]],
+  hint: "14.20 ÷ 4.",
+  explain: "14.20/4 = <b>3.55</b>.",
+  ok: "F = 3.55, above the 5% critical value (about 2.5): same verdict as p = 0.007."})
+```
+::::
+
+:::: {.screen lesson="6"}
+### Recap: lesson 6
+
+```{ojs}
+recap(["Anticipation can make money Granger-cause output with zero true effect.",
+  "Money's predictive power shrinks once the interest rate is included (Sims 1980).",
+  "vargranger: one line per equation and excluded variable; chi2 = J × F; Prob < 0.05 → Granger-causes.",
   "Always add the caveat: predictive, not structural, causality.",
   "Next: 1.4 Anticipated policy and the Lucas critique."])
 ```
