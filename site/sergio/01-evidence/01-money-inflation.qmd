@@ -7,34 +7,157 @@ subtitle: "Part 1 · Empirical evidence on monetary policy"
 🧪 **Study order: lab first, then this note.** [Open Lab 1.1 →](lab/01-money-inflation.qmd)
 :::
 
-
 ::: {.hook}
-Across **110 countries over 30 years**, the correlation between money growth and inflation is between **0.92 and 0.96**,
-which is almost perfect. So does printing money *cause* inflation? Or is something sneakier going on?
+Across **110 countries over 30 years**, the correlation between money growth and inflation is between **0.92 and 0.96**:
+almost perfect. Yet in US data since the mid-1980s it is about **zero**. So does printing money *cause* inflation? And why does the link
+sometimes vanish?
 :::
 
+This page follows the slides ("Basic correlations" and the figure "M2 growth and inflation") and fills them in from Walsh (2017, ch. 1,
+§1.1–1.2, pp. 1–4). The math (growth rates, logs, correlation, regression slope) is built from scratch here, following Chiang and Wainwright
+(2005, ch. 10) and Verbeek (2017, Appendix B).
+
+**What you'll learn:** how inflation and money growth are measured; why logs turn growth rates into simple sums; the quantity equation
+$MV = PY$ and how it becomes "inflation = money growth − output growth"; how a correlation is computed; what the cross-country and US data
+show; why filtering the data matters; and why a correlation can't tell us whether money causes inflation.
+
 ::::: {.step}
-## Predict first
+## 1. Predict first
 
 ::: {.mcq answer="3" data-kind="Predict"}
-Country A grows its money supply 5% a year. Country B grows it 50% a year. What would you expect?
+Country A grows its money supply 5% a year, for decades. Country B grows it 50% a year. Both economies grow about 3% a year in real terms.
+What would you expect?
 
-- Both have about the same inflation, since money doesn't matter
-- A has higher inflation, because B's economy grows faster
+- Both have about the same inflation, since money doesn't matter for prices
+- A has higher inflation, because it grows faster relative to its money
 - B has much higher inflation, roughly 45 percentage points more
 - You can't say anything without knowing the interest rate
 
 ::: {.explain}
-Over long periods, inflation tracks money growth almost one-for-one. The rest of this page shows why: the
-**quantity theory of money**.
+Over long periods, inflation tracks money growth almost one-for-one: roughly 2% in A and 47% in B. The rest of this page shows where that
+comes from (the **quantity theory of money**), what the data say, and why "tracks" is not the same as "causes".
 :::
 :::
 :::::
 
 ::::: {.step}
-## The quantity theory of money
+## 2. Measuring money, prices and inflation
 
-Start with an accounting identity:
+**Money.** "The money supply" is not one number. Central banks publish several **monetary aggregates**, from narrow to broad:
+
+- a narrow measure, **M1**: currency plus checking (demand) deposits, the money people spend directly;
+- a broad measure, **M2**: "the sum of currency, checkable deposits, savings accounts, small time deposits, and retail money market mutual
+  funds" (Walsh 2017, p. 13).
+
+McCandless and Weber used several definitions; that's why their correlation is a range (0.92–0.96), one number per definition (Walsh 2017, p. 1).
+The US figures on this page use **M2**.
+
+**Prices.** The **price level** $P_t$ is an index: the cost of a fixed basket of goods in period $t$, relative to a base year. Walsh's US figures
+use the **GDP deflator**, the price index of everything counted in GDP.
+
+**Inflation** is the **growth rate** of the price level: by how much, in percent, prices rose since last period.
+
+$$
+\pi_t = \frac{P_t - P_{t-1}}{P_{t-1}} \times 100
+$$
+
+Read it as: the change in prices ($P_t - P_{t-1}$), measured relative to where prices started ($P_{t-1}$), in percent. The same formula applied
+to the money stock $M_t$ gives **money growth**, written $\mu_t$ (Greek "mu"), and applied to real output $Y_t$ it gives **real growth** $g_t$.
+
+**Minimal example** (illustrative numbers). A price index over four years:
+
+| year $t$ | $P_t$ | $P_t - P_{t-1}$ | $\pi_t$ (%) |
+|---|---|---|---|
+| 0 | 200 | NA | NA |
+| 1 | 206 | 6 | 6/200 = 3.0 |
+| 2 | 216.3 | 10.3 | 10.3/206 = 5.0 |
+| 3 | 216.3 | 0 | 0.0 |
+
+Year 0 has no previous year, so its inflation is missing (NA). Notice that in year 2 the 5% is measured on the **new** base, 206, not on 200.
+
+::: {.numq answer="2" tol="0.001"}
+In year 4 the index is 220.626. What is inflation $\pi_4$, in %?
+
+::: {.explain}
+$\pi_4 = (220.626 - 216.3)/216.3 \times 100 = 4.326/216.3 \times 100 = 2.0\%$.
+:::
+:::
+
+**Annual rates.** Walsh's US data are **quarterly**. A quarterly growth rate is converted to an **annual rate** so it is comparable with yearly
+numbers. As a rule of thumb, multiply by 4: 1% a quarter ≈ 4% a year. (Exactly: $1.01^4 - 1 = 4.06\%$, because growth compounds.)
+:::::
+
+::::: {.step}
+## 3. Logs: the tool that turns growth into sums
+
+Macroeconomists take **natural logarithms** ($\ln$) of almost everything. Here is why, in three facts, each with a check.
+
+**Fact 1: logs turn products into sums** (Chiang and Wainwright 2005, §10.4, pp. 272–275). The log is the inverse of the exponential:
+$\ln x = a$ means $e^a = x$, where $e \approx 2.718$. Because exponents add when you multiply ($e^a e^b = e^{a+b}$), logs obey
+
+$$
+\begin{aligned}
+\ln(a \cdot b) &= \ln a + \ln b\\
+\ln(a/b) &= \ln a - \ln b\\
+\ln(a^k) &= k \ln a
+\end{aligned}
+$$
+
+Check: $\ln(2 \times 3) = \ln 6 = 1.792$, and $\ln 2 + \ln 3 = 0.693 + 1.099 = 1.792$. ✓
+
+**Fact 2: a change in the log ≈ the growth rate.** The derivative of the log is (the "log-function rule", Chiang and Wainwright 2005, §10.5, pp. 277–278)
+
+$$
+\frac{d \ln x}{dx} = \frac{1}{x}
+$$
+
+A derivative tells you how much the function changes per unit change in $x$, for small changes. So for a small change $\Delta x$
+(the Greek $\Delta$, "delta", means "change in"):
+
+$$
+\Delta \ln x \approx \frac{1}{x}\,\Delta x = \frac{\Delta x}{x}
+$$
+
+and $\Delta x / x$ is exactly the growth rate. **The change in a log is (approximately) the growth rate.** How good is "approximately"?
+The exact log change for a growth rate $r$ is $\ln(1 + r)$:
+
+| exact growth (%) | $100 \cdot \ln(1 + r)$ | gap (points) |
+|---|---|---|
+| 1 | 0.995 | 0.005 |
+| 5 | 4.879 | 0.12 |
+| 10 | 9.531 | 0.47 |
+| 20 | 18.232 | 1.77 |
+| 50 | 40.547 | 9.45 |
+
+Excellent for small rates, poor for big ones. Quarterly macro data are mostly a few percent, so the approximation is safe there; for
+hyperinflations (50% and up) it isn't.
+
+**Fact 3: the growth rate of a product is the sum of the growth rates** (Chiang and Wainwright 2005, §10.7, pp. 287–288). Combine facts 1 and 2.
+If $Z = X \cdot Y$, then $\ln Z = \ln X + \ln Y$, so the changes add too:
+
+$$
+\begin{aligned}
+\Delta \ln (X Y) &= \Delta \ln X + \Delta \ln Y\\
+\Delta \ln (X / Y) &= \Delta \ln X - \Delta \ln Y
+\end{aligned}
+$$
+
+In words: growth of a product ≈ sum of growths; growth of a ratio ≈ difference of growths. (Chiang's version uses instantaneous growth
+rates, $r_{uv} = r_u + r_v$ (eq. 10.24) and $r_{u/v} = r_u - r_v$ (eq. 10.25), where the rule is exact.)
+
+::: {.numq answer="2" tol="0.01"}
+Nominal GDP ($P \cdot Y$) grows 5% and prices $P$ grow 3%. About how much does real GDP $Y = (PY)/P$ grow, in %?
+
+::: {.explain}
+Growth of a ratio ≈ difference of growths: $5 - 3 = 2\%$. (Exactly: $1.05/1.03 - 1 = 1.94\%$.)
+:::
+:::
+:::::
+
+::::: {.step}
+## 4. The quantity equation $MV = PY$
+
+Now the economics. Start with an **accounting identity**, an equation that holds by definition (slides, "Basic correlations"):
 
 $$
 M \cdot V = P \cdot Y
@@ -42,64 +165,128 @@ $$
 
 | Symbol | Meaning | Example |
 |---|---|---|
-| $M$ | money supply (cash + deposits) | €100 bn |
-| $V$ | **velocity**: how many times each euro is spent per year | 5 |
-| $P$ | price level | 1.0 |
-| $Y$ | real output (real GDP) | €500 bn |
+| $M$ | the money stock (e.g. M2) | €100 bn |
+| $V$ | **velocity**: how many times a year the average euro is spent | 5 |
+| $P$ | the price level | 1 |
+| $Y$ | real output (real GDP): the *quantity* of goods and services | €500 bn |
 
-**Intuition:** the left side is total *spending* (money × times it changes hands). The right side is the total *value of what was sold*
-(prices × quantities). Both measure the same thing, so they must be equal.
+**Each side.** The left side is **total spending**: €100 bn, each euro spent 5 times, makes €500 bn of purchases. The right side is the
+**value of what was bought**: 500 bn units of output at a price of 1. These are the same purchases counted twice, once as money paid and once as
+goods received, so they must be equal.
 
-### From levels to growth rates
-
-We care about **inflation**, which is the *growth rate* of $P$. There's a handy trick:
-the growth rate of a product is (approximately) the sum of the growth rates.
-(Why? See [Math toolkit: logs and growth rates](../../toolkit/logs-growth.qmd).)
-
-Take logs of both sides:
+**Why it's an identity, not a theory.** Nobody counts how often each euro changes hands. Velocity is *defined* as whatever makes the equation hold:
 
 $$
-\ln M + \ln V = \ln P + \ln Y
+V \equiv \frac{P\,Y}{M}
 $$
 
-Now take the change from one year to the next (write $\Delta$ for "change in"). A change in a log is a growth rate:
+($\equiv$ means "equal by definition"). $PY$ is **nominal GDP**. So $MV = PY$ is true for any data. It only becomes a **theory** once we add
+assumptions about how $V$ and $Y$ behave (section 5).
 
-$$
-\underbrace{\Delta \ln M}_{\mu\ \text{(money growth)}} + \underbrace{\Delta \ln V}_{\text{velocity growth}} = \underbrace{\Delta \ln P}_{\pi\ \text{(inflation)}} + \underbrace{\Delta \ln Y}_{g\ \text{(real growth)}}
-$$
+**Worked example: one year later** (illustrative numbers). Money grows 10% to €110 bn, velocity stays at 5, and real output grows 3% to €515 bn.
 
-Rearrange for inflation:
+| | $M$ | $V$ | $Y$ | $P = MV/Y$ |
+|---|---|---|---|---|
+| year 0 | 100 | 5 | 500 | 1 |
+| year 1 | 110 | 5 | 515 | 550/515 = 1.0680 |
 
-$$
-\boxed{\pi = \mu + \Delta \ln V - g}
-$$
+::: {.numq answer="6.8" tol="0.05"}
+What is inflation from year 0 to year 1, in % (one decimal)?
 
-If velocity is roughly stable ($\Delta \ln V \approx 0$) and real growth $g$ is a few percent, **inflation ≈ money growth minus a small constant**.
-That's why the slope is "one-to-one".
+::: {.explain}
+$\pi = (1.0680 - 1)/1 \times 100 = 6.8\%$. Now compare with the shortcut "money growth − real growth" $= 10 - 3 = 7\%$, and with the log
+version $100(\ln 1.10 - \ln 1.03) = 9.531 - 2.956 = 6.58\%$. All close: the shortcut is section 5's formula.
+:::
+:::
 :::::
 
 ::::: {.step}
-## Try it: the quantity-theory calculator
+## 5. From levels to growth rates: $\pi = \mu + \Delta\ln V - g$
+
+We care about **inflation**, the growth of $P$, not the level. Derive it from $MV = PY$ in four steps, using the log facts from section 3.
+
+**Step 1: take logs of both sides.** A product becomes a sum (Fact 1), at every date $t$:
+
+$$
+\ln M_t + \ln V_t = \ln P_t + \ln Y_t
+$$
+
+**Step 2: write the same equation one period earlier:**
+
+$$
+\ln M_{t-1} + \ln V_{t-1} = \ln P_{t-1} + \ln Y_{t-1}
+$$
+
+**Step 3: subtract step 2 from step 1,** term by term (the earlier equation from the later one). Each difference
+$\ln X_t - \ln X_{t-1}$ is a change in a log, $\Delta \ln X_t$:
+
+$$
+\Delta \ln M_t + \Delta \ln V_t = \Delta \ln P_t + \Delta \ln Y_t
+$$
+
+**Step 4: name the growth rates** (Fact 2: each $\Delta\ln$ is a growth rate) and solve for inflation:
+
+$$
+\begin{aligned}
+\underbrace{\Delta \ln M_t}_{\mu_t} &+ \Delta \ln V_t\\
+&= \underbrace{\Delta \ln P_t}_{\pi_t} + \underbrace{\Delta \ln Y_t}_{g_t}
+\end{aligned}
+$$
+
+Move $g_t$ to the left-hand side and read the equation from right to left:
+
+$$
+\boxed{\pi_t = \mu_t + \Delta\ln V_t - g_t}
+$$
+
+**Each term, and its sign:**
+
+| Term | Meaning | Sign in $\pi$ | Why |
+|---|---|---|---|
+| $\mu_t$ | money growth | $+$ | more money chasing the same goods pushes prices up |
+| $\Delta \ln V_t$ | velocity growth | $+$ | if each euro is spent more often, spending rises just as if there were more money |
+| $g_t$ | real output growth | $-$ | more goods to buy with the same spending: each unit's price can be lower |
+
+**The table version** (illustrative numbers, in %):
+
+| country | $\mu$ | $\Delta\ln V$ | $g$ | $\pi = \mu + \Delta\ln V - g$ |
+|---|---|---|---|---|
+| A | 5 | 0 | 3 | 2 |
+| B | 50 | 0 | 3 | 47 |
+| C | 10 | 2 | 3 | 9 |
+| D | 10 | −2 | 3 | 5 |
+
+A and B are the opening question: the 45-point gap in money growth becomes a 45-point gap in inflation. C and D have the same money
+growth, but velocity moves inflation by 2 points either way.
+
+**From identity to theory.** The formula is still an identity. The **quantity theory of money** adds two assumptions about the long run:
+
+1. **Velocity is roughly stable**, so $\Delta \ln V \approx 0$ on average (it depends on payment habits and technology, which change slowly).
+2. **Real growth $g$ doesn't depend on money growth** in the long run (it's set by technology, labour and capital: the subject of 1.2).
+
+Then $\pi \approx \mu - g$: in the long run, **a change in money growth changes inflation one-for-one**. In Lucas's words, a change in the
+growth rate of money induces "an equal change in the rate of price inflation" (Lucas 1980, quoted in Walsh 2017, p. 2). On a chart of
+inflation against money growth, the points should lie along a **45° line shifted down by $g$**.
 
 ::: {.widget}
 ```{ojs}
 viewof mu = Inputs.range([0, 60], {value: 10, step: 0.5, label: "Money growth μ (%)"})
-viewof g  = Inputs.range([-5, 10], {value: 3, step: 0.5, label: "Real GDP growth g (%)"})
 viewof dv = Inputs.range([-5, 5], {value: 0, step: 0.5, label: "Velocity growth ΔlnV (%)"})
+viewof g  = Inputs.range([-5, 10], {value: 3, step: 0.5, label: "Real GDP growth g (%)"})
 infl = mu + dv - g
 md`**Implied inflation: π = ${mu} + ${dv} − ${g} = ${infl.toFixed(1)}%**`
 ```
 
 ```{ojs}
 Plot.plot({
-  width: 640, height: 120, marginLeft: 120,
-  x: {label: "percent per year", domain: [-10, 70], grid: true},
+  width: 640, height: 150, marginLeft: 120, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "percent per year", domain: [-15, 70], grid: true},
   y: {label: null},
   marks: [
     Plot.barX([
       {k: "Money growth μ", v: mu},
-      {k: "Velocity growth", v: dv},
-      {k: "− Real growth", v: -g},
+      {k: "+ Velocity growth", v: dv},
+      {k: "− Real growth g", v: -g},
       {k: "= Inflation π", v: infl}
     ], {y: "k", x: "v", fill: d => d.k.startsWith("=") ? "#e8590c" : "#4c6ef5", sort: null}),
     Plot.ruleX([0])
@@ -109,88 +296,412 @@ Plot.plot({
 :::
 
 ::: {.numq answer="7" tol="0.05"}
-Money grows 10% a year, real GDP grows 3%, and velocity is constant. What is inflation (in %)?
+Money grows 10% a year, real GDP grows 3%, and velocity is constant. What does the quantity theory predict for inflation (in %)?
 
 ::: {.explain}
-$\pi = \mu + \Delta\ln V - g = 10 + 0 - 3 = 7\%$.
+$\pi = \mu + \Delta\ln V - g = 10 + 0 - 3 = 7\%$. (Section 4's exact answer was 6.8%: the gap is the log approximation.)
 :::
 :::
 :::::
 
 ::::: {.step}
-## What the cross-country data look like
+## 6. Measuring "moving together": the correlation coefficient
 
-McCandless and Weber (1995) plotted average money growth against average inflation for 110 countries over 30 years.
-Below is a **simulated** version (not their real data) with the same structure: each dot is a country, with
-inflation $= \mu - g + \text{noise}$.
+The evidence below is stated as **correlations**, so we build one from scratch (Verbeek 2017, Appendix B.4, pp. 461–462).
+
+**Step 1: deviations from the average.** For each observation, subtract the average (the **mean**, written with a bar: $\bar\mu$, $\bar\pi$).
+A positive deviation means "above average".
+
+**Step 2: the covariance.** Multiply the two deviations, row by row, and average the products:
+
+$$
+\begin{aligned}
+\text{cov}(\mu, \pi) &= \frac{1}{N-1}\\
+&\quad \times \sum_{i=1}^{N} (\mu_i - \bar\mu)(\pi_i - \bar\pi)
+\end{aligned}
+$$
+
+$\sum_{i=1}^{N}$ means "add up over the $N$ observations". A product is **positive** when both are above average or both below (they move
+together), and **negative** when one is above and the other below. So a positive covariance means "high with high, low with low". (Dividing by
+$N - 1$ rather than $N$ is the usual sample convention; it cancels out of the correlation anyway.)
+
+**Step 3: standardise.** The covariance depends on units (percent or fractions give different numbers). Dividing by both **standard deviations**
+(the typical size of a deviation, $s_\mu = \sqrt{\frac{1}{N-1}\sum_i(\mu_i - \bar\mu)^2}$, and the same for $\pi$) removes the units:
+
+$$
+\begin{aligned}
+\rho &= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}\\
+&= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}
+\end{aligned}
+$$
+
+$\rho$ (Greek "rho") is the **correlation coefficient**. It is always between −1 and 1 and doesn't change if you rescale a variable (Verbeek 2017,
+p. 461). $\rho = 1$: all points on an upward-sloping straight line. $\rho = 0$: no linear relation. $\rho = -1$: a downward line.
+
+**Minimal example** (illustrative numbers): five countries' average money growth and inflation, in %.
+
+**Steps 1 and 2: deviations.** Averages: $\bar\mu = 30/5 = 6$, $\bar\pi = 20/5 = 4$.
+
+| country | $\mu_i$ | $\pi_i$ | $\mu_i - \bar\mu$ | $\pi_i - \bar\pi$ |
+|---|---|---|---|---|
+| 1 | 2 | 1 | −4 | −3 |
+| 2 | 4 | 2 | −2 | −2 |
+| 3 | 6 | 4 | 0 | 0 |
+| 4 | 8 | 5 | 2 | 1 |
+| 5 | 10 | 8 | 4 | 4 |
+| **sum** | 30 | 20 | 0 | 0 |
+
+**Products and squares.** Same five countries, in the same order. "prod." is $(\mu_i - \bar\mu)(\pi_i - \bar\pi)$; the other two columns are
+the squared deviations; the last row holds the sums.
+
+| prod. | $(\mu_i - \bar\mu)^2$ | $(\pi_i - \bar\pi)^2$ |
+|---|---|---|
+| 12 | 16 | 9 |
+| 4 | 4 | 4 |
+| 0 | 0 | 0 |
+| 2 | 4 | 1 |
+| 16 | 16 | 16 |
+| **34** | **40** | **30** |
+
+Every product is ≥ 0: each country is on the same side of both averages.
+
+::: {.numq answer="0.98" tol="0.006"}
+Use the column sums: $\rho = 34/\sqrt{40 \times 30} = {}$? (Two decimals.)
+
+::: {.explain}
+$\rho = 34/\sqrt{1200} = 34/34.64 = 0.98$. Almost a straight line: the same strength as McCandless and Weber's result.
+:::
+:::
+:::::
+
+::::: {.step}
+## 7. The cross-country evidence: McCandless and Weber (1995)
+
+McCandless and Weber (1995) took data on inflation, output and several measures of money for **110 countries over 30 years** (slides; Walsh
+2017, p. 1). For each country they used **long-run averages** over the 30 years. Their first main conclusion: the correlation between inflation
+and money growth is **almost 1, between 0.92 and 0.96** depending on the money definition. Many studies with other samples agree (Walsh 2017,
+pp. 1–2).
+
+**Why many countries and long averages?** Averaging over 30 years washes out the short-run ups and downs. Comparing 110 countries means the
+result can't hinge on "unique, country-specific events", such as how one central bank happened to run its policy (Walsh 2017, p. 1).
+
+The widget below is a **simulated** version (not their data) with the same structure: each dot is a country, and its inflation is
+$\pi = \mu - g + \text{other factors}$. The dashed line is the 45° line shifted down by average real growth (3%), the quantity theory's prediction.
 
 ::: {.widget}
 ```{ojs}
-import {rng, randn, corr} from "../../js/helpers.js"
+import {rng, randn, corr, movingAvg, moneySim} from "../../js/helpers.js"
 viewof noise = Inputs.range([0, 30], {value: 4, step: 1, label: "Other factors (noise, % points)"})
+viewof lowOnly = Inputs.toggle({label: "Only countries with μ < 10%", value: false})
 countries = {
   const u = rng(7), z = randn(u);
   return d3.range(110).map(i => {
-    const m = Math.exp(1 + 3.2 * u());            // money growth, mostly low, a few very high
+    const m = Math.exp(1 + 3.2 * u());            // money growth: mostly low, a few very high
     const gg = 3 + 2 * z();
-    return {m, pi: m - gg + noise * z()};
+    const e = z();
+    return {m, pi: m - gg + noise * e};
   });
 }
-r = corr(countries.map(d => d.m), countries.map(d => d.pi))
+shown = lowOnly ? countries.filter(d => d.m < 10) : countries
+r = corr(shown.map(d => d.m), shown.map(d => d.pi))
+```
+
+```{ojs}
 Plot.plot({
-  width: 640, height: 360, grid: true,
-  x: {label: "Average money growth (%) →"}, y: {label: "↑ Average inflation (%)"},
+  width: 640, height: 360, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Average money growth μ (%) →"}, y: {label: "↑ Average inflation π (%)"},
   marks: [
-    Plot.dot(countries, {x: "m", y: "pi", fill: "#4c6ef5", r: 3.5, fillOpacity: 0.7}),
-    Plot.line([[0, 0], [90, 90]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
-    Plot.text([[70, 84]], {text: ["45° line: one-for-one"], fill: "#e8590c"})
+    Plot.dot(shown, {x: "m", y: "pi", fill: "#4c6ef5", r: 3.5, fillOpacity: 0.7}),
+    Plot.line([[0, -3], [lowOnly ? 10 : 90, lowOnly ? 7 : 87]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
+    Plot.text([lowOnly ? [7, 9] : [62, 80]], {text: ["π = μ − 3"], fill: "#e8590c"})
   ]
 })
-md`Correlation: **${r.toFixed(2)}**`
+md`Countries shown: **${shown.length}** · Correlation: **${r.toFixed(2)}** (simulated data)`
 ```
 :::
 
-Notice that the high-inflation countries make the correlation very strong: when money growth is 50% or more,
-everything else becomes small noise next to it. Turn the noise slider up to see when the relationship starts to blur.
-:::::
-
-::::: {.step}
-## Does money *cause* inflation?
-
-A correlation of 0.95 is not proof that money *causes* inflation. Here are two stories that produce the **same scatter plot**:
-
-| Story | Direction | Example |
-|---|---|---|
-| **A. Money drives prices** | $M \uparrow \Rightarrow P \uparrow$ | The central bank prints money to finance the government. Too much money chases too few goods. |
-| **B. Money follows the economy** | other shocks $\Rightarrow P \uparrow$, and the central bank *lets* $M$ grow | Prices rise for other reasons (oil, wages). The central bank accommodates, supplying the money people now need for transactions. |
-
-In story B, money is **endogenous**: it responds to economic conditions instead of driving them.
+Two things to try. Turn the noise up: the correlation falls, but slowly, because the **high-money-growth countries** (50%, 80%) dwarf the noise.
+Then switch on "only μ < 10%": among low-inflation countries the other factors are as big as the money differences, and the correlation drops
+sharply. Haldane (1997) found exactly this in real data: the correlation is "much less than 1 among low-inflation countries" (Walsh 2017, p. 2, n. 3).
 
 ::: {.mcq answer="2"}
-Which statement is the correct takeaway from the 0.95 correlation?
+Why does the correlation fall when you keep only low-money-growth countries?
 
-- Money growth causes inflation, one-for-one
-- Money growth and inflation move together, but correlation alone can't tell us which causes which
-- Money has no effect on inflation
-- The quantity theory is wrong
+- Money stops affecting prices below 10%
+- The spread in money growth is small, so other factors (velocity, real growth) are no longer swamped
+- There are fewer dots, and correlations need at least 100 observations
+- Low-inflation countries have a vertical Phillips curve
 
 ::: {.explain}
-The data **support** the quantity theory (the slope is close to 1), but causality could run either way.
-Telling the two stories apart is the main job of this whole Part, and it takes better tools: timing, Granger causality, and VARs.
+The quantity relation $\pi = \mu - g + \ldots$ still holds for every dot. But when all countries have μ between 1% and 10%, a few points of
+velocity or growth noise are as large as the differences in money growth, so the cloud is fat relative to its length.
 :::
 :::
 :::::
 
 ::::: {.step}
-## Summary
+## 8. Short run versus long run: filtering the US data
 
-::: {.takeaways}
-- **Quantity theory:** $MV = PY$ $\Rightarrow$ $\pi = \mu + \Delta\ln V - g$.
-- Across countries, money growth and inflation are almost perfectly correlated (0.92–0.96, McCandless and Weber 1995).
-- This **supports** the quantity theory, but **correlation ≠ causation**: the central bank may simply adjust money to economic conditions.
+Cross-country averages are one thing. What about **one country, quarter by quarter**? Walsh's Figure 1.1 (the slides' figure "M2 growth and
+inflation") plots US quarterly M2 growth against quarterly inflation (GDP deflator), both at annual rates, for 1960:1–2015:4 (Walsh 2017, p. 3):
+
+- **Upper panel, raw quarterly data:** a weak relationship. The correlation is only **0.21**.
+- **Lower panel, filtered data:** a clearly positive relationship, with correlation **0.66**. The fitted regression line lies close to the 45°
+  line shifted down by **3.02%**, the average US real growth rate over the period: almost one-for-one, as the quantity theory predicts.
+
+**What "filtered" means.** Quarterly growth rates jump around for short-run reasons (a holiday quarter, a shift in deposits, a temporary price spike).
+A **filter** removes these short-run wiggles and keeps the slow-moving part. The simplest filter is a **centred moving average**: replace each
+value by the average of itself and its neighbours. With a 3-quarter window, $\tilde\mu_t = (\mu_{t-1} + \mu_t + \mu_{t+1})/3$ (the tilde marks
+the filtered series).
+
+**Minimal example** (illustrative numbers, in %):
+
+| $t$ | $\mu_t$ | $\tilde\mu_t$ | $\pi_t$ | $\tilde\pi_t$ |
+|---|---|---|---|---|
+| 1 | 3 | NA | 7 | NA |
+| 2 | 9 | 5 | 1 | 4 |
+| 3 | 3 | 6 | 4 | 5 |
+| 4 | 6 | 7 | 10 | 6 |
+| 5 | 12 | 8 | 4 | 7 |
+| 6 | 6 | 9 | 7 | 8 |
+| 7 | 9 | NA | 13 | NA |
+
+The first and last rows have no neighbour on one side, so they're NA. The raw columns look unrelated: their correlation is **−0.08**. The
+filtered columns both rise steadily by 1 point a quarter: their correlation is **1**. The slow-moving trend was there all along, hidden by noise.
+
+::: {.numq answer="7" tol="0.001"}
+Check one filtered value: $\tilde\mu_4 = (\mu_3 + \mu_4 + \mu_5)/3 = {}$?
+
+::: {.explain}
+$(3 + 6 + 12)/3 = 21/3 = 7$. ✓
+:::
 :::
 
-*Sources: Lecture 1 slides (Lagoa), "Basic correlations"; Walsh (2017), *Monetary Theory and Policy*, ch. 1.1.*
+**The filter Walsh uses.** Walsh's figures use the **Hodrick–Prescott (HP) filter** with a smoothing weight of 16,000. It does the same job as
+a moving average more flexibly: it finds a smooth curve that stays close to the data, and the **smoothing weight** sets how much a wiggly curve is
+penalised. A bigger weight gives a smoother curve, i.e. it removes more of the short-run fluctuation.
+
+**The same finding elsewhere.** Lucas (1980) plotted US annual inflation against money growth for 1955–1975: a loose relation in raw data, a much
+stronger one once short-run volatility was filtered out. Berentsen, Menzio and Wright (2011) redid this for 1955–2005, raising the HP smoothing
+weight step by step from 0 to 160,000: the more short-run fluctuation they removed, the stronger the correlation (Walsh 2017, p. 2 and n. 2).
+
+**Try it.** Below are **simulated** quarterly data (224 quarters, like 1960–2015) built from section 5's identity, $\pi = \mu + \Delta\ln V - g$.
+Money growth has a slow-moving part plus temporary blips in money demand (the money stock jumps, then returns) that velocity absorbs, and real
+growth is noisy. Widen the moving-average window.
+
+::: {.widget}
+```{ojs}
+viewof win = Inputs.range([1, 41], {value: 1, step: 2, label: "Moving-average window (quarters)"})
+sim8 = moneySim(5, 2)
+f8 = {
+  const a = movingAvg(sim8.mu, win), b = movingAvg(sim8.pi, win);
+  return a.map((x, t) => ({mu: x, pi: b[t]})).filter(d => d.mu !== null);
+}
+r8 = corr(f8.map(d => d.mu), f8.map(d => d.pi))
+```
+
+```{ojs}
+Plot.plot({
+  width: 640, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Money growth μ (%, annual rate) →", domain: [-10, 22]}, y: {label: "↑ Inflation π (%, annual rate)", domain: [-12, 18]},
+  marks: [
+    Plot.dot(f8, {x: "mu", y: "pi", fill: "#4c6ef5", r: 2.5, fillOpacity: 0.6}),
+    Plot.line([[-10, -13], [22, 19]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
+    Plot.text([[17, 17]], {text: ["π = μ − 3"], fill: "#e8590c"})
+  ]
+})
+md`Window: **${win}** quarter${win > 1 ? "s" : ""} · Correlation: **${r8.toFixed(2)}** (simulated data)`
+```
+:::
+
+With window 1 (no filtering) the correlation is 0.23, close to Walsh's raw 0.21. At 17 quarters it is 0.83 (higher than Walsh's 0.66: this
+simulated economy is simpler than the real one), and the cloud lines up along $\pi = \mu - 3$. Nothing about the economy changed: filtering only removed the short-run noise and revealed the
+long-run, one-for-one link.
+
+::: {.mcq answer="1"}
+Why is the raw quarterly correlation (0.21) so much weaker than the filtered one (0.66)?
+
+- Short-run swings in velocity and real growth add noise that hides the long-run link
+- Money only affects inflation in years with high growth
+- The GDP deflator is measured with error only after filtering
+- Filtering adds a trend to both series, which creates a fake correlation
+
+::: {.explain}
+In the short run, $\Delta\ln V$ and $g$ move a lot, so $\pi = \mu + \Delta\ln V - g$ is far from $\mu - g$ in any one quarter. Over longer
+horizons those swings average out and the one-for-one link shows. (Filtering doesn't *add* a trend; it removes the fast wiggles around the slow part.)
+:::
+:::
+:::::
+
+::::: {.step}
+## 9. When the link disappears: policy matters
+
+**A regression slope.** Besides a correlation, we can summarise a scatter with the slope of its best-fitting line. Regressing $\pi$ on $\mu$
+gives the slope
+
+$$
+\begin{aligned}
+\hat\beta &= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sum_i (\mu_i - \bar\mu)^2}\\
+&= \frac{\text{cov}(\mu, \pi)}{\text{var}(\mu)}
+\end{aligned}
+$$
+
+the co-movement (the numerator of the correlation) per unit of variation in money growth. The hat marks an **estimate** from data.
+Where this formula comes from (minimising squared errors) is derived step by step in [1.3, section 4](03-granger.qmd). Unlike the correlation, the slope has
+units: "points of inflation per point of money growth". The quantity theory predicts a slope of **1**.
+
+::: {.numq answer="0.85" tol="0.006"}
+Use section 6's five-country table (column sums 34 and 40). What is the slope $\hat\beta$? (Two decimals.)
+
+::: {.explain}
+$\hat\beta = 34/40 = 0.85$: one more point of money growth goes with 0.85 more points of inflation in that illustrative sample.
+Same numerator as the correlation, different denominator.
+:::
+:::
+
+**Sargent and Surico (2011).** They regressed filtered US inflation on filtered money growth in two periods (Walsh 2017, p. 2):
+
+| sample | slope $\hat\beta$ | reading |
+|---|---|---|
+| 1960–1983 | 1.01 | one-for-one, as the quantity theory says |
+| 1984–2005 | −0.03 | essentially zero: no relation |
+
+Walsh's Figure 1.2 (p. 4) shows the same for 1985–2006, the **Great Moderation** (an era of much lower macroeconomic volatility): the raw
+correlation is actually negative (**−0.15**) and the filtered one is **−0.05**. Money growth varied a lot, while inflation stayed in a narrow band.
+
+**Why?** Sargent and Surico's explanation is **monetary policy** (Walsh 2017, pp. 2–4). The tight money–inflation link appears when the central
+bank **allows persistent movements in money growth** and doesn't respond enough to inflation. When the central bank responds strongly to inflation,
+it keeps inflation stable; the remaining swings in money growth are short-run shifts in money demand that velocity absorbs, and they don't move
+prices. Then the correlation collapses, even though $\pi = \mu + \Delta\ln V - g$ still holds every quarter.
+
+**Try it** (simulated data, same economy as section 8, filtered with a 17-quarter window). The slider sets how large the persistent swings in money
+growth are that policy allows.
+
+::: {.widget}
+```{ojs}
+viewof sdS = Inputs.range([0, 3], {value: 2, step: 0.5, label: "Persistent money-growth swings allowed (sd, points)"})
+f9 = {
+  const s = moneySim(5, sdS), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17);
+  return a.map((x, t) => ({mu: x, pi: b[t]})).filter(d => d.mu !== null);
+}
+r9 = corr(f9.map(d => d.mu), f9.map(d => d.pi))
+b9 = {
+  const mx = d3.mean(f9, d => d.mu), my = d3.mean(f9, d => d.pi);
+  return d3.sum(f9, d => (d.mu - mx) * (d.pi - my)) / d3.sum(f9, d => (d.mu - mx) ** 2);
+}
+```
+
+```{ojs}
+Plot.plot({
+  width: 640, height: 320, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Filtered money growth (%) →", domain: [0, 12]}, y: {label: "↑ Filtered inflation (%)", domain: [-4, 9]},
+  marks: [
+    Plot.dot(f9, {x: "mu", y: "pi", fill: "#4c6ef5", r: 2.5, fillOpacity: 0.6}),
+    Plot.line([[0, -3], [12, 9]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
+    Plot.linearRegressionY(f9, {x: "mu", y: "pi", stroke: "#2f9e44", ci: 0})
+  ]
+})
+md`Correlation: **${r9.toFixed(2)}** · Slope (green line): **${b9.toFixed(2)}** · dashed: π = μ − 3 (simulated data)`
+```
+:::
+
+At 2 the filtered points line up along the 45° line: correlation 0.83, slope 1.06, like 1960–1983. Slide it down and the cloud shrinks
+towards a blob. At **0**, inflation still equals money growth plus velocity growth minus real growth every quarter, yet the correlation (−0.02) and the
+slope (−0.08) are about zero, like 1984–2005. The data didn't refute the identity;
+they reflect what the central bank was doing.
+
+::: {.callout-warning}
+## Common mistake
+"The money–inflation correlation fell to zero after 1984, so money no longer matters for inflation." Not so: a correlation describes how the data
+**happened to move** under a given policy. With a central bank that keeps inflation stable, money growth and inflation can be uncorrelated even
+though money growth would still raise inflation if it were allowed to persist.
+:::
+:::::
+
+::::: {.step}
+## 10. Does money cause inflation?
+
+The slides ask: "Does this mean that money causes inflation? Not necessarily." Here's why (Walsh 2017, p. 2).
+
+Two words first. A variable is **exogenous** if it is set from outside the economic system we're studying (like the weather, or a policy chosen
+regardless of the economy). It is **endogenous** if it is determined inside the system, responding to other variables.
+
+| Story | Direction | What's going on |
+|---|---|---|
+| **A. Money drives prices** | $\mu \uparrow \Rightarrow \pi \uparrow$ | Money growth is set **exogenously** (e.g. printing money to finance the government). Too much money chases too few goods. |
+| **B. Money follows the economy** | other shocks $\Rightarrow \pi \uparrow$, and the central bank *lets* $\mu$ rise | Inflation comes from other factors (e.g. wages, oil); the central bank **accommodates**, supplying the extra money people need to pay the higher prices. |
+
+Both stories produce the **same** high correlation. Story A would justify reading it as "money growth causes inflation, one-for-one". Story B is
+"equally consistent with the high correlation" (Walsh 2017, p. 2).
+
+In fact, Walsh stresses, money growth is **not** exogenous: it depends on the actions of both the central bank and the private sector (banks and
+households). Inflation isn't exogenous either. When both are endogenous, their correlation "depends on the types of disturbances affecting the economy
+as well as on changes in policy" (Walsh 2017, p. 2). Section 9 was an example: same economy, different policy, different correlation.
+
+::: {.mcq answer="2"}
+Which statement is the correct takeaway from the 0.92–0.96 correlation?
+
+- Money growth causes inflation, one-for-one
+- Money growth and inflation move together one-for-one in the long run, but the correlation alone can't tell us which causes which
+- Money has no effect on inflation
+- The quantity theory is wrong, because velocity isn't constant
+
+::: {.explain}
+The data **support** the quantity theory's long-run prediction (slope ≈ 1), but correlation isn't causation: in story B the central bank simply
+adjusts money to economic conditions. Telling the stories apart is the job of the rest of Part 1: timing and Granger causality (1.3), and VARs with
+identified shocks (1.5–1.6).
+:::
+:::
+:::::
+
+::::: {.step}
+## 11. Exam link
+
+The 2018 exam has no question on this topic, and it isn't in the exercise sheet. The slides' own question ("Does this mean that money causes
+inflation?") is the natural exam question. Here is a practice question in the exam's style (not from the exam):
+
+> *"The correlation between money growth and inflation is close to one." Explain what theory this supports, and whether it shows that money causes inflation.*
+
+::: {.callout-tip collapse="true"}
+## Model answer
+1. **Fact.** McCandless and Weber (1995): over 30 years and 110 countries, the correlation between inflation and money growth is 0.92–0.96, depending
+   on the money definition.
+2. **Theory supported.** The quantity theory. From $MV = PY$, taking logs and differences, $\pi = \mu + \Delta\ln V - g$. If velocity is stable and real
+   growth doesn't depend on money in the long run, $\pi \approx \mu - g$: a one-for-one link between money growth and inflation.
+3. **Not causality.** The correlation is equally consistent with inflation caused by other factors, with the central bank letting money growth adjust
+   (money is endogenous). Both money growth and inflation are endogenous, so their correlation depends on the shocks hitting the economy and on policy.
+4. **Supporting evidence.** The link is strong in long-run or filtered data (US 1960–2015: 0.21 raw vs 0.66 filtered) but disappeared in the US after
+   the mid-1980s (Sargent and Surico 2011: slope 1.01 for 1960–83, −0.03 for 1984–2005), when policy responded strongly to inflation.
+:::
+:::::
+
+::::: {.step}
+## 12. Summary
+
+::: {.takeaways}
+- **Growth rates via logs:** $\Delta \ln x \approx \Delta x / x$; growth of a product = sum of growths, of a ratio = difference.
+- **Quantity equation:** $MV = PY$ is an identity ($V \equiv PY/M$). In growth rates, $\pi = \mu + \Delta\ln V - g$. With stable velocity and
+  real growth independent of money, $\pi \approx \mu - g$: one-for-one.
+- **Correlation:** $\rho = \text{cov}(\mu,\pi)/(s_\mu s_\pi)$, between −1 and 1. Slope $\hat\beta = \text{cov}/\text{var}(\mu)$.
+- **Evidence:** 0.92–0.96 across 110 countries (McCandless and Weber 1995), weaker among low-inflation countries. US: weak in raw quarterly data (0.21),
+  strong when filtered (0.66), and gone after the mid-1980s (slope −0.03), because of policy.
+- **Correlation ≠ causation:** money growth and inflation are both endogenous; the central bank may just adjust money to economic conditions.
+:::
+
+**Key equations**
+
+$$
+\begin{aligned}
+M V &= P Y\\
+\pi &= \mu + \Delta \ln V - g\\
+\rho &= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}
+\end{aligned}
+$$
+
+*Sources: Lecture 1 slides (Lagoa), "Basic correlations" and "M2 growth and inflation"; Walsh (2017), *Monetary Theory and Policy*, 4th ed., ch. 1,
+§1.1–1.2, pp. 1–4 (and p. 13 for M2); Chiang and Wainwright (2005), *Fundamental Methods of Mathematical Economics*, 4th ed., §10.4–10.5 and
+§10.7, pp. 272–288; Verbeek (2017), *A Guide to Modern Econometrics*, 5th ed., Appendix B.4, pp. 461–462. Worked numbers computed with NumPy;
+widgets use simulated data.*
 
 [Next: 1.2 Money, output and the Phillips curve →](02-phillips.qmd)
 :::::

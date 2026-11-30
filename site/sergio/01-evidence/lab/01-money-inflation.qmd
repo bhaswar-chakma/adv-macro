@@ -1,6 +1,6 @@
 ---
 title: "Lab 1.1: Money and inflation"
-subtitle: "A hands-on version of note 1.1, in three short lessons."
+subtitle: "A hands-on version of note 1.1, in six short lessons."
 toc: false
 code-copy: false
 css: ../../../lab.css
@@ -12,9 +12,9 @@ One small step per screen. **Continue** unlocks when the task is done, and your 
 The full written note is [1.1 Money and inflation](../01-money-inflation.qmd).
 
 ```{ojs}
-import {initLab, choice, numberBox, unlock, sortItems} from "../../../lab.js"
+import {initLab, choice, numberBox, unlock, sortItems, clickOrder, dataTable} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
-import {rng, randn, corr} from "../../../js/helpers.js"
+import {rng, randn, corr, movingAvg, moneySim} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -23,10 +23,10 @@ initLab(document.getElementById("lab"))
 
 ::::::::: {#lab}
 
-:::: {.screen lesson="1" ltitle="The quantity equation" gate="g1-predict"}
+:::: {.screen lesson="1" ltitle="Measuring inflation" gate="g1-predict"}
 ### Predict first
 
-Country A grows its money supply **5%** a year. Country B grows it **50%** a year, for decades.
+Country A grows its money supply **5%** a year, for decades. Country B grows it **50%** a year. Both grow about 3% a year in real terms.
 
 [What do you expect for their inflation rates?]{.task}
 
@@ -39,115 +39,175 @@ choice("g1-predict", [
 ```
 ::::
 
-:::: {.screen lesson="1" gate="g1-p"}
-### The quantity equation
+:::: {.screen lesson="1" gate="g1-infl"}
+### Inflation is a growth rate
 
-Total **spending** = money × how often each euro is spent. Total **value of goods sold** = prices × real output. They're the same thing:
+**Inflation** is the growth rate of the price level $P$: the change since last year, relative to last year's level.
 
-$$M \cdot V = P \cdot Y$$
+$$\pi_t = \frac{P_t - P_{t-1}}{P_{t-1}} \times 100$$
 
-$M$ = money (€ bn), $V$ = **velocity** (times each euro is spent per year), $P$ = price level, $Y$ = real output (€ bn).
-
-[With $M = 100$, $V = 5$ and $Y = 500$, what is the price level $P$?]{.task}
+Illustrative price index:
 
 ```{ojs}
-numberBox("g1-p", 1, 0.001, {placeholder: "P",
-  hints: [[(x) => Math.abs(x - 2500) < 0.01, "2500 is M × V × Y. Solve for P: divide M × V by Y."],
-          [(x) => Math.abs(x - 500) < 0.01, "500 is total spending M × V. Now divide by Y = 500."],
-          [(x) => Math.abs(x - 0.2) < 0.001, "That's M / Y. Don't forget velocity: P = M × V / Y."]],
-  hint: "P = M × V / Y.",
-  explain: "P = M × V / Y = 100 × 5 / 500 = <b>1</b>.",
-  ok: "P = 100 × 5 / 500 = 1. Spending of 500 buys 500 units of output at a price of 1."})
+dataTable(["year t", "Pₜ"], [[0, 200], [1, 206]])
+```
+
+[What is inflation in year 1, in %?]{.task}
+
+```{ojs}
+numberBox("g1-infl", 3, 0.001, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "6 is the change in points (206 − 200). Divide it by last year's level, 200."],
+          [(x) => Math.abs(x - 0.03) < 0.001, "0.03 is the fraction. Multiply by 100 to get percent."],
+          [(x) => Math.abs(x - 2.913) < 0.01, "You divided by 206. Measure the change relative to where prices started: 200."]],
+  hint: "π = (206 − 200) / 200 × 100.",
+  explain: "(206 − 200)/200 × 100 = 6/200 × 100 = <b>3%</b>.",
+  ok: "π₁ = 6/200 × 100 = 3%."})
 ```
 ::::
 
-:::: {.screen lesson="1" gate="g1-sides"}
-### Two sides, one number
+:::: {.screen lesson="1" gate="g1-base"}
+### The base moves
 
-The left side $M\cdot V$ counts **spending**. The right side $P\cdot Y$ counts the **value of what was sold**.
-
-[Sort each symbol by the side of $MV = PY$ it belongs to.]{.task}
+Same index, one more year. The growth rate is always measured on **last year's** level.
 
 ```{ojs}
-sortItems("g1-sides", {
-  cats: ["spending side (MV)", "goods side (PY)"],
-  items: [
-    {text: "P: the price level", cat: "goods side (PY)", why: "Prices × quantities = value of goods sold.", hint: "P multiplies Y, the quantity of goods."},
-    {text: "M: the stock of money", cat: "spending side (MV)", why: "Money is what gets spent.", hint: "M is what people spend, not what they buy."},
-    {text: "Y: real output", cat: "goods side (PY)", why: "The quantity of goods sold.", hint: "Y is the quantity of goods, valued at prices P."},
-    {text: "V: velocity", cat: "spending side (MV)", why: "How often each euro is spent.", hint: "V says how many times the money changes hands."}
-  ],
-  ok: "Spending (M × V) must equal the value of goods sold (P × Y)."
-})
+dataTable(["year t", "Pₜ", "πₜ (%)"], [[0, 200, null], [1, 206, 3], [2, 216.3, "?"]])
 ```
+
+[What is inflation in year 2, in %?]{.task}
+
+```{ojs}
+numberBox("g1-base", 5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 8.15) < 0.02, "That's the growth since year 0 (16.3/200). Use last year's level, 206, as the base."],
+          [(x) => Math.abs(x - 10.3) < 0.02, "10.3 is the change in points. Divide by 206, then × 100."]],
+  hint: "π₂ = (216.3 − 206) / 206 × 100.",
+  explain: "(216.3 − 206)/206 × 100 = 10.3/206 × 100 = <b>5%</b>.",
+  ok: "π₂ = 10.3/206 × 100 = 5%: measured on the new base, 206."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-ann"}
+### Annual rates
+
+US data are **quarterly**. To compare with yearly numbers, a quarterly growth rate is turned into an **annual rate**: as a rule of thumb,
+multiply by 4. (Exactly, growth compounds: $1.01^4 - 1 = 4.06\%$.)
+
+[Prices rise 0.5% in one quarter. What is that at an annual rate, by the rule of thumb, in %?]{.task}
+
+```{ojs}
+numberBox("g1-ann", 2, 0.03, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 0.125) < 0.01, "You divided by 4. A quarter is a quarter of a year, so the annual rate is 4 times bigger."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "That's the quarterly rate. Convert it: × 4."]],
+  hint: "Annual rate ≈ 4 × quarterly rate.",
+  explain: "4 × 0.5 = <b>2%</b> a year.",
+  ok: "0.5% a quarter ≈ 2% a year (exactly 1.005⁴ − 1 = 2.02%)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-m2"}
+### Which money?
+
+"Money" comes in **aggregates**. **M1** is narrow: currency plus checking deposits. **M2** is broad: "currency, checkable deposits, savings accounts,
+small time deposits, and retail money market mutual funds" (Walsh 2017, p. 13).
+
+[A household moves €1,000 from a savings account into its checking account. What happens?]{.task}
+
+```{ojs}
+choice("g1-m2", [
+  {label: "M1 rises, M2 stays the same", ok: true, msg: "Checking deposits are in both; savings only in M2. So M1 gains €1,000 and M2 is unchanged."},
+  {label: "Both rise by €1,000", msg: "M2 already counted the savings account. Moving it within M2 doesn't change M2's total."},
+  {label: "M2 rises, M1 stays the same", msg: "Checking deposits are part of M1, so M1 must change. Savings accounts are only in M2."}
+], {explain: "<b>M1 rises, M2 stays the same</b>: both kinds of deposit are in M2; only checking deposits are in M1."})
+```
+
+::: {.after}
+That's why McCandless and Weber report a **range** (0.92–0.96): one correlation per money definition.
+:::
 ::::
 
 :::: {.screen lesson="1"}
 ### Recap: lesson 1
 
 ```{ojs}
-recap(["MV = PY: spending equals the value of goods sold.",
-  "M money, V velocity, P price level, Y real output.",
-  "Example: M = 100, V = 5, Y = 500 gives P = 1."])
+recap(["Inflation π is the growth rate of the price level: (Pₜ − Pₜ₋₁)/Pₜ₋₁ × 100.",
+  "The base is always last period's level (216.3 vs 206 gives 5%, not 8.15%).",
+  "Quarterly rate × 4 ≈ annual rate.",
+  "Money growth μ and real growth g are defined the same way, for money M and real output Y.",
+  "M1 (currency + checking) is narrow; M2 adds savings and other deposits."])
 ```
 ::::
 
-:::: {.screen lesson="2" ltitle="From levels to growth rates" gate="g2-sum"}
-### Growth of a product ≈ sum of growth rates
+:::: {.screen lesson="2" ltitle="Logs and growth" gate="g2-prod"}
+### Logs turn products into sums
 
-Taking logs turns products into sums: $\ln(M V) = \ln M + \ln V$. A change in a log is a growth rate, so
-**the growth rate of $M\cdot V$ ≈ growth of $M$ + growth of $V$** ([why](../../../toolkit/logs-growth.qmd)).
+The natural log $\ln$ has three rules: $\ln(ab) = \ln a + \ln b$, $\ln(a/b) = \ln a - \ln b$, $\ln(a^k) = k\ln a$.
+Values: $\ln 2 = 0.693$, $\ln 3 = 1.099$.
 
-[Money grows 10% and velocity grows 2%. By about how many % does spending $MV$ grow?]{.task}
+[Using the rules, what is $\ln 6$? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("g2-prod", 1.792, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.762) < 0.003, "That's 0.693 × 1.099. The log of a product is the SUM of the logs."],
+          [(x) => Math.abs(x - 0.406) < 0.003, "That's ln 3 − ln 2 = ln(3/2). 6 = 2 × 3, a product: add."]],
+  hint: "6 = 2 × 3, so ln 6 = ln 2 + ln 3.",
+  explain: "ln 6 = ln 2 + ln 3 = 0.693 + 1.099 = <b>1.792</b>.",
+  ok: "ln 6 = 0.693 + 1.099 = 1.792. A product became a sum."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-approx"}
+### A change in the log ≈ the growth rate
+
+The derivative of $\ln x$ is $1/x$. So for a small change, $\Delta\ln x \approx \Delta x / x$: **the change in the log is about the growth rate**.
+For exact growth $r$, the log change is $\ln(1 + r)$:
+
+```{ojs}
+dataTable(["growth (%)", "100·ln(1+r)", "gap"], [[1, 0.995, 0.005], [5, 4.879, 0.12], [10, 9.531, 0.47], [20, 18.232, 1.77], [50, 40.547, 9.45]])
+```
+
+[For which growth rates is the log change a good stand-in?]{.task}
+
+```{ojs}
+choice("g2-approx", [
+  {label: "Small ones, like quarterly macro data (a few %)", ok: true, msg: "Yes: at 1–5% the gap is a tenth of a point or less. At 50% (hyperinflation) it's 9 points."},
+  {label: "Large ones, like hyperinflations", msg: "Look at the gap column: at 50% the log change is 40.5, nine points off."},
+  {label: "All of them equally", msg: "The gap grows with the rate: 0.005 at 1%, 9.45 at 50%."}
+], {explain: "<b>Small rates</b>: the gap is 0.005 at 1% but 9.45 at 50%."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-sum"}
+### Growth of a product ≈ sum of growths
+
+Logs turn products into sums, and changes in logs are growth rates. So for $Z = X\cdot Y$: **growth of $Z$ ≈ growth of $X$ + growth of $Y$**.
+
+[Money $M$ grows 10% and velocity $V$ grows 2%. By about how many % does spending $M\cdot V$ grow?]{.task}
 
 ```{ojs}
 numberBox("g2-sum", 12, 0.05, {prefix: "%",
-  hints: [[(x) => Math.abs(x - 20) < 0.05, "That's 10 × 2. For a product, growth rates add, they don't multiply."],
+  hints: [[(x) => Math.abs(x - 20) < 0.05, "That's 10 × 2. For a product, growth rates add; they don't multiply."],
           [(x) => Math.abs(x - 10) < 0.05, "That's money alone. Velocity grows too: add its 2%."],
-          [(x) => Math.abs(x - 8) < 0.05, "Velocity growth adds to spending growth, it doesn't subtract."]],
+          [(x) => Math.abs(x - 8) < 0.05, "Velocity is multiplied, not divided: its growth adds."]],
   hint: "growth(MV) ≈ growth(M) + growth(V).",
   explain: "10 + 2 = <b>12%</b>.",
-  ok: "10% + 2% ≈ 12%. (Exactly: 1.10 × 1.02 = 1.122, so 12.2%. The log rule is an approximation.)"})
+  ok: "10% + 2% ≈ 12%. (Exactly: 1.10 × 1.02 = 1.122, so 12.2%.)"})
 ```
 ::::
 
-:::: {.screen lesson="2" gate="g2-pi"}
-### The inflation formula
+:::: {.screen lesson="2" gate="g2-ratio"}
+### Growth of a ratio ≈ difference
 
-Apply the same trick to both sides of $MV = PY$ and solve for inflation $\pi$ (the growth of $P$):
+For a ratio, the logs subtract, so **growth of $X/Y$ ≈ growth of $X$ − growth of $Y$**. Real GDP is nominal GDP divided by prices: $Y = (PY)/P$.
 
-$$\pi = \mu + \Delta\ln V - g$$
-
-$\mu$ = money growth, $\Delta\ln V$ = velocity growth, $g$ = real GDP growth.
-
-[Money grows 10%, real GDP 3%, velocity is constant. What is inflation (%)?]{.task}
+[Nominal GDP grows 5% and prices grow 3%. About how much does real GDP grow, in %?]{.task}
 
 ```{ojs}
-numberBox("g2-pi", 7, 0.05, {prefix: "%",
-  hints: [[(x) => Math.abs(x - 13) < 0.05, "You added g. Real growth absorbs some of the money: subtract it."],
-          [(x) => Math.abs(x - 10) < 0.05, "That's money growth alone. Some of the new money is used to buy the 3% extra output."]],
-  hint: "π = μ + ΔlnV − g.",
-  explain: "π = 10 + 0 − 3 = <b>7%</b>.",
-  ok: "π = 10 + 0 − 3 = 7%. Money growing faster than output shows up as inflation."})
-```
-::::
-
-:::: {.screen lesson="2" gate="g2-target"}
-### Hit an inflation target
-
-Real GDP grows $g = 3\%$ and velocity is constant, so $\pi = \mu - 3$.
-
-[Move the slider so that inflation is exactly 5%.]{.task}
-
-```{ojs}
-sliderGate("g2-target", {label: "Money growth μ (%)", min: 0, max: 20, step: 0.5, value: 12,
-  readout: (v) => `π = ${v} + 0 − 3 = <b>${(v - 3).toFixed(1)}%</b>`,
-  plot: (v) => Plot.plot({width: 520, height: 120, marginLeft: 110, x: {domain: [-4, 20], label: "% per year", grid: true}, y: {label: null, domain: ["Money growth μ", "− real growth", "= inflation π"]},
-    marks: [Plot.barX([{k: "Money growth μ", v}, {k: "− real growth", v: -3}, {k: "= inflation π", v: v - 3}],
-      {y: "k", x: "v", sort: null, fill: (d) => d.k.startsWith("=") ? "#f59e0b" : "#4f46e5"}), Plot.ruleX([0]), Plot.ruleX([5], {stroke: "#10b981", strokeDasharray: "4,3"})]}),
-  test: (v) => Math.abs(v - 8) < 1e-9,
-  hint: (v) => v - 3 > 5 ? "Inflation is above 5%: lower money growth." : "Inflation is below 5%: raise money growth.",
-  ok: "μ = 8%: inflation = 8 − 3 = 5%. A central bank targeting inflation must let money grow by the target plus real growth."})
+numberBox("g2-ratio", 2, 0.05, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 8) < 0.05, "That's 5 + 3. Y is a ratio, (PY)/P: subtract the growth of the denominator."],
+          [(x) => Math.abs(x - 1.667) < 0.01, "That's 5/3. Growth rates of a ratio subtract; they don't divide."]],
+  hint: "growth(Y) ≈ growth(PY) − growth(P).",
+  explain: "5 − 3 = <b>2%</b>.",
+  ok: "5 − 3 ≈ 2%. (Exactly: 1.05/1.03 − 1 = 1.94%.)"})
 ```
 ::::
 
@@ -155,73 +215,96 @@ sliderGate("g2-target", {label: "Money growth μ (%)", min: 0, max: 20, step: 0.
 ### Recap: lesson 2
 
 ```{ojs}
-recap(["Logs turn MV = PY into growth rates: μ + ΔlnV = π + g.",
-  "So π = μ + ΔlnV − g.",
-  "With stable velocity, inflation ≈ money growth minus real growth: a slope of one."])
+recap(["ln(ab) = ln a + ln b; ln(a/b) = ln a − ln b.",
+  "Δ ln x ≈ Δx / x: a change in a log is about the growth rate (good for a few %, poor at 50%).",
+  "Growth of a product ≈ sum of growths: 10% + 2% = 12%.",
+  "Growth of a ratio ≈ difference of growths: 5% − 3% = 2%."])
 ```
 ::::
 
-:::: {.screen lesson="3" ltitle="Correlation vs causation" gate="g3-r"}
-### What the cross-country data look like
+:::: {.screen lesson="3" ltitle="The quantity equation" gate="g3-sides"}
+### Two sides, one number
 
-Each dot is a country: average money growth (x) against average inflation (y) over 30 years.
-This is **simulated** data built like McCandless and Weber's (1995) 110 countries.
+$$M \cdot V = P \cdot Y$$
 
-```{ojs}
-countries = {
-  const u = rng(7), z = randn(u);
-  return d3.range(110).map(() => { const m = Math.exp(1 + 3.2 * u()); const g = 3 + 2 * z(); return {m, pi: m - g + 4 * z()}; });
-}
-Plot.plot({width: 560, height: 300, grid: true, x: {label: "money growth (%) →"}, y: {label: "↑ inflation (%)"},
-  marks: [Plot.dot(countries, {x: "m", y: "pi", fill: "#4f46e5", r: 3, fillOpacity: 0.7}), Plot.line([[0, 0], [90, 90]], {stroke: "#f59e0b", strokeDasharray: "5,4"})]})
-```
+$M$ is the money stock, $V$ **velocity** (how many times a year the average euro is spent), $P$ the price level, $Y$ real output.
+The left side counts total **spending**; the right side the **value of what was bought**.
 
-[Guess the correlation between money growth and inflation in this picture.]{.task}
+[Sort each symbol by the side it belongs to.]{.task}
 
 ```{ojs}
-choice("g3-r", [
-  {label: "About 0.1", msg: "The dots hug the 45° line closely; the correlation is much higher."},
-  {label: "About 0.5", msg: "The dots hug the 45° line more tightly than that."},
-  {label: "About 0.95", ok: true, msg: `Yes: it's ${corr(countries.map((d) => d.m), countries.map((d) => d.pi)).toFixed(2)} here. The real data give 0.92–0.96.`}
-], {anyUnlocks: true})
-```
-::::
-
-:::: {.screen lesson="3" gate="g3-stories"}
-### Two stories, same picture
-
-**A. Money drives prices:** too much money chases too few goods.
-**B. Money follows the economy:** prices rise for other reasons and the central bank **accommodates**, supplying the extra money people need.
-
-[Sort each situation into story A or story B.]{.task}
-
-```{ojs}
-sortItems("g3-stories", {
-  cats: ["A: money → prices", "B: economy → money"],
+sortItems("g3-sides", {
+  cats: ["spending side (MV)", "goods side (PY)"],
   items: [
-    {text: "Oil prices jump; the central bank lets money grow so that firms and households can pay the higher prices", cat: "B: economy → money", why: "Prices moved first; money followed.", hint: "What moved first here: money or prices?"},
-    {text: "The government prints money to pay its bills", cat: "A: money → prices", why: "Money is pushed out first and raises spending.", hint: "Here the money comes first, before any price change."},
-    {text: "Wages rise in a strong economy, and banks lend more to finance higher payrolls", cat: "B: economy → money", why: "The economy drove the money (bank lending creates deposits).", hint: "Did the money cause the wage rise, or the other way round?"},
-    {text: "A central bank doubles money growth to lower its debt burden", cat: "A: money → prices", why: "A deliberate money push.", hint: "The money growth is the starting point here."}
+    {text: "P: the price level", cat: "goods side (PY)", why: "Prices × quantities = value of goods bought.", hint: "P multiplies Y, the quantity of goods."},
+    {text: "M: the money stock", cat: "spending side (MV)", why: "Money is what gets spent.", hint: "M is what people spend, not what they buy."},
+    {text: "Y: real output", cat: "goods side (PY)", why: "The quantity of goods bought.", hint: "Y is the quantity of goods, valued at prices P."},
+    {text: "V: velocity", cat: "spending side (MV)", why: "How often each euro is spent.", hint: "V says how many times the money changes hands."}
   ],
-  ok: "Both stories give a tight money–inflation correlation, so the scatter alone can't tell them apart."
+  ok: "Spending (M × V) must equal the value of goods bought (P × Y)."
 })
 ```
 ::::
 
-:::: {.screen lesson="3" gate="g3-take"}
-### The takeaway
+:::: {.screen lesson="3" gate="g3-v"}
+### Velocity is defined, not counted
 
-The correlation is about 0.95, but story B (the central bank **accommodating**) would produce the same picture as story A.
+Nobody counts how often each euro changes hands. Velocity is **defined** as whatever makes the equation hold: $V \equiv PY/M$.
+That's why $MV = PY$ is an **identity**: true for any data.
 
-[Which statement is right?]{.task}
+[Nominal GDP $PY$ is €600 bn and the money stock $M$ is €150 bn. What is velocity $V$?]{.task}
 
 ```{ojs}
-choice("g3-take", [
-  {label: "Money growth causes inflation one for one", msg: "The data are consistent with that, but also with story B. Correlation alone can't show the direction."},
-  {label: "Money and inflation move together, but correlation can't tell which causes which", ok: true, msg: "Right. The data support the quantity theory, but telling A from B needs better tools: timing, Granger tests and VARs."},
-  {label: "The quantity theory is wrong", msg: "No: the slope near 1 supports it. The open question is causality, not the theory's fit."}
-], {explain: "Correlation supports the quantity theory but <b>doesn't show causality</b>."})
+numberBox("g3-v", 4, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.25) < 0.001, "That's M / PY. Velocity is spending per euro: PY / M."],
+          [(x) => Math.abs(x - 90000) < 1, "That's a product. Velocity is a ratio: PY / M."]],
+  hint: "V = PY / M = 600 / 150.",
+  explain: "V = 600/150 = <b>4</b>: each euro is spent 4 times a year.",
+  ok: "V = 600/150 = 4. Each euro is spent, on average, 4 times a year."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-p"}
+### Solve for the price level
+
+Rearranging $MV = PY$ gives $P = MV/Y$.
+
+```{ojs}
+dataTable(["", "M", "V", "Y"], [["year 0", 100, 5, 500]])
+```
+
+[What is the price level $P$ in year 0?]{.task}
+
+```{ojs}
+numberBox("g3-p", 1, 0.001, {placeholder: "P",
+  hints: [[(x) => Math.abs(x - 250000) < 1, "That's M × V × Y. Divide M × V by Y instead."],
+          [(x) => Math.abs(x - 500) < 0.01, "500 is total spending M × V. Now divide by Y = 500."],
+          [(x) => Math.abs(x - 0.2) < 0.001, "That's M / Y. Don't forget velocity: P = M × V / Y."]],
+  hint: "P = M × V / Y.",
+  explain: "P = 100 × 5 / 500 = <b>1</b>.",
+  ok: "P = 100 × 5 / 500 = 1. Spending of 500 buys 500 units of output at a price of 1."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-year1"}
+### One year later
+
+Money grows 10%, velocity stays at 5, and real output grows 3%:
+
+```{ojs}
+dataTable(["", "M", "V", "Y", "P = MV/Y"], [["year 0", 100, 5, 500, 1], ["year 1", 110, 5, 515, "1.0680"]])
+```
+
+[What is inflation from year 0 to year 1, in % (one decimal)?]{.task}
+
+```{ojs}
+numberBox("g3-year1", 6.8, 0.05, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "7 is the shortcut 10 − 3. Use the exact P: (1.0680 − 1)/1 × 100."],
+          [(x) => Math.abs(x - 1.068) < 0.01, "That's the new price level. Inflation is its growth rate, in %."],
+          [(x) => Math.abs(x - 10) < 0.01, "That's money growth. Real output grew too, so prices rose by less."]],
+  hint: "π = (1.0680 − 1) / 1 × 100.",
+  explain: "(1.0680 − 1)/1 × 100 = <b>6.8%</b>.",
+  ok: "π = 6.8%. The shortcut μ − g = 10 − 3 = 7% is close: that's next lesson's formula."})
 ```
 ::::
 
@@ -229,10 +312,374 @@ choice("g3-take", [
 ### Recap: lesson 3
 
 ```{ojs}
-recap(["Across countries, money growth and inflation correlate at 0.92–0.96 (McCandless and Weber 1995).",
-  "That supports the quantity theory: slope ≈ 1.",
-  "But correlation ≠ causation: money may simply follow the economy (accommodation, bank credit).",
-  "Next: 1.2 Money, output and the Phillips curve."])
+recap(["MV = PY: total spending = value of what was bought.",
+  "Velocity is defined as V ≡ PY/M, so MV = PY is an identity (PY = 600, M = 150 gives V = 4).",
+  "P = MV/Y: M = 100, V = 5, Y = 500 gives P = 1.",
+  "M +10%, V constant, Y +3% gives P = 1.0680: inflation 6.8%, close to 10 − 3 = 7."])
+```
+::::
+
+:::: {.screen lesson="4" ltitle="Inflation = money growth − real growth" gate="g4-order"}
+### Deriving the growth version
+
+Start from $MV = PY$ and get to $\pi = \mu + \Delta\ln V - g$, where $\mu$ is money growth, $\pi$ inflation and $g$ real growth.
+
+[Click the derivation steps in order.]{.task}
+
+```{ojs}
+clickOrder("g4-order", {
+  items: [
+    {label: "Subtract last period's equation: Δln M + Δln V = Δln P + Δln Y", hint: "You need logs at two dates before you can subtract."},
+    {label: "Take logs: ln Mₜ + ln Vₜ = ln Pₜ + ln Yₜ", hint: "Start by turning the products into sums."},
+    {label: "Read each Δln as a growth rate and solve: π = μ + Δln V − g", hint: "Naming the growth rates comes last."},
+    {label: "Write the same equation for t − 1", hint: "After taking logs, write the earlier period's version."}
+  ],
+  order: ["Take logs: ln Mₜ + ln Vₜ = ln Pₜ + ln Yₜ", "Write the same equation for t − 1",
+          "Subtract last period's equation: Δln M + Δln V = Δln P + Δln Y", "Read each Δln as a growth rate and solve: π = μ + Δln V − g"],
+  ok: "Logs → earlier period → subtract → name the growth rates: π = μ + Δln V − g.",
+  explain: "Take logs, write t − 1, subtract, then read Δln as growth rates.",
+  start: "Steps:"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-signs"}
+### Each term's sign
+
+$$\pi = \mu + \Delta\ln V - g$$
+
+[Sort each change by its effect on inflation, holding the others fixed.]{.task}
+
+```{ojs}
+sortItems("g4-signs", {
+  cats: ["raises π", "lowers π"],
+  items: [
+    {text: "Faster money growth μ", cat: "raises π", why: "More money chasing the same goods.", hint: "μ enters with a plus sign."},
+    {text: "Faster real growth g", cat: "lowers π", why: "More goods to buy with the same spending.", hint: "g enters with a minus sign: more goods, same spending."},
+    {text: "Euros spent more often (Δln V > 0)", cat: "raises π", why: "More spending, just as if there were more money.", hint: "Faster velocity raises spending, like more money."},
+    {text: "People hoard cash (Δln V < 0)", cat: "lowers π", why: "Less spending per euro.", hint: "Hoarding means each euro is spent less often: velocity falls."}
+  ],
+  ok: "μ and velocity growth push inflation up; real growth pulls it down."
+})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-table"}
+### The table version
+
+Inflation for four illustrative countries, in %:
+
+```{ojs}
+dataTable(["", "μ", "Δln V", "g", "π"], [["A", 5, 0, 3, 2], ["B", 50, 0, 3, 47], ["C", 10, 2, 3, "?"], ["D", 10, -2, 3, 5]])
+```
+
+[What is inflation in country C?]{.task}
+
+```{ojs}
+numberBox("g4-table", 9, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "That's country D. In C velocity grows by +2, which adds to inflation."],
+          [(x) => Math.abs(x - 7) < 0.01, "You left out velocity: C's velocity grows 2%."],
+          [(x) => Math.abs(x - 15) < 0.01, "Real growth enters with a minus sign: subtract g = 3."]],
+  hint: "π = μ + Δln V − g = 10 + 2 − 3.",
+  explain: "10 + 2 − 3 = <b>9%</b>.",
+  ok: "π = 10 + 2 − 3 = 9%. C and D have the same μ, but velocity moves inflation 2 points either way."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-slider"}
+### Hit a target
+
+Real growth is 3% and velocity is constant. The central bank wants **2% inflation** in the long run.
+
+[Set money growth μ so that π = 2%.]{.task}
+
+```{ojs}
+sliderGate("g4-slider", {label: "Money growth μ (%)", min: 0, max: 15, step: 0.5, value: 10, digits: 1,
+  readout: (m) => `π = μ + Δln V − g = ${m.toFixed(1)} + 0 − 3 = <b>${(m - 3).toFixed(1)}%</b>`,
+  test: (m) => Math.abs(m - 5) < 1e-9,
+  hint: (m) => m > 5 ? "Inflation is above 2%: lower money growth." : "Inflation is below 2%: raise money growth.",
+  ok: "μ = 5% gives π = 5 − 3 = 2%: money growth must cover real growth plus the inflation target."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-theory"}
+### From identity to theory
+
+$\pi = \mu + \Delta\ln V - g$ holds for any data: it's still an identity. The **quantity theory** adds assumptions, and concludes that in the long run
+a change in money growth induces "an equal change in the rate of price inflation" (Lucas 1980, quoted in Walsh 2017, p. 2).
+
+[Which two assumptions turn the identity into that prediction?]{.task}
+
+```{ojs}
+choice("g4-theory", [
+  {label: "Velocity is roughly stable, and real growth doesn't depend on money in the long run", ok: true, msg: "Then Δln V ≈ 0 and g is fixed, so π ≈ μ − g moves one-for-one with μ."},
+  {label: "Prices are sticky, and velocity is zero", msg: "Velocity can't be zero (no spending at all). The theory needs velocity stable, not zero."},
+  {label: "Money growth is constant, and real growth equals inflation", msg: "If money growth were constant there'd be no change to predict from. The assumptions are about V and g."}
+], {explain: "<b>Stable velocity</b> (Δln V ≈ 0) and <b>real growth independent of money</b>: then π ≈ μ − g."})
+```
+
+::: {.after}
+On a chart of inflation against money growth, the points should then lie on a **45° line shifted down by g**.
+:::
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4
+
+```{ojs}
+recap(["Logs, subtract the earlier period, read Δln as growth: π = μ + Δln V − g.",
+  "μ and velocity growth raise π; real growth g lowers it (C: 10 + 2 − 3 = 9%).",
+  "For 2% inflation with g = 3% and stable V, money must grow 5%.",
+  "Quantity theory = identity + stable velocity + real growth independent of money: π ≈ μ − g, one-for-one."])
+```
+::::
+
+:::: {.screen lesson="5" ltitle="Correlation and the cross-country data" gate="g5-dev"}
+### Deviations from the average
+
+To measure how two variables **move together**, first subtract each one's average. Five illustrative countries, in %:
+
+```{ojs}
+dataTable(["country", "μᵢ", "πᵢ", "μᵢ − 6", "πᵢ − 4"], [[1, 2, 1, -4, -3], [2, 4, 2, -2, -2], [3, 6, 4, 0, 0], [4, 8, 5, 2, "?"], [5, 10, 8, 4, 4]])
+```
+
+<small>The averages are μ̄ = 6 and π̄ = 4.</small>
+
+[What is country 4's inflation deviation $\pi_4 - \bar\pi$?]{.task}
+
+```{ojs}
+numberBox("g5-dev", 1, 0.001, {
+  hints: [[(x) => Math.abs(x - 2) < 0.001, "That's country 4's money deviation (8 − 6). Use its inflation: 5 − 4."],
+          [(x) => Math.abs(x + 1) < 0.001, "Subtract the average from the value, not the other way round: 5 − 4."]],
+  hint: "π₄ − π̄ = 5 − 4.",
+  explain: "5 − 4 = <b>1</b>: country 4's inflation is 1 point above average.",
+  ok: "π₄ − π̄ = 1. Country 4 is above average in both money growth (+2) and inflation (+1)."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-rho"}
+### The correlation coefficient
+
+Multiply the two deviations row by row (positive when both are on the same side of their averages) and add up. Then divide by the
+square root of the two sums of squared deviations:
+
+$$\rho = \frac{\Sigma\ \text{products}}{\sqrt{\Sigma (\mu_i - \bar\mu)^2 \cdot \Sigma (\pi_i - \bar\pi)^2}}$$
+
+```{ojs}
+dataTable(["", "Σ products", "Σ (μᵢ − μ̄)²", "Σ (πᵢ − π̄)²"], [["sum", 34, 40, 30]])
+```
+
+[What is ρ? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-rho", 0.98, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.85) < 0.006, "34/40 = 0.85 is the regression slope (lesson 6). The correlation divides by √(40 × 30)."],
+          [(x) => Math.abs(x - 0.0283) < 0.002, "34/1200 forgets the square root: divide by √1200 = 34.64."],
+          [(x) => Math.abs(x - 1.13) < 0.01, "34/30 uses only one variable's spread. Use both: √(40 × 30)."]],
+  hint: "ρ = 34 / √(40 × 30) = 34 / 34.64.",
+  explain: "34/√1200 = 34/34.64 = <b>0.98</b>.",
+  ok: "ρ = 0.98: almost a straight upward line. ρ is always between −1 and 1 and has no units."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-mw"}
+### McCandless and Weber (1995)
+
+They used **30-year averages** for **110 countries** and several money definitions (Walsh 2017, p. 1). Averaging over decades and across many
+countries means the result can't hinge on one country's unique events.
+
+[What correlation between money growth and inflation did they find?]{.task}
+
+```{ojs}
+choice("g5-mw", [
+  {label: "0.92 to 0.96, depending on the money definition", ok: true, msg: "Almost 1: strong support for the quantity theory's long-run prediction."},
+  {label: "About 0.5", msg: "Much higher: almost 1. That's the headline of this topic."},
+  {label: "Close to zero", msg: "That's the US after the mid-1980s (lesson 6). Across countries and decades it's almost 1."}
+], {explain: "<b>0.92–0.96</b>, one number per money definition."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-low"}
+### Low-inflation countries
+
+Simulated cross-section of 110 countries with $\pi = \mu - g + \text{other factors}$. The slider keeps only countries whose money growth is
+below a cutoff.
+
+[Lower the cutoff until the correlation falls below 0.55.]{.task}
+
+```{ojs}
+cs = {
+  const u = rng(7), z = randn(u);
+  return d3.range(110).map(i => { const m = Math.exp(1 + 3.2 * u()); const gg = 3 + 2 * z(); return {m, pi: m - gg + 4 * z()}; });
+}
+sliderGate("g5-low", {label: "Keep countries with μ below (%)", min: 5, max: 100, step: 5, value: 100, digits: 0,
+  plot: (c) => {
+    const s = cs.filter(d => d.m < c);
+    return Plot.plot({width: 460, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "μ (%) →", domain: [0, c]}, y: {label: "↑ π (%)"},
+      marks: [Plot.dot(s, {x: "m", y: "pi", fill: "#4c6ef5", r: 3, fillOpacity: 0.7})]});
+  },
+  readout: (c) => { const s = cs.filter(d => d.m < c); return `${s.length} countries · correlation <b>${corr(s.map(d => d.m), s.map(d => d.pi)).toFixed(2)}</b> (simulated)`; },
+  test: (c) => { const s = cs.filter(d => d.m < c); return corr(s.map(d => d.m), s.map(d => d.pi)) < 0.55; },
+  hint: () => "Still above 0.55. Keep lowering the cutoff.",
+  ok: "Among low-money-growth countries, other factors are as big as the money differences. Haldane (1997) found the correlation is \"much less than 1\" there (Walsh 2017, p. 2, n. 3)."})
+```
+::::
+
+:::: {.screen lesson="5"}
+### Recap: lesson 5
+
+```{ojs}
+recap(["Correlation: ρ = Σ(products of deviations) / √(Σ squares × Σ squares), between −1 and 1.",
+  "Example: 34 / √(40 × 30) = 0.98.",
+  "McCandless and Weber (1995): 0.92–0.96 across 110 countries, 30-year averages.",
+  "The very high correlation leans on high-money-growth countries; among low-inflation countries it is much lower (Haldane 1997)."])
+```
+::::
+
+:::: {.screen lesson="6" ltitle="Filtering, policy and causality" gate="g6-ma"}
+### A moving-average filter
+
+Quarterly data are noisy. A **centred moving average** replaces each value by the average of itself and its neighbours:
+$\tilde\mu_t = (\mu_{t-1} + \mu_t + \mu_{t+1})/3$. Illustrative money growth, in %:
+
+```{ojs}
+dataTable(["t", "μₜ", "μ̃ₜ"], [[1, 3, null], [2, 9, 5], [3, 3, 6], [4, 6, "?"], [5, 12, 8], [6, 6, 9], [7, 9, null]])
+```
+
+[What is $\tilde\mu_4$?]{.task}
+
+```{ojs}
+numberBox("g6-ma", 7, 0.001, {
+  hints: [[(x) => Math.abs(x - 6) < 0.001, "6 is μ₄ itself. Average it with its neighbours μ₃ = 3 and μ₅ = 12."],
+          [(x) => Math.abs(x - 21) < 0.001, "21 is the sum. Divide by 3."]],
+  hint: "(μ₃ + μ₄ + μ₅)/3 = (3 + 6 + 12)/3.",
+  explain: "(3 + 6 + 12)/3 = <b>7</b>.",
+  ok: "μ̃₄ = 7. The filtered column rises steadily (5, 6, 7, 8, 9): a trend hidden by noise."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-win"}
+### Filtering reveals the link
+
+Walsh's US figure (1960–2015, quarterly): correlation **0.21** in raw data, **0.66** after filtering out short-run volatility (Walsh 2017, p. 3).
+Below: **simulated** quarterly data built from $\pi = \mu + \Delta\ln V - g$. The dashed line is $\pi = \mu - 3$.
+
+[Widen the moving-average window until the correlation is above 0.8.]{.task}
+
+```{ojs}
+s6 = moneySim(5, 2)
+sliderGate("g6-win", {label: "Window (quarters)", min: 1, max: 41, step: 2, value: 1, digits: 0,
+  plot: (k) => {
+    const a = movingAvg(s6.mu, k), b = movingAvg(s6.pi, k);
+    const d = a.map((x, t) => ({mu: x, pi: b[t]})).filter(r => r.mu !== null);
+    return Plot.plot({width: 460, height: 280, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "μ (%) →", domain: [-8, 18]}, y: {label: "↑ π (%)", domain: [-6, 13]},
+      marks: [Plot.dot(d, {x: "mu", y: "pi", fill: "#4c6ef5", r: 2.2, fillOpacity: 0.6}),
+              Plot.line([[-3, -6], [16, 13]], {stroke: "#e8590c", strokeDasharray: "5,4"})]});
+  },
+  readout: (k) => { const a = movingAvg(s6.mu, k), b = movingAvg(s6.pi, k), i = a.map((x, t) => t).filter(t => a[t] !== null);
+    return `correlation <b>${corr(i.map(t => a[t]), i.map(t => b[t])).toFixed(2)}</b> (simulated)`; },
+  test: (k) => { const a = movingAvg(s6.mu, k), b = movingAvg(s6.pi, k), i = a.map((x, t) => t).filter(t => a[t] !== null);
+    return corr(i.map(t => a[t]), i.map(t => b[t])) > 0.8; },
+  hint: () => "Not yet: short-run noise still hides the link. Widen the window.",
+  ok: "Filtering removes short-run swings in velocity and real growth; the one-for-one long-run link appears along π = μ − 3. Lucas (1980) and Berentsen, Menzio and Wright (2011) found the same."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-slope"}
+### The regression slope
+
+A scatter can also be summarised by the slope of its best-fitting line: $\hat\beta = \sum(\mu_i - \bar\mu)(\pi_i - \bar\pi) / \sum(\mu_i - \bar\mu)^2$.
+Same numerator as the correlation; the quantity theory predicts a slope of **1**. Lesson 5's sums: products **34**, squared money deviations **40**.
+
+[What is the slope $\hat\beta$? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g6-slope", 0.85, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.98) < 0.006, "0.98 is the correlation. The slope divides by the money sum only: 34/40."],
+          [(x) => Math.abs(x - 1.176) < 0.01, "40/34 is upside down: co-movement over money's spread, 34/40."],
+          [(x) => Math.abs(x - 1.133) < 0.01, "34/30 divides by inflation's spread. The slope uses the regressor's: 40."]],
+  hint: "β-hat = 34 / 40.",
+  explain: "34/40 = <b>0.85</b>.",
+  ok: "β-hat = 0.85: one more point of money growth goes with 0.85 more points of inflation in this illustrative sample."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-ss"}
+### Sargent and Surico (2011)
+
+Regressing filtered US inflation on filtered money growth (Walsh 2017, p. 2):
+
+```{ojs}
+dataTable(["sample", "slope"], [["1960–1983", 1.01], ["1984–2005", -0.03]])
+```
+
+[What's their explanation for the change?]{.task}
+
+```{ojs}
+choice("g6-ss", [
+  {label: "Policy: after 1984 the Fed responded strongly to inflation and kept it stable", ok: true, msg: "Yes. Money growth still varied, but inflation stayed in a narrow band."},
+  {label: "The quantity equation MV = PY stopped holding", msg: "It's an identity: it can't stop holding. What changed is how money and inflation happened to move."},
+  {label: "Money stopped being measured correctly", msg: "Their explanation is about monetary policy, not measurement."}
+], {explain: "<b>Monetary policy</b>: with a central bank that keeps inflation stable, the correlation collapses."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-policy"}
+### Policy kills the correlation
+
+Same simulated economy, filtered over 17 quarters. The slider sets how big the **persistent swings in money growth** are that the central bank
+allows. The identity $\pi = \mu + \Delta\ln V - g$ holds every quarter throughout.
+
+[Slide to the policy that keeps money growth from drifting (0), and watch the correlation.]{.task}
+
+```{ojs}
+sliderGate("g6-policy", {label: "Persistent swings allowed", min: 0, max: 3, step: 0.5, value: 2, digits: 1,
+  plot: (sd) => {
+    const s = moneySim(5, sd), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17);
+    const d = a.map((x, t) => ({mu: x, pi: b[t]})).filter(r => r.mu !== null);
+    return Plot.plot({width: 460, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "filtered μ (%) →", domain: [0, 12]}, y: {label: "↑ filtered π (%)", domain: [-4, 9]},
+      marks: [Plot.dot(d, {x: "mu", y: "pi", fill: "#4c6ef5", r: 2.2, fillOpacity: 0.6}),
+              Plot.line([[1, -2], [12, 9]], {stroke: "#e8590c", strokeDasharray: "5,4"})]});
+  },
+  readout: (sd) => { const s = moneySim(5, sd), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17), i = a.map((x, t) => t).filter(t => a[t] !== null);
+    return `correlation <b>${corr(i.map(t => a[t]), i.map(t => b[t])).toFixed(2)}</b> (simulated)`; },
+  test: (sd) => sd === 0,
+  hint: (sd) => "Policy still lets money growth drift. Slide to 0.",
+  ok: "At 0 the correlation is about zero (−0.02), like the US after 1984, though money would still raise inflation if allowed to persist."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-stories"}
+### Does money cause inflation?
+
+A variable is **exogenous** if it's set from outside the system, **endogenous** if it responds to the economy. Two stories give the same high correlation:
+
+[Sort each statement into the story it belongs to.]{.task}
+
+```{ojs}
+sortItems("g6-stories", {
+  cats: ["A: money drives prices", "B: money follows the economy"],
+  items: [
+    {text: "The government prints money to pay its bills", cat: "A: money drives prices", why: "Money growth set exogenously, then prices follow.", hint: "Here money moves first, for reasons unrelated to inflation."},
+    {text: "Wages and oil push prices up; the central bank supplies the extra money needed", cat: "B: money follows the economy", why: "Inflation comes first; money accommodates.", hint: "Here prices rise first and money responds."},
+    {text: "Money growth is endogenous", cat: "B: money follows the economy", why: "Money responds to conditions inside the economy.", hint: "Endogenous means it responds to the economy."},
+    {text: "Money growth is exogenous", cat: "A: money drives prices", why: "Set from outside, so the correlation can be read causally.", hint: "Exogenous means set from outside: the case where correlation ⇒ causation."}
+  ],
+  ok: "Both stories fit a 0.95 correlation. Walsh (p. 2): money growth and inflation are both endogenous, so the correlation alone can't show causality."
+})
+```
+::::
+
+:::: {.screen lesson="6"}
+### Recap: lesson 6
+
+```{ojs}
+recap(["Filtering (moving average, HP filter) removes short-run noise: US 0.21 raw → 0.66 filtered.",
+  "Slope β-hat = Σ products / Σ (μᵢ − μ̄)² (34/40 = 0.85); the quantity theory predicts 1.",
+  "Sargent and Surico: slope 1.01 (1960–83), −0.03 (1984–2005), because policy kept inflation stable.",
+  "Correlation ≠ causation: money growth and inflation are both endogenous. Next: timing and Granger causality (1.3), via the Phillips curve (1.2)."])
 ```
 ::::
 
