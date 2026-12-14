@@ -938,7 +938,8 @@ MV = PY: from money to inflation (narrated, 3:26; illustrative numbers). Also on
 
 The slides state the cross-country evidence as one number: the correlation between inflation and money growth "is almost one (between
 0.92 and 0.96)" [@lagoa2025]. Before section 7 uses that number, this section builds it by hand, in three steps: the scatter plot and its
-averages (6.1), the covariance (6.2), and the correlation (6.3). The formulas are in @verbeek2017 [Appendix B, pp. 460–462].
+averages (6.1), the covariance (6.2), and the correlation (6.3). @verbeek2017 [Appendix B, pp. 460–462] defines these measures for random
+variables, as expected values; the versions here are computed from a table of data, the **sample** versions [@verbeek2017, ch. 2, p. 10].
 
 ### 6.1 A scatter plot and its averages {#scatter}
 
@@ -1066,7 +1067,7 @@ For our five countries:
 
 Every product is ≥ 0: each country is on the same side of both averages.
 
-**Step 5: average the products.** That average is the **covariance** of $\mu$ and $\pi$ [@verbeek2017, Appendix B.4, p. 461]:
+**Step 5: average the products.** That average is the **covariance** of $\mu$ and $\pi$, the sample version of the definition in @verbeek2017 [Appendix B.4, p. 461]:
 
 $$
 \text{cov}(\mu, \pi) = \frac{1}{N-1}\sum_{i=1}^{N} (\mu_i - \bar\mu)(\pi_i - \bar\pi)
@@ -1076,8 +1077,8 @@ In words: the typical product of the two deviations. Each term:
 
 - $(\mu_i - \bar\mu)(\pi_i - \bar\pi)$: one country's rectangle, positive if it is "high with high" or "low with low";
 - $\sum_{i=1}^{N}$: add up the rectangles, so pluses and minuses can cancel;
-- $\frac{1}{N-1}$: turn the total into an average. Dividing by $N - 1 = 4$ rather than $N = 5$ is the usual convention for data from a
-  sample [@verbeek2017, ch. 2, p. 10]. (Roughly why: the deviations must add up to zero, step 3, so only $N - 1$ of them are free.) It
+- $\frac{1}{N-1}$: turn the total into an average. Dividing by $N - 1 = 4$ rather than $N = 5$ gives what @verbeek2017 [ch. 2, p. 10] calls
+  the **sample covariance**; this page uses it throughout. (Roughly why: the deviations must add up to zero, step 3, so only $N - 1$ of them are free.) It
   makes no difference to the correlation in 6.3, where it cancels.
 
 Here $\text{cov}(\mu, \pi) = 34/4 = 8.5$. **Positive**: money growth and inflation tend to be high together and low together. A negative
@@ -1122,7 +1123,7 @@ in percent has covariance 8.5; the same table in fractions has 0.085; doubled, 1
 ## Basics: variance and standard deviation
 
 How spread out is a variable? Square each deviation (so that minus and plus both count as distance) and average the squares. That is the
-**variance**, the covariance of a variable with itself [@verbeek2017, Appendix B.3, p. 460]:
+**variance**, the covariance of a variable with itself (the sample version of @verbeek2017 [Appendix B.3, p. 460]):
 
 $$
 s_\mu^2 = \frac{1}{N-1}\sum_{i=1}^{N} (\mu_i - \bar\mu)^2, \qquad s_\mu = \sqrt{s_\mu^2}
@@ -1186,12 +1187,13 @@ McCandless and Weber's result in section 7.
 :::
 :::
 
-**How to read $\rho$** [@verbeek2017, Appendix B.4, pp. 461–462]:
+**How to read $\rho$:**
 
-- It is **always between −1 and 1**.
-- $\rho = 1$: all dots on one **upward-sloping straight line** (for example $\pi_i = a\,\mu_i + b$ with $a > 0$). $\rho = -1$: all on one
-  downward-sloping line. $\rho = 0$: no **linear** relation, the pluses and minuses cancel.
-- It **doesn't change if you rescale** a variable (percent or fractions, doubled or not). From 6.2, $\text{cov}(a\mu, c\pi) = a\,c\,\text{cov}$,
+- It is **always between −1 and 1** [@verbeek2017, Appendix B.4, p. 461].
+- $\rho = 1$: all dots on one **upward-sloping straight line** (for example $\pi_i = a\,\mu_i + b$ with $a > 0$; @verbeek2017 [p. 462]
+  states this case). By the same logic, $\rho = -1$: all on one downward-sloping line. $\rho = 0$: no **linear** relation, the pluses and
+  minuses cancel (the covariance is "a measure of linear dependence" [@verbeek2017, p. 461]).
+- It **doesn't change if you rescale** a variable [@verbeek2017, p. 461] (percent or fractions, doubled or not). From 6.2, $\text{cov}(a\mu, c\pi) = a\,c\,\text{cov}$,
   and the standard deviations scale by $a$ and $c$ too (for $a, c > 0$), so the ratio is unchanged. Check with the doubled row of 6.2:
   $17/(3.162 \times 5.477) = 0.98$.
 
