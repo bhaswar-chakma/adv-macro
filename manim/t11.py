@@ -361,7 +361,7 @@ class RealVsNominal(Lesson):
         years = VGroup(*[T(f"year {k}", 22, SOFT).next_to(b, UP, buff=0.15) for k, b in enumerate(boxes)])
         arrows = VGroup(*[Arrow(boxes[k].get_right(), boxes[k + 1].get_left(), buff=0.08, color=SOFT, stroke_width=4,
                                 max_tip_length_to_length_ratio=0.35) for k in range(4)])
-        rlab = VGroup(*[M(r, size=34, color=(BAD if r.startswith("-") else ACCENT)).next_to(arrows[k], DOWN, buff=0.35)
+        rlab = VGroup(*[M(r, size=34, color=(BAD if r.startswith("-") else ACCENT)).next_to(arrows[k], DOWN, buff=0.75)
                         for k, r in enumerate(rates)])
         self.play(*self.step(6), *self.clear_but(), run_time=0.5)
         self.until("starts"); self.play(FadeIn(boxes[0]), FadeIn(years[0]), run_time=0.4); self.point(boxes[0])
