@@ -762,8 +762,8 @@ class QuantityGrowth(Lesson):
                     [r"\text{year 0}", "10", "", "", "", "60", ""],
                     [r"\text{year 1}", "11", "", "", "", "63", ""],
                     [r"100\,\Delta\ln", "", "", "", "", "", ""]],
-                   widths=[2.3, 1.3, 1.0, 1.4, 1.7, 1.2, 1.4], row_h=0.74, size=38, head_size=34)
-        tb.move_to(UP * 0.3 + LEFT * 2.0)
+                   widths=[2.0, 1.3, 1.0, 1.4, 1.7, 1.2, 1.4], row_h=0.74, size=38, head_size=34)
+        tb.move_to(UP * 0.3 + LEFT * 1.8)
         for c in (2, 3, 4, 6):
             tb.cells[0][c].set_opacity(0)
         tb.cells[3][0].set_opacity(0)
