@@ -63,3 +63,27 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: in the Prices paragraph say "the GDP deflator (defined below)" or move the GDP/deflator boxes before @eq-inflation.
 - Tier 2: Opus 5.5, 2026-12-14: Prices paragraph now says the deflator is built "from GDP, the value of everything the country produces (both are defined in section 2.3)". Lab g1-m2 now glosses checking deposits (pay by check or debit card) and savings accounts (earn interest, easy to move into checking, so only M2 counts them). Moving the GDP boxes before @eq-inflation rejected: the deflator is not needed until 2.3.
+
+### R7 · 2026-12-14 · 1.1 clip C1b (RealVsNominal) · status: open
+- Where: clip step 7 (frames at 98, 104, 108 s)
+- Suspicion: the green pointer box around the year-1 and year-2 price boxes runs through the "+3%" rate label below the arrow, so the label looks struck through while the voice says "still rising, just more slowly".
+- Evidence: frames at 98 s, 104 s and 108 s (same overlap in all three); `self.point(VGroup(boxes[1], boxes[2]))` boxes only the two price boxes but the label sits under their lower edge. `_manim-rules.md` asks to check that labels don't overlap.
+- Confidence: high that it overlaps; cosmetic.
+- Suggested fix: box only the two price boxes with a smaller buff, or move the rate labels lower (re-render needed).
+- Tier 2:
+
+### R8 · 2026-12-14 · 1.1 clip C1b lab Watch screen g1-watch2 · status: open
+- Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g1-watch2
+- Suspicion: the screen states "20 bikes at €200 become 21 bikes at €220, nominal GDP 4000 → 4620" above the clip, so the task ("how much is real growth?") can be answered by counting bikes without watching. Also, per `_lab-rules.md` the screen should teach real GDP and the deflator before asking; it leaves that to the clip (real GDP = bikes × year-0 price appears only in the hint and "Show me").
+- Evidence: reading the screen; hints use only numbers shown. Same pattern as g1-watch, so the rule may be read as satisfied by the Watch-screen convention.
+- Confidence: low
+- Suggested fix: either keep the bike numbers out of the intro and ask about a figure the clip states (e.g. the deflator in year 1, 110), or add one sentence defining real GDP above the video.
+- Tier 2:
+
+### R9 · 2026-12-14 · 1.1 clip C1b · status: open
+- Where: clip (bikes, €200 → €220), note §2.3 box (pizzas, 100 → 103, price 10 → 10.40), lab Watch screen
+- Suspicion: the same idea (nominal vs real growth, deflator) is shown with a different cast in the note (pizzas) and the clip (bikes), and price paths differ too (note 10, 8, 5, −2%; clip 6, 3, 1, −2%). A beginner meets three sets of numbers for one idea. `_manim-rules.md` rule 4 says to keep the same small cast across a part's clips. The clip docstring says the difference is deliberate ("fresh numbers").
+- Evidence: `manim/t11.py` RealVsNominal docstring; note §2.2 and §2.3 tables.
+- Confidence: low (judgment call; C1 also uses fresh numbers).
+- Suggested fix: decide whether fresh numbers per clip is the intended policy; if not, re-cast the clip on the note's pizza table.
+- Tier 2:
