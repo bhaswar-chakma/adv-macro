@@ -25,7 +25,7 @@ class MeasuringInflation(Lesson):
         "Puzzle: prices go 100 → 104 → 109.2. Did inflation speed up?",
         "A price index: the cost of a fixed basket, base year set to 100.",
         "Add a column for the change since last year: 4, then 5.2 points.",
-        "A common slip: divide both changes by the first year's 100.",
+        "A common slip: divide every change by the first year's 100.",
         "Fix: divide by last year's level. 5.2 / 104 = 5.0%.",
         "Answer: inflation rose from 4% to 5%, up one percentage point.",
         "Same formula: on money it gives μ; on real output (at fixed prices), g.",
@@ -41,8 +41,9 @@ class MeasuringInflation(Lesson):
         "Here the base year, year zero, is set to one hundred.",
         "Add a column for the change since last year. Year one: one hundred and four, minus one hundred, is four. "
         "Year two: one hundred and nine point two, minus one hundred and four, is five point two.",
-        "Here's a common slip. Divide both changes by the first year's level, one hundred. "
-        "You get four percent, then five point two percent. It looks like inflation jumped by more than a point.",
+        "Here's a common slip. Divide every change by the first year's level, one hundred. "
+        "In year one that happens to work, because year zero is last year. "
+        "In year two it gives five point two percent. It looks like inflation jumped by more than a point.",
         "But growth is measured from where prices started this year. Year two starts at one hundred and four. "
         "Five point two, divided by one hundred and four, is five percent. That's the rule: change over last year's level, times one hundred.",
         "So yes, inflation sped up, from four percent to five percent. That's up one percentage point, not one point two.",
@@ -112,6 +113,10 @@ class MeasuringInflation(Lesson):
         VGroup(w1, w2).arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to(RIGHT * 3.85 + UP * 0.35)
         self.until("Divide"); self.play(FadeIn(w1), FadeIn(w2), run_time=0.8)
         self.until("hundred"); self.point(VGroup(w1[2], w2[2]), color=BAD)
+        self.until("work"); self.point(w1, color=OK)
+        ok1 = T("✓", 44, OK).next_to(w1, RIGHT, buff=0.25)
+        self.play(FadeIn(ok1, scale=1.4), run_time=0.3)
+        self.until("two"); self.point(w2, color=BAD)
         self.until("jumped")
         cross = T("✗", 44, BAD).next_to(w2, RIGHT, buff=0.25)
         w2[5].set_color(BAD)
