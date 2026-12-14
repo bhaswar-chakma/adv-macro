@@ -101,7 +101,8 @@ before the reveal, and widgets they can play with.
 - **Open in the browser after building:** `open http://localhost:4322/<path>.html`.
 - **Review:** "review <piece>" / "review next" follows `_review-checklist.md`. **Two tiers** (2026-12-14): Sonnet reviews first and fixes only what it
   can prove (recomputed number, PDF mismatch, failing check, plain typo); everything else goes to `_review-log.md`. Then the main model
-  (Opus 5.5 or later) resolves every open log entry and spot-checks Sonnet's `Review:` commits. Tier 2 always runs in a session that did not build the piece. **Push:** "push" follows `_push-checklist.md` (push + publish).
+  (Opus 5.5 or later) resolves every open log entry and spot-checks Sonnet's `Review:` commits. Tier 2 always runs in a session that did not build the piece. **Both tiers run automatically after every build** (2026-12-14; procedure in
+  `_review-checklist.md` item 6): Tier 1 as a Sonnet subagent, then Tier 2 in a fresh session, then one combined report. **Push:** "push" follows `_push-checklist.md` (push + publish).
 
 ## Rules from tidylearning (synced 2026-12-14)
 - **Ask when unclear:** if the request or what the user wants is unclear, don't guess; ask.

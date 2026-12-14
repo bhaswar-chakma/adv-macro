@@ -8,6 +8,8 @@ Render (repo root):
   .venv/bin/python checks/lib/remux.py manim/_build/t11-measuring-narrated.mp4 site/media/t11-measuring.mp4 \
       site/media/t11-measuring-poster.jpg 12
 
+C1b RealVsNominal: same commands with RealVsNominal, t11-real-narrated.mp4, site/media/t11-real-nominal.mp4 (poster at 8 s).
+
 C1 MeasuringInflation (note §2, lab lesson 1 Watch screen, lecture 1.1 clip 1). Illustrative numbers, chosen so they
 don't give away the note's (200, 206, 216.3, 220.626) or the lab's (3%, 5%, 0.5% a quarter) answers.
 """
@@ -225,6 +227,204 @@ class MeasuringInflation(Lesson):
         nxt = T("Next: logs turn growth rates into simple sums.", 30, SOFT)
         end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
         end.scale_to_fit_width(min(end.width, 8.6)).move_to(LEFT * 2.0 + DOWN * 0.9)
+        self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)
+
+
+class RealVsNominal(Lesson):
+    """C1b (note §2.3, lab lesson 2 Watch screen, lecture 1.1 clip 2). Illustrative numbers, fresh: bikes 20 → 21 at €200 → €220
+    (note uses pizzas 100 → 103, lab 50 → 52); price path 6, 3, 1, −2% (note 10, 8, 5, −2; lab 6, 4, 2); phone and tractor
+    (note: imported car and a machine; lab: imported cars)."""
+    TITLE = "Real or nominal? Rising or falling?"
+    REF = "1.1 c2"
+    STEPS = [
+        "Puzzle: nominal GDP rose from 4000 to 4620, up 15.5%. Did output?",
+        "One-good economy: nominal GDP = bikes × this year's price.",
+        "A common slip: read 15.5% as output growth.",
+        "Real GDP: value this year's bikes at year-0 prices (200): +5%.",
+        "Deflator = nominal / real × 100: 100 → 110, prices +10%.",
+        "Pause: inflation falls from 6% to 3%. Are prices falling?",
+        "No: 106 → 109.18, still rising. That's disinflation.",
+        "Only a negative rate means falling prices: deflation (−2%).",
+        "Two price indexes: the CPI and the GDP deflator.",
+        "An imported phone gets dearer: CPI up, deflator unchanged.",
+        "Now you can split nominal growth into real growth and inflation.",
+    ]
+    SAY = [
+        "Here's a puzzle. A country's nominal GDP goes from four thousand euros to four thousand six hundred and twenty euros. "
+        "That's up fifteen point five percent. So did the country produce fifteen point five percent more stuff?",
+        "Let's make it tiny. The economy makes only bikes. Year zero: twenty bikes at two hundred euros each. "
+        "Year one: twenty-one bikes at two hundred and twenty euros. Nominal GDP is bikes times this year's price.",
+        "Here's the common slip. Read the fifteen point five percent as more output. "
+        "But count the bikes: twenty to twenty-one. That's only five percent more bikes.",
+        "Real GDP fixes this. Value this year's bikes at the year-zero price, two hundred euros. "
+        "Twenty-one times two hundred is four thousand two hundred. Real GDP grew five percent.",
+        "The rest is prices. The GDP deflator is nominal over real, times one hundred. "
+        "Four thousand six hundred and twenty over four thousand two hundred is one hundred and ten. Prices rose ten percent. "
+        "And fifteen point five is about five plus ten.",
+        "Now a path for the price level. It starts at one hundred. Inflation is six percent, then three percent. "
+        "Inflation fell. So are prices falling? Think for three seconds.",
+        "No. The price level went from one hundred and six to one hundred and nine point one eight. Still rising, just more slowly. "
+        "Falling inflation with rising prices is called disinflation.",
+        "Inflation then falls to one percent, still disinflation. Then it turns negative: minus two percent. "
+        "Now the price level falls, to one hundred and eight point oh seven. That's deflation.",
+        "Last, which price level? The CPI prices a fixed basket of what consumers buy, imports included. "
+        "The GDP deflator covers everything produced in the country, and its basket changes with what is produced.",
+        "So an imported phone gets ten percent dearer. Consumers buy it, so the CPI rises. "
+        "It isn't produced here, so the deflator doesn't move. A tractor made here and sold to farms is the opposite: "
+        "it moves the deflator, not the CPI.",
+        "Now you can split nominal growth into real growth and inflation, and tell disinflation from deflation. "
+        "Next: logs, which turn growth rates into simple sums.",
+    ]
+
+    def construct(self):
+        self.begin()
+
+        # ---- 1. puzzle ----
+        nom = M(r"\text{nominal GDP: }", "4000", r"\rightarrow", "4620", r"\quad(+15.5\%)", size=50).move_to(UP * 0.6)
+        ask = M(r"\text{output up } 15.5\%\ ?", size=50, color=WARM).next_to(nom, DOWN, buff=0.6)
+        self.play(*self.step(1), run_time=0.4)
+        self.until("four"); self.play(FadeIn(nom[:2]), run_time=0.5)
+        self.until("six"); self.play(FadeIn(nom[2:4]), run_time=0.5)
+        self.until("fifteen"); self.play(FadeIn(nom[4]), run_time=0.4); self.point(nom[4])
+        self.until("produce"); self.unpoint(); self.play(FadeIn(ask), run_time=0.5)
+        self.hold()
+
+        # ---- 2. the table: bikes, price, nominal ----
+        tb = Table([["t", r"\text{bikes}", r"\text{price}", r"\text{nominal}", r"\text{real}", r"\text{deflator}"],
+                    ["0", "20", "200", "", "", ""],
+                    ["1", "21", "220", "", "", ""]],
+                   widths=[1.0, 1.7, 1.7, 2.1, 2.1, 2.1], row_h=0.8).move_to(UP * 0.95)
+        for c in (3, 4, 5):
+            tb.cells[0][c].set_opacity(0)
+        unit = T("money in euros; illustrative numbers", 22, SOFT).next_to(tb, DOWN, buff=0.25)
+        self.play(*self.step(2), *self.clear_but(), run_time=0.5)
+        self.play(FadeIn(tb), FadeIn(unit), run_time=0.7)
+        self.until("Year", 1); self.point(VGroup(*tb.cells[1][1:3]))
+        self.until("Year", 2); self.point(VGroup(*tb.cells[2][1:3]))
+        self.until("Nominal")
+        self.play(tb.cells[0][3].animate.set_opacity(1), run_time=0.3)
+        calc = M(r"\text{nominal} = \text{bikes} \times \text{price}:\quad 20 \times 200 = 4000,\quad 21 \times 220 = 4620",
+                 size=38).move_to(DOWN * 1.35)
+        n0, n1 = tb.make(1, 3, "4000"), tb.make(2, 3, "4620")
+        self.play(FadeIn(calc), FadeIn(n0), FadeIn(n1), run_time=0.6); tb.put(1, 3, n0); tb.put(2, 3, n1)
+        self.point(tb.column(3, [1, 2]))
+        self.hold()
+
+        # ---- 3. wrong answer first ----
+        slip = M(r"\text{output growth} = 15.5\%", size=46, color=BAD)
+        cross = T("✗", 44, BAD)
+        bikes = M(r"\text{bikes: } 20 \rightarrow 21 = +5\%", size=46, color=OK)
+        VGroup(slip, cross, bikes).arrange(RIGHT, buff=0.35).move_to(DOWN * 2.45)
+        bikes.shift(RIGHT * 0.4)
+        self.play(*self.step(3), run_time=0.3)
+        self.unpoint()
+        self.until("Read"); self.play(FadeIn(slip), run_time=0.5)
+        self.until("count"); self.point(tb.column(1, [1, 2]))
+        self.until("five"); self.play(FadeIn(cross, scale=1.4), FadeIn(bikes), run_time=0.5)
+        self.hold()
+
+        # ---- 4. real GDP ----
+        self.play(*self.step(4), FadeOut(VGroup(slip, cross, bikes, calc)), tb.cells[0][4].animate.set_opacity(1), run_time=0.5)
+        self.unpoint()
+        self.until("year-zero"); self.point(tb.cells[1][2])
+        rcalc = M(r"\text{real} = \text{bikes} \times 200:\quad 20 \times 200 = 4000,\quad 21 \times 200 = 4200",
+                  size=38).move_to(DOWN * 1.35)
+        r0, r1 = tb.make(1, 4, "4000"), tb.make(2, 4, "4200")
+        self.until("Twenty-one"); self.play(FadeIn(rcalc), FadeIn(r0), FadeIn(r1), run_time=0.6); tb.put(1, 4, r0); tb.put(2, 4, r1)
+        self.point(tb.column(4, [1, 2]))
+        g = M(r"\text{real growth } g = \frac{4200 - 4000}{4000} \times 100 = 5\%", size=42, color=OK).move_to(DOWN * 2.6)
+        self.until("grew"); self.play(FadeIn(g), run_time=0.6); self.point(g, color=OK)
+        self.hold()
+
+        # ---- 5. the deflator ----
+        self.play(*self.step(5), FadeOut(VGroup(g, rcalc)), tb.cells[0][5].animate.set_opacity(1), run_time=0.5)
+        self.unpoint()
+        d0, d1 = tb.make(1, 5, "100", WARM), tb.make(2, 5, "110", WARM)
+        dq = M(r"\text{deflator} = \frac{\text{nominal}}{\text{real}} \times 100 = \frac{4620}{4200} \times 100 = 110",
+               size=40).move_to(DOWN * 1.5)
+        self.until("nominal"); self.play(FadeIn(dq), run_time=0.6)
+        self.until("ten", 1); self.play(FadeIn(d0), FadeIn(d1), run_time=0.5); tb.put(1, 5, d0); tb.put(2, 5, d1)
+        self.point(tb.column(5, [1, 2]))
+        sumline = M(r"1.05 \times 1.10 = 1.155:\quad 15.5 \approx 5 + 10", size=42, color=WARM).next_to(dq, DOWN, buff=0.45)
+        self.until("about"); self.play(FadeIn(sumline), run_time=0.5); self.point(sumline)
+        self.hold()
+
+        # ---- 6. price path, pause and predict ----
+        vals = ["100", "106", "109.18", "110.27", "108.07"]
+        rates = [r"+6\%", r"+3\%", r"+1\%", r"-2\%"]
+        boxes = VGroup(*[VGroup(RoundedRectangle(width=1.6, height=0.9, corner_radius=0.1, stroke_color=SOFT, stroke_width=2),
+                                M(v, size=40)) for v in vals]).arrange(RIGHT, buff=1.15).move_to(UP * 0.35)
+        for b in boxes:
+            b[1].move_to(b[0])
+        years = VGroup(*[T(f"year {k}", 22, SOFT).next_to(b, UP, buff=0.15) for k, b in enumerate(boxes)])
+        arrows = VGroup(*[Arrow(boxes[k].get_right(), boxes[k + 1].get_left(), buff=0.08, color=SOFT, stroke_width=4,
+                                max_tip_length_to_length_ratio=0.35) for k in range(4)])
+        rlab = VGroup(*[M(r, size=34, color=(BAD if r.startswith("-") else ACCENT)).next_to(arrows[k], DOWN, buff=0.35)
+                        for k, r in enumerate(rates)])
+        self.play(*self.step(6), *self.clear_but(), run_time=0.5)
+        self.until("starts"); self.play(FadeIn(boxes[0]), FadeIn(years[0]), run_time=0.4); self.point(boxes[0])
+        self.until("six"); self.play(GrowArrow(arrows[0]), FadeIn(rlab[0]), FadeIn(boxes[1]), FadeIn(years[1]), run_time=0.6)
+        self.point(rlab[0])
+        self.until("three"); self.play(GrowArrow(arrows[1]), FadeIn(rlab[1]), run_time=0.5); self.point(rlab[1])
+        q = M(r"\text{inflation fell} \Rightarrow \text{prices fall?}", size=44, color=WARM).move_to(DOWN * 1.8)
+        self.until("falling"); self.unpoint(); self.play(FadeIn(q), run_time=0.4)
+        self.hold(-0.3)
+        self.countdown(3, where=RIGHT * 5.4 + DOWN * 1.8)
+
+        # ---- 7. disinflation ----
+        self.play(*self.step(7), FadeOut(q), FadeIn(boxes[2]), FadeIn(years[2]), run_time=0.5)
+        self.until("hundred", 1); self.point(VGroup(boxes[1], boxes[2]), color=OK)
+        tag1 = T("disinflation: π falls, prices still rise", 30, ACCENT).move_to(DOWN * 1.8)
+        self.until("disinflation"); self.play(FadeIn(tag1), run_time=0.5)
+        self.hold()
+
+        # ---- 8. deflation ----
+        self.play(*self.step(8), GrowArrow(arrows[2]), FadeIn(rlab[2]), FadeIn(boxes[3]), FadeIn(years[3]), run_time=0.6)
+        self.point(rlab[2])
+        self.until("negative"); self.play(GrowArrow(arrows[3]), FadeIn(rlab[3]), run_time=0.5); self.point(rlab[3], color=BAD)
+        self.until("falls", 2); self.play(FadeIn(boxes[4]), FadeIn(years[4]), run_time=0.4); self.point(boxes[4], color=BAD)
+        tag2 = T("deflation: π < 0, prices fall", 30, BAD).next_to(tag1, DOWN, buff=0.3)
+        self.until("deflation"); self.play(FadeIn(tag2), run_time=0.5)
+        self.hold()
+
+        # ---- 9. CPI vs deflator card ----
+        cmp = Table([["", r"\text{CPI}", r"\text{GDP deflator}"],
+                     [r"\text{covers}", r"\text{what consumers buy}", r"\text{all goods produced here}"],
+                     [r"\text{imports}", r"\text{included}", r"\text{excluded}"],
+                     [r"\text{basket}", r"\text{fixed}", r"\text{changes}"]],
+                    widths=[1.8, 4.0, 4.4], row_h=0.75, size=32, head_size=34, head_color=INK).move_to(UP * 0.4 + LEFT * 1.0)
+        self.play(*self.step(9), *self.clear_but(), run_time=0.5)
+        self.play(FadeIn(cmp.row(0)), FadeIn(cmp.rule), run_time=0.4)
+        self.until("fixed"); self.play(FadeIn(cmp.row(1)[:2]), FadeIn(cmp.row(3)[:2]), run_time=0.4)
+        self.until("imports"); self.play(FadeIn(cmp.row(2)[:2]), run_time=0.4); self.point(cmp.cells[2][1])
+        self.until("everything"); self.play(FadeIn(cmp.cells[1][2]), FadeIn(cmp.cells[2][2]), FadeIn(cmp.cells[3][2]), run_time=0.5)
+        self.point(cmp.cells[1][2])
+        self.until("changes"); self.point(cmp.cells[3][2])
+        self.hold()
+
+        # ---- 10. phone and tractor ----
+        self.play(*self.step(10), run_time=0.3)
+        self.unpoint()
+        phone = M(r"\text{imported phone } +10\%:\ \ \text{CPI}\uparrow,\ \text{deflator unchanged}", size=40).move_to(DOWN * 1.75)
+        tractor = M(r"\text{tractor made here, sold to farms}:\ \ \text{deflator}\uparrow,\ \text{CPI unchanged}", size=40)
+        tractor.next_to(phone, DOWN, buff=0.35)
+        for m in (phone, tractor):
+            m.scale_to_fit_width(min(m.width, 12.5))
+        self.until("phone"); self.play(FadeIn(phone), run_time=0.5)
+        self.until("CPI"); self.point(cmp.cells[2][1], color=OK)
+        self.until("deflator"); self.point(cmp.cells[2][2], color=BAD)
+        self.until("tractor"); self.unpoint(); self.play(FadeIn(tractor), run_time=0.5); self.point(tractor)
+        self.hold()
+
+        # ---- 11. payoff ----
+        self.play(*self.step(11), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can split nominal growth into real growth", 34),
+                     T("and inflation, and tell disinflation from deflation.", 34)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        nxt = T("Next: logs turn growth rates into simple sums.", 30, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        end.scale_to_fit_width(min(end.width, 11)).move_to(DOWN * 0.4)
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)

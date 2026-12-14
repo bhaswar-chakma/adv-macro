@@ -38,7 +38,15 @@ The user says one of:
    - **Tier 2 runs in a session that did not build the piece** (a fresh session), so it judges each log entry on the files, the log
      and the sources alone, without the builder's reasoning. The building session never resolves its own piece's log.
 
-The user starts it with "review <piece>" / "review next". In a session that did not build the piece, the main model launches Tier 1,
+6. **Automatic after every build** (rule, 2026-12-14): when a build (a mini topic, or any added piece such as a clip) passes its own
+   checks and is committed, the building session, without asking, (a) launches Tier 1 as a background Sonnet subagent with a brief
+   that names only the piece and points here; (b) when Tier 1 reports, verifies its commits landed and starts Tier 2 in a fresh
+   session (`start_session`, initiation "user_asked" on the strength of this standing rule, context "fresh", same checkout) with a
+   brief naming the piece, Tier 1's commits and the open log entries; (c) does not edit the piece's files while either tier runs;
+   (d) when Tier 2 reports, checks its commits and gives the user one report: build, Tier 1 fixes, Tier 2 decisions, any `ask user`.
+   The next mini topic starts only after this.
+
+The user can also start it by hand with "review <piece>" / "review next". In a session that did not build the piece, the main model launches Tier 1,
 waits for it, then does Tier 2. In the building session, only Tier 1 runs; Tier 2 is handed to a fresh session.
 
 ## Independence
