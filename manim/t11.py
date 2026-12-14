@@ -685,3 +685,269 @@ class LogsGrowth(Lesson):
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+class QuantityGrowth(Lesson):
+    """C3 (note §4–5, lab lesson 5 Watch screen, lecture 1.1 clip 4); replaces the old mv-growth clip. Mankiw's bread story
+    (ch. 5, p. 103: 60 loaves at 0.50, money 10, so V = 3), carried one year on with illustrative numbers: money 10 → 11 (+10%),
+    V = 3, loaves 60 → 63 (+5%), so P = 33/63 = 0.5238 (+4.76%); log points 9.53, 0, 4.88, 4.65.
+    Avoids the note's answers (V = 4, V = 5, 6.8%, 7%, 6.575, 2.98) and the lab's (V = 4, P = 1, 6.8, 9, μ = 5, 6.575, 2.98)."""
+    TITLE = "MV = PY: from money to inflation"
+    REF = "1.1 c4"
+    STEPS = [
+        "Puzzle: money +10%, bread +5%. How fast do bread prices rise?",
+        "60 loaves at €0.50 = €30 of spending, paid with only €10.",
+        "The quantity equation: money × velocity = price × output.",
+        "Tempting: money +10%, so prices +10%? Check: P = 33 / 63.",
+        "Take logs: each product becomes a sum.",
+        "Write it for last year too, and subtract: changes in logs.",
+        "Each change in a log is a growth rate. Solve for inflation.",
+        "Pause: velocity steady, μ = 10%, g = 5%. What is π?",
+        "About 10 + 0 − 5 = 5%. In log points the formula is exact.",
+        "Signs: money and velocity push prices up; more output pulls them down.",
+        "Theory: V stable, g set by real things → π moves one-for-one with μ.",
+        "Now you can turn MV = PY into an equation for inflation.",
+    ]
+    SAY = [
+        "Here's a puzzle. An economy sells only bread. This year it has ten euros of money, and sells sixty loaves. "
+        "Next year, money grows ten percent, to eleven euros, and bread grows five percent, to sixty-three loaves. "
+        "How fast does the price of bread rise?",
+        "Start with this year. A loaf costs fifty cents, so sixty loaves cost thirty euros. "
+        "But there are only ten euros of money. So each euro must be spent three times a year. "
+        "That number is called velocity.",
+        "Money times velocity is total spending: ten times three is thirty. "
+        "Price times output is the value of the bread: fifty cents times sixty, also thirty. "
+        "This is the quantity equation, M V equals P Y. It always holds, because velocity is defined to make it hold.",
+        "A tempting answer: money grew ten percent, so prices grow ten percent. Check it. Say velocity stays at three. "
+        "Next year, spending is eleven times three, thirty-three euros. Divide by sixty-three loaves: "
+        "the price is about fifty-two point four cents. That's up only four point seven six percent. "
+        "Where did the rest go? Into more bread.",
+        "To see the rule, take logs. The log of a product is the sum of the logs, "
+        "so log M plus log V equals log P plus log Y.",
+        "The same equation held last year. Subtract last year's from this year's, term by term. "
+        "Each difference is a change in a log: delta log.",
+        "And a change in a log is about a growth rate. Delta log M is money growth, mew. Delta log P is inflation, pie. "
+        "Delta log Y is real growth, g. Move g to the other side: "
+        "inflation equals money growth, plus velocity growth, minus real growth.",
+        "Your turn. Velocity is steady, money grows ten percent, bread grows five. "
+        "What does the formula say inflation is? Think for three seconds.",
+        "About ten, plus zero, minus five: five percent. The exact answer was four point seven six. "
+        "In log points the formula is exact: nine point five three, minus four point eight eight, "
+        "is four point six five, the log change of the price.",
+        "Read the signs. More money pushes prices up. Faster velocity does too: each euro is spent more often, "
+        "just like having more money. More output pulls prices down: the same spending buys more goods.",
+        "So far this is an identity. It becomes a theory with two assumptions: velocity is stable, "
+        "and real growth is set by technology and labor, not by money. "
+        "Then each extra point of money growth adds one point of inflation. "
+        "On a chart, the points lie on a forty-five degree line, shifted down by real growth.",
+        "Now you can turn M V equals P Y into an equation for inflation, and say when it is a theory. "
+        "Next: is it true? To check, we measure how money growth and inflation move together.",
+    ]
+
+    def construct(self):
+        self.begin()
+
+        # ---- rule card, bottom right; fills in as each rule is named ----
+        rl = [M(r"\ln(uv) = \ln u + \ln v", size=30),
+              M(r"\Delta\ln x \approx \text{growth rate}", size=30),
+              M(r"MV = PY", size=30),
+              M(r"\pi = \mu + \Delta\ln V - g", size=30)]
+        rules = self.card("rules", VGroup(*rl).arrange(DOWN, aligned_edge=LEFT, buff=0.14))
+        rules.to_corner(DR, buff=0.45)
+        for m in rl:
+            m.set_opacity(0)
+
+        # ---- the bread table: t | M | V | MV | P | Y | PY ----
+        tb = Table([["", "M", "V", "MV", "P", "Y", "PY"],
+                    [r"\text{year 0}", "10", "", "", "", "60", ""],
+                    [r"\text{year 1}", "11", "", "", "", "63", ""],
+                    [r"100\,\Delta\ln", "", "", "", "", "", ""]],
+                   widths=[2.3, 1.3, 1.0, 1.4, 1.7, 1.2, 1.4], row_h=0.74, size=38, head_size=34)
+        tb.move_to(UP * 0.3 + LEFT * 2.0)
+        for c in (2, 3, 4, 6):
+            tb.cells[0][c].set_opacity(0)
+        tb.cells[3][0].set_opacity(0)
+        heads = VGroup(T("money €", 20, SOFT), T("loaves", 20, SOFT))
+        heads[0].next_to(tb.cells[0][1], UP, buff=0.12)
+        heads[1].next_to(tb.cells[0][5], UP, buff=0.12)
+
+        def fill(r, c, tex, color=INK):
+            return tb.make(r, c, tex, color)   # not yet on screen; tb.put(r, c, m) after it is shown
+
+        # ---- 1. puzzle ----
+        unit = T("illustrative numbers (year 0: Mankiw's bread economy)", 22, SOFT).next_to(tb, DOWN, buff=0.3)
+        self.play(*self.step(1), FadeIn(tb), FadeIn(heads), FadeIn(unit), run_time=0.8)
+        self.until("ten", 1); self.point(tb.cells[1][1])
+        self.until("sixty"); self.point(tb.cells[1][5])
+        self.until("money", 2); self.point(tb.cells[2][1])
+        g1 = M(r"+10\%", size=30, color=ACCENT).next_to(tb.cells[2][1], DOWN, buff=0.08)
+        self.until("percent", 1); self.play(FadeIn(g1), run_time=0.3)
+        self.until("bread", 2); self.point(tb.cells[2][5])
+        g2 = M(r"+5\%", size=30, color=ACCENT).next_to(tb.cells[2][5], DOWN, buff=0.08)
+        self.until("percent", 2); self.play(FadeIn(g2), run_time=0.3)
+        self.play(tb.cells[0][4].animate.set_opacity(1), run_time=0.2)
+        q = fill(2, 4, "?", WARM)
+        self.until("price"); self.play(FadeIn(q, scale=1.3), run_time=0.4); tb.put(2, 4, q); self.point(q)
+        self.hold()
+
+        # ---- 2. story: spending 30 with 10 of money ----
+        self.play(*self.step(2), FadeOut(unit), run_time=0.3)
+        p0 = fill(1, 4, "0.50")
+        self.until("fifty"); self.play(FadeIn(p0), run_time=0.3); tb.put(1, 4, p0); self.point(p0)
+        self.play(tb.cells[0][6].animate.set_opacity(1), run_time=0.2)
+        py0 = fill(1, 6, "30")
+        self.until("thirty"); self.play(FadeIn(py0), run_time=0.3); tb.put(1, 6, py0); self.point(tb.column(4, [1]).add(tb.cells[1][5], py0))
+        self.until("only"); self.point(tb.cells[1][1])
+        self.play(tb.cells[0][2].animate.set_opacity(1), run_time=0.2)
+        v0 = fill(1, 2, "3", WARM)
+        self.until("three"); self.play(FadeIn(v0, scale=1.3), run_time=0.3); tb.put(1, 2, v0); self.point(v0)
+        vdef = M(r"V = \frac{PY}{M} = \frac{30}{10} = 3", size=40, color=WARM).move_to(DOWN * 2.2 + LEFT * 3.4)
+        self.until("velocity"); self.play(FadeIn(vdef), run_time=0.5)
+        self.hold()
+
+        # ---- 3. the quantity equation ----
+        self.play(*self.step(3), FadeOut(vdef), run_time=0.3)
+        self.play(tb.cells[0][3].animate.set_opacity(1), run_time=0.2)
+        mv0 = fill(1, 3, "30")
+        self.until("Money"); self.point(VGroup(tb.cells[1][1], tb.cells[1][2]))
+        self.until("thirty", 1); self.play(FadeIn(mv0), run_time=0.3); tb.put(1, 3, mv0); self.point(mv0)
+        self.until("Price"); self.point(VGroup(tb.cells[1][4], tb.cells[1][5]))
+        self.until("also"); self.point(tb.cells[1][6])
+        qe = M("M", "V", "=", "P", "Y", size=56).move_to(DOWN * 2.2 + LEFT * 3.4)
+        self.until("quantity"); self.unpoint(); self.play(FadeIn(qe), run_time=0.5)
+        self.play(FadeIn(rules), rl[2].animate.set_opacity(1), run_time=0.5)
+        self.until("always"); self.point(VGroup(mv0, py0))
+        self.until("velocity", 2); self.point(v0)
+        self.hold()
+
+        # ---- 4. wrong answer first ----
+        self.play(*self.step(4), FadeOut(qe), run_time=0.3)
+        self.unpoint()
+        slip = M(r"M\ +10\% \;\Rightarrow\; P\ +10\%\ ?", size=42, color=BAD).move_to(DOWN * 2.0 + LEFT * 3.4)
+        self.until("tempting"); self.play(FadeIn(slip), run_time=0.4)
+        v1 = fill(2, 2, "3")
+        self.until("Say"); self.play(FadeIn(v1), run_time=0.3); tb.put(2, 2, v1); self.point(v1)
+        mv1 = fill(2, 3, "33")
+        self.until("eleven"); self.play(FadeIn(mv1), run_time=0.3); tb.put(2, 3, mv1); self.point(VGroup(tb.cells[2][1], tb.cells[2][2], mv1))
+        self.until("Divide"); self.point(tb.cells[2][5])
+        p1 = tb.make(2, 4, "0.5238", OK)
+        self.until("price", 1); self.play(FadeOut(tb.cells[2][4]), FadeIn(p1), run_time=0.4); tb.put(2, 4, p1); self.point(p1, color=OK)
+        py1 = fill(2, 6, "33")
+        self.play(FadeIn(py1), run_time=0.3); tb.put(2, 6, py1)
+        res = M(r"\frac{0.5238}{0.50} - 1 = 4.76\%", size=40, color=OK).next_to(slip, DOWN, buff=0.3, aligned_edge=LEFT)
+        cross = T("✗", 42, BAD).next_to(slip, RIGHT, buff=0.3)
+        self.until("only"); self.play(FadeIn(res), FadeIn(cross, scale=1.4), run_time=0.4); self.point(res, color=OK)
+        self.until("bread", 1); self.point(VGroup(tb.cells[2][5], g2))
+        self.hold()
+
+        # ---- 5. take logs (morph) ----
+        self.play(*self.step(5), FadeOut(slip), FadeOut(res), FadeOut(cross), run_time=0.4)
+        self.unpoint()
+        A = M("M", "V", "=", "P", "Y", size=50).move_to(DOWN * 2.1 + LEFT * 3.6)
+        B = M(r"\ln M_t", "+", r"\ln V_t", "=", r"\ln P_t", "+", r"\ln Y_t", size=46).move_to(A)
+        self.play(FadeIn(A), run_time=0.4)
+        self.until("product"); self.play(rl[0].animate.set_opacity(1), run_time=0.4); self.point(rl[0], buff=0.05)
+        self.until("log", 2); self.unpoint(); self.play(TransformMatchingShapes(A, B), run_time=1.0)
+        self.hold()
+
+        # ---- 6. last year, subtract (morph) ----
+        self.play(*self.step(6), run_time=0.3)
+        B0 = M(r"\ln M_{t-1}", "+", r"\ln V_{t-1}", "=", r"\ln P_{t-1}", "+", r"\ln Y_{t-1}", size=40, color=SOFT)
+        B0.next_to(B, DOWN, buff=0.3, aligned_edge=LEFT)
+        self.until("last"); self.play(FadeIn(B0, shift=UP * 0.1), run_time=0.5)
+        Cq = M(r"\Delta\ln M_t", "+", r"\Delta\ln V_t", "=", r"\Delta\ln P_t", "+", r"\Delta\ln Y_t", size=46).move_to(B, aligned_edge=LEFT)
+        self.until("Subtract"); self.play(TransformMatchingShapes(VGroup(B, B0), Cq), run_time=1.1)
+        self.until("delta"); self.point(Cq[0])
+        self.hold()
+
+        # ---- 7. name the growth rates, solve (morph) ----
+        self.play(*self.step(7), run_time=0.3)
+        self.play(rl[1].animate.set_opacity(1), run_time=0.4); self.point(rl[1], buff=0.05)
+        Dq = M(r"\mu", "+", r"\Delta\ln V", "=", r"\pi", "+", "g", size=50).move_to(Cq, aligned_edge=LEFT)
+        self.until("mew"); self.unpoint(); self.play(TransformMatchingShapes(Cq, Dq), run_time=1.0); self.point(Dq[0])
+        self.until("pie"); self.point(Dq[4])
+        self.until("g", 1); self.point(Dq[6])
+        Eq = M(r"\pi", "=", r"\mu", "+", r"\Delta\ln V", "-", "g", size=50).move_to(Dq, aligned_edge=LEFT)
+        self.until("Move"); self.unpoint(); self.play(TransformMatchingTex(Dq, Eq), run_time=1.0)
+        self.play(rl[3].animate.set_opacity(1), run_time=0.4); self.point(rl[3], buff=0.05)
+        self.hold()
+
+        # ---- 8. pause and predict ----
+        self.play(*self.step(8), run_time=0.3)
+        self.unpoint()
+        pq = M(r"\pi = 10 + 0 - 5 = \ ?", size=44, color=WARM).next_to(Eq, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.until("Velocity"); self.point(VGroup(tb.cells[1][2], tb.cells[2][2]))
+        self.until("ten"); self.point(VGroup(tb.cells[2][1], g1))
+        self.until("five"); self.point(VGroup(tb.cells[2][5], g2))
+        self.until("What"); self.unpoint(); self.play(FadeIn(pq), run_time=0.4)
+        self.hold(-0.3)
+        self.countdown(3, where=RIGHT * 0.9 + DOWN * 2.6)
+
+        # ---- 9. answer; exact in log points ----
+        self.play(*self.step(9), run_time=0.3)
+        pa = M(r"\pi \approx 10 + 0 - 5 = 5\%", size=44, color=OK).move_to(pq, aligned_edge=LEFT)
+        self.until("five"); self.play(FadeOut(pq), FadeIn(pa), run_time=0.4); self.point(pa, color=OK)
+        self.until("exact", 1); self.point(p1, color=OK)
+        self.play(tb.cells[3][0].animate.set_opacity(1), run_time=0.3)
+        lm, lv, lmv, lp, ly, lpy = (fill(3, 1, "9.53", WARM), fill(3, 2, "0", WARM), fill(3, 3, "9.53", WARM),
+                                    fill(3, 4, "4.65", WARM), fill(3, 5, "4.88", WARM), fill(3, 6, "9.53", WARM))
+        self.until("log", 1); self.play(FadeIn(VGroup(lm, lv, lmv, lp, ly, lpy)), run_time=0.5)
+        for c_, m_ in enumerate((lm, lv, lmv, lp, ly, lpy), start=1):
+            tb.put(3, c_, m_)
+        self.point(tb.row(3))
+        ex = M(r"9.53 + 0 - 4.88 = 4.65", size=42, color=WARM).move_to(pa, aligned_edge=LEFT)
+        self.until("nine"); self.play(FadeOut(pa), FadeIn(ex), run_time=0.4); self.point(VGroup(lm, lv))
+        self.until("four", 2); self.point(ly)
+        self.until("four", 3); self.point(lp)
+        self.hold()
+
+        # ---- 10. signs ----
+        self.play(*self.step(10), FadeOut(ex), run_time=0.3)
+        self.unpoint()
+        S = M(r"\pi", "=", r"\mu", "+", r"\Delta\ln V", "-", "g", size=50).move_to(Eq)
+        self.remove(Eq); self.add(S)
+        up1 = T("pushes up", 22, OK).next_to(S[2], DOWN, buff=0.25)
+        up2 = T("pushes up", 22, OK).next_to(S[4], DOWN, buff=0.7)
+        dn = T("pulls down", 22, BAD).next_to(S[6], DOWN, buff=0.25)
+        self.until("money"); self.play(FadeIn(up1), run_time=0.3); self.point(S[2])
+        self.until("velocity"); self.play(FadeIn(up2), run_time=0.3); self.point(S[4])
+        self.until("output"); self.play(FadeIn(dn), run_time=0.3); self.point(S[6], color=BAD)
+        self.hold()
+
+        # ---- 11. identity -> theory; the 45-degree line shifted down by g ----
+        self.play(*self.step(11), *self.clear_but(rules), run_time=0.5)
+        ax = Axes(x_range=[0, 15, 5], y_range=[-5, 15, 5], x_length=5.6, y_length=4.6, tips=False,
+                  axis_config={"color": SOFT, "stroke_width": 2, "include_numbers": True, "font_size": 26,
+                               "decimal_number_config": {"num_decimal_places": 0, "color": SOFT}}).move_to(LEFT * 2.9 + DOWN * 0.6)
+        xl = T("money growth μ (%)", 22, SOFT).next_to(ax, DOWN, buff=0.15)
+        yl = T("inflation π (%)", 22, SOFT).rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.5)
+        a1 = VGroup(T("1. velocity stable: Δln V ≈ 0", 26), T("2. g set by technology and labor", 26)
+                    ).arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to(UP * 1.2 + RIGHT * 4.25)
+        self.until("two"); self.play(Create(ax), FadeIn(xl), FadeIn(yl), run_time=0.7)
+        self.until("velocity"); self.play(FadeIn(a1[0]), run_time=0.4); self.point(a1[0])
+        self.until("real"); self.play(FadeIn(a1[1]), run_time=0.4); self.point(a1[1])
+        diag = DashedLine(ax.c2p(0, 0), ax.c2p(15, 15), color=SOFT, stroke_width=3)
+        line = Line(ax.c2p(0, -5), ax.c2p(15, 10), color=ACCENT, stroke_width=5)
+        pts = VGroup(*[Dot(ax.c2p(m, m - 5), color=WARM, radius=0.08) for m in (3, 7, 12)])
+        self.until("each"); self.unpoint(); self.play(Create(diag), Create(line), FadeIn(pts), run_time=0.8)
+        st = VGroup(Line(ax.c2p(7, 2), ax.c2p(12, 2), color=WARM, stroke_width=3),
+                    Line(ax.c2p(12, 2), ax.c2p(12, 7), color=WARM, stroke_width=3))
+        stl = M(r"+5 \to +5", size=30, color=WARM).next_to(ax.c2p(12, 4.5), RIGHT, buff=0.12)
+        self.until("adds"); self.play(Create(st), FadeIn(stl), run_time=0.5)
+        lab45 = M(r"45^\circ", size=28, color=SOFT).next_to(ax.c2p(13, 13), LEFT, buff=0.1)
+        shift = DoubleArrow(ax.c2p(14, 14), ax.c2p(14, 9), buff=0, color=BAD, stroke_width=4, tip_length=0.18)
+        shl = M(r"g = 5", size=30, color=BAD).next_to(shift, RIGHT, buff=0.1)
+        self.until("degree"); self.play(FadeIn(lab45), run_time=0.3); self.point(diag)
+        self.until("shifted"); self.play(GrowArrow(shift), FadeIn(shl), run_time=0.5); self.point(VGroup(shift, shl), color=BAD)
+        self.hold()
+
+        # ---- 12. payoff ----
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can turn MV = PY into an equation for inflation,", 34),
+                     T("and say when it is a theory.", 34)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        nxt = T("Next: is it true? Measure how money growth and inflation move together.", 28, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        end.scale_to_fit_width(min(end.width, 12)).move_to(DOWN * 0.4)
+        self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

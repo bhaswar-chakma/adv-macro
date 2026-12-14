@@ -527,6 +527,30 @@ sortItems("g3-sides", {
 ```
 ::::
 
+:::: {.screen lesson="4" gate="g3-bread"}
+### Velocity in the bread economy
+
+An example from @mankiw2013 [ch. 5, p. 103]: an economy sells only bread, **60 loaves** a year at **\$0.50** a loaf, and holds only **\$10** of money.
+So \$0.50 × 60 = **\$30** is spent in a year, with \$10. Each dollar must change hands several times: that number is **velocity**,
+$V = PT/M$ (spending per dollar of money).
+
+```{ojs}
+dataTable(["", "value"], [["loaves T", 60], ["price P", "$0.50"], ["spending P·T", "$30"], ["money M", "$10"]])
+```
+
+[How many times a year does each dollar change hands ($V$)?]{.task}
+
+```{ojs}
+numberBox("g3-bread", 3, 0.001, {
+  hints: [[(x) => Math.abs(x - 30) < 0.01, "30 is total spending P·T. Velocity is spending per dollar: divide by M = 10."],
+          [(x) => Math.abs(x - 6) < 0.01, "60/10 counts loaves per dollar. Use spending: P·T = $30, then divide by M."],
+          [(x) => Math.abs(x - 1/3) < 0.01, "That's M / (P·T), upside down. Velocity is spending divided by money."]],
+  hint: "V = P·T / M = 30 / 10.",
+  explain: "V = 30/10 = <b>3</b>: \$30 of bread with \$10 of money means each dollar is spent 3 times a year.",
+  ok: "V = 30/10 = 3. With output Y in place of transactions T, this becomes MV = PY."})
+```
+::::
+
 :::: {.screen lesson="4" gate="g3-v"}
 ### Velocity is defined, not counted
 
@@ -543,6 +567,30 @@ numberBox("g3-v", 4, 0.001, {
   explain: "V = 600/150 = <b>4</b>: each euro is spent 4 times a year.",
   ok: "V = 600/150 = 4. Each euro is spent, on average, 4 times a year."})
 ```
+::::
+
+:::: {.screen lesson="4" gate="g3-k"}
+### Velocity mirrors money demand
+
+**Real money balances** $M/P$ are money measured in goods. A simple money demand function [@mankiw2013, ch. 5, p. 104]: people want $(M/P)^d = kY$, where $k$ is the money held
+per euro of income. Set demand = supply, $M/P = kY$; multiply by $P$ and by $1/k$: $M \cdot (1/k) = PY$. Compare with $MV = PY$:
+
+$$V = \frac{1}{k}$$
+
+[People hold money worth half a year's income ($k = 0.5$). What is velocity $V$?]{.task}
+
+```{ojs}
+numberBox("g3-k", 2, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.001, "0.5 is k itself. Velocity is its inverse: 1/k."],
+          [(x) => Math.abs(x - 50) < 0.01, "k is a fraction of income (0.5), not a percent. V = 1/0.5."]],
+  hint: "V = 1/k = 1/0.5.",
+  explain: "V = 1/0.5 = <b>2</b>: holding a lot of money per euro of income means each euro changes hands rarely.",
+  ok: "V = 1/k = 2. More money held per euro of income (k up) means lower velocity."})
+```
+
+::: {.after}
+When cash machines (ATMs) arrived, people could hold less money: $k$ fell and $V$ rose [@mankiw2013, ch. 5, p. 105]. Velocity is stable when money demand is.
+:::
 ::::
 
 :::: {.screen lesson="4" gate="g3-p"}
@@ -589,14 +637,38 @@ numberBox("g3-year1", 6.8, 0.05, {prefix: "%",
 ```
 ::::
 
+:::: {.screen lesson="4" gate="g3-blocks"}
+### Who sets what
+
+Three building blocks, with velocity fixed [@mankiw2013, ch. 5, p. 106]: (1) production (labour, capital, technology) sets real output $Y$;
+(2) money sets nominal GDP, $PY = M\bar V$; (3) the price level is the ratio, $P = PY/Y$.
+
+```{ojs}
+dataTable(["", "M", "V", "Y", "P = MV/Y"], [["now", 100, 5, 500, 1], ["M doubled", 200, 5, 500, "?"]])
+```
+
+[Velocity and output stay put; money doubles to 200. What is the new price level $P$?]{.task}
+
+```{ojs}
+numberBox("g3-blocks", 2, 0.001, {placeholder: "P",
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "Spending M·V doubled, from 500 to 1000, but output didn't: the same goods cost more."],
+          [(x) => Math.abs(x - 1000) < 0.01, "1000 is spending M·V. Divide by Y = 500."],
+          [(x) => Math.abs(x - 0.5) < 0.001, "Money went up, so P goes up: P = M·V / Y = 200 × 5 / 500."]],
+  hint: "P = M·V / Y = 200 × 5 / 500.",
+  explain: "P = 200 × 5 / 500 = <b>2</b>: with V and Y fixed, the price level is proportional to money.",
+  ok: "P = 1000/500 = 2. Double the money, double the price level: P is proportional to M when V and Y are fixed."})
+```
+::::
+
 :::: {.screen lesson="4"}
 ### Recap: lesson 4
 
 ```{ojs}
-recap(["MV = PY: total spending = value of what was bought.",
+recap(["MV = PY: total spending = value of what was bought (bread: $30 with $10, so V = 3).",
   "Velocity is defined as V ≡ PY/M, so MV = PY is an identity (PY = 600, M = 150 gives V = 4).",
-  "P = MV/Y: M = 100, V = 5, Y = 500 gives P = 1.",
-  "M +10%, V constant, Y +3% gives P = 1.0680: inflation 6.8%, close to 10 − 3 = 7."])
+  "Money demand (M/P) = kY gives V = 1/k: k = 0.5 means V = 2. Stable money demand, stable velocity.",
+  "P = MV/Y: M = 100, V = 5, Y = 500 gives P = 1; M +10%, Y +3% gives P = 1.0680, inflation 6.8%.",
+  "With V and Y fixed, P is proportional to M: double M, P goes 1 → 2."])
 ```
 ::::
 
@@ -623,23 +695,27 @@ clickOrder("g4-order", {
 ```
 ::::
 
-:::: {.screen lesson="5" gate="g4-watch"}
-### Watch: the derivation in motion
+:::: {.screen lesson="5" gate="g4-logs"}
+### Exact in log points
 
-The same four moves you just put in order, from $MV = PY$ to $\pi = \mu + \Delta\ln V - g$ (narrated, with captions).
-
-<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/mv-growth-poster.jpg" src="../../../media/mv-growth.mp4">
-Your browser cannot play this video. Its seven steps: (1) Start with the identity: money × velocity = price level × real output; (2) take logs of both sides, so each product becomes a sum: ln Mₜ + ln Vₜ = ln Pₜ + ln Yₜ; (3) write the same equation one period earlier, at t − 1; (4) subtract term by term: each change in a log, Δln, is a growth rate; (5) name them: μ = money growth, π = inflation, g = real growth; (6) solve for inflation: π = μ + Δln V − g; (7) try it (illustrative numbers): μ = 8%, velocity steady, g = 2%, so π = 8 + 0 − 2 = 6%.
-</video>
-
-[After the clip: what turns the levels into growth rates?]{.task}
+The example from lesson 4 (M 100 → 110, V = 5, Y 500 → 515, P 1 → 1.0680), each change in log points (100 × the change in ln):
 
 ```{ojs}
-choice("g4-watch", [
-  {label: "Taking logs", msg: "Logs turn products into sums, but ln Mₜ is still a level. Something else makes it a growth rate."},
-  {label: "Subtracting last period's equation", ok: true, msg: "Yes: ln Mₜ − ln Mₜ₋₁ = Δln Mₜ, a change in a log, which is a growth rate."},
-  {label: "Moving g to the other side", msg: "That only rearranges terms that are already growth rates."}
-], {explain: "<b>Subtracting</b> the t − 1 equation: each difference Δln X is a growth rate."})
+dataTable(["", "yr 0", "yr 1", "100·Δln"], [["M", 100, 110, "9.531"], ["V", 5, 5, "0"], ["Y", 500, 515, "2.956"], ["P", 1, "1.0680", "?"]])
+```
+
+<small>In log points, π = μ + Δln V − g holds exactly: μ = 100·Δln M, g = 100·Δln Y.</small>
+
+[What is $100 \cdot \Delta\ln P$, in log points? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("g4-logs", 6.575, 0.002, {
+  hints: [[(x) => Math.abs(x - 12.487) < 0.005, "Real growth enters with a minus sign: 9.531 + 0 − 2.956."],
+          [(x) => Math.abs(x - 6.8) < 0.01, "6.8 is inflation in percent. In log points use the table: 9.531 + 0 − 2.956."],
+          [(x) => Math.abs(x - 7) < 0.01, "7 is the percent shortcut 10 − 3. Use the log-point column: 9.531 + 0 − 2.956."]],
+  hint: "100·Δln P = 9.531 + 0 − 2.956.",
+  explain: "9.531 + 0 − 2.956 = <b>6.575</b>, which is exactly 100 × ln(1.0680).",
+  ok: "6.575 log points, exactly 100 × ln(550/515). In percent, 6.8 vs the shortcut 7 is only close."})
 ```
 ::::
 
@@ -723,14 +799,63 @@ On a chart of inflation against money growth, the points should then lie on a **
 :::
 ::::
 
+:::: {.screen lesson="5" gate="g4-45"}
+### The 45° line
+
+If $\pi \approx \mu - g$, then on a chart of inflation against money growth the points lie on a **45° line** (slope 1) **shifted down by $g$**.
+Walsh's US chart uses the average real growth for 1960–2015 [@walsh2017, p. 3]: **g = 3.02%**.
+
+```{ojs}
+dataTable(["μ (%)", "π = μ − 3.02"], [[0, -3.02], [3.02, 0], [5, 1.98], [8, "?"]])
+```
+
+[Money grows 8% a year and velocity is stable. What inflation does the line predict, in %?]{.task}
+
+```{ojs}
+numberBox("g4-45", 4.98, 0.005, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "That's the 45° line itself. Shift it down by real growth: subtract 3.02."],
+          [(x) => Math.abs(x - 11.02) < 0.01, "Real growth lowers inflation: subtract 3.02, don't add it."],
+          [(x) => Math.abs(x - 5) < 0.001, "Close: use g = 3.02, not 3. 8 − 3.02."]],
+  hint: "π = μ − g = 8 − 3.02.",
+  explain: "8 − 3.02 = <b>4.98%</b>.",
+  ok: "π = 8 − 3.02 = 4.98%. For stable prices (π = 0), money must grow at 3.02%, as fast as output."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g4-watch"}
+### Watch: MV = PY, from money to inflation
+
+A narrated clip (3:26) puts lessons 4 and 5 together on a bread economy (illustrative numbers): money **€10 → €11**, velocity **3** in
+both years, loaves **60 → 63**, and a year-0 price of **€0.50**. The year-1 price is $P = MV/Y$.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t11-quantity-poster.jpg" src="../../../media/t11-quantity.mp4">
+Your browser cannot play this video. Narrated clip (3:26), illustrative numbers (year 0 is Mankiw's bread economy, in euros). Transcript, step by step: (1) Puzzle: an economy sells only bread. Money grows 10%, from €10 to €11; bread grows 5%, from 60 to 63 loaves. How fast does the price of bread rise? (2) This year a loaf costs €0.50, so 60 loaves cost €30, paid with only €10 of money: each euro is spent 3 times a year. That is velocity, V = PY/M = 30/10 = 3. (3) Money × velocity is total spending, 10 × 3 = 30; price × output is the value of the bread, 0.50 × 60 = 30. This is the quantity equation, MV = PY. It always holds, because velocity is defined to make it hold. (4) A tempting answer: money +10%, so prices +10%. Check, with velocity still 3: spending is 11 × 3 = €33; divided by 63 loaves, the price is €0.5238, up only 4.76%. The rest went into more bread. (5) Take logs: the log of a product is the sum of the logs, so ln M + ln V = ln P + ln Y. (6) The same equation held last year; subtract it term by term, and each difference is a change in a log, Δln. (7) A change in a log is about a growth rate: Δln M is money growth μ, Δln P is inflation π, Δln Y is real growth g. Solve for inflation: π = μ + Δln V − g. (8) Pause and predict: velocity steady, μ = 10%, g = 5%. What is π? (9) About 10 + 0 − 5 = 5%; the exact answer was 4.76%. In log points the formula is exact: 9.53 + 0 − 4.88 = 4.65, the log change of the price. (10) Signs: more money pushes prices up; faster velocity does too (each euro is spent more often); more output pulls prices down (the same spending buys more goods). (11) So far this is an identity. It becomes a theory with two assumptions: velocity is stable, and real growth is set by technology and labor, not by money. Then each extra point of money growth adds one point of inflation: on a chart, the points lie on a 45° line shifted down by real growth (here g = 5). (12) Now you can turn MV = PY into an equation for inflation, and say when it is a theory. Next: is it true? Measure how money growth and inflation move together.
+</video>
+
+[After the clip: by what % did the price of bread rise from year 0 to year 1? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g4-watch", 4.76, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "10% is money growth. Bread grew too (60 → 63), so the price rose by less."],
+          [(x) => Math.abs(x - 5) < 0.01, "5 is the shortcut μ − g = 10 − 5. Compute the exact price: P = 11 × 3 / 63."],
+          [(x) => Math.abs(x - 4.65) < 0.01, "4.65 is the change in log points. In percent: (P₁ − 0.50) / 0.50 × 100."],
+          [(x) => Math.abs(x - 0.5238) < 0.001 || Math.abs(x - 52.38) < 0.01, "That's the new price itself. Now its growth rate: (0.5238 − 0.50) / 0.50 × 100."]],
+  hint: "P₁ = 11 × 3 / 63 = 0.5238. Then (0.5238 − 0.50) / 0.50 × 100.",
+  explain: "P₁ = 33/63 = 0.5238, so the price rose (0.5238 − 0.50)/0.50 × 100 = <b>4.76%</b>.",
+  ok: "4.76%: close to the shortcut 10 + 0 − 5 = 5, and exact in log points (9.53 − 4.88 = 4.65)."})
+```
+::::
+
 :::: {.screen lesson="5"}
 ### Recap: lesson 5
 
 ```{ojs}
 recap(["Logs, subtract the earlier period, read Δln as growth: π = μ + Δln V − g.",
+  "In log points it is exact: 9.531 + 0 − 2.956 = 6.575; in percent only close (6.8 vs 7).",
   "μ and velocity growth raise π; real growth g lowers it (C: 10 + 2 − 3 = 9%).",
   "For 2% inflation with g = 3% and stable V, money must grow 5%.",
-  "Quantity theory = identity + stable velocity + real growth independent of money: π ≈ μ − g, one-for-one."])
+  "Quantity theory = identity + stable velocity + real growth independent of money: π ≈ μ − g, one-for-one.",
+  "A 45° line shifted down by g: with g = 3.02, μ = 8% predicts π = 4.98%."])
 ```
 ::::
 
