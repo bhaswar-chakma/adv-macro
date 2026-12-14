@@ -87,3 +87,35 @@ Entry format (newest at the bottom):
 - Confidence: low (judgment call; C1 also uses fresh numbers).
 - Suggested fix: decide whether fresh numbers per clip is the intended policy; if not, re-cast the clip on the note's pizza table.
 - Tier 2: Opus 5.5, 2026-12-14: `_manim-rules.md` rule 4 (same cast) is about a part's clips among themselves; C1 has no goods cast (a price index only), so C1b's bikes break no shared cast. Fresh numbers in clips are deliberate across 1.1 (C1 docstring) so a clip never gives away a note or lab answer, which is a rule ("never gives away a later question's answer"). The note and lab use the same pizzas, so within the written pieces the cast is consistent.
+
+### R10 · 2026-12-14 · 1.1 §3 lab g2-watch · status: open
+- Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g2-watch (intro text above the clip)
+- Suspicion: the screen states "the price grew 5.83 and the quantity 3.92" in log points, so the task ("by how many log points did nominal GDP grow?") is solved by adding the two numbers on the screen (5.83 + 3.92 = 9.75) without watching the clip; the hint says exactly that. Same pattern as R8.
+- Evidence: reading the screen and its hints (all use only the screen's numbers).
+- Confidence: low
+- Suggested fix: keep only the percent figures in the intro and let the clip supply the log points (ask for the log change of price or quantity, or of nominal GDP).
+- Tier 2:
+
+### R11 · 2026-12-14 · 1.1 §3 lab g2-trap · status: open
+- Where: lab screen g2-trap
+- Suspicion: the screen lists "ln 5 = 1.609" among its given values and then asks "What is ln(2 + 3)?", so the right option can be picked by matching 5 and 1.609 without understanding the point (no rule for a sum).
+- Evidence: reading the screen; option 1 text is "ln 5 = 1.609", identical to the value line above the question.
+- Confidence: low
+- Suggested fix: drop ln 5 from the values line (the options carry the numbers), or ask for the number as a numberBox.
+- Tier 2:
+
+### R12 · 2026-12-14 · 1.1 §3 lab recap · status: open
+- Where: lab recap of lesson 3, bullet "Growth of a product ≈ sum of growths: 10% + 2% = 12% (exact in log points)"
+- Suspicion: the example is in percent (and is approximate: 1.10 × 1.02 = 1.122, so 12.2%), while the parenthesis "exact in log points" can be read as saying 10% + 2% = 12% is exact. Log points are not the same as percent.
+- Evidence: g2-sum feedback itself says "Exactly: 1.10 × 1.02 = 1.122, so 12.2%".
+- Confidence: medium
+- Suggested fix: "≈ sum of growths: 10% + 2% ≈ 12% (in log points the sum is exact)".
+- Tier 2:
+
+### R13 · 2026-12-14 · 1.1 §3.1 note · status: open
+- Where: site/sergio/01-evidence/01-money-inflation.qmd, step 3.1 (about 60 lines)
+- Suspicion: cognitive load. One reveal step holds what a log is, a table, three rules, a proof of rule I, a common-mistake box, a check and a numq. For a beginner it may be too much for one "Continue" step; splitting at "The three rules" would match the lab (g2-what / g2-prod split).
+- Evidence: line count of step 3.1 vs 3.2 and 3.3, and the lab's 3-screen split of the same material.
+- Confidence: low
+- Suggested fix: split into 3.1 (definition and table) and a new step for the rules, proof and common mistake; renumber 3.2/3.3 and the "Fact" labels.
+- Tier 2:
