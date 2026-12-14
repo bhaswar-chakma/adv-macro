@@ -698,10 +698,10 @@ clickOrder("g4-order", {
 :::: {.screen lesson="5" gate="g4-logs"}
 ### Exact in log points
 
-The example from lesson 4 (M 100 → 110, V = 5, Y 500 → 515, P 1 → 1.0680), each change in log points (100 × the change in ln):
+The example from lesson 4 (M 100 → 110, V = 5, Y 500 → 515, P 1 → 550/515 = 1.06796), each change in log points (100 × the change in ln):
 
 ```{ojs}
-dataTable(["", "yr 0", "yr 1", "100·Δln"], [["M", 100, 110, "9.531"], ["V", 5, 5, "0"], ["Y", 500, 515, "2.956"], ["P", 1, "1.0680", "?"]])
+dataTable(["", "yr 0", "yr 1", "100·Δln"], [["M", 100, 110, "9.531"], ["V", 5, 5, "0"], ["Y", 500, 515, "2.956"], ["P", 1, "1.06796", "?"]])
 ```
 
 <small>In log points, π = μ + Δln V − g holds exactly: μ = 100·Δln M, g = 100·Δln Y.</small>
@@ -712,9 +712,10 @@ dataTable(["", "yr 0", "yr 1", "100·Δln"], [["M", 100, 110, "9.531"], ["V", 5,
 numberBox("g4-logs", 6.575, 0.002, {
   hints: [[(x) => Math.abs(x - 12.487) < 0.005, "Real growth enters with a minus sign: 9.531 + 0 − 2.956."],
           [(x) => Math.abs(x - 6.8) < 0.01, "6.8 is inflation in percent. In log points use the table: 9.531 + 0 − 2.956."],
-          [(x) => Math.abs(x - 7) < 0.01, "7 is the percent shortcut 10 − 3. Use the log-point column: 9.531 + 0 − 2.956."]],
+          [(x) => Math.abs(x - 7) < 0.01, "7 is the percent shortcut 10 − 3. Use the log-point column: 9.531 + 0 − 2.956."],
+          [(x) => Math.abs(x - 6.579) < 0.0015, "Close: 100 × ln(1.0680) uses P rounded to 4 decimals. Use the log-point column (or P = 1.06796): 9.531 + 0 − 2.956."]],
   hint: "100·Δln P = 9.531 + 0 − 2.956.",
-  explain: "9.531 + 0 − 2.956 = <b>6.575</b>, which is exactly 100 × ln(1.0680).",
+  explain: "9.531 + 0 − 2.956 = <b>6.575</b>, which is exactly 100 × ln(550/515) = 100 × ln(1.06796).",
   ok: "6.575 log points, exactly 100 × ln(550/515). In percent, 6.8 vs the shortcut 7 is only close."})
 ```
 ::::
