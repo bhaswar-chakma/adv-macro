@@ -951,3 +951,364 @@ class QuantityGrowth(Lesson):
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+class CorrelationByHand(Lesson):
+    """C4 (note §6, lab lesson 6 Watch screen, lecture 1.1 clip 5). Its own five countries (illustrative), so it doesn't give away
+    the note's or the lab's answers (table C: 34, 40, 30, cov 8.5, s 3.162/2.739, ρ 0.98; outlier 0.08/0.26):
+    μ = 1, 3, 5, 7, 9 (mean 5), π = 1, 3, 2, 5, 9 (mean 4); deviations (−4,−3), (−2,−1), (0,−2), (2,1), (4,5);
+    products 12, 2, 0, 2, 20 = 36; cov 9; squares 40 and 40, s = √10 = 3.16 each; ρ = 9/10 = 0.9.
+    In fractions: products ×0.01 (sum 0.36), cov 0.09, ρ 0.9. Outlier: π₅ 9 → 1: π̄ 2.4, products 5.6, −1.2, 0, 5.2, −5.6 = 4;
+    Σ(π−π̄)² = 11.2; ρ = 4/√(40 × 11.2) = 0.19."""
+    TITLE = "Correlation by hand"
+    REF = "1.1 c5"
+    STEPS = [
+        "Puzzle: do money growth and inflation move together? How strongly?",
+        "Plot them: one dot per country.",
+        "Averages: μ̄ = 25/5 = 5 and π̄ = 20/5 = 4.",
+        "Deviations: how far each country is from the average.",
+        "Multiply the deviations: same side +, opposite sides −.",
+        "Add the products and average them: the covariance.",
+        "Tempting: a bigger covariance means a tighter link? Rescale and see.",
+        "Fix: measure each variable's spread, its standard deviation.",
+        "Divide the covariance by both spreads: the correlation ρ.",
+        "Reading ρ: from −1 (a falling line) to +1 (a rising line).",
+        "Pause: country 5's inflation falls from 9% to 1%. What happens to ρ?",
+        "ρ falls to 0.19: one country can move it a lot.",
+        "Now you can compute a correlation by hand and read it.",
+    ]
+    SAY = [
+        "Here are five countries, with their money growth and their inflation. Do the two move together? "
+        "And how strongly? By the end, you'll have one number that says it.",
+        "Put each country on a chart: money growth across, inflation up. Country five is top right, country one bottom left. "
+        "The dots climb, but not along a perfect line. How tight is it?",
+        "Start with the averages. Money growth adds up to twenty five; divide by five countries, and the average is five. "
+        "Inflation adds up to twenty, so its average is four. Draw both averages as lines: they cut the chart into four quadrants.",
+        "Now subtract the averages. Country five has money growth four above average, and inflation five above. "
+        "Country one is four below, and three below. Country three sits right on the money average: zero.",
+        "Multiply the two deviations. Country five: four times five is twenty. On the chart, that's the area of a rectangle, "
+        "from the dot to where the averages cross. Same side of both averages counts plus, in green. "
+        "Opposite sides would count minus, in red. Country one: minus four times minus three is plus twelve.",
+        "Add up the rectangles: thirty six. Then average them, dividing by four, one less than the number of countries. "
+        "That's the covariance: nine. It's positive, so money growth and inflation tend to be high together, and low together.",
+        "Tempting: the bigger the covariance, the tighter the link. Test it. Measure inflation as a fraction, not in percent: "
+        "four percent becomes zero point zero four. The picture doesn't change at all. But every product shrinks a hundred times, "
+        "and the covariance falls from nine to zero point zero nine. Same link, different number.",
+        "The fix: measure each variable's spread. Back in percent, square the deviations, so that below and above both count, "
+        "and add them up: forty for money growth, forty for inflation. Divide by four, and take the square root. "
+        "That's the standard deviation: about three point one six for each.",
+        "Now divide the covariance by both standard deviations. Nine, over three point one six times three point one six, "
+        "which is ten. The correlation, row, is zero point nine. The units cancel, so in fractions it's zero point nine too.",
+        "Read it on a scale from minus one to one. One means all the dots lie on a rising straight line. "
+        "Minus one, on a falling line. Zero, no straight-line pattern at all. Zero point nine: close to a rising line.",
+        "Your turn. Country five's inflation falls from nine percent to one percent. Everything else stays the same. "
+        "What happens to the correlation? Think for three seconds.",
+        "It falls to zero point one nine. Average inflation drops to two point four, and country five's big green rectangle "
+        "turns red: minus five point six. The products now add up to just four. One country can move the correlation a lot.",
+        "Now you can compute a correlation by hand, and read it. "
+        "Next: real data, from a hundred and ten countries.",
+    ]
+
+    MU = [1, 3, 5, 7, 9]
+    PI = [1, 3, 2, 5, 9]
+
+    def vanish(self, *ms):
+        """Fade out copies, so the originals keep their state and can come back later."""
+        cps = [m.copy() for m in ms]
+        self.remove(*[f for m in ms for f in m.get_family()])
+        self.add(*cps)
+        return [FadeOut(c) for c in cps]
+
+    def construct(self):
+        self.begin()
+        G, R = OK, BAD
+
+        # ---- table: i | μ | π | μ−μ̄ | π−π̄ | prod. | (μ−μ̄)² | (π−π̄)² ; rows 1..5 countries, row 6 = sums ----
+        rows = [["i", r"\mu", r"\pi", r"\mu-\bar\mu", r"\pi-\bar\pi", r"\text{prod.}", r"(\mu-\bar\mu)^2", r"(\pi-\bar\pi)^2"]]
+        for i in range(5):
+            rows.append([str(i + 1), str(self.MU[i]), str(self.PI[i]), "", "", "", "", ""])
+        rows.append([r"\Sigma", "25", "20", "", "", "", "", ""])
+        tb = Table(rows, widths=[0.7, 0.9, 0.9, 1.4, 1.4, 1.2, 1.6, 1.6], row_h=0.56, size=34, head_size=30)
+        tb.shift(UP * (1.85 - tb.cells[0][0].get_y()) + RIGHT * (-6.9 + tb.get_width() / 2 - tb.get_x()))
+        for c in range(3, 8):
+            tb.cells[0][c].set_opacity(0)
+        tb.row(6).set_opacity(0)
+        x0 = tb.cells[0][0].get_x() - tb.widths[0] / 2
+        x6 = x0 + sum(tb.widths[:6])
+        rule6 = Line([x0, tb.rule.get_y(), 0], [x6, tb.rule.get_y(), 0], color=SOFT, stroke_width=2)
+        tb.rule.set_opacity(0)
+        tb.add(rule6)
+        unit = T("illustrative numbers, % per year", 20, SOFT).next_to(tb.cells[1][1], UP, buff=0.75).align_to(tb, LEFT)
+
+        def put(r, c, tex, color=INK):
+            m = tb.make(r, c, tex, color)
+            return m
+
+        # ---- scatter ----
+        ax = Axes(x_range=[0, 10, 2], y_range=[0, 10, 2], x_length=5.4, y_length=3.7, tips=False,
+                  x_axis_config={"color": SOFT, "stroke_width": 2, "include_numbers": True, "font_size": 24,
+                                 "decimal_number_config": {"num_decimal_places": 0, "color": SOFT}},
+                  y_axis_config={"color": SOFT, "stroke_width": 2}).move_to(RIGHT * 3.95 + DOWN * 0.05)
+        ylab = VGroup(*[MathTex(str(v), font_size=24, color=SOFT).next_to(ax.c2p(0, v), LEFT, buff=0.12) for v in (2, 4, 6, 8, 10)])
+        xl = T("money growth μ (%)", 20, SOFT).next_to(ax, DOWN, buff=0.32)
+        yl = T("inflation π (%)", 20, SOFT).rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.55)
+        plot = VGroup(ax, ylab, xl, yl)
+
+        def badge(i, at):
+            c = Circle(radius=0.16, color=SOFT, stroke_width=2)
+            n = T(str(i), 16, INK).move_to(c)
+            return VGroup(c, n).move_to(at + np.array([0.3, 0.24, 0]))
+
+        dots = VGroup(*[Dot(ax.c2p(m, p), color=ACCENT, radius=0.08) for m, p in zip(self.MU, self.PI)])
+        tags = VGroup(*[badge(i + 1, d.get_center()) for i, d in enumerate(dots)])
+
+        def rect(m, p, mb, pb):
+            a, b = ax.c2p(mb, pb), ax.c2p(m, p)
+            col = G if (m - mb) * (p - pb) >= 0 else R
+            return Polygon([a[0], a[1], 0], [b[0], a[1], 0], [b[0], b[1], 0], [a[0], b[1], 0],
+                           color=col, stroke_width=2, fill_color=col, fill_opacity=0.25)
+
+        # ---- rules card, bottom left; fills in as each is named ----
+        rl = [M(r"\text{cov} = \frac{\Sigma\,\text{prod.}}{N-1}", size=28),
+              M(r"s = \sqrt{\frac{\Sigma\,(\text{dev.})^2}{N-1}}", size=28),
+              M(r"\rho = \frac{\text{cov}}{s_\mu\, s_\pi}", size=28)]
+        rules = self.card("rules", VGroup(*rl).arrange(RIGHT, buff=0.4))
+        rules.to_corner(DL, buff=0.3)
+        for m in rl:
+            m.set_opacity(0)
+        calc_at = RIGHT * 4.4 + DOWN * 3.25
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), FadeIn(tb), FadeIn(unit), run_time=0.8)
+        self.until("money"); self.point(tb.column(1, range(1, 6)))
+        self.until("inflation"); self.point(tb.column(2, range(1, 6)))
+        self.until("number"); self.unpoint()
+        self.hold()
+
+        # ---- 2. scatter ----
+        self.play(*self.step(2), run_time=0.3)
+        self.until("chart"); self.play(Create(ax), FadeIn(ylab), FadeIn(xl), FadeIn(yl), run_time=0.7)
+        self.play(LaggedStart(*[FadeIn(d, scale=1.6) for d in dots], lag_ratio=0.15), FadeIn(tags), run_time=0.8)
+        self.until("five"); self.point(VGroup(dots[4], tags[4])); self.play(Indicate(tb.row(5), color=WARM), run_time=0.4)
+        self.until("one"); self.point(VGroup(dots[0], tags[0]))
+        self.until("perfect"); self.unpoint()
+        self.hold()
+
+        # ---- 3. averages ----
+        self.play(*self.step(3), FadeOut(unit), run_time=0.3)
+        self.until("Money"); self.play(tb.row(6)[:3].animate.set_opacity(1), run_time=0.3); self.point(tb.cells[6][1])
+        mbar = DashedLine(ax.c2p(5, 0), ax.c2p(5, 10), color=SOFT, stroke_width=3)
+        pbar = DashedLine(ax.c2p(0, 4), ax.c2p(10, 4), color=SOFT, stroke_width=3)
+        ml = M(r"\bar\mu = 5", size=26, color=WARM).next_to(ax.c2p(5, 10), UP, buff=0.06)
+        pl = M(r"\bar\pi = 4", size=26, color=WARM).next_to(ax.c2p(10, 4), DOWN, buff=0.08).align_to(ax.c2p(10, 4), RIGHT)
+        self.until("five", 3); self.play(Create(mbar), FadeIn(ml), run_time=0.5); self.point(ml)
+        self.until("twenty", 2); self.point(tb.cells[6][2])
+        self.until("four"); self.play(Create(pbar), FadeIn(pl), run_time=0.5); self.point(pl)
+        quads = VGroup(*[T(s, 22, INK).move_to(ax.c2p(x, y)) for s, x, y in
+                         (("above both", 7.3, 7.2), ("below both", 3.0, 0.5), ("μ above, π below", 8.0, 0.5), ("μ below, π above", 2.6, 8.5))])
+        self.until("quadrants"); self.unpoint(); self.play(FadeIn(quads), run_time=0.5)
+        self.hold()
+
+        # ---- 4. deviations ----
+        self.play(*self.step(4), FadeOut(quads), run_time=0.3)
+        self.play(tb.cells[0][3].animate.set_opacity(1), tb.cells[0][4].animate.set_opacity(1), run_time=0.3)
+        dm = [m - 5 for m in self.MU]
+        dp = [p - 4 for p in self.PI]
+        fmt = lambda v: (r"-" if v < 0 else "") + (f"{abs(v):g}")
+        dmc = [put(i + 1, 3, fmt(dm[i])) for i in range(5)]
+        dpc = [put(i + 1, 4, fmt(dp[i])) for i in range(5)]
+        self.play(FadeIn(VGroup(*dmc)), FadeIn(VGroup(*dpc)), run_time=0.6)
+        for i in range(5):
+            tb.put(i + 1, 3, dmc[i]); tb.put(i + 1, 4, dpc[i])
+        arm = Line(ax.c2p(5, 9), ax.c2p(9, 9), color=WARM, stroke_width=4)
+        arp = Line(ax.c2p(9, 4), ax.c2p(9, 9), color=WARM, stroke_width=4)
+        self.until("five", 1); self.point(VGroup(dots[4], tags[4]))
+        self.until("money", 1); self.play(Create(arm), run_time=0.3); self.point(dmc[4])
+        self.until("inflation"); self.play(Create(arp), run_time=0.3); self.point(dpc[4])
+        self.until("one"); self.play(FadeOut(arm), FadeOut(arp), run_time=0.2); self.point(VGroup(dmc[0], dpc[0]))
+        self.until("three", 2); self.point(VGroup(dots[2], tags[2]))
+        self.until("zero"); self.point(dmc[2])
+        self.hold()
+
+        # ---- 5. products as rectangles ----
+        self.play(*self.step(5), run_time=0.3)
+        self.play(tb.cells[0][5].animate.set_opacity(1), run_time=0.2)
+        rects = [rect(m, p, 5, 4) for m, p in zip(self.MU, self.PI)]
+        prods = [dm[i] * dp[i] for i in range(5)]
+        prc = [put(i + 1, 5, fmt(prods[i]), G) for i in range(5)]
+        self.until("five"); self.point(VGroup(dmc[4], dpc[4]))
+        self.until("twenty"); self.play(FadeIn(prc[4]), run_time=0.3); tb.put(5, 5, prc[4]); self.point(prc[4], color=G)
+        self.until("rectangle"); self.play(FadeIn(rects[4]), run_time=0.5); self.point(rects[4], color=G)
+        self.until("plus"); self.unpoint()
+        self.until("red")
+        neg = VGroup(*[Polygon(*[ax.c2p(*p) for p in pts], color=R, stroke_width=0, fill_color=R, fill_opacity=0.12)
+                       for pts in (((5, 0), (10, 0), (10, 4), (5, 4)), ((0, 4), (5, 4), (5, 10), (0, 10)))])
+        self.play(FadeIn(neg), run_time=0.3); self.play(FadeOut(neg), run_time=0.5)
+        self.until("Country", 2); self.point(VGroup(dmc[0], dpc[0]))
+        self.until("twelve"); self.play(FadeIn(prc[0]), FadeIn(rects[0]), run_time=0.4); tb.put(1, 5, prc[0]); self.point(prc[0], color=G)
+        rest = VGroup(prc[1], prc[2], prc[3], rects[1], rects[2], rects[3])
+        self.play(FadeIn(rest), run_time=0.5)
+        for i in (1, 2, 3):
+            tb.put(i + 1, 5, prc[i])
+        self.unpoint()
+        self.hold()
+
+        # ---- 6. covariance ----
+        self.play(*self.step(6), run_time=0.3)
+        s36 = put(6, 5, "36", WARM)
+        self.until("rectangles"); self.play(FadeIn(s36), run_time=0.3); tb.put(6, 5, s36)
+        self.point(VGroup(*rects), color=G)
+        self.until("thirty"); self.point(s36)
+        self.play(FadeIn(rules), rl[0].animate.set_opacity(1), run_time=0.5)
+        self.until("dividing"); self.point(rl[0], buff=0.06)
+        cv = M(r"\text{cov} = \frac{36}{4} = 9", size=38, color=WARM).move_to(calc_at)
+        self.until("covariance"); self.play(FadeIn(cv), run_time=0.4); self.point(cv)
+        self.until("positive"); self.point(VGroup(rects[0], rects[4]), color=G)
+        self.hold()
+
+        # ---- 7. wrong answer first: rescale to fractions ----
+        self.play(*self.step(7), run_time=0.3)
+        self.unpoint()
+        self.until("Tempting"); self.point(cv)
+        f2 = lambda v: (r"-" if v < 0 else "") + f"{abs(v) / 100:.2f}"
+        pic = [put(i + 1, 2, f"{self.PI[i] / 100:.2f}") for i in range(5)]
+        dpf = [put(i + 1, 4, f2(dp[i])) for i in range(5)]
+        prf = [put(i + 1, 5, f2(prods[i]), G) for i in range(5)]
+        ylab2 = VGroup(*[MathTex(f"{v / 100:.2f}", font_size=24, color=SOFT).next_to(ax.c2p(0, v), LEFT, buff=0.12) for v in (2, 4, 6, 8, 10)])
+        keep = {k: [tb.cells[i + 1][k].copy() for i in range(5)] for k in (2, 4, 5)}
+        ylab_orig = ylab.copy()
+
+        def swap(col, new):
+            return [Transform(tb.cells[i + 1][col], new[i]) for i in range(5)]
+        self.until("fraction"); self.point(tb.cells[0][2])
+        self.until("becomes")
+        self.play(*swap(2, pic), Transform(ylab, ylab2), tb.cells[6][2].animate.set_opacity(0), run_time=0.6)
+        self.point(ylab)
+        self.until("picture"); self.point(VGroup(dots, *rects))
+        self.until("product"); self.play(*swap(4, dpf), *swap(5, prf),
+                                         Transform(s36, M("0.36", size=34, color=WARM).move_to(s36)), run_time=0.6)
+        self.point(VGroup(tb.column(5, range(1, 7))))
+        cv2 = M(r"\text{cov} = \frac{0.36}{4} = 0.09", size=38, color=WARM).move_to(calc_at)
+        self.until("falls"); self.play(Transform(cv, cv2), run_time=0.5); self.point(cv)
+        cross = T("✗", 40, BAD).next_to(cv, LEFT, buff=0.3)
+        self.until("Same"); self.play(FadeIn(cross, scale=1.4), run_time=0.3)
+        self.hold()
+
+        # ---- 8. back to percent; standard deviations ----
+        self.play(*self.step(8), FadeOut(cross), run_time=0.3)
+        self.unpoint()
+        self.until("Back")
+        self.play(*swap(2, keep[2]), *swap(4, keep[4]), *swap(5, keep[5]), Transform(ylab, ylab_orig),
+                  Transform(s36, M("36", size=34, color=WARM).move_to(s36)), tb.cells[6][2].animate.set_opacity(1),
+                  Transform(cv, M(r"\text{cov} = \frac{36}{4} = 9", size=38, color=WARM).move_to(calc_at)), run_time=0.5)
+        self.play(*self.vanish(plot, dots, tags, *rects, mbar, pbar, ml, pl), run_time=0.5)
+        self.play(tb.animate.shift(RIGHT * (0 - tb.get_x())), run_time=0.7)
+        self.play(tb.rule.animate.set_opacity(1), rule6.animate.set_opacity(0), run_time=0.3)
+        sq_m = [put(i + 1, 6, f"{dm[i] ** 2:g}") for i in range(5)]
+        sq_p = [put(i + 1, 7, f"{dp[i] ** 2:g}") for i in range(5)]
+        self.until("square")
+        self.play(tb.cells[0][6].animate.set_opacity(1), tb.cells[0][7].animate.set_opacity(1),
+                  FadeIn(VGroup(*sq_m)), FadeIn(VGroup(*sq_p)), run_time=0.6)
+        for i in range(5):
+            tb.put(i + 1, 6, sq_m[i]); tb.put(i + 1, 7, sq_p[i])
+        self.point(VGroup(tb.column(6, range(1, 6)), tb.column(7, range(1, 6))))
+        s40a, s40b = put(6, 6, "40", WARM), put(6, 7, "40", WARM)
+        self.until("forty", 1); self.play(FadeIn(s40a), run_time=0.3); tb.put(6, 6, s40a); self.point(s40a)
+        self.until("forty", 2); self.play(FadeIn(s40b), run_time=0.3); tb.put(6, 7, s40b); self.point(s40b)
+        self.play(rl[1].animate.set_opacity(1), run_time=0.4)
+        self.until("Divide"); self.point(rl[1], buff=0.06)
+        sd = M(r"s_\mu = s_\pi = \sqrt{\frac{40}{4}} = 3.16", size=36, color=WARM).move_to(calc_at + LEFT * 0.6)
+        self.until("standard"); self.play(Transform(cv, sd), run_time=0.4); self.point(cv)
+        self.hold()
+
+        # ---- 9. ρ ----
+        self.play(*self.step(9), run_time=0.3)
+        self.play(rl[2].animate.set_opacity(1), run_time=0.4); self.point(rl[2], buff=0.06)
+        rho = M(r"\rho = \frac{9}{3.16 \times 3.16} = \frac{9}{10} = 0.9", size=38, color=OK).move_to(calc_at)
+        self.until("Nine"); self.play(Transform(cv, rho), run_time=0.4); self.point(cv, color=OK)
+        fr = M(r"\text{in fractions: } \frac{0.09}{3.16 \times 0.0316} = 0.9", size=28, color=SOFT).move_to(RIGHT * 4.3 + DOWN * 2.35)
+        self.until("fractions"); self.play(FadeIn(fr), run_time=0.4); self.point(fr)
+        self.hold()
+
+        # ---- 10. reading ρ ----
+        self.unpoint()
+        self.play(*self.step(10), *self.vanish(tb, s36, cv), FadeOut(fr), run_time=0.5)
+        nl = NumberLine(x_range=[-1, 1, 0.5], length=10, color=SOFT, include_numbers=True, font_size=30,
+                        decimal_number_config={"num_decimal_places": 1, "color": SOFT}).move_to(DOWN * 0.3)
+
+        def mini(slope, noise):
+            box = Square(1.4, color=SOFT, stroke_width=1.5)
+            pts = [(-0.5, -0.5 * slope + n) for n in [0]] + [(x, slope * x + e) for x, e in zip([-0.5, -0.25, 0, 0.25, 0.5], noise)]
+            return VGroup(box, *[Dot(box.get_center() + np.array([x, y, 0]), radius=0.05, color=ACCENT) for x, y in pts[1:]])
+        m_neg = mini(-1, [0, 0, 0, 0, 0]).next_to(nl.n2p(-1), UP, buff=0.5)
+        m_zero = mini(0, [0.4, -0.4, 0.5, -0.3, 0.1]).next_to(nl.n2p(0), UP, buff=0.5)
+        m_pos = mini(1, [0, 0, 0, 0, 0]).next_to(nl.n2p(1), UP, buff=0.5)
+        self.until("scale"); self.play(Create(nl), run_time=0.6)
+        self.until("means"); self.play(FadeIn(m_pos), run_time=0.4); self.point(m_pos)
+        self.until("Minus", 2); self.play(FadeIn(m_neg), run_time=0.4); self.point(m_neg)
+        self.until("Zero", 1); self.play(FadeIn(m_zero), run_time=0.4); self.point(m_zero)
+        mark = Triangle(color=OK, fill_opacity=1).scale(0.15).next_to(nl.n2p(0.9), DOWN, buff=0.85)
+        mtxt = M(r"\rho = 0.9", size=34, color=OK).next_to(mark, DOWN, buff=0.08)
+        self.until("Zero", 2); self.play(FadeIn(mark), FadeIn(mtxt), run_time=0.4); self.point(VGroup(mark, mtxt), color=OK)
+        self.hold()
+
+        # ---- 11. pause and predict: an outlier ----
+        self.play(*self.step(11), FadeOut(VGroup(nl, m_neg, m_zero, m_pos, mark, mtxt)), run_time=0.5)
+        self.unpoint()
+        # back to the left layout, without the squares columns
+        for c in (6, 7):
+            tb.column(c).set_opacity(0)
+        tb.rule.set_opacity(0); rule6.set_opacity(1)
+        tb.shift(RIGHT * (-6.9 + tb.get_width() / 2 - tb.get_x()))
+        self.play(FadeIn(tb), FadeIn(plot), FadeIn(dots), FadeIn(tags), FadeIn(VGroup(*rects)),
+                  FadeIn(VGroup(mbar, pbar, ml, pl)), run_time=0.6)
+        rho0 = M(r"\rho = 0.9", size=38, color=OK).move_to(calc_at)
+        self.play(FadeIn(rho0), run_time=0.3)
+        self.until("Country"); self.point(VGroup(dots[4], tags[4]))
+        target = ax.c2p(9, 1)
+        ghost = Dot(ax.c2p(9, 9), color=SOFT, radius=0.07).set_opacity(0.5)
+        self.until("one"); self.add(ghost)
+        self.play(dots[4].animate.move_to(target), tags[4].animate.move_to(target + np.array([0.3, 0.24, 0])),
+                  FadeOut(rects[4]), run_time=0.8)
+        self.play(Transform(tb.cells[5][2], put(5, 2, "1", WARM)), run_time=0.3)
+        self.point(VGroup(dots[4], tags[4]))
+        q = M(r"\rho = \ ?", size=38, color=WARM).move_to(calc_at)
+        self.until("What"); self.unpoint(); self.play(Transform(rho0, q), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=RIGHT * 6.0 + DOWN * 2.95)
+
+        # ---- 12. answer ----
+        self.play(*self.step(12), run_time=0.3)
+        pi2 = [1, 3, 2, 5, 1]
+        dp2 = [p - 2.4 for p in pi2]
+        pr2 = [dm[i] * dp2[i] for i in range(5)]
+        ans = M(r"\rho = \frac{4}{\sqrt{40 \times 11.2}} = 0.19", size=36, color=OK).move_to(calc_at + LEFT * 0.4)
+        self.until("falls"); self.play(Transform(rho0, ans), run_time=0.4); self.point(rho0, color=OK)
+
+        pbar2 = DashedLine(ax.c2p(0, 2.4), ax.c2p(10, 2.4), color=SOFT, stroke_width=3)
+        pl2 = M(r"\bar\pi = 2.4", size=26, color=WARM).next_to(ax.c2p(10, 2.4), UP, buff=0.08).align_to(ax.c2p(10, 2.4), RIGHT)
+        dpc2 = [put(i + 1, 4, f"{'-' if v < 0 else ''}{abs(v):.1f}") for i, v in enumerate(dp2)]
+        rects2 = [rect(m, p, 5, 2.4) for m, p in zip(self.MU, pi2)]
+        self.until("drops")
+        self.play(Transform(pbar, pbar2), Transform(pl, pl2), Transform(tb.cells[6][2], put(6, 2, "12")), *swap(4, dpc2),
+                  FadeOut(VGroup(*rects[:4])), FadeIn(VGroup(*rects2)), FadeOut(ghost), run_time=0.8)
+        self.point(pl)
+        prc2 = [put(i + 1, 5, f"{'-' if v < 0 else ''}{abs(v):.1f}", G if v >= 0 else R) for i, v in enumerate(pr2)]
+        self.until("red")
+        self.play(*swap(5, prc2), run_time=0.5)
+        self.point(VGroup(rects2[4], tb.cells[5][5]), color=R)
+        s4 = M("4", size=34, color=WARM).move_to(s36)
+        self.until("four", 2); self.play(Transform(s36, s4), run_time=0.4); self.point(s36)
+        self.until("one", 2); self.point(VGroup(dots[4], tags[4]))
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can compute a correlation by hand,", 34),
+                     T("and read it: from −1 to 1, and only straight lines count.", 34)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        nxt = T("Next: real data, from 110 countries.", 28, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        end.scale_to_fit_width(min(end.width, 12)).move_to(DOWN * 0.4)
+        self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

@@ -934,72 +934,353 @@ MV = PY: from money to inflation (narrated, 3:26; illustrative numbers). Also on
 :::::
 
 ::::: {.step}
-## 6. Measuring "moving together": the correlation coefficient
+## 6. Measuring "moving together": the correlation coefficient {#correlation}
 
-The evidence below is stated as **correlations**, so we build one from scratch [@verbeek2017, Appendix B.4, pp. 461–462].
+The slides state the cross-country evidence as one number: the correlation between inflation and money growth "is almost one (between
+0.92 and 0.96)" [@lagoa2025]. Before section 7 uses that number, this section builds it by hand, in three steps: the scatter plot and its
+averages (6.1), the covariance (6.2), and the correlation (6.3). The formulas are in @verbeek2017 [Appendix B, pp. 460–462].
 
-**Step 1: deviations from the average.** For each observation, subtract the average (the **mean**, written with a bar: $\bar\mu$, $\bar\pi$).
-A positive deviation means "above average".
+### 6.1 A scatter plot and its averages {#scatter}
 
-**Step 2: the covariance.** Multiply the two deviations, row by row, and average the products:
+::: {.mcq answer="3" data-kind="Predict"}
+Five countries (illustrative numbers). In which table do money growth and inflation **move together** most clearly?
+
+- A: μ = 2, 4, 6, 8, 10 and π = 8, 5, 4, 2, 1
+- B: μ = 2, 4, 6, 8, 10 and π = 4, 1, 8, 5, 2
+- C: μ = 2, 4, 6, 8, 10 and π = 1, 2, 4, 5, 8
+- D: you can't say without knowing which country is which
+
+::: {.explain}
+**C**: the country with more money growth always has more inflation. In A they move in **opposite** directions (high μ with low π),
+and in B there is no pattern. This section turns "move together" into one number between −1 and 1, and scores all three tables with it (6.3).
+:::
+:::
+
+Table C is our running example. Each country has an average money growth rate $\mu_i$ and an average inflation rate $\pi_i$ (in %),
+where $i = 1, \dots, 5$ numbers the countries.
+
+| country $i$ | $\mu_i$ | $\pi_i$ |
+|---|---|---|
+| 1 | 2 | 1 |
+| 2 | 4 | 2 |
+| 3 | 6 | 4 |
+| 4 | 8 | 5 |
+| 5 | 10 | 8 |
+
+[Illustrative numbers, in % per year.]{.small}
+
+**Step 1: draw it.** A **scatter plot** puts one dot per country: money growth along the horizontal axis, inflation up the vertical axis
+(@fig-corr-rect, below). Dots that climb from bottom left to top right mean "more money growth goes with more inflation".
+
+::: {.callout-note}
+## Basics: the sum sign $\Sigma$ and the average
+
+**The sum sign.** $\sum_{i=1}^{N} x_i$ (the Greek capital sigma) is shorthand for "add up $x_i$ as $i$ runs from 1 to $N$":
+$\sum_{i=1}^{3} x_i = x_1 + x_2 + x_3$. The letter $i$ is the **summation index**: it only counts [@chiang2005, ch. 4, pp. 56–57].
+For our table, $N = 5$ and $\sum_{i=1}^{5} \mu_i = 2 + 4 + 6 + 8 + 10 = 30$.
+
+**The average** (or **mean**) is the sum divided by how many numbers there are. A bar on top marks it:
 
 $$
-\begin{aligned}
-\text{cov}(\mu, \pi) &= \frac{1}{N-1}\\
-&\quad \times \sum_{i=1}^{N} (\mu_i - \bar\mu)(\pi_i - \bar\pi)
-\end{aligned}
-$$
+\bar\mu = \frac{1}{N}\sum_{i=1}^{N} \mu_i, \qquad \bar\pi = \frac{1}{N}\sum_{i=1}^{N} \pi_i
+$$ {#eq-mean}
 
-$\sum_{i=1}^{N}$ means "add up over the $N$ observations". A product is **positive** when both are above average or both below (they move
-together), and **negative** when one is above and the other below. So a positive covariance means "high with high, low with low". (Dividing by
-$N - 1$ rather than $N$ is the usual sample convention; it cancels out of the correlation anyway.)
+Here $\bar\mu = 30/5 = 6$ and $\bar\pi = (1 + 2 + 4 + 5 + 8)/5 = 20/5 = 4$. The average is the "typical" country: half the story of a
+cloud of dots is **where** it sits, and the average says that.
+:::
 
-**Step 3: standardise.** The covariance depends on units (percent or fractions give different numbers). Dividing by both **standard deviations**
-(the typical size of a deviation, $s_\mu = \sqrt{\frac{1}{N-1}\sum_i(\mu_i - \bar\mu)^2}$, and the same for $\pi$) removes the units:
+**Step 2: draw the averages.** A vertical line at $\bar\mu = 6$ and a horizontal line at $\bar\pi = 4$ cross at the point $(6, 4)$ and cut the
+plot into four **quadrants** (quarters). A dot in the top right is above average in both; bottom left, below average in both; the other two
+quadrants mix "above" with "below".
 
-$$
-\begin{aligned}
-\rho &= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}\\
-&= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}
-\end{aligned}
-$$
+**Step 3: deviations.** For each country, subtract the average. The **deviation** $\mu_i - \bar\mu$ says how far, and on which side, country
+$i$ is from the typical country: positive means above average.
 
-$\rho$ (Greek "rho") is the **correlation coefficient**. It is always between −1 and 1 and doesn't change if you rescale a variable [@verbeek2017,
-p. 461]. $\rho = 1$: all points on an upward-sloping straight line. $\rho = 0$: no linear relation. $\rho = -1$: a downward line.
-
-**Minimal example** (illustrative numbers): five countries' average money growth and inflation, in %.
-
-**Steps 1 and 2: deviations.** Averages: $\bar\mu = 30/5 = 6$, $\bar\pi = 20/5 = 4$.
-
-| country | $\mu_i$ | $\pi_i$ | $\mu_i - \bar\mu$ | $\pi_i - \bar\pi$ |
+| $i$ | $\mu_i$ | $\pi_i$ | $\mu_i - \bar\mu$ | $\pi_i - \bar\pi$ |
 |---|---|---|---|---|
 | 1 | 2 | 1 | −4 | −3 |
 | 2 | 4 | 2 | −2 | −2 |
 | 3 | 6 | 4 | 0 | 0 |
 | 4 | 8 | 5 | 2 | 1 |
 | 5 | 10 | 8 | 4 | 4 |
-| **sum** | 30 | 20 | 0 | 0 |
+| **sum** | 30 | 20 | **0** | **0** |
 
-**Products and squares.** Same five countries, in the same order. "prod." is $(\mu_i - \bar\mu)(\pi_i - \bar\pi)$; the other two columns are
-the squared deviations; the last row holds the sums.
+[$\bar\mu = 6$, $\bar\pi = 4$ (@eq-mean). Deviations: $\mu_i - \bar\mu$ and $\pi_i - \bar\pi$.]{.small}
 
-| prod. | $(\mu_i - \bar\mu)^2$ | $(\pi_i - \bar\pi)^2$ |
-|---|---|---|
-| 12 | 16 | 9 |
-| 4 | 4 | 4 |
-| 0 | 0 | 0 |
-| 2 | 4 | 1 |
-| 16 | 16 | 16 |
-| **34** | **40** | **30** |
+The deviations always add up to zero: the countries above average exactly balance those below. (In symbols,
+$\sum_i(\mu_i - \bar\mu) = \sum_i \mu_i - N\bar\mu = 30 - 5 \times 6 = 0$.) So the deviations alone can't measure anything; the next step
+multiplies them.
+
+| Math | Economics |
+|---|---|
+| $x_i$, $y_i$, $i = 1, \dots, N$ | money growth $\mu_i$ and inflation $\pi_i$ of country $i$ |
+| $\bar x$, $\bar y$ | the average country's money growth and inflation |
+| $x_i - \bar x > 0$ | country $i$ prints money faster than the typical country |
+
+::: {.mcq answer="2"}
+Country 4 has $\mu_4 - \bar\mu = 2$ and $\pi_4 - \bar\pi = 1$. Where is its dot?
+
+- Bottom left: below average in both
+- Top right: above average in both
+- Bottom right: more money growth than average, less inflation
+- On the crossing point of the two average lines
+
+::: {.explain}
+Both deviations are positive, so country 4 is above average in money growth **and** in inflation: the top-right quadrant. Country 3, with
+both deviations 0, is the one on the crossing point.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.2 The covariance: multiply the deviations {#covariance}
+
+**Step 4: multiply the two deviations, country by country.** The sign of the product tells you the quadrant:
+
+| $\mu_i - \bar\mu$ | $\pi_i - \bar\pi$ | product | quadrant |
+|---|---|---|---|
+| + | + | + | top right |
+| − | − | + | bottom left |
+| + | − | − | bottom right |
+| − | + | − | top left |
+
+[Product $= (\mu_i - \bar\mu)(\pi_i - \bar\pi)$. A minus times a minus is a plus.]{.small}
+
+So the product is **positive** when a country is on the same side of both averages ("high with high, low with low") and **negative**
+when it is on opposite sides. On the plot, each product is the **area of a rectangle** with one corner at the dot and the other at the
+crossing point $(\bar\mu, \bar\pi)$, counted as plus in the top-right and bottom-left quadrants and minus in the other two
+(@fig-corr-rect). Big rectangles come from dots far from the average in both directions.
+
+For our five countries:
+
+| $i$ | $\mu_i - \bar\mu$ | $\pi_i - \bar\pi$ | product |
+|---|---|---|---|
+| 1 | −4 | −3 | 12 |
+| 2 | −2 | −2 | 4 |
+| 3 | 0 | 0 | 0 |
+| 4 | 2 | 1 | 2 |
+| 5 | 4 | 4 | 16 |
+| **sum** | | | **34** |
+
+[product $= (\mu_i - \bar\mu)(\pi_i - \bar\pi)$, e.g. country 1: $(-4)(-3) = 12$.]{.small}
 
 Every product is ≥ 0: each country is on the same side of both averages.
 
-::: {.numq answer="0.98" tol="0.006"}
-Use the column sums: $\rho = 34/\sqrt{40 \times 30} = {}$? (Two decimals.)
+**Step 5: average the products.** That average is the **covariance** of $\mu$ and $\pi$ [@verbeek2017, Appendix B.4, p. 461]:
+
+$$
+\text{cov}(\mu, \pi) = \frac{1}{N-1}\sum_{i=1}^{N} (\mu_i - \bar\mu)(\pi_i - \bar\pi)
+$$ {#eq-cov}
+
+In words: the typical product of the two deviations. Each term:
+
+- $(\mu_i - \bar\mu)(\pi_i - \bar\pi)$: one country's rectangle, positive if it is "high with high" or "low with low";
+- $\sum_{i=1}^{N}$: add up the rectangles, so pluses and minuses can cancel;
+- $\frac{1}{N-1}$: turn the total into an average. Dividing by $N - 1 = 4$ rather than $N = 5$ is the usual convention for data from a
+  sample [@verbeek2017, ch. 2, p. 10]. (Roughly why: the deviations must add up to zero, step 3, so only $N - 1$ of them are free.) It
+  makes no difference to the correlation in 6.3, where it cancels.
+
+Here $\text{cov}(\mu, \pi) = 34/4 = 8.5$. **Positive**: money growth and inflation tend to be high together and low together. A negative
+covariance would mean the opposite; a covariance near zero, no tendency either way (the pluses and minuses cancel).
+
+::: {.numq answer="8.5" tol="0.01"}
+Using @eq-cov and the product column (sum 34, five countries), what is $\text{cov}(\mu, \pi)$?
 
 ::: {.explain}
-$\rho = 34/\sqrt{1200} = 34/34.64 = 0.98$. Almost a straight line: the same strength as McCandless and Weber's result.
+$\text{cov} = 34/(5 - 1) = 34/4 = 8.5$. (Dividing by 5 gives 6.8, the version with $N$; the sign and the conclusion are the same.)
 :::
+:::
+
+**But the size of the covariance means nothing on its own.** Suppose inflation is measured as a fraction (0.01 for 1%) instead of in
+percent. Nothing about the countries changed, yet every $\pi$ deviation is 100 times smaller, so every product and the covariance are too:
+
+| $\pi$ in | $\sum$ prod. | cov |
+|---|---|---|
+| percent | 34 | 8.5 |
+| fractions | 0.34 | 0.085 |
+| % doubled | 68 | 17 |
+
+[Percent: $\pi$ = 1, 2, 4, 5, 8. Fractions: 0.01, 0.02, 0.04, 0.05, 0.08. Doubled: 2, 4, 8, 10, 16. cov $= \sum$ prod. $/(N - 1)$ (@eq-cov), $N = 5$; $\mu$ unchanged.]{.small}
+
+The third row doubles every inflation rate: the dots climb twice as steeply but lie just as tightly along their line, and the covariance
+doubles. In general, rescaling multiplies the covariance by the same factors: $\text{cov}(a\mu, c\pi) = a\,c\,\text{cov}(\mu, \pi)$
+[@verbeek2017, Appendix B.4, p. 461].
+
+::: {.callout-warning}
+## Common mistake: "a bigger covariance means a tighter link"
+
+The covariance mixes two things: how tightly the dots follow a line, and how spread out each variable is (and in which units). Table C
+in percent has covariance 8.5; the same table in fractions has 0.085; doubled, 17. The link is equally tight in all three. Only the
+**sign** of the covariance can be read directly. To compare strength, divide out the spreads: that is 6.3.
+:::
+:::::
+
+::::: {.step}
+### 6.3 The correlation: divide out the spreads {#rho}
+
+::: {.callout-note}
+## Basics: variance and standard deviation
+
+How spread out is a variable? Square each deviation (so that minus and plus both count as distance) and average the squares. That is the
+**variance**, the covariance of a variable with itself [@verbeek2017, Appendix B.3, p. 460]:
+
+$$
+s_\mu^2 = \frac{1}{N-1}\sum_{i=1}^{N} (\mu_i - \bar\mu)^2, \qquad s_\mu = \sqrt{s_\mu^2}
+$$ {#eq-sd}
+
+Its square root $s_\mu$ is the **standard deviation**: the typical size of a deviation, in the same units as $\mu$ itself (percent here).
+The same for $\pi$, with $s_\pi$.
+
+| $i$ | $\mu_i - \bar\mu$ | $(\mu_i - \bar\mu)^2$ | $\pi_i - \bar\pi$ | $(\pi_i - \bar\pi)^2$ |
+|---|---|---|---|---|
+| 1 | −4 | 16 | −3 | 9 |
+| 2 | −2 | 4 | −2 | 4 |
+| 3 | 0 | 0 | 0 | 0 |
+| 4 | 2 | 4 | 1 | 1 |
+| 5 | 4 | 16 | 4 | 16 |
+| **sum** | | **40** | | **30** |
+
+[Squares of the deviations from 6.1.]{.small}
+
+So $s_\mu^2 = 40/4 = 10$ and $s_\mu = \sqrt{10} = 3.162$ points; $s_\pi^2 = 30/4 = 7.5$ and $s_\pi = \sqrt{7.5} = 2.739$ points. Money
+growth is a little more spread out across the five countries than inflation.
+:::
+
+**Step 6: divide the covariance by both standard deviations.** The result is the **correlation coefficient** $\rho$ (Greek "rho")
+[@verbeek2017, Appendix B.4, p. 461]:
+
+$$
+\rho = \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}
+$$ {#eq-corr}
+
+- The numerator says **in which direction** the two move together (its sign) and is measured in "percent × percent".
+- The denominator is also in "percent × percent", so the units cancel: $\rho$ is a pure number.
+- Dividing by the spreads removes exactly the part of the covariance that came from units or spread, leaving only how tightly the dots
+  follow a straight line.
+
+For table C:
+
+$$
+\rho = \frac{8.5}{3.162 \times 2.739} = \frac{8.5}{8.660} = 0.98
+$$
+
+**A shortcut with the sums.** Each of cov, $s_\mu^2$ and $s_\pi^2$ divides a sum by $N - 1$. Write them out in @eq-corr:
+
+$$
+\begin{aligned}
+\rho &= \frac{\frac{1}{N-1}\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\frac{1}{N-1}\sum_i (\mu_i - \bar\mu)^2}\;\sqrt{\frac{1}{N-1}\sum_i (\pi_i - \bar\pi)^2}}\\
+&= \frac{\frac{1}{N-1}\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\frac{1}{N-1}\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}\\
+&= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}
+\end{aligned}
+$$ {#eq-corr-sums}
+
+The second line uses $\sqrt{a}\sqrt{b} = \sqrt{ab}$ and $\sqrt{1/(N-1)}\sqrt{1/(N-1)} = 1/(N-1)$; the third cancels $1/(N-1)$ from top and
+bottom. So you only need the three column sums: **products**, **squares of $\mu$**, **squares of $\pi$**.
+
+::: {.numq answer="0.98" tol="0.006"}
+Use @eq-corr-sums with the column sums 34, 40 and 30: $\rho = 34/\sqrt{40 \times 30} = {}$? (Two decimals.)
+
+::: {.explain}
+$\rho = 34/\sqrt{1200} = 34/34.64 = 0.98$, the same as $8.5/(3.162 \times 2.739)$. Almost a straight upward line: as strong as
+McCandless and Weber's result in section 7.
+:::
+:::
+
+**How to read $\rho$** [@verbeek2017, Appendix B.4, pp. 461–462]:
+
+- It is **always between −1 and 1**.
+- $\rho = 1$: all dots on one **upward-sloping straight line** (for example $\pi_i = a\,\mu_i + b$ with $a > 0$). $\rho = -1$: all on one
+  downward-sloping line. $\rho = 0$: no **linear** relation, the pluses and minuses cancel.
+- It **doesn't change if you rescale** a variable (percent or fractions, doubled or not). From 6.2, $\text{cov}(a\mu, c\pi) = a\,c\,\text{cov}$,
+  and the standard deviations scale by $a$ and $c$ too (for $a, c > 0$), so the ratio is unchanged. Check with the doubled row of 6.2:
+  $17/(3.162 \times 5.477) = 0.98$.
+
+The Predict question's tables score: C $0.98$, A (the same numbers, inflation in reverse order) $-0.98$, B $0$.
+
+| table | $\pi_1, \dots, \pi_5$ | $\sum$ products | $\rho$ |
+|---|---|---|---|
+| C | 1, 2, 4, 5, 8 | 34 | 0.98 |
+| A | 8, 5, 4, 2, 1 | −34 | −0.98 |
+| B | 4, 1, 8, 5, 2 | 0 | 0 |
+
+[$\mu = 2, 4, 6, 8, 10$ in all three. $\rho = \sum$ products $/\sqrt{40 \times 30}$ (@eq-corr-sums): the squares do not depend on the order.]{.small}
+
+**Two warnings, both visible in @fig-corr-rect.**
+
+1. **Only straight lines count.** Let inflation be $\pi_i = (\mu_i - 6)^2$: 16, 4, 0, 4, 16. Inflation is fully determined by money growth,
+   yet the rectangles of countries 1 and 5 ($-32$ and $+32$) and of 2 and 4 ($+8$ and $-8$) cancel exactly: $\rho = 0$. "No correlation"
+   means "no straight-line relation", not "no relation".
+2. **One country can move $\rho$ a lot.** Lower country 5's inflation from 8 to 0 in the figure: its rectangle flips to the negative side,
+   the average $\bar\pi$ falls to 2.4, and $\rho$ drops from 0.98 to 0.08. Section 7 meets this in real data: the cross-country
+   correlation leans on a few very-high-money-growth countries.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof c6pi = Inputs.form([1, 2, 4, 5, 8].map((v, i) =>
+  Inputs.range([0, 16], {value: v, step: 1, label: `Country ${i + 1}: π (%)`})))
+c6mu = [2, 4, 6, 8, 10]
+c6 = {
+  const n = 5, mb = d3.mean(c6mu), pb = d3.mean(c6pi);
+  const rows = c6mu.map((m, i) => ({i: i + 1, m, p: c6pi[i], dm: m - mb, dp: c6pi[i] - pb, pr: (m - mb) * (c6pi[i] - pb)}));
+  const S = d3.sum(rows, d => d.pr), Sm = d3.sum(rows, d => d.dm ** 2), Sp = d3.sum(rows, d => d.dp ** 2);
+  return {rows, mb, pb, S, cov: S / (n - 1), rho: Sp > 0 ? S / Math.sqrt(Sm * Sp) : NaN};
+}
+md`**average π = ${c6.pb.toFixed(1)} · Σ products = ${c6.S.toFixed(1)} · cov = ${c6.cov.toFixed(2)} · ρ = ${isNaN(c6.rho) ? "undefined (no spread in π)" : c6.rho.toFixed(2)}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-corr-rect
+//| fig-cap: "The correlation as rectangles (illustrative numbers). Each country's product of deviations is the rectangle between its dot and the crossing point of the two averages (dashed): green counts plus (top right, bottom left), red counts minus. Move the sliders to change each country's inflation."
+Plot.plot({
+  width: 640, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "money growth μ (%) →", domain: [0, 12]}, y: {label: "↑ inflation π (%)", domain: [0, 16]},
+  marks: [
+    Plot.rect(c6.rows, {x1: d => c6.mb, x2: "m", y1: d => c6.pb, y2: "p",
+      fill: d => d.pr >= 0 ? "#2f9e44" : "#e03131", fillOpacity: 0.25, stroke: d => d.pr >= 0 ? "#2f9e44" : "#e03131"}),
+    Plot.ruleX([c6.mb], {strokeDasharray: "5,4", stroke: "currentColor", strokeOpacity: 0.7}),
+    Plot.ruleY([c6.pb], {strokeDasharray: "5,4", stroke: "currentColor", strokeOpacity: 0.7}),
+    Plot.dot(c6.rows, {x: "m", y: "p", fill: "#4c6ef5", r: 5}),
+    Plot.text(c6.rows, {x: "m", y: "p", text: d => `${d.i}`, dx: 10, dy: -8, fill: "currentColor"}),
+    Plot.text([[c6.mb, 15.5]], {text: [`mean μ = ${c6.mb}`], dx: 30, fill: "currentColor"}),
+    Plot.text([[11.5, c6.pb]], {text: [`mean π = ${c6.pb.toFixed(1)}`], dy: -8, fill: "currentColor"})
+  ]
+})
+```
+:::
+
+::: {.mcq answer="3"}
+A researcher re-runs the five-country calculation with inflation as a fraction (0.01 for 1%) instead of in percent. What happens?
+
+- The covariance stays 8.5 and $\rho$ stays 0.98
+- Both fall 100-fold: cov 0.085, $\rho$ 0.0098
+- The covariance falls 100-fold (0.085), $\rho$ stays 0.98
+- $\rho$ falls, because fractions are smaller numbers
+
+::: {.explain}
+Rescaling one variable by $c = 0.01$ multiplies the covariance by 0.01 (8.5 → 0.085), but also its standard deviation (2.739 → 0.02739),
+so $\rho = 0.085/(3.162 \times 0.02739) = 0.98$ is unchanged. That is why $\rho$, not the covariance, is the number to compare.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: reading $\rho$ as the slope or as causation
+
+$\rho = 0.98$ does **not** say "one more point of money growth adds 0.98 points of inflation": that would be the **slope** of a line
+through the dots, which section 9 computes (same numerator, different denominator). And it says nothing about **which causes which**:
+section 10 shows two stories that give the same high correlation [@walsh2017, p. 2].
+:::
+
+@fig-correlation tells the whole story on a new set of five countries (illustrative numbers): the rectangles, the covariance and why its size
+misleads, the standard deviations, $\rho$, and what one country can do to it.
+
+::: {#fig-correlation}
+<video controls playsinline preload="metadata" poster="../../media/t11-correlation-poster.jpg" src="../../media/t11-correlation.mp4">
+Your browser cannot play this video. Narrated clip (3:39), illustrative numbers. Transcript, step by step: (1) Puzzle: five countries' money growth μ = 1, 3, 5, 7, 9 and inflation π = 1, 3, 2, 5, 9 (in %). Do they move together, and how strongly? One number will say it. (2) Plot one dot per country, money growth across, inflation up: the dots climb, but not along a perfect line. (3) Averages: μ̄ = 25/5 = 5 and π̄ = 20/5 = 4. Drawn as lines, they cut the chart into four quadrants. (4) Deviations from the averages: country 5 is +4 in money growth and +5 in inflation; country 1 is −4 and −3; country 3 sits on the money average (0). (5) Multiply the deviations: country 5, 4 × 5 = 20, the area of a rectangle from the dot to where the averages cross. Same side of both averages counts plus (green), opposite sides minus (red). Country 1: (−4) × (−3) = +12. The products are 12, 2, 0, 2, 20. (6) Add them: 36. Average with N − 1 = 4: the covariance is 36/4 = 9. Positive: high together, low together. (7) Tempting: a bigger covariance means a tighter link? Measure inflation as a fraction (4% becomes 0.04): the picture doesn't change, but every product shrinks 100-fold and the covariance falls from 9 to 0.09. Same link, different number. (8) The fix: each variable's spread. Square the deviations and add: 40 for money growth, 40 for inflation. Divide by 4 and take the square root: the standard deviation, √10 = 3.16 for each. (9) Divide the covariance by both standard deviations: ρ = 9/(3.16 × 3.16) = 9/10 = 0.9. The units cancel: in fractions, 0.09/(3.16 × 0.0316) = 0.9 too. (10) Read ρ on a scale from −1 to 1: 1, all dots on a rising straight line; −1, on a falling line; 0, no straight-line pattern. 0.9 is close to a rising line. (11) Pause and predict: country 5's inflation falls from 9% to 1%, everything else the same. What happens to ρ? (12) It falls to 0.19. Average inflation drops to 12/5 = 2.4; country 5's rectangle turns red, 4 × (−1.4) = −5.6 (country 2's too, −1.2); the products 5.6, −1.2, 0, 5.2, −5.6 add up to just 4, and Σ(π − π̄)² = 11.2, so ρ = 4/√(40 × 11.2) = 0.19. One country can move the correlation a lot. (13) Now you can compute a correlation by hand and read it. Next: real data, from 110 countries.
+</video>
+
+Correlation by hand (narrated, 3:39; illustrative numbers). Also on the [Lecture 1.1 page](lecture/01-money-inflation.qmd).
 :::
 :::::
 
