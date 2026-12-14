@@ -40,9 +40,10 @@ The user says one of:
 
 6. **Automatic after every build** (rule, 2026-12-14): when a build (a mini topic, or any added piece such as a clip) passes its own
    checks and is committed, the building session, without asking, (a) launches Tier 1 as a background Sonnet subagent with a brief
-   that names only the piece and points here; (b) when Tier 1 reports, verifies its commits landed and starts Tier 2 in a fresh
-   session (`start_session`, initiation "user_asked" on the strength of this standing rule, context "fresh", same checkout) with a
-   brief naming the piece, Tier 1's commits and the open log entries; (c) does not edit the piece's files while either tier runs;
+   that names only the piece and points here; (b) when Tier 1 reports, verifies its commits landed and puts up Tier 2 as a fresh-session card
+   (`start_session` "own_initiative", context "fresh", same checkout) with a brief naming the piece, Tier 1's commits and the open
+   log entries. The app refuses to *start* a session on a turn triggered by a subagent's report, so Tier 2 needs one click on the
+   card (or the user saying "start it"); everything else is automatic; (c) does not edit the piece's files while either tier runs;
    (d) when Tier 2 reports, checks its commits and gives the user one report: build, Tier 1 fixes, Tier 2 decisions, any `ask user`.
    The next mini topic starts only after this.
 
