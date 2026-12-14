@@ -1305,7 +1305,7 @@ class CorrelationByHand(Lesson):
         # ---- 13. payoff ----
         self.play(*self.step(13), *self.clear_but(), run_time=0.5)
         pay = VGroup(T("Now you can compute a correlation by hand,", 34),
-                     T("and read it: from −1 to 1, and only straight lines count.", 34)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+                     T("and read it on a scale from −1 to 1.", 34)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
         nxt = T("Next: real data, from 110 countries.", 28, SOFT)
         end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
         end.scale_to_fit_width(min(end.width, 12)).move_to(DOWN * 0.4)
