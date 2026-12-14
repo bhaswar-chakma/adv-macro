@@ -22,6 +22,11 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 
 ## Quarto render and preview
 
+- "withBinaryFile: does not exist" on one page: flaky; render that file again on its own and check each "Output created". (tl 12-04)
+- A preview that dies can leave its server registered; a restart right away fails in `expandAutoSidebarItems`. Run
+  `quarto preview` again: it prints "Terminating existing preview server" and then starts. (tl 12-01)
+- Preview exits at start with "NotFound … stat '…_files'": a stray `.knit.md` was left; delete it and start again. (tl 12-03)
+
 - `quarto render` while preview runs can race ("readLines cannot open
   the connection", "writefile … html.json", wrong page served, stray
   `<note>.knit.md` next to the note). Stop preview, render, test from
@@ -98,8 +103,26 @@ tidylearning repo (dates in brackets are from there); add new ones here.
   `add_fixed_in_frame_mobjects` once, outside its updater. (11-19)
 - A glyph can land misplaced when a readout's digit count changes; keep
   the glyph count fixed. (11-21)
+- **Kokoro 0.9.4: the voice goes to the call, not the constructor:** `KPipeline(lang_code="a")` then `pipe(text, voice="am_michael")`.
+  Kokoro spells an ALL-CAPS word letter by letter when it is not in its dictionary (VAR, NK, IS): lower-case it or spell it
+  phonetically in `SAY`, and check new words with `r.tokens[i].phonemes`. It reads a lone math letter `a` as "uh": write "ay". (tl 12-11)
+- Cue words repeat ("Sum" vs "sum"): match case-insensitively and give the occurrence number. (tl 12-01)
+- A `Text` table built from y = 0 downwards has its centre far below the frame: place it with `set_y`, not `shift`.
+  `<video>` frames cannot be read back on `file://` (canvas tainted): extract frames with ffmpeg. (tl 12-01)
+- Indexing a `Text` goes by glyph with spaces dropped: `Text("= 45 + 10 = 55")[-2:]` is "55". A filled card behind text needs
+  `set_z_index(-1)`. A frame that grows: build one `RoundedRectangle` per size and `Transform` to it. Glyphs near x = 7 run off
+  the frame (edge 7.1). (tl 12-01)
+- `MarkupText` `<sub>` renders far too small; use unicode subscripts in `Text`, or `MathTex` (we have LaTeX). A manim run without
+  `--media_dir` leaves a `media/` cache in the cwd: delete it. (tl 12-02)
+- `Text` drops leading spaces; `Text` spaces digits unevenly at small sizes: draw at 2× and `.scale(0.5)`. (tl 12-04, 12-08)
+- An `ImageMobject` cannot go in a `VGroup`: use `Group`. A `FadeOut` of `self.mobjects` needs `Group` (axes/trackers are not
+  VMobjects). An empty `Text("")` has no position, so `move_to(cell)` lands at the origin. (tl 12-04, 12-11)
 
 ## Headless Chrome tests (CDP from plain Node, no puppeteer)
+
+- A check with a fixed CDP port hangs when an old headless Chrome still holds it: use a random port (`9300 + random`). (tl 12-08)
+- A `checks/lib/serve.mjs` left running from an earlier session may serve another folder on 4400 (all pages 404): start a fresh
+  one on another port (4410) and pass it to the check. (tl 12-01)
 
 - Headless Chrome hangs on `file://` pages; test via an HTTP URL with a
   kill timer. (11-09)
@@ -137,3 +160,7 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - Display math and tables clip at 390 px without any overflow error; the per-note checker now flags them. Break long equations with
   `aligned`, keep tables ≤ 6 short columns, move `\text{…}` annotations out of the math.
 - `quarto render <one page>` while preview runs can fail with "lstat … quarto-nav.js": stop preview, render, restart.
+
+## Book PDFs (from tidylearning)
+- A book's page offset (printed page vs PDF page) need not be constant across chapters. The first line of a page extracted with
+  `pdftotext -f N -l N -layout` shows the printed number: check it for every cite, never trust an offset. (tl 11-28)

@@ -10,8 +10,13 @@ before the reveal, and widgets they can play with.
 - Explain everything else from scratch when it first appears: Lagrangians, dynamic optimisation / Euler
   equations, log-linearisation, difference equations, expectations operators, matrices, regressions, VARs.
 - Prefer intuition → small worked example → general formula. Never skip algebra steps in derivations.
-- **The slides are not self-contained.** For the detailed explanations, use the relevant book chapters (mainly Walsh, Chugh for
-  intuition) and only those chapters. Cite them (book, chapter, page).
+- **The slides are not self-contained.** For the detailed explanations, use the relevant book chapters (mainly Walsh; Chugh and
+  Mankiw for intuition and basics) and only those chapters. Cite them (book, chapter, page).
+- **Basics first, from Chugh** (rule, 2026-12-14): before a section uses a basic economics idea the learner may not know (GDP, real vs
+  nominal, price index, deflation/disinflation, what money is, percent vs percentage points, interest rates, …), explain it right there in
+  a short "Basics" block: plain words, a tiny worked table, then the formal version, cited to Chugh and/or Mankiw (chapter, page) where they cover it.
+  The lab gets matching screens (each with a task) and clips name the idea on screen when they use it. Audit every built section for
+  terms used before they are explained.
 - **Math lives inside the topic,** never on separate refresher pages. Introduce each tool (Lagrangian, Euler equation,
   log-linearisation, …) in full detail at the point the topic first needs it, with worked examples (Chiang/Dowling for the math).
 - **Depth over brevity:** the learner wants to learn in depth. Draw on the books as much as possible, but stay within the
@@ -39,6 +44,9 @@ before the reveal, and widgets they can play with.
 - `sergio/Powerpoints/solutions/`, `sergio/Bibliography/`, `sergio/Texts to analyse/`: supporting material.
 - `books/`: fallback when the course material is thin.
   - macro: `walsh.pdf` (main reference; Walsh ch.1 = Lecture 1), `walsh-4e-errata.pdf`, `chugh.pdf` (gentler; good for intuition)
+    `mankiw-macro-12.pdf` (added 2026-12-14; despite the file name it is the **8th edition**, Worth 2013; printed page = PDF − 40):
+    intermediate level, use it when necessary, especially for Basics boxes (data and measurement ch. 2, money ch. 4, inflation ch. 5,
+    fluctuations/AD–AS ch. 10–14), alongside Chugh. Cite as `@mankiw2013`.
   - math: `chiang-4e.pdf` (+ solutions), `dowling-3e.pdf`. Use these for math refreshers.
   - econometrics: `hayashi.pdf`, `verbeek-5e.pdf`, `Hansen-Econometrics.pdf`
 - Use `pdftotext` (at /opt/homebrew/bin) to read the PDFs. When you draw on a book, cite it (book, chapter, page).
@@ -91,7 +99,37 @@ before the reveal, and widgets they can play with.
   All links must resolve. Do a coherence check across the topic's note, lab and clip (same notation and numbers, nothing used before it's taught,
   no screen giving away a later answer, recaps and takeaways that agree, correct Next pointers). Report what was checked.
 - **Open in the browser after building:** `open http://localhost:4322/<path>.html`.
-- **Review:** "review <piece>" / "review next" follows `_review-checklist.md`. **Push:** "push" follows `_push-checklist.md` (push + publish).
+- **Review:** "review <piece>" / "review next" follows `_review-checklist.md`. **Two tiers** (2026-12-14): Sonnet reviews first and fixes only what it
+  can prove (recomputed number, PDF mismatch, failing check, plain typo); everything else goes to `_review-log.md`. Then the main model
+  (Opus 5.5 or later) resolves every open log entry and spot-checks Sonnet's `Review:` commits. Tier 2 always runs in a session that did not build the piece. **Push:** "push" follows `_push-checklist.md` (push + publish).
+
+## Rules from tidylearning (synced 2026-12-14)
+- **Ask when unclear:** if the request or what the user wants is unclear, don't guess; ask.
+- **Workflow for a topic:** one instruction ("next topic", "do X") covers everything. The plan lists, in build order: note (source of
+  truth), lab built from it, each clip (which note sections it covers, where it goes), lecture page. One OK → build all, double-check
+  each piece. "only the note" / "lab for X" builds just that.
+- **One mini topic per session** (rule, 2026-12-14): a session builds only one mini topic (one mini section of a note, or a group of
+  short ones: its note section, lab screens, clip and lecture-page entry), then stops for review. The plan for a topic still lists
+  all its mini topics; `BUILD.md` tracks which are done, and the next session picks up the next one.
+- **Lecture pages:** topics with narrated clips get `lecture/NN-topic.qmd` (see `_manim-rules.md`). Study order lecture → lab → note.
+- **Check everything, leave nothing unchecked:** click every link, move every slider/button through its range, view every figure at
+  390 and 1280 px, compare every replicated number with the source. Only what truly can't be checked may be reported unchecked, with the reason.
+- **References:** cite with Quarto citations from `site/references.bib` (`[@walsh2017, ch. 8, p. 330]`); every note that cites ends
+  with `## References` + `::: {#refs}` / `:::`. Never mention a book in plain text without a cite. **Verify before citing:** read the
+  page in the PDF first (check the printed page number, see `_gotchas.md` Book PDFs); if it can't be checked, write "unverified".
+  Pages built before 2026-12-14 use plain-text cites; convert them when they are next rewritten.
+- **Math vs economics:** when an abstract example stands for an economic problem, add a "read it as …" sentence and a
+  `| Math | Economics |` table mapping each symbol to its meaning.
+- **Practice solutions** are full step-by-step, collapsed (`callout-tip collapse="true"`, "Solution (open after answering)").
+- **Wording:** in prose say "table" / "small table of values", never "dataframe".
+- **Figures:** number every figure with a caption (`//| label: fig-…`, `//| fig-cap:` in `{ojs}`) and refer to it as `@fig-…`,
+  never "the figure below". Number important equations.
+- **Tables:** short column headers; put the formula, in general form, in a small note under the table; the specific example in the sentence before.
+- **Decision flows → Mermaid:** a decision flow (which method, which identification scheme, …) is a numbered `{mermaid}` flowchart.
+- **Teach on the site, not in the terminal:** chat is for conversation; point to the page.
+- **Review commits** start with `Review:`; record results in `_build-log.md` (Reviewed by / Issues found).
+- **Rule files** (read the matching one before the task): `_lab-rules.md`, `_manim-rules.md`, `_review-checklist.md`,
+  `_push-checklist.md`, `_gotchas.md`.
 
 ## Page template (brilliant.org-style)
 1. **Hook**: a real-world question or puzzle (e.g. "Does raising rates lower inflation right away?").
@@ -108,9 +146,10 @@ before the reveal, and widgets they can play with.
 - Run `quarto render` in `site/` after changes and fix any errors before reporting done.
 
 ## Progress
-- Done: Sérgio Part 1. Notes 1.1–1.10 + labs 1.1–1.9 (133 screens; walkers `checks/part1-lab.mjs`, all of them via `checks/part1-labs-all.sh`)
-  + 2 Full HD clips (`manim/part1.py`), hub table on the home page. Ported the tidylearning lab system (2026-11-29).
-- Depth rewrite under the new rules (books, math inside topics, small tables): pilot **1.3 done** (2026-11-30; note 12 steps, lab 36 screens,
-  note checker `checks/part1-03-granger-note.mjs`). Rollout approved: **1.1 done** (2026-11-30; note 12 steps, lab 35 screens, narrated clip `mv-growth` (voice Kokoro am_michael), checker `checks/part1-01-money-note.mjs`),
-  **1.2 done** (2026-11-30; note 14 steps, lab 38 screens, checker `checks/part1-02-phillips-note.mjs`; walker now handles `pickSet`). Next 1.4–1.10, then remove `toolkit/`.
-- Next: Part 2 (New Keynesian model). Plan it as note + lab per topic, with a clip for every topic where motion can show the idea (see Scope decisions); read the NK slides, proofs and the 2018 exam Q2 first.
+- **Starting from scratch (user, 2026-12-14):** topics 1.2–1.10, their labs, `toolkit/` and the clips var-shock / shock-mixing were deleted
+  (still in git history before this commit; scenes VarShock/ShockMixing remain in `manim/part1.py` for reuse). Part 1 is rebuilt topic by
+  topic, one mini topic per session, under the synced rules (basics first from Chugh/Mankiw, lecture → lab → note, narrated clips).
+- **1.1 Money and inflation** (plan in `BUILD.md`): session 1 done (§2 Measuring, with Basics boxes from Chugh and Mankiw: money, price
+  index, CPI vs deflator, deflation/disinflation, percentage points, real vs nominal GDP; clip C1 `t11-measuring`; lecture page;
+  `manim/kit.py`; references.bib). §3–§10 still hold the 2026-11-30 version (old clip `mv-growth` in §5). Next: §3 Logs → C2.
+- Then 1.2–1.10 from scratch, then Part 2 (New Keynesian model; read the NK slides, proofs and the 2018 exam Q2 first).

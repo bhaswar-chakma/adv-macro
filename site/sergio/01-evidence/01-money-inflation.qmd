@@ -4,7 +4,7 @@ subtitle: "Part 1 · Empirical evidence on monetary policy"
 ---
 
 ::: {.callout-tip appearance="simple"}
-🧪 **Study order: lab first, then this note.** [Open Lab 1.1 →](lab/01-money-inflation.qmd)
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 1.1 →](lecture/01-money-inflation.qmd) · [Lab 1.1 →](lab/01-money-inflation.qmd)
 :::
 
 ::: {.hook}
@@ -13,11 +13,12 @@ almost perfect. Yet in US data since the mid-1980s it is about **zero**. So does
 sometimes vanish?
 :::
 
-This page follows the slides ("Basic correlations" and the figure "M2 growth and inflation") and fills them in from Walsh (2017, ch. 1,
-§1.1–1.2, pp. 1–4). The math (growth rates, logs, correlation, regression slope) is built from scratch here, following Chiang and Wainwright
-(2005, ch. 10) and Verbeek (2017, Appendix B).
+This page follows the slides ("Basic correlations" and the figure "M2 growth and inflation") and fills them in from @walsh2017 [ch. 1,
+§1.1–1.2, pp. 1–4]. The math (growth rates, logs, correlation, regression slope) is built from scratch here, following @chiang2005
+[ch. 10] and @verbeek2017 [Appendix B].
 
-**What you'll learn:** how inflation and money growth are measured; why logs turn growth rates into simple sums; the quantity equation
+**What you'll learn:** the basics (what money is, price indexes, real versus nominal GDP, deflation and disinflation, percentage
+points, CPI versus GDP deflator); how inflation and money growth are measured; why logs turn growth rates into simple sums; the quantity equation
 $MV = PY$ and how it becomes "inflation = money growth − output growth"; how a correlation is computed; what the cross-country and US data
 show; why filtering the data matters; and why a correlation can't tell us whether money causes inflation.
 
@@ -41,28 +42,73 @@ comes from (the **quantity theory of money**), what the data say, and why "track
 :::::
 
 ::::: {.step}
-## 2. Measuring money, prices and inflation
+## 2. Measuring money, prices and inflation {#measuring}
+
+This section measures the three things the rest of the topic links: money, prices and output. Each comes with a **Basics** box first, for the
+ideas the slides take for granted.
+
+::: {.callout-note}
+## Basics: what money is
+
+**Money** is whatever people use to pay for things. It has three roles [@chugh2015, ch. 15, p. 217; @mankiw2013, ch. 4, p. 82]:
+
+1. **Medium of exchange:** you hand it over to buy things, instead of bartering goods for goods.
+2. **Unit of account:** prices are written in it (a coffee costs €2, not "half a sandwich").
+3. **Store of value:** it keeps its value from one day to the next, so you can hold it and spend it later.
+
+Notes and coins do all three. So do bank balances you can pay from by card or transfer. That's why "money" covers more than cash:
+
+| Kind | What it is | M1 | M2 |
+|---|---|---|---|
+| currency | notes and coins held by the public | ✓ | ✓ |
+| checking deposits | bank accounts you pay from directly (card, transfer) | ✓ | ✓ |
+| savings accounts | deposits that earn interest; not used to pay directly | | ✓ |
+| small time deposits | deposits locked for a fixed term (in the US, under $100,000) | | ✓ |
+| retail money market funds | household funds holding very safe short-term securities; quick to cash | | ✓ |
+
+[M1 = currency + checking deposits. M2 = M1 + savings accounts + small time deposits + retail money market funds [@mankiw2013, Table 4-1, p. 86].]{.small}
+
+Going down the table, each kind is a little less "spendable" right now, but still easy to turn into spending.
+:::
 
 **Money.** "The money supply" is not one number. Central banks publish several **monetary aggregates**, from narrow to broad:
 
 - a narrow measure, **M1**: currency plus checking (demand) deposits, the money people spend directly;
 - a broad measure, **M2**: "the sum of currency, checkable deposits, savings accounts, small time deposits, and retail money market mutual
-  funds" (Walsh 2017, p. 13).
+  funds" [@walsh2017, p. 13].
 
-McCandless and Weber used several definitions; that's why their correlation is a range (0.92–0.96), one number per definition (Walsh 2017, p. 1).
+McCandless and Weber used several definitions; that's why their correlation is a range (0.92–0.96), one number per definition [@walsh2017, p. 1].
 The US figures on this page use **M2**.
 
-**Prices.** The **price level** $P_t$ is an index: the cost of a fixed basket of goods in period $t$, relative to a base year. Walsh's US figures
-use the **GDP deflator**, the price index of everything counted in GDP.
+::: {.callout-note}
+## Basics: building a price index
+
+There are thousands of prices. A **price index** sums them into one number. The simplest way, used by the **consumer price index (CPI)**,
+prices a **fixed basket** of goods every year and compares its cost with a **base year** [@mankiw2013, ch. 2, p. 32]. Illustrative
+example: the basket is 2 pizzas and 1 book.
+
+| year | pizza (€) | book (€) | basket cost (€) | index |
+|---|---|---|---|---|
+| 0 (base) | 10.00 | 30 | 2 × 10 + 30 = 50 | 50/50 × 100 = 100 |
+| 1 | 10.50 | 31 | 2 × 10.50 + 31 = 52 | 52/50 × 100 = 104 |
+
+[Index in year $t$ = basket cost in $t$ / basket cost in the base year × 100.]{.small}
+
+The base year always gets 100, so an index of 104 reads "the same basket costs 4% more than in the base year". The basket is fixed, so
+only prices move the index, not quantities.
+:::
+
+**Prices.** The **price level** $P_t$ is a price index like this. Which index? Walsh's US figures use the **GDP deflator**, which is built
+differently: not from a fixed basket but from GDP itself (see the "real versus nominal" box below).
 
 **Inflation** is the **growth rate** of the price level: by how much, in percent, prices rose since last period.
 
 $$
 \pi_t = \frac{P_t - P_{t-1}}{P_{t-1}} \times 100
-$$
+$$ {#eq-inflation}
 
-Read it as: the change in prices ($P_t - P_{t-1}$), measured relative to where prices started ($P_{t-1}$), in percent. The same formula applied
-to the money stock $M_t$ gives **money growth**, written $\mu_t$ (Greek "mu"), and applied to real output $Y_t$ it gives **real growth** $g_t$.
+Read it as: the change in prices ($P_t - P_{t-1}$), measured relative to where prices started ($P_{t-1}$), in percent. @chugh2015 [ch. 4,
+p. 53] gives the same definition without the × 100, so his $\pi$ is a fraction (0.05) where ours is a percent (5).
 
 **Minimal example** (illustrative numbers). A price index over four years:
 
@@ -72,6 +118,8 @@ to the money stock $M_t$ gives **money growth**, written $\mu_t$ (Greek "mu"), a
 | 1 | 206 | 6 | 6/200 = 3.0 |
 | 2 | 216.3 | 10.3 | 10.3/206 = 5.0 |
 | 3 | 216.3 | 0 | 0.0 |
+
+[Formula: $\pi_t = (P_t - P_{t-1})/P_{t-1} \times 100$, @eq-inflation. NA = not available.]{.small}
 
 Year 0 has no previous year, so its inflation is missing (NA). Notice that in year 2 the 5% is measured on the **new** base, 206, not on 200.
 
@@ -83,8 +131,98 @@ $\pi_4 = (220.626 - 216.3)/216.3 \times 100 = 4.326/216.3 \times 100 = 2.0\%$.
 :::
 :::
 
+::: {.callout-note}
+## Basics: deflation, disinflation, and percentage points
+
+@chugh2015 [ch. 4, p. 53]: a **deflation** is negative inflation ($\pi < 0$, prices fall); a **disinflation** is inflation getting
+smaller while staying positive (prices still rise, just more slowly). Illustrative path:
+
+| year $t$ | $P_t$ | $\pi_t$ (%) | name |
+|---|---|---|---|
+| 0 | 100 | NA | |
+| 1 | 110 | 10 | inflation |
+| 2 | 118.8 | 8 | disinflation |
+| 3 | 124.74 | 5 | disinflation |
+| 4 | 122.25 | −2.0 | deflation |
+
+[$\pi_t = (P_t - P_{t-1})/P_{t-1} \times 100$ (@eq-inflation); year 4 rounded.]{.small}
+
+In years 2 and 3 inflation falls, yet prices still **rise**: falling inflation is not falling prices. Only in year 4 do prices fall.
+
+**Percent vs percentage points.** When a *rate* changes, say which change you mean. Inflation going from 4% to 5% is up **1 percentage
+point** (5 − 4), which is a **25% rise** in the rate itself (1/4). The news usually means percentage points; this course does too.
+:::
+
+::: {.numq answer="50" tol="0.01"}
+Inflation rises from 4% to 6%. That's 2 percentage points. By what **percent** did the inflation rate rise?
+
+::: {.explain}
+Change over the starting level: $(6 - 4)/4 \times 100 = 50\%$. The same growth-rate formula as @eq-inflation, applied to the inflation rate itself.
+:::
+:::
+
+::: {.callout-note}
+## Basics: GDP, real versus nominal
+
+**GDP** (gross domestic product) is "the market value of all final goods and services produced within an economy in a given period
+of time" [@mankiw2013, ch. 2, p. 21]. Valued at
+**current** prices it is **nominal GDP**: it rises if quantities rise *or* if prices rise. **Real GDP** values the quantities at **fixed**
+(base-year) prices, so only quantities move it. Chugh's point: what people care about are real quantities, the goods themselves; nobody eats
+euro notes [@chugh2015, ch. 4, p. 57]. To turn any nominal amount into a real one, divide by the price level [@chugh2015, ch. 4, p. 61, n. 2].
+
+Illustrative one-good economy (pizzas), base year 0:
+
+| $t$ | pizzas | price | nominal | real |
+|---|---|---|---|---|
+| 0 | 100 | 10.00 | 1000 | 1000 |
+| 1 | 103 | 10.40 | 1071.2 | 1030 |
+
+[Price, nominal and real GDP in €. Nominal = pizzas × current price. Real = pizzas × base-year price (€10).]{.small}
+
+The **GDP deflator** is nominal / real × 100: it is 1000/1000 × 100 = 100 in year 0 and 1071.2/1030 × 100 = 104 in year 1. Nominal GDP
+grew 7.12%, but about 4 of those points are just higher prices (the deflator went 100 → 104). Real GDP, the pizzas, grew 3%. In general,
+nominal GDP = real GDP × deflator / 100 [@mankiw2013, ch. 2, p. 25].
+
+One caveat for real data: fixed base-year prices go stale (computers get cheaper, college gets dearer), so US real GDP is now
+**chain-weighted**: the base year moves along continuously [@mankiw2013, ch. 2, pp. 25–26]. The idea, quantities valued at prices that
+don't move with this year's prices, is the same.
+:::
+
+::: {.callout-note}
+## Basics: CPI or GDP deflator?
+
+Both measure "the price level", but they are built differently [@mankiw2013, ch. 2, p. 33]:
+
+| | CPI | GDP deflator |
+|---|---|---|
+| covers | what consumers buy | everything produced in the country |
+| imports | included | excluded |
+| basket | fixed | changes with what is produced |
+
+[CPI = cost of a fixed basket / its base-year cost × 100. Deflator = nominal GDP / real GDP × 100.]{.small}
+
+So a price rise in an imported car moves the CPI but not the deflator; a price rise in a machine bought only by firms moves the
+deflator but not the CPI. Over long periods they tell a similar story. Walsh's US figures, and so this topic, use the **deflator**.
+:::
+
+The same growth-rate formula, @eq-inflation, works for any series. Applied to the money stock $M_t$ it gives **money growth**, written $\mu_t$
+(Greek "mu"); applied to real output $Y_t$ (real GDP) it gives **real growth** $g_t$. In the pizza economy, $g_1 = (1030 - 1000)/1000 \times 100 = 3\%$.
+Notice that 7.12 ≈ 3 + 4: nominal growth is about real growth plus inflation, one of Mankiw's "arithmetic tricks" for percentage
+changes [@mankiw2013, ch. 2, p. 26]. Section 3 shows why.
+
 **Annual rates.** Walsh's US data are **quarterly**. A quarterly growth rate is converted to an **annual rate** so it is comparable with yearly
 numbers. As a rule of thumb, multiply by 4: 1% a quarter ≈ 4% a year. (Exactly: $1.01^4 - 1 = 4.06\%$, because growth compounds.)
+
+@fig-measuring walks through the core of this section with fresh numbers: the change column, the common slip of dividing by the wrong base,
+percentage points, M1 versus M2, real output, and annualising a quarterly rate.
+
+::: {#fig-measuring}
+<video controls playsinline preload="metadata" poster="../../media/t11-measuring-poster.jpg" src="../../media/t11-measuring.mp4">
+Your browser cannot play this video. Narrated clip (2:39), illustrative numbers. Transcript, step by step: (1) Puzzle: a price index goes 100 → 104 → 109.2; prices rose 4 points, then 5.2 points. Did inflation speed up, and by how much? (2) A price index is the cost of a fixed basket of goods relative to a base year; here year 0 is set to 100. (3) Add a column for the change since last year: 104 − 100 = 4, then 109.2 − 104 = 5.2. (4) A common slip: divide both changes by the first year's level, 100. That gives 4% and then 5.2%, as if inflation jumped by more than a point. (5) Growth is measured from where prices started this year. Year 2 starts at 104, so 5.2/104 × 100 = 5%. The rule: πₜ = (Pₜ − Pₜ₋₁)/Pₜ₋₁ × 100. (6) So inflation sped up from 4% to 5%: up one percentage point, not 1.2. (7) The same formula applied to the money stock gives money growth μ, and applied to real output (quantities valued at fixed, base-year prices) gives real growth g. (8) Which money? M1 is narrow: currency plus checking deposits. M2 is broad: it adds savings accounts, small time deposits and retail money market funds. The US numbers in this topic use M2. (9) Pause and predict: prices rise 1.5% in one quarter. What is the annual rate? (10) Rule of thumb, × 4: 1.5 × 4 = 6% a year. Exactly, growth compounds: 1.015⁴ − 1 = 6.14%. (11) Now you can turn any price, money or output series into a growth rate and put quarterly rates on a yearly scale. Next: logs.
+</video>
+
+Measuring inflation (narrated, 2:39; illustrative numbers). Also on the [Lecture 1.1 page](lecture/01-money-inflation.qmd).
+:::
 :::::
 
 ::::: {.step}
@@ -92,7 +230,7 @@ numbers. As a rule of thumb, multiply by 4: 1% a quarter ≈ 4% a year. (Exactly
 
 Macroeconomists take **natural logarithms** ($\ln$) of almost everything. Here is why, in three facts, each with a check.
 
-**Fact 1: logs turn products into sums** (Chiang and Wainwright 2005, §10.4, pp. 272–275). The log is the inverse of the exponential:
+**Fact 1: logs turn products into sums** [@chiang2005, §10.4, pp. 272–275]. The log is the inverse of the exponential:
 $\ln x = a$ means $e^a = x$, where $e \approx 2.718$. Because exponents add when you multiply ($e^a e^b = e^{a+b}$), logs obey
 
 $$
@@ -105,7 +243,7 @@ $$
 
 Check: $\ln(2 \times 3) = \ln 6 = 1.792$, and $\ln 2 + \ln 3 = 0.693 + 1.099 = 1.792$. ✓
 
-**Fact 2: a change in the log ≈ the growth rate.** The derivative of the log is (the "log-function rule", Chiang and Wainwright 2005, §10.5, pp. 277–278)
+**Fact 2: a change in the log ≈ the growth rate.** The derivative of the log is (the "log-function rule" [@chiang2005, §10.5, pp. 277–278])
 
 $$
 \frac{d \ln x}{dx} = \frac{1}{x}
@@ -132,7 +270,7 @@ The exact log change for a growth rate $r$ is $\ln(1 + r)$:
 Excellent for small rates, poor for big ones. Quarterly macro data are mostly a few percent, so the approximation is safe there; for
 hyperinflations (50% and up) it isn't.
 
-**Fact 3: the growth rate of a product is the sum of the growth rates** (Chiang and Wainwright 2005, §10.7, pp. 287–288). Combine facts 1 and 2.
+**Fact 3: the growth rate of a product is the sum of the growth rates** [@chiang2005, §10.7, pp. 287–288]. Combine facts 1 and 2.
 If $Z = X \cdot Y$, then $\ln Z = \ln X + \ln Y$, so the changes add too:
 
 $$
@@ -275,7 +413,7 @@ growth, but velocity moves inflation by 2 points either way.
 2. **Real growth $g$ doesn't depend on money growth** in the long run (it's set by technology, labour and capital: the subject of 1.2).
 
 Then $\pi \approx \mu - g$: in the long run, **a change in money growth changes inflation one-for-one**. In Lucas's words, a change in the
-growth rate of money induces "an equal change in the rate of price inflation" (Lucas 1980, quoted in Walsh 2017, p. 2). On a chart of
+growth rate of money induces "an equal change in the rate of price inflation" [@lucas1980, p. 1005, quoted in @walsh2017, p. 2]. On a chart of
 inflation against money growth, the points should lie along a **45° line shifted down by $g$**.
 
 ::: {.widget}
@@ -317,7 +455,7 @@ $\pi = \mu + \Delta\ln V - g = 10 + 0 - 3 = 7\%$. (Section 4's exact answer was 
 ::::: {.step}
 ## 6. Measuring "moving together": the correlation coefficient
 
-The evidence below is stated as **correlations**, so we build one from scratch (Verbeek 2017, Appendix B.4, pp. 461–462).
+The evidence below is stated as **correlations**, so we build one from scratch [@verbeek2017, Appendix B.4, pp. 461–462].
 
 **Step 1: deviations from the average.** For each observation, subtract the average (the **mean**, written with a bar: $\bar\mu$, $\bar\pi$).
 A positive deviation means "above average".
@@ -345,8 +483,8 @@ $$
 \end{aligned}
 $$
 
-$\rho$ (Greek "rho") is the **correlation coefficient**. It is always between −1 and 1 and doesn't change if you rescale a variable (Verbeek 2017,
-p. 461). $\rho = 1$: all points on an upward-sloping straight line. $\rho = 0$: no linear relation. $\rho = -1$: a downward line.
+$\rho$ (Greek "rho") is the **correlation coefficient**. It is always between −1 and 1 and doesn't change if you rescale a variable [@verbeek2017,
+p. 461]. $\rho = 1$: all points on an upward-sloping straight line. $\rho = 0$: no linear relation. $\rho = -1$: a downward line.
 
 **Minimal example** (illustrative numbers): five countries' average money growth and inflation, in %.
 
@@ -387,13 +525,13 @@ $\rho = 34/\sqrt{1200} = 34/34.64 = 0.98$. Almost a straight line: the same stre
 ::::: {.step}
 ## 7. The cross-country evidence: McCandless and Weber (1995)
 
-McCandless and Weber (1995) took data on inflation, output and several measures of money for **110 countries over 30 years** (slides; Walsh
-2017, p. 1). For each country they used **long-run averages** over the 30 years. Their first main conclusion: the correlation between inflation
-and money growth is **almost 1, between 0.92 and 0.96** depending on the money definition. Many studies with other samples agree (Walsh 2017,
-pp. 1–2).
+@mccandless1995 took data on inflation, output and several measures of money for **110 countries over 30 years** [@lagoa2025; @walsh2017,
+p. 1]. For each country they used **long-run averages** over the 30 years. Their first main conclusion: the correlation between inflation
+and money growth is **almost 1, between 0.92 and 0.96** depending on the money definition. Many studies with other samples agree [@walsh2017,
+pp. 1–2].
 
 **Why many countries and long averages?** Averaging over 30 years washes out the short-run ups and downs. Comparing 110 countries means the
-result can't hinge on "unique, country-specific events", such as how one central bank happened to run its policy (Walsh 2017, p. 1).
+result can't hinge on "unique, country-specific events", such as how one central bank happened to run its policy [@walsh2017, p. 1].
 
 The widget below is a **simulated** version (not their data) with the same structure: each dot is a country, and its inflation is
 $\pi = \mu - g + \text{other factors}$. The dashed line is the 45° line shifted down by average real growth (3%), the quantity theory's prediction.
@@ -432,7 +570,7 @@ md`Countries shown: **${shown.length}** · Correlation: **${r.toFixed(2)}** (sim
 
 Two things to try. Turn the noise up: the correlation falls, but slowly, because the **high-money-growth countries** (50%, 80%) dwarf the noise.
 Then switch on "only μ < 10%": among low-inflation countries the other factors are as big as the money differences, and the correlation drops
-sharply. Haldane (1997) found exactly this in real data: the correlation is "much less than 1 among low-inflation countries" (Walsh 2017, p. 2, n. 3).
+sharply. @haldane1997 found exactly this in real data: the correlation is "much less than 1 among low-inflation countries" [@walsh2017, p. 2, n. 3].
 
 ::: {.mcq answer="2"}
 Why does the correlation fall when you keep only low-money-growth countries?
@@ -453,7 +591,7 @@ velocity or growth noise are as large as the differences in money growth, so the
 ## 8. Short run versus long run: filtering the US data
 
 Cross-country averages are one thing. What about **one country, quarter by quarter**? Walsh's Figure 1.1 (the slides' figure "M2 growth and
-inflation") plots US quarterly M2 growth against quarterly inflation (GDP deflator), both at annual rates, for 1960:1–2015:4 (Walsh 2017, p. 3):
+inflation") plots US quarterly M2 growth against quarterly inflation (GDP deflator), both at annual rates, for 1960:1–2015:4 [@walsh2017, p. 3]:
 
 - **Upper panel, raw quarterly data:** a weak relationship. The correlation is only **0.21**.
 - **Lower panel, filtered data:** a clearly positive relationship, with correlation **0.66**. The fitted regression line lies close to the 45°
@@ -491,9 +629,9 @@ $(3 + 6 + 12)/3 = 21/3 = 7$. ✓
 a moving average more flexibly: it finds a smooth curve that stays close to the data, and the **smoothing weight** sets how much a wiggly curve is
 penalised. A bigger weight gives a smoother curve, i.e. it removes more of the short-run fluctuation.
 
-**The same finding elsewhere.** Lucas (1980) plotted US annual inflation against money growth for 1955–1975: a loose relation in raw data, a much
-stronger one once short-run volatility was filtered out. Berentsen, Menzio and Wright (2011) redid this for 1955–2005, raising the HP smoothing
-weight step by step from 0 to 160,000: the more short-run fluctuation they removed, the stronger the correlation (Walsh 2017, p. 2 and n. 2).
+**The same finding elsewhere.** @lucas1980 plotted US annual inflation against money growth for 1955–1975: a loose relation in raw data, a much
+stronger one once short-run volatility was filtered out. @berentsen2011 redid this for 1955–2005, raising the HP smoothing
+weight step by step from 0 to 160,000: the more short-run fluctuation they removed, the stronger the correlation [@walsh2017, p. 2 and n. 2].
 
 **Try it.** Below are **simulated** quarterly data (224 quarters, like 1960–2015) built from section 5's identity, $\pi = \mu + \Delta\ln V - g$.
 Money growth has a slow-moving part plus temporary blips in money demand (the money stock jumps, then returns) that velocity absorbs, and real
@@ -557,7 +695,7 @@ $$
 $$
 
 the co-movement (the numerator of the correlation) per unit of variation in money growth. The hat marks an **estimate** from data.
-Where this formula comes from (minimising squared errors) is derived step by step in [1.3, section 4](03-granger.qmd). Unlike the correlation, the slope has
+Where this formula comes from (minimising squared errors) is derived step by step in topic 1.3 (coming). Unlike the correlation, the slope has
 units: "points of inflation per point of money growth". The quantity theory predicts a slope of **1**.
 
 ::: {.numq answer="0.85" tol="0.006"}
@@ -569,7 +707,7 @@ Same numerator as the correlation, different denominator.
 :::
 :::
 
-**Sargent and Surico (2011).** They regressed filtered US inflation on filtered money growth in two periods (Walsh 2017, p. 2):
+**@sargent2011.** They regressed filtered US inflation on filtered money growth in two periods [@walsh2017, p. 2]:
 
 | sample | slope $\hat\beta$ | reading |
 |---|---|---|
@@ -579,7 +717,7 @@ Same numerator as the correlation, different denominator.
 Walsh's Figure 1.2 (p. 4) shows the same for 1985–2006, the **Great Moderation** (an era of much lower macroeconomic volatility): the raw
 correlation is actually negative (**−0.15**) and the filtered one is **−0.05**. Money growth varied a lot, while inflation stayed in a narrow band.
 
-**Why?** Sargent and Surico's explanation is **monetary policy** (Walsh 2017, pp. 2–4). The tight money–inflation link appears when the central
+**Why?** Sargent and Surico's explanation is **monetary policy** [@walsh2017, pp. 2–4]. The tight money–inflation link appears when the central
 bank **allows persistent movements in money growth** and doesn't respond enough to inflation. When the central bank responds strongly to inflation,
 it keeps inflation stable; the remaining swings in money growth are short-run shifts in money demand that velocity absorbs, and they don't move
 prices. Then the correlation collapses, even though $\pi = \mu + \Delta\ln V - g$ still holds every quarter.
@@ -631,7 +769,7 @@ though money growth would still raise inflation if it were allowed to persist.
 ::::: {.step}
 ## 10. Does money cause inflation?
 
-The slides ask: "Does this mean that money causes inflation? Not necessarily." Here's why (Walsh 2017, p. 2).
+The slides ask: "Does this mean that money causes inflation? Not necessarily." Here's why [@walsh2017, p. 2].
 
 Two words first. A variable is **exogenous** if it is set from outside the economic system we're studying (like the weather, or a policy chosen
 regardless of the economy). It is **endogenous** if it is determined inside the system, responding to other variables.
@@ -642,11 +780,11 @@ regardless of the economy). It is **endogenous** if it is determined inside the 
 | **B. Money follows the economy** | other shocks $\Rightarrow \pi \uparrow$, and the central bank *lets* $\mu$ rise | Inflation comes from other factors (e.g. wages, oil); the central bank **accommodates**, supplying the extra money people need to pay the higher prices. |
 
 Both stories produce the **same** high correlation. Story A would justify reading it as "money growth causes inflation, one-for-one". Story B is
-"equally consistent with the high correlation" (Walsh 2017, p. 2).
+"equally consistent with the high correlation" [@walsh2017, p. 2].
 
 In fact, Walsh stresses, money growth is **not** exogenous: it depends on the actions of both the central bank and the private sector (banks and
 households). Inflation isn't exogenous either. When both are endogenous, their correlation "depends on the types of disturbances affecting the economy
-as well as on changes in policy" (Walsh 2017, p. 2). Section 9 was an example: same economy, different policy, different correlation.
+as well as on changes in policy" [@walsh2017, p. 2]. Section 9 was an example: same economy, different policy, different correlation.
 
 ::: {.mcq answer="2"}
 Which statement is the correct takeaway from the 0.92–0.96 correlation?
@@ -674,14 +812,14 @@ inflation?") is the natural exam question. Here is a practice question in the ex
 
 ::: {.callout-tip collapse="true"}
 ## Model answer
-1. **Fact.** McCandless and Weber (1995): over 30 years and 110 countries, the correlation between inflation and money growth is 0.92–0.96, depending
+1. **Fact.** @mccandless1995: over 30 years and 110 countries, the correlation between inflation and money growth is 0.92–0.96, depending
    on the money definition.
 2. **Theory supported.** The quantity theory. From $MV = PY$, taking logs and differences, $\pi = \mu + \Delta\ln V - g$. If velocity is stable and real
    growth doesn't depend on money in the long run, $\pi \approx \mu - g$: a one-for-one link between money growth and inflation.
 3. **Not causality.** The correlation is equally consistent with inflation caused by other factors, with the central bank letting money growth adjust
    (money is endogenous). Both money growth and inflation are endogenous, so their correlation depends on the shocks hitting the economy and on policy.
 4. **Supporting evidence.** The link is strong in long-run or filtered data (US 1960–2015: 0.21 raw vs 0.66 filtered) but disappeared in the US after
-   the mid-1980s (Sargent and Surico 2011: slope 1.01 for 1960–83, −0.03 for 1984–2005), when policy responded strongly to inflation.
+   the mid-1980s [@sargent2011: slope 1.01 for 1960–83, −0.03 for 1984–2005], when policy responded strongly to inflation.
 :::
 :::::
 
@@ -689,11 +827,13 @@ inflation?") is the natural exam question. Here is a practice question in the ex
 ## 12. Summary
 
 ::: {.takeaways}
+- **Measuring:** inflation $\pi_t = (P_t - P_{t-1})/P_{t-1} \times 100$, on last period's level. Real GDP values quantities at fixed
+  prices; nominal at current prices. Falling inflation (disinflation) is not falling prices (deflation). Rates change in percentage points.
 - **Growth rates via logs:** $\Delta \ln x \approx \Delta x / x$; growth of a product = sum of growths, of a ratio = difference.
 - **Quantity equation:** $MV = PY$ is an identity ($V \equiv PY/M$). In growth rates, $\pi = \mu + \Delta\ln V - g$. With stable velocity and
   real growth independent of money, $\pi \approx \mu - g$: one-for-one.
 - **Correlation:** $\rho = \text{cov}(\mu,\pi)/(s_\mu s_\pi)$, between −1 and 1. Slope $\hat\beta = \text{cov}/\text{var}(\mu)$.
-- **Evidence:** 0.92–0.96 across 110 countries (McCandless and Weber 1995), weaker among low-inflation countries. US: weak in raw quarterly data (0.21),
+- **Evidence:** 0.92–0.96 across 110 countries [@mccandless1995], weaker among low-inflation countries. US: weak in raw quarterly data (0.21),
   strong when filtered (0.66), and gone after the mid-1980s (slope −0.03), because of policy.
 - **Correlation ≠ causation:** money growth and inflation are both endogenous; the central bank may just adjust money to economic conditions.
 :::
@@ -708,10 +848,14 @@ M V &= P Y\\
 \end{aligned}
 $$
 
-*Sources: Lecture 1 slides (Lagoa), "Basic correlations" and "M2 growth and inflation"; Walsh (2017), *Monetary Theory and Policy*, 4th ed., ch. 1,
-§1.1–1.2, pp. 1–4 (and p. 13 for M2); Chiang and Wainwright (2005), *Fundamental Methods of Mathematical Economics*, 4th ed., §10.4–10.5 and
-§10.7, pp. 272–288; Verbeek (2017), *A Guide to Modern Econometrics*, 5th ed., Appendix B.4, pp. 461–462. Worked numbers computed with NumPy;
-widgets use simulated data.*
+*Sources:* the Lecture 1 slides [@lagoa2025, "Basic correlations" and "M2 growth and inflation"]; @walsh2017 [ch. 1, §1.1–1.2, pp. 1–4, and
+p. 13 for M2]; @chiang2005 [§10.4–10.5 and §10.7, pp. 272–288]; @verbeek2017 [Appendix B.4, pp. 461–462]; @chugh2015 [ch. 4, pp. 53, 57, 61; ch. 15, p. 217] and @mankiw2013 [ch. 2, pp. 21–33; ch. 4, pp. 82, 86] for the basics. Worked numbers computed with NumPy;
+widgets use simulated data.
 
-[Next: 1.2 Money, output and the Phillips curve →](02-phillips.qmd)
+## References
+
+::: {#refs}
+:::
+
+*Next: 1.2 Money, output and the Phillips curve (being rebuilt).*
 :::::

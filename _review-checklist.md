@@ -13,6 +13,34 @@ The user says one of:
   "Reviewed by" column of `_build-log.md`, in the Order below.
 - **"pedagogy review <piece>"** — Pass B only (read it as a beginner).
 
+## Two-tier review (rule, 2026-12-14; overrides the "fix in the same pass" parts below)
+
+1. **Tier 1, Sonnet (first reviewer):** run as a subagent with model `sonnet`. It runs Pass A and Pass B, but it may **fix only what it
+   can prove**, with the proof written down:
+   - a number it recomputed (Python) that disagrees with the page;
+   - a quote or page cite that does not match the PDF text (`pdftotext`, printed page checked);
+   - a broken link, or a `checks/` script that fails (proof: the check passes after the fix);
+   - a plain typo or formatting slip with no change of meaning;
+   - notation that contradicts the same page or the topic's other pieces.
+   One commit per fix, message `Review: <what> (evidence: <how proven>)`, so any fix can be reverted alone. Never pedagogy rewrites,
+   new content, or judgment calls.
+2. **Everything else is logged, not fixed:** suspicions, doubts about a claim or a book reading, unclear steps, pedagogy, ordering,
+   cognitive load, anything not provable. One entry per issue in `_review-log.md` (format in that file), status `open`.
+3. **Tier 2, the main model (Opus 5.5 or a later, better model):** reads every `open` entry, checks it against the sources, and sets
+   it to `fixed` (with commit), `rejected` (with reason) or `ask user`. It also spot-checks Tier 1's `Review:` commits (each fix's
+   evidence still holds) and reverts any that are wrong. Tier 2 may fix pedagogy (rule 2026-11-21 applies to it).
+4. **Recording:** the `_build-log.md` row gets "Reviewed by: Sonnet (tier 1, commit) + <main model> (tier 2, commit)" and a short
+   "Issues found". Tier 1 and Tier 2 are separate commits.
+
+5. **Independence of each tier** (rule, 2026-12-14):
+   - Tier 1 runs as a subagent, which starts without the conversation. Its brief names only the piece and points to this checklist
+     for scope and method; it does not list what to look for (that would steer it).
+   - **Tier 2 runs in a session that did not build the piece** (a fresh session), so it judges each log entry on the files, the log
+     and the sources alone, without the builder's reasoning. The building session never resolves its own piece's log.
+
+The user starts it with "review <piece>" / "review next". In a session that did not build the piece, the main model launches Tier 1,
+waits for it, then does Tier 2. In the building session, only Tier 1 runs; Tier 2 is handed to a fresh session.
+
 ## Independence
 
 A review is a *separate pass* from the build; the build's own
