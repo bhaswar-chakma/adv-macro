@@ -64,26 +64,26 @@ Entry format (newest at the bottom):
 - Suggested fix: in the Prices paragraph say "the GDP deflator (defined below)" or move the GDP/deflator boxes before @eq-inflation.
 - Tier 2: Opus 5.5, 2026-12-14: Prices paragraph now says the deflator is built "from GDP, the value of everything the country produces (both are defined in section 2.3)". Lab g1-m2 now glosses checking deposits (pay by check or debit card) and savings accounts (earn interest, easy to move into checking, so only M2 counts them). Moving the GDP boxes before @eq-inflation rejected: the deflator is not needed until 2.3.
 
-### R7 · 2026-12-14 · 1.1 clip C1b (RealVsNominal) · status: open
+### R7 · 2026-12-14 · 1.1 clip C1b (RealVsNominal) · status: fixed (bf1f8a8)
 - Where: clip step 7 (frames at 98, 104, 108 s)
 - Suspicion: the green pointer box around the year-1 and year-2 price boxes runs through the "+3%" rate label below the arrow, so the label looks struck through while the voice says "still rising, just more slowly".
 - Evidence: frames at 98 s, 104 s and 108 s (same overlap in all three); `self.point(VGroup(boxes[1], boxes[2]))` boxes only the two price boxes but the label sits under their lower edge. `_manim-rules.md` asks to check that labels don't overlap.
 - Confidence: high that it overlaps; cosmetic.
 - Suggested fix: box only the two price boxes with a smaller buff, or move the rate labels lower (re-render needed).
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-14: confirmed on the frame at 104 s (box edge through "+3%"). Rate labels now sit 0.75 below the arrows (was 0.35), clear of the pointer box; re-rendered, narrated, remuxed. Frames at 98, 104, 120 s show no overlap. Timing and narration unchanged (170.96 s, still 2:50), so transcripts and durations on the three pages stand.
 
-### R8 · 2026-12-14 · 1.1 clip C1b lab Watch screen g1-watch2 · status: open
+### R8 · 2026-12-14 · 1.1 clip C1b lab Watch screen g1-watch2 · status: fixed (1b59f33)
 - Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g1-watch2
 - Suspicion: the screen states "20 bikes at €200 become 21 bikes at €220, nominal GDP 4000 → 4620" above the clip, so the task ("how much is real growth?") can be answered by counting bikes without watching. Also, per `_lab-rules.md` the screen should teach real GDP and the deflator before asking; it leaves that to the clip (real GDP = bikes × year-0 price appears only in the hint and "Show me").
 - Evidence: reading the screen; hints use only numbers shown. Same pattern as g1-watch, so the rule may be read as satisfied by the Watch-screen convention.
 - Confidence: low
 - Suggested fix: either keep the bike numbers out of the intro and ask about a figure the clip states (e.g. the deflator in year 1, 110), or add one sentence defining real GDP above the video.
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-14: partly confirmed. Real GDP is already taught on the lab screen "Real versus nominal output" (g1-real), so the "teach first" part holds; the real give-away was the right option's label ("About 5%: the bikes went 20 → 21"). Replaced the choice with a numberBox (real growth g in %, answer 5) with hints for 15.5 (nominal), 10 (prices) and 1 (extra bike), and restated on screen that real GDP values each year's bikes at the year-0 price, per the stand-alone rule. Keeping the bike numbers above the clip is required by that rule, so the task can be done without the clip; the clip shows the same computation.
 
-### R9 · 2026-12-14 · 1.1 clip C1b · status: open
+### R9 · 2026-12-14 · 1.1 clip C1b · status: rejected
 - Where: clip (bikes, €200 → €220), note §2.3 box (pizzas, 100 → 103, price 10 → 10.40), lab Watch screen
 - Suspicion: the same idea (nominal vs real growth, deflator) is shown with a different cast in the note (pizzas) and the clip (bikes), and price paths differ too (note 10, 8, 5, −2%; clip 6, 3, 1, −2%). A beginner meets three sets of numbers for one idea. `_manim-rules.md` rule 4 says to keep the same small cast across a part's clips. The clip docstring says the difference is deliberate ("fresh numbers").
 - Evidence: `manim/t11.py` RealVsNominal docstring; note §2.2 and §2.3 tables.
 - Confidence: low (judgment call; C1 also uses fresh numbers).
 - Suggested fix: decide whether fresh numbers per clip is the intended policy; if not, re-cast the clip on the note's pizza table.
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-14: `_manim-rules.md` rule 4 (same cast) is about a part's clips among themselves; C1 has no goods cast (a price index only), so C1b's bikes break no shared cast. Fresh numbers in clips are deliberate across 1.1 (C1 docstring) so a clip never gives away a note or lab answer, which is a rule ("never gives away a later question's answer"). The note and lab use the same pizzas, so within the written pieces the cast is consistent.
