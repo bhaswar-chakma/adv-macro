@@ -16,7 +16,7 @@ Entry format (newest at the bottom):
 ```
 
 
-### R1 · 2026-12-14 · 1.1 §2 · status: fixed (623505c)
+### R1 · 2026-12-14 · 1.1 §2 · status: fixed (89812f2)
 - Where: site/sergio/01-evidence/01-money-inflation.qmd, "Basics: what money is" table (rows "small time deposits", "retail money market funds")
 - Suspicion: two descriptions are not in any of the cited books: "in the US, under $100,000" and "household funds holding very safe short-term securities; quick to cash".
 - Evidence: Mankiw ch. 4 p. 86 (Table 4-1) lists "retail money market mutual fund balances, saving deposits ..., and small time deposits" with no size limit or description; Walsh p. 13 only lists the five components; Chugh ch. 15 p. 217 is about the three roles only. The $100,000 threshold and the "household / safe securities" gloss are true Fed definitions but come from outside the cited sources, and the table sits under a cite to Mankiw Table 4-1.
@@ -24,7 +24,7 @@ Entry format (newest at the bottom):
 - Suggested fix: cite a source for the glosses (Federal Reserve H.6 definitions) or reword to what Mankiw p. 86 says (money market funds let investors write checks, with restrictions; savings can be moved easily into checking).
 - Tier 2: Opus 5.5, 2026-12-14: confirmed. Mankiw p. 86 (PDF 126) gives no $100,000 limit and no "household / safe securities" gloss. Reworded the table to what Mankiw p. 86 says (checks or debit card; savings easy to move into checking; money market funds allow checks, with limits), dropped the $100,000, kept "fixed term" as a plain definition of the term, and the cite now says "Table 4-1 and text" and maps "demand deposits" → checking deposits.
 
-### R2 · 2026-12-14 · 1.1 §2 · status: fixed (623505c)
+### R2 · 2026-12-14 · 1.1 §2 · status: fixed (89812f2)
 - Where: note "Basics: GDP, real versus nominal" and "Basics: CPI or GDP deflator?"; formulas.qmd "Growth rate / inflation" line; glossary rows for CPI and GDP deflator
 - Suspicion: notation mapping to the book is not stated. The note defines GDP deflator = nominal/real × 100, CPI = basket cost / base-year cost × 100 and "nominal GDP = real GDP × deflator / 100", citing Mankiw ch. 2 pp. 25, 32-33. Mankiw writes the deflator and the CPI as plain ratios (no ×100; his example deflator is 2, then 2.1), so his "Nominal GDP = Real GDP × GDP Deflator" has no "/100".
 - Evidence: pdftotext of Mankiw printed pp. 25, 26, 32 (formulas shown without ×100). CLAUDE.md requires an explicit mapping when a book's notation differs.
@@ -32,7 +32,7 @@ Entry format (newest at the bottom):
 - Suggested fix: one sentence in the GDP box: "Mankiw writes the deflator as a ratio (1.04); the slides' index form multiplies by 100 (104)." Same style as the existing Chugh π remark.
 - Tier 2: Opus 5.5, 2026-12-14: confirmed (Mankiw p. 25, PDF 65: deflator = nominal/real, Nominal = Real × Deflator; p. 26 example deflator 2 → 2.1). Added the mapping sentence after the formula in the GDP box. formulas.qmd/glossary state the index form only and cite no book ratio, so left as is.
 
-### R3 · 2026-12-14 · 1.1 §2 · status: fixed (623505c) + ask user
+### R3 · 2026-12-14 · 1.1 §2 · status: fixed (89812f2) + ask user
 - Where: lab lesson 2, screen g1-watch ("A narrated clip (2:39) runs through lessons 1 and 2"); note text before @fig-measuring ("walks through the core of this section ... percentage points, M1 versus M2, real output, and annualising"); lecture page description
 - Suspicion: the clip does not cover most of lesson 2. Clip steps: price index, change column, wrong base, rule, percentage points (one line), μ and g, M1/M2, annualising. It does not teach deflation/disinflation, nominal versus real GDP (real output gets one phrase in step 7), CPI versus GDP deflator, or percent versus percentage points as a 25%-style rate rise. The lab sentence "runs through lessons 1 and 2" overstates it. It also covers none of the Basics boxes' real-vs-nominal table.
 - Evidence: manim/MeasuringInflation.txt steps 1-11 and frames at 12, 40, 66, 78, 94, 112, 128, 142 s.
@@ -40,7 +40,7 @@ Entry format (newest at the bottom):
 - Suggested fix: reword to "a narrated clip on the core of lessons 1 and 2" or list what it covers; decide separately whether a second clip should cover deflation/disinflation, real vs nominal and CPI vs deflator (rule "one full-explanation clip per mini section").
 - Tier 2: Opus 5.5, 2026-12-14: confirmed the overclaim. Reworded the lab Watch screen ("covers the core of lessons 1 and 2 (growth rates, the wrong-base slip, M1 versus M2, annual rates)") and the note's lead-in (says which Basics boxes the clip does not cover). The lecture-page list was already accurate. Whether a second clip (C1b) should cover deflation/disinflation, real vs nominal GDP and CPI vs deflator under the "one full-explanation clip per mini section" rule is new content: ask user.
 
-### R4 · 2026-12-14 · 1.1 §2 · status: fixed (623505c)
+### R4 · 2026-12-14 · 1.1 §2 · status: fixed (89812f2)
 - Where: clip C1 step 4 (frame at ~50 s) and its transcript
 - Suspicion: the "common slip" shows both π1 = 4/100 and π2 = 5.2/100 as wrong ("divide both changes by the first year's level"). For π1 the base 100 is correct (year 0 is last year's level), so the learner sees a correct line marked as part of the slip; only the π2 line gets the cross. A careful viewer may be confused about whether 4% is right.
 - Evidence: frame at 66 s shows π1 = 4/100 × 100 = 4% kept unchanged and π2 corrected; the cross appears on the second line only, but the narration says "both".
@@ -48,7 +48,7 @@ Entry format (newest at the bottom):
 - Suggested fix: narrate "For year one this happens to work, since last year is the base year. In year two it fails" (needs a re-render, so Tier 2 / user decision).
 - Tier 2: Opus 5.5, 2026-12-14: confirmed (narration said "both" while π₁ = 4/100 is right). New step-4 line and caption: "divide every change by the first year's level … In year one that happens to work, because year zero is last year. In year two it gives five point two percent"; π₁ gets a green ✓ on "work", the pointer moves to π₂ on "two", the ✗ stays on π₂. Clip re-rendered, narrated, remuxed; transcript updated in MeasuringInflation.txt, note, lab and lecture fallbacks.
 
-### R5 · 2026-12-14 · 1.1 §2 · status: fixed (623505c)
+### R5 · 2026-12-14 · 1.1 §2 · status: fixed (89812f2)
 - Where: note section 2 as one `.step` (lines ~45-227)
 - Suspicion: cognitive load. Section 2 is a single reveal step containing five "Basics" boxes, four tables, two numq questions, the clip and the annualising paragraph, revealed at once with one "Continue". It is the longest step of the page (the other sections are shorter) and mixes five separate ideas (money, price index, deflation/pp, real vs nominal, CPI vs deflator).
 - Evidence: line count of the section (about 180 lines versus roughly 45-115 for the other steps); the page's own rule is "one concept per page" and step-reveal is meant to pace the learner.
@@ -56,7 +56,7 @@ Entry format (newest at the bottom):
 - Suggested fix: split into steps 2a-2c (money / prices and inflation / real output and annual rates) or move each Basics box into its own `.step`. Pedagogy judgment, Tier 2.
 - Tier 2: Opus 5.5, 2026-12-14: agreed; one Continue revealed five Basics boxes at once. Split §2 into three reveal steps under the same #measuring heading: 2.1 Money, 2.2 Prices and inflation, 2.3 Real output and annual rates (clip at the end). No content added; note checker's step count 12 → 14.
 
-### R6 · 2026-12-14 · 1.1 §2 · status: fixed (623505c)
+### R6 · 2026-12-14 · 1.1 §2 · status: fixed (89812f2)
 - Where: note, "Prices" paragraph before @eq-inflation; lab screen g1-m2
 - Suspicion: terms used before they are defined. "GDP deflator" is named in the Prices paragraph and is only defined several boxes later (the paragraph does add a forward pointer, "see the real versus nominal box below", so this is minor); it also says the deflator is "built from GDP itself" before GDP is introduced. Also the lab's g1-m2 screen says "checking deposits" and "savings" with no gloss (the note has the table).
 - Evidence: reading order in the .qmd (the Prices paragraph names the deflator at line 101; the GDP box that defines it starts at line 165).
@@ -64,7 +64,7 @@ Entry format (newest at the bottom):
 - Suggested fix: in the Prices paragraph say "the GDP deflator (defined below)" or move the GDP/deflator boxes before @eq-inflation.
 - Tier 2: Opus 5.5, 2026-12-14: Prices paragraph now says the deflator is built "from GDP, the value of everything the country produces (both are defined in section 2.3)". Lab g1-m2 now glosses checking deposits (pay by check or debit card) and savings accounts (earn interest, easy to move into checking, so only M2 counts them). Moving the GDP boxes before @eq-inflation rejected: the deflator is not needed until 2.3.
 
-### R7 · 2026-12-14 · 1.1 clip C1b (RealVsNominal) · status: fixed (bf1f8a8)
+### R7 · 2026-12-14 · 1.1 clip C1b (RealVsNominal) · status: fixed (f99178f)
 - Where: clip step 7 (frames at 98, 104, 108 s)
 - Suspicion: the green pointer box around the year-1 and year-2 price boxes runs through the "+3%" rate label below the arrow, so the label looks struck through while the voice says "still rising, just more slowly".
 - Evidence: frames at 98 s, 104 s and 108 s (same overlap in all three); `self.point(VGroup(boxes[1], boxes[2]))` boxes only the two price boxes but the label sits under their lower edge. `_manim-rules.md` asks to check that labels don't overlap.
@@ -72,7 +72,7 @@ Entry format (newest at the bottom):
 - Suggested fix: box only the two price boxes with a smaller buff, or move the rate labels lower (re-render needed).
 - Tier 2: Opus 5.5, 2026-12-14: confirmed on the frame at 104 s (box edge through "+3%"). Rate labels now sit 0.75 below the arrows (was 0.35), clear of the pointer box; re-rendered, narrated, remuxed. Frames at 98, 104, 120 s show no overlap. Timing and narration unchanged (170.96 s, still 2:50), so transcripts and durations on the three pages stand.
 
-### R8 · 2026-12-14 · 1.1 clip C1b lab Watch screen g1-watch2 · status: fixed (1b59f33)
+### R8 · 2026-12-14 · 1.1 clip C1b lab Watch screen g1-watch2 · status: fixed (cc2a422)
 - Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g1-watch2
 - Suspicion: the screen states "20 bikes at €200 become 21 bikes at €220, nominal GDP 4000 → 4620" above the clip, so the task ("how much is real growth?") can be answered by counting bikes without watching. Also, per `_lab-rules.md` the screen should teach real GDP and the deflator before asking; it leaves that to the clip (real GDP = bikes × year-0 price appears only in the hint and "Show me").
 - Evidence: reading the screen; hints use only numbers shown. Same pattern as g1-watch, so the rule may be read as satisfied by the Watch-screen convention.
@@ -96,7 +96,7 @@ Entry format (newest at the bottom):
 - Suggested fix: keep only the percent figures in the intro and let the clip supply the log points (ask for the log change of price or quantity, or of nominal GDP).
 - Tier 2: Opus 5.5, 2026-12-14: rejected. `_lab-rules.md` (every screen stands on its own) requires the numbers the task needs on the screen, as decided for R8; the clip explains them. The task still tests the point: the screen also shows 10.24% and +6%/+4%, and the hints catch 10.24, 10 and 24 (adding percent, or multiplying). Dropping the log points would force the learner to compute 100 ln(551.2/500) with no calculator.
 
-### R11 · 2026-12-14 · 1.1 §3 lab g2-trap · status: fixed (e10e001)
+### R11 · 2026-12-14 · 1.1 §3 lab g2-trap · status: fixed (0cbe076)
 - Where: lab screen g2-trap
 - Suspicion: the screen lists "ln 5 = 1.609" among its given values and then asks "What is ln(2 + 3)?", so the right option can be picked by matching 5 and 1.609 without understanding the point (no rule for a sum).
 - Evidence: reading the screen; option 1 text is "ln 5 = 1.609", identical to the value line above the question.
@@ -104,7 +104,7 @@ Entry format (newest at the bottom):
 - Suggested fix: drop ln 5 from the values line (the options carry the numbers), or ask for the number as a numberBox.
 - Tier 2: Opus 5.5, 2026-12-14: confirmed. The right label "ln 5 = 1.609" named the answer. Options are now bare numbers (1.609, 1.792, 0.762), so the learner must decide whether ln(2 + 3) is ln 5 or ln 2 + ln 3; the values line stays (the screen must stand alone). Each wrong option's feedback now names what it is (ln 2 + ln 3, ln 2 × ln 3). Recomputed: ln 5 = 1.6094, ln 6 = 1.7918, ln 2 × ln 3 = 0.7615.
 
-### R12 · 2026-12-14 · 1.1 §3 lab recap · status: fixed (e10e001)
+### R12 · 2026-12-14 · 1.1 §3 lab recap · status: fixed (0cbe076)
 - Where: lab recap of lesson 3, bullet "Growth of a product ≈ sum of growths: 10% + 2% = 12% (exact in log points)"
 - Suspicion: the example is in percent (and is approximate: 1.10 × 1.02 = 1.122, so 12.2%), while the parenthesis "exact in log points" can be read as saying 10% + 2% = 12% is exact. Log points are not the same as percent.
 - Evidence: g2-sum feedback itself says "Exactly: 1.10 × 1.02 = 1.122, so 12.2%".
@@ -120,7 +120,7 @@ Entry format (newest at the bottom):
 - Suggested fix: split into 3.1 (definition and table) and a new step for the rules, proof and common mistake; renumber 3.2/3.3 and the "Fact" labels.
 - Tier 2: Opus 5.5, 2026-12-14: rejected; the premise does not hold. Step 3 (intro + 3.1) is about 75 lines; steps 3.2 and 3.3 are about 105 and 100. 3.1 is the shortest of the three, and its "check" is one line. The lab splits it into 3 screens because a lab screen carries one task each, not because the note step is too long.
 
-### R14 · 2026-12-14 · 1.1 §5.1 note table and lab g4-logs · status: fixed (c32aca2)
+### R14 · 2026-12-14 · 1.1 §5.1 note table and lab g4-logs · status: fixed (b8f3289)
 - Where: note §5.1 "Minimal example" table (P row: 1.0680, 6.575); lab screen g4-logs (table shows P 1 → 1.0680, answer 6.575, tol 0.002)
 - Suspicion: the table shows P1 = 1.0680, but 100·ln(1.0680) = 6.579, not 6.575. 6.575 is 100·ln(550/515) (P1 unrounded = 1.067961). A learner who checks the shown P gets 6.579, which g4-logs rejects (|6.579 − 6.575| = 0.004 > tol 0.002) with no hint aimed at it. The ok line says "exactly 100 × ln(550/515)", a ratio the screen never shows.
 - Evidence: Python: 100·ln(1.0680) = 6.5788; 100·ln(550/515) = 6.5751; 100·ln(1.1) − 100·ln(515/500) = 9.5310 − 2.9559 = 6.5751.
@@ -128,7 +128,7 @@ Entry format (newest at the bottom):
 - Suggested fix: show P1 as 1.06796 (or note "1.0680 rounded; 550/515") in the table and the lab, or raise tol to 0.005 and add a hint for 6.579.
 - Tier 2: Opus 5.5, 2026-12-14: confirmed, and worse than logged: g4-logs' explain said "exactly 100 × ln(1.0680)", which is false (6.5788). Recomputed: 550/515 = 1.067961, 100 ln(550/515) = 6.5751. The log-point table (note §5.1, lab g4-logs) now shows P1 = 1.06796 with a note that the rounded 1.0680 of 4.3 gives 6.579; the explain now says 100 × ln(550/515) = 100 × ln(1.06796); g4-logs gains a hint for 6.579. Tol stays 0.002 (the task asks for three decimals). §4.3 keeps 1.0680 (π = 6.8% is unaffected).
 
-### R15 · 2026-12-14 · 1.1 clip C3 t11-quantity, steps 1–9 · status: fixed (8a52982)
+### R15 · 2026-12-14 · 1.1 clip C3 t11-quantity, steps 1–9 · status: fixed (cc93e1d)
 - Where: clip, bread table at 25 s, 100 s (frames checked)
 - Suspicion: the table's header rule is cut by the left edge of the frame: the table is 10.3 units wide, centred at x = −2, so it spans −7.15 to 3.15 while the frame half-width is 7.11. The "year 0" label sits very close to the edge.
 - Evidence: full-resolution crop of the frame at 100 s: the rule runs to pixel 0. Widths in `manim/t11.py` QuantityGrowth: [2.3, 1.3, 1.0, 1.4, 1.7, 1.2, 1.4] = 10.3.
@@ -136,7 +136,7 @@ Entry format (newest at the bottom):
 - Suggested fix: move the table to LEFT * 1.6 or trim the first column to 2.0, re-render.
 - Tier 2: Opus 5.5, 2026-12-14: confirmed on the frame at 100 s (rule from x = 0 px). First column 2.3 → 2.0 and table centre LEFT·2.0 → LEFT·1.8, so it spans −6.8 to 3.2 (frame ±7.11; rules card starts at 3.37). Clip re-rendered (narration cache unchanged, same timings), frames checked.
 
-### R16 · 2026-12-14 · 1.1 §4.1 note · status: fixed (4a3d54e)
+### R16 · 2026-12-14 · 1.1 §4.1 note · status: fixed (799a321)
 - Where: site/sergio/01-evidence/01-money-inflation.qmd, §4.1 "A story first"
 - Suspicion: (a) the sentence "The same notes are used again: the baker is paid, spends the notes at the miller's, the miller spends them on bread" sits under the cite to Mankiw ch. 5 p. 103 but is not in Mankiw (he only says each dollar changes hands 3 times); (b) the story is in dollars (Mankiw), the next table and the clip are in euros, with no sentence saying the switch is deliberate.
 - Evidence: pdftotext of Mankiw printed p. 103: only "for $30 of transactions per year to take place with $10 of money, each dollar must change hands 3 times per year."
