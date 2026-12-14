@@ -120,26 +120,26 @@ Entry format (newest at the bottom):
 - Suggested fix: split into 3.1 (definition and table) and a new step for the rules, proof and common mistake; renumber 3.2/3.3 and the "Fact" labels.
 - Tier 2: Opus 5.5, 2026-12-14: rejected; the premise does not hold. Step 3 (intro + 3.1) is about 75 lines; steps 3.2 and 3.3 are about 105 and 100. 3.1 is the shortest of the three, and its "check" is one line. The lab splits it into 3 screens because a lab screen carries one task each, not because the note step is too long.
 
-### R14 · 2026-12-14 · 1.1 §5.1 note table and lab g4-logs · status: open
+### R14 · 2026-12-14 · 1.1 §5.1 note table and lab g4-logs · status: fixed (c32aca2)
 - Where: note §5.1 "Minimal example" table (P row: 1.0680, 6.575); lab screen g4-logs (table shows P 1 → 1.0680, answer 6.575, tol 0.002)
 - Suspicion: the table shows P1 = 1.0680, but 100·ln(1.0680) = 6.579, not 6.575. 6.575 is 100·ln(550/515) (P1 unrounded = 1.067961). A learner who checks the shown P gets 6.579, which g4-logs rejects (|6.579 − 6.575| = 0.004 > tol 0.002) with no hint aimed at it. The ok line says "exactly 100 × ln(550/515)", a ratio the screen never shows.
 - Evidence: Python: 100·ln(1.0680) = 6.5788; 100·ln(550/515) = 6.5751; 100·ln(1.1) − 100·ln(515/500) = 9.5310 − 2.9559 = 6.5751.
 - Confidence: medium
 - Suggested fix: show P1 as 1.06796 (or note "1.0680 rounded; 550/515") in the table and the lab, or raise tol to 0.005 and add a hint for 6.579.
-- Tier 2: (pending)
+- Tier 2: Opus 5.5, 2026-12-14: confirmed, and worse than logged: g4-logs' explain said "exactly 100 × ln(1.0680)", which is false (6.5788). Recomputed: 550/515 = 1.067961, 100 ln(550/515) = 6.5751. The log-point table (note §5.1, lab g4-logs) now shows P1 = 1.06796 with a note that the rounded 1.0680 of 4.3 gives 6.579; the explain now says 100 × ln(550/515) = 100 × ln(1.06796); g4-logs gains a hint for 6.579. Tol stays 0.002 (the task asks for three decimals). §4.3 keeps 1.0680 (π = 6.8% is unaffected).
 
-### R15 · 2026-12-14 · 1.1 clip C3 t11-quantity, steps 1–9 · status: open
+### R15 · 2026-12-14 · 1.1 clip C3 t11-quantity, steps 1–9 · status: fixed (8a52982)
 - Where: clip, bread table at 25 s, 100 s (frames checked)
 - Suspicion: the table's header rule is cut by the left edge of the frame: the table is 10.3 units wide, centred at x = −2, so it spans −7.15 to 3.15 while the frame half-width is 7.11. The "year 0" label sits very close to the edge.
 - Evidence: full-resolution crop of the frame at 100 s: the rule runs to pixel 0. Widths in `manim/t11.py` QuantityGrowth: [2.3, 1.3, 1.0, 1.4, 1.7, 1.2, 1.4] = 10.3.
 - Confidence: low
 - Suggested fix: move the table to LEFT * 1.6 or trim the first column to 2.0, re-render.
-- Tier 2: (pending)
+- Tier 2: Opus 5.5, 2026-12-14: confirmed on the frame at 100 s (rule from x = 0 px). First column 2.3 → 2.0 and table centre LEFT·2.0 → LEFT·1.8, so it spans −6.8 to 3.2 (frame ±7.11; rules card starts at 3.37). Clip re-rendered (narration cache unchanged, same timings), frames checked.
 
-### R16 · 2026-12-14 · 1.1 §4.1 note · status: open
+### R16 · 2026-12-14 · 1.1 §4.1 note · status: fixed (4a3d54e)
 - Where: site/sergio/01-evidence/01-money-inflation.qmd, §4.1 "A story first"
 - Suspicion: (a) the sentence "The same notes are used again: the baker is paid, spends the notes at the miller's, the miller spends them on bread" sits under the cite to Mankiw ch. 5 p. 103 but is not in Mankiw (he only says each dollar changes hands 3 times); (b) the story is in dollars (Mankiw), the next table and the clip are in euros, with no sentence saying the switch is deliberate.
 - Evidence: pdftotext of Mankiw printed p. 103: only "for $30 of transactions per year to take place with $10 of money, each dollar must change hands 3 times per year."
 - Confidence: low
 - Suggested fix: mark the baker/miller line as the site's own illustration (or drop it), and add "from here on in euros" before the euro table.
-- Tier 2: (pending)
+- Tier 2: Opus 5.5, 2026-12-14: confirmed (a) and (b). Mankiw printed p. 103 (PDF p. 143) has only the bread numbers and "change hands 3 times". The baker/miller picture is kept (it helps a beginner) but marked as the site's illustration, not Mankiw's; the table note now says the note uses euros from here on, the course's currency.
