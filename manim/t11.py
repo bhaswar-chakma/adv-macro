@@ -428,3 +428,260 @@ class RealVsNominal(Lesson):
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+class LogsGrowth(Lesson):
+    """C2 (note §3, lab lesson 3 Watch screen, lecture 1.1 clip 3). Illustrative numbers, fresh: price 10 → 10.60 (+6%),
+    quantity 50 → 52 (+4%), nominal 500 → 551.2 (+10.24%); log rule example ln 3 + ln 7 = ln 21; series 100 → 104; 30% growth.
+    Avoids the lab's answers (ln 6 = 1.792, ln 5 = 1.609, 200 → 206 = 2.96, 10 + 2 = 12, 5 − 3 = 2) and the note's (ln 4 = 1.386,
+    1.98 log points, Mankiw's 5 + 3)."""
+    TITLE = "Logs: growth rates become sums"
+    REF = "1.1 c3"
+    STEPS = [
+        "Puzzle: price +6%, quantity +4%. How fast does nominal GDP grow?",
+        "Tempting: multiply, 6 × 4 = 24%. Check: 551.2 / 500 is +10.24%.",
+        "A natural log asks: what power of e ≈ 2.718 gives x?",
+        "Rule: the log of a product is the sum of the logs.",
+        "Careful: there is no rule for the log of a sum.",
+        "The change in a log is about the growth rate: 3.92 vs 4%.",
+        "Why: a difference of logs is ln(1 + r), and ln(1 + r) ≈ r.",
+        "Pause: at 30% growth, is the log change still about 30?",
+        "No: 26.24, 3.76 points short. Good only for small rates.",
+        "In log points, the growth of a product is the sum of the growths.",
+        "In percent it's only about: 10.24 ≈ 6 + 4. For a ratio, subtract.",
+        "Now you can turn the growth of a product into a sum.",
+    ]
+    SAY = [
+        "Here's a puzzle. A tiny economy sells one good. Its price rises six percent, from ten euros to ten sixty. "
+        "The quantity rises four percent, from fifty to fifty-two. Nominal GDP is price times quantity. How fast does it grow?",
+        "A tempting guess: it's a product, so multiply the growth rates. Six times four is twenty-four percent. "
+        "Check it. Ten sixty times fifty-two is five hundred fifty-one point two. That's up ten point two four percent. "
+        "Not twenty-four. Adding, six plus four, comes close. Why does adding work?",
+        "The answer is logs. The natural log of x asks: to what power must I raise the number e, about two point seven one eight, "
+        "to get x? So the log of one is zero, and the log of e is one.",
+        "Powers add when you multiply: e squared times e cubed is e to the fifth. "
+        "So the log of a product is the sum of the logs. Try it. The log of three plus the log of seven "
+        "is one point oh nine nine plus one point nine four six. That's three point oh four five, the log of twenty-one.",
+        "Careful: there is no rule for a sum. The log of three plus seven is the log of ten, two point three oh three. "
+        "Not three point oh four five.",
+        "Now growth. A series goes from one hundred to one hundred and four. That's four percent growth. "
+        "Its log goes from four point six oh five two to four point six four four four. "
+        "The change, times one hundred, is three point nine two log points. Almost exactly four.",
+        "Why? A difference of logs is the log of a ratio. The ratio is one plus the growth rate, r. "
+        "And when r is small, the log of one plus r is about r itself.",
+        "So what happens at thirty percent growth? Is the log change still about thirty? Think for three seconds.",
+        "No. One hundred times the log of one point three is twenty-six point two four. "
+        "That's three point seven six points short. The approximation is great for a few percent, and poor for big rates.",
+        "Back to the puzzle, in logs. The log of nominal GDP is the log of the price plus the log of the quantity. "
+        "Take the change, and the changes add. Five point eight three plus three point nine two is nine point seven five, "
+        "exactly the change in the log of nominal GDP.",
+        "In percent the sum is only about right: ten point two four is about six plus four. "
+        "And for a ratio, the logs subtract. Quantity is nominal GDP over price, "
+        "so its log change is nine point seven five minus five point eight three: three point nine two.",
+        "Now you can turn the growth of any product into a sum of growth rates. "
+        "Next: the quantity equation, M V equals P Y, becomes an equation for inflation.",
+    ]
+
+    def puzzle_table(self):
+        tb = Table([["", "t = 0", "t = 1", r"\text{growth}\,(\%)", r"100\,\Delta\ln"],
+                    [r"\text{price } P", "10", "10.60", "", ""],
+                    [r"\text{quantity } Y", "50", "52", "", ""],
+                    [r"\text{nominal } PY", "500", "", "", ""]],
+                   widths=[2.9, 1.7, 1.9, 2.3, 2.2], row_h=0.78, size=38, head_size=32)
+        for c in (3, 4):
+            tb.cells[0][c].set_opacity(0)
+        return tb
+
+    def construct(self):
+        self.begin()
+
+        # ---- rule card (fills in as each rule is taught), bottom right ----
+        rl = [M(r"\ln(uv) = \ln u + \ln v", size=32),
+              M(r"\Delta\ln x \approx r", size=32),
+              M(r"\Delta\ln(XY) = \Delta\ln X + \Delta\ln Y", size=32)]
+        rules = self.card("log rules", VGroup(*rl).arrange(DOWN, aligned_edge=LEFT, buff=0.16))
+        rules.to_corner(DR, buff=0.5)
+        for m in rl:
+            m.set_opacity(0)
+
+        # ---- 1. puzzle ----
+        tb = self.puzzle_table().move_to(UP * 0.7)
+        unit = T("price and nominal GDP in euros; illustrative numbers", 22, SOFT).next_to(tb, DOWN, buff=0.25)
+        self.play(*self.step(1), FadeIn(tb), FadeIn(unit), run_time=0.8)
+        self.until("six", 1); self.play(tb.cells[0][3].animate.set_opacity(1), run_time=0.3)
+        g1 = tb.make(1, 3, "6", ACCENT)
+        self.play(FadeIn(g1), run_time=0.3); tb.put(1, 3, g1); self.point(VGroup(*tb.cells[1][1:4]))
+        g2 = tb.make(2, 3, "4", ACCENT)
+        self.until("four"); self.play(FadeIn(g2), run_time=0.3); tb.put(2, 3, g2); self.point(VGroup(*tb.cells[2][1:4]))
+        qm = tb.make(3, 3, "?", WARM)
+        self.until("Nominal"); self.point(VGroup(*tb.cells[3][0:2]))
+        self.until("grow"); self.play(FadeIn(qm, scale=1.3), run_time=0.4); tb.put(3, 3, qm); self.point(qm)
+        self.hold()
+
+        # ---- 2. wrong answer first ----
+        self.play(*self.step(2), run_time=0.3)
+        self.unpoint()
+        slip = M(r"6 \times 4 = 24\%", size=44, color=BAD).move_to(DOWN * 2.0 + LEFT * 3.6)
+        cross = T("✗", 44, BAD).next_to(slip, RIGHT, buff=0.3)
+        self.until("Six"); self.play(FadeIn(slip), run_time=0.5)
+        chk = M(r"10.60 \times 52 = 551.2", size=40).move_to(DOWN * 2.0 + RIGHT * 3.0)
+        self.until("Ten"); self.play(FadeIn(chk), run_time=0.5)
+        n1 = tb.make(3, 2, "551.2")
+        self.play(FadeIn(n1), run_time=0.3); tb.put(3, 2, n1)
+        gpy = tb.make(3, 3, "10.24", OK)
+        self.until("up"); self.play(FadeOut(tb.cells[3][3]), FadeIn(gpy), run_time=0.4); tb.put(3, 3, gpy); self.point(gpy, color=OK)
+        self.until("Not"); self.play(FadeIn(cross, scale=1.4), run_time=0.3)
+        add = M(r"6 + 4 = 10 \approx 10.24", size=44, color=ACCENT).move_to(DOWN * 3.0)
+        self.until("Adding"); self.play(FadeIn(add), run_time=0.5); self.point(add)
+        self.hold()
+
+        # ---- 3. what a log is ----
+        self.play(*self.step(3), *self.clear_but(), run_time=0.5)
+        d = M(r"\ln x = a", r"\quad\Longleftrightarrow\quad", r"e^{a} = x", size=56).move_to(UP * 0.9)
+        ee = M(r"e \approx 2.718", size=44, color=ACCENT).next_to(d, DOWN, buff=0.5)
+        ex = VGroup(M(r"\ln 1 = 0 \quad (e^{0} = 1)", size=42), M(r"\ln e = 1 \quad (e^{1} = e)", size=42)
+                    ).arrange(RIGHT, buff=1.2).next_to(ee, DOWN, buff=0.6)
+        self.until("log"); self.play(FadeIn(d[0]), run_time=0.4)
+        self.until("power"); self.play(FadeIn(d[1:]), run_time=0.5); self.point(d[2])
+        self.until("about"); self.play(FadeIn(ee), run_time=0.4); self.point(ee)
+        self.until("one", 2); self.play(FadeIn(ex[0]), run_time=0.4); self.point(ex[0])
+        self.until("is", 3); self.play(FadeIn(ex[1]), run_time=0.4); self.point(ex[1])
+        self.hold()
+
+        # ---- 4. product rule (morph from powers) ----
+        self.play(*self.step(4), *self.clear_but(), run_time=0.5)
+        pw = M(r"e^{2}", r"\cdot", r"e^{3}", "=", r"e^{5}", size=56).move_to(UP * 1.2 + LEFT * 2.2)
+        self.until("Powers"); self.play(FadeIn(pw), run_time=0.5)
+        self.until("fifth"); self.point(pw[4])
+        r1 = M(r"\ln(uv)", "=", r"\ln u", "+", r"\ln v", size=56).move_to(pw)
+        self.until("So"); self.unpoint(); self.play(TransformMatchingShapes(pw, r1), run_time=1.0)
+        self.play(FadeIn(rules), rl[0].animate.set_opacity(1), run_time=0.6)
+        self.point(rl[0])
+        ex4 = M(r"\ln 3 + \ln 7", "=", "1.099 + 1.946", "=", "3.045", "=", r"\ln 21", size=44)
+        ex4.move_to(UP * 0.1).to_edge(LEFT, buff=0.8)
+        self.until("Try"); self.unpoint(); self.play(FadeIn(ex4[0]), run_time=0.4)
+        self.until("one", 1); self.play(FadeIn(ex4[1:3]), run_time=0.5)
+        self.until("That's"); self.play(FadeIn(ex4[3:5]), run_time=0.4); self.point(ex4[4])
+        self.until("twenty-one"); self.play(FadeIn(ex4[5:]), run_time=0.4); self.point(ex4[6])
+        self.hold()
+
+        # ---- 5. no rule for a sum ----
+        self.play(*self.step(5), run_time=0.3)
+        self.unpoint()
+        sm = M(r"\ln(3 + 7)", "=", r"\ln 10", "=", "2.303", r"\neq 3.045", size=44).next_to(ex4, DOWN, buff=0.6, aligned_edge=LEFT)
+        sm[5].set_color(BAD)
+        self.until("log"); self.play(FadeIn(sm[:3]), run_time=0.5)
+        self.until("two"); self.play(FadeIn(sm[3:5]), run_time=0.4); self.point(sm[4], color=BAD)
+        self.until("Not"); self.play(FadeIn(sm[5]), run_time=0.4); self.point(sm[5], color=BAD)
+        self.hold()
+
+        # ---- 6. log change ≈ growth ----
+        self.play(*self.step(6), *self.clear_but(rules), run_time=0.5)
+        t2 = Table([["t", "x", r"\ln x", r"100\,\Delta\ln x", r"\text{growth}\,(\%)"],
+                    ["0", "100", "4.6052", r"\text{NA}", r"\text{NA}"],
+                    ["1", "104", "4.6444", "", ""]],
+                   widths=[0.9, 1.6, 2.3, 2.9, 2.6], row_h=0.8, size=40, head_size=34).move_to(UP * 0.9 + LEFT * 0.6)
+        for c in (2, 3, 4):
+            t2.column(c).set_opacity(0)
+        self.until("series"); self.play(FadeIn(t2), run_time=0.5); self.point(t2.column(1, [1, 2]))
+        gr = t2.make(2, 4, "4")
+        self.until("four", 1); self.play(t2.column(4).animate.set_opacity(1), FadeIn(gr), run_time=0.4); t2.put(2, 4, gr)
+        self.point(t2.column(4, [1, 2]))
+        self.until("log", 1); self.play(t2.column(2).animate.set_opacity(1), run_time=0.4); self.point(t2.column(2, [1, 2]))
+        dl = t2.make(2, 3, "3.92", WARM)
+        self.until("change"); self.play(t2.column(3).animate.set_opacity(1), run_time=0.3)
+        self.until("three"); self.play(Write(dl), run_time=0.4); t2.put(2, 3, dl); self.point(t2.column(3, [1, 2]))
+        self.until("Almost"); self.point(VGroup(t2.cells[2][3], t2.cells[2][4]))
+        self.hold()
+
+        # ---- 7. why: morph chain ----
+        self.play(*self.step(7), run_time=0.3)
+        self.unpoint()
+        A = M(r"\Delta\ln x_t", "=", r"\ln x_t - \ln x_{t-1}", size=48).move_to(DOWN * 1.2 + LEFT * 2.6)
+        B = M(r"\Delta\ln x_t", "=", r"\ln \frac{x_t}{x_{t-1}}", size=48).move_to(A, aligned_edge=LEFT)
+        C = M(r"\Delta\ln x_t", "=", r"\ln(1 + r)", size=48).move_to(A, aligned_edge=LEFT)
+        D = M(r"\Delta\ln x_t", "=", r"\ln(1 + r)", r"\approx", "r", size=48).move_to(A, aligned_edge=LEFT)
+        self.play(FadeIn(A), run_time=0.5)
+        self.until("ratio"); self.play(TransformMatchingTex(A, B), run_time=0.9)
+        self.until("one", 1); self.play(TransformMatchingTex(B, C), run_time=0.9)
+        self.until("about"); self.play(TransformMatchingTex(C, D), run_time=0.9)
+        self.play(rl[1].animate.set_opacity(1), run_time=0.4); self.point(rl[1])
+        self.hold()
+
+        # ---- 8. graph, pause and predict ----
+        self.play(*self.step(8), *self.clear_but(rules), run_time=0.5)
+        ax = Axes(x_range=[0, 35, 5], y_range=[0, 35, 5], x_length=6.2, y_length=4.4, tips=False,
+                  axis_config={"color": SOFT, "stroke_width": 2, "include_numbers": True, "font_size": 26,
+                               "decimal_number_config": {"num_decimal_places": 0, "color": SOFT}}).move_to(LEFT * 2.6 + DOWN * 0.55)
+        xl = T("growth, 100·r (%)", 22, SOFT).next_to(ax.x_axis, DOWN, buff=0.45)
+        yl = T("log points", 22, SOFT).rotate(PI / 2).next_to(ax.y_axis, LEFT, buff=0.55)
+        line = DashedLine(ax.c2p(0, 0), ax.c2p(35, 35), color=SOFT, stroke_width=3)
+        curve = ax.plot(lambda r: 100 * np.log(1 + r / 100), x_range=[0, 35], color=ACCENT, stroke_width=5)
+        ll = T("100·r", 24, SOFT).next_to(ax.c2p(35, 35), RIGHT, buff=0.1)
+        cl = M(r"100\ln(1+r)", size=32, color=ACCENT).next_to(ax.c2p(24, 100 * np.log(1.24)), DR, buff=0.15)
+        p4 = Dot(ax.c2p(4, 100 * np.log(1.04)), color=WARM, radius=0.08)
+        p4l = M(r"4 \to 3.92", size=30, color=WARM).next_to(p4, RIGHT, buff=0.2).shift(DOWN * 0.15)
+        self.play(Create(ax), FadeIn(xl), FadeIn(yl), run_time=0.8)
+        self.play(Create(line), Create(curve), FadeIn(ll), FadeIn(cl), FadeIn(p4), FadeIn(p4l), run_time=1.0)
+        q30 = M(r"r = 30\%:\ \ 100\,\Delta\ln \approx 30\ ?", size=36, color=WARM).move_to(UP * 1.25 + RIGHT * 4.3)
+        self.until("thirty", 1); self.play(FadeIn(q30), run_time=0.4)
+        self.hold(-0.3)
+        self.countdown(3, where=RIGHT * 4.3 + DOWN * 0.1)
+
+        # ---- 9. answer ----
+        self.play(*self.step(9), run_time=0.3)
+        y30 = 100 * np.log(1.3)
+        top = Dot(ax.c2p(30, 30), color=SOFT, radius=0.08)
+        p30 = Dot(ax.c2p(30, y30), color=WARM, radius=0.09)
+        gap = Line(ax.c2p(30, y30), ax.c2p(30, 30), color=BAD, stroke_width=6)
+        a30 = M(r"100\ln 1.3 = 26.24", size=36, color=WARM).move_to(UP * 0.3 + RIGHT * 4.3)
+        g30 = M(r"\text{gap} = 3.76", size=36, color=BAD).next_to(a30, DOWN, buff=0.35)
+        self.until("One"); self.play(FadeIn(p30), FadeIn(top), FadeIn(a30), run_time=0.5); self.point(p30)
+        self.until("short"); self.play(Create(gap), FadeIn(g30), run_time=0.5); self.point(VGroup(gap, top), color=BAD)
+        self.until("great"); self.point(p4)
+        self.until("poor"); self.point(VGroup(gap, top), color=BAD)
+        self.hold()
+
+        # ---- 10. back to the puzzle, in logs ----
+        self.play(*self.step(10), *self.clear_but(rules), run_time=0.5)
+        tb = self.puzzle_table().move_to(UP * 1.0)
+        for r_, c_, v in ((1, 3, "6"), (2, 3, "4"), (3, 2, "551.2"), (3, 3, "10.24")):
+            m = tb.make(r_, c_, v, ACCENT if c_ == 3 and r_ < 3 else (OK if c_ == 3 else INK)); tb.put(r_, c_, m)
+        tb.cells[0][3].set_opacity(1)
+        self.play(FadeIn(tb), run_time=0.5)
+        L1 = M(r"\ln(PY)", "=", r"\ln P", "+", r"\ln Y", size=46).move_to(DOWN * 1.9 + LEFT * 3.4)
+        L2 = M(r"\Delta\ln(PY)", "=", r"\Delta\ln P", "+", r"\Delta\ln Y", size=46).move_to(L1, aligned_edge=LEFT)
+        self.until("log", 1); self.play(FadeIn(L1), run_time=0.5); self.point(L1)
+        self.until("Take"); self.unpoint(); self.play(TransformMatchingTex(L1, L2), run_time=0.9)
+        self.play(tb.cells[0][4].animate.set_opacity(1), run_time=0.3)
+        v1, v2, v3 = tb.make(1, 4, "5.83", WARM), tb.make(2, 4, "3.92", WARM), tb.make(3, 4, "9.75", WARM)
+        self.until("Five"); self.play(Write(v1), run_time=0.3); tb.put(1, 4, v1); self.point(v1)
+        self.until("three"); self.play(Write(v2), run_time=0.3); tb.put(2, 4, v2); self.point(VGroup(v1, v2))
+        self.until("nine"); self.play(Write(v3), run_time=0.3); tb.put(3, 4, v3); self.point(tb.column(4, [1, 2, 3]))
+        L3 = M("9.75", "=", "5.83", "+", "3.92", size=46, color=WARM).next_to(L2, DOWN, buff=0.35, aligned_edge=LEFT)
+        self.until("exactly"); self.play(FadeIn(L3), run_time=0.4)
+        self.play(rl[2].animate.set_opacity(1), run_time=0.4); self.point(rl[2])
+        self.hold()
+
+        # ---- 11. percent only ≈; ratio subtracts ----
+        self.play(*self.step(11), FadeOut(L2), FadeOut(L3), run_time=0.4)
+        self.unpoint()
+        pc = M(r"\text{percent: } 10.24 \approx 6 + 4", size=42).move_to(DOWN * 1.75 + LEFT * 3.3)
+        self.until("ten"); self.play(FadeIn(pc), run_time=0.4); self.point(tb.column(3, [1, 2, 3]))
+        rt = M(r"\Delta\ln Y = \Delta\ln(PY) - \Delta\ln P", size=40).next_to(pc, DOWN, buff=0.3, aligned_edge=LEFT)
+        rn = M(r"= 9.75 - 5.83 = 3.92", size=40, color=WARM).next_to(rt, DOWN, buff=0.2, aligned_edge=LEFT)
+        self.until("ratio"); self.play(FadeIn(rt), run_time=0.5); self.point(rt)
+        self.until("nine"); self.play(FadeIn(rn), run_time=0.5); self.point(VGroup(tb.cells[3][4], tb.cells[1][4]))
+        self.until("three", 2); self.point(tb.cells[2][4])
+        self.hold()
+
+        # ---- 12. payoff ----
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can turn the growth of any product", 34),
+                     T("into a sum of growth rates.", 34)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        nxt = T("Next: MV = PY becomes an equation for inflation.", 30, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        end.scale_to_fit_width(min(end.width, 11)).move_to(DOWN * 0.4)
+        self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

@@ -153,5 +153,5 @@ before the reveal, and widgets they can play with.
   topic, one mini topic per session, under the synced rules (basics first from Chugh/Mankiw, lecture → lab → note, narrated clips).
 - **1.1 Money and inflation** (plan in `BUILD.md`): session 1 done (§2 Measuring, with Basics boxes from Chugh and Mankiw: money, price
   index, CPI vs deflator, deflation/disinflation, percentage points, real vs nominal GDP; clip C1 `t11-measuring`; lecture page;
-  `manim/kit.py`; references.bib). §3–§10 still hold the 2026-11-30 version (old clip `mv-growth` in §5). Next: §3 Logs → C2.
+  `manim/kit.py`; references.bib). Session 2 done (§3 Logs: 3 reveal steps, slider figure, clip C2 `t11-logs` 3:19, lab lesson 3 = 9 screens). §4–§10 still hold the 2026-11-30 version (old clip `mv-growth` in §5). Next: §4–5 MV = PY → C3.
 - Then 1.2–1.10 from scratch, then Part 2 (New Keynesian model; read the NK slides, proofs and the 2018 exam Q2 first).

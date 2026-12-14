@@ -249,40 +249,134 @@ Real or nominal? Rising or falling? (narrated, 2:50; illustrative numbers). Also
 :::::
 
 ::::: {.step}
-## 3. Logs: the tool that turns growth into sums
+## 3. Logs: the tool that turns growth into sums {#logs}
 
-Macroeconomists take **natural logarithms** ($\ln$) of almost everything. Here is why, in three facts, each with a check.
+Section 2 ended with a coincidence: nominal GDP grew 7.12%, real GDP 3% and the deflator 4%, and 7.12 ≈ 3 + 4. @mankiw2013 [ch. 2,
+p. 26] calls this an "arithmetic trick": the percentage change of a product is about the sum of the percentage changes. This section
+shows *why*, with one tool macroeconomists use everywhere: the **natural logarithm** ($\ln$). Three facts, each with its own small table
+and a check. Section 5 then uses all three to turn $MV = PY$ into an equation for inflation.
 
-**Fact 1: logs turn products into sums** [@chiang2005, §10.4, pp. 272–275]. The log is the inverse of the exponential:
-$\ln x = a$ means $e^a = x$, where $e \approx 2.718$. Because exponents add when you multiply ($e^a e^b = e^{a+b}$), logs obey
+### 3.1 Fact 1: logs turn products into sums
+
+**What a log is.** Start from powers. $2^3 = 8$ says "2 multiplied by itself 3 times is 8". The **logarithm** turns the question around:
+*to what power must I raise the base to get 8?* The answer, 3, is the log of 8 to base 2 [@chiang2005, §10.3, p. 267].
+
+Economists use one special base, the number $e \approx 2.71828$ [@chiang2005, §10.2, p. 261]. (Where $e$ comes from doesn't matter
+here; it is the base that makes the calculus below simplest.) The log to base $e$ is the **natural log**, written $\ln$ [@chiang2005,
+§10.3, p. 268]:
+
+$$
+\ln x = a \quad\text{means}\quad e^{a} = x
+$$ {#eq-ln-def}
+
+Read it as: $\ln x$ is the power you raise $e$ to, to get $x$. A small table of values (a calculator gives them):
+
+| $x$ | $\ln x$ | because |
+|---|---|---|
+| 1 | 0 | $e^0 = 1$ |
+| 2 | 0.693 | $e^{0.693} \approx 2$ |
+| $e \approx 2.718$ | 1 | $e^1 = e$ |
+| 3 | 1.099 | $e^{1.099} \approx 3$ |
+| 6 | 1.792 | $e^{1.792} \approx 6$ |
+| 100 | 4.605 | $e^{4.605} \approx 100$ |
+
+[Rounded to 3 decimals. Only positive numbers have a log; $\ln x$ rises with $x$.]{.small}
+
+Three things to notice: $\ln 1 = 0$; numbers above 1 have positive logs; and the log grows much more slowly than $x$ (100 has a log of
+only 4.6).
+
+**The three rules.** Powers of the same base add when you multiply them: $e^2 \cdot e^3 = (e \cdot e)(e \cdot e \cdot e) = e^5$,
+so $e^a e^b = e^{a+b}$. Logs are powers, so they inherit this [@chiang2005, §10.3, pp. 269–270]:
 
 $$
 \begin{aligned}
-\ln(a \cdot b) &= \ln a + \ln b\\
-\ln(a/b) &= \ln a - \ln b\\
-\ln(a^k) &= k \ln a
+\ln(u \cdot v) &= \ln u + \ln v &&\text{(rule I, product)}\\
+\ln(u / v) &= \ln u - \ln v &&\text{(rule II, quotient)}\\
+\ln(u^k) &= k \ln u &&\text{(rule III, power)}
 \end{aligned}
-$$
+$$ {#eq-log-rules}
 
-Check: $\ln(2 \times 3) = \ln 6 = 1.792$, and $\ln 2 + \ln 3 = 0.693 + 1.099 = 1.792$. ✓
-
-**Fact 2: a change in the log ≈ the growth rate.** The derivative of the log is (the "log-function rule" [@chiang2005, §10.5, pp. 277–278])
+**Why rule I holds** (Chiang's proof, step by step). By @eq-ln-def, $e^{\ln u} = u$ and $e^{\ln v} = v$. Multiply them:
 
 $$
-\frac{d \ln x}{dx} = \frac{1}{x}
+u \cdot v = e^{\ln u} \cdot e^{\ln v} = e^{\ln u + \ln v}
 $$
 
-A derivative tells you how much the function changes per unit change in $x$, for small changes. So for a small change $\Delta x$
-(the Greek $\Delta$, "delta", means "change in"):
+So $\ln u + \ln v$ is the power that turns $e$ into $u v$, which is exactly what $\ln(uv)$ means. Rule II is the same argument with a
+division ($e^a / e^b = e^{a-b}$), and rule III applies rule I $k$ times ($\ln(u \cdot u) = \ln u + \ln u = 2\ln u$).
+
+**Check** with the table: $\ln(2 \times 3) = \ln 6 = 1.792$, and $\ln 2 + \ln 3 = 0.693 + 1.099 = 1.792$. ✓ The product $2 \times 3$
+became the sum $0.693 + 1.099$.
+
+::: {.callout-warning}
+## Common mistake: the log of a sum
+
+There is **no** rule for $\ln(u + v)$: it is not $\ln u + \ln v$ [@chiang2005, §10.3, p. 270]. Check: $\ln(2 + 3) = \ln 5 = 1.609$,
+but $\ln 2 + \ln 3 = 1.792$ (that is $\ln 6$). Logs simplify products, ratios and powers, never sums.
+:::
+
+::: {.numq answer="1.386" tol="0.002"}
+Using the table and rule III, what is $\ln 4$? (Three decimals.)
+
+::: {.explain}
+$4 = 2^2$, so $\ln 4 = 2 \ln 2 = 2 \times 0.693 = 1.386$. (Rule I gives the same: $\ln(2 \times 2) = 0.693 + 0.693$.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 Fact 2: a change in the log is (about) the growth rate {#log-change}
+
+Take any series $x_t$ (a price index, the money stock, real output) and its growth rate as a fraction,
+$r_t = (x_t - x_{t-1})/x_{t-1}$ (so 0.03 for 3%). The **change in its log** between two periods is written
+$\Delta \ln x_t$ (the Greek $\Delta$, "delta", means "change in"):
 
 $$
-\Delta \ln x \approx \frac{1}{x}\,\Delta x = \frac{\Delta x}{x}
+\Delta \ln x_t = \ln x_t - \ln x_{t-1}
 $$
 
-and $\Delta x / x$ is exactly the growth rate. **The change in a log is (approximately) the growth rate.** How good is "approximately"?
-The exact log change for a growth rate $r$ is $\ln(1 + r)$:
+**Step 1: a difference of logs is the log of a ratio** (rule II):
 
-| exact growth (%) | $100 \cdot \ln(1 + r)$ | gap (points) |
+$$
+\Delta \ln x_t = \ln\!\left(\frac{x_t}{x_{t-1}}\right)
+$$
+
+**Step 2: the ratio is one plus the growth rate.** $x_t / x_{t-1} = (x_{t-1} + x_t - x_{t-1})/x_{t-1} = 1 + r_t$. So, exactly,
+
+$$
+\Delta \ln x_t = \ln(1 + r_t)
+$$ {#eq-dlog-exact}
+
+**Step 3: for a small growth rate, $\ln(1 + r) \approx r$.** Why? From calculus, a smooth function near a point is close to its
+**tangent line** there: $f(1 + r) \approx f(1) + f'(1)\, r$ for small $r$. For $f(x) = \ln x$ we know $f(1) = \ln 1 = 0$, and the
+derivative of the log is $1/x$ (the log-function rule [@chiang2005, §10.5, p. 277]), so $f'(1) = 1/1 = 1$. Put together:
+$\ln(1 + r) \approx 0 + 1 \cdot r = r$. So
+
+$$
+\Delta \ln x_t \approx r_t = \frac{x_t - x_{t-1}}{x_{t-1}}
+$$ {#eq-dlog-approx}
+
+In words: **the change in a log is about the growth rate.** Times 100 it is in **log points**, and log points ≈ percent. Each term:
+$\ln x_t$ is where the series is now, in logs; $\ln x_{t-1}$ is where it was; the gap between them measures the growth *relative to the
+starting level*, which is why it lands near the growth rate rather than near the raw change $x_t - x_{t-1}$.
+
+**Minimal example.** The price index from section 2 (illustrative numbers), now with its log:
+
+| $t$ | $P_t$ | $\ln P_t$ | $100\,\Delta \ln P_t$ | $\pi_t$ (%) |
+|---|---|---|---|---|
+| 0 | 200 | 5.2983 | NA | NA |
+| 1 | 206 | 5.3279 | 2.96 | 3.0 |
+| 2 | 216.3 | 5.3767 | 4.88 | 5.0 |
+| 3 | 216.3 | 5.3767 | 0.00 | 0.0 |
+
+[$100\,\Delta\ln P_t = 100\,(\ln P_t - \ln P_{t-1})$; $\pi_t = (P_t - P_{t-1})/P_{t-1} \times 100$ (@eq-inflation). Logs rounded to 4 decimals.]{.small}
+
+For example, year 1: $100 \times (5.3279 - 5.2983) = 2.96$ log points, against 3.0% inflation. The log column tracks inflation closely,
+always a little below it, and the gap is bigger in year 2 (5% growth) than in year 1 (3%).
+
+**How good is "about"?** By @eq-dlog-exact, the log change for growth $r$ is $\ln(1 + r)$ exactly:
+
+| growth (%) | $100 \ln(1 + r)$ | gap |
 |---|---|---|
 | 1 | 0.995 | 0.005 |
 | 5 | 4.879 | 0.12 |
@@ -290,28 +384,151 @@ The exact log change for a growth rate $r$ is $\ln(1 + r)$:
 | 20 | 18.232 | 1.77 |
 | 50 | 40.547 | 9.45 |
 
-Excellent for small rates, poor for big ones. Quarterly macro data are mostly a few percent, so the approximation is safe there; for
-hyperinflations (50% and up) it isn't.
+[Gap = growth − $100\ln(1+r)$, in points.]{.small}
 
-**Fact 3: the growth rate of a product is the sum of the growth rates** [@chiang2005, §10.7, pp. 287–288]. Combine facts 1 and 2.
-If $Z = X \cdot Y$, then $\ln Z = \ln X + \ln Y$, so the changes add too:
+Excellent for small rates, poor for big ones. Quarterly and yearly macro data mostly move a few percent, so the approximation is safe
+there; in hyperinflations (50% and up) it isn't. @fig-log-approx shows why: the curve $\ln(1+r)$ bends away from its tangent line $r$
+as $r$ grows.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rr = Inputs.range([0, 60], {value: 5, step: 1, label: "Growth 100·r (%)"})
+logpts = 100 * Math.log(1 + rr / 100)
+md`**${rr}% growth → ${logpts.toFixed(2)} log points · gap ${(rr - logpts).toFixed(2)} points**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-log-approx
+//| fig-cap: "Log points against percent growth. The dashed line is the growth rate itself, in percent (100·r); the curve is the log change, 100·ln(1 + r), with r as a fraction. Near zero they coincide; the gap opens as growth gets large. Move the slider."
+Plot.plot({
+  width: 640, height: 320, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "growth rate 100·r (%)", domain: [0, 60]},
+  y: {label: "percent or log points", domain: [0, 60]},
+  marks: [
+    Plot.line([[0, 0], [60, 60]], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line(d3.range(0, 60.5, 0.5).map(r => [r, 100 * Math.log(1 + r / 100)]), {stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.ruleX([rr], {y1: logpts, y2: rr, stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot([[rr, logpts]], {fill: "#4c6ef5", r: 5}),
+    Plot.dot([[rr, rr]], {stroke: "currentColor", r: 5}),
+    Plot.text([[60, 60]], {text: ["r"], dx: -10, dy: -8, fill: "currentColor"}),
+    Plot.text([[60, 100 * Math.log(1.6)]], {text: ["100·ln(1+r)"], dx: -40, dy: 14, fill: "#4c6ef5"})
+  ]
+})
+```
+:::
+
+::: {.numq answer="1.98" tol="0.005"}
+In year 4 the index rises from 216.3 to 220.626 (2% inflation, as in section 2). What is $100\,\Delta \ln P_4$, in log points?
+Use $\ln 220.626 = 5.39647$ and $\ln 216.3 = 5.37667$.
+
+::: {.explain}
+$100 \times (5.39647 - 5.37667) = 1.98$ log points, just under the 2% growth rate. Exactly: $100 \ln(1.02) = 1.980$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.3 Fact 3: the growth of a product is the sum of the growths {#growth-sums}
+
+::: {.mcq answer="2" data-kind="Predict"}
+Real GDP grows 3% and the GDP deflator grows 5%. Nominal GDP is real GDP × deflator. About how fast does nominal GDP grow?
+
+- 15%: multiply the growth rates
+- 8%: add them
+- 2%: subtract them
+- 1.67%: divide them
+
+::: {.explain}
+About **8%**: growth rates of a product add. The rest of this step shows why, and that it is exact in log points. (Exactly in percent:
+$1.03 \times 1.05 = 1.0815$, so 8.15%.)
+:::
+:::
+
+Combine facts 1 and 2. Let $Z_t = X_t \cdot Y_t$.
+
+**Step 1: logs turn the product into a sum** (rule I), at date $t$ and at date $t-1$:
+
+$$
+\begin{aligned}
+\ln Z_t &= \ln X_t + \ln Y_t\\
+\ln Z_{t-1} &= \ln X_{t-1} + \ln Y_{t-1}
+\end{aligned}
+$$
+
+**Step 2: subtract the second equation from the first,** term by term:
+
+$$
+\begin{aligned}
+\ln Z_t - \ln Z_{t-1} &= (\ln X_t - \ln X_{t-1})\\
+&\quad + (\ln Y_t - \ln Y_{t-1})
+\end{aligned}
+$$
+
+**Step 3: each bracket is a change in a log.** For a product, and by the same steps (rule II) for a ratio:
 
 $$
 \begin{aligned}
 \Delta \ln (X Y) &= \Delta \ln X + \Delta \ln Y\\
 \Delta \ln (X / Y) &= \Delta \ln X - \Delta \ln Y
 \end{aligned}
-$$
+$$ {#eq-growth-sums}
 
-In words: growth of a product ≈ sum of growths; growth of a ratio ≈ difference of growths. (Chiang's version uses instantaneous growth
-rates, $r_{uv} = r_u + r_v$ (eq. 10.24) and $r_{u/v} = r_u - r_v$ (eq. 10.25), where the rule is exact.)
+In words: **in log points, the growth of a product is exactly the sum of the growths, and the growth of a ratio is exactly the
+difference.** Only when you translate log points back into percent (fact 2) does "≈" come in. That is Mankiw's trick, and its
+footnote proves the same thing with the product rule, $d(PY)/(PY) = dP/P + dY/Y$ [@mankiw2013, ch. 2, p. 26]. Chiang's version uses
+instantaneous growth rates, $r_{uv} = r_u + r_v$ (his eq. 10.24) and $r_{u/v} = r_u - r_v$ (eq. 10.25), where the rule is exact too
+[@chiang2005, §10.7, pp. 286–287].
+
+**Read it as economics.** $X$ and $Y$ stand for any two series that multiply:
+
+| Math | Economics (this topic) |
+|---|---|
+| $X$ | price level $P$ (GDP deflator) |
+| $Y$ | real GDP $Y$ |
+| $Z = XY$ | nominal GDP $PY$ |
+| $\Delta\ln Z = \Delta\ln X + \Delta\ln Y$ | nominal growth = inflation + real growth |
+| $X/Y$ | real GDP = nominal GDP / price level |
+
+**Minimal example**, Mankiw's own numbers [@mankiw2013, ch. 2, p. 26]: real GDP goes from 100 to 103 and the deflator from 2 to 2.1,
+so nominal GDP goes from 200 to 216.3.
+
+| series | year 0 | year 1 | growth (%) | log points |
+|---|---|---|---|---|
+| deflator $P$ | 2 | 2.1 | 5.00 | 4.879 |
+| real GDP $Y$ | 100 | 103 | 3.00 | 2.956 |
+| nominal $PY$ | 200 | 216.3 | 8.15 | 7.835 |
+
+[Growth = (year 1 − year 0)/year 0 × 100; log points = 100 (ln year 1 − ln year 0).]{.small}
+
+In percent, 5 + 3 = 8 misses the true 8.15 by 0.15 (the compounding: 5% growth *on* 3% more output). In log points,
+4.879 + 2.956 = 7.835, exactly the nominal row. Logs make the bookkeeping exact.
+
+::: {.callout-warning}
+## Common mistake: multiplying growth rates
+
+Because $Z = X \cdot Y$ is a product, it is tempting to multiply the growth rates: 5 × 3 = 15%. That is far off (the truth is 8.15%).
+Logs turn the *levels'* product into a *sum* of growth rates.
+:::
 
 ::: {.numq answer="2" tol="0.01"}
 Nominal GDP ($P \cdot Y$) grows 5% and prices $P$ grow 3%. About how much does real GDP $Y = (PY)/P$ grow, in %?
 
 ::: {.explain}
-Growth of a ratio ≈ difference of growths: $5 - 3 = 2\%$. (Exactly: $1.05/1.03 - 1 = 1.94\%$.)
+Growth of a ratio ≈ difference of growths (@eq-growth-sums): $5 - 3 = 2\%$. (Exactly: $1.05/1.03 - 1 = 1.94\%$.)
 :::
+:::
+
+@fig-logs puts the three facts together on a fresh example (prices +6%, output +4%), including the trap of multiplying growth rates and
+what happens to the approximation at 30% growth.
+
+::: {#fig-logs}
+<video controls playsinline preload="metadata" poster="../../media/t11-logs-poster.jpg" src="../../media/t11-logs.mp4">
+Your browser cannot play this video. Narrated clip (3:19), illustrative numbers. Transcript, step by step: (1) Puzzle: a one-good economy; the price rises 6%, from €10 to €10.60, and the quantity 4%, from 50 to 52. Nominal GDP is price × quantity. How fast does it grow? (2) A tempting guess: multiply, 6 × 4 = 24%. Check: 10.60 × 52 = 551.2, and 551.2/500 is up 10.24%, not 24%. Adding, 6 + 4 = 10, comes close. Why does adding work? (3) The natural log of x asks: to what power must e ≈ 2.718 be raised to get x? ln x = a means eᵃ = x. So ln 1 = 0 and ln e = 1. (4) Powers add when you multiply: e² · e³ = e⁵. So the log of a product is the sum of the logs, ln(uv) = ln u + ln v. Example: ln 3 + ln 7 = 1.099 + 1.946 = 3.045 = ln 21. (5) Careful: there is no rule for a sum. ln(3 + 7) = ln 10 = 2.303, not 3.045. (6) A series goes from 100 to 104, 4% growth. Its log goes from 4.6052 to 4.6444; the change × 100 is 3.92 log points, almost exactly 4. (7) Why: Δln xₜ = ln xₜ − ln xₜ₋₁ = ln(xₜ/xₜ₋₁) = ln(1 + r), and when r is small, ln(1 + r) ≈ r. (8) Pause and predict: at 30% growth, is the log change still about 30? (9) No: 100 ln 1.3 = 26.24, 3.76 points short. The approximation is great for a few percent, poor for big rates. (10) Back to the puzzle in logs: ln(PY) = ln P + ln Y, so the changes add, Δln(PY) = Δln P + Δln Y: 5.83 + 3.92 = 9.75, exactly the change in the log of nominal GDP. (11) In percent the sum is only approximate: 10.24 ≈ 6 + 4. For a ratio the logs subtract: quantity = nominal GDP / price, so Δln Y = 9.75 − 5.83 = 3.92. (12) Now you can turn the growth of any product into a sum of growth rates. Next: the quantity equation, MV = PY, becomes an equation for inflation.
+</video>
+
+Logs: growth rates become sums (narrated, 3:19; illustrative numbers). Also on the [Lecture 1.1 page](lecture/01-money-inflation.qmd).
 :::
 :::::
 

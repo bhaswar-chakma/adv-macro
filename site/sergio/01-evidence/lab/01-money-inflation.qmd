@@ -328,11 +328,34 @@ recap(["Deflation: π < 0, prices fall. Disinflation: π falls but stays positiv
 ```
 ::::
 
-:::: {.screen lesson="3" ltitle="Logs and growth" gate="g2-prod"}
+:::: {.screen lesson="3" ltitle="Logs and growth" gate="g2-what"}
+### What a log is
+
+$2^3 = 8$: the **logarithm** asks the reverse question, *to what power must I raise the base to get 8?* Economists use the base
+$e \approx 2.718$, and call that log the **natural log**, $\ln$: $\ln x = a$ means $e^a = x$. Some values:
+
+```{ojs}
+dataTable(["x", "ln x", "because"], [[1, "0", "e⁰ = 1"], [2, "0.693", "e^0.693 ≈ 2"], ["e ≈ 2.718", "1", "e¹ = e"], [3, "1.099", "e^1.099 ≈ 3"]])
+```
+
+By the definition, $\ln(e^a) = a$: the power that turns $e$ into $e^a$ is $a$ itself.
+
+[What is $\ln(e^3)$?]{.task}
+
+```{ojs}
+choice("g2-what", [
+  {label: "3", ok: true, msg: "Yes: ln asks for the power of e, and e³ is e to the power 3. So ln(e³) = 3."},
+  {label: "e³ ≈ 20.09", msg: "That's the number e³ itself. ln asks for the power you raise e to, to get e³."},
+  {label: "1", msg: "ln e = 1, because e¹ = e. Here the number is e³: which power of e gives it?"}
+], {explain: "<b>3</b>: ln x = a means eᵃ = x. Raising e to the power 3 gives e³, so ln(e³) = 3."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g2-prod"}
 ### Logs turn products into sums
 
-The natural log $\ln$ has three rules: $\ln(ab) = \ln a + \ln b$, $\ln(a/b) = \ln a - \ln b$, $\ln(a^k) = k\ln a$.
-Values: $\ln 2 = 0.693$, $\ln 3 = 1.099$.
+Powers of $e$ add when you multiply them: $e^2 \cdot e^3 = e^5$. Logs are powers, so they follow three rules:
+$\ln(ab) = \ln a + \ln b$, $\ln(a/b) = \ln a - \ln b$, $\ln(a^k) = k\ln a$. Values: $\ln 2 = 0.693$, $\ln 3 = 1.099$.
 
 [Using the rules, what is $\ln 6$? (Three decimals.)]{.task}
 
@@ -346,11 +369,51 @@ numberBox("g2-prod", 1.792, 0.002, {
 ```
 ::::
 
-:::: {.screen lesson="3" gate="g2-approx"}
-### A change in the log ≈ the growth rate
+:::: {.screen lesson="3" gate="g2-trap"}
+### No rule for a sum
 
-The derivative of $\ln x$ is $1/x$. So for a small change, $\Delta\ln x \approx \Delta x / x$: **the change in the log is about the growth rate**.
-For exact growth $r$, the log change is $\ln(1 + r)$:
+The rules cover products, ratios and powers. There is **no** rule for the log of a **sum**. Values: $\ln 2 = 0.693$, $\ln 3 = 1.099$,
+$\ln 5 = 1.609$, $\ln 6 = 1.792$.
+
+[What is $\ln(2 + 3)$?]{.task}
+
+```{ojs}
+choice("g2-trap", [
+  {label: "ln 5 = 1.609", ok: true, msg: "Yes: add first, 2 + 3 = 5, then take the log. ln 2 + ln 3 = 1.792 is ln 6, the log of the product."},
+  {label: "ln 2 + ln 3 = 1.792", msg: "That's ln(2 × 3) = ln 6. The sum rule is for products; inside the bracket here is 2 + 3 = 5."},
+  {label: "ln 2 × ln 3 = 0.762", msg: "Logs never multiply like that. Work out the bracket first: 2 + 3 = 5."}
+], {explain: "<b>ln 5 = 1.609</b>: compute 2 + 3 = 5 first. ln 2 + ln 3 = 1.792 would be ln 6."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g2-exact"}
+### A change in the log
+
+The change in a log, $\Delta\ln x_t = \ln x_t - \ln x_{t-1}$, is the log of a ratio (rule for $a/b$): $\ln(x_t/x_{t-1}) = \ln(1 + r)$,
+where $r$ is the growth rate. Times 100 it is in **log points**. A price index (illustrative numbers):
+
+```{ojs}
+dataTable(["t", "Pₜ", "ln Pₜ", "growth (%)"], [[0, 200, "5.2983", "NA"], [1, 206, "5.3279", "3.0"]])
+```
+
+[What is $100 \times (\ln P_1 - \ln P_0)$, in log points? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g2-exact", 2.96, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.005, "3% is the growth rate. Compute the log change itself: 5.3279 − 5.2983, then × 100."],
+          [(x) => Math.abs(x - 0.0296) < 0.0005, "Right difference; now × 100 to get log points."],
+          [(x) => Math.abs(x - 6) < 0.05, "That's the raw change, 206 − 200. Use the ln Pₜ column."]],
+  hint: "100 × (5.3279 − 5.2983).",
+  explain: "100 × (5.3279 − 5.2983) = 100 × 0.0296 = <b>2.96</b> log points, close to the 3% growth rate.",
+  ok: "2.96 log points against 3% growth: the change in a log is about the growth rate."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g2-approx"}
+### How good is "about"?
+
+For a small rate, $\ln(1 + r) \approx r$ (the log curve is close to its tangent line near 1, where its slope is $1/x = 1$). So
+**the change in the log is about the growth rate**. Exactly, the log change for growth $r$ is $100\ln(1 + r)$:
 
 ```{ojs}
 dataTable(["growth (%)", "100·ln(1+r)", "gap"], [[1, 0.995, 0.005], [5, 4.879, 0.12], [10, 9.531, 0.47], [20, 18.232, 1.77], [50, 40.547, 9.45]])
@@ -370,7 +433,8 @@ choice("g2-approx", [
 :::: {.screen lesson="3" gate="g2-sum"}
 ### Growth of a product ≈ sum of growths
 
-Logs turn products into sums, and changes in logs are growth rates. So for $Z = X\cdot Y$: **growth of $Z$ ≈ growth of $X$ + growth of $Y$**.
+For $Z = X\cdot Y$, logs give $\ln Z = \ln X + \ln Y$ at every date, so the changes add: $\Delta\ln Z = \Delta\ln X + \Delta\ln Y$.
+Changes in logs are about growth rates, so **growth of $Z$ ≈ growth of $X$ + growth of $Y$**.
 
 [Money $M$ grows 10% and velocity $V$ grows 2%. By about how many % does spending $M\cdot V$ grow?]{.task}
 
@@ -388,7 +452,8 @@ numberBox("g2-sum", 12, 0.05, {prefix: "%",
 :::: {.screen lesson="3" gate="g2-ratio"}
 ### Growth of a ratio ≈ difference
 
-For a ratio, the logs subtract, so **growth of $X/Y$ ≈ growth of $X$ − growth of $Y$**. Real GDP is nominal GDP divided by prices: $Y = (PY)/P$.
+For a ratio, the logs subtract: $\Delta\ln(X/Y) = \Delta\ln X - \Delta\ln Y$, so **growth of $X/Y$ ≈ growth of $X$ − growth of $Y$**.
+Real GDP is nominal GDP divided by prices: $Y = (PY)/P$.
 
 [Nominal GDP grows 5% and prices grow 3%. About how much does real GDP grow, in %?]{.task}
 
@@ -402,13 +467,38 @@ numberBox("g2-ratio", 2, 0.05, {prefix: "%",
 ```
 ::::
 
+:::: {.screen lesson="3" gate="g2-watch"}
+### Watch: logs, growth rates become sums
+
+A narrated clip (3:19) puts lesson 3 together with fresh, illustrative numbers: one good whose **price** goes **10 → 10.60 (+6%)** and
+**quantity 50 → 52 (+4%)**, so nominal GDP, price × quantity, goes **500 → 551.2 (+10.24%)**. In log points (100 × the change in the
+log), the price grew **5.83** and the quantity **3.92**.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t11-logs-poster.jpg" src="../../../media/t11-logs.mp4">
+Your browser cannot play this video. Narrated clip (3:19), illustrative numbers. Transcript, step by step: (1) Puzzle: a one-good economy; the price rises 6%, from €10 to €10.60, and the quantity 4%, from 50 to 52. Nominal GDP is price × quantity. How fast does it grow? (2) A tempting guess: multiply, 6 × 4 = 24%. Check: 10.60 × 52 = 551.2, and 551.2/500 is up 10.24%, not 24%. Adding, 6 + 4 = 10, comes close. Why does adding work? (3) The natural log of x asks: to what power must e ≈ 2.718 be raised to get x? ln x = a means eᵃ = x. So ln 1 = 0 and ln e = 1. (4) Powers add when you multiply: e² · e³ = e⁵. So the log of a product is the sum of the logs, ln(uv) = ln u + ln v. Example: ln 3 + ln 7 = 1.099 + 1.946 = 3.045 = ln 21. (5) Careful: there is no rule for a sum. ln(3 + 7) = ln 10 = 2.303, not 3.045. (6) A series goes from 100 to 104, 4% growth. Its log goes from 4.6052 to 4.6444; the change × 100 is 3.92 log points, almost exactly 4. (7) Why: Δln xₜ = ln xₜ − ln xₜ₋₁ = ln(xₜ/xₜ₋₁) = ln(1 + r), and when r is small, ln(1 + r) ≈ r. (8) Pause and predict: at 30% growth, is the log change still about 30? (9) No: 100 ln 1.3 = 26.24, 3.76 points short. The approximation is great for a few percent, poor for big rates. (10) Back to the puzzle in logs: ln(PY) = ln P + ln Y, so the changes add, Δln(PY) = Δln P + Δln Y: 5.83 + 3.92 = 9.75, exactly the change in the log of nominal GDP. (11) In percent the sum is only approximate: 10.24 ≈ 6 + 4. For a ratio the logs subtract: quantity = nominal GDP / price, so Δln Y = 9.75 − 5.83 = 3.92. (12) Now you can turn the growth of any product into a sum of growth rates. Next: the quantity equation, MV = PY, becomes an equation for inflation.
+</video>
+
+[After the clip: by how many **log points** did nominal GDP grow? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g2-watch", 9.75, 0.01, {
+  hints: [[(x) => Math.abs(x - 10.24) < 0.01, "10.24 is the growth in percent. In log points, add the two log changes: 5.83 + 3.92."],
+          [(x) => Math.abs(x - 10) < 0.01, "6 + 4 adds the percent growth rates. In log points, add 5.83 and 3.92."],
+          [(x) => Math.abs(x - 22.85) < 0.05 || Math.abs(x - 24) < 0.01, "That multiplies growth rates. Nominal GDP is a product, so its log change is the SUM: 5.83 + 3.92."]],
+  hint: "Δln(PY) = Δln P + Δln Y, in log points: 5.83 + 3.92.",
+  explain: "5.83 + 3.92 = <b>9.75</b> log points, exactly the log change of nominal GDP: 100 × ln(551.2/500) = 9.75.",
+  ok: "5.83 + 3.92 = 9.75: in log points the growth of a product is exactly the sum. In percent, 10.24 ≈ 6 + 4 only approximately."})
+```
+::::
+
 :::: {.screen lesson="3"}
 ### Recap: lesson 3
 
 ```{ojs}
-recap(["ln(ab) = ln a + ln b; ln(a/b) = ln a − ln b.",
-  "Δ ln x ≈ Δx / x: a change in a log is about the growth rate (good for a few %, poor at 50%).",
-  "Growth of a product ≈ sum of growths: 10% + 2% = 12%.",
+recap(["ln x is the power of e (≈ 2.718) that gives x; ln 1 = 0.",
+  "ln(ab) = ln a + ln b; ln(a/b) = ln a − ln b; ln(aᵏ) = k ln a. No rule for ln(a + b).",
+  "Δ ln x = ln(1 + r) ≈ r: a change in a log is about the growth rate (good for a few %, poor at 50%).",
+  "Growth of a product ≈ sum of growths: 10% + 2% = 12% (exact in log points).",
   "Growth of a ratio ≈ difference of growths: 5% − 3% = 2%."])
 ```
 ::::
