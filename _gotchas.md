@@ -161,6 +161,10 @@ tidylearning repo (dates in brackets are from there); add new ones here.
   `aligned`, keep tables ≤ 6 short columns, move `\text{…}` annotations out of the math.
 - `quarto render <one page>` while preview runs can fail with "lstat … quarto-nav.js": stop preview, render, restart.
 
+## Reading check output (2026-12-14)
+- `checks/lib/clipped.mjs` prints each cut screen on its own line *before* `done N errors M`; `errors` counts console errors only.
+  Never judge it by `tail -1`: read the whole output (a build reported "nothing cut" while 3 lab tables were cut; Sonnet's review caught it).
+
 ## Book PDFs (from tidylearning)
 - A book's page offset (printed page vs PDF page) need not be constant across chapters. The first line of a page extracted with
   `pdftotext -f N -l N -layout` shows the printed number: check it for every cite, never trust an offset. (tl 11-28)
