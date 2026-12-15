@@ -460,7 +460,12 @@ window.Quarto = {
   </ul></li>
   <li><a href="#each-term-and-its-sign" id="toc-each-term-and-its-sign" class="nav-link" data-scroll-target="#each-term-and-its-sign">5.2 Each term and its sign</a></li>
   <li><a href="#qty-theory" id="toc-qty-theory" class="nav-link" data-scroll-target="#qty-theory">5.3 From identity to theory</a></li>
-  <li><a href="#measuring-moving-together-the-correlation-coefficient" id="toc-measuring-moving-together-the-correlation-coefficient" class="nav-link" data-scroll-target="#measuring-moving-together-the-correlation-coefficient">6. Measuring “moving together”: the correlation coefficient</a></li>
+  <li><a href="#correlation" id="toc-correlation" class="nav-link" data-scroll-target="#correlation">6. Measuring “moving together”: the correlation coefficient</a>
+  <ul class="collapse">
+  <li><a href="#scatter" id="toc-scatter" class="nav-link" data-scroll-target="#scatter">6.1 A scatter plot and its averages</a></li>
+  </ul></li>
+  <li><a href="#covariance" id="toc-covariance" class="nav-link" data-scroll-target="#covariance">6.2 The covariance: multiply the deviations</a></li>
+  <li><a href="#rho" id="toc-rho" class="nav-link" data-scroll-target="#rho">6.3 The correlation: divide out the spreads</a></li>
   <li><a href="#the-cross-country-evidence-mccandless-and-weber-1995" id="toc-the-cross-country-evidence-mccandless-and-weber-1995" class="nav-link" data-scroll-target="#the-cross-country-evidence-mccandless-and-weber-1995">7. The cross-country evidence: McCandless and Weber (1995)</a></li>
   <li><a href="#short-run-versus-long-run-filtering-the-us-data" id="toc-short-run-versus-long-run-filtering-the-us-data" class="nav-link" data-scroll-target="#short-run-versus-long-run-filtering-the-us-data">8. Short run versus long run: filtering the US data</a></li>
   <li><a href="#when-the-link-disappears-policy-matters" id="toc-when-the-link-disappears-policy-matters" class="nav-link" data-scroll-target="#when-the-link-disappears-policy-matters">9. When the link disappears: policy matters</a></li>
@@ -1896,32 +1901,86 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 </figure>
 </div>
 </section>
-<section id="measuring-moving-together-the-correlation-coefficient" class="level2 step">
-<h2 class="anchored" data-anchor-id="measuring-moving-together-the-correlation-coefficient">6. Measuring “moving together”: the correlation coefficient</h2>
-<p>The evidence below is stated as <strong>correlations</strong>, so we build one from scratch <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017</a>, Appendix B.4, pp.&nbsp;461–462)</span>.</p>
-<p><strong>Step 1: deviations from the average.</strong> For each observation, subtract the average (the <strong>mean</strong>, written with a bar: <span class="math inline">\(\bar\mu\)</span>, <span class="math inline">\(\bar\pi\)</span>). A positive deviation means “above average”.</p>
-<p><strong>Step 2: the covariance.</strong> Multiply the two deviations, row by row, and average the products:</p>
-<p><span class="math display">\[
-\begin{aligned}
-\text{cov}(\mu, \pi) &amp;= \frac{1}{N-1}\\
-&amp;\quad \times \sum_{i=1}^{N} (\mu_i - \bar\mu)(\pi_i - \bar\pi)
-\end{aligned}
-\]</span></p>
-<p><span class="math inline">\(\sum_{i=1}^{N}\)</span> means “add up over the <span class="math inline">\(N\)</span> observations”. A product is <strong>positive</strong> when both are above average or both below (they move together), and <strong>negative</strong> when one is above and the other below. So a positive covariance means “high with high, low with low”. (Dividing by <span class="math inline">\(N - 1\)</span> rather than <span class="math inline">\(N\)</span> is the usual sample convention; it cancels out of the correlation anyway.)</p>
-<p><strong>Step 3: standardise.</strong> The covariance depends on units (percent or fractions give different numbers). Dividing by both <strong>standard deviations</strong> (the typical size of a deviation, <span class="math inline">\(s_\mu = \sqrt{\frac{1}{N-1}\sum_i(\mu_i - \bar\mu)^2}\)</span>, and the same for <span class="math inline">\(\pi\)</span>) removes the units:</p>
-<p><span class="math display">\[
-\begin{aligned}
-\rho &amp;= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}\\
-&amp;= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}
-\end{aligned}
-\]</span></p>
-<p><span class="math inline">\(\rho\)</span> (Greek “rho”) is the <strong>correlation coefficient</strong>. It is always between −1 and 1 and doesn’t change if you rescale a variable <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017, 461</a>)</span>. <span class="math inline">\(\rho = 1\)</span>: all points on an upward-sloping straight line. <span class="math inline">\(\rho = 0\)</span>: no linear relation. <span class="math inline">\(\rho = -1\)</span>: a downward line.</p>
-<p><strong>Minimal example</strong> (illustrative numbers): five countries’ average money growth and inflation, in %.</p>
-<p><strong>Steps 1 and 2: deviations.</strong> Averages: <span class="math inline">\(\bar\mu = 30/5 = 6\)</span>, <span class="math inline">\(\bar\pi = 20/5 = 4\)</span>.</p>
+<section id="correlation" class="level2 step">
+<h2 class="anchored" data-anchor-id="correlation">6. Measuring “moving together”: the correlation coefficient</h2>
+<p>The slides state the cross-country evidence as one number: the correlation between inflation and money growth “is almost one (between 0.92 and 0.96)” <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>)</span>. Before section 7 uses that number, this section builds it by hand, in three steps: the scatter plot and its averages (6.1), the covariance (6.2), and the correlation (6.3). <span class="citation" data-cites="verbeek2017">Verbeek (<a href="#ref-verbeek2017" role="doc-biblioref">2017</a>, Appendix B, pp.&nbsp;460–462)</span> defines these measures for random variables, as expected values; the versions here are computed from a table of data, the <strong>sample</strong> versions <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017</a>, ch.&nbsp;2, p.&nbsp;10)</span>.</p>
+<section id="scatter" class="level3">
+<h3 class="anchored" data-anchor-id="scatter">6.1 A scatter plot and its averages</h3>
+<div class="mcq" data-answer="3" data-kind="Predict">
+<p>Five countries (illustrative numbers). In which table do money growth and inflation <strong>move together</strong> most clearly?</p>
+<ul>
+<li>A: μ = 2, 4, 6, 8, 10 and π = 8, 5, 4, 2, 1</li>
+<li>B: μ = 2, 4, 6, 8, 10 and π = 4, 1, 8, 5, 2</li>
+<li>C: μ = 2, 4, 6, 8, 10 and π = 1, 2, 4, 5, 8</li>
+<li>D: you can’t say without knowing which country is which</li>
+</ul>
+<div class="explain">
+<p><strong>C</strong>: the country with more money growth always has more inflation. In A they move in <strong>opposite</strong> directions (high μ with low π), and in B there is no pattern. This section turns “move together” into one number between −1 and 1, and scores all three tables with it (6.3).</p>
+</div>
+</div>
+<p>Table C is our running example. Each country has an average money growth rate <span class="math inline">\(\mu_i\)</span> and an average inflation rate <span class="math inline">\(\pi_i\)</span> (in %), where <span class="math inline">\(i = 1, \dots, 5\)</span> numbers the countries.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>country</th>
+<th>country <span class="math inline">\(i\)</span></th>
+<th><span class="math inline">\(\mu_i\)</span></th>
+<th><span class="math inline">\(\pi_i\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>6</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>8</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>10</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Illustrative numbers, in % per year.</span></p>
+<p><strong>Step 1: draw it.</strong> A <strong>scatter plot</strong> puts one dot per country: money growth along the horizontal axis, inflation up the vertical axis (<a href="#fig-corr-rect" class="quarto-xref">Figure&nbsp;7</a> in 6.3 draws it; for now, sketch the five dots on paper). Dots that climb from bottom left to top right mean “more money growth goes with more inflation”.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Basics: the sum sign <span class="math inline">\(\Sigma\)</span> and the average
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The sum sign.</strong> <span class="math inline">\(\sum_{i=1}^{N} x_i\)</span> (the Greek capital sigma) is shorthand for “add up <span class="math inline">\(x_i\)</span> as <span class="math inline">\(i\)</span> runs from 1 to <span class="math inline">\(N\)</span>”: <span class="math inline">\(\sum_{i=1}^{3} x_i = x_1 + x_2 + x_3\)</span>. The letter <span class="math inline">\(i\)</span> is the <strong>summation index</strong>: it only counts <span class="citation" data-cites="chiang2005">(<a href="#ref-chiang2005" role="doc-biblioref">Chiang and Wainwright 2005</a>, ch.&nbsp;4, pp.&nbsp;56–57)</span>. For our table, <span class="math inline">\(N = 5\)</span> and <span class="math inline">\(\sum_{i=1}^{5} \mu_i = 2 + 4 + 6 + 8 + 10 = 30\)</span>.</p>
+<p><strong>The average</strong> (or <strong>mean</strong>) is the sum divided by how many numbers there are. A bar on top marks it:</p>
+<p><span id="eq-mean"><span class="math display">\[
+\bar\mu = \frac{1}{N}\sum_{i=1}^{N} \mu_i, \qquad \bar\pi = \frac{1}{N}\sum_{i=1}^{N} \pi_i
+\tag{15}\]</span></span></p>
+<p>Here <span class="math inline">\(\bar\mu = 30/5 = 6\)</span> and <span class="math inline">\(\bar\pi = (1 + 2 + 4 + 5 + 8)/5 = 20/5 = 4\)</span>. The average is the “typical” country: half the story of a cloud of dots is <strong>where</strong> it sits, and the average says that.</p>
+</div>
+</div>
+<p><strong>Step 2: draw the averages.</strong> A vertical line at <span class="math inline">\(\bar\mu = 6\)</span> and a horizontal line at <span class="math inline">\(\bar\pi = 4\)</span> cross at the point <span class="math inline">\((6, 4)\)</span> and cut the plot into four <strong>quadrants</strong> (quarters). A dot in the top right is above average in both; bottom left, below average in both; the other two quadrants mix “above” with “below”.</p>
+<p><strong>Step 3: deviations.</strong> For each country, subtract the average. The <strong>deviation</strong> <span class="math inline">\(\mu_i - \bar\mu\)</span> says how far, and on which side, country <span class="math inline">\(i\)</span> is from the typical country: positive means above average.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(i\)</span></th>
 <th><span class="math inline">\(\mu_i\)</span></th>
 <th><span class="math inline">\(\pi_i\)</span></th>
 <th><span class="math inline">\(\mu_i - \bar\mu\)</span></th>
@@ -1968,84 +2027,373 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 <td><strong>sum</strong></td>
 <td>30</td>
 <td>20</td>
-<td>0</td>
-<td>0</td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Products and squares.</strong> Same five countries, in the same order. “prod.” is <span class="math inline">\((\mu_i - \bar\mu)(\pi_i - \bar\pi)\)</span>; the other two columns are the squared deviations; the last row holds the sums.</p>
+<p><span class="small"><span class="math inline">\(\bar\mu = 6\)</span>, <span class="math inline">\(\bar\pi = 4\)</span> (<a href="#eq-mean" class="quarto-xref">Equation&nbsp;15</a>). Deviations: <span class="math inline">\(\mu_i - \bar\mu\)</span> and <span class="math inline">\(\pi_i - \bar\pi\)</span>.</span></p>
+<p>The deviations always add up to zero: the countries above average exactly balance those below. (In symbols, <span class="math inline">\(\sum_i(\mu_i - \bar\mu) = \sum_i \mu_i - N\bar\mu = 30 - 5 \times 6 = 0\)</span>.) So the deviations alone can’t measure anything; the next step multiplies them.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Math</th>
+<th>Economics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x_i\)</span>, <span class="math inline">\(y_i\)</span>, <span class="math inline">\(i = 1, \dots, N\)</span></td>
+<td>money growth <span class="math inline">\(\mu_i\)</span> and inflation <span class="math inline">\(\pi_i\)</span> of country <span class="math inline">\(i\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\bar x\)</span>, <span class="math inline">\(\bar y\)</span></td>
+<td>the average country’s money growth and inflation</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(x_i - \bar x &gt; 0\)</span></td>
+<td>country <span class="math inline">\(i\)</span> prints money faster than the typical country</td>
+</tr>
+</tbody>
+</table>
+<div class="mcq" data-answer="2">
+<p>Country 4 has <span class="math inline">\(\mu_4 - \bar\mu = 2\)</span> and <span class="math inline">\(\pi_4 - \bar\pi = 1\)</span>. Where is its dot?</p>
+<ul>
+<li>Bottom left: below average in both</li>
+<li>Top right: above average in both</li>
+<li>Bottom right: more money growth than average, less inflation</li>
+<li>On the crossing point of the two average lines</li>
+</ul>
+<div class="explain">
+<p>Both deviations are positive, so country 4 is above average in money growth <strong>and</strong> in inflation: the top-right quadrant. Country 3, with both deviations 0, is the one on the crossing point.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="covariance" class="level3 step">
+<h3 class="anchored" data-anchor-id="covariance">6.2 The covariance: multiply the deviations</h3>
+<p><strong>Step 4: multiply the two deviations, country by country.</strong> The sign of the product tells you the quadrant:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>prod.</th>
+<th><span class="math inline">\(\mu_i - \bar\mu\)</span></th>
+<th><span class="math inline">\(\pi_i - \bar\pi\)</span></th>
+<th>product</th>
+<th>quadrant</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+</td>
+<td>+</td>
+<td>+</td>
+<td>top right</td>
+</tr>
+<tr class="even">
+<td>−</td>
+<td>−</td>
+<td>+</td>
+<td>bottom left</td>
+</tr>
+<tr class="odd">
+<td>+</td>
+<td>−</td>
+<td>−</td>
+<td>bottom right</td>
+</tr>
+<tr class="even">
+<td>−</td>
+<td>+</td>
+<td>−</td>
+<td>top left</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Product <span class="math inline">\(= (\mu_i - \bar\mu)(\pi_i - \bar\pi)\)</span>. A minus times a minus is a plus.</span></p>
+<p>So the product is <strong>positive</strong> when a country is on the same side of both averages (“high with high, low with low”) and <strong>negative</strong> when it is on opposite sides. On the plot, each product is the <strong>area of a rectangle</strong> with one corner at the dot and the other at the crossing point <span class="math inline">\((\bar\mu, \bar\pi)\)</span>, counted as plus in the top-right and bottom-left quadrants and minus in the other two (<a href="#fig-corr-rect" class="quarto-xref">Figure&nbsp;7</a> in 6.3 shades them). Big rectangles come from dots far from the average in both directions.</p>
+<p>For our five countries:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(i\)</span></th>
+<th><span class="math inline">\(\mu_i - \bar\mu\)</span></th>
+<th><span class="math inline">\(\pi_i - \bar\pi\)</span></th>
+<th>product</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>−4</td>
+<td>−3</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>−2</td>
+<td>−2</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>4</td>
+<td>4</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td><strong>sum</strong></td>
+<td></td>
+<td></td>
+<td><strong>34</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">product <span class="math inline">\(= (\mu_i - \bar\mu)(\pi_i - \bar\pi)\)</span>, e.g.&nbsp;country 1: <span class="math inline">\((-4)(-3) = 12\)</span>.</span></p>
+<p>Every product is ≥ 0: each country is on the same side of both averages.</p>
+<p><strong>Step 5: average the products.</strong> That average is the <strong>covariance</strong> of <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\pi\)</span>, the sample version of the definition in <span class="citation" data-cites="verbeek2017">Verbeek (<a href="#ref-verbeek2017" role="doc-biblioref">2017</a>, Appendix B.4, p.&nbsp;461)</span>:</p>
+<p><span id="eq-cov"><span class="math display">\[
+\text{cov}(\mu, \pi) = \frac{1}{N-1}\sum_{i=1}^{N} (\mu_i - \bar\mu)(\pi_i - \bar\pi)
+\tag{16}\]</span></span></p>
+<p>In words: the typical product of the two deviations. Each term:</p>
+<ul>
+<li><span class="math inline">\((\mu_i - \bar\mu)(\pi_i - \bar\pi)\)</span>: one country’s rectangle, positive if it is “high with high” or “low with low”;</li>
+<li><span class="math inline">\(\sum_{i=1}^{N}\)</span>: add up the rectangles, so pluses and minuses can cancel;</li>
+<li><span class="math inline">\(\frac{1}{N-1}\)</span>: turn the total into an average. Dividing by <span class="math inline">\(N - 1 = 4\)</span> rather than <span class="math inline">\(N = 5\)</span> gives what <span class="citation" data-cites="verbeek2017">Verbeek (<a href="#ref-verbeek2017" role="doc-biblioref">2017</a>, ch.&nbsp;2, p.&nbsp;10)</span> calls the <strong>sample covariance</strong>; this page uses it throughout. (Roughly why: the deviations must add up to zero, step 3, so only <span class="math inline">\(N - 1\)</span> of them are free.) It makes no difference to the correlation in 6.3, where it cancels.</li>
+</ul>
+<p>Here <span class="math inline">\(\text{cov}(\mu, \pi) = 34/4 = 8.5\)</span>. <strong>Positive</strong>: money growth and inflation tend to be high together and low together. A negative covariance would mean the opposite; a covariance near zero, no tendency either way (the pluses and minuses cancel).</p>
+<div class="numq" data-answer="8.5" data-tol="0.01">
+<p>Using <a href="#eq-cov" class="quarto-xref">Equation&nbsp;16</a> and the product column (sum 34, five countries), what is <span class="math inline">\(\text{cov}(\mu, \pi)\)</span>?</p>
+<div class="explain">
+<p><span class="math inline">\(\text{cov} = 34/(5 - 1) = 34/4 = 8.5\)</span>. (Dividing by 5 gives 6.8, the version with <span class="math inline">\(N\)</span>; the sign and the conclusion are the same.)</p>
+</div>
+</div>
+<p><strong>But the size of the covariance means nothing on its own.</strong> Suppose inflation is measured as a fraction (0.01 for 1%) instead of in percent. Nothing about the countries changed, yet every <span class="math inline">\(\pi\)</span> deviation is 100 times smaller, so every product and the covariance are too:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\pi\)</span> in</th>
+<th><span class="math inline">\(\sum\)</span> prod.</th>
+<th>cov</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>percent</td>
+<td>34</td>
+<td>8.5</td>
+</tr>
+<tr class="even">
+<td>fractions</td>
+<td>0.34</td>
+<td>0.085</td>
+</tr>
+<tr class="odd">
+<td>% doubled</td>
+<td>68</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Percent: <span class="math inline">\(\pi\)</span> = 1, 2, 4, 5, 8. Fractions: 0.01, 0.02, 0.04, 0.05, 0.08. Doubled: 2, 4, 8, 10, 16. cov <span class="math inline">\(= \sum\)</span> prod. <span class="math inline">\(/(N - 1)\)</span> (<a href="#eq-cov" class="quarto-xref">Equation&nbsp;16</a>), <span class="math inline">\(N = 5\)</span>; <span class="math inline">\(\mu\)</span> unchanged.</span></p>
+<p>The third row doubles every inflation rate: the dots climb twice as steeply but lie just as tightly along their line, and the covariance doubles. In general, rescaling multiplies the covariance by the same factors: <span class="math inline">\(\text{cov}(a\mu, c\pi) = a\,c\,\text{cov}(\mu, \pi)\)</span> <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017</a>, Appendix B.4, p.&nbsp;461)</span>.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake: “a bigger covariance means a tighter link”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The covariance mixes two things: how tightly the dots follow a line, and how spread out each variable is (and in which units). Table C in percent has covariance 8.5; the same table in fractions has 0.085; doubled, 17. The link is equally tight in all three. Only the <strong>sign</strong> of the covariance can be read directly. To compare strength, divide out the spreads: that is 6.3.</p>
+</div>
+</div>
+</section>
+<section id="rho" class="level3 step">
+<h3 class="anchored" data-anchor-id="rho">6.3 The correlation: divide out the spreads</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Basics: variance and standard deviation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>How spread out is a variable? Square each deviation (so that minus and plus both count as distance) and average the squares. That is the <strong>variance</strong>, the covariance of a variable with itself (the sample version of <span class="citation" data-cites="verbeek2017">Verbeek (<a href="#ref-verbeek2017" role="doc-biblioref">2017</a>, Appendix B.3, p.&nbsp;460)</span>):</p>
+<p><span id="eq-sd"><span class="math display">\[
+s_\mu^2 = \frac{1}{N-1}\sum_{i=1}^{N} (\mu_i - \bar\mu)^2, \qquad s_\mu = \sqrt{s_\mu^2}
+\tag{17}\]</span></span></p>
+<p>Its square root <span class="math inline">\(s_\mu\)</span> is the <strong>standard deviation</strong>: the typical size of a deviation, in the same units as <span class="math inline">\(\mu\)</span> itself (percent here). The same for <span class="math inline">\(\pi\)</span>, with <span class="math inline">\(s_\pi\)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(i\)</span></th>
+<th><span class="math inline">\(\mu_i - \bar\mu\)</span></th>
 <th><span class="math inline">\((\mu_i - \bar\mu)^2\)</span></th>
+<th><span class="math inline">\(\pi_i - \bar\pi\)</span></th>
 <th><span class="math inline">\((\pi_i - \bar\pi)^2\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>12</td>
+<td>1</td>
+<td>−4</td>
 <td>16</td>
+<td>−3</td>
 <td>9</td>
 </tr>
 <tr class="even">
+<td>2</td>
+<td>−2</td>
 <td>4</td>
-<td>4</td>
+<td>−2</td>
 <td>4</td>
 </tr>
 <tr class="odd">
+<td>3</td>
+<td>0</td>
 <td>0</td>
 <td>0</td>
 <td>0</td>
 </tr>
 <tr class="even">
+<td>4</td>
 <td>2</td>
 <td>4</td>
 <td>1</td>
+<td>1</td>
 </tr>
 <tr class="odd">
+<td>5</td>
+<td>4</td>
 <td>16</td>
-<td>16</td>
+<td>4</td>
 <td>16</td>
 </tr>
 <tr class="even">
-<td><strong>34</strong></td>
+<td><strong>sum</strong></td>
+<td></td>
 <td><strong>40</strong></td>
+<td></td>
 <td><strong>30</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Every product is ≥ 0: each country is on the same side of both averages.</p>
+<p><span class="small">Squares of the deviations from 6.1.</span></p>
+<p>So <span class="math inline">\(s_\mu^2 = 40/4 = 10\)</span> and <span class="math inline">\(s_\mu = \sqrt{10} = 3.162\)</span> points; <span class="math inline">\(s_\pi^2 = 30/4 = 7.5\)</span> and <span class="math inline">\(s_\pi = \sqrt{7.5} = 2.739\)</span> points. Money growth is a little more spread out across the five countries than inflation.</p>
+</div>
+</div>
+<p><strong>Step 6: divide the covariance by both standard deviations.</strong> The result is the <strong>correlation coefficient</strong> <span class="math inline">\(\rho\)</span> (Greek “rho”) <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017</a>, Appendix B.4, p.&nbsp;461)</span>:</p>
+<p><span id="eq-corr"><span class="math display">\[
+\rho = \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}
+\tag{18}\]</span></span></p>
+<ul>
+<li>The numerator says <strong>in which direction</strong> the two move together (its sign) and is measured in “percent × percent”.</li>
+<li>The denominator is also in “percent × percent”, so the units cancel: <span class="math inline">\(\rho\)</span> is a pure number.</li>
+<li>Dividing by the spreads removes exactly the part of the covariance that came from units or spread, leaving only how tightly the dots follow a straight line.</li>
+</ul>
+<p>For table C:</p>
+<p><span class="math display">\[
+\rho = \frac{8.5}{3.162 \times 2.739} = \frac{8.5}{8.660} = 0.98
+\]</span></p>
+<p><strong>A shortcut with the sums.</strong> Each of cov, <span class="math inline">\(s_\mu^2\)</span> and <span class="math inline">\(s_\pi^2\)</span> divides a sum by <span class="math inline">\(N - 1\)</span>. Write them out in <a href="#eq-corr" class="quarto-xref">Equation&nbsp;18</a>:</p>
+<p><span id="eq-corr-sums"><span class="math display">\[
+\begin{aligned}
+\rho &amp;= \frac{\frac{1}{N-1}\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\frac{1}{N-1}\sum_i (\mu_i - \bar\mu)^2}\;\sqrt{\frac{1}{N-1}\sum_i (\pi_i - \bar\pi)^2}}\\
+&amp;= \frac{\frac{1}{N-1}\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\frac{1}{N-1}\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}\\
+&amp;= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sqrt{\sum_i (\mu_i - \bar\mu)^2\,\sum_i (\pi_i - \bar\pi)^2}}
+\end{aligned}
+\tag{19}\]</span></span></p>
+<p>The second line uses <span class="math inline">\(\sqrt{a}\sqrt{b} = \sqrt{ab}\)</span> and <span class="math inline">\(\sqrt{1/(N-1)}\sqrt{1/(N-1)} = 1/(N-1)\)</span>; the third cancels <span class="math inline">\(1/(N-1)\)</span> from top and bottom. So you only need the three column sums: <strong>products</strong>, <strong>squares of <span class="math inline">\(\mu\)</span></strong>, <strong>squares of <span class="math inline">\(\pi\)</span></strong>.</p>
 <div class="numq" data-answer="0.98" data-tol="0.006">
-<p>Use the column sums: <span class="math inline">\(\rho = 34/\sqrt{40 \times 30} = {}\)</span>? (Two decimals.)</p>
+<p>Use <a href="#eq-corr-sums" class="quarto-xref">Equation&nbsp;19</a> with the column sums 34, 40 and 30: <span class="math inline">\(\rho = 34/\sqrt{40 \times 30} = {}\)</span>? (Two decimals.)</p>
 <div class="explain">
-<p><span class="math inline">\(\rho = 34/\sqrt{1200} = 34/34.64 = 0.98\)</span>. Almost a straight line: the same strength as McCandless and Weber’s result.</p>
+<p><span class="math inline">\(\rho = 34/\sqrt{1200} = 34/34.64 = 0.98\)</span>, the same as <span class="math inline">\(8.5/(3.162 \times 2.739)\)</span>. Almost a straight upward line: as strong as McCandless and Weber’s result in section 7.</p>
 </div>
 </div>
-</section>
-<section id="the-cross-country-evidence-mccandless-and-weber-1995" class="level2 step">
-<h2 class="anchored" data-anchor-id="the-cross-country-evidence-mccandless-and-weber-1995">7. The cross-country evidence: McCandless and Weber (1995)</h2>
-<p><span class="citation" data-cites="mccandless1995">McCandless and Weber (<a href="#ref-mccandless1995" role="doc-biblioref">1995</a>)</span> took data on inflation, output and several measures of money for <strong>110 countries over 30 years</strong> <span class="citation" data-cites="lagoa2025 walsh2017">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>; <a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017, 1</a>)</span>. For each country they used <strong>long-run averages</strong> over the 30 years. Their first main conclusion: the correlation between inflation and money growth is <strong>almost 1, between 0.92 and 0.96</strong> depending on the money definition. Many studies with other samples agree <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017, 1–2</a>)</span>.</p>
-<p><strong>Why many countries and long averages?</strong> Averaging over 30 years washes out the short-run ups and downs. Comparing 110 countries means the result can’t hinge on “unique, country-specific events”, such as how one central bank happened to run its policy <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017, 1</a>)</span>.</p>
-<p>The widget below is a <strong>simulated</strong> version (not their data) with the same structure: each dot is a country, and its inflation is <span class="math inline">\(\pi = \mu - g + \text{other factors}\)</span>. The dashed line is the 45° line shifted down by average real growth (3%), the quantity theory’s prediction.</p>
+<p><strong>How to read <span class="math inline">\(\rho\)</span>:</strong></p>
+<ul>
+<li>It is <strong>always between −1 and 1</strong> <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017</a>, Appendix B.4, p.&nbsp;461)</span>.</li>
+<li><span class="math inline">\(\rho = 1\)</span>: all dots on one <strong>upward-sloping straight line</strong> (for example <span class="math inline">\(\pi_i = a\,\mu_i + b\)</span> with <span class="math inline">\(a &gt; 0\)</span>; <span class="citation" data-cites="verbeek2017">Verbeek (<a href="#ref-verbeek2017" role="doc-biblioref">2017, 462</a>)</span> states this case). By the same logic, <span class="math inline">\(\rho = -1\)</span>: all on one downward-sloping line. <span class="math inline">\(\rho = 0\)</span>: no <strong>linear</strong> relation, the pluses and minuses cancel (the covariance is “a measure of linear dependence” <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017, 461</a>)</span>).</li>
+<li>It <strong>doesn’t change if you rescale</strong> a variable <span class="citation" data-cites="verbeek2017">(<a href="#ref-verbeek2017" role="doc-biblioref">Verbeek 2017, 461</a>)</span> (percent or fractions, doubled or not). From 6.2, <span class="math inline">\(\text{cov}(a\mu, c\pi) = a\,c\,\text{cov}\)</span>, and the standard deviations scale by <span class="math inline">\(a\)</span> and <span class="math inline">\(c\)</span> too (for <span class="math inline">\(a, c &gt; 0\)</span>), so the ratio is unchanged. Check with the doubled row of 6.2: <span class="math inline">\(17/(3.162 \times 5.477) = 0.98\)</span>.</li>
+</ul>
+<p>The Predict question’s tables score: C <span class="math inline">\(0.98\)</span>, A (the same numbers, inflation in reverse order) <span class="math inline">\(-0.98\)</span>, B <span class="math inline">\(0\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>table</th>
+<th><span class="math inline">\(\pi_1, \dots, \pi_5\)</span></th>
+<th><span class="math inline">\(\sum\)</span> products</th>
+<th><span class="math inline">\(\rho\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C</td>
+<td>1, 2, 4, 5, 8</td>
+<td>34</td>
+<td>0.98</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>8, 5, 4, 2, 1</td>
+<td>−34</td>
+<td>−0.98</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>4, 1, 8, 5, 2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(\mu = 2, 4, 6, 8, 10\)</span> in all three. <span class="math inline">\(\rho = \sum\)</span> products <span class="math inline">\(/\sqrt{40 \times 30}\)</span> (<a href="#eq-corr-sums" class="quarto-xref">Equation&nbsp;19</a>): the squares do not depend on the order.</span></p>
+<p><strong>Two warnings, both visible in <a href="#fig-corr-rect" class="quarto-xref">Figure&nbsp;7</a>.</strong></p>
+<ol type="1">
+<li><strong>Only straight lines count.</strong> Let inflation be <span class="math inline">\(\pi_i = (\mu_i - 6)^2\)</span>: 16, 4, 0, 4, 16. Inflation is fully determined by money growth, yet the rectangles of countries 1 and 5 (<span class="math inline">\(-32\)</span> and <span class="math inline">\(+32\)</span>) and of 2 and 4 (<span class="math inline">\(+8\)</span> and <span class="math inline">\(-8\)</span>) cancel exactly: <span class="math inline">\(\rho = 0\)</span>. “No correlation” means “no straight-line relation”, not “no relation”.</li>
+<li><strong>One country can move <span class="math inline">\(\rho\)</span> a lot.</strong> Lower country 5’s inflation from 8 to 0 in the figure: its rectangle flips to the negative side, the average <span class="math inline">\(\bar\pi\)</span> falls to 2.4, and <span class="math inline">\(\rho\)</span> drops from 0.98 to 0.08. Section 7 meets this in real data: the cross-country correlation leans on a few very-high-money-growth countries.</li>
+</ol>
 <div class="widget">
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="1022" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1021;"><span id="cb5-1022"><a href="#cb5-1022" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {rng<span class="op">,</span> randn<span class="op">,</span> corr<span class="op">,</span> movingAvg<span class="op">,</span> moneySim} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
-<span id="cb5-1023"><a href="#cb5-1023" aria-hidden="true" tabindex="-1"></a>viewof noise <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">30</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Other factors (noise, % points)"</span>})</span>
-<span id="cb5-1024"><a href="#cb5-1024" aria-hidden="true" tabindex="-1"></a>viewof lowOnly <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">toggle</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Only countries with μ &lt; 10%"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="kw">false</span>})</span>
-<span id="cb5-1025"><a href="#cb5-1025" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> {</span>
-<span id="cb5-1026"><a href="#cb5-1026" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> u <span class="op">=</span> <span class="fu">rng</span>(<span class="dv">7</span>)<span class="op">,</span> z <span class="op">=</span> <span class="fu">randn</span>(u)<span class="op">;</span></span>
-<span id="cb5-1027"><a href="#cb5-1027" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">110</span>)<span class="op">.</span><span class="fu">map</span>(i <span class="kw">=&gt;</span> {</span>
-<span id="cb5-1028"><a href="#cb5-1028" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> m <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="dv">1</span> <span class="op">+</span> <span class="fl">3.2</span> <span class="op">*</span> <span class="fu">u</span>())<span class="op">;</span>            <span class="co">// money growth: mostly low, a few very high</span></span>
-<span id="cb5-1029"><a href="#cb5-1029" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gg <span class="op">=</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> <span class="fu">z</span>()<span class="op">;</span></span>
-<span id="cb5-1030"><a href="#cb5-1030" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> e <span class="op">=</span> <span class="fu">z</span>()<span class="op">;</span></span>
-<span id="cb5-1031"><a href="#cb5-1031" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {m<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> m <span class="op">-</span> gg <span class="op">+</span> noise <span class="op">*</span> e}<span class="op">;</span></span>
-<span id="cb5-1032"><a href="#cb5-1032" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
-<span id="cb5-1033"><a href="#cb5-1033" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-1034"><a href="#cb5-1034" aria-hidden="true" tabindex="-1"></a>shown <span class="op">=</span> lowOnly <span class="op">?</span> countries<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">m</span> <span class="op">&lt;</span> <span class="dv">10</span>) <span class="op">:</span> countries</span>
-<span id="cb5-1035"><a href="#cb5-1035" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="fu">corr</span>(shown<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">m</span>)<span class="op">,</span> shown<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="1222" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1221;"><span id="cb5-1222"><a href="#cb5-1222" aria-hidden="true" tabindex="-1"></a>viewof c6pi <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">form</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">.</span><span class="fu">map</span>((v<span class="op">,</span> i) <span class="kw">=&gt;</span></span>
+<span id="cb5-1223"><a href="#cb5-1223" aria-hidden="true" tabindex="-1"></a>  Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">16</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> v<span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="vs">`Country </span><span class="sc">${</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="vs">: π (%)`</span>})))</span>
+<span id="cb5-1224"><a href="#cb5-1224" aria-hidden="true" tabindex="-1"></a>c6mu <span class="op">=</span> [<span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">10</span>]</span>
+<span id="cb5-1225"><a href="#cb5-1225" aria-hidden="true" tabindex="-1"></a>c6 <span class="op">=</span> {</span>
+<span id="cb5-1226"><a href="#cb5-1226" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> n <span class="op">=</span> <span class="dv">5</span><span class="op">,</span> mb <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(c6mu)<span class="op">,</span> pb <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(c6pi)<span class="op">;</span></span>
+<span id="cb5-1227"><a href="#cb5-1227" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> c6mu<span class="op">.</span><span class="fu">map</span>((m<span class="op">,</span> i) <span class="kw">=&gt;</span> ({<span class="dt">i</span><span class="op">:</span> i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> m<span class="op">,</span> <span class="dt">p</span><span class="op">:</span> c6pi[i]<span class="op">,</span> <span class="dt">dm</span><span class="op">:</span> m <span class="op">-</span> mb<span class="op">,</span> <span class="dt">dp</span><span class="op">:</span> c6pi[i] <span class="op">-</span> pb<span class="op">,</span> <span class="dt">pr</span><span class="op">:</span> (m <span class="op">-</span> mb) <span class="op">*</span> (c6pi[i] <span class="op">-</span> pb)}))<span class="op">;</span></span>
+<span id="cb5-1228"><a href="#cb5-1228" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> S <span class="op">=</span> d3<span class="op">.</span><span class="fu">sum</span>(rows<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pr</span>)<span class="op">,</span> Sm <span class="op">=</span> d3<span class="op">.</span><span class="fu">sum</span>(rows<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">dm</span> <span class="op">**</span> <span class="dv">2</span>)<span class="op">,</span> Sp <span class="op">=</span> d3<span class="op">.</span><span class="fu">sum</span>(rows<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">dp</span> <span class="op">**</span> <span class="dv">2</span>)<span class="op">;</span></span>
+<span id="cb5-1229"><a href="#cb5-1229" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {rows<span class="op">,</span> mb<span class="op">,</span> pb<span class="op">,</span> S<span class="op">,</span> <span class="dt">cov</span><span class="op">:</span> S <span class="op">/</span> (n <span class="op">-</span> <span class="dv">1</span>)<span class="op">,</span> <span class="dt">rho</span><span class="op">:</span> Sp <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">?</span> S <span class="op">/</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(Sm <span class="op">*</span> Sp) <span class="op">:</span> <span class="kw">NaN</span>}<span class="op">;</span></span>
+<span id="cb5-1230"><a href="#cb5-1230" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-1231"><a href="#cb5-1231" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`**average π = </span><span class="sc">${</span>c6<span class="op">.</span><span class="at">pb</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs"> · Σ products = </span><span class="sc">${</span>c6<span class="op">.</span><span class="at">S</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs"> · cov = </span><span class="sc">${</span>c6<span class="op">.</span><span class="at">cov</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs"> · ρ = </span><span class="sc">${</span><span class="pp">isNaN</span>(c6<span class="op">.</span><span class="at">rho</span>) <span class="op">?</span> <span class="st">"undefined (no spread in π)"</span> <span class="op">:</span> c6<span class="op">.</span><span class="at">rho</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">**`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -2070,21 +2418,7 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-5-4" data-nodetype="declaration">
-
-</div>
-</div>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<div id="ojs-cell-5-5" data-nodetype="declaration">
-
-</div>
-</div>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<div id="ojs-cell-5-6" data-nodetype="declaration">
+<div id="ojs-cell-5-4" data-nodetype="expression">
 
 </div>
 </div>
@@ -2093,30 +2427,168 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb6" data-startfrom="1039" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1038;"><span id="cb6-1039"><a href="#cb6-1039" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb6-1040"><a href="#cb6-1040" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
-<span id="cb6-1041"><a href="#cb6-1041" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Average money growth μ (%) →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Average inflation π (%)"</span>}<span class="op">,</span></span>
-<span id="cb6-1042"><a href="#cb6-1042" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb6-1043"><a href="#cb6-1043" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(shown<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"m"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">3.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.7</span>})<span class="op">,</span></span>
-<span id="cb6-1044"><a href="#cb6-1044" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="dv">3</span>]<span class="op">,</span> [lowOnly <span class="op">?</span> <span class="dv">10</span> <span class="op">:</span> <span class="dv">90</span><span class="op">,</span> lowOnly <span class="op">?</span> <span class="dv">7</span> <span class="op">:</span> <span class="dv">87</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
-<span id="cb6-1045"><a href="#cb6-1045" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([lowOnly <span class="op">?</span> [<span class="dv">7</span><span class="op">,</span> <span class="dv">9</span>] <span class="op">:</span> [<span class="dv">62</span><span class="op">,</span> <span class="dv">80</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="st">"π = μ − 3"</span>]<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#e8590c"</span>})</span>
-<span id="cb6-1046"><a href="#cb6-1046" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb6-1047"><a href="#cb6-1047" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb6" data-startfrom="1237" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1236;"><span id="cb6-1237"><a href="#cb6-1237" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb6-1238"><a href="#cb6-1238" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">340</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb6-1239"><a href="#cb6-1239" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"money growth μ (%) →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">12</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ inflation π (%)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">16</span>]}<span class="op">,</span></span>
+<span id="cb6-1240"><a href="#cb6-1240" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb6-1241"><a href="#cb6-1241" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">rect</span>(c6<span class="op">.</span><span class="at">rows</span><span class="op">,</span> {<span class="dt">x1</span><span class="op">:</span> d <span class="kw">=&gt;</span> c6<span class="op">.</span><span class="at">mb</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"m"</span><span class="op">,</span> <span class="dt">y1</span><span class="op">:</span> d <span class="kw">=&gt;</span> c6<span class="op">.</span><span class="at">pb</span><span class="op">,</span> <span class="dt">y2</span><span class="op">:</span> <span class="st">"p"</span><span class="op">,</span></span>
+<span id="cb6-1242"><a href="#cb6-1242" aria-hidden="true" tabindex="-1"></a>      <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pr</span> <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">?</span> <span class="st">"#2f9e44"</span> <span class="op">:</span> <span class="st">"#e03131"</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pr</span> <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">?</span> <span class="st">"#2f9e44"</span> <span class="op">:</span> <span class="st">"#e03131"</span>})<span class="op">,</span></span>
+<span id="cb6-1243"><a href="#cb6-1243" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([c6<span class="op">.</span><span class="at">mb</span>]<span class="op">,</span> {<span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"currentColor"</span><span class="op">,</span> <span class="dt">strokeOpacity</span><span class="op">:</span> <span class="fl">0.7</span>})<span class="op">,</span></span>
+<span id="cb6-1244"><a href="#cb6-1244" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([c6<span class="op">.</span><span class="at">pb</span>]<span class="op">,</span> {<span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"currentColor"</span><span class="op">,</span> <span class="dt">strokeOpacity</span><span class="op">:</span> <span class="fl">0.7</span>})<span class="op">,</span></span>
+<span id="cb6-1245"><a href="#cb6-1245" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(c6<span class="op">.</span><span class="at">rows</span><span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"m"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"p"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">5</span>})<span class="op">,</span></span>
+<span id="cb6-1246"><a href="#cb6-1246" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>(c6<span class="op">.</span><span class="at">rows</span><span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"m"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"p"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>d<span class="op">.</span><span class="at">i</span><span class="sc">}</span><span class="vs">`</span><span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="dv">10</span><span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> <span class="op">-</span><span class="dv">8</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"currentColor"</span>})<span class="op">,</span></span>
+<span id="cb6-1247"><a href="#cb6-1247" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([[c6<span class="op">.</span><span class="at">mb</span><span class="op">,</span> <span class="fl">15.5</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="vs">`mean μ = </span><span class="sc">${</span>c6<span class="op">.</span><span class="at">mb</span><span class="sc">}</span><span class="vs">`</span>]<span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="dv">30</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"currentColor"</span>})<span class="op">,</span></span>
+<span id="cb6-1248"><a href="#cb6-1248" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([[<span class="fl">11.5</span><span class="op">,</span> c6<span class="op">.</span><span class="at">pb</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="vs">`mean π = </span><span class="sc">${</span>c6<span class="op">.</span><span class="at">pb</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">`</span>]<span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> <span class="op">-</span><span class="dv">8</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"currentColor"</span>})</span>
+<span id="cb6-1249"><a href="#cb6-1249" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb6-1250"><a href="#cb6-1250" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-corr-rect" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-corr-rect-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="ojs-cell-6" data-nodetype="expression">
+
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-corr-rect-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: The correlation as rectangles (illustrative numbers). Each country’s product of deviations is the rectangle between its dot and the crossing point of the two averages (dashed): green counts plus (top right, bottom left), red counts minus. Move the sliders to change each country’s inflation.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="mcq" data-answer="3">
+<p>A researcher re-runs the five-country calculation with inflation as a fraction (0.01 for 1%) instead of in percent. What happens?</p>
+<ul>
+<li>The covariance stays 8.5 and <span class="math inline">\(\rho\)</span> stays 0.98</li>
+<li>Both fall 100-fold: cov 0.085, <span class="math inline">\(\rho\)</span> 0.0098</li>
+<li>The covariance falls 100-fold (0.085), <span class="math inline">\(\rho\)</span> stays 0.98</li>
+<li><span class="math inline">\(\rho\)</span> falls, because fractions are smaller numbers</li>
+</ul>
+<div class="explain">
+<p>Rescaling one variable by <span class="math inline">\(c = 0.01\)</span> multiplies the covariance by 0.01 (8.5 → 0.085), but also its standard deviation (2.739 → 0.02739), so <span class="math inline">\(\rho = 0.085/(3.162 \times 0.02739) = 0.98\)</span> is unchanged. That is why <span class="math inline">\(\rho\)</span>, not the covariance, is the number to compare.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake: reading <span class="math inline">\(\rho\)</span> as the slope or as causation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\rho = 0.98\)</span> does <strong>not</strong> say “one more point of money growth adds 0.98 points of inflation”: that would be the <strong>slope</strong> of a line through the dots, which section 9 computes (same numerator, different denominator). And it says nothing about <strong>which causes which</strong>: section 10 shows two stories that give the same high correlation <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017, 2</a>)</span>.</p>
+</div>
+</div>
+<p><a href="#fig-correlation" class="quarto-xref">Figure&nbsp;8</a> tells the whole story on a new set of five countries (illustrative numbers): the rectangles, the covariance and why its size misleads, the standard deviations, <span class="math inline">\(\rho\)</span>, and what one country can do to it.</p>
+<div id="fig-correlation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<video controls="" playsinline="" preload="metadata" poster="../../media/t11-correlation-poster.jpg" src="../../media/t11-correlation.mp4">
+Your browser cannot play this video. Narrated clip (3:39), illustrative numbers. Transcript, step by step: (1) Puzzle: five countries’ money growth μ = 1, 3, 5, 7, 9 and inflation π = 1, 3, 2, 5, 9 (in %). Do they move together, and how strongly? One number will say it. (2) Plot one dot per country, money growth across, inflation up: the dots climb, but not along a perfect line. (3) Averages: μ̄ = 25/5 = 5 and π̄ = 20/5 = 4. Drawn as lines, they cut the chart into four quadrants. (4) Deviations from the averages: country 5 is +4 in money growth and +5 in inflation; country 1 is −4 and −3; country 3 sits on the money average (0). (5) Multiply the deviations: country 5, 4 × 5 = 20, the area of a rectangle from the dot to where the averages cross. Same side of both averages counts plus (green), opposite sides minus (red). Country 1: (−4) × (−3) = +12. The products are 12, 2, 0, 2, 20. (6) Add them: 36. Average with N − 1 = 4: the covariance is 36/4 = 9. Positive: high together, low together. (7) Tempting: a bigger covariance means a tighter link? Measure inflation as a fraction (4% becomes 0.04): the picture doesn’t change, but every product shrinks 100-fold and the covariance falls from 9 to 0.09. Same link, different number. (8) The fix: each variable’s spread. Square the deviations and add: 40 for money growth, 40 for inflation. Divide by 4 and take the square root: the standard deviation, √10 = 3.16 for each. (9) Divide the covariance by both standard deviations: ρ = 9/(3.16 × 3.16) = 9/10 = 0.9. The units cancel: in fractions, 0.09/(3.16 × 0.0316) = 0.9 too. (10) Read ρ on a scale from −1 to 1: 1, all dots on a rising straight line; −1, on a falling line; 0, no straight-line pattern. 0.9 is close to a rising line. (11) Pause and predict: country 5’s inflation falls from 9% to 1%, everything else the same. What happens to ρ? (12) It falls to 0.19. Average inflation drops to 12/5 = 2.4; country 5’s rectangle turns red, 4 × (−1.4) = −5.6 (country 2’s too, −1.2); the products 5.6, −1.2, 0, 5.2, −5.6 add up to just 4, and Σ(π − π̄)² = 11.2, so ρ = 4/√(40 × 11.2) = 0.19. One country can move the correlation a lot. (13) Now you can compute a correlation by hand and read it. Next: real data, from 110 countries.
+</video>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Correlation by hand (narrated, 3:39; illustrative numbers). Also on the <a href="../../sergio/01-evidence/lecture/01-money-inflation.html">Lecture 1.1 page</a>.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="the-cross-country-evidence-mccandless-and-weber-1995" class="level2 step">
+<h2 class="anchored" data-anchor-id="the-cross-country-evidence-mccandless-and-weber-1995">7. The cross-country evidence: McCandless and Weber (1995)</h2>
+<p><span class="citation" data-cites="mccandless1995">McCandless and Weber (<a href="#ref-mccandless1995" role="doc-biblioref">1995</a>)</span> took data on inflation, output and several measures of money for <strong>110 countries over 30 years</strong> <span class="citation" data-cites="lagoa2025 walsh2017">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>; <a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017, 1</a>)</span>. For each country they used <strong>long-run averages</strong> over the 30 years. Their first main conclusion: the correlation between inflation and money growth is <strong>almost 1, between 0.92 and 0.96</strong> depending on the money definition. Many studies with other samples agree <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017, 1–2</a>)</span>.</p>
+<p><strong>Why many countries and long averages?</strong> Averaging over 30 years washes out the short-run ups and downs. Comparing 110 countries means the result can’t hinge on “unique, country-specific events”, such as how one central bank happened to run its policy <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017, 1</a>)</span>.</p>
+<p>The widget below is a <strong>simulated</strong> version (not their data) with the same structure: each dot is a country, and its inflation is <span class="math inline">\(\pi = \mu - g + \text{other factors}\)</span>. The dashed line is the 45° line shifted down by average real growth (3%), the quantity theory’s prediction.</p>
+<div class="widget">
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb7" data-startfrom="1305" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1304;"><span id="cb7-1305"><a href="#cb7-1305" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {rng<span class="op">,</span> randn<span class="op">,</span> corr<span class="op">,</span> movingAvg<span class="op">,</span> moneySim} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
+<span id="cb7-1306"><a href="#cb7-1306" aria-hidden="true" tabindex="-1"></a>viewof noise <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">30</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Other factors (noise, % points)"</span>})</span>
+<span id="cb7-1307"><a href="#cb7-1307" aria-hidden="true" tabindex="-1"></a>viewof lowOnly <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">toggle</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Only countries with μ &lt; 10%"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="kw">false</span>})</span>
+<span id="cb7-1308"><a href="#cb7-1308" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> {</span>
+<span id="cb7-1309"><a href="#cb7-1309" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> u <span class="op">=</span> <span class="fu">rng</span>(<span class="dv">7</span>)<span class="op">,</span> z <span class="op">=</span> <span class="fu">randn</span>(u)<span class="op">;</span></span>
+<span id="cb7-1310"><a href="#cb7-1310" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">110</span>)<span class="op">.</span><span class="fu">map</span>(i <span class="kw">=&gt;</span> {</span>
+<span id="cb7-1311"><a href="#cb7-1311" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> m <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="dv">1</span> <span class="op">+</span> <span class="fl">3.2</span> <span class="op">*</span> <span class="fu">u</span>())<span class="op">;</span>            <span class="co">// money growth: mostly low, a few very high</span></span>
+<span id="cb7-1312"><a href="#cb7-1312" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> gg <span class="op">=</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> <span class="fu">z</span>()<span class="op">;</span></span>
+<span id="cb7-1313"><a href="#cb7-1313" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> e <span class="op">=</span> <span class="fu">z</span>()<span class="op">;</span></span>
+<span id="cb7-1314"><a href="#cb7-1314" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {m<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> m <span class="op">-</span> gg <span class="op">+</span> noise <span class="op">*</span> e}<span class="op">;</span></span>
+<span id="cb7-1315"><a href="#cb7-1315" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb7-1316"><a href="#cb7-1316" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-1317"><a href="#cb7-1317" aria-hidden="true" tabindex="-1"></a>shown <span class="op">=</span> lowOnly <span class="op">?</span> countries<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">m</span> <span class="op">&lt;</span> <span class="dv">10</span>) <span class="op">:</span> countries</span>
+<span id="cb7-1318"><a href="#cb7-1318" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="fu">corr</span>(shown<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">m</span>)<span class="op">,</span> shown<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-6-1" data-nodetype="expression">
+<div id="ojs-cell-7-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-7-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb8" data-startfrom="1322" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1321;"><span id="cb8-1322"><a href="#cb8-1322" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb8-1323"><a href="#cb8-1323" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">360</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb8-1324"><a href="#cb8-1324" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Average money growth μ (%) →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Average inflation π (%)"</span>}<span class="op">,</span></span>
+<span id="cb8-1325"><a href="#cb8-1325" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb8-1326"><a href="#cb8-1326" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(shown<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"m"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">3.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.7</span>})<span class="op">,</span></span>
+<span id="cb8-1327"><a href="#cb8-1327" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="dv">3</span>]<span class="op">,</span> [lowOnly <span class="op">?</span> <span class="dv">10</span> <span class="op">:</span> <span class="dv">90</span><span class="op">,</span> lowOnly <span class="op">?</span> <span class="dv">7</span> <span class="op">:</span> <span class="dv">87</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
+<span id="cb8-1328"><a href="#cb8-1328" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([lowOnly <span class="op">?</span> [<span class="dv">7</span><span class="op">,</span> <span class="dv">9</span>] <span class="op">:</span> [<span class="dv">62</span><span class="op">,</span> <span class="dv">80</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="st">"π = μ − 3"</span>]<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#e8590c"</span>})</span>
+<span id="cb8-1329"><a href="#cb8-1329" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb8-1330"><a href="#cb8-1330" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-8-1" data-nodetype="expression">
 
 </div>
 </div>
 </div>
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb7" data-startfrom="1048" data-source-offset="-495"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1047;"><span id="cb7-1048"><a href="#cb7-1048" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Countries shown: **</span><span class="sc">${</span>shown<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs">** · Correlation: **</span><span class="sc">${</span>r<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb9" data-startfrom="1331" data-source-offset="-495"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1330;"><span id="cb9-1331"><a href="#cb9-1331" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Countries shown: **</span><span class="sc">${</span>shown<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs">** · Correlation: **</span><span class="sc">${</span>r<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-6-2" data-nodetype="expression">
+<div id="ojs-cell-8-2" data-nodetype="expression">
 
 </div>
 </div>
@@ -2222,38 +2694,38 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb8" data-startfrom="1123" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1122;"><span id="cb8-1123"><a href="#cb8-1123" aria-hidden="true" tabindex="-1"></a>viewof win <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">41</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Moving-average window (quarters)"</span>})</span>
-<span id="cb8-1124"><a href="#cb8-1124" aria-hidden="true" tabindex="-1"></a>sim8 <span class="op">=</span> <span class="fu">moneySim</span>(<span class="dv">5</span><span class="op">,</span> <span class="dv">2</span>)</span>
-<span id="cb8-1125"><a href="#cb8-1125" aria-hidden="true" tabindex="-1"></a>f8 <span class="op">=</span> {</span>
-<span id="cb8-1126"><a href="#cb8-1126" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> a <span class="op">=</span> <span class="fu">movingAvg</span>(sim8<span class="op">.</span><span class="at">mu</span><span class="op">,</span> win)<span class="op">,</span> b <span class="op">=</span> <span class="fu">movingAvg</span>(sim8<span class="op">.</span><span class="at">pi</span><span class="op">,</span> win)<span class="op">;</span></span>
-<span id="cb8-1127"><a href="#cb8-1127" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">.</span><span class="fu">map</span>((x<span class="op">,</span> t) <span class="kw">=&gt;</span> ({<span class="dt">mu</span><span class="op">:</span> x<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> b[t]}))<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span> <span class="op">!==</span> <span class="kw">null</span>)<span class="op">;</span></span>
-<span id="cb8-1128"><a href="#cb8-1128" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb8-1129"><a href="#cb8-1129" aria-hidden="true" tabindex="-1"></a>r8 <span class="op">=</span> <span class="fu">corr</span>(f8<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> f8<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb10" data-startfrom="1406" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1405;"><span id="cb10-1406"><a href="#cb10-1406" aria-hidden="true" tabindex="-1"></a>viewof win <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">41</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Moving-average window (quarters)"</span>})</span>
+<span id="cb10-1407"><a href="#cb10-1407" aria-hidden="true" tabindex="-1"></a>sim8 <span class="op">=</span> <span class="fu">moneySim</span>(<span class="dv">5</span><span class="op">,</span> <span class="dv">2</span>)</span>
+<span id="cb10-1408"><a href="#cb10-1408" aria-hidden="true" tabindex="-1"></a>f8 <span class="op">=</span> {</span>
+<span id="cb10-1409"><a href="#cb10-1409" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> a <span class="op">=</span> <span class="fu">movingAvg</span>(sim8<span class="op">.</span><span class="at">mu</span><span class="op">,</span> win)<span class="op">,</span> b <span class="op">=</span> <span class="fu">movingAvg</span>(sim8<span class="op">.</span><span class="at">pi</span><span class="op">,</span> win)<span class="op">;</span></span>
+<span id="cb10-1410"><a href="#cb10-1410" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">.</span><span class="fu">map</span>((x<span class="op">,</span> t) <span class="kw">=&gt;</span> ({<span class="dt">mu</span><span class="op">:</span> x<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> b[t]}))<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span> <span class="op">!==</span> <span class="kw">null</span>)<span class="op">;</span></span>
+<span id="cb10-1411"><a href="#cb10-1411" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-1412"><a href="#cb10-1412" aria-hidden="true" tabindex="-1"></a>r8 <span class="op">=</span> <span class="fu">corr</span>(f8<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> f8<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-7-1" data-nodetype="declaration">
+<div id="ojs-cell-9-1" data-nodetype="declaration">
 
 </div>
 </div>
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-7-2" data-nodetype="declaration">
+<div id="ojs-cell-9-2" data-nodetype="declaration">
 
 </div>
 </div>
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-7-3" data-nodetype="declaration">
+<div id="ojs-cell-9-3" data-nodetype="declaration">
 
 </div>
 </div>
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-7-4" data-nodetype="declaration">
+<div id="ojs-cell-9-4" data-nodetype="declaration">
 
 </div>
 </div>
@@ -2262,30 +2734,30 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb9" data-startfrom="1133" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1132;"><span id="cb9-1133"><a href="#cb9-1133" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb9-1134"><a href="#cb9-1134" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">340</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
-<span id="cb9-1135"><a href="#cb9-1135" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Money growth μ (%, annual rate) →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="dv">22</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Inflation π (%, annual rate)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">12</span><span class="op">,</span> <span class="dv">18</span>]}<span class="op">,</span></span>
-<span id="cb9-1136"><a href="#cb9-1136" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb9-1137"><a href="#cb9-1137" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(f8<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
-<span id="cb9-1138"><a href="#cb9-1138" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="op">-</span><span class="dv">13</span>]<span class="op">,</span> [<span class="dv">22</span><span class="op">,</span> <span class="dv">19</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
-<span id="cb9-1139"><a href="#cb9-1139" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([[<span class="dv">17</span><span class="op">,</span> <span class="dv">17</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="st">"π = μ − 3"</span>]<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#e8590c"</span>})</span>
-<span id="cb9-1140"><a href="#cb9-1140" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb9-1141"><a href="#cb9-1141" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb11" data-startfrom="1416" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1415;"><span id="cb11-1416"><a href="#cb11-1416" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb11-1417"><a href="#cb11-1417" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">340</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb11-1418"><a href="#cb11-1418" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Money growth μ (%, annual rate) →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="dv">22</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Inflation π (%, annual rate)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">12</span><span class="op">,</span> <span class="dv">18</span>]}<span class="op">,</span></span>
+<span id="cb11-1419"><a href="#cb11-1419" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb11-1420"><a href="#cb11-1420" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(f8<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
+<span id="cb11-1421"><a href="#cb11-1421" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="op">-</span><span class="dv">10</span><span class="op">,</span> <span class="op">-</span><span class="dv">13</span>]<span class="op">,</span> [<span class="dv">22</span><span class="op">,</span> <span class="dv">19</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
+<span id="cb11-1422"><a href="#cb11-1422" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">text</span>([[<span class="dv">17</span><span class="op">,</span> <span class="dv">17</span>]]<span class="op">,</span> {<span class="dt">text</span><span class="op">:</span> [<span class="st">"π = μ − 3"</span>]<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#e8590c"</span>})</span>
+<span id="cb11-1423"><a href="#cb11-1423" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb11-1424"><a href="#cb11-1424" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-8-1" data-nodetype="expression">
+<div id="ojs-cell-10-1" data-nodetype="expression">
 
 </div>
 </div>
 </div>
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb10" data-startfrom="1142" data-source-offset="-496"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1141;"><span id="cb10-1142"><a href="#cb10-1142" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Window: **</span><span class="sc">${</span>win<span class="sc">}</span><span class="vs">** quarter</span><span class="sc">${</span>win <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"s"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs"> · Correlation: **</span><span class="sc">${</span>r8<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb12" data-startfrom="1425" data-source-offset="-496"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1424;"><span id="cb12-1425"><a href="#cb12-1425" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Window: **</span><span class="sc">${</span>win<span class="sc">}</span><span class="vs">** quarter</span><span class="sc">${</span>win <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"s"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs"> · Correlation: **</span><span class="sc">${</span>r8<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-8-2" data-nodetype="expression">
+<div id="ojs-cell-10-2" data-nodetype="expression">
 
 </div>
 </div>
@@ -2351,41 +2823,41 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb11" data-startfrom="1211" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1210;"><span id="cb11-1211"><a href="#cb11-1211" aria-hidden="true" tabindex="-1"></a>viewof sdS <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">3</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Persistent money-growth swings allowed (sd, points)"</span>})</span>
-<span id="cb11-1212"><a href="#cb11-1212" aria-hidden="true" tabindex="-1"></a>f9 <span class="op">=</span> {</span>
-<span id="cb11-1213"><a href="#cb11-1213" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> s <span class="op">=</span> <span class="fu">moneySim</span>(<span class="dv">5</span><span class="op">,</span> sdS)<span class="op">,</span> a <span class="op">=</span> <span class="fu">movingAvg</span>(s<span class="op">.</span><span class="at">mu</span><span class="op">,</span> <span class="dv">17</span>)<span class="op">,</span> b <span class="op">=</span> <span class="fu">movingAvg</span>(s<span class="op">.</span><span class="at">pi</span><span class="op">,</span> <span class="dv">17</span>)<span class="op">;</span></span>
-<span id="cb11-1214"><a href="#cb11-1214" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">.</span><span class="fu">map</span>((x<span class="op">,</span> t) <span class="kw">=&gt;</span> ({<span class="dt">mu</span><span class="op">:</span> x<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> b[t]}))<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span> <span class="op">!==</span> <span class="kw">null</span>)<span class="op">;</span></span>
-<span id="cb11-1215"><a href="#cb11-1215" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb11-1216"><a href="#cb11-1216" aria-hidden="true" tabindex="-1"></a>r9 <span class="op">=</span> <span class="fu">corr</span>(f9<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> f9<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span>
-<span id="cb11-1217"><a href="#cb11-1217" aria-hidden="true" tabindex="-1"></a>b9 <span class="op">=</span> {</span>
-<span id="cb11-1218"><a href="#cb11-1218" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> mx <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> my <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>)<span class="op">;</span></span>
-<span id="cb11-1219"><a href="#cb11-1219" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">sum</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> (d<span class="op">.</span><span class="at">mu</span> <span class="op">-</span> mx) <span class="op">*</span> (d<span class="op">.</span><span class="at">pi</span> <span class="op">-</span> my)) <span class="op">/</span> d3<span class="op">.</span><span class="fu">sum</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> (d<span class="op">.</span><span class="at">mu</span> <span class="op">-</span> mx) <span class="op">**</span> <span class="dv">2</span>)<span class="op">;</span></span>
-<span id="cb11-1220"><a href="#cb11-1220" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb13" data-startfrom="1494" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1493;"><span id="cb13-1494"><a href="#cb13-1494" aria-hidden="true" tabindex="-1"></a>viewof sdS <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">3</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Persistent money-growth swings allowed (sd, points)"</span>})</span>
+<span id="cb13-1495"><a href="#cb13-1495" aria-hidden="true" tabindex="-1"></a>f9 <span class="op">=</span> {</span>
+<span id="cb13-1496"><a href="#cb13-1496" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> s <span class="op">=</span> <span class="fu">moneySim</span>(<span class="dv">5</span><span class="op">,</span> sdS)<span class="op">,</span> a <span class="op">=</span> <span class="fu">movingAvg</span>(s<span class="op">.</span><span class="at">mu</span><span class="op">,</span> <span class="dv">17</span>)<span class="op">,</span> b <span class="op">=</span> <span class="fu">movingAvg</span>(s<span class="op">.</span><span class="at">pi</span><span class="op">,</span> <span class="dv">17</span>)<span class="op">;</span></span>
+<span id="cb13-1497"><a href="#cb13-1497" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">.</span><span class="fu">map</span>((x<span class="op">,</span> t) <span class="kw">=&gt;</span> ({<span class="dt">mu</span><span class="op">:</span> x<span class="op">,</span> <span class="dt">pi</span><span class="op">:</span> b[t]}))<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span> <span class="op">!==</span> <span class="kw">null</span>)<span class="op">;</span></span>
+<span id="cb13-1498"><a href="#cb13-1498" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-1499"><a href="#cb13-1499" aria-hidden="true" tabindex="-1"></a>r9 <span class="op">=</span> <span class="fu">corr</span>(f9<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> f9<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>))</span>
+<span id="cb13-1500"><a href="#cb13-1500" aria-hidden="true" tabindex="-1"></a>b9 <span class="op">=</span> {</span>
+<span id="cb13-1501"><a href="#cb13-1501" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> mx <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">mu</span>)<span class="op">,</span> my <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">pi</span>)<span class="op">;</span></span>
+<span id="cb13-1502"><a href="#cb13-1502" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">sum</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> (d<span class="op">.</span><span class="at">mu</span> <span class="op">-</span> mx) <span class="op">*</span> (d<span class="op">.</span><span class="at">pi</span> <span class="op">-</span> my)) <span class="op">/</span> d3<span class="op">.</span><span class="fu">sum</span>(f9<span class="op">,</span> d <span class="kw">=&gt;</span> (d<span class="op">.</span><span class="at">mu</span> <span class="op">-</span> mx) <span class="op">**</span> <span class="dv">2</span>)<span class="op">;</span></span>
+<span id="cb13-1503"><a href="#cb13-1503" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-9-1" data-nodetype="declaration">
+<div id="ojs-cell-11-1" data-nodetype="declaration">
 
 </div>
 </div>
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-9-2" data-nodetype="declaration">
+<div id="ojs-cell-11-2" data-nodetype="declaration">
 
 </div>
 </div>
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-9-3" data-nodetype="declaration">
+<div id="ojs-cell-11-3" data-nodetype="declaration">
 
 </div>
 </div>
 </div>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-9-4" data-nodetype="declaration">
+<div id="ojs-cell-11-4" data-nodetype="declaration">
 
 </div>
 </div>
@@ -2394,30 +2866,30 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb12" data-startfrom="1224" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1223;"><span id="cb12-1224"><a href="#cb12-1224" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb12-1225"><a href="#cb12-1225" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">320</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
-<span id="cb12-1226"><a href="#cb12-1226" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Filtered money growth (%) →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">12</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Filtered inflation (%)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">4</span><span class="op">,</span> <span class="dv">9</span>]}<span class="op">,</span></span>
-<span id="cb12-1227"><a href="#cb12-1227" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb12-1228"><a href="#cb12-1228" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(f9<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
-<span id="cb12-1229"><a href="#cb12-1229" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="dv">3</span>]<span class="op">,</span> [<span class="dv">12</span><span class="op">,</span> <span class="dv">9</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
-<span id="cb12-1230"><a href="#cb12-1230" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">linearRegressionY</span>(f9<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#2f9e44"</span><span class="op">,</span> <span class="dt">ci</span><span class="op">:</span> <span class="dv">0</span>})</span>
-<span id="cb12-1231"><a href="#cb12-1231" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb12-1232"><a href="#cb12-1232" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb14" data-startfrom="1507" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1506;"><span id="cb14-1507"><a href="#cb14-1507" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb14-1508"><a href="#cb14-1508" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">640</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">320</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb14-1509"><a href="#cb14-1509" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Filtered money growth (%) →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">12</span>]}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ Filtered inflation (%)"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">4</span><span class="op">,</span> <span class="dv">9</span>]}<span class="op">,</span></span>
+<span id="cb14-1510"><a href="#cb14-1510" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb14-1511"><a href="#cb14-1511" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(f9<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dt">fillOpacity</span><span class="op">:</span> <span class="fl">0.6</span>})<span class="op">,</span></span>
+<span id="cb14-1512"><a href="#cb14-1512" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>([[<span class="dv">0</span><span class="op">,</span> <span class="op">-</span><span class="dv">3</span>]<span class="op">,</span> [<span class="dv">12</span><span class="op">,</span> <span class="dv">9</span>]]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeDasharray</span><span class="op">:</span> <span class="st">"5,4"</span>})<span class="op">,</span></span>
+<span id="cb14-1513"><a href="#cb14-1513" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">linearRegressionY</span>(f9<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"mu"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"pi"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#2f9e44"</span><span class="op">,</span> <span class="dt">ci</span><span class="op">:</span> <span class="dv">0</span>})</span>
+<span id="cb14-1514"><a href="#cb14-1514" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb14-1515"><a href="#cb14-1515" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-10-1" data-nodetype="expression">
+<div id="ojs-cell-12-1" data-nodetype="expression">
 
 </div>
 </div>
 </div>
 <details class="code-fold hidden">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb13" data-startfrom="1233" data-source-offset="-487"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1232;"><span id="cb13-1233"><a href="#cb13-1233" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Correlation: **</span><span class="sc">${</span>r9<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** · Slope (green line): **</span><span class="sc">${</span>b9<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** · dashed: π = μ − 3 (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb15" data-startfrom="1516" data-source-offset="-487"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1515;"><span id="cb15-1516"><a href="#cb15-1516" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Correlation: **</span><span class="sc">${</span>r9<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** · Slope (green line): **</span><span class="sc">${</span>b9<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** · dashed: π = μ − 3 (simulated data)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
-<div id="ojs-cell-10-2" data-nodetype="expression">
+<div id="ojs-cell-12-2" data-nodetype="expression">
 
 </div>
 </div>
@@ -2491,7 +2963,7 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 <p><em>“The correlation between money growth and inflation is close to one.” Explain what theory this supports, and whether it shows that money causes inflation.</em></p>
 </blockquote>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -2500,7 +2972,7 @@ Figure&nbsp;6: MV = PY: from money to inflation (narrated, 3:26; illustrative nu
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><strong>Fact.</strong> <span class="citation" data-cites="mccandless1995">McCandless and Weber (<a href="#ref-mccandless1995" role="doc-biblioref">1995</a>)</span>: over 30 years and 110 countries, the correlation between inflation and money growth is 0.92–0.96, depending on the money definition.</li>
@@ -2723,7 +3195,7 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 <script type="ojs-module-contents">
-eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiByciA9IElucHV0cy5yYW5nZShbMCwgNjBdLCB7dmFsdWU6IDUsIHN0ZXA6IDEsIGxhYmVsOiBcIkdyb3d0aCAxMDDCt3IgKCUpXCJ9KVxubG9ncHRzID0gMTAwICogTWF0aC5sb2coMSArIHJyIC8gMTAwKVxubWRgKioke3JyfSUgZ3Jvd3RoIOKGkiAke2xvZ3B0cy50b0ZpeGVkKDIpfSBsb2cgcG9pbnRzIMK3IGdhcCAkeyhyciAtIGxvZ3B0cykudG9GaXhlZCgyKX0gcG9pbnRzKipgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDMyMCwgZ3JpZDogdHJ1ZSwgY29sb3I6IFwidmFyKC0tbGFiLWluaylcIiwgc3R5bGU6IHtiYWNrZ3JvdW5kOiBcInRyYW5zcGFyZW50XCJ9LFxuICB4OiB7bGFiZWw6IFwiZ3Jvd3RoIHJhdGUgMTAwwrdyICglKVwiLCBkb21haW46IFswLCA2MF19LFxuICB5OiB7bGFiZWw6IFwicGVyY2VudCBvciBsb2cgcG9pbnRzXCIsIGRvbWFpbjogWzAsIDYwXX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5saW5lKFtbMCwgMF0sIFs2MCwgNjBdXSwge3N0cm9rZTogXCJjdXJyZW50Q29sb3JcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjUsNFwiLCBzdHJva2VPcGFjaXR5OiAwLjZ9KSxcbiAgICBQbG90LmxpbmUoZDMucmFuZ2UoMCwgNjAuNSwgMC41KS5tYXAociA9PiBbciwgMTAwICogTWF0aC5sb2coMSArIHIgLyAxMDApXSksIHtzdHJva2U6IFwiIzRjNmVmNVwiLCBzdHJva2VXaWR0aDogMi41fSksXG4gICAgUGxvdC5ydWxlWChbcnJdLCB7eTE6IGxvZ3B0cywgeTI6IHJyLCBzdHJva2U6IFwiI2U4NTkwY1wiLCBzdHJva2VXaWR0aDogM30pLFxuICAgIFBsb3QuZG90KFtbcnIsIGxvZ3B0c11dLCB7ZmlsbDogXCIjNGM2ZWY1XCIsIHI6IDV9KSxcbiAgICBQbG90LmRvdChbW3JyLCBycl1dLCB7c3Ryb2tlOiBcImN1cnJlbnRDb2xvclwiLCByOiA1fSksXG4gICAgUGxvdC50ZXh0KFtbNjAsIDYwXV0sIHt0ZXh0OiBbXCJyXCJdLCBkeDogLTEwLCBkeTogLTgsIGZpbGw6IFwiY3VycmVudENvbG9yXCJ9KSxcbiAgICBQbG90LnRleHQoW1s2MCwgMTAwICogTWF0aC5sb2coMS42KV1dLCB7dGV4dDogW1wiMTAwwrdsbigxK3IpXCJdLCBkeDogLTQwLCBkeTogMTQsIGZpbGw6IFwiIzRjNmVmNVwifSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBtdSA9IElucHV0cy5yYW5nZShbMCwgNjBdLCB7dmFsdWU6IDEwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIk1vbmV5IGdyb3d0aCDOvCAoJSlcIn0pXG52aWV3b2YgZHYgPSBJbnB1dHMucmFuZ2UoWy01LCA1XSwge3ZhbHVlOiAwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIlZlbG9jaXR5IGdyb3d0aCDOlGxuViAoJSlcIn0pXG52aWV3b2YgZyAgPSBJbnB1dHMucmFuZ2UoWy01LCAxMF0sIHt2YWx1ZTogMywgc3RlcDogMC41LCBsYWJlbDogXCJSZWFsIEdEUCBncm93dGggZyAoJSlcIn0pXG5pbmZsID0gbXUgKyBkdiAtIGdcbm1kYCoqSW1wbGllZCBpbmZsYXRpb246IM+AID0gJHttdX0gKyAke2R2fSDiiJIgJHtnfSA9ICR7aW5mbC50b0ZpeGVkKDEpfSUqKmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMTUwLCBtYXJnaW5MZWZ0OiAxMjAsIGNvbG9yOiBcInZhcigtLWxhYi1pbmspXCIsIHN0eWxlOiB7YmFja2dyb3VuZDogXCJ0cmFuc3BhcmVudFwifSxcbiAgeDoge2xhYmVsOiBcInBlcmNlbnQgcGVyIHllYXJcIiwgZG9tYWluOiBbLTE1LCA3MF0sIGdyaWQ6IHRydWV9LFxuICB5OiB7bGFiZWw6IG51bGx9LFxuICBtYXJrczogW1xuICAgIFBsb3QuYmFyWChbXG4gICAgICB7azogXCJNb25leSBncm93dGggzrxcIiwgdjogbXV9LFxuICAgICAge2s6IFwiKyBWZWxvY2l0eSBncm93dGhcIiwgdjogZHZ9LFxuICAgICAge2s6IFwi4oiSIFJlYWwgZ3Jvd3RoIGdcIiwgdjogLWd9LFxuICAgICAge2s6IFwiPSBJbmZsYXRpb24gz4BcIiwgdjogaW5mbH1cbiAgICBdLCB7eTogXCJrXCIsIHg6IFwidlwiLCBmaWxsOiBkID0+IGQuay5zdGFydHNXaXRoKFwiPVwiKSA/IFwiI2U4NTkwY1wiIDogXCIjNGM2ZWY1XCIsIHNvcnQ6IG51bGx9KSxcbiAgICBQbG90LnJ1bGVYKFswXSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7cm5nLCByYW5kbiwgY29yciwgbW92aW5nQXZnLCBtb25leVNpbX0gZnJvbSBcIi4uLy4uL2pzL2hlbHBlcnMuanNcIlxudmlld29mIG5vaXNlID0gSW5wdXRzLnJhbmdlKFswLCAzMF0sIHt2YWx1ZTogNCwgc3RlcDogMSwgbGFiZWw6IFwiT3RoZXIgZmFjdG9ycyAobm9pc2UsICUgcG9pbnRzKVwifSlcbnZpZXdvZiBsb3dPbmx5ID0gSW5wdXRzLnRvZ2dsZSh7bGFiZWw6IFwiT25seSBjb3VudHJpZXMgd2l0aCDOvCA8IDEwJVwiLCB2YWx1ZTogZmFsc2V9KVxuY291bnRyaWVzID0ge1xuICBjb25zdCB1ID0gcm5nKDcpLCB6ID0gcmFuZG4odSk7XG4gIHJldHVybiBkMy5yYW5nZSgxMTApLm1hcChpID0+IHtcbiAgICBjb25zdCBtID0gTWF0aC5leHAoMSArIDMuMiAqIHUoKSk7ICAgICAgICAgICAgLy8gbW9uZXkgZ3Jvd3RoOiBtb3N0bHkgbG93LCBhIGZldyB2ZXJ5IGhpZ2hcbiAgICBjb25zdCBnZyA9IDMgKyAyICogeigpO1xuICAgIGNvbnN0IGUgPSB6KCk7XG4gICAgcmV0dXJuIHttLCBwaTogbSAtIGdnICsgbm9pc2UgKiBlfTtcbiAgfSk7XG59XG5zaG93biA9IGxvd09ubHkgPyBjb3VudHJpZXMuZmlsdGVyKGQgPT4gZC5tIDwgMTApIDogY291bnRyaWVzXG5yID0gY29ycihzaG93bi5tYXAoZCA9PiBkLm0pLCBzaG93bi5tYXAoZCA9PiBkLnBpKSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMzYwLCBncmlkOiB0cnVlLCBjb2xvcjogXCJ2YXIoLS1sYWItaW5rKVwiLCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIn0sXG4gIHg6IHtsYWJlbDogXCJBdmVyYWdlIG1vbmV5IGdyb3d0aCDOvCAoJSkg4oaSXCJ9LCB5OiB7bGFiZWw6IFwi4oaRIEF2ZXJhZ2UgaW5mbGF0aW9uIM+AICglKVwifSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmRvdChzaG93biwge3g6IFwibVwiLCB5OiBcInBpXCIsIGZpbGw6IFwiIzRjNmVmNVwiLCByOiAzLjUsIGZpbGxPcGFjaXR5OiAwLjd9KSxcbiAgICBQbG90LmxpbmUoW1swLCAtM10sIFtsb3dPbmx5ID8gMTAgOiA5MCwgbG93T25seSA/IDcgOiA4N11dLCB7c3Ryb2tlOiBcIiNlODU5MGNcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjUsNFwifSksXG4gICAgUGxvdC50ZXh0KFtsb3dPbmx5ID8gWzcsIDldIDogWzYyLCA4MF1dLCB7dGV4dDogW1wiz4AgPSDOvCDiiJIgM1wiXSwgZmlsbDogXCIjZTg1OTBjXCJ9KVxuICBdXG59KVxubWRgQ291bnRyaWVzIHNob3duOiAqKiR7c2hvd24ubGVuZ3RofSoqIMK3IENvcnJlbGF0aW9uOiAqKiR7ci50b0ZpeGVkKDIpfSoqIChzaW11bGF0ZWQgZGF0YSlgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTciLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2Ygd2luID0gSW5wdXRzLnJhbmdlKFsxLCA0MV0sIHt2YWx1ZTogMSwgc3RlcDogMiwgbGFiZWw6IFwiTW92aW5nLWF2ZXJhZ2Ugd2luZG93IChxdWFydGVycylcIn0pXG5zaW04ID0gbW9uZXlTaW0oNSwgMilcbmY4ID0ge1xuICBjb25zdCBhID0gbW92aW5nQXZnKHNpbTgubXUsIHdpbiksIGIgPSBtb3ZpbmdBdmcoc2ltOC5waSwgd2luKTtcbiAgcmV0dXJuIGEubWFwKCh4LCB0KSA9PiAoe211OiB4LCBwaTogYlt0XX0pKS5maWx0ZXIoZCA9PiBkLm11ICE9PSBudWxsKTtcbn1cbnI4ID0gY29ycihmOC5tYXAoZCA9PiBkLm11KSwgZjgubWFwKGQgPT4gZC5waSkpXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTgiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDM0MCwgZ3JpZDogdHJ1ZSwgY29sb3I6IFwidmFyKC0tbGFiLWluaylcIiwgc3R5bGU6IHtiYWNrZ3JvdW5kOiBcInRyYW5zcGFyZW50XCJ9LFxuICB4OiB7bGFiZWw6IFwiTW9uZXkgZ3Jvd3RoIM68ICglLCBhbm51YWwgcmF0ZSkg4oaSXCIsIGRvbWFpbjogWy0xMCwgMjJdfSwgeToge2xhYmVsOiBcIuKGkSBJbmZsYXRpb24gz4AgKCUsIGFubnVhbCByYXRlKVwiLCBkb21haW46IFstMTIsIDE4XX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5kb3QoZjgsIHt4OiBcIm11XCIsIHk6IFwicGlcIiwgZmlsbDogXCIjNGM2ZWY1XCIsIHI6IDIuNSwgZmlsbE9wYWNpdHk6IDAuNn0pLFxuICAgIFBsb3QubGluZShbWy0xMCwgLTEzXSwgWzIyLCAxOV1dLCB7c3Ryb2tlOiBcIiNlODU5MGNcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjUsNFwifSksXG4gICAgUGxvdC50ZXh0KFtbMTcsIDE3XV0sIHt0ZXh0OiBbXCLPgCA9IM68IOKIkiAzXCJdLCBmaWxsOiBcIiNlODU5MGNcIn0pXG4gIF1cbn0pXG5tZGBXaW5kb3c6ICoqJHt3aW59KiogcXVhcnRlciR7d2luID4gMSA/IFwic1wiIDogXCJcIn0gwrcgQ29ycmVsYXRpb246ICoqJHtyOC50b0ZpeGVkKDIpfSoqIChzaW11bGF0ZWQgZGF0YSlgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTkiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2Ygc2RTID0gSW5wdXRzLnJhbmdlKFswLCAzXSwge3ZhbHVlOiAyLCBzdGVwOiAwLjUsIGxhYmVsOiBcIlBlcnNpc3RlbnQgbW9uZXktZ3Jvd3RoIHN3aW5ncyBhbGxvd2VkIChzZCwgcG9pbnRzKVwifSlcbmY5ID0ge1xuICBjb25zdCBzID0gbW9uZXlTaW0oNSwgc2RTKSwgYSA9IG1vdmluZ0F2ZyhzLm11LCAxNyksIGIgPSBtb3ZpbmdBdmcocy5waSwgMTcpO1xuICByZXR1cm4gYS5tYXAoKHgsIHQpID0+ICh7bXU6IHgsIHBpOiBiW3RdfSkpLmZpbHRlcihkID0+IGQubXUgIT09IG51bGwpO1xufVxucjkgPSBjb3JyKGY5Lm1hcChkID0+IGQubXUpLCBmOS5tYXAoZCA9PiBkLnBpKSlcbmI5ID0ge1xuICBjb25zdCBteCA9IGQzLm1lYW4oZjksIGQgPT4gZC5tdSksIG15ID0gZDMubWVhbihmOSwgZCA9PiBkLnBpKTtcbiAgcmV0dXJuIGQzLnN1bShmOSwgZCA9PiAoZC5tdSAtIG14KSAqIChkLnBpIC0gbXkpKSAvIGQzLnN1bShmOSwgZCA9PiAoZC5tdSAtIG14KSAqKiAyKTtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMTAiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDMyMCwgZ3JpZDogdHJ1ZSwgY29sb3I6IFwidmFyKC0tbGFiLWluaylcIiwgc3R5bGU6IHtiYWNrZ3JvdW5kOiBcInRyYW5zcGFyZW50XCJ9LFxuICB4OiB7bGFiZWw6IFwiRmlsdGVyZWQgbW9uZXkgZ3Jvd3RoICglKSDihpJcIiwgZG9tYWluOiBbMCwgMTJdfSwgeToge2xhYmVsOiBcIuKGkSBGaWx0ZXJlZCBpbmZsYXRpb24gKCUpXCIsIGRvbWFpbjogWy00LCA5XX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5kb3QoZjksIHt4OiBcIm11XCIsIHk6IFwicGlcIiwgZmlsbDogXCIjNGM2ZWY1XCIsIHI6IDIuNSwgZmlsbE9wYWNpdHk6IDAuNn0pLFxuICAgIFBsb3QubGluZShbWzAsIC0zXSwgWzEyLCA5XV0sIHtzdHJva2U6IFwiI2U4NTkwY1wiLCBzdHJva2VEYXNoYXJyYXk6IFwiNSw0XCJ9KSxcbiAgICBQbG90LmxpbmVhclJlZ3Jlc3Npb25ZKGY5LCB7eDogXCJtdVwiLCB5OiBcInBpXCIsIHN0cm9rZTogXCIjMmY5ZTQ0XCIsIGNpOiAwfSlcbiAgXVxufSlcbm1kYENvcnJlbGF0aW9uOiAqKiR7cjkudG9GaXhlZCgyKX0qKiDCtyBTbG9wZSAoZ3JlZW4gbGluZSk6ICoqJHtiOS50b0ZpeGVkKDIpfSoqIMK3IGRhc2hlZDogz4AgPSDOvCDiiJIgMyAoc2ltdWxhdGVkIGRhdGEpYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdycicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdtdScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdkdicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdnJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ25vaXNlJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2xvd09ubHknKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnd2luJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3NkUycpIn1dfQ==
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiByciA9IElucHV0cy5yYW5nZShbMCwgNjBdLCB7dmFsdWU6IDUsIHN0ZXA6IDEsIGxhYmVsOiBcIkdyb3d0aCAxMDDCt3IgKCUpXCJ9KVxubG9ncHRzID0gMTAwICogTWF0aC5sb2coMSArIHJyIC8gMTAwKVxubWRgKioke3JyfSUgZ3Jvd3RoIOKGkiAke2xvZ3B0cy50b0ZpeGVkKDIpfSBsb2cgcG9pbnRzIMK3IGdhcCAkeyhyciAtIGxvZ3B0cykudG9GaXhlZCgyKX0gcG9pbnRzKipgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNjQwLCBoZWlnaHQ6IDMyMCwgZ3JpZDogdHJ1ZSwgY29sb3I6IFwidmFyKC0tbGFiLWluaylcIiwgc3R5bGU6IHtiYWNrZ3JvdW5kOiBcInRyYW5zcGFyZW50XCJ9LFxuICB4OiB7bGFiZWw6IFwiZ3Jvd3RoIHJhdGUgMTAwwrdyICglKVwiLCBkb21haW46IFswLCA2MF19LFxuICB5OiB7bGFiZWw6IFwicGVyY2VudCBvciBsb2cgcG9pbnRzXCIsIGRvbWFpbjogWzAsIDYwXX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5saW5lKFtbMCwgMF0sIFs2MCwgNjBdXSwge3N0cm9rZTogXCJjdXJyZW50Q29sb3JcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjUsNFwiLCBzdHJva2VPcGFjaXR5OiAwLjZ9KSxcbiAgICBQbG90LmxpbmUoZDMucmFuZ2UoMCwgNjAuNSwgMC41KS5tYXAociA9PiBbciwgMTAwICogTWF0aC5sb2coMSArIHIgLyAxMDApXSksIHtzdHJva2U6IFwiIzRjNmVmNVwiLCBzdHJva2VXaWR0aDogMi41fSksXG4gICAgUGxvdC5ydWxlWChbcnJdLCB7eTE6IGxvZ3B0cywgeTI6IHJyLCBzdHJva2U6IFwiI2U4NTkwY1wiLCBzdHJva2VXaWR0aDogM30pLFxuICAgIFBsb3QuZG90KFtbcnIsIGxvZ3B0c11dLCB7ZmlsbDogXCIjNGM2ZWY1XCIsIHI6IDV9KSxcbiAgICBQbG90LmRvdChbW3JyLCBycl1dLCB7c3Ryb2tlOiBcImN1cnJlbnRDb2xvclwiLCByOiA1fSksXG4gICAgUGxvdC50ZXh0KFtbNjAsIDYwXV0sIHt0ZXh0OiBbXCJyXCJdLCBkeDogLTEwLCBkeTogLTgsIGZpbGw6IFwiY3VycmVudENvbG9yXCJ9KSxcbiAgICBQbG90LnRleHQoW1s2MCwgMTAwICogTWF0aC5sb2coMS42KV1dLCB7dGV4dDogW1wiMTAwwrdsbigxK3IpXCJdLCBkeDogLTQwLCBkeTogMTQsIGZpbGw6IFwiIzRjNmVmNVwifSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBtdSA9IElucHV0cy5yYW5nZShbMCwgNjBdLCB7dmFsdWU6IDEwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIk1vbmV5IGdyb3d0aCDOvCAoJSlcIn0pXG52aWV3b2YgZHYgPSBJbnB1dHMucmFuZ2UoWy01LCA1XSwge3ZhbHVlOiAwLCBzdGVwOiAwLjUsIGxhYmVsOiBcIlZlbG9jaXR5IGdyb3d0aCDOlGxuViAoJSlcIn0pXG52aWV3b2YgZyAgPSBJbnB1dHMucmFuZ2UoWy01LCAxMF0sIHt2YWx1ZTogMywgc3RlcDogMC41LCBsYWJlbDogXCJSZWFsIEdEUCBncm93dGggZyAoJSlcIn0pXG5pbmZsID0gbXUgKyBkdiAtIGdcbm1kYCoqSW1wbGllZCBpbmZsYXRpb246IM+AID0gJHttdX0gKyAke2R2fSDiiJIgJHtnfSA9ICR7aW5mbC50b0ZpeGVkKDEpfSUqKmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMTUwLCBtYXJnaW5MZWZ0OiAxMjAsIGNvbG9yOiBcInZhcigtLWxhYi1pbmspXCIsIHN0eWxlOiB7YmFja2dyb3VuZDogXCJ0cmFuc3BhcmVudFwifSxcbiAgeDoge2xhYmVsOiBcInBlcmNlbnQgcGVyIHllYXJcIiwgZG9tYWluOiBbLTE1LCA3MF0sIGdyaWQ6IHRydWV9LFxuICB5OiB7bGFiZWw6IG51bGx9LFxuICBtYXJrczogW1xuICAgIFBsb3QuYmFyWChbXG4gICAgICB7azogXCJNb25leSBncm93dGggzrxcIiwgdjogbXV9LFxuICAgICAge2s6IFwiKyBWZWxvY2l0eSBncm93dGhcIiwgdjogZHZ9LFxuICAgICAge2s6IFwi4oiSIFJlYWwgZ3Jvd3RoIGdcIiwgdjogLWd9LFxuICAgICAge2s6IFwiPSBJbmZsYXRpb24gz4BcIiwgdjogaW5mbH1cbiAgICBdLCB7eTogXCJrXCIsIHg6IFwidlwiLCBmaWxsOiBkID0+IGQuay5zdGFydHNXaXRoKFwiPVwiKSA/IFwiI2U4NTkwY1wiIDogXCIjNGM2ZWY1XCIsIHNvcnQ6IG51bGx9KSxcbiAgICBQbG90LnJ1bGVYKFswXSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBjNnBpID0gSW5wdXRzLmZvcm0oWzEsIDIsIDQsIDUsIDhdLm1hcCgodiwgaSkgPT5cbiAgSW5wdXRzLnJhbmdlKFswLCAxNl0sIHt2YWx1ZTogdiwgc3RlcDogMSwgbGFiZWw6IGBDb3VudHJ5ICR7aSArIDF9OiDPgCAoJSlgfSkpKVxuYzZtdSA9IFsyLCA0LCA2LCA4LCAxMF1cbmM2ID0ge1xuICBjb25zdCBuID0gNSwgbWIgPSBkMy5tZWFuKGM2bXUpLCBwYiA9IGQzLm1lYW4oYzZwaSk7XG4gIGNvbnN0IHJvd3MgPSBjNm11Lm1hcCgobSwgaSkgPT4gKHtpOiBpICsgMSwgbSwgcDogYzZwaVtpXSwgZG06IG0gLSBtYiwgZHA6IGM2cGlbaV0gLSBwYiwgcHI6IChtIC0gbWIpICogKGM2cGlbaV0gLSBwYil9KSk7XG4gIGNvbnN0IFMgPSBkMy5zdW0ocm93cywgZCA9PiBkLnByKSwgU20gPSBkMy5zdW0ocm93cywgZCA9PiBkLmRtICoqIDIpLCBTcCA9IGQzLnN1bShyb3dzLCBkID0+IGQuZHAgKiogMik7XG4gIHJldHVybiB7cm93cywgbWIsIHBiLCBTLCBjb3Y6IFMgLyAobiAtIDEpLCByaG86IFNwID4gMCA/IFMgLyBNYXRoLnNxcnQoU20gKiBTcCkgOiBOYU59O1xufVxubWRgKiphdmVyYWdlIM+AID0gJHtjNi5wYi50b0ZpeGVkKDEpfSDCtyDOoyBwcm9kdWN0cyA9ICR7YzYuUy50b0ZpeGVkKDEpfSDCtyBjb3YgPSAke2M2LmNvdi50b0ZpeGVkKDIpfSDCtyDPgSA9ICR7aXNOYU4oYzYucmhvKSA/IFwidW5kZWZpbmVkIChubyBzcHJlYWQgaW4gz4ApXCIgOiBjNi5yaG8udG9GaXhlZCgyKX0qKmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMzQwLCBncmlkOiB0cnVlLCBjb2xvcjogXCJ2YXIoLS1sYWItaW5rKVwiLCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIn0sXG4gIHg6IHtsYWJlbDogXCJtb25leSBncm93dGggzrwgKCUpIOKGklwiLCBkb21haW46IFswLCAxMl19LCB5OiB7bGFiZWw6IFwi4oaRIGluZmxhdGlvbiDPgCAoJSlcIiwgZG9tYWluOiBbMCwgMTZdfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LnJlY3QoYzYucm93cywge3gxOiBkID0+IGM2Lm1iLCB4MjogXCJtXCIsIHkxOiBkID0+IGM2LnBiLCB5MjogXCJwXCIsXG4gICAgICBmaWxsOiBkID0+IGQucHIgPj0gMCA/IFwiIzJmOWU0NFwiIDogXCIjZTAzMTMxXCIsIGZpbGxPcGFjaXR5OiAwLjI1LCBzdHJva2U6IGQgPT4gZC5wciA+PSAwID8gXCIjMmY5ZTQ0XCIgOiBcIiNlMDMxMzFcIn0pLFxuICAgIFBsb3QucnVsZVgoW2M2Lm1iXSwge3N0cm9rZURhc2hhcnJheTogXCI1LDRcIiwgc3Ryb2tlOiBcImN1cnJlbnRDb2xvclwiLCBzdHJva2VPcGFjaXR5OiAwLjd9KSxcbiAgICBQbG90LnJ1bGVZKFtjNi5wYl0sIHtzdHJva2VEYXNoYXJyYXk6IFwiNSw0XCIsIHN0cm9rZTogXCJjdXJyZW50Q29sb3JcIiwgc3Ryb2tlT3BhY2l0eTogMC43fSksXG4gICAgUGxvdC5kb3QoYzYucm93cywge3g6IFwibVwiLCB5OiBcInBcIiwgZmlsbDogXCIjNGM2ZWY1XCIsIHI6IDV9KSxcbiAgICBQbG90LnRleHQoYzYucm93cywge3g6IFwibVwiLCB5OiBcInBcIiwgdGV4dDogZCA9PiBgJHtkLml9YCwgZHg6IDEwLCBkeTogLTgsIGZpbGw6IFwiY3VycmVudENvbG9yXCJ9KSxcbiAgICBQbG90LnRleHQoW1tjNi5tYiwgMTUuNV1dLCB7dGV4dDogW2BtZWFuIM68ID0gJHtjNi5tYn1gXSwgZHg6IDMwLCBmaWxsOiBcImN1cnJlbnRDb2xvclwifSksXG4gICAgUGxvdC50ZXh0KFtbMTEuNSwgYzYucGJdXSwge3RleHQ6IFtgbWVhbiDPgCA9ICR7YzYucGIudG9GaXhlZCgxKX1gXSwgZHk6IC04LCBmaWxsOiBcImN1cnJlbnRDb2xvclwifSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNyIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7cm5nLCByYW5kbiwgY29yciwgbW92aW5nQXZnLCBtb25leVNpbX0gZnJvbSBcIi4uLy4uL2pzL2hlbHBlcnMuanNcIlxudmlld29mIG5vaXNlID0gSW5wdXRzLnJhbmdlKFswLCAzMF0sIHt2YWx1ZTogNCwgc3RlcDogMSwgbGFiZWw6IFwiT3RoZXIgZmFjdG9ycyAobm9pc2UsICUgcG9pbnRzKVwifSlcbnZpZXdvZiBsb3dPbmx5ID0gSW5wdXRzLnRvZ2dsZSh7bGFiZWw6IFwiT25seSBjb3VudHJpZXMgd2l0aCDOvCA8IDEwJVwiLCB2YWx1ZTogZmFsc2V9KVxuY291bnRyaWVzID0ge1xuICBjb25zdCB1ID0gcm5nKDcpLCB6ID0gcmFuZG4odSk7XG4gIHJldHVybiBkMy5yYW5nZSgxMTApLm1hcChpID0+IHtcbiAgICBjb25zdCBtID0gTWF0aC5leHAoMSArIDMuMiAqIHUoKSk7ICAgICAgICAgICAgLy8gbW9uZXkgZ3Jvd3RoOiBtb3N0bHkgbG93LCBhIGZldyB2ZXJ5IGhpZ2hcbiAgICBjb25zdCBnZyA9IDMgKyAyICogeigpO1xuICAgIGNvbnN0IGUgPSB6KCk7XG4gICAgcmV0dXJuIHttLCBwaTogbSAtIGdnICsgbm9pc2UgKiBlfTtcbiAgfSk7XG59XG5zaG93biA9IGxvd09ubHkgPyBjb3VudHJpZXMuZmlsdGVyKGQgPT4gZC5tIDwgMTApIDogY291bnRyaWVzXG5yID0gY29ycihzaG93bi5tYXAoZCA9PiBkLm0pLCBzaG93bi5tYXAoZCA9PiBkLnBpKSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtOCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMzYwLCBncmlkOiB0cnVlLCBjb2xvcjogXCJ2YXIoLS1sYWItaW5rKVwiLCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIn0sXG4gIHg6IHtsYWJlbDogXCJBdmVyYWdlIG1vbmV5IGdyb3d0aCDOvCAoJSkg4oaSXCJ9LCB5OiB7bGFiZWw6IFwi4oaRIEF2ZXJhZ2UgaW5mbGF0aW9uIM+AICglKVwifSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmRvdChzaG93biwge3g6IFwibVwiLCB5OiBcInBpXCIsIGZpbGw6IFwiIzRjNmVmNVwiLCByOiAzLjUsIGZpbGxPcGFjaXR5OiAwLjd9KSxcbiAgICBQbG90LmxpbmUoW1swLCAtM10sIFtsb3dPbmx5ID8gMTAgOiA5MCwgbG93T25seSA/IDcgOiA4N11dLCB7c3Ryb2tlOiBcIiNlODU5MGNcIiwgc3Ryb2tlRGFzaGFycmF5OiBcIjUsNFwifSksXG4gICAgUGxvdC50ZXh0KFtsb3dPbmx5ID8gWzcsIDldIDogWzYyLCA4MF1dLCB7dGV4dDogW1wiz4AgPSDOvCDiiJIgM1wiXSwgZmlsbDogXCIjZTg1OTBjXCJ9KVxuICBdXG59KVxubWRgQ291bnRyaWVzIHNob3duOiAqKiR7c2hvd24ubGVuZ3RofSoqIMK3IENvcnJlbGF0aW9uOiAqKiR7ci50b0ZpeGVkKDIpfSoqIChzaW11bGF0ZWQgZGF0YSlgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTkiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ2aWV3b2Ygd2luID0gSW5wdXRzLnJhbmdlKFsxLCA0MV0sIHt2YWx1ZTogMSwgc3RlcDogMiwgbGFiZWw6IFwiTW92aW5nLWF2ZXJhZ2Ugd2luZG93IChxdWFydGVycylcIn0pXG5zaW04ID0gbW9uZXlTaW0oNSwgMilcbmY4ID0ge1xuICBjb25zdCBhID0gbW92aW5nQXZnKHNpbTgubXUsIHdpbiksIGIgPSBtb3ZpbmdBdmcoc2ltOC5waSwgd2luKTtcbiAgcmV0dXJuIGEubWFwKCh4LCB0KSA9PiAoe211OiB4LCBwaTogYlt0XX0pKS5maWx0ZXIoZCA9PiBkLm11ICE9PSBudWxsKTtcbn1cbnI4ID0gY29ycihmOC5tYXAoZCA9PiBkLm11KSwgZjgubWFwKGQgPT4gZC5waSkpXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTEwIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IDY0MCwgaGVpZ2h0OiAzNDAsIGdyaWQ6IHRydWUsIGNvbG9yOiBcInZhcigtLWxhYi1pbmspXCIsIHN0eWxlOiB7YmFja2dyb3VuZDogXCJ0cmFuc3BhcmVudFwifSxcbiAgeDoge2xhYmVsOiBcIk1vbmV5IGdyb3d0aCDOvCAoJSwgYW5udWFsIHJhdGUpIOKGklwiLCBkb21haW46IFstMTAsIDIyXX0sIHk6IHtsYWJlbDogXCLihpEgSW5mbGF0aW9uIM+AICglLCBhbm51YWwgcmF0ZSlcIiwgZG9tYWluOiBbLTEyLCAxOF19LFxuICBtYXJrczogW1xuICAgIFBsb3QuZG90KGY4LCB7eDogXCJtdVwiLCB5OiBcInBpXCIsIGZpbGw6IFwiIzRjNmVmNVwiLCByOiAyLjUsIGZpbGxPcGFjaXR5OiAwLjZ9KSxcbiAgICBQbG90LmxpbmUoW1stMTAsIC0xM10sIFsyMiwgMTldXSwge3N0cm9rZTogXCIjZTg1OTBjXCIsIHN0cm9rZURhc2hhcnJheTogXCI1LDRcIn0pLFxuICAgIFBsb3QudGV4dChbWzE3LCAxN11dLCB7dGV4dDogW1wiz4AgPSDOvCDiiJIgM1wiXSwgZmlsbDogXCIjZTg1OTBjXCJ9KVxuICBdXG59KVxubWRgV2luZG93OiAqKiR7d2lufSoqIHF1YXJ0ZXIke3dpbiA+IDEgPyBcInNcIiA6IFwiXCJ9IMK3IENvcnJlbGF0aW9uOiAqKiR7cjgudG9GaXhlZCgyKX0qKiAoc2ltdWxhdGVkIGRhdGEpYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0xMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBzZFMgPSBJbnB1dHMucmFuZ2UoWzAsIDNdLCB7dmFsdWU6IDIsIHN0ZXA6IDAuNSwgbGFiZWw6IFwiUGVyc2lzdGVudCBtb25leS1ncm93dGggc3dpbmdzIGFsbG93ZWQgKHNkLCBwb2ludHMpXCJ9KVxuZjkgPSB7XG4gIGNvbnN0IHMgPSBtb25leVNpbSg1LCBzZFMpLCBhID0gbW92aW5nQXZnKHMubXUsIDE3KSwgYiA9IG1vdmluZ0F2ZyhzLnBpLCAxNyk7XG4gIHJldHVybiBhLm1hcCgoeCwgdCkgPT4gKHttdTogeCwgcGk6IGJbdF19KSkuZmlsdGVyKGQgPT4gZC5tdSAhPT0gbnVsbCk7XG59XG5yOSA9IGNvcnIoZjkubWFwKGQgPT4gZC5tdSksIGY5Lm1hcChkID0+IGQucGkpKVxuYjkgPSB7XG4gIGNvbnN0IG14ID0gZDMubWVhbihmOSwgZCA9PiBkLm11KSwgbXkgPSBkMy5tZWFuKGY5LCBkID0+IGQucGkpO1xuICByZXR1cm4gZDMuc3VtKGY5LCBkID0+IChkLm11IC0gbXgpICogKGQucGkgLSBteSkpIC8gZDMuc3VtKGY5LCBkID0+IChkLm11IC0gbXgpICoqIDIpO1xufVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0xMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiA2NDAsIGhlaWdodDogMzIwLCBncmlkOiB0cnVlLCBjb2xvcjogXCJ2YXIoLS1sYWItaW5rKVwiLCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIn0sXG4gIHg6IHtsYWJlbDogXCJGaWx0ZXJlZCBtb25leSBncm93dGggKCUpIOKGklwiLCBkb21haW46IFswLCAxMl19LCB5OiB7bGFiZWw6IFwi4oaRIEZpbHRlcmVkIGluZmxhdGlvbiAoJSlcIiwgZG9tYWluOiBbLTQsIDldfSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmRvdChmOSwge3g6IFwibXVcIiwgeTogXCJwaVwiLCBmaWxsOiBcIiM0YzZlZjVcIiwgcjogMi41LCBmaWxsT3BhY2l0eTogMC42fSksXG4gICAgUGxvdC5saW5lKFtbMCwgLTNdLCBbMTIsIDldXSwge3N0cm9rZTogXCIjZTg1OTBjXCIsIHN0cm9rZURhc2hhcnJheTogXCI1LDRcIn0pLFxuICAgIFBsb3QubGluZWFyUmVncmVzc2lvblkoZjksIHt4OiBcIm11XCIsIHk6IFwicGlcIiwgc3Ryb2tlOiBcIiMyZjllNDRcIiwgY2k6IDB9KVxuICBdXG59KVxubWRgQ29ycmVsYXRpb246ICoqJHtyOS50b0ZpeGVkKDIpfSoqIMK3IFNsb3BlIChncmVlbiBsaW5lKTogKioke2I5LnRvRml4ZWQoMil9KiogwrcgZGFzaGVkOiDPgCA9IM68IOKIkiAzIChzaW11bGF0ZWQgZGF0YSlgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3JyJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ211JykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2R2JykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2cnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnYzZwaScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdub2lzZScpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdsb3dPbmx5JykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3dpbicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzZFMnKSJ9XX0=
 </script>
 <script type="module">
 if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
