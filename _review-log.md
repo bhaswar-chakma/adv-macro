@@ -144,7 +144,7 @@ Entry format (newest at the bottom):
 - Suggested fix: mark the baker/miller line as the site's own illustration (or drop it), and add "from here on in euros" before the euro table.
 - Tier 2: Opus 5.5, 2026-12-14: confirmed (a) and (b). Mankiw printed p. 103 (PDF p. 143) has only the bread numbers and "change hands 3 times". The baker/miller picture is kept (it helps a beginner) but marked as the site's illustration, not Mankiw's; the table note now says the note uses euros from here on, the course's currency.
 
-### R17 · 2026-12-14 · 1.1 §6.2 note and lab g5-cov · status: fixed (b9a9f6a)
+### R17 · 2026-12-14 · 1.1 §6.2 note and lab g5-cov · status: fixed (d5f6ec3)
 - Where: note §6.2 bullet "Dividing by N − 1 … is the usual convention for data from a sample [@verbeek2017, ch. 2, p. 10]"; lab g5-cov (same cite); note §6.3 "How to read ρ" cite pp. 461–462
 - Suspicion: Verbeek p. 10 only says that dividing numerator and denominator of (2.16) by N − 1 gives "the sample covariance" and "sample variance"; it does not state the convention or give the sample-covariance formula. Appendix B.4 (p. 461) defines cov and ρ as expectations (population), not with 1/(N − 1). On p. 462 the only line statement is "perfectly correlated (ρ = 1) if Y = aX"; the "ρ = −1 on a falling line, ρ = 0 no linear relation" wording is the site's own.
 - Evidence: pdftotext of PDF pp. 24, 475, 476 (printed 10, 461, 462).
@@ -152,7 +152,7 @@ Entry format (newest at the bottom):
 - Suggested fix: cite p. 10 as "calls the N − 1 version the sample covariance", mark the sample formula and the ρ = −1/0 reading as the site's own, or cite Verbeek p. 461 for ρ ∈ [−1, 1] and scale-invariance only.
 - Tier 2: Opus 5.5, 2026-12-15: confirmed on pdftotext of PDF pp. 24, 474–476 (printed 10, 460–462). B.3–B.4 define variance, cov and ρ for random variables (expectations); p. 10 only names the N − 1 version "sample covariance". Note §6 intro now says Verbeek's definitions are for random variables and the page uses the sample versions (ch. 2, p. 10); eq-cov and the variance box say "sample version of"; the N − 1 bullet now reads "what Verbeek calls the sample covariance" (no "usual convention" claim under the cite); "How to read ρ" cites per claim: [−1, 1] and rescaling p. 461, ρ = 1 case p. 462, ρ = 0 via "a measure of linear dependence" p. 461; ρ = −1 marked "by the same logic". Lab g5-cov reworded the same way.
 
-### R18 · 2026-12-14 · 1.1 §6.1 note · status: fixed (dd2f7d7)
+### R18 · 2026-12-14 · 1.1 §6.1 note · status: fixed (02b94af)
 - Where: note §6.1 "Step 1: draw it … (@fig-corr-rect, below)" and the Step 2 quadrant text
 - Suspicion: the scatter figure sits in step 6.3, two reveal steps after 6.1, so a learner following "Continue" reads "draw it … below" and the scatter plot with the average lines is not on screen until 6.3. The 6.1 check question and Step 2 (averages and quadrants) rely on a picture not yet revealed.
 - Evidence: reading order of the .step blocks; the {ojs} figure is inside 6.3.
@@ -160,7 +160,7 @@ Entry format (newest at the bottom):
 - Suggested fix: say "(@fig-corr-rect, in 6.3)" or move the figure to 6.1.
 - Tier 2: Opus 5.5, 2026-12-15: confirmed (the figure is in the 6.3 step). Moving it to 6.1 would show ρ and the sliders before ρ is taught, so instead 6.1 says "@fig-corr-rect in 6.3 draws it; for now, sketch the five dots on paper" and 6.2 says "in 6.3 shades them". The 6.1 quadrant question works from the deviations alone.
 
-### R19 · 2026-12-14 · 1.1 clip C4 t11-correlation, step 13 · status: fixed (9cbb538)
+### R19 · 2026-12-14 · 1.1 clip C4 t11-correlation, step 13 · status: fixed (6802fcd)
 - Where: clip step 13 (frames at 211–217 s) and manim/CorrelationByHand.txt step 13
 - Suspicion: the closing card says "from −1 to 1, and only straight lines count", but the narration does not say it and the clip teaches only "no straight-line pattern" at step 10; the U-shape point is in note/lab only. On-screen text then says more than the voice.
 - Evidence: frames at 211, 214, 217 s; narration text of step 13.
