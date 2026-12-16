@@ -57,6 +57,10 @@ Adapted from tidylearning (2026-11-29); synced with all its clip rules 2026-12-1
   output gap is 2", box the 2 in the table or the point on the plot, not the caption. Box text only when the text itself is named
   (an equation term). **Several things at once:** one brace spans a run of adjacent items; a lone item gets the box; never one box
   per item when the voice says "A, B and C".
+- **Recall before reuse** (user, 2026-12-16): when a step uses a number that was shown on an earlier screen and is no longer
+  visible, bring it back before using it: keep its table on screen, or show a small "from before" card (e.g. "puzzle: 4000 → 4620,
+  +15.5%"), and the voice says where it came from ("the fifteen point five percent from the puzzle"). Pick the lightest option that
+  works. Never show a bare result (1.155) without saying what it is, on screen and in the voice.
 - **Derived variables go in the table:** whenever the voice uses a variable built from others (x − x*, κx, βπ, …), show it as its
   own column in the on-screen table at the moment it is named, and box or brace that column. Shrink the table only if it won't fit.
 - **Named rules on screen:** whenever the voice names a rule or equation ("the Euler equation", "by (2)"), its statement is on
