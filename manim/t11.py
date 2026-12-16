@@ -314,7 +314,7 @@ class RealVsNominal(Lesson):
                  size=38).move_to(DOWN * 1.35)
         n0, n1 = tb.make(1, 3, "4000"), tb.make(2, 3, "4620")
         self.play(FadeIn(calc), FadeIn(n0), FadeIn(n1), run_time=0.6); tb.put(1, 3, n0); tb.put(2, 3, n1)
-        self.point(tb.column(3, [1, 2]))
+        self.point(tb.column(3, [1, 2]), inputs=[VGroup(*tb.cells[1][1:3], *tb.cells[2][1:3])])
         self.hold()
 
         # ---- 3. wrong answer first ----
@@ -338,9 +338,9 @@ class RealVsNominal(Lesson):
                   size=38).move_to(DOWN * 1.35)
         r0, r1 = tb.make(1, 4, "4000"), tb.make(2, 4, "4200")
         self.until("Twenty-one"); self.play(FadeIn(rcalc), FadeIn(r0), FadeIn(r1), run_time=0.6); tb.put(1, 4, r0); tb.put(2, 4, r1)
-        self.point(tb.column(4, [1, 2]))
+        self.point(tb.column(4, [1, 2]), inputs=[tb.column(1, [1, 2]), tb.cells[1][2]])
         g = M(r"\text{real growth } g = \frac{4200 - 4000}{4000} \times 100 = 5\%", size=42, color=OK).move_to(DOWN * 2.6)
-        self.until("grew"); self.play(FadeIn(g), run_time=0.6); self.point(g, color=OK)
+        self.until("grew"); self.play(FadeIn(g), run_time=0.6); self.point(g, color=OK, inputs=[tb.column(4, [1, 2])])
         self.hold()
 
         # ---- 5. the deflator ----
@@ -351,7 +351,7 @@ class RealVsNominal(Lesson):
                size=40).move_to(DOWN * 1.5)
         self.until("nominal"); self.play(FadeIn(dq), run_time=0.6)
         self.until("ten", 1); self.play(FadeIn(d0), FadeIn(d1), run_time=0.5); tb.put(1, 5, d0); tb.put(2, 5, d1)
-        self.point(tb.column(5, [1, 2]))
+        self.point(tb.column(5, [1, 2]), inputs=[VGroup(tb.column(3, [1, 2]), tb.column(4, [1, 2]))])
         self.hold()
 
         # ---- 6. check: growth factors multiply (recall the puzzle's 15.5%) ----
@@ -370,7 +370,7 @@ class RealVsNominal(Lesson):
         self.until("Remember"); self.point(tb.column(3, [1, 2]))
         self.until("fifteen"); self.play(FadeIn(fa[0]), FadeIn(fa[3]), run_time=0.5)
         self.until("factor", 1); self.play(FadeIn(flab), run_time=0.4)
-        self.until("point", 1); self.play(FadeIn(fa[1:3]), run_time=0.4); self.point(fa[2])
+        self.until("point", 1); self.play(FadeIn(fa[1:3]), run_time=0.4); self.point(fa[2], inputs=[tb.column(3, [1, 2])])
         self.until("Real"); self.point(tb.column(4, [1, 2]), color=OK)
         self.until("prices"); self.point(tb.column(5, [1, 2]))
         self.until("Multiply"); self.unpoint(); self.play(FadeIn(fb[0]), run_time=0.5)
@@ -405,7 +405,7 @@ class RealVsNominal(Lesson):
 
         # ---- 8. disinflation ----
         self.play(*self.step(8), FadeOut(q), FadeIn(boxes[2]), FadeIn(years[2]), run_time=0.5)
-        self.until("hundred", 1); self.point(VGroup(boxes[1], boxes[2]), color=OK)
+        self.until("hundred", 1); self.point(boxes[2], color=OK, inputs=[boxes[1], rlab[1]])
         tag1 = T("disinflation: π falls, prices still rise", 30, ACCENT).move_to(DOWN * 1.8)
         self.until("disinflation"); self.play(FadeIn(tag1), run_time=0.5)
         self.hold()
@@ -414,7 +414,7 @@ class RealVsNominal(Lesson):
         self.play(*self.step(9), GrowArrow(arrows[2]), FadeIn(rlab[2]), FadeIn(boxes[3]), FadeIn(years[3]), run_time=0.6)
         self.point(rlab[2])
         self.until("negative"); self.play(GrowArrow(arrows[3]), FadeIn(rlab[3]), run_time=0.5); self.point(rlab[3], color=BAD)
-        self.until("falls", 2); self.play(FadeIn(boxes[4]), FadeIn(years[4]), run_time=0.4); self.point(boxes[4], color=BAD)
+        self.until("falls", 2); self.play(FadeIn(boxes[4]), FadeIn(years[4]), run_time=0.4); self.point(boxes[4], color=BAD, inputs=[boxes[3], rlab[3]])
         tag2 = T("deflation: π < 0, prices fall", 30, BAD).next_to(tag1, DOWN, buff=0.3)
         self.until("deflation"); self.play(FadeIn(tag2), run_time=0.5)
         self.hold()

@@ -119,25 +119,40 @@ class Lesson(Scene):
         """FadeOut animations for everything on screen except the title, caption, corner ref and `keep`."""
         fixed = {id(self.title), id(self.caption), id(self.ref)} | {id(k) for k in keep}
         gone = [m for m in self.mobjects if id(m) not in fixed and m is not self.ptr]
+        gone += [b for b in getattr(self, "_inputs", []) if b not in gone]
+        self._inputs = []
         if self.ptr is not None:
             gone.append(self.ptr)
             self.ptr = None
         return [FadeOut(Group(*gone))] if gone else []
 
     # --- pointers ------------------------------------------------------------------------------------------
-    def point(self, mob, color=WARM, buff=0.12, run_time=0.35):
-        """Move the pointer box onto `mob` (the thing the voice names)."""
+    def point(self, mob, color=WARM, buff=0.12, run_time=0.35, inputs=()):
+        """Move the pointer box onto `mob` (the thing the voice names). `inputs`: the numbers that produced it
+        (rule 2026-12-16: a highlighted result also highlights its inputs), boxed thinner in ACCENT at the same moment."""
         box = SurroundingRectangle(mob, color=color, buff=buff, corner_radius=0.08, stroke_width=5)
+        anims = self._drop_inputs()
+        new_in = [SurroundingRectangle(m, color=ACCENT, buff=0.07, corner_radius=0.06, stroke_width=3) for m in inputs]
+        anims += [Create(b) for b in new_in]
         if self.ptr is None:
             self.ptr = box
-            self.play(Create(box), run_time=run_time)
+            self.play(Create(box), *anims, run_time=run_time)
         else:
-            self.play(Transform(self.ptr, box), run_time=run_time)
+            self.play(Transform(self.ptr, box), *anims, run_time=run_time)
+        self._inputs = new_in
+
+    def _drop_inputs(self):
+        old = getattr(self, "_inputs", [])
+        self._inputs = []
+        return [FadeOut(b) for b in old]
 
     def unpoint(self, run_time=0.25):
+        anims = self._drop_inputs()
         if self.ptr is not None:
-            self.play(FadeOut(self.ptr), run_time=run_time)
+            anims.append(FadeOut(self.ptr))
             self.ptr = None
+        if anims:
+            self.play(*anims, run_time=run_time)
 
     def brace(self, mobs, direction=RIGHT, color=WARM, label=None):
         """A brace spanning a run of adjacent items, with an optional label; returns the group (caller removes it)."""
