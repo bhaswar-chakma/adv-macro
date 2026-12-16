@@ -1189,11 +1189,56 @@ recap(["Averages first: μ averages 30/5 = 6, π averages 20/5 = 4; deviations a
 ```
 ::::
 
-:::: {.screen lesson="7" ltitle="The cross-country data" gate="g5-mw"}
+:::: {.screen lesson="7" ltitle="The cross-country data" gate="g5-dot"}
+### One dot per country
+
+McCandless and Weber (1995) studied **110 countries over 30 years** [@walsh2017, ch. 1, p. 1]. Their chart is a **cross-section**: many
+countries, one dot each. (A **time series** follows one country year by year, one dot per year.) Each country's dot sits at its
+**30-year average** money growth μ (across) and average inflation π (up).
+
+[In their chart, what does one dot stand for?]{.task}
+
+```{ojs}
+choice("g5-dot", [
+  {label: "One year in one country", msg: "That would be a time-series chart. Here each country is squeezed into one dot: its averages over the 30 years."},
+  {label: "One country: its average money growth and inflation over 30 years", ok: true, msg: "Right: a cross-section of long-run averages, 110 dots."},
+  {label: "One year, averaged across the 110 countries", msg: "That would be a time series of world averages, 30 dots. Here each dot is one country, averaged over its 30 years."}
+], {explain: "One dot = <b>one country</b>, at (average μ, average π) over the 30 years."})
+```
+::::
+
+:::: {.screen lesson="7" gate="g5-avg"}
+### Average growth from two numbers
+
+A money stock over three years (illustrative). Each row's growth is 100 Δln Mₜ = 100 (ln Mₜ − ln Mₜ₋₁), the growth rate in log points:
+
+```{ojs}
+dataTable(["year t", "Mₜ", "100 Δln Mₜ"], [[0, 100, ""], [1, 110, "9.53"], [2, 115, "4.45"], [3, 130, "12.26"], ["sum", "", "26.24"]])
+```
+
+In the sum the middle logs cancel, so it equals 100 (ln M₃ − ln M₀) = 100 ln 1.3 = 26.24. The **average growth** is that total divided
+by the number of years T:
+
+$$\bar\mu = \frac{100\,(\ln M_T - \ln M_0)}{T}$$
+
+[Type the average money growth over the 3 years, in % a year (two decimals).]{.task}
+
+```{ojs}
+numberBox("g5-avg", 8.75, 0.02, {
+  hints: [[(x) => Math.abs(x - 10) < 0.05, "30/3 = 10 spreads the simple percent change (100 → 130) evenly and ignores compounding. Use the log sum: 26.24 / 3."],
+          [(x) => Math.abs(x - 26.24) < 0.05, "26.24 is the total over all 3 years. Divide by T = 3."],
+          [(x) => Math.abs(x - 9.2) < 0.05, "That averages the simple growth rates (10, 4.55, 13.04). Use the log changes: 26.24 / 3."]],
+  hint: "Average = sum of the log changes / number of years = 26.24 / 3.",
+  explain: "26.24 / 3 = <b>8.75</b>% a year.",
+  ok: "8.75% a year. Only the first and last money stock matter: over 30 years it is 100 (ln M₃₀ − ln M₀) / 30."})
+```
+::::
+
+:::: {.screen lesson="7" gate="g5-mw"}
 ### McCandless and Weber (1995)
 
-They used **30-year averages** for **110 countries** and several money definitions [@walsh2017, p. 1]. Averaging over decades and across many
-countries means the result can't hinge on one country's unique events.
+They used **30-year averages** for **110 countries** and several definitions of money [@walsh2017, ch. 1, p. 1]. Averaging over decades
+washes out the short-run ups and downs, and with many countries the result can't hinge on one country's unique events.
 
 [What correlation between money growth and inflation did they find?]{.task}
 
@@ -1206,11 +1251,72 @@ choice("g5-mw", [
 ```
 ::::
 
-:::: {.screen lesson="7" gate="g5-low"}
-### Low-inflation countries
+:::: {.screen lesson="7" gate="g5-pred"}
+### The prediction: a line with slope 1
 
-Simulated cross-section of 110 countries with $\pi = \mu - g + \text{other factors}$. The slider keeps only countries whose money growth is
-below a cutoff.
+In growth rates, MV = PY gives π = μ + Δln V − g: inflation = money growth + change in velocity − real growth. The quantity theory adds:
+in the long run velocity is stable (Δln V ≈ 0). So **π ≈ μ − g**: one more point of money growth, one more point of inflation, on a line
+shifted down by real growth g.
+
+[Real growth is g = 3% and velocity is stable. Type the predicted inflation, in %, for a country with money growth μ = 41%.]{.task}
+
+```{ojs}
+numberBox("g5-pred", 38, 0.05, {
+  hints: [[(x) => Math.abs(x - 44) < 0.05, "That adds g. More output pulls inflation down: π = μ − g."],
+          [(x) => Math.abs(x - 41) < 0.05, "That ignores real growth: π = μ − g = 41 − 3."]],
+  hint: "π = μ − g = 41 − 3.",
+  explain: "41 − 3 = <b>38</b>%.",
+  ok: "38%: on the line π = μ − 3. A country at (41, 40) sits 2 points above it."})
+```
+::::
+
+:::: {.screen lesson="7" gate="g5-six-p"}
+### Add one high-money country
+
+Five countries (illustrative, from lesson 6's clip): μ = 1, 3, 5, 7, 9 and π = 1, 3, 2, 5, 9 (in %). Their correlation is **ρ = 0.9**.
+Now add **country 6**, far out but close to the line π = μ − 3: μ = 41, π = 40.
+
+[Predict: what happens to ρ?]{.task}
+
+```{ojs}
+choice("g5-six-p", [
+  {label: "It rises, close to 1", ok: true, msg: "Let's check it on the next screen."},
+  {label: "It stays at 0.9: the five countries haven't changed", msg: "Let's check. The averages move, and so does every rectangle."},
+  {label: "It falls: country 6 is an outlier", msg: "Let's check. Country 6 is far away, but close to the line."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="7" gate="g5-six"}
+### Country 6's big rectangle
+
+Six countries (illustrative): μ = 1, 3, 5, 7, 9, 41 and π = 1, 3, 2, 5, 9, 40. Averages: μ̄ = 66/6 = 11, π̄ = 60/6 = 10. The products of the
+deviations (the rectangles of lesson 6):
+
+```{ojs}
+dataTable(["i", "μ − 11", "π − 10", "prod."], [[1, "−10", "−9", 90], [2, "−8", "−7", 56], [3, "−6", "−8", 48], [4, "−4", "−5", 20], [5, "−2", "−1", 2], [6, 30, 30, 900], ["Σ", 0, 0, 1116]])
+```
+
+<small>Squares: Σ(μ − μ̄)² = 1120 and Σ(π − π̄)² = 1120. Rule: ρ = Σ prod. / √(Σ(μ − μ̄)² × Σ(π − π̄)²).</small>
+
+[Type ρ (three decimals).]{.task}
+
+```{ojs}
+numberBox("g5-six", 0.996, 0.0006, {
+  hints: [[(x) => Math.abs(x - 0.9) < 0.006, "0.9 is the five countries alone. Use the six-country sums: 1116 / √(1120 × 1120)."],
+          [(x) => Math.abs(x - 0.804) < 0.002, "900/1120 uses country 6's product only. Use the whole sum, 1116."],
+          [(x) => Math.abs(x - 1) < 0.002, "Close, but three decimals: 1116/1120 is a little below 1."]],
+  hint: "ρ = 1116 / √(1120 × 1120) = 1116 / 1120.",
+  explain: "1116 / 1120 = <b>0.996</b>.",
+  ok: "0.996, up from 0.9. Country 6's rectangle, 900, is 81% of the sum: one country far along the line pulls ρ towards 1."})
+```
+::::
+
+:::: {.screen lesson="7" gate="g5-low"}
+### Low-money-growth countries
+
+A simulated cross-section of 110 countries (not real data): each follows π = μ − g + other factors, with real growth g around 3% and other
+factors of a few points. All 110 together: correlation 0.96. The slider keeps only the countries whose money growth is below a cutoff.
 
 [Lower the cutoff until the correlation falls below 0.55.]{.task}
 
@@ -1233,12 +1339,55 @@ sliderGate("g5-low", {label: "Keep countries with μ below (%)", min: 5, max: 10
 ```
 ::::
 
+:::: {.screen lesson="7" gate="g5-why"}
+### Does money stop mattering?
+
+In the simulation, **every** country follows the same rule, π = μ − g + other factors. All 110 countries: ρ = 0.96. Only the 35 with
+μ below 10%: ρ = 0.50.
+
+[Why is ρ lower for the 35 low-money-growth countries?]{.task}
+
+```{ojs}
+choice("g5-why", [
+  {label: "Below 10%, money stops affecting inflation", msg: "Not in this simulation: every country follows π = μ − g + other factors, by construction. Look at what changed in the sample."},
+  {label: "Money growth only spans about 3% to 10%, so the other factors are as big as the money differences", ok: true, msg: "Right. ρ measures how tightly the dots follow a line relative to their spread, not how strongly money moves inflation."},
+  {label: "35 dots are too few for a correlation", msg: "35 is plenty. With the same 35 countries, a wider spread of μ would give a high ρ."}
+], {explain: "The rule is the same; the <b>spread of money growth</b> shrank, so the other factors are no longer swamped."})
+```
+::::
+
+:::: {.screen lesson="7" gate="g5-mwwatch"}
+### Watch: money and inflation across 110 countries
+
+A narrated clip (4:00) squeezes one country's 30 years into one dot (money stock 100 → 448.2), plots 110 simulated countries against the
+line π = μ − 3, adds country 6 to the five countries of lesson 6, and keeps only the low-money-growth countries.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t11-cross-country-poster.jpg" src="../../../media/t11-cross-country.mp4">
+Your browser cannot play this video. Narrated clip (4:00), simulated and illustrative numbers. Transcript, step by step: (1) Puzzle: McCandless and Weber (1995) looked at 110 countries over 30 years; the correlation between money growth and inflation was 0.92 to 0.96, almost 1. Keep only the countries with low money growth: does it stay that high? (2) One dot is one country. Its money growth jumps around from year to year, but over 30 years its money stock goes from 100 to 448.2. With logs only the two ends matter: μ̄ = 100 ln(448.2/100)/30 = 150/30 = 5% a year. (3) The same for prices: 100 → 182.2 gives π̄ = 100 ln(182.2/100)/30 = 60/30 = 2% a year. The country is one dot, (5, 2): 30 years of ups and downs in one point. (4) 110 countries (simulated, not their data). Long averages wash out the short run; with so many countries, no single country's story can drive the result. (5) The prediction, from the MV = PY clip: π = μ + Δln V − g. In the long run velocity is stable, so drop Δln V; with real growth of 3%, π = μ − 3, a line with slope 1. (6) The dots hug the line: ρ = 0.96 in the simulation; McCandless and Weber found 0.92 to 0.96, depending on how money is measured. (7) Why so tight? The five countries from the correlation clip (μ = 1, 3, 5, 7, 9; π = 1, 3, 2, 5, 9; ρ = 0.9), plus a sixth far out: μ = 41%, π = 40%. (8) With six countries the averages move to 11 and 10. Country 6 is 30 above both, so its rectangle is 30 × 30 = 900. The other five sit below both averages, so their products are positive: 90, 56, 48, 20 and 2. (9) The products add up to 1116; the squares add up to 1120 for each variable; ρ = 1116/√(1120 × 1120) = 1116/1120 = 0.996. Country 6 alone gives 900 of the 1116. (10) The lesson: money growth differs by tens of points across countries (about 3% to 62% here), while the other factors move inflation by only a few points, so ρ is close to 1. (11) Pause and predict: keep only the countries with money growth below 10%. What happens to ρ? (12) It falls to 0.50, with 35 of the 110 countries left. Zoomed in, money growth runs only from about 3% to 10%, and the other factors are just as big. Haldane (1997) found the same in real data: much less than 1 among low-inflation countries. (13) Tempting: below 10%, money stops mattering? No: every simulated country follows the same rule by construction, and the line π = μ − 3 still runs through the cloud. What changed is the spread of money growth, not the effect of money. (14) Now you can read McCandless and Weber's 0.92–0.96: a long-run fact across countries, made tight by big differences in money growth, and much weaker at low inflation. Next: one country, year by year.
+</video>
+
+[After the clip: the country's money stock goes from 100 to 448.2 in 30 years. What is its average money growth, in % a year?]{.task}
+
+```{ojs}
+numberBox("g5-mwwatch", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 11.6) < 0.1, "(448.2 − 100)/30 spreads the simple percent change evenly. Use logs: 100 ln(448.2/100) / 30."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "ln(448.2/100) = 1.5 is the whole 30 years, as a fraction. Multiply by 100 and divide by 30."],
+          [(x) => Math.abs(x - 150) < 0.5, "150 log points is the total over 30 years. Divide by 30."]],
+  hint: "Average growth = 100 ln(448.2/100) / 30 = 150 / 30.",
+  explain: "100 × 1.500 / 30 = <b>5</b>% a year.",
+  ok: "5% a year: only the first and last year matter. With prices 100 → 182.2 (2% a year), the country is the dot (5, 2)."})
+```
+::::
+
 :::: {.screen lesson="7"}
 ### Recap: lesson 7
 
 ```{ojs}
-recap(["McCandless and Weber (1995): ρ = 0.92–0.96 across 110 countries, 30-year averages, one number per money definition.",
-  "The very high correlation leans on high-money-growth countries; among low-inflation countries it is much lower (Haldane 1997)."])
+recap(["One dot = one country's 30-year averages (a cross-section). Average growth = 100 × (last log − first log) / number of years: 26.24/3 = 8.75% a year.",
+  "The quantity theory predicts π = μ − g: a line with slope 1, shifted down by g (μ = 41, g = 3 → π = 38).",
+  "McCandless and Weber (1995): ρ = 0.92–0.96 across 110 countries, one number per money definition.",
+  "Why so tight: big differences in money growth swamp the other factors (adding country 6 lifts ρ from 0.9 to 0.996).",
+  "Among low-money-growth countries ρ is much lower (simulated: 0.50 below 10%; Haldane 1997), because the spread of μ is small, not because money stops mattering."])
 ```
 ::::
 

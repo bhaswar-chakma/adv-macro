@@ -1342,3 +1342,417 @@ class CorrelationByHand(Lesson):
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+def mw_countries(noise=4.0):
+    """The simulated 110-country cross-section of note 1.1 §7 (site/js/helpers.js rng(7) + randn, ported exactly):
+    m = exp(1 + 3.2u), g = 3 + 2z, π = m − g + noise·z. Checked against node: ρ = 0.9626, first country (2.8220, −8.1997)."""
+    import math
+
+    def s32(x):
+        x &= 0xffffffff
+        return x - (1 << 32) if x >= 1 << 31 else x
+
+    def imul(x, y):
+        return s32((x & 0xffffffff) * (y & 0xffffffff))
+
+    st = [7]
+
+    def u():
+        st[0] = s32(st[0] + 0x6d2b79f5)
+        a = st[0]
+        t = imul(a ^ ((a & 0xffffffff) >> 15), 1 | a)
+        t = s32(s32(t + imul(t ^ ((t & 0xffffffff) >> 7), 61 | t)) ^ t)
+        return ((t ^ ((t & 0xffffffff) >> 14)) & 0xffffffff) / 4294967296
+
+    def z():
+        a, b = max(u(), 1e-12), u()
+        return math.sqrt(-2 * math.log(a)) * math.cos(2 * math.pi * b)
+
+    out = []
+    for _ in range(110):
+        m = math.exp(1 + 3.2 * u())
+        g = 3 + 2 * z()
+        out.append((m, m - g + noise * z()))
+    return out
+
+
+def corr(xs, ys):
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    sxy = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+    return sxy / np.sqrt(sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys))
+
+
+class CrossCountry(Lesson):
+    """C5 (note §7, lab lesson 7 Watch screen, lecture 1.1 clip 6). Simulated 110 countries (the note's fig-mw-sim data, noise 4):
+    ρ = 0.96; μ < 10%: 35 countries, ρ = 0.50. One country (illustrative): M 100 → 448.2 in 30 years, 100 ln 4.482/30 = 150/30 = 5%;
+    P 100 → 182.2, 100 ln 1.822/30 = 60/30 = 2%. Six countries = C4's five (μ 1,3,5,7,9; π 1,3,2,5,9; ρ 0.9) + country 6 (41, 40):
+    means 11, 10; products 90, 56, 48, 20, 2, 900 = 1116; squares 1120 and 1120; ρ = 1116/1120 = 0.996.
+    Doesn't give away the lab's answers (8.75 telescoping, 38 on the line, 0.996 asked in the lab but shown here only after the lab
+    screen order: lab g5-six comes before the Watch screen, whose question is the 5% average)."""
+    TITLE = "Money and inflation across 110 countries"
+    REF = "1.1 c6"
+    STEPS = [
+        "Puzzle: 110 countries, ρ = 0.92–0.96. Does it hold at low money growth?",
+        "One country: average money growth from the first and last year.",
+        "Same for prices: 30 years of one country become one dot.",
+        "110 countries (simulated): long averages, many countries.",
+        "The prediction: π = μ + Δln V − g becomes π = μ − 3.",
+        "The result: the dots hug the line.",
+        "Why so tight? The five countries from the correlation clip, plus one.",
+        "New averages 11 and 10: country 6's rectangle is 30 × 30 = 900.",
+        "Sum 1116, squares 1120 and 1120: ρ = 1116/1120 = 0.996.",
+        "The lesson: big differences in money growth swamp the other factors.",
+        "Pause: keep only countries with μ below 10%. What happens to ρ?",
+        "ρ falls to 0.50: the other factors are as big as the money differences.",
+        "Tempting: money stops mattering below 10%? No.",
+        "Now you can read the 0.92–0.96, and say when it is weaker.",
+    ]
+    SAY = [
+        "McCandless and Weber looked at a hundred and ten countries, over thirty years. "
+        "The correlation between money growth and inflation: between zero point nine two and zero point nine six. Almost one. "
+        "The puzzle: keep only the countries with low money growth. Does it stay that high?",
+        "What is one dot? Take one country. Its money growth jumps around from year to year. "
+        "Over thirty years, its money stock goes from a hundred to four hundred forty eight point two. "
+        "With logs, only the two ends matter: a hundred times the log of the ratio, over thirty, is five percent a year.",
+        "Do the same for prices: a hundred to a hundred eighty two point two is two percent a year. "
+        "So this country is one dot: money growth five, inflation two. Thirty years of ups and downs, squeezed into one point.",
+        "Now a hundred and ten countries. These are simulated, not their data. "
+        "Long averages wash out the short run, and with so many countries, no single country's story can drive the result.",
+        "The prediction? From the quantity equation, inflation equals money growth, plus the change in velocity, "
+        "minus real growth. In the long run velocity is stable, so drop it. "
+        "With real growth of three percent, inflation is money growth minus three: a line with slope one.",
+        "And the dots hug the line. In this simulation, the correlation is zero point nine six. "
+        "McCandless and Weber found zero point nine two to zero point nine six, depending on how money is measured.",
+        "Why so tight? Remember the five countries from the correlation clip: money growth from one to nine, "
+        "and a correlation of zero point nine. Now add a sixth country, far out: money growth forty one percent, inflation forty.",
+        "With six countries, the averages move to eleven and ten. Country six is thirty above both, "
+        "so its rectangle is thirty times thirty: nine hundred. The other five sit below both averages, "
+        "so their products are positive: ninety, fifty six, forty eight, twenty, and two.",
+        "Add them up: one thousand one hundred sixteen. The squares add up to one thousand one hundred twenty, for each variable. "
+        "So the correlation is eleven sixteen over eleven twenty: zero point nine nine six. Country six alone gives nine hundred of it.",
+        "That's the lesson. Money growth differs by tens of points across countries; "
+        "the other factors move inflation by only a few. So the correlation is close to one.",
+        "Your turn. Keep only the countries with money growth below ten percent. "
+        "What happens to the correlation? Think for three seconds.",
+        "It falls to zero point five, with thirty five countries left. Zoom in: money growth now runs only from three to ten percent, "
+        "and the other factors are just as big. Haldane found the same in real data: "
+        "much less than one among low inflation countries.",
+        "Tempting: below ten percent, money stops mattering? No. Here every country follows the same rule, "
+        "by construction, and the line still runs through the cloud. "
+        "What changed is the spread of money growth, not the effect of money.",
+        "Now you can read McCandless and Weber's result: a long run fact, made tight by big differences "
+        "in money growth, and much weaker among low inflation countries. Next: one country, year by year.",
+    ]
+
+    MU6 = [1, 3, 5, 7, 9, 41]
+    PI6 = [1, 3, 2, 5, 9, 40]
+
+    def vanish(self, *ms):
+        cps = [m.copy() for m in ms]
+        self.remove(*[f for m in ms for f in m.get_family()])
+        self.add(*cps)
+        return [FadeOut(c) for c in cps]
+
+    def scatter_axes(self, xr, yr, xt, yt):
+        """Axes with the x-axis at the bottom: y is plotted as π − yr[0]; returns (axes group, p2(μ, π))."""
+        ax = Axes(x_range=[xr[0], xr[1], xr[2]], y_range=[0, yr[1] - yr[0], yr[2]], x_length=6.2, y_length=4.3, tips=False,
+                  axis_config={"color": SOFT, "stroke_width": 2}).move_to(RIGHT * 3.55 + DOWN * 0.7)
+
+        def p2(m, p):
+            return ax.c2p(m, p - yr[0])
+        xl = VGroup(*[MathTex(f"{v:g}", font_size=24, color=SOFT).next_to(ax.c2p(v, 0), DOWN, buff=0.12) for v in xt])
+        yl = VGroup(*[MathTex(f"{v:g}", font_size=24, color=SOFT).next_to(p2(xr[0], v), LEFT, buff=0.12) for v in yt])
+        zero = DashedLine(p2(xr[0], 0), p2(xr[1], 0), color=SOFT, stroke_width=1.5, dash_length=0.08).set_opacity(0.6)
+        xn = T("money growth μ (%, average)", 20, SOFT).next_to(xl, DOWN, buff=0.12)
+        yn = T("inflation π (%, average)", 20, SOFT).rotate(PI / 2).next_to(yl, LEFT, buff=0.15)
+        return VGroup(ax, xl, yl, zero, xn, yn), p2
+
+    def construct(self):
+        self.begin()
+        G, R = OK, BAD
+        data = mw_countries()
+        rho_all = corr([m for m, _ in data], [p for _, p in data])
+        low = [(m, p) for m, p in data if m < 10]
+        rho_low = corr([m for m, _ in low], [p for _, p in low])
+        assert abs(rho_all - 0.9626) < 1e-3 and len(low) == 35 and abs(rho_low - 0.4962) < 1e-3
+        LX = -3.75   # centre of the left panel
+
+        # ---- 1. puzzle ----
+        head = VGroup(T("McCandless and Weber (1995)", 30, SOFT),
+                      T("110 countries · 30 years", 40),
+                      M(r"\rho = 0.92 \text{ to } 0.96", size=64, color=OK)).arrange(DOWN, buff=0.35).move_to(UP * 0.2)
+        q1 = T("Keep only the countries with low money growth: still that high?", 30, WARM).next_to(head, DOWN, buff=0.6)
+        self.play(*self.step(1), FadeIn(head[0]), run_time=0.6)
+        self.until("hundred"); self.play(FadeIn(head[1]), run_time=0.4); self.point(head[1])
+        self.until("correlation"); self.play(FadeIn(head[2]), run_time=0.4); self.point(head[2], color=OK)
+        self.until("puzzle"); self.unpoint(); self.play(FadeIn(q1), run_time=0.5)
+        self.hold()
+
+        # ---- 2. one country: money ----
+        self.play(*self.step(2), FadeOut(head), FadeOut(q1), run_time=0.4)
+        rs = np.random.default_rng(3)
+        g30 = 5 + rs.normal(0, 2.6, 30)
+        g30 = np.clip(g30, 0.3, None)
+        g30 = g30 - g30.mean() + 5
+        assert abs(g30.sum() - 150) < 1e-9
+        sp = Axes(x_range=[0, 30, 10], y_range=[0, 15, 5], x_length=4.7, y_length=2.1, tips=False,
+                  axis_config={"color": SOFT, "stroke_width": 2}).move_to(LEFT * 4.3 + UP * 0.6)
+        spx = VGroup(*[MathTex(str(v), font_size=22, color=SOFT).next_to(sp.c2p(v, 0), DOWN, buff=0.1) for v in (0, 10, 20, 30)])
+        spy = VGroup(*[MathTex(str(v), font_size=22, color=SOFT).next_to(sp.c2p(0, v), LEFT, buff=0.1) for v in (0, 5, 10)])
+        spn = T("one country: money growth each year (%)", 20, SOFT).next_to(sp, UP, buff=0.2)
+        spt = T("year", 18, SOFT).next_to(spx, RIGHT, buff=0.2)
+        path = VMobject(color=ACCENT, stroke_width=3).set_points_as_corners([sp.c2p(i + 1, g) for i, g in enumerate(g30)])
+        avg = DashedLine(sp.c2p(0, 5), sp.c2p(30, 5), color=WARM, stroke_width=3)
+        avgl = T("average 5%", 18, WARM).next_to(sp.c2p(30, 5), RIGHT, buff=0.08)
+        stock = M(r"M:\ 100 \ \to\ 448.2 \text{ in 30 years}", size=34).move_to(LEFT * 3.9 + DOWN * 1.05)
+        f1 = M(r"\bar\mu", "=", r"\frac{100\,(\ln M_{30} - \ln M_0)}{30}", size=36).move_to(LEFT * 3.9 + DOWN * 2.15)
+        f2 = M(r"\bar\mu", "=", r"\frac{100 \ln(448.2/100)}{30}", size=36).move_to(f1)
+        f3 = M(r"\bar\mu", "=", r"\frac{150}{30}", "=", r"5\%", size=36, color=INK).move_to(f1)
+        f3[-1].set_color(WARM)
+        self.until("dot"); self.play(Create(sp), FadeIn(spx), FadeIn(spy), FadeIn(spn), FadeIn(spt), run_time=0.6)
+        self.until("jumps"); self.play(Create(path), run_time=1.6)
+        self.until("stock"); self.play(FadeIn(stock), run_time=0.4); self.point(stock)
+        self.until("logs"); self.unpoint(); self.play(FadeIn(f1), run_time=0.4); self.point(f1[2])
+        self.until("ratio"); self.play(TransformMatchingTex(f1, f2), run_time=0.7); self.point(f2[2])
+        self.until("five"); self.play(TransformMatchingTex(f2, f3), run_time=0.7); self.point(f3[-1])
+        self.play(Create(avg), FadeIn(avgl), run_time=0.5)
+        self.hold()
+
+        # ---- 3. prices; one dot ----
+        self.play(*self.step(3), run_time=0.3)
+        fp = M(r"\bar\pi", "=", r"\frac{100 \ln(182.2/100)}{30}", "=", r"\frac{60}{30}", "=", r"2\%", size=34).move_to(LEFT * 3.6 + DOWN * 3.1)
+        fp[-1].set_color(WARM)
+        self.until("prices"); self.play(FadeIn(fp), run_time=0.5)
+        self.until("percent"); self.point(fp[-1])
+        big, p2 = self.scatter_axes((0, 65, 10), (-10, 65, 10), (0, 10, 20, 30, 40, 50, 60), (-10, 0, 10, 20, 30, 40, 50, 60))
+        one = Dot(p2(5, 2), color=WARM, radius=0.09)
+        onel = M(r"(5,\ 2)", size=30, color=WARM).next_to(one, UR, buff=0.08)
+        self.until("dot"); self.play(FadeIn(big), run_time=0.6)
+        self.play(FadeIn(one, scale=2), FadeIn(onel), run_time=0.5); self.point(VGroup(one, onel))
+        self.until("Thirty"); self.point(path)
+        self.until("squeezed"); self.point(VGroup(one, onel))
+        self.hold()
+
+        # ---- 4. 110 countries ----
+        self.unpoint()
+        self.play(*self.step(4), FadeOut(VGroup(sp, spx, spy, spn, spt, path, avg, avgl, stock, f3, fp)), FadeOut(onel), run_time=0.5)
+        dots = VGroup(*[Dot(p2(m, p), color=ACCENT, radius=0.055).set_opacity(0.85) for m, p in data])
+        simt = T("simulated, not their data", 22, SOFT).move_to([LX, 1.1, 0])
+        self.until("hundred")
+        self.play(FadeOut(one), LaggedStart(*[FadeIn(d, scale=1.5) for d in dots], lag_ratio=0.02), run_time=2.0)
+        self.until("simulated"); self.play(FadeIn(simt), run_time=0.3); self.point(simt)
+        why = VGroup(T("long averages: the short run washes out", 24),
+                     T("110 countries: no single country's story", 24)).arrange(DOWN, buff=0.25, aligned_edge=LEFT).move_to([LX, -0.3, 0])
+        self.until("averages"); self.play(FadeIn(why[0]), run_time=0.4); self.point(why[0])
+        self.until("many"); self.play(FadeIn(why[1]), run_time=0.4); self.point(why[1])
+        self.hold()
+
+        # ---- 5. the prediction ----
+        self.unpoint()
+        self.play(*self.step(5), FadeOut(why), run_time=0.4)
+        e1 = M(r"\pi", "=", r"\mu", r"+ \Delta\ln V", r"- g", size=46)
+        rule = self.card("from the MV = PY clip (growth rates)", e1)
+        rule.move_to([LX, -0.6, 0])
+        self.until("quantity"); self.play(FadeIn(rule), run_time=0.5); self.point(e1)
+        self.until("velocity", 1); self.point(e1[3])
+        e2 = M(r"\pi", "=", r"\mu", r"- g", size=46).move_to(e1)
+        self.until("stable"); self.play(TransformMatchingTex(e1, e2), run_time=0.7); self.point(e2)
+        e3 = M(r"\pi", "=", r"\mu", r"- 3", size=46, color=WARM).move_to(e1)
+        self.until("three"); self.play(TransformMatchingTex(e2, e3), run_time=0.7); self.point(e3)
+        line = DashedLine(p2(0, -3), p2(65, 62), color=WARM, stroke_width=4)
+        linel = M(r"\pi = \mu - 3", size=30, color=WARM).move_to(p2(52, 30))
+        self.until("line", 1); self.play(Create(line), FadeIn(linel), run_time=0.8); self.point(linel)
+        self.hold()
+
+        # ---- 6. the result ----
+        self.play(*self.step(6), run_time=0.3)
+        self.until("hug"); self.point(VGroup(dots, line))
+        r1 = M(r"\rho = 0.96", r"\text{ (simulated)}", size=40, color=OK).move_to([LX, -2.25, 0])
+        r1[1].set_color(SOFT).scale(0.7, about_edge=LEFT)
+        self.until("simulation"); self.play(FadeIn(r1), run_time=0.4); self.point(r1[0], color=OK)
+        r2 = M(r"\text{their data: } 0.92 \text{ to } 0.96", size=32, color=INK).next_to(r1, DOWN, buff=0.3)
+        self.until("found"); self.play(FadeIn(r2), run_time=0.4); self.point(r2)
+        self.hold()
+
+        # ---- 7. six countries ----
+        self.unpoint()
+        cloud = VGroup(big, dots, line, linel)
+        self.play(*self.step(7), *self.vanish(cloud), FadeOut(VGroup(rule, e3, simt, r1, r2)), run_time=0.5)
+        rows = [["i", r"\mu", r"\pi", r"\mu-\bar\mu", r"\pi-\bar\pi", r"\text{prod.}", r"(\mu-\bar\mu)^2", r"(\pi-\bar\pi)^2"]]
+        for i in range(6):
+            rows.append([str(i + 1), str(self.MU6[i]), str(self.PI6[i]), "", "", "", "", ""])
+        rows.append([r"\Sigma", "66", "60", "", "", "", "", ""])
+        tb = Table(rows, widths=[0.6, 0.85, 0.85, 1.3, 1.3, 1.1, 1.55, 1.55], row_h=0.5, size=30, head_size=26)
+        tb.shift(UP * (1.75 - tb.cells[0][0].get_y()) + RIGHT * (-6.9 + tb.get_width() / 2 - tb.get_x()))
+        for c in range(3, 8):
+            tb.cells[0][c].set_opacity(0)
+        tb.row(6).set_opacity(0)
+        tb.row(7).set_opacity(0)
+        x0 = tb.cells[0][0].get_x() - tb.widths[0] / 2
+        x6 = x0 + sum(tb.widths[:6])
+        rule6 = Line([x0, tb.rule.get_y(), 0], [x6, tb.rule.get_y(), 0], color=SOFT, stroke_width=2)
+        tb.rule.set_opacity(0)
+        tb.add(rule6)
+        fb = T("from the correlation clip:", 20, SOFT)
+        r09 = M(r"\rho = 0.9 \text{ (countries 1 to 5)}", size=28, color=OK)
+        fbg = VGroup(fb, r09).arrange(RIGHT, buff=0.2).next_to(tb.cells[6][0], DOWN, buff=1.15).align_to(tb, LEFT)
+        sx, sy = Axes(x_range=[0, 45, 10], y_range=[0, 45, 10], x_length=4.6, y_length=4.1, tips=False,
+                      axis_config={"color": SOFT, "stroke_width": 2}).move_to(RIGHT * 4.1 + DOWN * 0.55), None
+        sxl = VGroup(*[MathTex(str(v), font_size=22, color=SOFT).next_to(sx.c2p(v, 0), DOWN, buff=0.1) for v in (0, 10, 20, 30, 40)])
+        syl = VGroup(*[MathTex(str(v), font_size=22, color=SOFT).next_to(sx.c2p(0, v), LEFT, buff=0.1) for v in (0, 10, 20, 30, 40)])
+        sxn = T("money growth μ (%)", 20, SOFT).next_to(sxl, DOWN, buff=0.12)
+        syn = T("inflation π (%)", 20, SOFT).rotate(PI / 2).next_to(syl, LEFT, buff=0.15)
+        small = VGroup(sx, sxl, syl, sxn, syn)
+        sd = VGroup(*[Dot(sx.c2p(m, p), color=ACCENT, radius=0.07) for m, p in zip(self.MU6, self.PI6)])
+        tag6 = VGroup(Circle(radius=0.16, color=SOFT, stroke_width=2), T("6", 16, INK)).arrange(ORIGIN)
+        tag6.move_to(sd[5].get_center() + np.array([0.3, 0.24, 0]))
+        five = VGroup(*[c for r in range(1, 6) for c in tb.row(r)])
+        six = tb.row(6)
+        self.until("Remember"); self.play(FadeIn(tb.row(0)[:3]), FadeIn(five), FadeIn(rule6), FadeIn(fbg), run_time=0.6)
+        self.play(FadeIn(small), FadeIn(sd[:5]), run_time=0.5); self.point(five)
+        self.until("zero"); self.point(r09, color=OK)
+        self.until("sixth"); self.play(six.animate.set_opacity(1), run_time=0.4); self.point(six)
+        self.play(FadeIn(sd[5], scale=1.8), FadeIn(tag6), run_time=0.4)
+        self.until("forty", 1); self.point(tb.cells[6][1])
+        self.until("inflation"); self.point(tb.cells[6][2])
+        self.hold()
+
+        # ---- 8. averages, deviations, products ----
+        self.play(*self.step(8), FadeOut(fbg), run_time=0.3)
+        tb.row(7)[:3].set_opacity(0)
+        mbar = DashedLine(sx.c2p(11, 0), sx.c2p(11, 45), color=SOFT, stroke_width=3)
+        pbar = DashedLine(sx.c2p(0, 10), sx.c2p(45, 10), color=SOFT, stroke_width=3)
+        ml = M(r"\bar\mu = 11", size=24, color=WARM).next_to(sx.c2p(11, 45), RIGHT, buff=0.1)
+        pl = M(r"\bar\pi = 10", size=24, color=WARM).next_to(sx.c2p(45, 10), UP, buff=0.18).align_to(sx.c2p(45, 10), RIGHT)
+        self.until("averages")
+        self.play(tb.row(7)[:3].animate.set_opacity(1), run_time=0.3)
+        self.play(Create(mbar), Create(pbar), FadeIn(ml), FadeIn(pl), run_time=0.6)
+        self.until("eleven"); self.point(ml)
+        self.until("ten"); self.point(pl)
+        dm = [m - 11 for m in self.MU6]
+        dp = [p - 10 for p in self.PI6]
+        pr = [a * b for a, b in zip(dm, dp)]
+        fmt = lambda v: ("-" if v < 0 else "") + f"{abs(v):g}"
+        dmc = [tb.make(i + 1, 3, fmt(dm[i])) for i in range(6)]
+        dpc = [tb.make(i + 1, 4, fmt(dp[i])) for i in range(6)]
+        prc = [tb.make(i + 1, 5, fmt(pr[i]), G) for i in range(6)]
+        self.until("thirty", 1)
+        self.play(tb.cells[0][3].animate.set_opacity(1), tb.cells[0][4].animate.set_opacity(1),
+                  FadeIn(VGroup(*dmc)), FadeIn(VGroup(*dpc)), run_time=0.5)
+        for i in range(6):
+            tb.put(i + 1, 3, dmc[i]); tb.put(i + 1, 4, dpc[i])
+        self.point(VGroup(dmc[5], dpc[5]))
+
+        def rect(m, p):
+            a, b = sx.c2p(11, 10), sx.c2p(m, p)
+            return Polygon([a[0], a[1], 0], [b[0], a[1], 0], [b[0], b[1], 0], [a[0], b[1], 0],
+                           color=G, stroke_width=2, fill_color=G, fill_opacity=0.22)
+        rects = [rect(m, p) for m, p in zip(self.MU6, self.PI6)]
+        self.until("rectangle"); self.play(FadeIn(rects[5]), run_time=0.5); self.point(rects[5], color=G)
+        self.until("nine"); self.play(tb.cells[0][5].animate.set_opacity(1), FadeIn(prc[5]), run_time=0.4)
+        tb.put(6, 5, prc[5]); self.point(prc[5], color=G)
+        self.until("other"); self.play(FadeIn(VGroup(*rects[:5])), run_time=0.5); self.point(VGroup(*rects[:5]), color=G, buff=0.06)
+        self.until("ninety")
+        self.play(LaggedStart(*[FadeIn(prc[i]) for i in range(5)], lag_ratio=0.35), run_time=1.6)
+        for i in range(5):
+            tb.put(i + 1, 5, prc[i])
+        self.point(VGroup(*prc[:5]), color=G)
+        self.hold()
+
+        # ---- 9. sums and ρ ----
+        self.play(*self.step(9), run_time=0.3)
+        s1116 = tb.make(7, 5, "1116", WARM)
+        self.until("Add"); self.play(FadeIn(s1116), run_time=0.4); tb.put(7, 5, s1116); self.point(s1116)
+        self.play(*self.vanish(small, sd, tag6, mbar, pbar, ml, pl, *rects), run_time=0.4)
+        self.unpoint()
+        self.play(tb.animate.shift(RIGHT * (0 - tb.get_x())), run_time=0.6)
+        self.play(tb.rule.animate.set_opacity(1), rule6.animate.set_opacity(0), run_time=0.2)
+        sqm = [tb.make(i + 1, 6, f"{dm[i] ** 2:g}") for i in range(6)]
+        sqp = [tb.make(i + 1, 7, f"{dp[i] ** 2:g}") for i in range(6)]
+        self.until("squares")
+        self.play(tb.cells[0][6].animate.set_opacity(1), tb.cells[0][7].animate.set_opacity(1),
+                  FadeIn(VGroup(*sqm)), FadeIn(VGroup(*sqp)), run_time=0.5)
+        for i in range(6):
+            tb.put(i + 1, 6, sqm[i]); tb.put(i + 1, 7, sqp[i])
+        sa, sb = tb.make(7, 6, "1120", WARM), tb.make(7, 7, "1120", WARM)
+        self.play(FadeIn(sa), FadeIn(sb), run_time=0.3); tb.put(7, 6, sa); tb.put(7, 7, sb)
+        self.point(VGroup(sa, sb))
+        calc = M(r"\rho = \frac{1116}{\sqrt{1120 \times 1120}} = \frac{1116}{1120} = 0.996", size=40, color=OK).move_to(DOWN * 2.85)
+        self.until("correlation"); self.play(FadeIn(calc), run_time=0.5); self.point(calc, color=OK)
+        share = M(r"\text{country 6: } 900 \text{ of } 1116", size=30, color=WARM).next_to(calc, DOWN, buff=0.2)
+        self.until("alone"); self.play(FadeIn(share), run_time=0.3); self.point(tb.cells[6][5], color=G)
+        self.hold()
+
+        # ---- 10. the lesson, on the 110 countries ----
+        self.unpoint()
+        self.play(*self.step(10), *self.vanish(tb, s1116, sa, sb), FadeOut(calc), FadeOut(share), run_time=0.5)
+        self.play(FadeIn(cloud), run_time=0.6)
+        rr = M(r"\rho = 0.96", r"\text{ (simulated)}", size=40, color=OK).move_to([LX, 0.9, 0])
+        rr[1].set_color(SOFT).scale(0.7, about_edge=LEFT)
+        self.play(FadeIn(rr), run_time=0.3)
+        span = DoubleArrow(p2(3, -7), p2(62, -7), color=WARM, buff=0, stroke_width=4, tip_length=0.18)
+        spant = T("money growth: about 3% to 62%", 24, WARM).move_to([LX, -0.4, 0])
+        nb = DoubleArrow(p2(52, 43), p2(52, 55), color=WARM, buff=0, stroke_width=4, tip_length=0.15).shift(RIGHT * 0.25)
+        nbt = T("other factors: a few points", 24, WARM).move_to([LX, -1.2, 0])
+        self.until("tens"); self.play(GrowFromCenter(span), FadeIn(spant), run_time=0.5)
+        self.until("few"); self.play(GrowFromCenter(nb), FadeIn(nbt), run_time=0.5)
+        self.until("close"); self.point(rr[0], color=OK)
+        self.hold()
+
+        # ---- 11. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(11), FadeOut(VGroup(span, spant, nb, nbt)), run_time=0.4)
+        shade = Polygon(p2(0, -10), p2(10, -10), p2(10, 65), p2(0, 65), stroke_width=0, fill_color=WARM, fill_opacity=0.14)
+        shl = T("μ < 10%", 24, WARM).next_to(p2(10, 60), RIGHT, buff=0.1)
+        self.until("below"); self.play(FadeIn(shade), FadeIn(shl), run_time=0.5)
+        q = M(r"\rho = \ ?", size=44, color=WARM).move_to([LX, -0.6, 0])
+        self.until("What"); self.play(Transform(rr, M(r"\text{all 110: } \rho = 0.96", size=36, color=OK).move_to(rr)), FadeIn(q), run_time=0.4)
+        self.hold(-0.3)
+        self.countdown(3, where=[LX, -2.2, 0])
+
+        # ---- 12. answer: zoom in ----
+        self.play(*self.step(12), run_time=0.3)
+        ans = M(r"\mu < 10\%: \ \rho = 0.50", size=44, color=OK).move_to(q)
+        self.until("falls"); self.play(Transform(q, ans), run_time=0.4); self.point(q, color=OK)
+        n35 = T("35 of the 110 countries", 24, SOFT).next_to(ans, DOWN, buff=0.25)
+        self.until("thirty"); self.play(FadeIn(n35), run_time=0.3)
+        zoom, z2 = self.scatter_axes((0, 10, 2), (-10, 16, 5), (0, 2, 4, 6, 8, 10), (-10, -5, 0, 5, 10, 15))
+        keep_idx = [i for i, (m, _) in enumerate(data) if m < 10]
+        gone = VGroup(*[dots[i] for i in range(110) if i not in keep_idx])
+        moved = [dots[i].animate.move_to(z2(*data[i])) for i in keep_idx]
+        self.until("Zoom"); self.unpoint()
+        self.play(FadeOut(gone), FadeOut(line), FadeOut(linel), FadeOut(shade), FadeOut(shl), run_time=0.4)
+        self.play(ReplacementTransform(big, zoom), *moved, run_time=1.2)
+        hal = VGroup(T("Haldane (1997), real data:", 22, SOFT),
+                     T("“much less than 1 among", 24), T("low-inflation countries”", 24)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        hal.move_to([LX, -2.45, 0])
+        self.until("Haldane"); self.play(FadeIn(hal), run_time=0.4); self.point(hal)
+        self.hold()
+
+        # ---- 13. wrong answer: money stops mattering? ----
+        self.unpoint()
+        self.play(*self.step(13), FadeOut(hal), FadeOut(n35), run_time=0.3)
+        claim = T("“below 10%, money stops mattering”", 22, INK).move_to([LX + 0.2, -1.7, 0])
+        self.until("Tempting"); self.play(FadeIn(claim), run_time=0.4)
+        cross = T("✗", 44, BAD).next_to(claim, LEFT, buff=0.2)
+        self.until("No"); self.play(FadeIn(cross, scale=1.4), claim.animate.set_color(SOFT), run_time=0.3)
+        zl = DashedLine(z2(0, -3), z2(10, 7), color=WARM, stroke_width=4)
+        zll = M(r"\pi = \mu - 3", size=30, color=WARM).move_to(z2(8.6, 1.2))
+        self.until("line"); self.play(Create(zl), FadeIn(zll), run_time=0.7); self.point(zll)
+        sp2 = DoubleArrow(z2(2.8, -9), z2(10, -9), color=WARM, buff=0, stroke_width=4, tip_length=0.18)
+        self.until("spread"); self.unpoint(); self.play(GrowFromCenter(sp2), run_time=0.4)
+        self.hold()
+
+        # ---- 14. payoff ----
+        self.play(*self.step(14), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can read McCandless and Weber's 0.92–0.96:", 32),
+                     T("a long-run fact across countries, made tight by big", 32),
+                     T("differences in money growth; much weaker at low inflation.", 32)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        nxt = T("Next: one country, year by year.", 28, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        end.scale_to_fit_width(min(end.width, 12.5)).move_to(DOWN * 0.4)
+        self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

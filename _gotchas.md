@@ -168,3 +168,13 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 ## Book PDFs (from tidylearning)
 - A book's page offset (printed page vs PDF page) need not be constant across chapters. The first line of a page extracted with
   `pdftotext -f N -l N -layout` shows the printed number: check it for every cite, never trust an offset. (tl 11-28)
+
+## Added 2026-12-16 (1.1 s5)
+- Lab gate names are global per lab: a new screen reusing an existing gate id (`g5-line` was already lesson 6's) makes the walker type into
+  the wrong screen ("Cannot set properties of null"). Check `grep -o 'gate="[^"]*"' lab.qmd | sort | uniq -d` before walking.
+- `checks/lib/labwalk.mjs` derives each hint's test value from `Math.abs(x - V) < tol` (or simple `x === / x < / x >` forms); a
+  `x >= a && x <= b` hint throws "cannot derive hint value". Write range hints as `Math.abs(x - mid) < half`.
+- With six clips on a page, Chrome's 6 connections per host stay busy streaming them, so the next page in the same tab hadn't loaded
+  after 5 s (the video check found 0 lab videos). `part1-01-money-video.mjs` now goes to about:blank and waits for readyState complete.
+- `quarto render <page>` while the preview server runs failed twice with NotFound on `site_libs/…`: just render again and check
+  "Output created" and the new text in `_site`.

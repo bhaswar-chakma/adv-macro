@@ -30,3 +30,5 @@ Pushed (bc31970, the WIP commits squashed) and published the 1.1 depth rewrite (
 Pushed (532ac38, the 20 WIP commits squashed into 6, review commits kept) and published the 1.1 rebuild of §2–5 (note, lab, lecture page, clips C1–C3); topics 1.2–1.10 and the toolkit pages removed.
 
 Pushed (43ae63e, the one WIP commit reworded as dde4969, review commits kept) and published 1.1 §6 correlation by hand (note, lab lesson 6, lecture page, clip C4).
+
+| 2026-12-16 | 1.1 redo s5: note §7 McCandless–Weber (3 steps: one dot per country + average growth, result vs π = μ − g, why so tight / low-money countries), clip C5 t11-cross-country (14 steps, 4:00), lab lesson 7 (10 screens, 72 total), lecture clip 6 | note+lab+clip | Claude Opus 5.5 | (this commit) | — | — |

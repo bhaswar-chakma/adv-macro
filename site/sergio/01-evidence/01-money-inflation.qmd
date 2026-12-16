@@ -1287,18 +1287,131 @@ Correlation by hand (narrated, 3:39; illustrative numbers). Also on the [Lecture
 :::::
 
 ::::: {.step}
-## 7. The cross-country evidence: McCandless and Weber (1995)
+## 7. The cross-country evidence: McCandless and Weber (1995) {#mccandless-weber}
 
-@mccandless1995 took data on inflation, output and several measures of money for **110 countries over 30 years** [@lagoa2025; @walsh2017,
-p. 1]. For each country they used **long-run averages** over the 30 years. Their first main conclusion: the correlation between inflation
-and money growth is **almost 1, between 0.92 and 0.96** depending on the money definition. Many studies with other samples agree [@walsh2017,
-pp. 1–2].
+Section 6 built the tool, the correlation $\rho$. Now the data. The slides' first stylised fact: across countries, the correlation between
+inflation and money growth is **almost 1, between 0.92 and 0.96** [@lagoa2025]. This section explains what was measured, why that
+measurement is a good test of the quantity theory, and why the number comes out so high.
 
-**Why many countries and long averages?** Averaging over 30 years washes out the short-run ups and downs. Comparing 110 countries means the
-result can't hinge on "unique, country-specific events", such as how one central bank happened to run its policy [@walsh2017, p. 1].
+### 7.1 One dot per country: 30 years in two numbers {#mw-data}
 
-The widget below is a **simulated** version (not their data) with the same structure: each dot is a country, and its inflation is
-$\pi = \mu - g + \text{other factors}$. The dashed line is the 45° line shifted down by average real growth (3%), the quantity theory's prediction.
+@mccandless1995 summarised data on inflation, the output gap and the growth rate of several measures of money for **110 countries over 30 years**
+[@walsh2017, ch. 1, p. 1]. They did not plot every year of every country. Each country became **one dot**: its average money growth over
+the 30 years, across, and its average inflation, up.
+
+::: {.callout-note}
+## Basics: a cross-section versus a time series
+
+- A **time series** follows **one** unit over time: US inflation in 1960, 1961, 1962, … One dot per year.
+- A **cross-section** compares **many** units at one time, or over the same period: 110 countries, one dot each.
+
+| | one dot | example |
+|---|---|---|
+| time series | a year | US, 1960–2015 |
+| cross-section | a country | 110 countries |
+
+[A time series follows one country, a cross-section many. Both kinds of chart appear in @mankiw2013 [ch. 5, pp. 107–108]: Figure 5-1, one point per **decade** of US data, and Figure 5-2, one point
+per **country**, 2000 to 2010.]{.small}
+
+McCandless and Weber's chart is a cross-section of long-run averages. Sections 8 and 9 turn to time series (the US, year by year).
+:::
+
+**How do you average a growth rate over 30 years?** Use the log facts of section 3. Take a money stock over three years (illustrative
+numbers):
+
+| year $t$ | $M_t$ | $100\,\Delta\ln M_t$ |
+|---|---|---|
+| 0 | 100 | |
+| 1 | 110 | 9.53 |
+| 2 | 115 | 4.45 |
+| 3 | 130 | 12.26 |
+| **sum** | | **26.24** |
+
+[Each row: $100\,(\ln M_t - \ln M_{t-1})$, the growth rate in log points (@eq-dlog-exact).]{.small}
+
+The sum of the yearly log changes is $26.24$, and $100 \ln(130/100) = 100 \ln 1.3 = 26.24$ too. That is no coincidence: in the sum, each
+middle log appears once with a plus and once with a minus, so only the two ends survive,
+
+$$
+\begin{aligned}
+&\phantom{{}={}}(\ln M_1 - \ln M_0)\\
+&\quad + (\ln M_2 - \ln M_1)\\
+&\quad + (\ln M_3 - \ln M_2)\\
+&= \ln M_3 - \ln M_0 .
+\end{aligned}
+$$
+
+Divide by the number of years $T$ and you have the **average growth rate** (in log points):
+
+$$
+\bar\mu = \frac{100\,(\ln M_T - \ln M_0)}{T}
+$$ {#eq-avg-growth}
+
+Here $\bar\mu = 26.24/3 = 8.75$% a year. Only the first and last values matter, so a 30-year average needs just two numbers per variable.
+The same formula with the price level $P$ gives average inflation $\bar\pi$.
+
+::: {.numq answer="5" tol="0.02"}
+A country's money stock goes from 100 to 448.2 over 30 years. What is its average money growth, in % a year (@eq-avg-growth)?
+
+::: {.explain}
+$100 \ln(448.2/100)/30 = 100 \times 1.500/30 = 5.00$% a year. Not $(448.2 - 100)/30 = 11.6$: that spreads the total percent change evenly and
+ignores compounding. If its price level goes from 100 to 182.2 over the same 30 years, average inflation is $100 \ln 1.822/30 = 2.00$%: the
+country's dot sits at (5, 2).
+:::
+:::
+
+**Why long averages?** Year to year, money growth and inflation are noisy: a burst of money growth one year, a supply shock the next. Over 30
+years those short-run ups and downs wash out, and what is left is each country's long-run trend, the thing the quantity theory talks about
+(section 5.3). @mankiw2013 [ch. 5, p. 108] makes the same point: with monthly data the connection is not as close, because the theory
+"works best in the long run".
+
+**Why many countries?** One country's history could hinge on its own events, for example how its central bank happened to run policy.
+With 110 countries the result is "unlikely to be dependent on unique, country-specific events" [@walsh2017, ch. 1, p. 1].
+:::::
+
+::::: {.step}
+### 7.2 The result: almost a straight line {#mw-result}
+
+**What the theory predicts.** Section 5 gave the identity $\pi = \mu + \Delta\ln V - g$ (@eq-qty-growth) and the quantity theory's two
+long-run assumptions: velocity roughly stable ($\Delta \ln V \approx 0$) and real growth $g$ set by technology, not money. Then
+$\pi \approx \mu - g$ (@eq-qty-theory). Every country's dot should sit near a line with **slope 1** (one more point of money growth, one more
+point of inflation), **shifted down** by real growth. With $g = 3$:
+
+| $\mu$ (%) | predicted $\pi = \mu - 3$ (%) |
+|---|---|
+| 5 | 2 |
+| 10 | 7 |
+| 41 | 38 |
+
+[Points on the line $\pi = \mu - g$ (@eq-qty-theory), with $g = 3$ for illustration.]{.small}
+
+::: {.mcq answer="2" data-kind="Predict"}
+Suppose 110 countries all follow $\pi = \mu - g$, except that real growth differs (some grow 1% a year, some 5%) and velocity drifts a
+little. Their money growth ranges from about 3% to over 60%. What correlation would you expect across them?
+
+- About 0: the other factors blur everything
+- Close to 1: the differences in money growth are far bigger than the other factors
+- Exactly 1: the quantity equation always holds
+
+::: {.explain}
+**Close to 1.** Real growth and velocity move a country's dot up or down by a few points; money growth moves it along the line by tens of
+points. Not exactly 1: the quantity *equation* always holds, but $g$ and $\Delta \ln V$ differ across countries, so the dots are not all on one
+line. 7.3 shows why the size of the spread decides it.
+:::
+:::
+
+**What they found.** The correlation between inflation and money growth is **almost 1, between 0.92 and 0.96, depending on the definition of
+money** [@walsh2017, ch. 1, p. 1], one number per money measure. Many other studies, with smaller samples of countries and other periods, agree
+[@walsh2017, ch. 1, p. 2]. The slides read it the same way: it supports the quantity theory, a one-to-one relation between money growth and
+inflation [@lagoa2025].
+
+Other samples give lower but still clearly positive numbers. @mankiw2013 [ch. 5, pp. 107–108] reports **0.79** for US decades since the
+1870s and **0.61** for over 100 countries averaged over 2000–2010 only (currency plus demand deposits, CPI inflation). Different countries,
+periods and money measures, so the numbers are not directly comparable; but all are positive and large.
+
+@fig-mw-sim is a **simulated** version (not their data) with the same structure: 110 countries, each with its own real growth around 3%
+and its own "other factors" (velocity and the rest), so $\pi = \mu - g + \text{other factors}$. The dashed line is the theory's
+$\pi = \mu - 3$.
 
 ::: {.widget}
 ```{ojs}
@@ -1316,28 +1429,94 @@ countries = {
 }
 shown = lowOnly ? countries.filter(d => d.m < 10) : countries
 r = corr(shown.map(d => d.m), shown.map(d => d.pi))
+md`Countries shown: **${shown.length}** · Correlation: **${r.toFixed(2)}** (simulated data)`
 ```
 
 ```{ojs}
+//| label: fig-mw-sim
+//| fig-cap: "A simulated cross-section in the style of McCandless and Weber (not their data): each dot is one country's 30-year average money growth and inflation. Dashed: the quantity theory's line π = μ − 3. Turn up the other factors, or keep only the countries with money growth below 10%."
 Plot.plot({
   width: 640, height: 360, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
   x: {label: "Average money growth μ (%) →"}, y: {label: "↑ Average inflation π (%)"},
   marks: [
     Plot.dot(shown, {x: "m", y: "pi", fill: "#4c6ef5", r: 3.5, fillOpacity: 0.7}),
-    Plot.line([[0, -3], [lowOnly ? 10 : 90, lowOnly ? 7 : 87]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
-    Plot.text([lowOnly ? [7, 9] : [62, 80]], {text: ["π = μ − 3"], fill: "#e8590c"})
+    Plot.line([[0, -3], [lowOnly ? 10 : 65, lowOnly ? 7 : 62]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
+    Plot.text([lowOnly ? [7, 9] : [50, 58]], {text: ["π = μ − 3"], fill: "#e8590c"})
   ]
 })
-md`Countries shown: **${shown.length}** · Correlation: **${r.toFixed(2)}** (simulated data)`
 ```
 :::
 
-Two things to try. Turn the noise up: the correlation falls, but slowly, because the **high-money-growth countries** (50%, 80%) dwarf the noise.
-Then switch on "only μ < 10%": among low-inflation countries the other factors are as big as the money differences, and the correlation drops
-sharply. @haldane1997 found exactly this in real data: the correlation is "much less than 1 among low-inflation countries" [@walsh2017, p. 2, n. 3].
+With the default setting (other factors of about 4 points) the simulated correlation is **0.96**, inside McCandless and Weber's range. Turn
+the noise up: the correlation falls, but slowly; even at 10 points it is still 0.84.
+:::::
+
+::::: {.step}
+### 7.3 Why so tight, and when it isn't {#mw-spread}
+
+Why does a little noise barely dent the correlation? Go back to the five countries of the clip in section 6 (μ = 1, 3, 5, 7, 9;
+π = 1, 3, 2, 5, 9; $\rho = 0.9$) and add **one high-money-growth country**, country 6, with μ = 41% and π = 40% (close to the line
+$\pi = \mu - 3$, illustrative).
+
+::: {.mcq answer="1" data-kind="Predict"}
+The five countries alone give $\rho = 0.9$. Add country 6 at (41, 40). What happens to $\rho$?
+
+- It rises, close to 1
+- It stays at 0.9: the five countries haven't changed
+- It falls: country 6 is an outlier
+
+::: {.explain}
+**It rises, to 0.996.** Country 6 is far from the others but close to the line, so its rectangle is huge and green. The table shows it.
+:::
+:::
+
+With six countries the averages move to $\bar\mu = 66/6 = 11$ and $\bar\pi = 60/6 = 10$. Then, step by step as in section 6:
+
+| $i$ | $\mu$ | $\pi$ | $\mu - \bar\mu$ | $\pi - \bar\pi$ | prod. |
+|---|---|---|---|---|---|
+| 1 | 1 | 1 | −10 | −9 | 90 |
+| 2 | 3 | 3 | −8 | −7 | 56 |
+| 3 | 5 | 2 | −6 | −8 | 48 |
+| 4 | 7 | 5 | −4 | −5 | 20 |
+| 5 | 9 | 9 | −2 | −1 | 2 |
+| 6 | 41 | 40 | 30 | 30 | **900** |
+| **sum** | 66 | 60 | 0 | 0 | **1116** |
+
+[Illustrative. prod. $= (\mu_i - \bar\mu)(\pi_i - \bar\pi)$; the squares add up to $\sum(\mu_i - \bar\mu)^2 = 1120$ and
+$\sum(\pi_i - \bar\pi)^2 = 1120$.]{.small}
+
+So, with @eq-corr-sums,
+
+$$
+\rho = \frac{1116}{\sqrt{1120 \times 1120}} = \frac{1116}{1120} = 0.996 .
+$$
+
+Country 6's rectangle alone is $30 \times 30 = 900$, that is $900/1116 = 81\%$ of the sum. Seen from 41%, the first five countries are a
+small cluster near the origin: all of them are below both averages, so every one of their products is positive, and their own wiggles
+(country 3's π of 2 instead of 3) hardly matter.
+
+::: {.numq answer="0.996" tol="0.0006"}
+Use @eq-corr-sums with the table's sums (products 1116, squares 1120 and 1120). $\rho = {}$? (Three decimals.)
+
+::: {.explain}
+$1116/\sqrt{1120 \times 1120} = 1116/1120 = 0.996$. Up from 0.9 with the five countries alone: one country far along the line pulls $\rho$
+towards 1.
+:::
+:::
+
+**The general lesson.** $\rho$ is high when the **spread of money growth across countries is large compared with the other factors**. Real
+data have exactly that: a few countries with very high money growth (tens of percent a year) and many with low money growth. Velocity and real
+growth move a dot by a few points; money growth moves it by tens. The flip side is section 6's warning: a few extreme countries can carry
+the correlation.
+
+**Now keep only the low-money-growth countries.** In @fig-mw-sim, switch on "only μ < 10%". 35 of the 110 simulated countries are left, and
+the correlation falls from 0.96 to **0.50**. Every dot still obeys $\pi = \mu - g + \text{other factors}$, with the same few points of other
+factors; but money growth now only ranges from about 3% to 10%, so the other factors are as big as the money differences. Real data agree:
+@haldane1997 found that the correlation between money growth and inflation is "much less than 1 among low-inflation countries" [@walsh2017,
+ch. 1, p. 2, n. 3].
 
 ::: {.mcq answer="2"}
-Why does the correlation fall when you keep only low-money-growth countries?
+Why does the correlation fall when you keep only the low-money-growth countries?
 
 - Money stops affecting prices below 10%
 - The spread in money growth is small, so other factors (velocity, real growth) are no longer swamped
@@ -1345,9 +1524,28 @@ Why does the correlation fall when you keep only low-money-growth countries?
 - Low-inflation countries have a vertical Phillips curve
 
 ::: {.explain}
-The quantity relation $\pi = \mu - g + \ldots$ still holds for every dot. But when all countries have μ between 1% and 10%, a few points of
+The quantity relation $\pi = \mu - g + \ldots$ still holds for every dot. But when all countries have μ between 3% and 10%, a few points of
 velocity or growth noise are as large as the differences in money growth, so the cloud is fat relative to its length.
 :::
+:::
+
+::: {.callout-warning}
+## Common mistake: "a low correlation among low-inflation countries means money doesn't matter there"
+
+In the simulation, money growth moves inflation one-for-one in **every** country, by construction, yet the low-money group shows only
+$\rho = 0.50$. A lower $\rho$ means that the other factors are large **relative to** the differences in money growth, not that the effect of
+money is smaller. $\rho$ measures how tightly the dots follow a line, not how steep the line is (section 6.3).
+:::
+
+@fig-cross-country walks through the whole section: one country's 30 years squeezed into one dot, the 110 dots against the line
+$\pi = \mu - 3$, country 6's big rectangle, and the low-money-growth countries.
+
+::: {#fig-cross-country}
+<video controls playsinline preload="metadata" poster="../../media/t11-cross-country-poster.jpg" src="../../media/t11-cross-country.mp4">
+Your browser cannot play this video. Narrated clip (4:00), simulated and illustrative numbers. Transcript, step by step: (1) Puzzle: McCandless and Weber (1995) looked at 110 countries over 30 years; the correlation between money growth and inflation was 0.92 to 0.96, almost 1. Keep only the countries with low money growth: does it stay that high? (2) One dot is one country. Its money growth jumps around from year to year, but over 30 years its money stock goes from 100 to 448.2. With logs only the two ends matter: μ̄ = 100 ln(448.2/100)/30 = 150/30 = 5% a year. (3) The same for prices: 100 → 182.2 gives π̄ = 100 ln(182.2/100)/30 = 60/30 = 2% a year. The country is one dot, (5, 2): 30 years of ups and downs in one point. (4) 110 countries (simulated, not their data). Long averages wash out the short run; with so many countries, no single country's story can drive the result. (5) The prediction, from the MV = PY clip: π = μ + Δln V − g. In the long run velocity is stable, so drop Δln V; with real growth of 3%, π = μ − 3, a line with slope 1. (6) The dots hug the line: ρ = 0.96 in the simulation; McCandless and Weber found 0.92 to 0.96, depending on how money is measured. (7) Why so tight? The five countries from the correlation clip (μ = 1, 3, 5, 7, 9; π = 1, 3, 2, 5, 9; ρ = 0.9), plus a sixth far out: μ = 41%, π = 40%. (8) With six countries the averages move to 11 and 10. Country 6 is 30 above both, so its rectangle is 30 × 30 = 900. The other five sit below both averages, so their products are positive: 90, 56, 48, 20 and 2. (9) The products add up to 1116; the squares add up to 1120 for each variable; ρ = 1116/√(1120 × 1120) = 1116/1120 = 0.996. Country 6 alone gives 900 of the 1116. (10) The lesson: money growth differs by tens of points across countries (about 3% to 62% here), while the other factors move inflation by only a few points, so ρ is close to 1. (11) Pause and predict: keep only the countries with money growth below 10%. What happens to ρ? (12) It falls to 0.50, with 35 of the 110 countries left. Zoomed in, money growth runs only from about 3% to 10%, and the other factors are just as big. Haldane (1997) found the same in real data: much less than 1 among low-inflation countries. (13) Tempting: below 10%, money stops mattering? No: every simulated country follows the same rule by construction, and the line π = μ − 3 still runs through the cloud. What changed is the spread of money growth, not the effect of money. (14) Now you can read McCandless and Weber's 0.92–0.96: a long-run fact across countries, made tight by big differences in money growth, and much weaker at low inflation. Next: one country, year by year.
+</video>
+
+Money and inflation across 110 countries (narrated, 4:00; simulated and illustrative numbers). Also on the [Lecture 1.1 page](lecture/01-money-inflation.qmd).
 :::
 :::::
 
@@ -1598,7 +1796,8 @@ inflation?") is the natural exam question. Here is a practice question in the ex
   $\pi = \mu + \Delta\ln V - g$, exact in log points. With stable velocity and real growth independent of money (the quantity theory),
   $\pi \approx \mu - g$: one-for-one, a 45° line shifted down by $g$. An identity proves nothing about causes.
 - **Correlation:** $\rho = \text{cov}(\mu,\pi)/(s_\mu s_\pi)$, between −1 and 1. Slope $\hat\beta = \text{cov}/\text{var}(\mu)$.
-- **Evidence:** 0.92–0.96 across 110 countries [@mccandless1995], weaker among low-inflation countries. US: weak in raw quarterly data (0.21),
+- **Evidence:** 0.92–0.96 across 110 countries, each one dot at its 30-year averages [@mccandless1995]; high because money growth differs
+  by tens of points across countries, much weaker among low-inflation countries (small spread in $\mu$). US: weak in raw quarterly data (0.21),
   strong when filtered (0.66), and gone after the mid-1980s (slope −0.03), because of policy.
 - **Correlation ≠ causation:** money growth and inflation are both endogenous; the central bank may just adjust money to economic conditions.
 :::
@@ -1614,7 +1813,7 @@ M V &= P Y\\
 $$
 
 *Sources:* the Lecture 1 slides [@lagoa2025, "Basic correlations" and "M2 growth and inflation"]; @walsh2017 [ch. 1, §1.1–1.2, pp. 1–4, and
-p. 13 for M2]; @chiang2005 [§10.2–10.3, §10.5 and §10.7, pp. 261–287]; @verbeek2017 [Appendix B.4, pp. 461–462]; @chugh2015 [ch. 4, pp. 53, 57, 61; ch. 15, p. 217] and @mankiw2013 [ch. 2, pp. 21–33; ch. 4, pp. 82, 86] for the basics; @mankiw2013 [ch. 5, pp. 102–106] and @chugh2015 [ch. 15, pp. 231–233] for the quantity theory. Worked numbers computed with NumPy;
+p. 13 for M2]; @chiang2005 [§10.2–10.3, §10.5 and §10.7, pp. 261–287]; @verbeek2017 [Appendix B.4, pp. 461–462]; @chugh2015 [ch. 4, pp. 53, 57, 61; ch. 15, p. 217] and @mankiw2013 [ch. 2, pp. 21–33; ch. 4, pp. 82, 86] for the basics; @mankiw2013 [ch. 5, pp. 102–106] and @chugh2015 [ch. 15, pp. 231–233] for the quantity theory; @mankiw2013 [ch. 5, pp. 107–108] for cross-section versus time-series charts. Worked numbers computed with NumPy;
 widgets use simulated data.
 
 ## References
