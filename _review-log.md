@@ -167,3 +167,19 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: drop "and only straight lines count" from the card, or add it to the narration.
 - Tier 2: Opus 5.5, 2026-12-15: confirmed: step 10 narration says "no straight-line pattern" but never the general claim. Card now reads "and read it on a scale from −1 to 1.", which step 10 says aloud. Re-rendered (narration cache unchanged, 3:39), poster kept at 70 s (matched the old poster), frames 212–218 s checked.
+
+### R20 · 2026-12-16 · 1.1 clip C5 t11-cross-country, step 7 (frame at 120 s) · status: open
+- Where: manim/t11.py scene CrossCountry, step 7 scatter (axis label "inflation π (%)") and the gold box on country 6's table row
+- Suspicion: the rotated y-axis label sits on top of the y tick labels (10, 20, …) and the gold row box reaches into the plot's left edge, so label, ticks and box touch.
+- Evidence: frame at 120 s (1920 × 1080 extract): label centred at about x = 565 of 960, tick labels at about x = 590, box right edge at about x = 585.
+- Confidence: medium
+- Suggested fix: move the y label further left or shorten the table box; re-render step 7 only.
+- Tier 2: —
+
+### R21 · 2026-12-16 · 1.1 lab lesson 7, screen g5-mw · status: open
+- Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g5-mw ("McCandless and Weber (1995)")
+- Suspicion: the screen asks "what correlation did they find?" before it states the result anywhere, so it is a guess at a fact, not a task on what the screen teaches (rule: teach before asking). Its wrong-answer hint for "close to zero" also points to "lesson 8", which the learner has not reached.
+- Evidence: reading the screen text (30-year averages, 110 countries, no number) and the choice hints.
+- Confidence: low
+- Suggested fix: make it a Predict (anyUnlocks) with the answer in `.after`, or state 0.92–0.96 on the screen and ask what it supports; drop the "lesson 8" pointer from the hint.
+- Tier 2: —
