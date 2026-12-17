@@ -1758,3 +1758,442 @@ class CrossCountry(Lesson):
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+def js_rng(seed):
+    """site/js/helpers.js rng(seed) + randn, ported exactly (as in mw_countries). Returns (u, z)."""
+    import math
+
+    def s32(x):
+        x &= 0xffffffff
+        return x - (1 << 32) if x >= 1 << 31 else x
+
+    def imul(x, y):
+        return s32((x & 0xffffffff) * (y & 0xffffffff))
+
+    st = [s32(seed)]
+
+    def u():
+        st[0] = s32(st[0] + 0x6d2b79f5)
+        a = st[0]
+        t = imul(a ^ ((a & 0xffffffff) >> 15), 1 | a)
+        t = s32(s32(t + imul(t ^ ((t & 0xffffffff) >> 7), 61 | t)) ^ t)
+        return ((t ^ ((t & 0xffffffff) >> 14)) & 0xffffffff) / 4294967296
+
+    def z():
+        a, b = max(u(), 1e-12), u()
+        return math.sqrt(-2 * math.log(a)) * math.cos(2 * math.pi * b)
+    return u, z
+
+
+def money_sim(seed=5, sdS=2.0, n=224):
+    """site/js/helpers.js moneySim, ported: μ = 6 + s + v, ΔlnV = −v + e, g = 3 + w, π = μ + ΔlnV − g (annual rates, %)."""
+    import math
+    _, z = js_rng(seed)
+    rho, burn, s, eta_prev, mu, pi = 0.97, 100, 0.0, 0.0, [], []
+    for t in range(n + burn):
+        s = rho * s + sdS * math.sqrt(1 - rho * rho) * z()
+        eta = z()
+        v = 3 * (eta - eta_prev)
+        eta_prev = eta
+        e, w = 2 * z(), 3 * z()
+        m, dv, g = 6 + s + v, -v + e, 3 + w
+        if t >= burn:
+            mu.append(m)
+            pi.append(m + dv - g)
+    return mu, pi
+
+
+def moving_avg(xs, k):
+    h = (k - 1) // 2
+    return [None if t - h < 0 or t + h >= len(xs) else sum(xs[t - h:t + h + 1]) / k for t in range(len(xs))]
+
+
+def panel(xr, yr, xt, yt, xlab, ylab, center, w=5.6, h=4.0):
+    """Axes for a right-hand panel; returns (group, c2p)."""
+    ax = Axes(x_range=[0, xr[1] - xr[0], 1], y_range=[0, yr[1] - yr[0], 1], x_length=w, y_length=h, tips=False,
+              axis_config={"color": SOFT, "stroke_width": 2, "include_ticks": False}).move_to(center)
+
+    def c2p(x, y):   # axes meet at the bottom-left corner, whatever the ranges
+        return ax.c2p(x - xr[0], y - yr[0])
+    xl = VGroup(*[MathTex(f"{v:g}", font_size=24, color=SOFT).next_to(c2p(v, yr[0]), DOWN, buff=0.12) for v in xt])
+    yl = VGroup(*[MathTex(f"{v:g}", font_size=24, color=SOFT).next_to(c2p(xr[0], v), LEFT, buff=0.12) for v in yt])
+    grid = VGroup(*[DashedLine(c2p(xr[0], v), c2p(xr[1], v), color=SOFT, stroke_width=1, dash_length=0.06).set_opacity(0.35)
+                    for v in yt if v != yr[0]])
+    xn = T(xlab, 20, SOFT).next_to(xl, DOWN, buff=0.12)
+    yn = T(ylab, 20, SOFT).rotate(PI / 2).next_to(yl, LEFT, buff=0.15)
+    return VGroup(ax, grid, xl, yl, xn, yn), c2p
+
+
+class Filtering(Lesson):
+    """C6 (note §8, lab lesson 8 Watch screen, lecture 1.1 clip 7). Seven illustrative quarters (annual rates, %):
+    μ = 9, 2, 7, 12, 5, 10, 15 = trend 5..11 + blip (+4, −4, 0 repeating); ΔlnV = −blip; g = 3, 1, 5 repeating; π = μ + ΔlnV − g
+    = 2, 5, 2, 5, 8, 5, 8; raw ρ = 0.19. Centred 3-quarter moving average: μ̃ = 6..10, π̃ = 3..7, π̃ = μ̃ − 3, ρ = 1;
+    filtered ΔlnV = 0, g = 3. Flat test: π = 5, 7, 3, … → π̃ = 5. Simulated 224 quarters (note fig-filter-sim, moneySim(5, 2)):
+    window 1: ρ = 0.23, window 17: 0.83 (208 quarters). Walsh Fig. 1.1: 0.21 raw, 0.66 HP-filtered (weight 16,000), line π = μ − 3.02.
+    The lab asks μ̃₄ = 8 on a screen before its Watch screen (as in C5)."""
+    TITLE = "Short run versus long run: filtering"
+    REF = "1.1 c7"
+    STEPS = [
+        "Puzzle: across countries ρ = 0.92–0.96; US quarterly only 0.21. Why?",
+        "Seven quarters (illustrative): money growth at an annual rate.",
+        "Plot each quarter as a dot: ρ = 0.19.",
+        "Every quarter obeys π = μ + Δln V − g: velocity and growth swing.",
+        "Money growth = a smooth path + a blip: 9 = 5 + 4.",
+        "The filter: average each quarter with its two neighbours.",
+        "The blips cancel: the filtered column is the smooth path.",
+        "Pause: filter inflation too. Where do the filtered dots land?",
+        "Filtered: inflation = money growth − 3 in every quarter; ρ = 1.",
+        "Why − 3? The filter averages every term: velocity → 0, growth → 3.",
+        "Tempting: did the filter create the link? Test it.",
+        "Real data: wider windows (0.23 → 0.83); Walsh's HP filter: 0.21 → 0.66.",
+        "Now you can explain 0.21 and 0.66: short-run noise, long-run link.",
+    ]
+    SAY = [
+        "Across a hundred and ten countries, the correlation between money growth and inflation is zero point nine two to "
+        "zero point nine six. But follow one country, the United States, quarter by quarter, from nineteen sixty to twenty fifteen, "
+        "and Walsh finds only zero point two one. Did the quantity theory fail?",
+        "Take seven quarters of a made up economy. Money growth, at an annual rate, which means the quarter's growth times four: "
+        "nine, two, seven, twelve, five, ten, fifteen. It jumps around.",
+        "Inflation: two, five, two, five, eight, five, eight. Now plot each quarter as a dot. The dots barely line up. "
+        "The correlation is zero point one nine, about what Walsh found.",
+        "Why so weak? Every quarter obeys the identity: inflation equals money growth, plus the change in velocity, minus real growth. "
+        "In quarter one, money jumps to nine, but people just hold it, so velocity falls by four. Prices are sticky in the short run. "
+        "And real growth swings: three, one, five.",
+        "Look closer at money growth. It is a smooth path, five, six, seven, rising by one each quarter, plus a blip: "
+        "plus four, minus four, zero, again and again. Nine is five plus four.",
+        "A filter keeps the smooth path. The simplest is a moving average: replace each quarter by the average of itself "
+        "and its two neighbours. For quarter two: nine plus two plus seven, over three, is six.",
+        "Why six? The path averages to its middle value, six, and the blips, plus four, minus four and zero, add up to zero. "
+        "Do it for every quarter: six, seven, eight, nine, ten. That is the smooth path. "
+        "The first and last quarters have no neighbour on one side, so they drop out.",
+        "Your turn. Filter inflation the same way, and plot the filtered dots. Where will they land? Think for three seconds.",
+        "Filtered inflation is three, four, five, six, seven. Every filtered dot sits on the line: inflation equals money growth "
+        "minus three. The correlation jumps from zero point one nine to one.",
+        "Why minus three? The filter averages every term of the identity. The changes in velocity, minus four, plus four, zero, "
+        "average to zero. Real growth, three, one, five, averages to three. So the filtered data follow the long run quantity theory.",
+        "Tempting: did the filter create the link? Test it. Give inflation no rising path, just the swings: five, seven, three, "
+        "again and again. Filtered, it is five in every quarter: a flat line. No link in, no link out. "
+        "The filter only removes what was hiding the link.",
+        "Real data are noisier, so you average over more quarters. In two hundred and twenty four simulated quarters, "
+        "a seventeen quarter window lifts the correlation from zero point two three to zero point eight three. "
+        "Walsh used a smoother filter, the HP filter: zero point two one became zero point six six, "
+        "close to the line with slope one, shifted down by three point zero two.",
+        "Now you can solve the puzzle: quarter by quarter, velocity and real growth hide the link; "
+        "filtered, the long run, one for one link appears. Next: after nineteen eighty four, even the filtered link disappears. Why?",
+    ]
+
+    MU = [9, 2, 7, 12, 5, 10, 15]
+    PI = [2, 5, 2, 5, 8, 5, 8]
+    DV = [-4, 4, 0, -4, 4, 0, -4]
+    G = [3, 1, 5, 3, 1, 5, 3]
+    TR = [5, 6, 7, 8, 9, 10, 11]
+    BL = [4, -4, 0, 4, -4, 0, 4]
+    FLAT = [5, 7, 3, 5, 7, 3, 5]
+
+    def vanish(self, *ms):
+        cps = [m.copy() for m in ms]
+        self.remove(*[f for m in ms for f in m.get_family()])
+        self.add(*cps)
+        return [FadeOut(c) for c in cps]
+
+    def construct(self):
+        self.begin()
+        MU, PI, DV, G, TR, BL = self.MU, self.PI, self.DV, self.G, self.TR, self.BL
+        assert all(p == m + d - g for m, p, d, g in zip(MU, PI, DV, G))
+        assert all(m == t + b for m, t, b in zip(MU, TR, BL))
+        r_raw = corr(MU, PI)
+        assert abs(r_raw - 0.1876) < 1e-3
+        fmu = [sum(MU[i - 1:i + 2]) / 3 for i in range(1, 6)]
+        fpi = [sum(PI[i - 1:i + 2]) / 3 for i in range(1, 6)]
+        assert fmu == [6, 7, 8, 9, 10] and fpi == [3, 4, 5, 6, 7]
+        smu, spi = money_sim(5, 2.0)
+        a17, b17 = moving_avg(smu, 17), moving_avg(spi, 17)
+        idx17 = [t for t in range(224) if a17[t] is not None]
+        r1, r17 = corr(smu, spi), corr([a17[t] for t in idx17], [b17[t] for t in idx17])
+        assert abs(r1 - 0.229) < 1e-3 and abs(r17 - 0.830) < 1e-3 and len(idx17) == 208
+        fmt = lambda v: ("-" if v < 0 else ("+" if v > 0 else "")) + f"{abs(v):g}"
+        RC = np.array([3.75, -0.55, 0])   # right panel centre
+
+        # ---- 1. puzzle ----
+        a = VGroup(T("across 110 countries (McCandless and Weber)", 26, SOFT), M(r"\rho = 0.92 \text{ to } 0.96", size=56, color=OK))
+        b = VGroup(T("the US, quarter by quarter, 1960–2015 (Walsh)", 26, SOFT), M(r"\rho = 0.21", size=56, color=BAD))
+        for g in (a, b):
+            g.arrange(DOWN, buff=0.2)
+        VGroup(a, b).arrange(DOWN, buff=0.6).move_to(UP * 0.15)
+        q1 = T("Did the quantity theory fail?", 32, WARM).next_to(b, DOWN, buff=0.6)
+        self.play(*self.step(1), run_time=0.6)
+        self.until("hundred"); self.play(FadeIn(a), run_time=0.5); self.point(a[1], color=OK)
+        self.until("United"); self.play(FadeIn(b[0]), run_time=0.4); self.point(b[0])
+        self.until("Walsh"); self.play(FadeIn(b[1]), run_time=0.4); self.point(b[1], color=BAD)
+        self.until("fail"); self.unpoint(); self.play(FadeIn(q1), run_time=0.4)
+        self.hold()
+
+        # ---- 2. seven quarters: money growth ----
+        rows = [["t", r"\mu", r"\pi", "", "", r"\tilde\mu", r"\tilde\pi"]]
+        for i in range(7):
+            rows.append([str(i + 1), str(MU[i]), str(PI[i]), "", "", "", ""])
+        rows.append(["", "", "", "", "", "", ""])   # row 8: the 3-quarter averages (step 10)
+        tb = Table(rows, widths=[0.6, 0.85, 0.85, 1.15, 0.95, 0.85, 0.85], row_h=0.49, size=30, head_size=28)
+        tb.shift(UP * (1.8 - tb.cells[0][0].get_y()) + RIGHT * (-6.85 + tb.get_width() / 2 - tb.get_x()))
+        for c in (5, 6):
+            tb.cells[0][c].set_opacity(0)
+        tb.column(2).set_opacity(0)
+        x0 = tb.cells[0][0].get_x() - tb.widths[0] / 2
+        colx = lambda c: x0 + sum(tb.widths[:c]) + tb.widths[c] / 2
+        ann = T("annual rate: the quarter's growth × 4", 22, SOFT).next_to(tb.cells[7][0], DOWN, buff=0.35).align_to(tb, LEFT)
+        tp, tc = panel((0, 8), (0, 16), (1, 2, 3, 4, 5, 6, 7), (0, 4, 8, 12, 16), "quarter t", "money growth μ (%)", RC)
+        mdots = VGroup(*[Dot(tc(i + 1, MU[i]), color=ACCENT, radius=0.08) for i in range(7)])
+        mpath = VMobject(color=ACCENT, stroke_width=3).set_points_as_corners([tc(i + 1, MU[i]) for i in range(7)])
+        self.play(*self.step(2), FadeOut(VGroup(a, b, q1)), run_time=0.4)
+        self.until("seven"); self.play(FadeIn(tb.column(0)), FadeIn(tb.rule), FadeIn(tb.cells[0][1]), FadeIn(tp), run_time=0.6)
+        self.until("times"); self.play(FadeIn(ann), run_time=0.4); self.point(ann)
+        self.until("nine"); self.unpoint()
+        self.play(LaggedStart(*[AnimationGroup(FadeIn(tb.cells[i + 1][1]), FadeIn(mdots[i], scale=1.5)) for i in range(7)],
+                              lag_ratio=0.45), run_time=3.2)
+        self.until("jumps"); self.play(Create(mpath), run_time=0.8); self.point(mpath)
+        self.hold()
+
+        # ---- 3. inflation; scatter; ρ = 0.19 ----
+        self.unpoint()
+        self.play(*self.step(3), run_time=0.3)
+        self.until("Inflation")
+        self.play(tb.cells[0][2].animate.set_opacity(1), run_time=0.2)
+        self.play(LaggedStart(*[tb.cells[i + 1][2].animate.set_opacity(1) for i in range(7)], lag_ratio=0.45), run_time=3.0)
+        sp, sc = panel((0, 16), (0, 10), (0, 4, 8, 12, 16), (0, 2, 4, 6, 8, 10), "money growth μ (%)", "inflation π (%)", RC)
+        sdots = VGroup(*[Dot(sc(MU[i], PI[i]), color=ACCENT, radius=0.09) for i in range(7)])
+        self.until("plot")
+        self.play(FadeOut(VGroup(mdots, mpath)), ReplacementTransform(tp, sp), run_time=0.7)
+        self.play(LaggedStart(*[FadeIn(d, scale=1.6) for d in sdots], lag_ratio=0.15), run_time=1.0)
+        self.until("barely"); self.point(sdots)
+        rr = M(r"\rho = 0.19", size=40, color=BAD).move_to(RC + np.array([1.6, 2.15, 0]))
+        self.until("correlation"); self.play(FadeIn(rr), run_time=0.4); self.point(rr, color=BAD, inputs=[tb.column(1, range(1, 8)), tb.column(2, range(1, 8))])
+        self.hold()
+
+        # ---- 4. the identity, row by row ----
+        self.unpoint()
+        self.play(*self.step(4), FadeOut(ann), run_time=0.3)
+        idc = M(r"\pi", "=", r"\mu", r"+\Delta\ln V", r"-g", size=40)
+        card = self.card("every quarter (the MV = PY clip)", idc).next_to(tb.cells[7][0], DOWN, buff=0.35).align_to(tb, LEFT)
+        hA, hB = tb.make(0, 3, r"\Delta\ln V", SOFT, 30), tb.make(0, 4, "g", SOFT, 30)
+        dvc = [tb.make(i + 1, 3, fmt(DV[i]) if DV[i] else "0") for i in range(7)]
+        gc = [tb.make(i + 1, 4, str(G[i])) for i in range(7)]
+        self.until("identity"); self.play(FadeIn(card), run_time=0.4); self.point(idc)
+        self.play(FadeIn(hA), FadeIn(hB), FadeIn(VGroup(*dvc)), FadeIn(VGroup(*gc)), run_time=0.5)
+        tb.put(0, 3, hA); tb.put(0, 4, hB)
+        for i in range(7):
+            tb.put(i + 1, 3, dvc[i]); tb.put(i + 1, 4, gc[i])
+        self.until("quarter", 1); self.point(tb.row(1))
+        self.until("nine"); self.point(tb.cells[1][1])
+        self.until("velocity", 2); self.point(dvc[0])
+        self.until("sticky"); self.point(tb.cells[1][2], inputs=[tb.cells[1][1], dvc[0], gc[0]])
+        self.until("real", 2); self.point(VGroup(*gc[:3]))
+        self.hold()
+
+        # ---- 5. smooth path + blip ----
+        self.unpoint()
+        self.play(*self.step(5), FadeOut(card), run_time=0.3)
+        tp2, tc2 = panel((0, 8), (0, 16), (1, 2, 3, 4, 5, 6, 7), (0, 4, 8, 12, 16), "quarter t", "money growth μ (%)", RC)
+        mdots2 = VGroup(*[Dot(tc2(i + 1, MU[i]), color=ACCENT, radius=0.08) for i in range(7)])
+        mpath2 = VMobject(color=ACCENT, stroke_width=3).set_points_as_corners([tc2(i + 1, MU[i]) for i in range(7)])
+        self.play(*self.vanish(sdots, rr), ReplacementTransform(sp, tp2), run_time=0.6)
+        self.play(FadeIn(mdots2), FadeIn(mpath2), run_time=0.4)
+        hT, hBl = tb.make(0, 3, r"\text{path}", SOFT, 28), tb.make(0, 4, r"\text{blip}", SOFT, 28)
+        trc = [tb.make(i + 1, 3, str(TR[i]), WARM) for i in range(7)]
+        blc = [tb.make(i + 1, 4, fmt(BL[i]) if BL[i] else "0", ACCENT) for i in range(7)]
+        trend = DashedLine(tc2(1, 5), tc2(7, 11), color=WARM, stroke_width=4)
+        blips = VGroup(*[Arrow(tc2(i + 1, TR[i]), tc2(i + 1, MU[i]), buff=0, color=ACCENT, stroke_width=3,
+                               max_tip_length_to_length_ratio=0.25) for i in range(7) if BL[i]])
+        old = VGroup(tb.cells[0][3], tb.cells[0][4], *[tb.cells[i + 1][c] for i in range(7) for c in (3, 4)])
+        self.until("smooth")
+        self.play(FadeOut(old), FadeIn(hT), FadeIn(VGroup(*trc)), Create(trend), run_time=0.7)
+        tb.put(0, 3, hT)
+        for i in range(7):
+            tb.put(i + 1, 3, trc[i])
+        self.until("five", 1); self.point(VGroup(*trc[:3]))
+        self.until("blip")
+        self.play(FadeIn(hBl), FadeIn(VGroup(*blc)), GrowFromPoint(blips, trend.get_center()), run_time=0.6)
+        tb.put(0, 4, hBl)
+        for i in range(7):
+            tb.put(i + 1, 4, blc[i])
+        self.point(VGroup(*blc[:3]))
+        eq = M("9", "=", "5", "+", "4", size=44).next_to(tb.cells[7][0], DOWN, buff=0.45).align_to(tb, LEFT).shift(RIGHT * 0.3)
+        eq[0].set_color(INK); eq[2].set_color(WARM); eq[4].set_color(ACCENT)
+        self.until("Nine"); self.play(FadeIn(eq), run_time=0.4); self.point(eq, inputs=[tb.cells[1][1], trc[0], blc[0]])
+        self.hold()
+
+        # ---- 6. the moving average ----
+        self.unpoint()
+        self.play(*self.step(6), FadeOut(eq), run_time=0.3)
+        f1 = M(r"\tilde\mu_2", "=", r"\frac{\mu_1 + \mu_2 + \mu_3}{3}", size=40)
+        fcard = self.card("moving average (centred, 3 quarters)", f1).next_to(tb.cells[7][0], DOWN, buff=0.35).align_to(tb, LEFT)
+        self.until("moving"); self.play(FadeIn(fcard), tb.cells[0][5].animate.set_opacity(1), run_time=0.5); self.point(f1)
+        self.until("neighbours"); self.point(VGroup(*[tb.cells[r][1] for r in (1, 2, 3)]))
+        f2 = M(r"\tilde\mu_2", "=", r"\frac{9 + 2 + 7}{3}", size=40).move_to(f1, aligned_edge=LEFT)
+        self.until("nine"); self.play(TransformMatchingTex(f1, f2), run_time=0.7)
+        self.point(f2[2], inputs=[tb.cells[1][1], tb.cells[2][1], tb.cells[3][1]])
+        f3 = M(r"\tilde\mu_2", "=", r"\frac{18}{3}", "=", "6", size=40).move_to(f2, aligned_edge=LEFT)
+        f3[-1].set_color(WARM)
+        m2 = tb.make(2, 5, "6", WARM)
+        self.until("six"); self.play(TransformMatchingTex(f2, f3), FadeIn(m2), run_time=0.7); tb.put(2, 5, m2)
+        self.point(m2, inputs=[tb.cells[1][1], tb.cells[2][1], tb.cells[3][1]])
+        self.hold()
+
+        # ---- 7. blips cancel; fill the column ----
+        self.unpoint()
+        self.play(*self.step(7), run_time=0.3)
+        why = M(r"\frac{5+6+7}{3}", "+", r"\frac{4-4+0}{3}", "=", "6", "+", "0", size=38).move_to(f3, aligned_edge=LEFT)
+        why[0].set_color(WARM); why[2].set_color(ACCENT)
+        self.until("path"); self.play(TransformMatchingShapes(f3, why), run_time=0.8); self.point(why[0], inputs=[VGroup(*trc[:3])])
+        self.until("blips"); self.point(why[2], inputs=[VGroup(*blc[:3])])
+        mc = [tb.make(i + 1, 5, f"{fmu[i - 1]:g}", WARM) for i in range(2, 6)]
+        fd = VGroup(*[Dot(tc2(i + 1, fmu[i - 1]), color=WARM, radius=0.1) for i in range(1, 6)])
+        self.until("every")
+        self.play(LaggedStart(*[FadeIn(c) for c in mc], lag_ratio=0.5), run_time=2.2)
+        for i, c in zip(range(3, 7), mc):
+            tb.put(i, 5, c)
+        self.play(FadeIn(fd, scale=1.5), run_time=0.4)
+        self.point(VGroup(*[tb.cells[r][5] for r in range(2, 7)]))
+        self.until("smooth"); self.point(VGroup(trend, fd))
+        dash1, dash7 = tb.make(1, 5, r"\text{--}", SOFT), tb.make(7, 5, r"\text{--}", SOFT)
+        self.until("first"); self.play(FadeIn(dash1), FadeIn(dash7), run_time=0.3); tb.put(1, 5, dash1); tb.put(7, 5, dash7)
+        self.point(VGroup(*tb.cells[1][:2], dash1))
+        self.until("drop"); self.point(VGroup(*tb.cells[7][:2], dash7))
+        self.hold()
+
+        # ---- 8. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(8), FadeOut(fcard), FadeOut(why), run_time=0.3)
+        sp2, sc2 = panel((0, 16), (0, 10), (0, 4, 8, 12, 16), (0, 2, 4, 6, 8, 10), "money growth μ (%)", "inflation π (%)", RC)
+        sdots2 = VGroup(*[Dot(sc2(MU[i], PI[i]), color=ACCENT, radius=0.09) for i in range(7)])
+        self.play(*self.vanish(mdots2, mpath2, trend, blips, fd), ReplacementTransform(tp2, sp2), run_time=0.6)
+        self.play(FadeIn(sdots2), tb.cells[0][6].animate.set_opacity(1), run_time=0.4)
+        qq = M(r"(\tilde\mu, \tilde\pi) \ ?", size=40, color=WARM).move_to(RC + np.array([1.4, 2.1, 0]))
+        self.until("Where"); self.play(FadeIn(qq), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=RC + np.array([2.4, -1.0, 0]))
+
+        # ---- 9. filtered inflation on π = μ − 3 ----
+        self.play(*self.step(9), FadeOut(qq), run_time=0.3)
+        pc = [tb.make(i + 1, 6, f"{fpi[i - 1]:g}", WARM) for i in range(1, 6)]
+        self.until("three")
+        self.play(LaggedStart(*[FadeIn(c) for c in pc], lag_ratio=0.5), run_time=2.2)
+        for i, c in zip(range(2, 7), pc):
+            tb.put(i, 6, c)
+        p1, p7 = tb.make(1, 6, r"\text{--}", SOFT), tb.make(7, 6, r"\text{--}", SOFT)
+        self.play(FadeIn(p1), FadeIn(p7), run_time=0.2); tb.put(1, 6, p1); tb.put(7, 6, p7)
+        fdots = VGroup(*[Dot(sc2(fmu[i], fpi[i]), color=WARM, radius=0.11) for i in range(5)])
+        line = DashedLine(sc2(3, 0), sc2(13, 10), color=WARM, stroke_width=4)
+        linel = M(r"\pi = \mu - 3", size=30, color=WARM).move_to(sc2(14.0, 7.0))
+        self.play(sdots2.animate.set_opacity(0.3), FadeIn(fdots, scale=1.6), run_time=0.6)
+        self.point(VGroup(*[tb.cells[r][c] for r in range(2, 7) for c in (5, 6)]))
+        self.until("line"); self.play(Create(line), FadeIn(linel), run_time=0.7); self.point(linel)
+        rr2 = M(r"\rho:\ 0.19 \to 1", size=40, color=OK).move_to(RC + np.array([-1.0, 2.15, 0]))
+        self.until("jumps"); self.play(FadeIn(rr2), run_time=0.4); self.point(rr2, color=OK, inputs=[fdots])
+        self.hold()
+
+        # ---- 10. filter the identity ----
+        self.unpoint()
+        self.play(*self.step(10), run_time=0.3)
+        hA2, hB2 = tb.make(0, 3, r"\Delta\ln V", SOFT, 30), tb.make(0, 4, "g", SOFT, 30)
+        dvc2 = [tb.make(i + 1, 3, fmt(DV[i]) if DV[i] else "0") for i in range(7)]
+        gc2 = [tb.make(i + 1, 4, str(G[i])) for i in range(7)]
+        old = VGroup(tb.cells[0][3], tb.cells[0][4], *[tb.cells[i + 1][c] for i in range(7) for c in (3, 4)])
+        self.play(FadeOut(old), FadeIn(VGroup(hA2, hB2, *dvc2, *gc2)), run_time=0.5)
+        tb.put(0, 3, hA2); tb.put(0, 4, hB2)
+        for i in range(7):
+            tb.put(i + 1, 3, dvc2[i]); tb.put(i + 1, 4, gc2[i])
+        e1 = M(r"\tilde\pi", "=", r"\tilde\mu", r"+\widetilde{\Delta\ln V}", r"-\tilde g", size=40)
+        ecard = self.card("filter every term of the identity", e1).next_to(tb.cells[8][0], DOWN, buff=0.3).align_to(tb, LEFT)
+        self.until("averages", 1); self.play(FadeIn(ecard), run_time=0.4); self.point(e1)
+        avl = tb.make(8, 0, r"\text{avg}", SOFT, 24)
+        av1, av2 = tb.make(8, 3, "0", ACCENT), tb.make(8, 4, "3", ACCENT)
+        avs = VGroup(avl, av1, av2)
+        avrule = Line(tb.cells[8][0].get_center() + np.array([-0.3, 0.25, 0]), tb.cells[8][4].get_center() + np.array([0.5, 0.25, 0]),
+                      color=SOFT, stroke_width=1.5)
+        avs.add(avrule)
+        self.until("velocity"); self.play(FadeIn(avl), FadeIn(av1), FadeIn(avrule), run_time=0.4)
+        self.point(av1, inputs=[VGroup(*dvc2[:3])])
+        e2 = M(r"\tilde\pi", "=", r"\tilde\mu", r"+0", r"-\tilde g", size=40).move_to(e1, aligned_edge=LEFT)
+        self.play(TransformMatchingTex(e1, e2), run_time=0.6)
+        self.until("Real"); self.play(FadeIn(av2), run_time=0.4); self.point(av2, inputs=[VGroup(*gc2[:3])])
+        e3 = M(r"\tilde\pi", "=", r"\tilde\mu", r"-3", size=40, color=WARM).move_to(e2, aligned_edge=LEFT)
+        self.play(TransformMatchingTex(e2, e3), run_time=0.6)
+        self.until("follow"); self.point(e3)
+        self.play(Indicate(linel, color=WARM), run_time=0.6)
+        self.hold()
+
+        # ---- 11. wrong answer first: does the filter create the link? ----
+        self.unpoint()
+        self.play(*self.step(11), FadeOut(avs), run_time=0.3)
+        claim = T("“the filter creates the link”", 26).move_to(RC + np.array([0.2, 2.15, 0]))
+        self.until("Tempting"); self.play(FadeOut(rr2), FadeIn(claim), run_time=0.4)
+        hF = tb.make(0, 2, r"\pi'", WARM, 30)
+        flc = [tb.make(i + 1, 2, str(self.FLAT[i]), WARM) for i in range(7)]
+        hFf = tb.make(0, 6, r"\tilde\pi'", WARM, 30)
+        ffc = [tb.make(i + 1, 6, "5" if 0 < i < 6 else r"\text{--}", WARM if 0 < i < 6 else SOFT) for i in range(7)]
+        oldp = VGroup(tb.cells[0][2], *[tb.cells[i + 1][2] for i in range(7)])
+        oldf = VGroup(tb.cells[0][6], *[tb.cells[i + 1][6] for i in range(7)])
+        note = T("test: inflation with no rising path", 22, WARM).move_to(ecard).align_to(tb, LEFT)
+        self.until("Give")
+        self.play(FadeOut(oldp), FadeIn(VGroup(hF, *flc)), FadeOut(ecard), FadeOut(e3), FadeIn(note), run_time=0.6)
+        tb.put(0, 2, hF)
+        for i in range(7):
+            tb.put(i + 1, 2, flc[i])
+        self.until("five", 1); self.point(VGroup(*flc[:3]))
+        flat = VGroup(*[Dot(sc2(fmu[i], 5), color=BAD, radius=0.11) for i in range(5)])
+        flatl = Line(sc2(4, 5), sc2(12, 5), color=BAD, stroke_width=4)
+        self.until("Filtered")
+        self.play(FadeOut(oldf), FadeIn(VGroup(hFf, *ffc)), run_time=0.5)
+        tb.put(0, 6, hFf)
+        for i in range(7):
+            tb.put(i + 1, 6, ffc[i])
+        self.point(VGroup(*ffc[1:6]), inputs=[VGroup(*flc[:3])])
+        self.until("flat")
+        self.play(FadeOut(fdots), FadeOut(line), FadeOut(linel), sdots2.animate.set_opacity(0.15), run_time=0.4)
+        self.play(FadeIn(flat, scale=1.5), Create(flatl), run_time=0.6); self.point(VGroup(flat, flatl), color=BAD)
+        cross = T("✗", 40, BAD).next_to(claim, LEFT, buff=0.15)
+        self.until("No"); self.play(FadeIn(cross, scale=1.4), claim.animate.set_color(SOFT), run_time=0.4)
+        self.until("removes"); self.unpoint()
+        self.hold()
+
+        # ---- 12. real data: wider windows; Walsh's HP filter ----
+        LX = -3.7
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        bp, bc = panel((-10, 22), (-12, 18), (-10, 0, 10, 20), (-10, 0, 10), "money growth μ (%, annual rate)",
+                       "inflation π (%)", RC, w=6.0, h=4.4)
+        raw = VGroup(*[Dot(bc(smu[t], spi[t]), color=ACCENT, radius=0.045).set_opacity(0.7) for t in range(224)])
+        simt = T("224 simulated quarters", 24, SOFT).move_to([LX, 1.5, 0])
+        w1 = M(r"\text{window } 1:\ \rho = 0.23", size=40, color=BAD).move_to([LX, 0.75, 0])
+        self.until("noisier"); self.play(FadeIn(bp), run_time=0.5)
+        self.until("two"); self.play(FadeIn(raw), FadeIn(simt), run_time=0.8); self.point(simt)
+        self.until("seventeen"); self.play(FadeIn(w1), run_time=0.3); self.point(w1, color=BAD)
+        keep = set(idx17)
+        moves = [raw[t].animate.move_to(bc(a17[t], b17[t])) for t in idx17]
+        ends = VGroup(*[raw[t] for t in range(224) if t not in keep])
+        bl = DashedLine(bc(-7, -10), bc(21, 18), color=WARM, stroke_width=4)
+        bll = M(r"\pi = \mu - 3", size=28, color=WARM).move_to(bc(17, 7))
+        w17 = M(r"\text{window } 17:\ \rho = 0.83", size=40, color=OK).next_to(w1, DOWN, buff=0.3)
+        self.until("zero", 2)
+        self.play(*moves, FadeOut(ends), run_time=1.4)
+        self.play(FadeIn(w17), Create(bl), FadeIn(bll), run_time=0.5); self.point(w17, color=OK)
+        walsh = VGroup(T("Walsh, US 1960–2015, HP filter (weight 16,000):", 20, SOFT),
+                       M(r"\rho:\ 0.21 \to 0.66", size=44, color=OK),
+                       M(r"\text{close to } \pi = \mu - 3.02", size=32)).arrange(DOWN, buff=0.18, aligned_edge=LEFT)
+        walsh.move_to([LX + 0.15, -1.75, 0])
+        self.until("Walsh"); self.play(FadeIn(walsh[0]), run_time=0.4); self.point(walsh[0])
+        self.until("zero", 3); self.play(FadeIn(walsh[1]), run_time=0.4); self.point(walsh[1], color=OK)
+        self.until("slope"); self.play(FadeIn(walsh[2]), run_time=0.4); self.point(walsh[2])
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can explain 0.21 and 0.66: quarter by quarter,", 32),
+                     T("velocity and real growth hide the link; filtered,", 32),
+                     T("the long-run, one-for-one link appears.", 32)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        nxt = T("Next: after 1984, even the filtered link disappears. Why?", 28, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        end.scale_to_fit_width(min(end.width, 12.5)).move_to(DOWN * 0.4)
+        self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

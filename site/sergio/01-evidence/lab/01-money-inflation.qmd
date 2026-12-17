@@ -1,6 +1,6 @@
 ---
 title: "Lab 1.1: Money and inflation"
-subtitle: "A hands-on version of note 1.1, in eight short lessons."
+subtitle: "A hands-on version of note 1.1, in nine short lessons."
 toc: false
 code-copy: false
 css: ../../../lab.css
@@ -1395,39 +1395,253 @@ recap(["One dot = one country's 30-year averages (a cross-section). Average grow
 ```
 ::::
 
-:::: {.screen lesson="8" ltitle="Filtering, policy and causality" gate="g6-ma"}
-### A moving-average filter
+:::: {.screen lesson="8" ltitle="Filtering one country's data" gate="g8-pred"}
+### One country, quarter by quarter
 
-Quarterly data are noisy. A **centred moving average** replaces each value by the average of itself and its neighbours:
-$\tilde\mu_t = (\mu_{t-1} + \mu_t + \mu_{t+1})/3$. Illustrative money growth, in %:
+Across 110 countries, the correlation between money growth and inflation is **0.92 to 0.96** (McCandless and Weber, lesson 7). Now follow
+**one** country: the US, quarter by quarter, 1960–2015, with M2 growth against inflation (GDP deflator), both at annual rates
+[@walsh2017, ch. 1, p. 3].
 
-```{ojs}
-dataTable(["t", "μₜ", "μ̃ₜ"], [[1, 3, null], [2, 9, 5], [3, 3, 6], [4, 6, "?"], [5, 12, 8], [6, 6, 9], [7, 9, null]])
-```
-
-[What is $\tilde\mu_4$?]{.task}
+[Predict: how high is the US quarterly correlation?]{.task}
 
 ```{ojs}
-numberBox("g6-ma", 7, 0.001, {
-  hints: [[(x) => Math.abs(x - 6) < 0.001, "6 is μ₄ itself. Average it with its neighbours μ₃ = 3 and μ₅ = 12."],
-          [(x) => Math.abs(x - 21) < 0.001, "21 is the sum. Divide by 3."]],
-  hint: "(μ₃ + μ₄ + μ₅)/3 = (3 + 6 + 12)/3.",
-  explain: "(3 + 6 + 12)/3 = <b>7</b>.",
-  ok: "μ̃₄ = 7. The filtered column rises steadily (5, 6, 7, 8, 9): a trend hidden by noise."})
+choice("g8-pred", [
+  {label: "About 0.95, like across countries", msg: "Not in Walsh's data: quarter by quarter it is only 0.21. This lesson shows why."},
+  {label: "Much lower, about 0.2", ok: true, msg: "Yes: Walsh finds 0.21. This lesson shows why, and how to get the link back."},
+  {label: "Negative: more money, less inflation", msg: "Not in Walsh's data: it is weak but positive, 0.21. This lesson shows why."}
+], {anyUnlocks: true})
 ```
 ::::
 
-:::: {.screen lesson="8" gate="g6-win"}
-### Filtering reveals the link
+:::: {.screen lesson="8" gate="g8-short"}
+### Short run, long run
 
-Walsh's US figure (1960–2015, quarterly): correlation **0.21** in raw data, **0.66** after filtering out short-run volatility [@walsh2017, p. 3].
-Below: **simulated** quarterly data built from $\pi = \mu + \Delta\ln V - g$. The dashed line is $\pi = \mu - 3$.
+**Long run:** the slow path over many years (US real GDP grows about 3% a year on average). **Short run:** the ups and downs around it, the
+business cycle. In the short run many prices are **sticky**; in the long run they are flexible [@mankiw2013, ch. 10, pp. 273, 281].
+Every quarter obeys the identity **π = μ + Δln V − g** (inflation = money growth + change in velocity − real growth; velocity V is how many
+times a euro is spent per period).
+
+[A central bank adds extra money for one quarter, then takes it back. Prices are sticky. Where does the extra money growth mostly go that quarter?]{.task}
+
+```{ojs}
+choice("g8-short", [
+  {label: "Into prices at once: π rises by the full amount", msg: "Sticky prices don't jump at once. In π = μ + Δln V − g, which other term can absorb a rise in μ?"},
+  {label: "People hold it for a while: velocity falls (Δln V < 0)", ok: true, msg: "Right. The extra money sits in wallets and accounts, so it turns over more slowly: Δln V falls about as much as μ rose."},
+  {label: "Real growth g rises by the same amount", msg: "Real growth depends on what the economy produces, not on a one-quarter blip in money. Look at the velocity term."}
+], {explain: "With sticky prices, a blip in money growth is absorbed by <b>velocity</b>: Δln V ≈ −(the blip)."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-annual"}
+### At an annual rate, with logs
+
+Quarterly growth is stated **at an annual rate**: the quarter's log change × 4, so it compares with yearly numbers. Rule:
+μₜ = 400 (ln Mₜ − ln Mₜ₋₁). Example (illustrative): M goes 1000 → 1015, so 100 ln(1015/1000) = 1.49 per quarter, × 4 = **5.96**% at an annual rate.
+
+[M goes from 2000 to 2010 in one quarter. Type money growth at an annual rate, in % (two decimals).]{.task}
+
+```{ojs}
+numberBox("g8-annual", 2.00, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "0.50 is one quarter's growth. At an annual rate, multiply by 4."],
+          [(x) => Math.abs(x - 10) < 0.01, "10 is the change in M, not a growth rate. Use 400 ln(2010/2000)."],
+          [(x) => Math.abs(x - 0.005) < 0.0005, "0.005 is ln(2010/2000) as a fraction. Multiply by 400 to get percent at an annual rate."]],
+  hint: "400 × ln(2010/2000) = 400 × ln 1.005.",
+  explain: "400 × 0.004988 = <b>2.00</b>% at an annual rate.",
+  ok: "2.00%: 0.50% in the quarter, × 4."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-vel"}
+### Velocity absorbs the blip
+
+Seven quarters of a made-up economy (illustrative, all at annual rates, in %). Each row obeys π = μ + Δln V − g:
+
+```{ojs}
+dataTable(["t", "μ", "Δln V", "g", "π"], [[1, 9, "?", 3, 2], [2, 2, "+4", 1, 5], [3, 7, 0, 5, 2], [4, 12, "−4", 3, 5], [5, 5, "+4", 1, 8], [6, 10, 0, 5, 5], [7, 15, "−4", 3, 8]])
+```
+
+<small>Rearranged: Δln V = π − μ + g.</small>
+
+[Type Δln V for quarter 1.]{.task}
+
+```{ojs}
+numberBox("g8-vel", -4, 0.001, {
+  hints: [[(x) => Math.abs(x - 4) < 0.001, "Check the sign: π − μ + g = 2 − 9 + 3. Money jumped, so velocity fell."],
+          [(x) => Math.abs(x + 10) < 0.001, "That subtracts g. Rearranged, g gets a plus: Δln V = π − μ + g = 2 − 9 + 3."],
+          [(x) => Math.abs(x + 7) < 0.001, "2 − 9 forgets g. Add g = 3: 2 − 9 + 3."]],
+  hint: "Δln V = π − μ + g = 2 − 9 + 3.",
+  explain: "2 − 9 + 3 = <b>−4</b>.",
+  ok: "−4: money growth jumped to 9, people held the extra money, velocity fell by 4, and inflation stayed at 2. The raw μ and π columns have a correlation of only 0.19."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-trend"}
+### A smooth path plus a blip
+
+Any series can be pictured as a **smooth long-run path** (the trend) plus **short-run ups and downs** [@chugh2015, ch. 10, pp. 162–164].
+Here money growth μ is a path rising by 1 each quarter plus a blip that repeats +4, −4, 0 (illustrative):
+
+```{ojs}
+dataTable(["t", "μ", "path", "blip"], [[1, 9, 5, "+4"], [2, 2, 6, "−4"], [3, 7, 7, 0], [4, 12, 8, "?"]])
+```
+
+<small>μ = path + blip, e.g. 9 = 5 + 4.</small>
+
+[Type the blip in quarter 4.]{.task}
+
+```{ojs}
+numberBox("g8-trend", 4, 0.001, {
+  hints: [[(x) => Math.abs(x + 4) < 0.001, "Check the sign: μ is above the path, 12 > 8."],
+          [(x) => Math.abs(x - 12) < 0.001, "12 is μ itself. The blip is μ − path = 12 − 8."],
+          [(x) => Math.abs(x - 20) < 0.001, "That adds. The blip is the difference: μ − path = 12 − 8."]],
+  hint: "Blip = μ − path = 12 − 8.",
+  explain: "12 − 8 = <b>+4</b>.",
+  ok: "+4: the blips repeat +4, −4, 0. The data show only the μ column; a filter has to find the path on its own."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-ma"}
+### The moving-average filter
+
+A **centred moving average** replaces each quarter by the average of itself and its two neighbours: μ̃ₜ = (μₜ₋₁ + μₜ + μₜ₊₁)/3
+(the tilde means "filtered"). Example: μ̃₂ = (9 + 2 + 7)/3 = 6. Illustrative money growth, in %:
+
+```{ojs}
+dataTable(["t", "μ", "μ̃"], [[1, 9, "—"], [2, 2, 6], [3, 7, 7], [4, 12, "?"], [5, 5, 9], [6, 10, 10], [7, 15, "—"]])
+```
+
+<small>Quarters 1 and 7 have no neighbour on one side, so they get no filtered value (—).</small>
+
+[Type μ̃₄.]{.task}
+
+```{ojs}
+numberBox("g8-ma", 8, 0.001, {
+  hints: [[(x) => Math.abs(x - 12) < 0.001, "12 is μ₄ itself. Average it with its neighbours μ₃ = 7 and μ₅ = 5."],
+          [(x) => Math.abs(x - 24) < 0.001, "24 is the sum. Divide by 3."],
+          [(x) => Math.abs(x - 9.5) < 0.001, "That averages only μ₄ and μ₃ or μ₅. Use all three: (7 + 12 + 5)/3."]],
+  hint: "(μ₃ + μ₄ + μ₅)/3 = (7 + 12 + 5)/3.",
+  explain: "(7 + 12 + 5)/3 = 24/3 = <b>8</b>.",
+  ok: "μ̃₄ = 8. The filtered column is 6, 7, 8, 9, 10: exactly the smooth path."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-cancel"}
+### Why the filter finds the path
+
+Split quarter 2's average into path and blip (illustrative, from the table: paths 5, 6, 7 and blips +4, −4, 0):
+
+$$
+\begin{aligned}
+\tilde\mu_2 &= \frac{(5 + 4) + (6 - 4) + (7 + 0)}{3}\\
+&= \frac{5 + 6 + 7}{3} + \frac{4 - 4 + 0}{3}\\
+&= 6 + 0
+\end{aligned}
+$$
+
+[Why does the filter return the path exactly here?]{.task}
+
+```{ojs}
+choice("g8-cancel", [
+  {label: "The path averages to its middle value, and the blips +4, −4, 0 add up to zero", ok: true, msg: "Right. In real data the blips only partly cancel, so you average over more quarters."},
+  {label: "The filter is told what the path is", msg: "It only sees μ = 9, 2, 7. Look at the two fractions: what does each give?"},
+  {label: "Because 9 + 2 + 7 happens to be divisible by 3", msg: "That only makes the number round. Look at the second fraction: the blips."}
+], {explain: "Three equally spaced path values average to the middle one (6); the blips sum to zero. So μ̃ = path."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-pi-p"}
+### Predict: filter inflation too
+
+Illustrative, in %: μ = 9, 2, 7, 12, 5, 10, 15 filters to μ̃ = 6, 7, 8, 9, 10. Inflation is π = 2, 5, 2, 5, 8, 5, 8; raw, the correlation of
+μ and π is only **0.19**. Now filter π the same way and plot the five filtered pairs (μ̃, π̃).
+
+[Predict: where will the filtered dots land?]{.task}
+
+```{ojs}
+choice("g8-pi-p", [
+  {label: "On one straight line, π̃ = μ̃ − 3: correlation 1", ok: true, msg: "Let's check it on the next screen."},
+  {label: "Still scattered: correlation about 0.2", msg: "Let's check it on the next screen."},
+  {label: "On a flat line: filtering removes all movement", msg: "Let's check it on the next screen."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-pi"}
+### Filtered inflation
+
+Rule: π̃ₜ = (πₜ₋₁ + πₜ + πₜ₊₁)/3. Illustrative, in %:
+
+```{ojs}
+dataTable(["t", "π", "π̃", "μ̃"], [[1, 2, "—", "—"], [2, 5, 3, 6], [3, 2, 4, 7], [4, 5, "?", 8], [5, 8, 6, 9], [6, 5, 7, 10], [7, 8, "—", "—"]])
+```
+
+[Type π̃₄.]{.task}
+
+```{ojs}
+numberBox("g8-pi", 5, 0.001, {
+  hints: [[(x) => Math.abs(x - 15) < 0.001, "15 is the sum. Divide by 3."],
+          [(x) => Math.abs(x - 8) < 0.001, "8 is μ̃₄, filtered money growth. Filter π: (π₃ + π₄ + π₅)/3."],
+          [(x) => Math.abs(x - 4) < 0.001, "4 is π̃₃. For quarter 4 use π₃, π₄, π₅ = 2, 5, 8."]],
+  hint: "(π₃ + π₄ + π₅)/3 = (2 + 5 + 8)/3.",
+  explain: "(2 + 5 + 8)/3 = 15/3 = <b>5</b>.",
+  ok: "π̃ = 3, 4, 5, 6, 7: always μ̃ − 3. The five filtered dots lie on the line π = μ − 3, correlation 1 (raw: 0.19)."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-ident"}
+### Filter every term of the identity
+
+An average of a sum is the sum of the averages, so the filtered series obey the same identity: π̃ = μ̃ + (filtered Δln V) − g̃.
+In the seven quarters (illustrative), Δln V repeats −4, +4, 0, so its 3-quarter average is 0; real growth repeats:
+
+```{ojs}
+dataTable(["t", "1", "2", "3", "4", "5", "6", "7"], [["g", 3, 1, 5, 3, 1, 5, 3]])
+```
+
+[Type g̃, the 3-quarter average of real growth.]{.task}
+
+```{ojs}
+numberBox("g8-ident", 3, 0.001, {
+  hints: [[(x) => Math.abs(x - 9) < 0.001, "9 is the sum of three quarters. Divide by 3."],
+          [(x) => Math.abs(x - 1) < 0.001, "1 is one quarter's g. Average three neighbours: (3 + 1 + 5)/3."]],
+  hint: "(3 + 1 + 5)/3.",
+  explain: "(3 + 1 + 5)/3 = <b>3</b>.",
+  ok: "g̃ = 3, and the filtered change in velocity is 0, so π̃ = μ̃ + 0 − 3: exactly the quantity theory's long run (stable velocity, growth at trend)."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-flat"}
+### Does the filter create the link?
+
+Test it. Keep μ (filtered: 6, 7, 8, 9, 10), but give inflation **no rising path**, only the swings (illustrative): π′ = 5, 7, 3, 5, 7, 3, 5.
+Filtered: (5 + 7 + 3)/3 = 5, and **5 in every quarter**.
+
+```{ojs}
+dataTable(["t", "2", "3", "4", "5", "6"], [["μ̃", 6, 7, 8, 9, 10], ["π̃′", 5, 5, 5, 5, 5]])
+```
+
+[What does this test show?]{.task}
+
+```{ojs}
+choice("g8-flat", [
+  {label: "A filter can't create a link: it averages each series on its own", ok: true, msg: "Right. No link in, no link out. It only removes the noise that hides a link that is there."},
+  {label: "Filtering always gives a correlation of 1", msg: "Here filtered π′ is flat at 5 while μ̃ rises: no link at all."},
+  {label: "The filter for μ must be wrong", msg: "μ̃ = 6, …, 10 is right. The point is π′: it had no rising path, so its filtered version has none either."}
+], {explain: "Each series is filtered <b>on its own</b>, so filtering cannot make them move together."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-win"}
+### Real data: wider windows
+
+Real blips never cancel exactly; averaging over more quarters cancels more. Below: **simulated** quarterly data (224 quarters, not real data)
+built on π = μ + Δln V − g. Each dot is one quarter after a centred moving average over the window. The dashed line is π = μ − 3.
 
 [Widen the moving-average window until the correlation is above 0.8.]{.task}
 
 ```{ojs}
 s6 = moneySim(5, 2)
-sliderGate("g6-win", {label: "Window (quarters)", min: 1, max: 41, step: 2, value: 1, digits: 0,
+sliderGate("g8-win", {label: "Window (quarters)", min: 1, max: 41, step: 2, value: 1, digits: 0,
   plot: (k) => {
     const a = movingAvg(s6.mu, k), b = movingAvg(s6.pi, k);
     const d = a.map((x, t) => ({mu: x, pi: b[t]})).filter(r => r.mu !== null);
@@ -1437,15 +1651,68 @@ sliderGate("g6-win", {label: "Window (quarters)", min: 1, max: 41, step: 2, valu
               Plot.line([[-3, -6], [16, 13]], {stroke: "#e8590c", strokeDasharray: "5,4"})]});
   },
   readout: (k) => { const a = movingAvg(s6.mu, k), b = movingAvg(s6.pi, k), i = a.map((x, t) => t).filter(t => a[t] !== null);
-    return `correlation <b>${corr(i.map(t => a[t]), i.map(t => b[t])).toFixed(2)}</b> (simulated)`; },
+    return `${i.length} quarters · correlation <b>${corr(i.map(t => a[t]), i.map(t => b[t])).toFixed(2)}</b> (simulated)`; },
   test: (k) => { const a = movingAvg(s6.mu, k), b = movingAvg(s6.pi, k), i = a.map((x, t) => t).filter(t => a[t] !== null);
     return corr(i.map(t => a[t]), i.map(t => b[t])) > 0.8; },
   hint: () => "Not yet: short-run noise still hides the link. Widen the window.",
-  ok: "Filtering removes short-run swings in velocity and real growth; the one-for-one long-run link appears along π = μ − 3. Lucas (1980) and Berentsen, Menzio and Wright (2011) found the same."})
+  ok: "From 0.23 raw to above 0.8: the cloud lines up along π = μ − 3. Walsh's US data: 0.21 raw, 0.66 filtered (Walsh 2017, p. 3)."})
 ```
 ::::
 
-:::: {.screen lesson="8" gate="g6-slope"}
+:::: {.screen lesson="8" gate="g8-hp"}
+### The HP filter
+
+Walsh uses the **Hodrick–Prescott (HP) filter** with smoothing weight 16,000: US correlation **0.21 raw → 0.66 filtered**, close to the line
+π = μ − 3.02 [@walsh2017, ch. 1, p. 3]. The HP trend stays close to the data but bends as little as possible; the **weight** says how much
+bending costs. Berentsen, Menzio and Wright raised the weight step by step from 0 to 160,000, and the correlation got stronger
+[@walsh2017, ch. 1, p. 2, n. 2].
+
+[What does a weight of 0 do?]{.task}
+
+```{ojs}
+choice("g8-hp", [
+  {label: "Nothing: the trend equals the data, like a window of 1 quarter", ok: true, msg: "Right: bending is free, so the trend follows every wiggle. Bigger weights remove more of the short run."},
+  {label: "It removes all the short-run swings", msg: "That is a very large weight. With weight 0, bending costs nothing, so the trend can follow every wiggle."},
+  {label: "It replaces both series by the 45° line", msg: "The filter never looks at the other series or at any line. With weight 0, the trend just follows the data."}
+], {explain: "Weight 0 = <b>no filtering</b>; a larger weight acts like a wider moving-average window."})
+```
+::::
+
+:::: {.screen lesson="8" gate="g8-watch"}
+### Watch: short run versus long run
+
+A narrated clip (3:53) takes the seven quarters (μ = 9, 2, 7, 12, 5, 10, 15; π = 2, 5, 2, 5, 8, 5, 8), shows how velocity and real growth
+hide the link, filters both series with a 3-quarter moving average, tests whether the filter creates the link, and ends with Walsh's US result.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t11-filtering-poster.jpg" src="../../../media/t11-filtering.mp4">
+Your browser cannot play this video. Narrated clip (3:53), illustrative and simulated numbers. Transcript, step by step: (1) Puzzle: across 110 countries (McCandless and Weber) the correlation between money growth and inflation is 0.92 to 0.96. But for the US, quarter by quarter, 1960–2015, Walsh finds only 0.21. Did the quantity theory fail? (2) Seven quarters of a made-up economy. Money growth at an annual rate (the quarter's growth × 4): 9, 2, 7, 12, 5, 10, 15. It jumps around. (3) Inflation: 2, 5, 2, 5, 8, 5, 8. Plot each quarter as a dot: the dots barely line up, ρ = 0.19, about what Walsh found. (4) Every quarter obeys π = μ + Δln V − g. In quarter 1 money growth jumps to 9, but people just hold the money, so velocity falls by 4; prices are sticky in the short run, so π = 9 − 4 − 3 = 2. Real growth swings too: 3, 1, 5. (5) Money growth is a smooth path (5, 6, 7, …, rising by 1 a quarter) plus a blip (+4, −4, 0, repeating): 9 = 5 + 4. (6) The filter: a centred moving average replaces each quarter by the average of itself and its two neighbours: μ̃₂ = (9 + 2 + 7)/3 = 18/3 = 6. (7) Why 6: the path averages to its middle value, (5 + 6 + 7)/3 = 6, and the blips add up to zero, (4 − 4 + 0)/3 = 0. For every quarter: 6, 7, 8, 9, 10, the smooth path. Quarters 1 and 7 have no neighbour on one side, so they drop out. (8) Pause and predict: filter inflation the same way. Where will the filtered dots land? (9) Filtered inflation: 3, 4, 5, 6, 7. Every filtered dot sits on the line π = μ − 3; the correlation jumps from 0.19 to 1. (10) Why − 3: the filter averages every term of the identity, π̃ = μ̃ + (filtered Δln V) − g̃. The changes in velocity, −4, +4, 0, average to 0; real growth, 3, 1, 5, averages to 3. So π̃ = μ̃ − 3: the filtered data follow the long-run quantity theory. (11) Tempting: did the filter create the link? Test it with inflation that has no rising path, only the swings: 5, 7, 3, repeating. Filtered, it is 5 in every quarter: a flat line. No link in, no link out; the filter only removes what was hiding the link. (12) Real data are noisier, so you average over more quarters. In 224 simulated quarters a 17-quarter window lifts the correlation from 0.23 to 0.83. Walsh used the HP filter (smoothing weight 16,000): 0.21 became 0.66, close to the line with slope 1 shifted down by 3.02, π = μ − 3.02. (13) Now you can explain 0.21 and 0.66: quarter by quarter, velocity and real growth hide the link; filtered, the long-run, one-for-one link appears. Next: after 1984, even the filtered link disappears. Why?
+</video>
+
+[After the clip: filtered inflation sits how many points below filtered money growth in every quarter?]{.task}
+
+```{ojs}
+numberBox("g8-watch", 3, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "1 is the slope of the line. How far below μ̃ is π̃? Compare 6 and 3."],
+          [(x) => Math.abs(x + 3) < 0.001, "Type the distance as a positive number: μ̃ − π̃ = 6 − 3."]],
+  hint: "μ̃₂ = 6 and π̃₂ = 3.",
+  explain: "6 − 3 = <b>3</b>: the average real growth g̃ = 3, with the filtered change in velocity at 0.",
+  ok: "3 points: π̃ = μ̃ − 3, the long-run line, because filtered velocity changes are 0 and filtered real growth is 3."})
+```
+::::
+
+:::: {.screen lesson="8"}
+### Recap: lesson 8
+
+```{ojs}
+recap(["Quarter by quarter the link is weak (US 1960–2015: 0.21): velocity absorbs money blips and real growth swings, while prices are sticky.",
+  "At an annual rate: μ = 400 × (ln Mₜ − ln Mₜ₋₁): 2000 → 2010 is 2.00%.",
+  "A centred moving average, μ̃ₜ = (μₜ₋₁ + μₜ + μₜ₊₁)/3, averages away the blips and keeps the path (μ̃ = 6, …, 10).",
+  "Filtering every term gives π̃ = μ̃ + (filtered Δln V) − g̃ = μ̃ − 3: the long run inside one country's data (illustrative ρ: 0.19 → 1).",
+  "A filter works on each series alone, so it cannot create a link. Walsh's HP filter (weight 16,000): 0.21 → 0.66."])
+```
+::::
+
+:::: {.screen lesson="9" ltitle="Policy and causality" gate="g6-slope"}
 ### The regression slope
 
 A scatter can also be summarised by the slope of its best-fitting line: $\hat\beta = \sum(\mu_i - \bar\mu)(\pi_i - \bar\pi) / \sum(\mu_i - \bar\mu)^2$.
@@ -1464,7 +1731,7 @@ numberBox("g6-slope", 0.85, 0.006, {
 ```
 ::::
 
-:::: {.screen lesson="8" gate="g6-ss"}
+:::: {.screen lesson="9" gate="g6-ss"}
 ### Sargent and Surico (2011)
 
 Regressing filtered US inflation on filtered money growth [@walsh2017, p. 2]:
@@ -1484,7 +1751,7 @@ choice("g6-ss", [
 ```
 ::::
 
-:::: {.screen lesson="8" gate="g6-policy"}
+:::: {.screen lesson="9" gate="g6-policy"}
 ### Policy kills the correlation
 
 Same simulated economy, filtered over 17 quarters. The slider sets how big the **persistent swings in money growth** are that the central bank
@@ -1510,7 +1777,7 @@ sliderGate("g6-policy", {label: "Persistent swings allowed", min: 0, max: 3, ste
 ```
 ::::
 
-:::: {.screen lesson="8" gate="g6-stories"}
+:::: {.screen lesson="9" gate="g6-stories"}
 ### Does money cause inflation?
 
 A variable is **exogenous** if it's set from outside the system, **endogenous** if it responds to the economy. Two stories give the same high correlation:
@@ -1531,12 +1798,11 @@ sortItems("g6-stories", {
 ```
 ::::
 
-:::: {.screen lesson="8"}
-### Recap: lesson 8
+:::: {.screen lesson="9"}
+### Recap: lesson 9
 
 ```{ojs}
-recap(["Filtering (moving average, HP filter) removes short-run noise: US 0.21 raw → 0.66 filtered.",
-  "Slope β-hat = Σ products / Σ (μᵢ − 6)² (34/40 = 0.85); the quantity theory predicts 1.",
+recap(["Slope β-hat = Σ products / Σ (μᵢ − 6)² (34/40 = 0.85); the quantity theory predicts 1.",
   "Sargent and Surico: slope 1.01 (1960–83), −0.03 (1984–2005), because policy kept inflation stable.",
   "Correlation ≠ causation: money growth and inflation are both endogenous. Next: timing and Granger causality (1.3), via the Phillips curve (1.2)."])
 ```
