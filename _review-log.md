@@ -183,3 +183,27 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: make it a Predict (anyUnlocks) with the answer in `.after`, or state 0.92–0.96 on the screen and ask what it supports; drop the "lesson 8" pointer from the hint.
 - Tier 2: Opus 5.5, 2026-12-16: confirmed (_lab-rules "teach it before asking it": the screen never states the number; lesson 1's 0.92–0.96 mention is 6 lessons back and not restated). Made it a Predict (`anyUnlocks`), result and its meaning in `.after`, hints no longer point to lesson 8. Lab walker 4 configs 0 failed.
+
+### R22 · 2026-12-17 · 1.1 clip C6 t11-filtering, step 10 (frame at 160 s) · status: open
+- Where: manim/t11.py scene Filtering step 10; manim/Filtering.txt line 10
+- Suspicion: the voice says "real growth, three, one, five, averages to three", but at 160 s only the Δln V average (0, boxed) is on screen. The g̃ = 3 appears only as the symbol in the card (π̃ = μ̃ + 0 − g̃), not as a number, so the spoken 3 has nothing to point at (rules: spoken numbers = numbers on screen; highlight what the voice names; derived variables go in the table).
+- Evidence: frame at 160 s: table columns t, μ, π, Δln V, g, μ̃, π̃; avg row under Δln V only; no avg under g. A frame later in the step was not extracted.
+- Confidence: low
+- Suggested fix: add "3" under the g column's avg row and box it (with the 3, 1, 5 as inputs) when the voice says "averages to three".
+- Tier 2: —
+
+### R23 · 2026-12-17 · 1.1 note 8.1 (one reveal step) · status: open
+- Where: site/sergio/01-evidence/01-money-inflation.qmd, steps for 8 intro + 8.1 (lines ~1553-1672)
+- Suspicion: cognitive load in one step: two callouts (short/long run basics, annual-rate recall), a numq, the US figures paragraph, a Predict mcq, a 7-row identity table with three bullet explanations, and a common-mistake box, all behind one Continue (same pattern as R5 for section 2).
+- Evidence: step length about 120 lines, versus 8.2 (about 145 lines, but one idea) and 8.3.
+- Confidence: low
+- Suggested fix: split 8.1 into "8.1 the US picture and the annual rate" and "8.1b why the quarterly link is weak (seven quarters)".
+- Tier 2: —
+
+### R24 · 2026-12-17 · 1.1 note 8.1 Predict mcq · status: open
+- Where: note §8.1, mcq "Across countries ρ is 0.92 to 0.96. For the US quarter by quarter it is 0.21. What is the best explanation?"
+- Suspicion: option 3 ("Quarterly prices are not measured at all") is a throwaway distractor, so the question is easy to answer by elimination and does not test the idea (velocity and real growth swing). Option 1 ("MV = PY fails in the short run") is the real misconception and is handled well in the explanation.
+- Evidence: reading the options; the lab's g8-short screen has three plausible options for comparison.
+- Confidence: low
+- Suggested fix: replace option 3 with a plausible misreading, e.g. "Money growth is measured badly in the US".
+- Tier 2: —
