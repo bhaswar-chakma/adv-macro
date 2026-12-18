@@ -248,26 +248,26 @@ Entry format (newest at the bottom):
 - Suggested fix: move the label down by about 0.1 or shorten the box; re-render step 10 only.
 - Tier 2: Opus 5.5, 2026-12-18: confirmed, and worse than logged: at full resolution the box's bottom stroke covers the tops of "bank" and "accommodates" (crop at 185 s). Label buff 0.12 → 0.3 in manim/t11.py Policy step 10; "both: ρ = 1" and the Walsh quote in step 11 sit below it and moved down with it (frame at 206 s: no overlap, inside the frame). Re-rendered, narrated, remuxed (poster 11 s, step 1, unchanged): same audio files, cue times within 0.05 s, 225.6 s, peak −1.39 dB, the same 1-s gaps (step changes and the 3-s countdown) as the old clip.
 
-### R30 · 2026-12-18 · 1.2 note 2.4, sticky-price model · status: open
+### R30 · 2026-12-18 · 1.2 note 2.4, sticky-price model · status: fixed
 - Where: site/sergio/01-evidence/02-money-output.qmd, 2.4 "The realistic short run" paragraph and eq-sticky-derive
 - Suspicion: Mankiw's sticky firms set p = EP only because he assumes they expect output at its natural level (ch. 14, p. 400: "assume that these firms expect output to be at its natural level"); the note drops that assumption and says only "set their prices ... at the price level they expect", so the step from "set a(EY - EY) term" to p = EP is not shown.
 - Evidence: Mankiw PDF 440 (printed 400) states the assumption; the note's text and the clip (step 5) omit it.
 - Confidence: low
 - Suggested fix: add one clause ("they expect output at its natural level, so their output term is zero").
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18. Confirmed: Mankiw PDF 440 (printed p. 400) assumes sticky firms expect output at its natural level, so a(EY − EȲ) = 0 and p = EP. Note 2.4 now states the assumption with the cite; lab g2-derive intro gets the same clause. Clip step 5 left as is (compressed but not wrong). Commit: see Review: tier 2 for 1.2 s1.
 
-### R31 · 2026-12-18 · 1.2 lab g1-predict, option messages · status: open
+### R31 · 2026-12-18 · 1.2 lab g1-predict, option messages · status: rejected
 - Where: site/sergio/01-evidence/lab/02-money-output.qmd, g1-predict (option 2 message)
 - Suspicion: the wrong-answer message for "Output rises 5% for good" says "Output does rise at first", which reveals the content of the correct option before the learner has chosen it.
 - Evidence: reading the message; the correct option says output rises at first and returns later.
 - Confidence: low
 - Suggested fix: reword to "Think about what sets output in the long run: money, or capital, labour and technology?"
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18. g1-predict is a prediction screen ({anyUnlocks: true}, _lab-rules.md l. 26): the message only shows after the learner has committed, and its job is the reveal. Same pattern as 1.1 lesson 1 predict ("In the data, more money growth goes with more inflation"). No change.
 
-### R32 · 2026-12-18 · 1.2 note 2.1, "The name x_t is the one Walsh uses for the gap later in the book" · status: open
+### R32 · 2026-12-18 · 1.2 note 2.1, "The name x_t is the one Walsh uses for the gap later in the book" · status: fixed
 - Where: site/sergio/01-evidence/02-money-output.qmd line 78
 - Suspicion: claim about Walsh's notation is uncited (no chapter/page) and was not verified in this review; the CLAUDE.md rule says never mention a book without a cite.
 - Evidence: no [@walsh2017, ...] on that sentence; Walsh ch. 1 (the part read for 1.2) does not use x_t.
 - Confidence: medium
 - Suggested fix: cite the chapter and page where Walsh defines x_t, or drop the sentence.
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18. Verified: Walsh ch. 8 defines the output gap x_t = ŷ_t − ŷ_t^f (relative to flexible-price output, as in the note) in eq. 8.31, PDF 357 = printed p. 331. Sentence now cites [@walsh2017, ch. 8, p. 331, eq. 8.31] and says "in the New Keynesian model" instead of "later in the book". Commit: see Review: tier 2 for 1.2 s1.
