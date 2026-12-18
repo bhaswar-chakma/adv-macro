@@ -14,7 +14,7 @@ Study order: [Lecture 1.1](../lecture/01-money-inflation.qmd) (the narrated clip
 ```{ojs}
 import {initLab, choice, numberBox, unlock, sortItems, clickOrder, dataTable} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
-import {rng, randn, corr, movingAvg, moneySim} from "../../../js/helpers.js"
+import {rng, randn, corr, movingAvg, moneySim, policySim} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -1712,80 +1712,305 @@ recap(["Quarter by quarter the link is weak (US 1960–2015: 0.21): velocity abs
 ```
 ::::
 
-:::: {.screen lesson="9" ltitle="Policy and causality" gate="g6-slope"}
-### The regression slope
+:::: {.screen lesson="9" ltitle="Policy and causality" gate="g9-pred"}
+### Predict first
 
-A scatter can also be summarised by the slope of its best-fitting line: $\hat\beta = \sum(\mu_i - \bar\mu)(\pi_i - \bar\pi) / \sum(\mu_i - \bar\mu)^2$.
-Same numerator as the correlation; the quantity theory predicts a slope of **1**. Lesson 6's sums: products **34**, squared money deviations **40**.
+Filter the US data (lesson 8) and fit a line of inflation on money growth. For **1960–1983** the line has slope **1.01**: one more point of money
+growth, one more point of inflation. After 1984, US money growth still moved a lot.
 
-[What is the slope $\hat\beta$? (Two decimals.)]{.task}
+[Guess the slope for 1984–2005.]{.task}
 
 ```{ojs}
-numberBox("g6-slope", 0.85, 0.006, {
-  hints: [[(x) => Math.abs(x - 0.98) < 0.006, "0.98 is the correlation. The slope divides by the money sum only: 34/40."],
-          [(x) => Math.abs(x - 1.176) < 0.01, "40/34 is upside down: co-movement over money's spread, 34/40."],
-          [(x) => Math.abs(x - 1.133) < 0.01, "34/30 divides by inflation's spread. The slope uses the regressor's: 40."]],
-  hint: "β-hat = 34 / 40.",
-  explain: "34/40 = <b>0.85</b>.",
-  ok: "β-hat = 0.85: one more point of money growth goes with 0.85 more points of inflation in this illustrative sample."})
+choice("g9-pred", [
+  {label: "About 1 again: the quantity theory always holds", msg: "Let's see. Sargent and Surico found something very different."},
+  {label: "About 0: no relation at all", ok: true, msg: "Right: −0.03. This lesson shows why, by hand."},
+  {label: "About 2: inflation overreacts", msg: "Let's see. Inflation actually stayed in a narrow band."}
+], {anyUnlocks: true})
 ```
 ::::
 
-:::: {.screen lesson="9" gate="g6-ss"}
+:::: {.screen lesson="9" gate="g9-err"}
+### Fitting a line: the errors
+
+Lesson 6's five countries (illustrative): μ = 2, 4, 6, 8, 10 and π = 1, 2, 4, 5, 8, averages μ̄ = 6, π̄ = 4. Try the line through (6, 4) with
+slope 1: it predicts π = 4 + 1 × (μ − 6) = 0, 2, 4, 6, 8. Each **error** is the dot minus the line, measured vertically:
+
+```{ojs}
+dataTable(["i", "μ", "π", "line", "error"], [[1, 2, 1, 0, 1], [2, 4, 2, 2, 0], [3, 6, 4, 4, 0], [4, 8, 5, 6, -1], [5, 10, 8, 8, 0]])
+```
+
+The **least-squares** line is the one with the smallest **sum of squared errors**; squaring stops + and − errors from cancelling
+[@verbeek2017, ch. 2, p. 7].
+
+[Type the sum of squared errors for this line.]{.task}
+
+```{ojs}
+numberBox("g9-err", 2, 0.001, {
+  hints: [[(x) => Math.abs(x - 0) < 0.001, "0 is the plain sum, 1 + 0 + 0 − 1 + 0: the errors cancel. Square each one first."],
+          [(x) => Math.abs(x - 1) < 0.001, "Count both nonzero errors: 1² and (−1)²."]],
+  hint: "1² + 0² + 0² + (−1)² + 0².",
+  explain: "1 + 0 + 0 + 1 + 0 = <b>2</b>.",
+  ok: "2. Squared, the −1 counts as much as the +1. Can another slope do better?"})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-best"}
+### Find the best slope
+
+Same five countries (μ = 2, 4, 6, 8, 10; π = 1, 2, 4, 5, 8). The line goes through the averages (6, 4) and has slope b. The sum of squared
+errors, worked out from the table, is S(b) = 30 − 68b + 40b² (illustrative). Slope 1 gave 2.00.
+
+[Move the slope until the sum of squared errors is as small as it gets.]{.task}
+
+```{ojs}
+sliderGate("g9-best", {label: "Slope b", min: 0.5, max: 1.2, step: 0.05, value: 0.5, digits: 2,
+  plot: (b) => Plot.plot({width: 420, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+    x: {label: "μ (%) →", domain: [0, 12]}, y: {label: "↑ π (%)", domain: [-2, 10]},
+    marks: [Plot.ruleX([[2, 1], [4, 2], [6, 4], [8, 5], [10, 8]], {x: (d) => d[0], y1: (d) => d[1], y2: (d) => 4 + b * (d[0] - 6), stroke: "#e8590c"}),
+            Plot.line([[0, 4 - 6 * b], [12, 4 + 6 * b]], {stroke: "#2f9e44", strokeWidth: 2}),
+            Plot.dot([[2, 1], [4, 2], [6, 4], [8, 5], [10, 8]], {fill: "#4c6ef5", r: 5})]}),
+  readout: (b) => `sum of squared errors: <b>${(30 - 68 * b + 40 * b * b).toFixed(2)}</b> (orange: the errors)`,
+  test: (b) => Math.abs(b - 0.85) < 0.001,
+  hint: (b) => (b < 0.85 ? "Still falling as the slope rises: go steeper." : "It rises again past the bottom: go flatter."),
+  ok: "b = 0.85 gives 1.10, the smallest. Slopes 0.7 and 1 both give 2.00. This best slope is written β-hat."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-formula"}
+### The slope formula
+
+With calculus: the squared errors are S(b) = Σ[(πᵢ − π̄) − b(μᵢ − μ̄)]². Set dS/db = −2 Σ(μᵢ − μ̄)(πᵢ − π̄) + 2b Σ(μᵢ − μ̄)² = 0, so
+
+**β-hat = Σ products / Σ (μᵢ − μ̄)²** [@verbeek2017, ch. 2, eq. 2.16, p. 10], with product = (μᵢ − μ̄)(πᵢ − π̄).
+
+```{ojs}
+dataTable(["i", "μ − μ̄", "π − π̄", "product", "(μ − μ̄)²"], [[1, -4, -3, 12, 16], [2, -2, -2, 4, 4], [3, 0, 0, 0, 0], [4, 2, 1, 2, 4], [5, 4, 4, 16, 16], ["sum", 0, 0, 34, 40]])
+```
+
+[Type β-hat for the five countries. (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g9-formula", 0.85, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.98) < 0.006, "0.98 is the correlation, which divides by both spreads. The slope divides by money's only: 34/40."],
+          [(x) => Math.abs(x - 1.176) < 0.01, "40/34 is upside down: sum of products over sum of squares, 34/40."],
+          [(x) => Math.abs(x - 1.133) < 0.01, "34/30 divides by inflation's spread. The slope uses money's: 40."]],
+  hint: "β-hat = 34 / 40.",
+  explain: "34/40 = <b>0.85</b>, the bottom of the curve on the last screen.",
+  ok: "0.85: one more point of money growth goes with 0.85 more points of inflation in this sample."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-vsrho"}
+### Slope versus correlation
+
+Same five countries: the correlation is ρ = 34/√(40 × 30) = **0.98**, the slope is β-hat = 34/40 = **0.85**. Same numerator; ρ divides by both
+spreads, β-hat by money's only. The quantity theory predicts a slope of **1**.
+
+[What does β-hat tell you that ρ doesn't?]{.task}
+
+```{ojs}
+choice("g9-vsrho", [
+  {label: "How steep the line is: points of inflation per point of money growth", ok: true, msg: "Yes. ρ says how tightly the dots hug a line; β-hat says how steep it is."},
+  {label: "How tightly the dots hug the line", msg: "That is ρ's job (0.98 here). β-hat has units: points of π per point of μ."},
+  {label: "Whether money causes inflation", msg: "Neither number can tell that. This lesson ends on exactly that point."}
+], {explain: "ρ = how <b>tight</b> (no units, −1 to 1); β-hat = how <b>steep</b> (points of π per point of μ)."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-cb"}
+### Basics: what a central bank does
+
+**Monetary policy** is the control of money, run by a **central bank** (in the US, the Fed) [@mankiw2013, ch. 4, p. 85]. Today the Fed sets an
+**interest rate**, and "when inflation heats up" it raises it [@mankiw2013, ch. 15, p. 435]. A bank that targets an interest rate supplies
+**whatever money people want to hold** at that rate.
+
+[People suddenly want to hold more money. The Fed keeps its interest rate. What happens?]{.task}
+
+```{ojs}
+choice("g9-cb", [
+  {label: "Money grows faster, but prices don't move: velocity falls", ok: true, msg: "Right. The extra money is held, not spent, so it doesn't push prices."},
+  {label: "Inflation rises, because there is more money", msg: "The extra money is held, not spent: velocity falls by as much, so prices aren't pushed."},
+  {label: "Money stays the same, because the Fed controls it", msg: "At a fixed interest rate the Fed supplies what people demand, so money grows."}
+], {explain: "Money grows, velocity falls: π = μ + Δln V − g is unchanged."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-ss"}
 ### Sargent and Surico (2011)
 
-Regressing filtered US inflation on filtered money growth [@walsh2017, p. 2]:
+Regressing filtered US inflation on filtered money growth [@walsh2017, ch. 1, p. 2]:
 
 ```{ojs}
 dataTable(["sample", "slope"], [["1960–1983", 1.01], ["1984–2005", -0.03]])
 ```
 
+Walsh's Figure 1.2 (1985–2006, the **Great Moderation**, an era of small ups and downs): correlation −0.15 raw, −0.05 filtered; money growth
+"varied significantly", inflation stayed in a narrow band [@walsh2017, ch. 1, p. 4].
+
 [What's their explanation for the change?]{.task}
 
 ```{ojs}
-choice("g6-ss", [
+choice("g9-ss", [
   {label: "Policy: after 1984 the Fed responded strongly to inflation and kept it stable", ok: true, msg: "Yes. Money growth still varied, but inflation stayed in a narrow band."},
   {label: "The quantity equation MV = PY stopped holding", msg: "It's an identity: it can't stop holding. What changed is how money and inflation happened to move."},
   {label: "Money stopped being measured correctly", msg: "Their explanation is about monetary policy, not measurement."}
-], {explain: "<b>Monetary policy</b>: with a central bank that keeps inflation stable, the correlation collapses."})
+], {explain: "<b>Monetary policy</b>: with a central bank that keeps inflation stable, the slope collapses."})
 ```
 ::::
 
-:::: {.screen lesson="9" gate="g6-policy"}
-### Policy kills the correlation
+:::: {.screen lesson="9" gate="g9-a"}
+### Bank A: slope by hand
 
-Same simulated economy, filtered over 17 quarters. The slider sets how big the **persistent swings in money growth** are that the central bank
-allows. The identity $\pi = \mu + \Delta\ln V - g$ holds every quarter throughout.
-
-[Slide to the policy that keeps money growth from drifting (0), and watch the correlation.]{.task}
+Five years of filtered data (illustrative), g = 3. **Bank A lets money growth drift**; prices follow and velocity stays put (Δln V = 0).
+Averages: μ̄ = 6, π̄ = 3.
 
 ```{ojs}
-sliderGate("g6-policy", {label: "Persistent swings allowed", min: 0, max: 3, step: 0.5, value: 2, digits: 1,
-  plot: (sd) => {
-    const s = moneySim(5, sd), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17);
-    const d = a.map((x, t) => ({mu: x, pi: b[t]})).filter(r => r.mu !== null);
-    return Plot.plot({width: 460, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
-      x: {label: "filtered μ (%) →", domain: [0, 12]}, y: {label: "↑ filtered π (%)", domain: [-4, 9]},
-      marks: [Plot.dot(d, {x: "mu", y: "pi", fill: "#4c6ef5", r: 2.2, fillOpacity: 0.6}),
-              Plot.line([[1, -2], [12, 9]], {stroke: "#e8590c", strokeDasharray: "5,4"})]});
-  },
-  readout: (sd) => { const s = moneySim(5, sd), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17), i = a.map((x, t) => t).filter(t => a[t] !== null);
-    return `correlation <b>${corr(i.map(t => a[t]), i.map(t => b[t])).toFixed(2)}</b> (simulated)`; },
-  test: (sd) => sd === 0,
-  hint: (sd) => "Policy still lets money growth drift. Slide to 0.",
-  ok: "At 0 the correlation is about zero (−0.02), like the US after 1984, though money would still raise inflation if allowed to persist."})
+dataTable(["year", "μ", "π", "μ − μ̄", "π − π̄"], [[1, 4, 1, -2, -2], [2, 5, 2, -1, -1], [3, 6, 3, 0, 0], [4, 7, 4, 1, 1], [5, 8, 5, 2, 2]])
+```
+
+<small>β-hat = Σ (μ − μ̄)(π − π̄) / Σ (μ − μ̄)².</small>
+
+[Type bank A's slope β-hat.]{.task}
+
+```{ojs}
+numberBox("g9-a", 1, 0.001, {
+  hints: [[(x) => Math.abs(x - 10) < 0.001, "10 is the sum of products. Divide by the sum of squares, 4 + 1 + 0 + 1 + 4."],
+          [(x) => Math.abs(x - 0) < 0.001, "The products are 4, 1, 0, 1, 4: all positive. Their sum is 10."]],
+  hint: "Products 4, 1, 0, 1, 4 → 10; squares 4, 1, 0, 1, 4 → 10.",
+  explain: "10/10 = <b>1</b>.",
+  ok: "Slope 1: one for one, like 1960–1983."})
 ```
 ::::
 
-:::: {.screen lesson="9" gate="g6-stories"}
+:::: {.screen lesson="9" gate="g9-bv"}
+### Bank B: where did the money go?
+
+**Bank B keeps inflation near 2.** Same money growth as bank A (4 to 8), same g = 3, but inflation stays in a narrow band (illustrative).
+Every year obeys π = μ + Δln V − g, so **Δln V = π − μ + g**.
+
+```{ojs}
+dataTable(["year", "μ", "π", "Δln V"], [[1, 4, 2, 1], [2, 5, 3, 1], [3, 6, 1, -2], [4, 7, 1, "?"], [5, 8, 3, -2]])
+```
+
+[Type Δln V for year 4.]{.task}
+
+```{ojs}
+numberBox("g9-bv", -3, 0.001, {
+  hints: [[(x) => Math.abs(x - 3) < 0.001, "Sign: 1 − 7 + 3 is negative. Velocity falls."],
+          [(x) => Math.abs(x + 9) < 0.001, "g enters with a plus: Δln V = π − μ + g = 1 − 7 + 3."]],
+  hint: "1 − 7 + 3.",
+  explain: "1 − 7 + 3 = <b>−3</b>.",
+  ok: "−3: people held the extra money, velocity fell, and the 7% money growth didn't reach prices."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-b"}
+### Bank B: slope by hand
+
+Bank B (illustrative): μ = 4, 5, 6, 7, 8 (μ̄ = 6) and π = 2, 3, 1, 1, 3 (π̄ = 2). The sum of squares Σ(μ − μ̄)² = 10, as for bank A.
+
+```{ojs}
+dataTable(["year", "μ − μ̄", "π − π̄", "product"], [[1, -2, 0, 0], [2, -1, 1, -1], [3, 0, -1, 0], [4, 1, -1, -1], [5, 2, 1, 2]])
+```
+
+[Type bank B's slope β-hat.]{.task}
+
+```{ojs}
+numberBox("g9-b", 0, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "1 is bank A's. Add bank B's products: 0 − 1 + 0 − 1 + 2."],
+          [(x) => Math.abs(x - 0.4) < 0.001, "4/10 adds only the positive product twice. The sum is 0 − 1 + 0 − 1 + 2 = 0."]],
+  hint: "Sum of products 0 − 1 + 0 − 1 + 2, over 10.",
+  explain: "0/10 = <b>0</b>.",
+  ok: "Slope 0, like after 1984. Same money growth as bank A, opposite result."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-policy"}
+### Policy changes the slope
+
+**Simulated** quarterly data (224 quarters, not real data), filtered over 17 quarters. Money growth has the same persistent swings throughout.
+The slider sets the share of those swings that is **excess money reaching prices** (bank A = 1); the rest is money people want to hold, supplied by
+the bank and absorbed by velocity (bank B = 0). π = μ + Δln V − g holds every quarter. Dashed: π = μ − 3.
+
+[Slide to bank B's policy (0) and watch the slope.]{.task}
+
+```{ojs}
+sliderGate("g9-policy", {label: "Share reaching prices", min: 0, max: 1, step: 0.25, value: 1, digits: 2,
+  plot: (ph) => {
+    const s = policySim(5, ph), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17);
+    const d = a.map((x, t) => ({mu: x, pi: b[t]})).filter(r => r.mu !== null);
+    return Plot.plot({width: 460, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "filtered μ (%) →", domain: [2, 10]}, y: {label: "↑ filtered π (%)", domain: [-1, 8]},
+      marks: [Plot.dot(d, {x: "mu", y: "pi", fill: "#4c6ef5", r: 2.2, fillOpacity: 0.6}),
+              Plot.line([[2, -1], [10, 7]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
+              Plot.linearRegressionY(d, {x: "mu", y: "pi", stroke: "#2f9e44", ci: 0})]});
+  },
+  readout: (ph) => { const s = policySim(5, ph), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17), i = a.map((x, t) => t).filter(t => a[t] !== null);
+    const x = i.map(t => a[t]), y = i.map(t => b[t]), mx = d3.mean(x), my = d3.mean(y);
+    const sl = d3.sum(x, (v, k) => (v - mx) * (y[k] - my)) / d3.sum(x, v => (v - mx) ** 2);
+    return `correlation <b>${corr(x, y).toFixed(2)}</b> · slope <b>${sl.toFixed(2)}</b> (simulated)`; },
+  test: (ph) => ph === 0,
+  hint: (ph) => "Some money-growth swings still reach prices. Slide to 0.",
+  ok: "At 0 the slope is 0.10 (correlation 0.14), close to Sargent and Surico's −0.03, though money growth still runs from about 3% to 9%."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-exo"}
+### Basics: exogenous and endogenous
+
+A model's **exogenous** variables come from outside and are taken as given (its inputs); its **endogenous** variables are what it explains (its
+outputs) [@mankiw2013, ch. 1, p. 8]. Mankiw's example: a supply-and-demand model of the pizza market.
+
+[Sort each variable of the pizza model.]{.task}
+
+```{ojs}
+sortItems("g9-exo", {
+  cats: ["exogenous (input)", "endogenous (output)"],
+  items: [
+    {text: "Consumers' income", cat: "exogenous (input)", why: "Taken as given by the pizza market.", hint: "Does the pizza market decide people's income?"},
+    {text: "Price of cheese and flour", cat: "exogenous (input)", why: "Set in other markets; an input here.", hint: "Is the price of cheese decided in the pizza market?"},
+    {text: "Price of pizza", cat: "endogenous (output)", why: "Set where pizza supply meets demand.", hint: "This is what the pizza model solves for."},
+    {text: "Pizzas sold", cat: "endogenous (output)", why: "Set where pizza supply meets demand.", hint: "This is what the pizza model solves for."}
+  ],
+  ok: "Inputs: income, cheese prices. Outputs: pizza's price and quantity (Mankiw 2013, ch. 1, pp. 8–9)."
+})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-two"}
+### Two stories, one table
+
+Bank A's table: μ = 4, 5, 6, 7, 8 and π = 1, 2, 3, 4, 5 (slope 1, correlation 1).
+
+- **Story A:** the government prints money to pay its bills: μ is set from outside, then π = μ − 3.
+- **Story B:** wages and oil push π up, 1 to 5; the central bank **accommodates**, supplying the money people need: μ = π + 3
+  [@mankiw2013, ch. 10, p. 297].
+
+```{ojs}
+dataTable(["year", "A: μ → π", "B: π → μ"], [[1, "4 → 1", "1 → 4"], [2, "5 → 2", "2 → 5"], [3, "6 → 3", "3 → 6"], [4, "7 → 4", "4 → 7"], [5, "8 → 5", "5 → 8"]])
+```
+
+[Which story do these numbers support?]{.task}
+
+```{ojs}
+choice("g9-two", [
+  {label: "Story A: money growth causes inflation", msg: "Story B produces exactly the same pairs (4, 1), …, (8, 5). The numbers can't pick A."},
+  {label: "Story B: inflation causes money growth", msg: "Story A produces exactly the same pairs. The numbers can't pick B."},
+  {label: "Both equally: the same pairs, so the same slope and correlation", ok: true, msg: "Yes. Walsh: story B is \"equally consistent with the high correlation\" (Walsh 2017, ch. 1, p. 2)."}
+], {explain: "Same pairs ⇒ same ρ and β-hat. The correlation can't say which way the arrow runs."})
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-stories"}
 ### Does money cause inflation?
 
-A variable is **exogenous** if it's set from outside the system, **endogenous** if it responds to the economy. Two stories give the same high correlation:
+Money growth is **exogenous** if set from outside (then a correlation can be read as cause), **endogenous** if it responds to the economy.
+Walsh: money growth and inflation are **both endogenous** [@walsh2017, ch. 1, p. 2].
 
 [Sort each statement into the story it belongs to.]{.task}
 
 ```{ojs}
-sortItems("g6-stories", {
+sortItems("g9-stories", {
   cats: ["A: money drives prices", "B: money follows the economy"],
   items: [
     {text: "The government prints money to pay its bills", cat: "A: money drives prices", why: "Money growth set exogenously, then prices follow.", hint: "Here money moves first, for reasons unrelated to inflation."},
@@ -1793,8 +2018,30 @@ sortItems("g6-stories", {
     {text: "Money growth is endogenous", cat: "B: money follows the economy", why: "Money responds to conditions inside the economy.", hint: "Endogenous means it responds to the economy."},
     {text: "Money growth is exogenous", cat: "A: money drives prices", why: "Set from outside, so the correlation can be read causally.", hint: "Exogenous means set from outside: the case where correlation ⇒ causation."}
   ],
-  ok: "Both stories fit a 0.95 correlation. Walsh (p. 2): money growth and inflation are both endogenous, so the correlation alone can't show causality."
+  ok: "Both stories fit a 0.95 correlation. Since both variables are endogenous, the correlation alone can't show causality."
 })
+```
+::::
+
+:::: {.screen lesson="9" gate="g9-watch"}
+### Watch: policy and causality
+
+A narrated clip (3:45) computes the slope by hand for bank A (μ = 4 to 8, π = 1 to 5), lets you predict bank B's slope, checks the identity with
+velocity, and ends with two stories behind one table.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t11-policy-poster.jpg" src="../../../media/t11-policy.mp4">
+Your browser cannot play this video. Narrated clip (3:45), illustrative numbers. Transcript, step by step: (1) Puzzle: filter the US data and fit a line of inflation on money growth. Sargent and Surico found a slope of 1.01 for 1960–1983 and −0.03 for 1984–2005. Did money stop causing inflation? (2) A slope says how many points inflation rises per point of money growth. Five made-up years under bank A: money growth μ = 4, 5, 6, 7, 8; inflation π = 1, 2, 3, 4, 5. (3) Deviations from the averages (μ̄ = 6, π̄ = 3), multiplied: 4, 1, 0, 1, 4; the products add up to 10. The squared money deviations, 4, 1, 0, 1, 4, also add up to 10. Slope β-hat = Σ products / Σ (μ − μ̄)² = 10/10 = 1: one for one. (4) The identity π = μ + Δln V − g with g = 3: under bank A velocity doesn't change (Δln V = 0), so π = μ − 3. Bank A lets money grow faster than people want to hold, and prices follow, like 1960–1983. (5) Pause and predict: bank B has the same money growth, 4 to 8, but raises interest rates whenever inflation rises and keeps it near 2. What will the slope be? (6) Inflation under bank B: 2, 3, 1, 1, 3, average 2. Products: 0, −1, 0, −1, 2, adding up to 0. Divided by the same 10, the slope is 0/10 = 0, like after 1984. (7) Tempting: money stopped mattering, so the quantity theory failed? Check the identity: Δln V = π − μ + 3 = 1, 1, −2, −3, −2. The identity holds every year; velocity absorbed the money. (8) Why: bank B sets an interest rate and supplies whatever money people want at that rate. People wanted to hold more money, so velocity fell and money grew, with no push on prices. Bank A: excess money, prices rise. Bank B: money people want, velocity falls. Same money growth, a different reason, a different slope: the slope tells you about policy. (9) Back to bank A's table (μ = 4, …, 8; π = 1, …, 5; slope 1). Does money cause inflation? Story A: the government prints money to pay its bills; money growth is set from outside, 4 to 8, and prices follow, π = μ − 3. (10) Story B: wages and oil push inflation up, 1, 2, 3, 4, 5; the central bank accommodates, supplying the extra money people need, so μ = π + 3: 4 to 8, the same table. (11) In story A money growth is exogenous (set from outside); in story B it is endogenous (it responds to the economy). Same numbers, ρ = 1 and slope 1 in both, opposite arrows (μ ⇒ π versus π ⇒ μ). Walsh: the second story is “equally consistent with the high correlation”. (12) Now you can explain 1.01 → −0.03: policy changed, not the power of money. And no correlation, however high, tells you which way the arrow runs. Next: money and output, and who moves first.
+</video>
+
+[After the clip: under bank A the products add up to 10. What do they add up to under bank B?]{.task}
+
+```{ojs}
+numberBox("g9-watch", 0, 0.001, {
+  hints: [[(x) => Math.abs(x - 10) < 0.001, "10 is bank A's, and also bank B's sum of squares. Add B's products: 0 − 1 + 0 − 1 + 2."],
+          [(x) => Math.abs(x - 2) < 0.001, "2 is only the last product. Add all five: 0 − 1 + 0 − 1 + 2."]],
+  hint: "0 − 1 + 0 − 1 + 2.",
+  explain: "0 − 1 + 0 − 1 + 2 = <b>0</b>, so the slope is 0/10 = 0.",
+  ok: "0: same money growth, slope 0, because bank B's money growth was money people wanted to hold."})
 ```
 ::::
 
@@ -1802,9 +2049,12 @@ sortItems("g6-stories", {
 ### Recap: lesson 9
 
 ```{ojs}
-recap(["Slope β-hat = Σ products / Σ (μᵢ − 6)² (34/40 = 0.85); the quantity theory predicts 1.",
-  "Sargent and Surico: slope 1.01 (1960–83), −0.03 (1984–2005), because policy kept inflation stable.",
-  "Correlation ≠ causation: money growth and inflation are both endogenous. Next: timing and Granger causality (1.3), via the Phillips curve (1.2)."])
+recap(["Least squares: the line with the smallest sum of squared errors, through the averages; β-hat = Σ products / Σ (μᵢ − μ̄)² (34/40 = 0.85, while ρ = 0.98).",
+  "ρ says how tight, β-hat how steep; the quantity theory predicts β-hat = 1.",
+  "Sargent and Surico: filtered slope 1.01 (1960–83), −0.03 (1984–2005), because the Fed began keeping inflation stable.",
+  "Bank A (money drifts, Δln V = 0): slope 1. Bank B (same μ, inflation held near 2, velocity absorbs): slope 0. The identity holds in both.",
+  "Correlation ≠ causation: money growth and inflation are both endogenous; 'money drives prices' and 'the bank accommodates' give the same table.",
+  "Next: money and output, and who moves first (1.2)."])
 ```
 ::::
 

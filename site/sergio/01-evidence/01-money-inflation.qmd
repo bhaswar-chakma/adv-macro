@@ -1415,7 +1415,7 @@ $\pi = \mu - 3$.
 
 ::: {.widget}
 ```{ojs}
-import {rng, randn, corr, movingAvg, moneySim} from "../../js/helpers.js"
+import {rng, randn, corr, movingAvg, moneySim, policySim} from "../../js/helpers.js"
 viewof noise = Inputs.range([0, 30], {value: 4, step: 1, label: "Other factors (noise, % points)"})
 viewof lowOnly = Inputs.toggle({label: "Only countries with μ < 10%", value: false})
 countries = {
@@ -1915,58 +1915,304 @@ Your browser cannot play this video. Narrated clip (3:53), illustrative and simu
 Short run versus long run: filtering (narrated, 3:53; illustrative and simulated numbers). Also on the [Lecture 1.1 page](lecture/01-money-inflation.qmd).
 :::
 
-**Next.** Filtering brought the US link back for 1960–2015. Section 9 shows a period when even the filtered link disappears, and why.
+**Next.** Filtering brought the US link back for 1960–2015. [Section 9](#policy) shows a period when even the filtered link disappears, and why.
 :::::
 
 ::::: {.step}
-## 9. When the link disappears: policy matters
+## 9. When the link disappears: policy matters {#policy}
 
-**A regression slope.** Besides a correlation, we can summarise a scatter with the slope of its best-fitting line. Regressing $\pi$ on $\mu$
-gives the slope
+Section 8 ended with a good result: filter the US quarterly data and the long-run, one-for-one link between money growth and inflation comes
+back (0.21 raw, 0.66 filtered). This section shows a period when even the filtered link vanishes. To measure "one-for-one" we first need a
+second summary number, the **slope**; then we read the US result, and then we rebuild it by hand with two central banks.
+
+### 9.1 A second summary number: the regression slope {#slope}
+
+The correlation $\rho$ of section 6 says how **tightly** the dots hug a line. It doesn't say how **steep** the line is. The quantity theory
+makes a claim about steepness: one more point of money growth, one more point of inflation. So we need the slope of the line through the dots.
+
+::: {.callout-note}
+## Basics: the best-fitting line (least squares)
+
+Draw any straight line through a scatter. For each dot, the **error** is the vertical gap between the dot and the line. The **least-squares**
+line is the one that makes the **sum of squared errors** as small as possible; squaring stops positive and negative errors from cancelling
+[@verbeek2017, ch. 2, pp. 7, 9]. Its slope, written $\hat\beta$ ("beta-hat"), is called the **regression slope**; the hat marks a number
+**estimated** from data. "Regressing $\pi$ on $\mu$" means finding this line with $\pi$ up the side and $\mu$ along the bottom.
+
+| term | meaning |
+|---|---|
+| error | dot minus line, measured vertically |
+| least squares | the line with the smallest sum of squared errors |
+| slope $\hat\beta$ | how much $\pi$ rises per point of $\mu$, along that line |
+
+[After @verbeek2017 [ch. 2, pp. 7–10].]{.small}
+:::
+
+**Try three lines by hand.** Take section 6's five countries (illustrative): $\mu$ = 2, 4, 6, 8, 10 and $\pi$ = 1, 2, 4, 5, 8, with averages
+$\bar\mu = 6$ and $\bar\pi = 4$. Every line we try passes through the point of averages (6, 4) (the next step shows why the best line must),
+so a line is fixed by its slope $b$: it predicts $\pi = 4 + b(\mu - 6)$. With $b = 1$ the line predicts 0, 2, 4, 6, 8, and the errors are
+$1 - 0 = 1$, $2 - 2 = 0$, $0$, $5 - 6 = -1$ and $0$.
+
+| $\mu_i - \bar\mu$ | $\pi_i - \bar\pi$ | $b = 0.7$ | $b = 0.85$ | $b = 1$ |
+|---|---|---|---|---|
+| −4 | −3 | −0.2 | 0.4 | 1 |
+| −2 | −2 | −0.6 | −0.3 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 2 | 1 | −0.4 | −0.7 | −1 |
+| 4 | 4 | 1.2 | 0.6 | 0 |
+| **SSE** | | **2.00** | **1.10** | **2.00** |
+
+[Illustrative (section 6's table, one row per country). The last three columns are the errors for each slope $b$:
+error $= (\pi_i - \bar\pi) - b\,(\mu_i - \bar\mu)$. SSE, the sum of squared errors, is $\sum_i \text{error}_i^2$.]{.small}
+
+Slopes 0.7 and 1 do equally badly (2.00); 0.85 does better (1.10). No other slope beats 0.85, as the derivation below shows.
+
+::: {.numq answer="2" tol="0.001"}
+Check the $b = 1$ column: the errors are 1, 0, 0, −1, 0. What is their sum of squares?
+
+::: {.explain}
+$1^2 + 0^2 + 0^2 + (-1)^2 + 0^2 = 1 + 1 = $ **2**. Not 0: that is the plain sum, $1 + 0 + 0 - 1 + 0$, where the positive and negative errors cancel.
+That cancelling is exactly why least squares squares the errors first.
+:::
+:::
+
+**The derivation.** Now find the best line in general, for any data $(\mu_i, \pi_i)$, $i = 1, \dots, N$. A line is $\pi = a + b\mu$ with an
+**intercept** $a$ (its height where $\mu = 0$) and a slope $b$. The sum of squared errors is a function of the two numbers we choose
+[@verbeek2017, ch. 2, eq. 2.12, p. 9]:
+
+$$
+S(a, b) = \sum_{i=1}^{N} (\pi_i - a - b\mu_i)^2 .
+$$ {#eq-ssr}
+
+In words: for each dot, the error $\pi_i - a - b\mu_i$ is the dot's height minus the line's height at the same $\mu_i$; square it, add over all
+dots. To find the smallest $S$, use basic calculus: at a minimum the derivative is zero.
+
+*Step 1, the intercept.* Differentiate @eq-ssr with respect to $a$, holding $b$ fixed. Each term $(\pi_i - a - b\mu_i)^2$ has derivative
+$2(\pi_i - a - b\mu_i) \times (-1)$ (chain rule: the inside falls by 1 when $a$ rises by 1). Set the sum to zero:
 
 $$
 \begin{aligned}
-\hat\beta &= \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sum_i (\mu_i - \bar\mu)^2}\\
-&= \frac{\text{cov}(\mu, \pi)}{\text{var}(\mu)}
+-2 \textstyle\sum (\pi_i - a - b\mu_i) &= 0\\
+\textstyle\sum \pi_i - N a - b \sum \mu_i &= 0\\
+a &= \bar\pi - b\,\bar\mu
+\end{aligned}
+$$ {#eq-ols-intercept}
+
+(second line: divide by $-2$ and add up term by term, $\sum_i a = Na$; third line: divide by $N$, and $\sum_i \pi_i / N = \bar\pi$). This is
+Verbeek's eq. 2.15 [@verbeek2017, ch. 2, p. 10]. It says the best line passes through the **point of averages**: at $\mu = \bar\mu$ it predicts
+$a + b\bar\mu = \bar\pi$. That is why every line in the table went through (6, 4).
+
+*Step 2, the slope.* Put $a = \bar\pi - b\bar\mu$ back into the error: $\pi_i - (\bar\pi - b\bar\mu) - b\mu_i = (\pi_i - \bar\pi) - b(\mu_i - \bar\mu)$.
+Each error is now a deviation of inflation minus $b$ times a deviation of money growth, exactly the table's columns. Expand the square
+$(x - by)^2 = x^2 - 2bxy + b^2y^2$ and add up:
+
+$$
+\begin{aligned}
+S(b) &= \textstyle\sum \big[(\pi_i - \bar\pi) - b(\mu_i - \bar\mu)\big]^2\\
+&= \textstyle\sum (\pi_i - \bar\pi)^2\\
+&\quad - 2b \textstyle\sum (\mu_i - \bar\mu)(\pi_i - \bar\pi)\\
+&\quad + b^2 \textstyle\sum (\mu_i - \bar\mu)^2 .
 \end{aligned}
 $$
 
-the co-movement (the numerator of the correlation) per unit of variation in money growth. The hat marks an **estimate** from data.
-Where this formula comes from (minimising squared errors) is derived step by step in topic 1.3 (coming). Unlike the correlation, the slope has
-units: "points of inflation per point of money growth". The quantity theory predicts a slope of **1**.
+Differentiate with respect to $b$ (the first sum has no $b$, so its derivative is 0) and set it to zero:
+
+$$
+\begin{aligned}
+-2 \sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi) + 2b \sum_i (\mu_i - \bar\mu)^2 &= 0\\
+\hat\beta = \frac{\sum_i (\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sum_i (\mu_i - \bar\mu)^2}
+\end{aligned}
+$$ {#eq-slope}
+
+This is Verbeek's eq. 2.16 [@verbeek2017, ch. 2, p. 10]. The second derivative, $2\sum_i(\mu_i - \bar\mu)^2$, is positive, so this is a
+minimum, not a maximum. Check with the table: for these data $S(b) = 30 - 68b + 40b^2$ (sums 30, 34 and 40, see below), so
+$S(0.85) = 30 - 57.8 + 28.9 = 1.1$ and $S(0.7) = S(1) = 2.0$, the table's last row.
+
+**Each part of @eq-slope.** The numerator is the **sum of products** of the deviations, the same co-movement sum as in the correlation
+(section 6.2): positive when countries with above-average money growth also have above-average inflation. The denominator is the **sum of
+squared money deviations**: how spread out money growth is. Dividing gives "co-movement per unit of spread in $\mu$", that is, rise over run.
+Divide top and bottom by $N - 1$ and it reads $\hat\beta = \text{cov}(\mu, \pi)/\text{var}(\mu)$ [@verbeek2017, ch. 2, p. 10].
+
+**The five countries.** The products column of section 6.2 sums to **34**; the squared money deviations, $16 + 4 + 0 + 4 + 16$, sum to **40**:
+
+| $i$ | $\mu_i - \bar\mu$ | $\pi_i - \bar\pi$ | product | $(\mu_i - \bar\mu)^2$ |
+|---|---|---|---|---|
+| 1 | −4 | −3 | 12 | 16 |
+| 2 | −2 | −2 | 4 | 4 |
+| 3 | 0 | 0 | 0 | 0 |
+| 4 | 2 | 1 | 2 | 4 |
+| 5 | 4 | 4 | 16 | 16 |
+| **sum** | 0 | 0 | **34** | **40** |
+
+[Illustrative. product $= (\mu_i - \bar\mu)(\pi_i - \bar\pi)$; $\hat\beta$ = sum of products / sum of squares (@eq-slope).]{.small}
 
 ::: {.numq answer="0.85" tol="0.006"}
-Use section 6's five-country table (column sums 34 and 40). What is the slope $\hat\beta$? (Two decimals.)
+Use the table's sums (products 34, squares 40). What is the slope $\hat\beta$? (Two decimals.)
 
 ::: {.explain}
-$\hat\beta = 34/40 = 0.85$: one more point of money growth goes with 0.85 more points of inflation in that illustrative sample.
-Same numerator as the correlation, different denominator.
+$\hat\beta = 34/40 = $ **0.85**: one more point of money growth goes with 0.85 more points of inflation in this illustrative sample.
+Not 0.98: that is the correlation, $34/\sqrt{40 \times 30}$, which divides by both spreads.
 :::
 :::
 
-**@sargent2011.** They regressed filtered US inflation on filtered money growth in two periods [@walsh2017, p. 2]:
+**Slope versus correlation.** Same numerator, different denominators: the correlation divides by both spreads, $\sqrt{40 \times 30} = 34.6$, so
+$\rho = 34/34.6 = 0.98$; the slope divides by money's spread alone, $\hat\beta = 34/40 = 0.85$. Dividing one by the other,
+
+$$
+\hat\beta = \rho \times \frac{s_\pi}{s_\mu}
+$$ {#eq-slope-rho}
+
+where $s_\pi$ and $s_\mu$ are the standard deviations (section 6.3). Here $0.98 \times \sqrt{30/40} = 0.98 \times 0.866 = 0.85$. In words:
+$\rho$ answers "how tight?", with no units, between −1 and 1; $\hat\beta$ answers "how steep?", in points of inflation per point of money growth.
+The quantity theory predicts $\hat\beta = 1$.
+
+| Math | Economics |
+|---|---|
+| $\pi_i = a + b\mu_i + \text{error}_i$ | inflation explained by money growth, up to an error |
+| $\hat\beta$ | points of extra inflation per point of extra money growth |
+| $\hat\beta = 1$ | the quantity theory's one-for-one link |
+| $a = \bar\pi - \hat\beta\bar\mu$ | the line passes through the average country |
+
+::: {.callout-warning}
+## Common mistake: "a slope of 1 and a correlation of 1 say the same thing"
+They answer different questions. Dots spread loosely around a 45° line can have $\hat\beta = 1$ with $\rho = 0.5$; dots exactly on a flat-ish
+line can have $\rho = 1$ with $\hat\beta = 0.2$. The five countries show both differ: $\rho = 0.98$, $\hat\beta = 0.85$.
+:::
+:::::
+
+::::: {.step}
+### 9.2 Sargent and Surico: the slope falls from 1 to 0 {#sargent-surico}
+
+::: {.callout-note}
+## Basics: the central bank and monetary policy
+
+- **Monetary policy** is the control of the money supply. In most countries it is delegated to a partly independent **central bank**: in the
+  US, the Federal Reserve, "the Fed" [@mankiw2013, ch. 4, p. 85].
+- Today the Fed's short-term instrument is an **interest rate**, the federal funds rate (the rate at which banks lend to each other overnight).
+  It picks a target rate and buys or sells bonds until the market rate hits it [@mankiw2013, ch. 15, p. 435].
+- **Responding to inflation:** "when inflation heats up, the federal funds rate should rise" [@mankiw2013, ch. 15, p. 435]. A higher rate
+  means less money and, eventually, less spending and lower inflation.
+- A side effect matters here: a bank that **targets an interest rate** supplies whatever money people want to hold at that rate. If people
+  want more money (velocity falls), the money stock grows faster, without any push on prices.
+
+| a central bank that… | money growth | inflation |
+|---|---|---|
+| lets money growth drift for years | moves first | follows it |
+| raises rates whenever inflation rises | follows money demand | stays stable |
+
+[After @mankiw2013 [ch. 4, p. 85; ch. 15, p. 435] and @walsh2017 [ch. 1, p. 2].]{.small}
+:::
+
+**The finding.** @sargent2011 regressed filtered US inflation on filtered money growth (the slope of section 9.1, after the filter of section 8),
+in two periods [@walsh2017, ch. 1, p. 2]:
 
 | sample | slope $\hat\beta$ | reading |
 |---|---|---|
 | 1960–1983 | 1.01 | one-for-one, as the quantity theory says |
 | 1984–2005 | −0.03 | essentially zero: no relation |
 
-Walsh's Figure 1.2 (p. 4) shows the same for 1985–2006, the **Great Moderation** (an era of much lower macroeconomic volatility): the raw
-correlation is actually negative (**−0.15**) and the filtered one is **−0.05**. Money growth varied a lot, while inflation stayed in a narrow band.
+[@sargent2011, as reported by @walsh2017 [ch. 1, p. 2]. Both series filtered to remove short-run volatility.]{.small}
 
-**Why?** Sargent and Surico's explanation is **monetary policy** [@walsh2017, pp. 2–4]. The tight money–inflation link appears when the central
-bank **allows persistent movements in money growth** and doesn't respond enough to inflation. When the central bank responds strongly to inflation,
-it keeps inflation stable; the remaining swings in money growth are short-run shifts in money demand that velocity absorbs, and they don't move
-prices. Then the correlation collapses, even though $\pi = \mu + \Delta\ln V - g$ still holds every quarter.
+Walsh's Figure 1.2 shows the same for 1985:1–2006:4, the **Great Moderation** (an era when macroeconomic volatility, the size of the ups and
+downs in output and inflation, was much lower than before): the raw quarterly correlation is actually negative, **−0.15**, and after the HP filter
+it is **−0.05**. Money growth "varied significantly over the period while inflation remained within a narrow band"
+[@walsh2017, ch. 1, pp. 3–4].
 
-**Try it** (simulated data, same economy as section 8, filtered with a 17-quarter window). The slider sets how large the persistent swings in money
-growth are that policy allows.
+::: {.mcq answer="2" data-kind="Predict"}
+After 1984 US money growth still moved a lot, but the filtered slope fell from 1.01 to −0.03. What is the most likely reason?
+
+- The quantity equation $MV = PY$ stopped holding after 1984
+- The Fed began to respond strongly to inflation, so inflation stayed stable while money growth moved with money demand
+- Money had been measured wrongly before 1984
+
+::: {.explain}
+**Monetary policy**, Sargent and Surico's explanation [@walsh2017, ch. 1, p. 2]. The tight link "is likely to occur during periods in which the
+monetary authority has allowed persistent movements in money growth and fails to respond sufficiently to offset movements in inflation"; it breaks
+down "when the monetary authority responds more strongly to inflation". $MV = PY$ is an identity (section 4.1): it can't stop holding. Measurement
+isn't their story either; the next step shows that policy alone is enough.
+:::
+:::
+:::::
+
+::::: {.step}
+### 9.3 Two central banks, five years each, by hand {#two-banks}
+
+**The setup.** Two made-up economies, five years each, long-run (filtered) numbers, illustrative. Real growth is $g = 3$ every year in both.
+Money growth is **the same** in both: 4, 5, 6, 7, 8. Only the central banks differ.
+
+- **Bank A lets money growth drift.** The extra money is more than people want to hold, so it pushes up prices; velocity stays put,
+  $\Delta \ln V = 0$. This is the 1960–1983 kind of bank.
+- **Bank B keeps inflation near 2.** Money growth rises because people want to hold more money (velocity falls), and an interest-rate-setting bank
+  supplies it (section 9.2's Basics). Inflation stays in a narrow band, 1 to 3. This is the post-1984 kind of bank.
+
+Both obey the identity of section 5, $\pi = \mu + \Delta\ln V - g$, in every year, so $\Delta\ln V = \pi - \mu + g$:
+
+| year | $\mu$ | $\pi_A$ | $\Delta\ln V_A$ | $\pi_B$ | $\Delta\ln V_B$ |
+|---|---|---|---|---|---|
+| 1 | 4 | 1 | 0 | 2 | 1 |
+| 2 | 5 | 2 | 0 | 3 | 1 |
+| 3 | 6 | 3 | 0 | 1 | −2 |
+| 4 | 7 | 4 | 0 | 1 | −3 |
+| 5 | 8 | 5 | 0 | 3 | −2 |
+
+[Illustrative. $g = 3$ in every year; $\Delta \ln V = \pi - \mu + g$ (@eq-qty-growth rearranged). Year 1, bank B: $2 - 4 + 3 = 1$.]{.small}
+
+::: {.numq answer="-3" tol="0.001"}
+Bank B, year 4: $\mu = 7$, $\pi_B = 1$, $g = 3$. What is the change in velocity $\Delta \ln V_B$?
+
+::: {.explain}
+$\Delta\ln V = \pi - \mu + g = 1 - 7 + 3 = $ **−3**. Velocity falls by 3 points: people hold the extra money instead of spending it, so the 7% money
+growth doesn't reach prices. Not +3: the identity is $\pi = \mu + \Delta\ln V - g$, so $\Delta\ln V$ must pull 7 down to 1 + 3 = 4.
+:::
+:::
+
+**The slopes.** Money growth has average 6 and deviations −2, −1, 0, 1, 2 in both economies, so the sum of squares is
+$4 + 1 + 0 + 1 + 4 = 10$ for both. Inflation averages 3 under bank A and $(2 + 3 + 1 + 1 + 3)/5 = 2$ under bank B:
+
+| year | $\mu - \bar\mu$ | $\pi_A - \bar\pi_A$ | product A |
+|---|---|---|---|
+| 1 | −2 | −2 | 4 |
+| 2 | −1 | −1 | 1 |
+| 3 | 0 | 0 | 0 |
+| 4 | 1 | 1 | 1 |
+| 5 | 2 | 2 | 4 |
+| **sum** | 0 | 0 | **10** |
+
+| year | $\mu - \bar\mu$ | $\pi_B - \bar\pi_B$ | product B |
+|---|---|---|---|
+| 1 | −2 | 0 | 0 |
+| 2 | −1 | 1 | −1 |
+| 3 | 0 | −1 | 0 |
+| 4 | 1 | −1 | −1 |
+| 5 | 2 | 1 | 2 |
+| **sum** | 0 | 0 | **0** |
+
+[Illustrative. product $= (\mu - \bar\mu)(\pi - \bar\pi)$; $\bar\mu = 6$, $\bar\pi_A = 3$, $\bar\pi_B = 2$; $\sum(\mu - \bar\mu)^2 = 10$.]{.small}
+
+So $\hat\beta_A = 10/10 = 1$, like 1960–1983, and $\hat\beta_B = 0/10 = 0$, like 1984–2005. Under bank B the correlation is 0 too (its
+numerator is the same sum, 0).
+
+::: {.numq answer="0" tol="0.001"}
+Using the table's sums, what is bank B's slope $\hat\beta_B$?
+
+::: {.explain}
+$\hat\beta_B = 0/10 = $ **0**. The products, 0, −1, 0, −1 and 2, cancel: years with fast money growth are as likely to have low inflation as high.
+Same money growth as bank A, whose slope is 10/10 = 1.
+:::
+:::
+
+**What the two banks show.** Same money growth, same identity, opposite slopes. The difference is **why** money grew. Under bank A, money growth
+was excess money that pushed up prices. Under bank B it was the money people wanted to hold, so velocity absorbed it and inflation stayed near 2.
+Nothing in the identity changed; the data simply reflect what the central bank was doing [@walsh2017, ch. 1, pp. 2–4].
+
+**Try it** with simulated data (224 quarters, the same economy as @fig-filter-sim, filtered with a 17-quarter moving average). Money growth has the same
+persistent swings throughout. The slider sets the share of those swings that is excess money reaching prices; the rest is shifts in money demand
+that the central bank supplies and velocity absorbs.
 
 ::: {.widget}
 ```{ojs}
-viewof sdS = Inputs.range([0, 3], {value: 2, step: 0.5, label: "Persistent money-growth swings allowed (sd, points)"})
+viewof phi = Inputs.range([0, 1], {value: 1, step: 0.25, label: "Share of money-growth swings that reach prices"})
 f9 = {
-  const s = moneySim(5, sdS), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17);
+  const s = policySim(5, phi), a = movingAvg(s.mu, 17), b = movingAvg(s.pi, 17);
   return a.map((x, t) => ({mu: x, pi: b[t]})).filter(d => d.mu !== null);
 }
 r9 = corr(f9.map(d => d.mu), f9.map(d => d.pi))
@@ -1977,51 +2223,115 @@ b9 = {
 ```
 
 ```{ojs}
+//| label: fig-policy-sim
+//| fig-cap: "Simulated quarterly money growth and inflation (224 quarters, not real data), both filtered with a 17-quarter moving average. Green: the least-squares line. Dashed: the long-run line π = μ − 3. Slide the share of money-growth swings that reach prices from 1 (bank A) to 0 (bank B)."
 Plot.plot({
   width: 640, height: 320, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
-  x: {label: "Filtered money growth (%) →", domain: [0, 12]}, y: {label: "↑ Filtered inflation (%)", domain: [-4, 9]},
+  x: {label: "Filtered money growth μ (%) →", domain: [2, 10]}, y: {label: "↑ Filtered inflation π (%)", domain: [-1, 8]},
   marks: [
     Plot.dot(f9, {x: "mu", y: "pi", fill: "#4c6ef5", r: 2.5, fillOpacity: 0.6}),
-    Plot.line([[0, -3], [12, 9]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
+    Plot.line([[2, -1], [10, 7]], {stroke: "#e8590c", strokeDasharray: "5,4"}),
     Plot.linearRegressionY(f9, {x: "mu", y: "pi", stroke: "#2f9e44", ci: 0})
   ]
 })
-md`Correlation: **${r9.toFixed(2)}** · Slope (green line): **${b9.toFixed(2)}** · dashed: π = μ − 3 (simulated data)`
+```
+
+```{ojs}
+md`Share reaching prices: **${phi}** · correlation: **${r9.toFixed(2)}** · slope (green line): **${b9.toFixed(2)}** (simulated data)`
 ```
 :::
 
-At 2 the filtered points line up along the 45° line: correlation 0.83, slope 1.06, like 1960–1983. Slide it down and the cloud shrinks
-towards a blob. At **0**, inflation still equals money growth plus velocity growth minus real growth every quarter, yet the correlation (−0.02) and the
-slope (−0.08) are about zero, like 1984–2005. The data didn't refute the identity;
-they reflect what the central bank was doing.
+At **1** (all swings are excess money, bank A) the filtered dots line up along $\pi = \mu - 3$: correlation 0.83, slope 1.06, as in section 8.
+Slide down and the cloud flattens. At **0** (bank B) filtered money growth still runs from about 3% to 9%, but inflation stays between about 1.4%
+and 5.5%: correlation 0.14, slope 0.10, close to Sargent and Surico's −0.03. The identity holds in every quarter throughout.
 
 ::: {.callout-warning}
-## Common mistake
-"The money–inflation correlation fell to zero after 1984, so money no longer matters for inflation." Not so: a correlation describes how the data
-**happened to move** under a given policy. With a central bank that keeps inflation stable, money growth and inflation can be uncorrelated even
-though money growth would still raise inflation if it were allowed to persist.
+## Common mistake: "after 1984 money stopped mattering for inflation"
+A slope describes how the data **happened to move** under a given policy. Bank B's slope is 0, yet if bank B printed excess money year after year,
+prices would follow it, as under bank A. The slope fell because the Fed changed what made money grow, not because money lost its power over prices.
 :::
 :::::
 
 ::::: {.step}
-## 10. Does money cause inflation?
+## 10. Does money cause inflation? {#causality}
 
-The slides ask: "Does this mean that money causes inflation? Not necessarily." Here's why [@walsh2017, p. 2].
+The slides ask it directly: "Does this means that money causes inflation? Not necessarily. Inflation may be caused by other factors, and the central
+bank changes money supply to adjust to economic conditions" [@lagoa2025, "Basic correlations"]. This section explains why a correlation of
+0.92–0.96, or a slope of 1, cannot settle the question.
 
-Two words first. A variable is **exogenous** if it is set from outside the economic system we're studying (like the weather, or a policy chosen
-regardless of the economy). It is **endogenous** if it is determined inside the system, responding to other variables.
+### 10.1 Exogenous and endogenous {#exogenous}
 
-| Story | Direction | What's going on |
-|---|---|---|
-| **A. Money drives prices** | $\mu \uparrow \Rightarrow \pi \uparrow$ | Money growth is set **exogenously** (e.g. printing money to finance the government). Too much money chases too few goods. |
-| **B. Money follows the economy** | other shocks $\Rightarrow \pi \uparrow$, and the central bank *lets* $\mu$ rise | Inflation comes from other factors (e.g. wages, oil); the central bank **accommodates**, supplying the extra money people need to pay the higher prices. |
+::: {.callout-note}
+## Basics: exogenous and endogenous variables
 
-Both stories produce the **same** high correlation. Story A would justify reading it as "money growth causes inflation, one-for-one". Story B is
-"equally consistent with the high correlation" [@walsh2017, p. 2].
+A model has two kinds of variables [@mankiw2013, ch. 1, p. 8; @chugh2015, Introduction, p. xiv]:
 
-In fact, Walsh stresses, money growth is **not** exogenous: it depends on the actions of both the central bank and the private sector (banks and
-households). Inflation isn't exogenous either. When both are endogenous, their correlation "depends on the types of disturbances affecting the economy
-as well as on changes in policy" [@walsh2017, p. 2]. Section 9 was an example: same economy, different policy, different correlation.
+- **Exogenous** variables come from outside the model and are taken as given: they are its **inputs**.
+- **Endogenous** variables are determined inside the model: they are its **outputs**, what the model explains.
+
+Mankiw's example is the market for pizza: aggregate income and the price of materials (cheese, tomatoes, flour) are taken as given; the price of pizza and the quantity sold
+are what the model of supply and demand explains [@mankiw2013, ch. 1, pp. 8–9].
+
+| variable | in the pizza model |
+|---|---|
+| income | exogenous (input) |
+| price of materials (cheese, …) | exogenous (input) |
+| price of pizza | endogenous (output) |
+| pizzas sold | endogenous (output) |
+
+[After @mankiw2013 [ch. 1, pp. 8–9].]{.small}
+
+Why it matters for evidence: when an exogenous variable moves and an endogenous one follows, we can read the co-movement as cause and effect.
+When **both** are endogenous, they can move together because something else moved both, or because each responds to the other.
+:::
+
+**Is money growth exogenous?** It would be if the central bank set it regardless of the economy, say printing money to pay the government's bills.
+Walsh's answer is no: "Money growth is not an exogenous variable; it depends on the actions of the central bank as well as the actions of the
+private sector" (banks lending, households choosing how much money to hold). "Inflation is also not exogenous" [@walsh2017, ch. 1, p. 2]. Bank B of
+section 9.3 is an example: its money growth was the money people chose to hold, an output of the economy, not an input.
+
+::: {.mcq answer="3"}
+In section 9.3, bank B supplies whatever money people want to hold while it keeps inflation near 2. Under bank B, money growth is…
+
+- exogenous: the central bank chooses it
+- exogenous: it is fixed at 4, 5, 6, 7, 8 from outside
+- endogenous: it responds to how much money people want to hold
+
+::: {.explain}
+**Endogenous.** Bank B chooses an interest rate and an inflation goal; the money stock is whatever people demand at that rate. When people wanted
+more money (velocity fell by 2 or 3 points), money growth rose. It is an output of the economy, not an input.
+:::
+:::
+:::::
+
+::::: {.step}
+### 10.2 Two stories, one table {#two-stories}
+
+Take bank A's table from section 9.3: $\mu$ = 4, 5, 6, 7, 8 and $\pi$ = 1, 2, 3, 4, 5, with $g = 3$ and $\Delta\ln V = 0$, slope 1 and correlation 1.
+Two different economies can produce exactly these numbers [@walsh2017, ch. 1, p. 2].
+
+**Story A: money drives prices.** The government finances its spending by printing money, so money growth is set from outside: 4, 5, 6, 7, 8.
+With stable velocity and 3% real growth, prices rise by $\mu - 3$: 1, 2, 3, 4, 5. The arrow runs $\mu \Rightarrow \pi$.
+
+**Story B: money follows the economy.** Wages and oil prices push inflation up year by year: 1, 2, 3, 4, 5. The central bank **accommodates**:
+it supplies the extra money people need to pay the higher prices, so that output keeps growing at 3% (Mankiw calls this accommodating a supply shock
+[@mankiw2013, ch. 10, p. 297]). To keep velocity stable it must set $\mu = \pi + 3$: 4, 5, 6, 7, 8. The arrow runs other shocks $\Rightarrow \pi$,
+then $\pi \Rightarrow \mu$.
+
+| year | story A: $\mu$ set first | then $\pi = \mu - 3$ | story B: $\pi$ pushed first | then $\mu = \pi + 3$ |
+|---|---|---|---|---|
+| 1 | 4 | 1 | 1 | 4 |
+| 2 | 5 | 2 | 2 | 5 |
+| 3 | 6 | 3 | 3 | 6 |
+| 4 | 7 | 4 | 4 | 7 |
+| 5 | 8 | 5 | 5 | 8 |
+
+[Illustrative. Both stories satisfy $\pi = \mu + \Delta\ln V - g$ with $\Delta\ln V = 0$, $g = 3$.]{.small}
+
+The data are the same pairs, (4, 1), (5, 2), …, (8, 5), so the correlation (1) and the slope (1) are the same. Story A would justify reading the
+correlation as "money growth causes inflation, one-for-one". Story B is, in Walsh's words, "equally consistent with the high correlation"
+[@walsh2017, ch. 1, p. 2]. Because both variables are endogenous, their correlation "depends on the types of disturbances affecting the economy as
+well as on changes in policy" [@walsh2017, ch. 1, p. 2]; section 9.3 changed the policy and the slope went from 1 to 0.
 
 ::: {.mcq answer="2"}
 Which statement is the correct takeaway from the 0.92–0.96 correlation?
@@ -2033,10 +2343,29 @@ Which statement is the correct takeaway from the 0.92–0.96 correlation?
 
 ::: {.explain}
 The data **support** the quantity theory's long-run prediction (slope ≈ 1), but correlation isn't causation: in story B the central bank simply
-adjusts money to economic conditions. Telling the stories apart is the job of the rest of Part 1: timing and Granger causality (1.3), and VARs with
-identified shocks (1.5–1.6).
+adjusts money to economic conditions, and the table is the same. Not "no effect": under story A money does cause inflation. Telling the stories
+apart needs more than a correlation: timing (who moves first) and identified shocks, the methods of the rest of Part 1.
 :::
 :::
+
+::: {.callout-warning}
+## Common mistake: "money moves first, so it must be the cause"
+Timing helps, but it can mislead too: if people expect higher prices or output, money can rise **before** them, with the cause running the other way.
+The slides take this up next, with Friedman and Schwartz's timing evidence and the reverse-causality critique [@lagoa2025, "Friedman and Schwartz's
+(1963) evidence"].
+:::
+
+@fig-policy-causality walks through both sections: the slope, the two central banks, the velocity check, and the two stories behind one table.
+
+::: {#fig-policy-causality}
+<video controls playsinline preload="metadata" poster="../../media/t11-policy-poster.jpg" src="../../media/t11-policy.mp4">
+Your browser cannot play this video. Narrated clip (3:45), illustrative numbers. Transcript, step by step: (1) Puzzle: filter the US data and fit a line of inflation on money growth. Sargent and Surico found a slope of 1.01 for 1960–1983 and −0.03 for 1984–2005. Did money stop causing inflation? (2) A slope says how many points inflation rises per point of money growth. Five made-up years under bank A: money growth μ = 4, 5, 6, 7, 8; inflation π = 1, 2, 3, 4, 5. (3) Deviations from the averages (μ̄ = 6, π̄ = 3), multiplied: 4, 1, 0, 1, 4; the products add up to 10. The squared money deviations, 4, 1, 0, 1, 4, also add up to 10. Slope β-hat = Σ products / Σ (μ − μ̄)² = 10/10 = 1: one for one. (4) The identity π = μ + Δln V − g with g = 3: under bank A velocity doesn't change (Δln V = 0), so π = μ − 3. Bank A lets money grow faster than people want to hold, and prices follow, like 1960–1983. (5) Pause and predict: bank B has the same money growth, 4 to 8, but raises interest rates whenever inflation rises and keeps it near 2. What will the slope be? (6) Inflation under bank B: 2, 3, 1, 1, 3, average 2. Products: 0, −1, 0, −1, 2, adding up to 0. Divided by the same 10, the slope is 0/10 = 0, like after 1984. (7) Tempting: money stopped mattering, so the quantity theory failed? Check the identity: Δln V = π − μ + 3 = 1, 1, −2, −3, −2. The identity holds every year; velocity absorbed the money. (8) Why: bank B sets an interest rate and supplies whatever money people want at that rate. People wanted to hold more money, so velocity fell and money grew, with no push on prices. Bank A: excess money, prices rise. Bank B: money people want, velocity falls. Same money growth, a different reason, a different slope: the slope tells you about policy. (9) Back to bank A's table (μ = 4, …, 8; π = 1, …, 5; slope 1). Does money cause inflation? Story A: the government prints money to pay its bills; money growth is set from outside, 4 to 8, and prices follow, π = μ − 3. (10) Story B: wages and oil push inflation up, 1, 2, 3, 4, 5; the central bank accommodates, supplying the extra money people need, so μ = π + 3: 4 to 8, the same table. (11) In story A money growth is exogenous (set from outside); in story B it is endogenous (it responds to the economy). Same numbers, ρ = 1 and slope 1 in both, opposite arrows (μ ⇒ π versus π ⇒ μ). Walsh: the second story is “equally consistent with the high correlation”. (12) Now you can explain 1.01 → −0.03: policy changed, not the power of money. And no correlation, however high, tells you which way the arrow runs. Next: money and output, and who moves first.
+</video>
+
+When the link disappears, and does money cause inflation? (narrated, 3:45; illustrative numbers). Also on the [Lecture 1.1 page](lecture/01-money-inflation.qmd).
+:::
+
+**Next.** Section 11 links this topic to the exam, and section 12 sums it up.
 :::::
 
 ::::: {.step}
@@ -2070,11 +2399,15 @@ inflation?") is the natural exam question. Here is a practice question in the ex
 - **Quantity equation:** $MV = PY$ is an identity ($V \equiv PY/M$; with money demand $(M/P)^d = kY$, $V = 1/k$). In growth rates,
   $\pi = \mu + \Delta\ln V - g$, exact in log points. With stable velocity and real growth independent of money (the quantity theory),
   $\pi \approx \mu - g$: one-for-one, a 45° line shifted down by $g$. An identity proves nothing about causes.
-- **Correlation:** $\rho = \text{cov}(\mu,\pi)/(s_\mu s_\pi)$, between −1 and 1. Slope $\hat\beta = \text{cov}/\text{var}(\mu)$.
+- **Correlation:** $\rho = \text{cov}(\mu,\pi)/(s_\mu s_\pi)$, between −1 and 1: how tight.
+- **Regression slope:** the least-squares line minimises the sum of squared errors and passes through the averages;
+  $\hat\beta = \sum(\mu_i-\bar\mu)(\pi_i-\bar\pi)/\sum(\mu_i-\bar\mu)^2 = \text{cov}/\text{var}(\mu)$: how steep (34/40 = 0.85, while $\rho$ = 0.98).
 - **Evidence:** 0.92–0.96 across 110 countries, each one dot at its 30-year averages [@mccandless1995]; high because money growth differs
   by tens of points across countries, much weaker among low-inflation countries (small spread in $\mu$). US: weak in raw quarterly data (0.21),
-  strong when filtered (0.66), and gone after the mid-1980s (slope −0.03), because of policy.
-- **Correlation ≠ causation:** money growth and inflation are both endogenous; the central bank may just adjust money to economic conditions.
+  strong when filtered (0.66), and gone after the mid-1980s (filtered slope 1.01 for 1960–83, −0.03 for 1984–2005), because of policy: a bank
+  that keeps inflation stable supplies the money people want, velocity absorbs it, and the slope falls to 0 (bank B).
+- **Correlation ≠ causation:** money growth and inflation are both endogenous (outputs of the economy, not inputs). The same table fits
+  "money drives prices" and "the central bank accommodates inflation", so the correlation alone can't say which causes which.
 :::
 
 **Key equations**
@@ -2083,12 +2416,13 @@ $$
 \begin{aligned}
 M V &= P Y\\
 \pi &= \mu + \Delta \ln V - g\\
-\rho &= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}
+\rho &= \frac{\text{cov}(\mu, \pi)}{s_\mu\, s_\pi}\\
+\hat\beta &= \frac{\sum_i(\mu_i - \bar\mu)(\pi_i - \bar\pi)}{\sum_i(\mu_i - \bar\mu)^2}
 \end{aligned}
 $$
 
 *Sources:* the Lecture 1 slides [@lagoa2025, "Basic correlations" and "M2 growth and inflation"]; @walsh2017 [ch. 1, §1.1–1.2, pp. 1–4, and
-p. 13 for M2]; @chiang2005 [§10.2–10.3, §10.5 and §10.7, pp. 261–287]; @verbeek2017 [Appendix B.4, pp. 461–462]; @chugh2015 [ch. 4, pp. 53, 57, 61; ch. 15, p. 217] and @mankiw2013 [ch. 2, pp. 21–33; ch. 4, pp. 82, 86] for the basics; @mankiw2013 [ch. 5, pp. 102–106] and @chugh2015 [ch. 15, pp. 231–233] for the quantity theory; @mankiw2013 [ch. 5, pp. 107–108] for cross-section versus time-series charts. Worked numbers computed with NumPy;
+p. 13 for M2]; @chiang2005 [§10.2–10.3, §10.5 and §10.7, pp. 261–287]; @verbeek2017 [Appendix B.4, pp. 461–462; ch. 2, pp. 7–10 for least squares]; @chugh2015 [ch. 4, pp. 53, 57, 61; ch. 15, p. 217] and @mankiw2013 [ch. 1, pp. 8–9; ch. 2, pp. 21–33; ch. 4, pp. 82, 85, 86; ch. 10, p. 297; ch. 15, p. 435] and @chugh2015 [Introduction, p. xiv] for the basics; @mankiw2013 [ch. 5, pp. 102–106] and @chugh2015 [ch. 15, pp. 231–233] for the quantity theory; @mankiw2013 [ch. 5, pp. 107–108] for cross-section versus time-series charts. Worked numbers computed with NumPy;
 widgets use simulated data.
 
 ## References

@@ -2197,3 +2197,348 @@ class Filtering(Lesson):
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+class Policy(Lesson):
+    """C7 (note §9–10, lab lesson 9 Watch screen, lecture 1.1 clip 8). Illustrative, five years of filtered data, g = 3.
+    Bank A: μ = 4..8, π = 1..5, ΔlnV = 0 → products 4,1,0,1,4 = 10, Σ(μ−6)² = 10, slope 1 (ρ = 1).
+    Bank B: same μ, π = 2,3,1,1,3 (mean 2), ΔlnV = π − μ + 3 = 1,1,−2,−3,−2 → products 0,−1,0,−1,2 = 0, slope 0.
+    Stories: A money printed (exogenous) → π = μ − 3; B wages/oil push π = 1..5, bank accommodates μ = π + 3 (endogenous): same table.
+    Sargent–Surico (Walsh p. 2): filtered slope 1.01 (1960–83), −0.03 (1984–2005)."""
+    TITLE = "When the link disappears: policy and causality"
+    REF = "1.1 c8"
+    STEPS = [
+        "Puzzle: filtered US slope 1.01 (1960–83), −0.03 (1984–2005). Why?",
+        "A slope: points of inflation per point of money growth.",
+        "Slope = sum of products ÷ sum of squared money deviations = 10/10.",
+        "Bank A lets money growth drift: velocity stays put, prices follow.",
+        "Pause: bank B, same money growth, keeps inflation near 2. Slope?",
+        "Bank B: the products add up to 0, so the slope is 0.",
+        "Tempting: did money stop mattering? Check the identity.",
+        "Why: bank B supplied the money people wanted to hold.",
+        "Bank A's table again: does money cause inflation? Story A.",
+        "Story B: inflation is pushed up; the bank accommodates, μ = π + 3.",
+        "Exogenous or endogenous: same numbers, opposite arrows.",
+        "Now you can explain 1.01 → −0.03, and why correlation isn't causation.",
+    ]
+    SAY = [
+        "Filter the US data, as in the last clip, and fit a line of inflation on money growth. Sargent and Surico found a slope of "
+        "one point zero one from nineteen sixty to nineteen eighty three. From nineteen eighty four to two thousand and five: "
+        "minus zero point zero three. Did money stop causing inflation?",
+        "First, what is a slope? Take five years of a made up economy, run by bank A. Money growth: four, five, six, seven, eight. "
+        "Inflation: one, two, three, four, five. The slope says how many points inflation rises per point of money growth.",
+        "To compute it, take deviations from the averages, six and three, and multiply them: four, one, zero, one, four. "
+        "The products add up to ten. Divide by the sum of squared money deviations, also ten. The slope is one: one for one.",
+        "Check the identity: inflation equals money growth, plus the change in velocity, minus real growth, three. "
+        "Under bank A velocity doesn't change, so inflation is money growth minus three. Bank A lets money grow faster than people "
+        "want to hold, and prices follow. That is nineteen sixty to eighty three.",
+        "Now bank B. Same money growth, four to eight. But bank B raises interest rates whenever inflation rises, "
+        "and keeps it near two. What will the slope be? Think for three seconds.",
+        "Inflation under bank B: two, three, one, one, three. Its average is two. The products are zero, minus one, zero, minus one, two. "
+        "They add up to zero. Divided by the same ten, the slope is zero, like after nineteen eighty four.",
+        "Tempting: money stopped mattering, so the quantity theory failed. Check the identity. The change in velocity is inflation, "
+        "minus money growth, plus three: one, one, minus two, minus three, minus two. The identity holds every year. "
+        "Velocity absorbed the money.",
+        "Why? Bank B sets an interest rate and supplies whatever money people want at that rate. People wanted to hold more money, "
+        "so velocity fell and money grew, with no push on prices. Same money growth, a different reason, a different slope. "
+        "The slope tells you about policy.",
+        "Now go back to bank A's table, with slope one. Does money cause inflation? Story A: the government prints money to pay its bills. "
+        "Money growth is set from outside, four to eight, and prices follow, one to five.",
+        "Story B: wages and oil push inflation up: one, two, three, four, five. The central bank accommodates: it supplies the extra money "
+        "people need, so money growth is inflation plus three. Four to eight: the same table.",
+        "In story A, money growth is exogenous: set from outside. In story B it is endogenous: it responds to the economy. "
+        "Same numbers, same slope, opposite arrows. As Walsh puts it, the second story is equally consistent with the high correlation.",
+        "Now you can solve the puzzle: the slope fell because policy changed, not because money stopped mattering. "
+        "And a correlation, however high, can't tell you which way the arrow runs. Next: money and output, and who moves first.",
+    ]
+
+    MU = [4, 5, 6, 7, 8]
+    PA = [1, 2, 3, 4, 5]
+    PB = [2, 3, 1, 1, 3]
+
+    def vanish(self, *ms):
+        cps = [m.copy() for m in ms]
+        self.remove(*[f for m in ms for f in m.get_family()])
+        self.add(*cps)
+        return [FadeOut(c) for c in cps]
+
+    def swap_col(self, tb, c, head, vals, color=INK, rows=None):
+        """Replace column c (header + rows 1..5) by new cells; returns (animations, new cells)."""
+        hd = tb.make(0, c, head, SOFT, 26)
+        cells = [tb.make(i + 1, c, v, color) for i, v in enumerate(vals)]
+        old = VGroup(tb.cells[0][c], *[tb.cells[i + 1][c] for i in range(len(vals))])
+        anims = [FadeOut(old), FadeIn(VGroup(hd, *cells))]
+        tb.put(0, c, hd)
+        for i, m in enumerate(cells):
+            tb.put(i + 1, c, m)
+        return anims, cells
+
+    def construct(self):
+        self.begin()
+        MU, PA, PB = self.MU, self.PA, self.PB
+        g = 3
+        dm = [m - 6 for m in MU]
+        da = [p - 3 for p in PA]
+        db = [p - 2 for p in PB]
+        pa, pb = [x * y for x, y in zip(dm, da)], [x * y for x, y in zip(dm, db)]
+        sq = [x * x for x in dm]
+        dva, dvb = [p - m + g for m, p in zip(MU, PA)], [p - m + g for m, p in zip(MU, PB)]
+        assert sum(pa) == 10 and sum(sq) == 10 and sum(pb) == 0 and sum(PB) / 5 == 2
+        assert dva == [0] * 5 and dvb == [1, 1, -2, -3, -2]
+        assert abs(corr(MU, PA) - 1) < 1e-12 and abs(corr(MU, PB)) < 1e-12
+        fmt = lambda v: ("-" if v < 0 else "") + f"{abs(v):g}"
+        RC = np.array([3.85, -0.55, 0])
+
+        # ---- 1. puzzle ----
+        hdr = T("US, filtered: slope of inflation on money growth (Sargent and Surico)", 24, SOFT)
+        a = VGroup(T("1960–1983", 28, SOFT), M(r"\hat\beta = 1.01", size=56, color=OK)).arrange(DOWN, buff=0.2)
+        b = VGroup(T("1984–2005", 28, SOFT), M(r"\hat\beta = -0.03", size=56, color=BAD)).arrange(DOWN, buff=0.2)
+        ab = VGroup(a, b).arrange(RIGHT, buff=2.0)
+        q1 = T("Did money stop causing inflation?", 32, WARM)
+        VGroup(hdr, ab, q1).arrange(DOWN, buff=0.6).move_to(DOWN * 0.2)
+        self.play(*self.step(1), run_time=0.6)
+        self.until("Filter"); self.play(FadeIn(hdr), run_time=0.5)
+        self.until("Sargent"); self.point(hdr)
+        self.until("one", 1); self.play(FadeIn(a), run_time=0.4); self.point(a[1], color=OK)
+        self.until("minus"); self.play(FadeIn(b), run_time=0.4); self.point(b[1], color=BAD)
+        self.until("stop"); self.unpoint(); self.play(FadeIn(q1), run_time=0.4)
+        self.hold()
+
+        # ---- 2. bank A: table and scatter ----
+        rows = [["t", r"\mu", r"\pi", r"\mu-\bar\mu", r"\pi-\bar\pi", r"\text{prod}", ""]]
+        for i in range(5):
+            rows.append([str(i + 1), str(MU[i]), "", "", "", "", ""])
+        rows.append([r"\Sigma", "", "", "", "", "", ""])
+        tb = Table(rows, widths=[0.6, 0.75, 0.75, 1.05, 1.05, 0.85, 1.15], row_h=0.5, size=30, head_size=26)
+        tb.shift(UP * (1.85 - tb.cells[0][0].get_y()) + RIGHT * (-6.85 + tb.get_width() / 2 - tb.get_x()))
+        for c in (2, 3, 4, 5):
+            tb.cells[0][c].set_opacity(0)
+        tb.cells[6][0].set_opacity(0)
+        lab_a = T("bank A", 24, ACCENT).next_to(tb, UP, buff=0.15).align_to(tb, LEFT)
+        sp, sc = panel((3, 9), (0, 6), (3, 4, 5, 6, 7, 8, 9), (0, 1, 2, 3, 4, 5, 6), "money growth μ (%)", "inflation π (%)", RC)
+        self.play(*self.step(2), FadeOut(VGroup(hdr, ab, q1)), run_time=0.4)
+        self.until("five"); self.play(FadeIn(tb.column(0, range(0, 6))), FadeIn(tb.rule), FadeIn(tb.cells[0][1]), FadeIn(lab_a),
+                                      FadeIn(sp), run_time=0.6)
+        self.until("Money"); self.play(LaggedStart(*[FadeIn(tb.cells[i + 1][1]) for i in range(5)], lag_ratio=0.4), run_time=1.6)
+        self.point(tb.column(1, range(1, 6)))
+        ca = [tb.make(i + 1, 2, str(PA[i])) for i in range(5)]
+        dA = VGroup(*[Dot(sc(MU[i], PA[i]), color=ACCENT, radius=0.1) for i in range(5)])
+        self.until("Inflation")
+        self.play(tb.cells[0][2].animate.set_opacity(1), run_time=0.2)
+        self.play(LaggedStart(*[AnimationGroup(FadeIn(ca[i]), FadeIn(dA[i], scale=1.5)) for i in range(5)], lag_ratio=0.4), run_time=1.8)
+        for i in range(5):
+            tb.put(i + 1, 2, ca[i])
+        self.point(tb.column(2, range(1, 6)))
+        lineA = Line(sc(3.5, 0.5), sc(8.8, 5.8), color=OK, stroke_width=4)
+        self.until("slope", 2); self.unpoint(); self.play(Create(lineA), run_time=0.7)
+        run = DashedLine(sc(5, 2), sc(6, 2), color=WARM, stroke_width=3)
+        rise = DashedLine(sc(6, 2), sc(6, 3), color=WARM, stroke_width=3)
+        rl = T("+1 point of μ", 20, WARM).next_to(run, DOWN, buff=0.12).align_to(run, LEFT).shift(RIGHT * 0.35)
+        ril = T("+1 point of π", 20, WARM).next_to(rise, RIGHT, buff=0.1)
+        self.until("rises"); self.play(Create(run), FadeIn(rl), run_time=0.4); self.play(Create(rise), FadeIn(ril), run_time=0.4)
+        self.point(VGroup(rise, ril))
+        self.hold()
+
+        # ---- 3. the slope formula ----
+        self.unpoint()
+        self.play(*self.step(3), FadeOut(VGroup(run, rise, rl, ril)), run_time=0.3)
+        for c in (3, 4):
+            self.play(tb.cells[0][c].animate.set_opacity(1), run_time=0.2)
+        cdm = [tb.make(i + 1, 3, fmt(dm[i])) for i in range(5)]
+        cda = [tb.make(i + 1, 4, fmt(da[i])) for i in range(5)]
+        avg = T("averages: μ̄ = 6, π̄ = 3", 22, SOFT).next_to(tb, DOWN, buff=0.22).align_to(tb, LEFT)
+        self.until("deviations"); self.play(FadeIn(avg), run_time=0.3)
+        self.until("six"); self.point(avg)
+        self.play(FadeIn(VGroup(*cdm)), FadeIn(VGroup(*cda)), run_time=0.6)
+        for i in range(5):
+            tb.put(i + 1, 3, cdm[i]); tb.put(i + 1, 4, cda[i])
+        self.until("multiply")
+        self.play(tb.cells[0][5].animate.set_opacity(1), run_time=0.2)
+        cpa = [tb.make(i + 1, 5, fmt(pa[i]), WARM) for i in range(5)]
+        self.play(LaggedStart(*[FadeIn(c) for c in cpa], lag_ratio=0.35), run_time=1.6)
+        for i in range(5):
+            tb.put(i + 1, 5, cpa[i])
+        self.point(tb.column(5, range(1, 6)), inputs=[tb.column(3, range(1, 6)), tb.column(4, range(1, 6))])
+        s10 = tb.make(6, 5, "10", WARM)
+        self.until("add"); self.play(tb.cells[6][0].animate.set_opacity(1), FadeIn(s10), run_time=0.4); tb.put(6, 5, s10)
+        self.point(s10, inputs=[tb.column(5, range(1, 6))])
+        hsq = tb.make(0, 6, r"(\mu-\bar\mu)^2", SOFT, 24)
+        csq = [tb.make(i + 1, 6, str(sq[i])) for i in range(5)]
+        q10 = tb.make(6, 6, "10", ACCENT)
+        self.until("squared")
+        self.play(FadeIn(hsq), FadeIn(VGroup(*csq)), run_time=0.5)
+        tb.put(0, 6, hsq)
+        for i in range(5):
+            tb.put(i + 1, 6, csq[i])
+        self.play(FadeIn(q10), run_time=0.3); tb.put(6, 6, q10)
+        self.point(q10, inputs=[tb.column(6, range(1, 6))])
+        f1 = M(r"\hat\beta", "=", r"\textstyle\sum \text{prod} \,/\, \sum (\mu-\bar\mu)^2", size=40)
+        fcard = self.card("the slope (least squares)", f1).next_to(avg, DOWN, buff=0.2).align_to(tb, LEFT)
+        self.until("Divide"); self.play(FadeIn(fcard), run_time=0.4); self.point(f1)
+        f2 = M(r"\hat\beta", "=", r"10/10", "=", "1", size=40).move_to(f1, aligned_edge=LEFT)
+        f2[-1].set_color(OK)
+        self.until("one", 3); self.play(TransformMatchingTex(f1, f2), run_time=0.7)
+        self.point(f2[-1], color=OK, inputs=[s10, q10])
+        self.hold()
+
+        # ---- 4. the identity under bank A ----
+        self.unpoint()
+        self.play(*self.step(4), run_time=0.3)
+        idc = M(r"\pi", "=", r"\mu", r"+\Delta\ln V", r"-g", size=40)
+        icard = self.card("every year (the MV = PY clip)", idc).move_to(fcard, aligned_edge=LEFT)
+        self.until("identity")
+        self.play(FadeOut(fcard), FadeOut(f2), FadeIn(icard), run_time=0.5); self.point(idc)
+        an, cdv = self.swap_col(tb, 6, r"\Delta\ln V", [fmt(v) for v in dva])
+        self.until("change"); self.play(*an, FadeOut(tb.cells[6][6]), run_time=0.5)
+        tb.put(6, 6, Dot(radius=0.001, fill_opacity=0).move_to(tb.cells[6][6].get_center()))
+        self.point(VGroup(*cdv))
+        self.until("three", 1); self.point(idc[4])
+        i2 = M(r"\pi", "=", r"\mu", r"-3", size=40).move_to(idc, aligned_edge=LEFT)
+        self.until("minus", 2); self.play(TransformMatchingTex(idc, i2), run_time=0.6); self.point(i2, inputs=[VGroup(*cdv)])
+        self.until("prices"); self.point(VGroup(dA, lineA))
+        era = T("like 1960–1983", 24, OK).move_to(RC + np.array([-1.2, 2.2, 0]))
+        self.until("nineteen"); self.play(FadeIn(era), run_time=0.4); self.point(era, color=OK)
+        self.hold()
+
+        # ---- 5. bank B: pause and predict ----
+        self.unpoint()
+        self.play(*self.step(5), run_time=0.3)
+        lab_b = T("bank B", 24, WARM).move_to(lab_a, aligned_edge=LEFT)
+        self.until("bank"); self.play(dA.animate.set_opacity(0.25), lineA.animate.set_opacity(0.25), era.animate.set_opacity(0.3),
+                                      ReplacementTransform(lab_a, lab_b), run_time=0.5)
+        self.until("Same"); self.point(tb.column(1, range(1, 6)))
+        goal = T("keeps inflation near 2", 22, WARM).next_to(lab_b, RIGHT, buff=0.4)
+        self.until("raises"); self.unpoint(); self.play(FadeIn(goal), run_time=0.4); self.point(goal)
+        qq = M(r"\hat\beta_B = \ ?", size=44, color=WARM).move_to(RC + np.array([1.6, 2.2, 0]))
+        self.until("slope"); self.play(FadeIn(qq), run_time=0.3)
+        self.hold(-0.3)
+        self.unpoint()
+        self.countdown(3, where=RC + np.array([2.4, -1.0, 0]))
+
+        # ---- 6. bank B: products → 0 ----
+        self.play(*self.step(6), FadeOut(qq), run_time=0.3)
+        an, cpB = self.swap_col(tb, 2, r"\pi", [str(v) for v in PB], WARM)
+        dB = VGroup(*[Dot(sc(MU[i], PB[i]), color=WARM, radius=0.1) for i in range(5)])
+        self.until("two", 1); self.play(*an, LaggedStart(*[FadeIn(d, scale=1.5) for d in dB], lag_ratio=0.3), run_time=1.2)
+        self.point(VGroup(*cpB))
+        avg2 = T("averages: μ̄ = 6, π̄ = 2", 22, SOFT).move_to(avg, aligned_edge=LEFT)
+        self.until("average"); self.play(ReplacementTransform(avg, avg2), run_time=0.4); self.point(avg2, inputs=[VGroup(*cpB)])
+        an1, cdB = self.swap_col(tb, 4, r"\pi-\bar\pi", [fmt(v) for v in db])
+        an2, cpb = self.swap_col(tb, 5, r"\text{prod}", [fmt(v) for v in pb], WARM)
+        self.until("products"); self.play(*an1, run_time=0.5)
+        self.play(*an2, run_time=0.6)
+        self.point(VGroup(*cpb), inputs=[tb.column(3, range(1, 6)), VGroup(*cdB)])
+        s0 = tb.make(6, 5, "0", WARM)
+        self.until("add"); self.play(FadeOut(tb.cells[6][5]), FadeIn(s0), run_time=0.4); tb.put(6, 5, s0)
+        self.point(s0, inputs=[VGroup(*cpb)])
+        an3, csq2 = self.swap_col(tb, 6, r"(\mu-\bar\mu)^2", [str(v) for v in sq])
+        q10b = tb.make(6, 6, "10", ACCENT)
+        f3 = M(r"\hat\beta_B", "=", r"0/10", "=", "0", size=40)
+        f3[-1].set_color(BAD)
+        scard = self.card("the slope (least squares)", f3).move_to(icard, aligned_edge=LEFT)
+        self.until("Divided")
+        self.play(*an3, FadeIn(q10b), FadeOut(icard), FadeOut(i2), run_time=0.5); tb.put(6, 6, q10b)
+        self.play(FadeIn(scard), run_time=0.4)
+        self.point(f3[-1], color=BAD, inputs=[s0, q10b])
+        lineB = Line(sc(3.5, 2), sc(8.8, 2), color=BAD, stroke_width=4)
+        era2 = T("like after 1984", 24, BAD).move_to(RC + np.array([1.6, 2.2, 0]))
+        self.until("like"); self.play(Create(lineB), FadeIn(era2), run_time=0.6); self.point(VGroup(dB, lineB), color=BAD)
+        self.hold()
+
+        # ---- 7. wrong answer first: the identity still holds ----
+        self.unpoint()
+        self.play(*self.step(7), run_time=0.3)
+        claim = T("“money stopped mattering”", 26).move_to(RC + np.array([0.3, 2.2, 0]))
+        self.until("Tempting"); self.play(FadeOut(era), FadeOut(era2), FadeIn(claim), run_time=0.4)
+        idc2 = M(r"\Delta\ln V", "=", r"\pi", r"-\mu", r"+3", size=40)
+        vcard = self.card("the identity, rearranged", idc2).move_to(scard, aligned_edge=LEFT)
+        self.until("identity"); self.play(FadeOut(scard), FadeOut(f3), FadeIn(vcard), run_time=0.5); self.point(idc2)
+        an, cdvB = self.swap_col(tb, 6, r"\Delta\ln V", [fmt(v) for v in dvb], ACCENT)
+        self.until("one", 1); self.play(*an, FadeOut(tb.cells[6][6]), run_time=0.6)
+        tb.put(6, 6, Dot(radius=0.001, fill_opacity=0).move_to(tb.cells[6][6].get_center()))
+        self.point(VGroup(*cdvB), inputs=[tb.column(1, range(1, 6)), tb.column(2, range(1, 6))])
+        self.until("holds"); self.point(tb.row(4))
+        cross = T("✗", 40, BAD).next_to(claim, LEFT, buff=0.15)
+        self.until("absorbed"); self.play(FadeIn(cross, scale=1.4), claim.animate.set_color(SOFT), run_time=0.4)
+        self.point(VGroup(*cdvB))
+        self.hold()
+
+        # ---- 8. why: different reasons for the same money growth ----
+        self.unpoint()
+        self.play(*self.step(8), FadeOut(VGroup(claim, cross)), run_time=0.3)
+        why = VGroup(
+            VGroup(T("bank A:", 24, ACCENT), T("excess money → prices rise (Δln V = 0)", 24)).arrange(RIGHT, buff=0.2),
+            VGroup(T("bank B:", 24, WARM), T("money people want → velocity falls", 24)).arrange(RIGHT, buff=0.2),
+        ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
+        wcard = self.card("same money growth, different reason", why)
+        if wcard.width > 6.3:
+            wcard.scale_to_fit_width(6.3)
+        wcard.move_to(vcard, aligned_edge=LEFT)
+        self.until("interest"); self.point(goal)
+        self.until("hold"); self.play(FadeOut(vcard), FadeOut(idc2), FadeIn(wcard), run_time=0.5); self.point(why[1])
+        self.until("velocity"); self.point(VGroup(*cdvB))
+        self.until("Same"); self.point(why)
+        self.until("policy"); self.point(VGroup(lineA, lineB))
+        self.hold()
+
+        # ---- 9. bank A's table again: story A ----
+        self.play(*self.step(9), *self.clear_but(), run_time=0.5)
+        recall = self.card("bank A's table (from before)", M(r"\mu = 4,\dots,8 \qquad \pi = 1,\dots,5 \qquad \hat\beta = 1", size=36))
+        recall.move_to(UP * 1.8)
+        st = Table([["t", r"\mu", r"\pi"]] + [[str(i + 1), str(MU[i]), str(PA[i])] for i in range(5)],
+                   widths=[0.7, 0.9, 0.9], row_h=0.5, size=32, head_size=28)
+        st.move_to(LEFT * 5.1 + DOWN * 1.55)
+        self.until("back"); self.play(FadeIn(recall), FadeIn(st), run_time=0.6); self.point(recall)
+        sA = VGroup(T("Story A: money drives prices", 26, ACCENT),
+                    VGroup(T("government prints money", 22), M(r"\Rightarrow \mu = 4,\dots,8", size=32),
+                           M(r"\Rightarrow \pi = \mu - 3", size=32)).arrange(RIGHT, buff=0.2)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        sA.move_to(UP * 0.5).align_to(LEFT * 3.2, LEFT)
+        self.until("Story"); self.play(FadeIn(sA[0]), run_time=0.4)
+        self.until("prints"); self.play(FadeIn(sA[1][0]), run_time=0.4); self.point(sA[1][0])
+        self.until("outside"); self.play(FadeIn(sA[1][1]), run_time=0.4); self.point(sA[1][1], inputs=[st.column(1, range(1, 6))])
+        self.until("prices"); self.play(FadeIn(sA[1][2]), run_time=0.4); self.point(sA[1][2], inputs=[st.column(2, range(1, 6))])
+        self.hold()
+
+        # ---- 10. story B: accommodation ----
+        self.unpoint()
+        self.play(*self.step(10), run_time=0.3)
+        sB = VGroup(T("Story B: money follows the economy", 26, WARM),
+                    VGroup(T("wages, oil", 22), M(r"\Rightarrow \pi = 1,\dots,5", size=32),
+                           M(r"\Rightarrow \mu = \pi + 3", size=32)).arrange(RIGHT, buff=0.2)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        sB.next_to(sA, DOWN, buff=0.45).align_to(sA, LEFT)
+        self.until("Story"); self.play(FadeIn(sB[0]), run_time=0.4)
+        self.until("wages"); self.play(FadeIn(sB[1][0]), run_time=0.4); self.point(sB[1][0])
+        self.until("one"); self.play(FadeIn(sB[1][1]), run_time=0.4); self.point(sB[1][1], inputs=[st.column(2, range(1, 6))])
+        acc = T("the bank accommodates", 20, SOFT).next_to(sB[1][2], DOWN, buff=0.12)
+        self.until("accommodates"); self.play(FadeIn(sB[1][2]), FadeIn(acc), run_time=0.4); self.point(sB[1][2])
+        self.until("same"); self.point(st, inputs=[sB[1][1], sB[1][2]])
+        self.hold()
+
+        # ---- 11. exogenous vs endogenous ----
+        self.unpoint()
+        self.play(*self.step(11), run_time=0.3)
+        exo = T("μ exogenous", 24, ACCENT).next_to(sA[0], RIGHT, buff=0.5)
+        endo = T("μ endogenous", 24, WARM).next_to(sB[0], RIGHT, buff=0.5)
+        exo.align_to(endo, LEFT)
+        self.until("exogenous"); self.play(FadeIn(exo), run_time=0.4); self.point(exo)
+        self.until("endogenous"); self.play(FadeIn(endo), run_time=0.4); self.point(endo)
+        same = M(r"\text{both: } \rho = 1, \ \hat\beta = 1", size=36, color=OK).next_to(acc, DOWN, buff=0.45).align_to(sB, LEFT)
+        self.until("Same"); self.play(FadeIn(same), run_time=0.4); self.point(same, inputs=[st])
+        arrows = VGroup(M(r"\mu \Rightarrow \pi", size=36, color=ACCENT), M(r"\pi \Rightarrow \mu", size=36, color=WARM))
+        arrows.arrange(RIGHT, buff=1.0).next_to(same, RIGHT, buff=0.9)
+        self.until("opposite"); self.play(FadeIn(arrows), run_time=0.4); self.point(arrows)
+        quote = T("Walsh: “equally consistent with the high correlation”", 22, SOFT).next_to(same, DOWN, buff=0.3).align_to(same, LEFT)
+        self.until("Walsh"); self.play(FadeIn(quote), run_time=0.4); self.point(quote)
+        self.hold()
+
+        # ---- 12. payoff ----
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can explain 1.01 → −0.03: policy changed,", 32),
+                     T("not the power of money. And no correlation, however high,", 32),
+                     T("tells you which way the arrow runs.", 32)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        nxt = T("Next: money and output, and who moves first.", 28, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        end.scale_to_fit_width(min(end.width, 12.5)).move_to(DOWN * 0.4)
+        self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

@@ -178,3 +178,9 @@ tidylearning repo (dates in brackets are from there); add new ones here.
   after 5 s (the video check found 0 lab videos). `part1-01-money-video.mjs` now goes to about:blank and waits for readyState complete.
 - `quarto render <page>` while the preview server runs failed twice with NotFound on `site_libs/…`: just render again and check
   "Output created" and the new text in `_site`.
+
+## Added 2026-12-18 (1.1 s7)
+- With 8 clips on a page, the video check's 7th clip sometimes "played 0" (Chrome's 6 connections per host still held by tested clips).
+  `part1-01-money-video.mjs` now empties each clip's `src` after testing it. Real pages are fine: `preload="metadata"`.
+- A server left on 4410 by an earlier session makes `serve.mjs 4410` exit with EADDRINUSE; check what it serves (curl a new page) before using it.
+- `quarto render` of the note while preview runs failed once with "readfile … .html NotFound": just render again.
