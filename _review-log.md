@@ -254,7 +254,7 @@ Entry format (newest at the bottom):
 - Evidence: Mankiw PDF 440 (printed 400) states the assumption; the note's text and the clip (step 5) omit it.
 - Confidence: low
 - Suggested fix: add one clause ("they expect output at its natural level, so their output term is zero").
-- Tier 2: Opus 5.5, 2026-12-18. Confirmed: Mankiw PDF 440 (printed p. 400) assumes sticky firms expect output at its natural level, so a(EY − EȲ) = 0 and p = EP. Note 2.4 now states the assumption with the cite; lab g2-derive intro gets the same clause. Clip step 5 left as is (compressed but not wrong). Commit: see Review: tier 2 for 1.2 s1.
+- Tier 2: Opus 5.5, 2026-12-18. Confirmed: Mankiw PDF 440 (printed p. 400) assumes sticky firms expect output at its natural level, so a(EY − EȲ) = 0 and p = EP. Note 2.4 now states the assumption with the cite; lab g2-derive intro gets the same clause. Clip step 5 left as is (compressed but not wrong). Commit: 93ed81a.
 
 ### R31 · 2026-12-18 · 1.2 lab g1-predict, option messages · status: rejected
 - Where: site/sergio/01-evidence/lab/02-money-output.qmd, g1-predict (option 2 message)
@@ -270,4 +270,4 @@ Entry format (newest at the bottom):
 - Evidence: no [@walsh2017, ...] on that sentence; Walsh ch. 1 (the part read for 1.2) does not use x_t.
 - Confidence: medium
 - Suggested fix: cite the chapter and page where Walsh defines x_t, or drop the sentence.
-- Tier 2: Opus 5.5, 2026-12-18. Verified: Walsh ch. 8 defines the output gap x_t = ŷ_t − ŷ_t^f (relative to flexible-price output, as in the note) in eq. 8.31, PDF 357 = printed p. 331. Sentence now cites [@walsh2017, ch. 8, p. 331, eq. 8.31] and says "in the New Keynesian model" instead of "later in the book". Commit: see Review: tier 2 for 1.2 s1.
+- Tier 2: Opus 5.5, 2026-12-18. Verified: Walsh ch. 8 defines the output gap x_t = ŷ_t − ŷ_t^f (relative to flexible-price output, as in the note) in eq. 8.31, PDF 357 = printed p. 331. Sentence now cites [@walsh2017, ch. 8, p. 331, eq. 8.31] and says "in the New Keynesian model" instead of "later in the book". Commit: 93ed81a.
