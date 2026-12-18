@@ -1948,7 +1948,7 @@ line is the one that makes the **sum of squared errors** as small as possible; s
 :::
 
 **Try three lines by hand.** Take section 6's five countries (illustrative): $\mu$ = 2, 4, 6, 8, 10 and $\pi$ = 1, 2, 4, 5, 8, with averages
-$\bar\mu = 6$ and $\bar\pi = 4$. Every line we try passes through the point of averages (6, 4) (the next step shows why the best line must),
+$\bar\mu = 6$ and $\bar\pi = 4$. Every line we try passes through the point of averages (6, 4) (step 9.2 shows why the best line must),
 so a line is fixed by its slope $b$: it predicts $\pi = 4 + b(\mu - 6)$. With $b = 1$ the line predicts 0, 2, 4, 6, 8, and the errors are
 $1 - 0 = 1$, $2 - 2 = 0$, $0$, $5 - 6 = -1$ and $0$.
 
@@ -1964,7 +1964,7 @@ $1 - 0 = 1$, $2 - 2 = 0$, $0$, $5 - 6 = -1$ and $0$.
 [Illustrative (section 6's table, one row per country). The last three columns are the errors for each slope $b$:
 error $= (\pi_i - \bar\pi) - b\,(\mu_i - \bar\mu)$. SSE, the sum of squared errors, is $\sum_i \text{error}_i^2$.]{.small}
 
-Slopes 0.7 and 1 do equally badly (2.00); 0.85 does better (1.10). No other slope beats 0.85, as the derivation below shows.
+Slopes 0.7 and 1 do equally badly (2.00); 0.85 does better (1.10). No other slope beats 0.85, as the derivation in step 9.2 shows.
 
 ::: {.numq answer="2" tol="0.001"}
 Check the $b = 1$ column: the errors are 1, 0, 0, −1, 0. What is their sum of squares?
@@ -1974,6 +1974,10 @@ $1^2 + 0^2 + 0^2 + (-1)^2 + 0^2 = 1 + 1 = $ **2**. Not 0: that is the plain sum,
 That cancelling is exactly why least squares squares the errors first.
 :::
 :::
+:::::
+
+::::: {.step}
+### 9.2 Why 0.85 is best: the slope formula {#slope-formula}
 
 **The derivation.** Now find the best line in general, for any data $(\mu_i, \pi_i)$, $i = 1, \dots, N$. A line is $\pi = a + b\mu$ with an
 **intercept** $a$ (its height where $\mu = 0$) and a slope $b$. The sum of squared errors is a function of the two numbers we choose
@@ -1999,10 +2003,10 @@ $$ {#eq-ols-intercept}
 
 (second line: divide by $-2$ and add up term by term, $\sum_i a = Na$; third line: divide by $N$, and $\sum_i \pi_i / N = \bar\pi$). This is
 Verbeek's eq. 2.15 [@verbeek2017, ch. 2, p. 10]. It says the best line passes through the **point of averages**: at $\mu = \bar\mu$ it predicts
-$a + b\bar\mu = \bar\pi$. That is why every line in the table went through (6, 4).
+$a + b\bar\mu = \bar\pi$. That is why every line in 9.1's table went through (6, 4).
 
 *Step 2, the slope.* Put $a = \bar\pi - b\bar\mu$ back into the error: $\pi_i - (\bar\pi - b\bar\mu) - b\mu_i = (\pi_i - \bar\pi) - b(\mu_i - \bar\mu)$.
-Each error is now a deviation of inflation minus $b$ times a deviation of money growth, exactly the table's columns. Expand the square
+Each error is now a deviation of inflation minus $b$ times a deviation of money growth, exactly the columns of 9.1's table. Expand the square
 $(x - by)^2 = x^2 - 2bxy + b^2y^2$ and add up:
 
 $$
@@ -2024,7 +2028,7 @@ $$
 $$ {#eq-slope}
 
 This is Verbeek's eq. 2.16 [@verbeek2017, ch. 2, p. 10]. The second derivative, $2\sum_i(\mu_i - \bar\mu)^2$, is positive, so this is a
-minimum, not a maximum. Check with the table: for these data $S(b) = 30 - 68b + 40b^2$ (sums 30, 34 and 40, see below), so
+minimum, not a maximum. Check with 9.1's table: for these data $S(b) = 30 - 68b + 40b^2$ (sums 30, 34 and 40, see below), so
 $S(0.85) = 30 - 57.8 + 28.9 = 1.1$ and $S(0.7) = S(1) = 2.0$, the table's last row.
 
 **Each part of @eq-slope.** The numerator is the **sum of products** of the deviations, the same co-movement sum as in the correlation
@@ -2080,7 +2084,7 @@ line can have $\rho = 1$ with $\hat\beta = 0.2$. The five countries show both di
 :::::
 
 ::::: {.step}
-### 9.2 Sargent and Surico: the slope falls from 1 to 0 {#sargent-surico}
+### 9.3 Sargent and Surico: the slope falls from 1 to 0 {#sargent-surico}
 
 ::: {.callout-note}
 ## Basics: the central bank and monetary policy
@@ -2091,18 +2095,11 @@ line can have $\rho = 1$ with $\hat\beta = 0.2$. The five countries show both di
   It picks a target rate and buys or sells bonds until the market rate hits it [@mankiw2013, ch. 15, p. 435].
 - **Responding to inflation:** "when inflation heats up, the federal funds rate should rise" [@mankiw2013, ch. 15, p. 435]. A higher rate
   means less money and, eventually, less spending and lower inflation.
-- A side effect matters here: a bank that **targets an interest rate** supplies whatever money people want to hold at that rate. If people
-  want more money (velocity falls), the money stock grows faster, without any push on prices.
 
-| a central bank that… | money growth | inflation |
-|---|---|---|
-| lets money growth drift for years | moves first | follows it |
-| raises rates whenever inflation rises | follows money demand | stays stable |
-
-[After @mankiw2013 [ch. 4, p. 85; ch. 15, p. 435] and @walsh2017 [ch. 1, p. 2].]{.small}
+[After @mankiw2013 [ch. 4, p. 85; ch. 15, p. 435].]{.small}
 :::
 
-**The finding.** @sargent2011 regressed filtered US inflation on filtered money growth (the slope of section 9.1, after the filter of section 8),
+**The finding.** @sargent2011 regressed filtered US inflation on filtered money growth (the slope of sections 9.1–9.2, after the filter of section 8),
 in two periods [@walsh2017, ch. 1, p. 2]:
 
 | sample | slope $\hat\beta$ | reading |
@@ -2131,10 +2128,21 @@ down "when the monetary authority responds more strongly to inflation". $MV = PY
 isn't their story either; the next step shows that policy alone is enough.
 :::
 :::
+
+**How policy can do this.** A bank that **targets an interest rate** supplies whatever money people want to hold at that rate. If people
+want more money (velocity falls), the money stock grows faster, without any push on prices. So the two kinds of bank leave different
+footprints in the data:
+
+| a central bank that… | money growth | inflation |
+|---|---|---|
+| lets money growth drift for years | moves first | follows it |
+| raises rates whenever inflation rises | follows money demand | stays stable |
+
+[After @mankiw2013 [ch. 15, p. 435] and @walsh2017 [ch. 1, p. 2].]{.small}
 :::::
 
 ::::: {.step}
-### 9.3 Two central banks, five years each, by hand {#two-banks}
+### 9.4 Two central banks, five years each, by hand {#two-banks}
 
 **The setup.** Two made-up economies, five years each, long-run (filtered) numbers, illustrative. Real growth is $g = 3$ every year in both.
 Money growth is **the same** in both: 4, 5, 6, 7, 8. Only the central banks differ.
@@ -2142,7 +2150,7 @@ Money growth is **the same** in both: 4, 5, 6, 7, 8. Only the central banks diff
 - **Bank A lets money growth drift.** The extra money is more than people want to hold, so it pushes up prices; velocity stays put,
   $\Delta \ln V = 0$. This is the 1960–1983 kind of bank.
 - **Bank B keeps inflation near 2.** Money growth rises because people want to hold more money (velocity falls), and an interest-rate-setting bank
-  supplies it (section 9.2's Basics). Inflation stays in a narrow band, 1 to 3. This is the post-1984 kind of bank.
+  supplies it (section 9.3). Inflation stays in a narrow band, 1 to 3. This is the post-1984 kind of bank.
 
 Both obey the identity of section 5, $\pi = \mu + \Delta\ln V - g$, in every year, so $\Delta\ln V = \pi - \mu + g$:
 
@@ -2288,10 +2296,10 @@ When **both** are endogenous, they can move together because something else move
 **Is money growth exogenous?** It would be if the central bank set it regardless of the economy, say printing money to pay the government's bills.
 Walsh's answer is no: "Money growth is not an exogenous variable; it depends on the actions of the central bank as well as the actions of the
 private sector" (banks lending, households choosing how much money to hold). "Inflation is also not exogenous" [@walsh2017, ch. 1, p. 2]. Bank B of
-section 9.3 is an example: its money growth was the money people chose to hold, an output of the economy, not an input.
+section 9.4 is an example: its money growth was the money people chose to hold, an output of the economy, not an input.
 
 ::: {.mcq answer="3"}
-In section 9.3, bank B supplies whatever money people want to hold while it keeps inflation near 2. Under bank B, money growth is…
+In section 9.4, bank B supplies whatever money people want to hold while it keeps inflation near 2. Under bank B, money growth is…
 
 - exogenous: the central bank chooses it
 - exogenous: it is fixed at 4, 5, 6, 7, 8 from outside
@@ -2307,7 +2315,7 @@ more money (velocity fell by 2 or 3 points), money growth rose. It is an output 
 ::::: {.step}
 ### 10.2 Two stories, one table {#two-stories}
 
-Take bank A's table from section 9.3: $\mu$ = 4, 5, 6, 7, 8 and $\pi$ = 1, 2, 3, 4, 5, with $g = 3$ and $\Delta\ln V = 0$, slope 1 and correlation 1.
+Take bank A's table from section 9.4: $\mu$ = 4, 5, 6, 7, 8 and $\pi$ = 1, 2, 3, 4, 5, with $g = 3$ and $\Delta\ln V = 0$, slope 1 and correlation 1.
 Two different economies can produce exactly these numbers [@walsh2017, ch. 1, p. 2].
 
 **Story A: money drives prices.** The government finances its spending by printing money, so money growth is set from outside: 4, 5, 6, 7, 8.
@@ -2331,7 +2339,7 @@ then $\pi \Rightarrow \mu$.
 The data are the same pairs, (4, 1), (5, 2), …, (8, 5), so the correlation (1) and the slope (1) are the same. Story A would justify reading the
 correlation as "money growth causes inflation, one-for-one". Story B is, in Walsh's words, "equally consistent with the high correlation"
 [@walsh2017, ch. 1, p. 2]. Because both variables are endogenous, their correlation "depends on the types of disturbances affecting the economy as
-well as on changes in policy" [@walsh2017, ch. 1, p. 2]; section 9.3 changed the policy and the slope went from 1 to 0.
+well as on changes in policy" [@walsh2017, ch. 1, p. 2]; section 9.4 changed the policy and the slope went from 1 to 0.
 
 ::: {.mcq answer="2"}
 Which statement is the correct takeaway from the 0.92–0.96 correlation?

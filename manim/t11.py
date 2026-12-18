@@ -2509,7 +2509,7 @@ class Policy(Lesson):
         self.until("Story"); self.play(FadeIn(sB[0]), run_time=0.4)
         self.until("wages"); self.play(FadeIn(sB[1][0]), run_time=0.4); self.point(sB[1][0])
         self.until("one"); self.play(FadeIn(sB[1][1]), run_time=0.4); self.point(sB[1][1], inputs=[st.column(2, range(1, 6))])
-        acc = T("the bank accommodates", 20, SOFT).next_to(sB[1][2], DOWN, buff=0.12)
+        acc = T("the bank accommodates", 20, SOFT).next_to(sB[1][2], DOWN, buff=0.3)
         self.until("accommodates"); self.play(FadeIn(sB[1][2]), FadeIn(acc), run_time=0.4); self.point(sB[1][2])
         self.until("same"); self.point(st, inputs=[sB[1][1], sB[1][2]])
         self.hold()
