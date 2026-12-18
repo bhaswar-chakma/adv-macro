@@ -208,42 +208,42 @@ Entry format (newest at the bottom):
 - Suggested fix: replace option 3 with a plausible misreading, e.g. "Money growth is measured badly in the US".
 - Tier 2: Opus 5.5, 2026-12-18: confirmed. Option 3 now "Quarterly US money growth is measured badly, so the 0.21 is measurement error" (a real alternative reading), and the explain answers it from the page itself: the next step's seven quarters are measured exactly and still give ρ = 0.19. Key unchanged (2); note checker walks every option.
 
-### R25 · 2026-12-18 · 1.1 note 9.1 (one reveal step) · status: open
+### R25 · 2026-12-18 · 1.1 note 9.1 (one reveal step) · status: fixed (bd17af4)
 - Where: site/sergio/01-evidence/01-money-inflation.qmd, step "9.1 A second summary number: the regression slope" (lines ~1921-2080)
 - Suspicion: cognitive load in one step: a Basics box, a three-slope SSE table, a numq, the full two-step least-squares derivation with three numbered equations, a second table, a numq, slope versus correlation, a Math/Economics table and a common-mistake box, all behind one Continue (same pattern as R5, R23). Two ideas: what the best line is (table + SSE) and how the formula is derived and read.
 - Evidence: step length about 160 lines, the longest in section 9-10; 9.2 to 10.2 are 50-120 lines each.
 - Confidence: low
 - Suggested fix: split after the first numq: "9.1 Fitting a line by trial" and "9.1b The slope formula and what it says".
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18: confirmed (same pattern as R5, R23): one Continue revealed the Basics box, the SSE table and numq, then the whole least-squares derivation, the sums table, a second numq, slope versus correlation, the Math/Economics table and the mistake box: two ideas. Split into two reveal steps: 9.1 keeps the trial lines up to the first numq (#slope); new 9.2 Why 0.85 is best: the slope formula {#slope-formula} holds the derivation onward. Sargent–Surico → 9.3, two central banks → 9.4; the in-page references (sections 9.1–9.2, 9.3, 9.4 ×4) and "the table" → "9.1's table" (×3) updated. No other page refers to these numbers (glossary, lecture and lab link #policy/#slope only). No content added. Note checker step pin 30 → 31.
 
-### R26 · 2026-12-18 · 1.1 note 9.1, "Try three lines by hand" · status: open
+### R26 · 2026-12-18 · 1.1 note 9.1, "Try three lines by hand" · status: fixed (bd17af4)
 - Where: note 9.1, sentence "Every line we try passes through the point of averages (6, 4) (the next step shows why the best line must)"
 - Suspicion: the reason (eq. ols-intercept, "Step 1, the intercept") is in the same reveal step, further down, not in "the next step"; a reader may wait for the next Continue. Also the table asserts that lines through (6, 4) are the only ones tried before the learner knows why, which the derivation then justifies.
 - Evidence: the 9.1 step closes at the common-mistake box; the derivation sits inside it.
 - Confidence: low
 - Suggested fix: "(the derivation below shows why the best line must)".
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18: confirmed: the derivation sat in the same reveal step. After the R25 split it is the next step, and the sentence now names it: "(step 9.2 shows why the best line must)"; likewise "as the derivation in step 9.2 shows". Lines through (6, 4) before the proof is fine: the sentence flags it as a promise kept in 9.2.
 
-### R27 · 2026-12-18 · 1.1 lab lesson 9, screen g9-stories · status: open
+### R27 · 2026-12-18 · 1.1 lab lesson 9, screen g9-stories · status: fixed (bd17af4)
 - Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g9-stories ("Does money cause inflation?")
 - Suspicion: the task sorts statements into "A: money drives prices" / "B: money follows the economy", but stories A and B are only set out on the previous screen (g9-two); this screen defines exogenous/endogenous but not the stories (rule: every screen stands on its own). The sorting also gives away what g9-two's answer line already stated.
 - Evidence: reading both screens; g9-stories text has no statement of A and B.
 - Confidence: low
 - Suggested fix: add one line restating the two stories (A: government prints money, μ first; B: wages and oil push π, bank supplies the money) on g9-stories.
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18: confirmed: g9-stories names the categories but not the stories, so it leans on g9-two (rule: every screen stands on its own). Added two lines restating bank A's table and stories A and B. That does make the first two items easy; they are warm-ups, and the screen's real test (exogenous → A, endogenous → B) is unchanged. Also fixed the success message "Both stories fit a 0.95 correlation": no 0.95 appears in lesson 9 (bank A's table has correlation 1, slope 1), now "Both stories fit bank A's table (correlation 1, slope 1)".
 
-### R28 · 2026-12-18 · 1.1 note 9.2 Predict mcq · status: open
+### R28 · 2026-12-18 · 1.1 note 9.2 Predict mcq · status: fixed (bd17af4)
 - Where: note 9.2, Basics box "the central bank and monetary policy" followed by the Predict mcq ("After 1984 ... most likely reason?")
 - Suspicion: the Basics box right above states the answer (a bank that targets an interest rate supplies the money people want, so money grows without pushing prices; the table row "raises rates whenever inflation rises | follows money demand | stays stable"), so the Predict is answered by the box, not by reasoning (rule: predict sits above the answer it reveals).
 - Evidence: reading order in the 9.2 step: Basics, finding table, Predict; option 2 repeats the box's wording.
 - Confidence: low
 - Suggested fix: move the Predict above the Basics box, or drop the "side effect" bullet and the table from the box and keep them for 9.3.
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18: confirmed: the box's "side effect" bullet and its table row ("raises rates whenever inflation rises | follows money demand | stays stable") state option 2 almost word for word. Kept the three bullets the Predict needs (what a central bank is, the rate instrument, "when inflation heats up" the rate rises) and moved the side-effect paragraph and the table, unchanged, below the Predict as "How policy can do this"; the box's cite drops Walsh (it moved with the table). 9.4's "section 9.2's Basics" now says "section 9.3". The lab's g9-ss is a recall question after g9-cb teaches the idea, not a Predict, so it stays.
 
-### R29 · 2026-12-18 · 1.1 clip C7 t11-policy, step 10 (frame at 185 s) · status: open
+### R29 · 2026-12-18 · 1.1 clip C7 t11-policy, step 10 (frame at 185 s) · status: fixed (bd17af4)
 - Where: manim/t11.py scene Policy step 10; frame at 185 s
 - Suspicion: the grey label "the bank accommodates" sits directly under the gold box around "⇒ μ = π + 3" with almost no gap (box edge touches the label's top).
 - Evidence: 1920 x 1080 frame at 185 s, crop around the Story B line: box bottom edge and the label's cap height are a few pixels apart; no overlap.
 - Confidence: low
 - Suggested fix: move the label down by about 0.1 or shorten the box; re-render step 10 only.
-- Tier 2:
+- Tier 2: Opus 5.5, 2026-12-18: confirmed, and worse than logged: at full resolution the box's bottom stroke covers the tops of "bank" and "accommodates" (crop at 185 s). Label buff 0.12 → 0.3 in manim/t11.py Policy step 10; "both: ρ = 1" and the Walsh quote in step 11 sit below it and moved down with it (frame at 206 s: no overlap, inside the frame). Re-rendered, narrated, remuxed (poster 11 s, step 1, unchanged): same audio files, cue times within 0.05 s, 225.6 s, peak −1.39 dB, the same 1-s gaps (step changes and the 3-s countdown) as the old clip.
