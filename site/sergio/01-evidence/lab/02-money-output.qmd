@@ -1,0 +1,475 @@
+---
+title: "Lab 1.2: Money, output and the Phillips curve"
+subtitle: "A hands-on version of note 1.2, in short lessons (more lessons come as the note grows)."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.2](../lecture/02-money-output.qmd) (the narrated clips), then this lab, then the full written note, [1.2 Money, output and the Phillips curve](../02-money-output.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, sortItems, clickOrder, dataTable} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Output and the gap" gate="g1-predict"}
+### Predict first
+
+The central bank raises the money supply by **5%, once and for all**. Velocity (how often each euro is spent) stays the same.
+
+[What do you expect to happen?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Prices rise 5% at once; output never moves", msg: "That's the long run. In the short run many prices are slow to change. Let's see what that does."},
+  {label: "Output rises 5% for good", msg: "Let's see. Output does rise at first, but in the long run output is set by labour, capital and technology, not by money."},
+  {label: "At first output rises and prices rise by less than 5%; later output returns to normal and prices end up 5% higher", ok: true, msg: "That's the standard view, and the slides': money moves output in the short run, only prices in the long run. These two lessons build it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-natural"}
+### Natural output
+
+Real GDP $Y_t$ goes up and down. Economists compare it with **natural output** $\bar Y_t$ ("Y-bar"): the output the economy would produce if all
+prices and wages were flexible. The slides also call it potential, full-employment or flexible-price output [@lagoa2025, slide 16].
+
+[What determines natural output?]{.task}
+
+```{ojs}
+choice("g1-natural", [
+  {label: "The money supply", msg: "Natural output is what flexible prices would give, and with flexible prices money only moves prices. Think about what produces goods."},
+  {label: "Capital, labour and technology", ok: true, msg: "Yes: the economy's resources and how well it uses them."},
+  {label: "The price level", msg: "With flexible prices, output doesn't depend on the price level at all. What actually produces the goods?"}
+], {explain: "<b>Capital, labour and technology</b>: natural output doesn't depend on money or prices."})
+```
+
+::: {.after}
+Natural output depends on capital, labour and technology [@mankiw2013, ch. 10, p. 288]. Because they grow, $\bar Y_t$ grows too, about 3% a year in the US [@mankiw2013, ch. 10, p. 278].
+:::
+::::
+
+:::: {.screen lesson="1" gate="g1-gap"}
+### Boom or slump?
+
+The **output gap** is how far output is from natural output, in percent: positive in a **boom** (output above normal), negative in a **slump**.
+Illustrative quarters, € billion:
+
+```{ojs}
+dataTable(["quarter", "Yₜ", "Ȳₜ", "% gap"], [[1, 1000, 1000, 0], [2, 1030, 1000, 3], [3, 985, 1000, -1.5]])
+```
+<small>% gap = (Yₜ − Ȳₜ)/Ȳₜ × 100.</small>
+
+[In which quarter is the economy in a slump?]{.task}
+
+```{ojs}
+choice("g1-gap", [
+  {label: "Quarter 1", msg: "In quarter 1 output equals natural output: the gap is 0, neither boom nor slump."},
+  {label: "Quarter 2", msg: "Quarter 2 has output above natural (gap +3): that's a boom."},
+  {label: "Quarter 3", ok: true, msg: "Yes: 985 is below 1000, a gap of −1.5%."}
+], {explain: "<b>Quarter 3</b>: output 985 is below natural output 1000, a negative gap."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-log"}
+### The gap in logs
+
+The slides measure the gap in **logs**: $x_t = 100(\ln Y_t - \ln \bar Y_t)$, in log points. Since $\ln Y - \ln \bar Y = \ln(Y/\bar Y)$, and
+$\ln(1 + r) \approx r$ for small $r$ (topic 1.1), it's almost the percentage gap.
+
+Output is **980**, natural output **1000**.
+
+[What is the output gap xₜ in log points? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g1-log", -2.02, 0.01, {
+  hints: [[(x) => Math.abs(x - (-2)) < 0.001, "−2 is the percentage gap. In logs: 100 × ln(980/1000) = 100 × ln 0.98."],
+          [(x) => Math.abs(x - 2.02) < 0.01, "Right size, wrong sign: output is below natural, so the gap is negative."],
+          [(x) => Math.abs(x - (-0.0202)) < 0.0005, "That's ln 0.98 itself. Multiply by 100 for log points."]],
+  hint: "xₜ = 100 × (ln 980 − ln 1000) = 100 × ln 0.98.",
+  explain: "100 × ln(980/1000) = 100 × (−0.0202) = <b>−2.02</b>.",
+  ok: "xₜ = 100 ln 0.98 = −2.02: a slump of about 2%."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-urate"}
+### The unemployment rate
+
+The **labour force** is the employed plus the unemployed (people without a job who are looking for one). The **unemployment rate** is the share
+of the labour force that is unemployed [@mankiw2013, ch. 2, p. 37]:
+
+$$u = \frac{U}{E + U} \times 100$$
+
+with $U$ the unemployed and $E$ the employed.
+
+```{ojs}
+dataTable(["employed (m)", "unemployed (m)"], [[285, 15]])
+```
+
+[What is the unemployment rate, in %?]{.task}
+
+```{ojs}
+numberBox("g1-urate", 5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 5.26) < 0.01, "You divided by the employed only (15/285). Divide by the whole labour force, 285 + 15."],
+          [(x) => Math.abs(x - 0.05) < 0.001, "0.05 is the fraction. Multiply by 100."]],
+  hint: "u = 15 / (285 + 15) × 100.",
+  explain: "Labour force = 285 + 15 = 300; u = 15/300 × 100 = <b>5%</b>.",
+  ok: "u = 15/300 × 100 = 5%."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-okun"}
+### Okun's law
+
+Employed workers produce, unemployed ones don't. In US data [@mankiw2013, ch. 10, p. 278]:
+
+$$\%\Delta Y = 3\% - 2 \times \Delta u$$
+
+3% is "normal" growth; each point rise in the unemployment rate $u$ costs about 2 points of growth. Example: $u$ from 5% to 7% gives
+$3 - 2 \times 2 = -1\%$.
+
+[The unemployment rate falls from 6% to 4.5%. How fast does real GDP grow, in %?]{.task}
+
+```{ojs}
+numberBox("g1-okun", 6, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 0) < 0.01, "Watch the sign: Δu = 4.5 − 6 = −1.5, and −2 × (−1.5) = +3."],
+          [(x) => Math.abs(x - 3) < 0.01, "3% is growth with unchanged unemployment. Here Δu = −1.5 adds −2 × (−1.5)."],
+          [(x) => Math.abs(x - 4.5) < 0.01, "4.5 is the new unemployment rate. Use Δu = 4.5 − 6 in 3 − 2 × Δu."]],
+  hint: "Δu = 4.5 − 6 = −1.5. Growth = 3 − 2 × (−1.5).",
+  explain: "Δu = −1.5; 3 − 2 × (−1.5) = 3 + 3 = <b>6%</b>.",
+  ok: "3 − 2 × (−1.5) = 6%: falling unemployment goes with fast growth."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-link"}
+### Two views of one event
+
+Okun's law ties output to unemployment. The slides talk about output on one slide and unemployment on the next [@lagoa2025, slides 7–8].
+
+[When output is **above** its natural level, the unemployment rate is …]{.task}
+
+```{ojs}
+choice("g1-link", [
+  {label: "above its natural rate", msg: "More output needs more workers, so fewer people are unemployed."},
+  {label: "below its natural rate", ok: true, msg: "Yes: a boom means more people working. So 'output and inflation move together' is the same as 'unemployment and inflation move in opposite directions': the Phillips curve."},
+  {label: "at its natural rate, whatever output does", msg: "The natural rate goes with natural output. Away from it, unemployment moves against output (Okun)."}
+], {explain: "<b>Below its natural rate</b>: high output, low unemployment."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Natural output Ȳ: output with flexible prices, set by capital, labour and technology, not by money.",
+  "Output gap xₜ = 100(ln Yₜ − ln Ȳₜ): positive in a boom, negative in a slump (980 vs 1000: −2.02).",
+  "Unemployment rate u = unemployed / labour force × 100 (15/300 = 5%).",
+  "Okun's law: %ΔY = 3% − 2 × Δu, so output above natural means unemployment below natural."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Where does money go?" gate="g2-neutral"}
+### Neutral in the long run
+
+**Monetary neutrality**: money affects only nominal variables (prices, wages), not real ones (output, jobs). Most economists think it holds in the
+**long run** [@mankiw2013, ch. 10, p. 281].
+
+[In the long run, the central bank cuts the money supply by 5%. What happens?]{.task}
+
+```{ojs}
+choice("g2-neutral", [
+  {label: "All prices and wages fall 5%; output and employment stay the same", ok: true, msg: "Yes: that's neutrality, Mankiw's own example."},
+  {label: "Output falls 5%; prices stay the same", msg: "That's the extreme short run, when prices are stuck. In the long run prices adjust fully."},
+  {label: "Nothing changes", msg: "Nominal variables do change: with 5% less money, prices fall 5%. Only real ones stay put."}
+], {explain: "<b>Prices and wages fall 5%, output unchanged</b>: money is neutral in the long run."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-sticky"}
+### Sticky prices
+
+In the short run many prices are **sticky**: set earlier and slow to change (menus, catalogues, wage contracts) [@mankiw2013, ch. 10, p. 281].
+Alan Blinder asked US firm managers how often they change their prices [@mankiw2013, ch. 10, p. 282]: about 10% did so more than once a week,
+about 10% less than once a year.
+
+[How often did the typical firm change its prices?]{.task}
+
+```{ojs}
+choice("g2-sticky", [
+  {label: "Every day", msg: "Only a small share of firms change prices that often. The typical firm is much slower."},
+  {label: "Once or twice a year", ok: true, msg: "Yes. So in a given quarter most prices don't move, and output must do some of the adjusting."},
+  {label: "Every five years", msg: "Too slow: only about 10% changed prices less than once a year."}
+], {explain: "<b>Once or twice a year</b>, in Blinder's survey."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ad"}
+### Demand: MV = PY
+
+Fix the money stock $M$ and velocity $V$: then spending $PY = MV$ is fixed, so a higher price level $P$ means less output $Y$. These pairs form
+the **aggregate demand curve** [@mankiw2013, ch. 10, p. 286]. Illustrative: $M = 400$, $V = 3$.
+
+```{ojs}
+dataTable(["P", "Y = MV/P"], [[10, 120], [12, 100], [15, "?"]])
+```
+
+[What output does demand give at P = 15?]{.task}
+
+```{ojs}
+numberBox("g2-ad", 80, 0.01, {
+  hints: [[(x) => Math.abs(x - 1200) < 0.01, "1200 is spending, MV = 400 × 3. Divide by the price level, 15."],
+          [(x) => Math.abs(x - 26.67) < 0.01, "You divided 400 by 15. Spending is M × V = 1200."]],
+  hint: "Y = MV/P = 400 × 3 / 15.",
+  explain: "400 × 3 = 1200; 1200/15 = <b>80</b>.",
+  ok: "Y = 1200/15 = 80: same spending, higher prices, fewer goods."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-logs"}
+### Demand in log points
+
+In logs, $MV = PY$ becomes $\ln M + \ln V = \ln P + \ln Y$. Measure changes from the start in log points: $m$ (money), $p$ (prices), $x$ (output,
+which starts at natural, so its change is the gap). Velocity fixed:
+
+$$p + x = m$$
+
+Money rises 5 points: $p + x = 5$. The extra money must show up as higher prices or more output.
+
+[If prices rise 1.5 points, how big is the output gap x?]{.task}
+
+```{ojs}
+numberBox("g2-logs", 3.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 6.5) < 0.01, "You added. The two shares add up to 5: x = 5 − 1.5."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "1.5 is the price rise. The gap takes the rest of the 5 points."]],
+  hint: "x = 5 − 1.5.",
+  explain: "p + x = 5, so x = 5 − 1.5 = <b>3.5</b>.",
+  ok: "x = 5 − 1.5 = 3.5 points into output."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-extremes"}
+### Two extremes
+
+Supply decides the split of $p + x = 5$. **Long run:** prices are flexible, output stays at natural, so supply is **vertical** at $x = 0$
+[@mankiw2013, ch. 10, pp. 288–289]. **Extreme short run:** every price is stuck, so supply is **flat** at $p = 0$ [@mankiw2013, ch. 10, p. 290].
+
+[Where do the 5 points go in each case?]{.task}
+
+```{ojs}
+sortItems("g2-extremes", {
+  cats: ["all into prices", "all into output"],
+  items: [
+    {text: "Long run, prices flexible", cat: "all into prices", why: "Output stays at natural (x = 0), so p = 5.", hint: "In the long run output is at its natural level: x = 0."},
+    {text: "All prices stuck", cat: "all into output", why: "p = 0, so x = 5.", hint: "If no price can move, p = 0. Then x = 5."},
+    {text: "Vertical supply at x = 0", cat: "all into prices", why: "x = 0 forces p = 5.", hint: "A vertical line at x = 0 fixes output."},
+    {text: "Flat supply at p = 0", cat: "all into output", why: "p = 0 forces x = 5.", hint: "A flat line at p = 0 fixes prices."}
+  ],
+  ok: "Vertical supply: all into prices (money neutral). Flat supply: all into output. Reality is in between."
+})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-derive"}
+### The sticky-price model
+
+Mankiw's sticky-price model [@mankiw2013, ch. 14, pp. 399–400]: a share $s$ of firms set prices in advance at the expected price level $EP$; the
+rest set $P + a(Y - \bar Y)$, more when output is high. The price level averages the two:
+
+$$\begin{aligned} P &= s\,EP \\ &\quad + (1-s)[P + a(Y - \bar Y)] \end{aligned}$$
+
+[Click the steps that solve this for P, in order.]{.task}
+
+```{ojs}
+clickOrder("g2-derive", {
+  items: [
+    {label: "Divide by s: P = EP + [(1 − s)a/s](Y − Ȳ)", hint: "Dividing comes last, once P is alone on the left with coefficient s."},
+    {label: "Subtract (1 − s)P from both sides", hint: "Start by collecting the P terms on the left."},
+    {label: "Simplify the left: P − (1 − s)P = sP", hint: "First move (1 − s)P to the left; then simplify."}
+  ],
+  order: ["Subtract (1 − s)P from both sides", "Simplify the left: P − (1 − s)P = sP", "Divide by s: P = EP + [(1 − s)a/s](Y − Ȳ)"],
+  ok: "P = EP + λ(Y − Ȳ) with λ = (1 − s)a/s. In log points: p = Ep + λx, an upward-sloping supply curve.",
+  explain: "Subtract (1 − s)P, simplify to sP, divide by s.",
+  start: "Steps:"})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-phi"}
+### The slope λ
+
+In log points the supply curve is $p = Ep + \lambda x$ with slope $\lambda = (1-s)a/s$ (Greek "lambda"). Few sticky firms (small $s$): steep, close
+to the long run. Many: flat, close to the extreme short run.
+
+Half the firms are sticky, $s = 0.5$, and $a = 1$.
+
+[What is the slope λ?]{.task}
+
+```{ojs}
+numberBox("g2-phi", 1, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.001, "0.5 is (1 − s) × a. Divide by s = 0.5."],
+          [(x) => Math.abs(x - 0.25) < 0.001, "You multiplied by s. λ = (1 − s)a / s: divide."]],
+  hint: "λ = (1 − 0.5) × 1 / 0.5.",
+  explain: "(1 − 0.5) × 1 / 0.5 = 0.5/0.5 = <b>1</b>.",
+  ok: "λ = 0.5/0.5 = 1."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-x1"}
+### Period 1: solve
+
+Firms expected no change, $Ep = 0$. Two equations, two unknowns:
+
+$$\begin{aligned} p + x &= 5 \\ p &= \lambda x = 1 \cdot x \end{aligned}$$
+
+The first line is demand, the second supply with $s = 0.5$, $a = 1$ (so $\lambda = 1$).
+
+[What is the output gap x in period 1?]{.task}
+
+```{ojs}
+numberBox("g2-x1", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "That's the flat-supply case. Here supply is p = x: substitute it into p + x = 5."],
+          [(x) => Math.abs(x - 0) < 0.01, "That's the long run. In period 1, substitute p = x into p + x = 5."]],
+  hint: "Substitute p = x into p + x = 5: 2x = 5.",
+  explain: "x + x = 5, so x = <b>2.5</b> (and p = 2.5).",
+  ok: "2x = 5, x = 2.5 and p = 2.5: half into output, half into prices."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-x2"}
+### Period 2: expectations catch up
+
+Firms notice the price level rose. A simple illustrative rule: sticky firms now expect **last period's** price level, $Ep_2 = p_1$.
+
+```{ojs}
+dataTable(["t", "Epₜ", "xₜ", "pₜ"], [[1, 0, 2.5, 2.5], [2, 2.5, "?", "?"]])
+```
+<small>Demand p + x = 5; supply pₜ = Epₜ + λxₜ with λ = 1 (s = 0.5, a = 1).</small>
+
+[What is the output gap x₂?]{.task}
+
+```{ojs}
+numberBox("g2-x2", 1.25, 0.01, {
+  hints: [[(x) => Math.abs(x - 2.5) < 0.01, "That's period 1. Now supply is p = 2.5 + x: substitute into p + x = 5."],
+          [(x) => Math.abs(x - 3.75) < 0.01, "3.75 is p₂, the price level. The gap is 5 − 3.75."]],
+  hint: "2.5 + x + x = 5, so 2x = 2.5.",
+  explain: "Supply p = 2.5 + x into demand: 2.5 + 2x = 5, x₂ = <b>1.25</b>, p₂ = 3.75.",
+  ok: "x₂ = 1.25, p₂ = 3.75: the gap halved. Each period it shrinks by 1/(1 + λ) = 1/2, towards 0."})
+```
+
+::: {.after}
+Keep going: 0.625, 0.3125, … → 0, and prices → 5. In the long run all the money is in prices, as neutrality says.
+:::
+::::
+
+:::: {.screen lesson="2" gate="g2-slider"}
+### More sticky, more output
+
+With $a = 1$, the period-1 gap is $x_1 = 5/(1 + \lambda)$ with $\lambda = (1-s)/s$. Move the share of sticky firms $s$.
+
+[Set s so that 4 of the 5 points go into output in period 1.]{.task}
+
+```{ojs}
+sliderGate("g2-slider", {label: "Sticky share s", min: 0.1, max: 0.9, step: 0.05, value: 0.5, digits: 2,
+  readout: (s) => { const f = (1 - s) / s, x = 5 / (1 + f); return `λ = ${f.toFixed(2)} · output gap x₁ = <b>${x.toFixed(2)}</b> · prices p₁ = <b>${(5 - x).toFixed(2)}</b>`; },
+  plot: (s) => {
+    const f = (1 - s) / s, x = 5 / (1 + f);
+    return Plot.plot({width: 380, height: 240, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "output gap x", domain: [-0.5, 5.5]}, y: {label: "prices p", domain: [-0.5, 5.5]},
+      marks: [Plot.line([[-0.5, 5.5], [5.5, -0.5]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+              Plot.ruleX([0], {stroke: "currentColor"}),
+              Plot.line(d3.range(-0.5, 5.51, 0.05).map(v => [v, f * v]).filter(d => d[1] >= -0.5 && d[1] <= 5.5), {stroke: "#e8590c", strokeWidth: 2.5}),
+              Plot.dot([[x, 5 - x]], {fill: "#e8590c", r: 6})]});
+  },
+  test: (s) => Math.abs(s - 0.8) < 1e-9,
+  hint: (s) => (5 / (1 + (1 - s) / s) < 4 ? "Output gets less than 4 points: make prices stickier (raise s)." : "Output gets more than 4 points: lower s."),
+  ok: "s = 0.8: λ = 0.25, x₁ = 5/1.25 = 4, p₁ = 1. (With a = 1, x₁ = 5s.) The stickier prices are, the bigger the short-run boom."})
+```
+<small>Blue: demand p + x = 5. Orange: supply p = λx. The dot is period 1.</small>
+::::
+
+:::: {.screen lesson="2" gate="g2-pi"}
+### Output and inflation together
+
+Inflation in period $t$ is the change in the price level: $\pi_t = p_t - p_{t-1}$. With supply $p_t = p_{t-1} + \lambda x_t$, that is
+$\pi_t = \lambda x_t$. The economy with $\lambda = 1$:
+
+```{ojs}
+dataTable(["t", "xₜ", "pₜ", "πₜ"], [[1, 2.5, 2.5, 2.5], [2, 1.25, 3.75, 1.25], [3, 0.625, 4.375, 0.625]])
+```
+
+[How do the output gap and inflation move over these periods?]{.task}
+
+```{ojs}
+choice("g2-pi", [
+  {label: "Together: both high at first, both falling", ok: true, msg: "Yes: πₜ = λxₜ. That's why the slides read an inflation–output correlation as a sign of a money–output link."},
+  {label: "In opposite directions", msg: "Look at the xₜ and πₜ columns: 2.5, 1.25, 0.625 in both. They rise and fall together."},
+  {label: "Not related", msg: "Each πₜ equals λ × xₜ, with λ = 1 here: the columns are identical."}
+], {explain: "<b>Together</b>: πₜ = λxₜ, so inflation is high exactly when the gap is."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-mistake"}
+### A common mistake
+
+A classmate says: "Money is neutral, so a money injection can't affect output." In the economy above, the gap was 2.5, 1.25, 0.625, … → 0.
+
+[Is the classmate right?]{.task}
+
+```{ojs}
+choice("g2-mistake", [
+  {label: "Yes: neutrality means output never moves", msg: "Look at the gap: 2.5, then 1.25. Output did move, for several periods."},
+  {label: "Only for the long run: in the short run sticky prices let money move output", ok: true, msg: "Yes. Neutrality is a long-run property; the mistake is mixing up the horizons."},
+  {label: "No: money raises output for good", msg: "The gap shrinks to 0: in the long run output is back at natural."}
+], {explain: "<b>Only in the long run</b>: the gap goes 2.5, 1.25, … → 0."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: where does extra money go?
+
+A narrated clip (3:05) works through the same steps with **60%** of firms sticky ($s = 0.6$, $a = 1$), so $\lambda = 2/3$.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t12-short-run-poster.jpg" src="../../../media/t12-short-run.mp4">
+Your browser cannot play this video. Narrated clip (3:05), illustrative numbers in log points. Transcript, step by step: (1) Puzzle: the central bank adds 5% more money, once and for all. Where does it go: into higher prices, or into more goods? (2) From topic 1.1, MV = PY. Take logs: ln M + ln V = ln P + ln Y. Velocity stays put and output starts at its natural level, so in log points the price change plus the output gap equals 5: p + x = 5, where x = 100(ln Y − ln Ȳ) is how far output is above natural output. Every split of the 5 points lies on this demand line. (3) Long run: prices are flexible and output is set by labour, capital and technology, so supply is vertical at natural output. The gap is 0 and all 5 points go into prices (x = 0, p = 5). Money is neutral. (4) So money never moves output? In the extreme short run every price is stuck and supply is flat: prices don't move, so all 5 points go into output (x = 5, p = 0). Neither extreme is realistic. (5) Some firms (share s) set prices in advance at the price level they expect; the others are flexible and charge more when output is high. Together: p = Ep + λx, with slope λ = (1 − s)a/s. (6) Pause and predict: 60% of firms are sticky (s = 0.6) and a = 1. How many of the 5 points go into output? (7) λ = 0.4/0.6 = 2/3. Put supply into demand: (2/3)x + x = 5, so x = 3 and p = 2: three points into goods, two into prices. (8) Next period the sticky firms expect the price level of 2, so supply shifts up to p = 2 + (2/3)x. Solving again: the gap is 1.8 and prices reach 3.2. The gap shrank to 60% of 3. (9) Each period the gap shrinks to 60%: 1.08, then 0.648; prices climb to 3.92, then 4.352. In the long run the gap is 0 and prices are up the full 5. (10) Inflation, the change in prices each period: 2, 1.2, 0.72, 0.432. Each is 2/3 of that period's gap (πₜ = pₜ − pₜ₋₁ = (2/3)xₜ): high output goes with high inflation, and both fade together. (11) Now you can say where extra money goes: in the short run into output and prices, in the long run only into prices. Next: inflation and the output gap, the Phillips curve.
+</video>
+
+[After the clip: with 60% of firms sticky, what is the output gap in period 2?]{.task}
+
+```{ojs}
+numberBox("g2-watch", 1.8, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "3 is period 1. In period 2 the gap shrinks to 60% of 3."],
+          [(x) => Math.abs(x - 3.2) < 0.01, "3.2 is the price level p₂. The gap is 5 − 3.2."],
+          [(x) => Math.abs(x - 1.25) < 0.01, "1.25 is the lab's economy (s = 0.5). In the clip, s = 0.6: 3 × 0.6."]],
+  hint: "Period 1: x = 3, p = 2. Period 2: x₂ = (5 − 2)/(1 + 2/3).",
+  explain: "x₂ = (5 − 2)/(5/3) = 3 × 0.6 = <b>1.8</b>.",
+  ok: "x₂ = 3 × 0.6 = 1.8, and p₂ = 3.2."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Long run: money is neutral (5% more money, 5% higher prices, same output); supply is vertical at natural output.",
+  "Short run: many prices are sticky (typical firm: once or twice a year), so output does some of the adjusting.",
+  "Demand in log points: p + x = m. Supply (sticky-price model): p = Ep + λx, λ = (1 − s)a/s.",
+  "s = 0.5, a = 1: λ = 1, so 5 points split 2.5 + 2.5; then the gap halves each period (1.25, 0.625, … → 0) and prices → 5.",
+  "Inflation πₜ = λxₜ: output and inflation move together. Next: the Phillips curve (being built)."])
+```
+::::
+
+:::::::::
+
+## References
+
+::: {#refs}
+:::

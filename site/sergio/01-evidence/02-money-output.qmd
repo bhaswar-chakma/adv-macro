@@ -1,0 +1,465 @@
+---
+title: "1.2 Money, output and the Phillips curve"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 1.2 →](lecture/02-money-output.qmd) · [Lab 1.2 →](lab/02-money-output.qmd)
+:::
+
+::: {.hook}
+Topic 1.1 showed that, over the long run, money growth and inflation move almost one for one. So is money **only** about prices? Lucas
+called this the central tension of monetary theory: changes in money look like "neutral unit changes", yet they seem to move output and
+jobs in the same direction [@walsh2017, ch. 1, p. 8]. If a central bank adds 5% more money, **where does the extra money go: into prices,
+or into goods?**
+:::
+
+This page follows the slides "Money, inflation and the growth rate of real output" and "Vertical Phillips curve" [@lagoa2025, slides 7–10]
+and fills them in from @walsh2017 [ch. 1, pp. 4–8], with the basics from @mankiw2013 [chs. 2, 10 and 14] and @chugh2015.
+
+**What you'll learn (so far):** what natural output and the output gap are; how unemployment and output move together (Okun's law); why
+money is neutral in the long run but not in the short run (sticky prices); and how a simple model splits extra money between prices and
+output, first in the short run and then, step by step, in the long run.
+
+*This page is being built one section at a time. Sections 3–6 (the Phillips curve, why it is vertical in the long run, the evidence, and
+interest rates) come next.*
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="3" data-kind="Predict"}
+The central bank raises the money supply by **5%, once and for all**. Velocity is stable. What happens?
+
+- Prices rise 5% at once and output doesn't move, ever
+- Output rises 5% for good: more money, more goods
+- At first output rises and prices rise by less than 5%; later output returns to normal and prices end up 5% higher
+- Nothing: money is just paper, so neither prices nor output change
+
+::: {.explain}
+This is the standard view, and the slides' [@lagoa2025, slide 7]: in the **short run** money moves output (because many prices are slow
+to change), and in the **long run** it only moves prices. Section 2 builds this answer step by step, with numbers.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. Output in the short run and the long run {#short-long}
+
+Slide 7 makes two claims [@lagoa2025, slide 7]. **Theory:** money and output should move together in the short run, because prices and
+wages are sticky, so the aggregate supply curve slopes up and output and inflation move together; in the long run money only moves prices.
+**Empirics:** the money–output link in the data is much weaker than the money–inflation link. This section builds the theory claim from the
+ground up: first how output is measured against its "normal" level (2.1–2.2), then why prices are slow (2.3), then where extra money goes (2.4).
+
+### 2.1 Natural output and the output gap {#gap}
+
+::: {.callout-note}
+## Basics: natural output
+
+Real GDP $Y_t$ (topic 1.1, [section 2.3](01-money-inflation.qmd#real-output)) goes up and down from quarter to quarter. Economists compare it
+with a benchmark, **natural output** $\bar Y_t$ (read "Y-bar"): the output the economy would produce if all prices and wages were
+flexible. The slides give it four names: "natural output, or potential or full-employment output, or flexible-price output"
+[@lagoa2025, slide 16].
+
+What fixes $\bar Y_t$? Not money. Natural output depends on how much capital and labour the economy has and on its technology; in
+Mankiw's words it is "the full-employment, or natural, level of output", the level at which unemployment is at its natural rate
+[@mankiw2013, ch. 10, pp. 288–289]. Because capital, labour and technology grow, $\bar Y_t$ grows too, about 3% a year in the US
+[@mankiw2013, ch. 10, p. 278]. The smooth **trend** that the filters of topic 1.1 ([section 8](01-money-inflation.qmd#filtering)) draw
+through real GDP is one practical estimate of it.
+:::
+
+**The output gap** is how far actual output is from natural output, in percent. We measure it in **logs**, as the slides do with
+$\ln Y_t - \ln \bar Y_t$ [@lagoa2025, slide 16], and multiply by 100 to read it in log points (≈ percent):
+
+$$
+x_t = 100\,(\ln Y_t - \ln \bar Y_t)
+$$ {#eq-gap}
+
+Read it as: the percentage distance from output to natural output. $x_t > 0$ is a **boom** (output above normal: firms run overtime,
+unemployment is low); $x_t < 0$ is a **slump** (output below normal). The name $x_t$ is the one @walsh2017 uses for the gap later in the
+book; the slides write the difference in full.
+
+Why logs? Topic 1.1 ([section 3](01-money-inflation.qmd#logs)) showed that $\ln Y - \ln \bar Y = \ln(Y/\bar Y)$, and that for small
+differences $\ln(1 + r) \approx r$. So the log gap is almost exactly the percentage gap, and it turns products into sums, which section 2.4 uses.
+
+**Minimal example** (illustrative numbers, € billion). Natural output is 1000 in each of three quarters:
+
+| $t$ | $Y_t$ | $\bar Y_t$ | % gap | $x_t$ |
+|---|---|---|---|---|
+| 1 | 1020 | 1000 | 2.0 | 1.98 |
+| 2 | 1000 | 1000 | 0.0 | 0.00 |
+| 3 | 970 | 1000 | −3.0 | −3.05 |
+
+[% gap = $(Y_t - \bar Y_t)/\bar Y_t \times 100$; $x_t = 100(\ln Y_t - \ln \bar Y_t)$, @eq-gap.]{.small}
+
+Quarter 1 is a boom, quarter 2 is "normal", quarter 3 a slump. For gaps of a few percent the two columns differ by only a few hundredths.
+
+::: {.numq answer="4.88" tol="0.01"}
+Output is 1050 and natural output 1000. What is the output gap $x_t$ in log points? (Two decimals.)
+
+::: {.explain}
+$x_t = 100(\ln 1050 - \ln 1000) = 100 \ln 1.05 = 100 \times 0.04879 = 4.88$. The percentage gap is 5%: the log version is a little smaller,
+as always for growth above zero (topic 1.1, section 3.2).
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 Unemployment and Okun's law {#okun}
+
+The slides measure the "real side" sometimes by output and sometimes by unemployment: slide 7 talks about output, slide 8 (Taylor's
+quote) about unemployment [@lagoa2025, slides 7–8]. Okun's law says the two are two views of the same thing.
+
+::: {.callout-note}
+## Basics: the unemployment rate
+
+Every adult is in one of three groups: **employed** (has a job), **unemployed** (has no job but is looking for one) or **not in the labour
+force** (neither: a student, a retiree). The **labour force** is the employed plus the unemployed, and the **unemployment rate** $u$ is the
+share of the labour force that is unemployed [@mankiw2013, ch. 2, p. 37]:
+
+$$
+u = \frac{\text{unemployed}}{\text{employed} + \text{unemployed}} \times 100
+$$ {#eq-urate}
+
+Illustrative example (millions):
+
+| employed | unemployed | labour force | $u$ (%) |
+|---|---|---|---|
+| 190 | 10 | 200 | 10/200 × 100 = 5 |
+| 185 | 15 | 200 | 15/200 × 100 = 7.5 |
+
+[Labour force = employed + unemployed; $u$ = unemployed / labour force × 100, @eq-urate.]{.small}
+
+The **natural rate of unemployment** is the rate when output is at its natural level, $Y = \bar Y$ [@mankiw2013, ch. 10, p. 289]. It is not
+zero: some people are always between jobs.
+:::
+
+::: {.numq answer="8" tol="0.01"}
+230 million people are employed and 20 million are unemployed. What is the unemployment rate, in %?
+
+::: {.explain}
+Labour force = 230 + 20 = 250. $u = 20/250 \times 100 = 8\%$. (A common slip: 20/230 = 8.7%, which divides by the employed only.)
+:::
+:::
+
+**Okun's law.** Employed workers produce goods and unemployed workers don't, so when unemployment rises, real GDP should grow less. In US
+annual data the link is tight: the correlation between the change in the unemployment rate and real GDP growth is −0.89, and the fitted
+line is [@mankiw2013, ch. 10, pp. 277–278]
+
+$$
+\%\Delta Y = 3\% - 2 \times \Delta u
+$$ {#eq-okun}
+
+Read each term: **3%** is "normal" growth, what real GDP grows when unemployment stays put (more workers, more capital, better technology);
+**−2 × Δu** says each percentage point rise in the unemployment rate costs about 2 points of growth. The sign is negative because more
+unemployed people means fewer people producing.
+
+**Minimal example**, Mankiw's own case and two more (illustrative):
+
+| $u$ last year | $u$ this year | $\Delta u$ | $\%\Delta Y$ |
+|---|---|---|---|
+| 5 | 7 | +2 | 3 − 2 × 2 = −1 |
+| 5 | 5 | 0 | 3 − 2 × 0 = 3 |
+| 7 | 6 | −1 | 3 − 2 × (−1) = 5 |
+
+[$\%\Delta Y = 3 - 2\,\Delta u$, @eq-okun; $\Delta u$ in percentage points. First row from @mankiw2013, ch. 10, p. 278.]{.small}
+
+Unemployment from 5% to 7% means GDP *falls* 1%: a recession. A falling unemployment rate goes with growth above 3%: output catching up
+towards (or past) its natural level.
+
+::: {.numq answer="5" tol="0.01"}
+The unemployment rate falls from 6% to 5%. By Okun's law, how fast does real GDP grow, in %?
+
+::: {.explain}
+$\Delta u = 5 - 6 = -1$. $\%\Delta Y = 3 - 2 \times (-1) = 3 + 2 = 5\%$. Watch the sign: a fall in unemployment *adds* to growth.
+:::
+:::
+
+**Why this matters here.** Okun's law means "output above normal" and "unemployment below normal" are the same event. So a positive link
+between output and inflation (slide 7) is the same thing as a **negative** link between unemployment and inflation: that is the original
+Phillips curve, the subject of section 3.
+:::::
+
+::::: {.step}
+### 2.3 Why the short run differs: sticky prices {#sticky}
+
+::: {.callout-note}
+## Basics: neutrality and sticky prices
+
+- **Nominal** variables are measured in money (the price level, nominal GDP, the money stock); **real** variables in goods (real GDP,
+  employment). The idea that money affects only nominal variables is the **classical dichotomy**, and the irrelevance of money for real
+  variables is **monetary neutrality** [@mankiw2013, ch. 10, p. 281].
+- Most economists think neutrality holds **in the long run**: "a 5 percent reduction in the money supply lowers all prices (including
+  nominal wages) by 5 percent", while output and employment stay the same [@mankiw2013, ch. 10, p. 281].
+- **In the short run** many prices are **sticky**: they stay at a level set earlier. Restaurants don't reprint menus every week, catalogues
+  are printed in advance, wages are set in contracts [@mankiw2013, ch. 10, p. 281]. @chugh2015 [ch. 13, p. 195] defines price stickiness
+  as prices fluctuating less than standard theory predicts.
+- How sticky? When Blinder asked US firm managers, the typical firm changed its prices **once or twice a year**; about 10% changed them more
+  than once a week, and about 10% less than once a year [@mankiw2013, ch. 10, p. 282].
+:::
+
+So in the short run, when money changes, prices can't do all the adjusting, and "real variables such as output and employment must do some
+of the adjusting instead" [@mankiw2013, ch. 10, p. 282]. To see how much, we need two curves.
+
+**Demand: the quantity equation again.** Topic 1.1 ([section 4](01-money-inflation.qmd#quantity-equation)) wrote $MV = PY$. Fix the money
+stock $M$ and velocity $V$: then nominal spending $PY = MV$ is fixed, so a higher price level must go with **lower** output. Those $(Y, P)$ pairs
+form the **aggregate demand curve** (AD), which slopes down [@mankiw2013, ch. 10, pp. 285–286].
+
+**Minimal example** (illustrative): $M = 500$, $V = 2$, so $PY = 1000$.
+
+| $P$ | $Y = MV/P$ | $PY$ |
+|---|---|---|
+| 8 | 125 | 1000 |
+| 10 | 100 | 1000 |
+| 12.5 | 80 | 1000 |
+
+[Aggregate demand with $M$ and $V$ fixed: $Y = MV/P$.]{.small}
+
+More money **shifts** the curve: with $M = 525$ (5% more), $PY = 1050$, so at every price level output demanded is 5% higher, or at every
+output level the price level is 5% higher [@mankiw2013, ch. 10, p. 287]. Which of the two happens depends on supply.
+
+**AD in logs.** Take logs of $MV = PY$ (logs turn products into sums, topic 1.1, section 3.1):
+$\ln M + \ln V = \ln P + \ln Y$. Now measure each variable as its change from a starting point, in log points (× 100): $m$ for money,
+$p$ for the price level, and, with natural output fixed and the economy starting at $Y = \bar Y$, the change in output is the gap $x$. With
+velocity fixed ($v = 0$):
+
+$$
+p + x = m
+$$ {#eq-ad-logs}
+
+Read it as: the extra money, $m$ log points, must show up as higher prices or as more output, and the two shares add up to $m$. If money
+rises 5 log points, $p + x = 5$.
+
+::: {.numq answer="80" tol="0.01"}
+$M = 500$ and $V = 2$. The price level is 12.5. What output does aggregate demand give?
+
+::: {.explain}
+$PY = MV = 500 \times 2 = 1000$, so $Y = 1000/12.5 = 80$. A higher price level, the same spending, fewer goods.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 Where does 5% more money go? {#split}
+
+Money rises 5 log points, once and for all, so $p + x = 5$ (@eq-ad-logs). Supply decides the split. Three cases:
+
+**Long run: prices flexible.** Output is at its natural level whatever the price level, so the **long-run aggregate supply curve** (LRAS)
+is vertical at $\bar Y$ [@mankiw2013, ch. 10, pp. 288–289]. Then $x = 0$ and $p = 5$: all the money goes into prices. Money is neutral.
+
+**Extreme short run: all prices stuck.** If every firm's price is fixed, the short-run aggregate supply curve (SRAS) is horizontal: firms
+sell whatever is demanded at the old prices [@mankiw2013, ch. 10, p. 290]. Then $p = 0$ and $x = 5$: all the money goes into output.
+
+**The realistic short run: some prices sticky.** Mankiw's **sticky-price model** [@mankiw2013, ch. 14, pp. 399–400] has two kinds of firms.
+A share $s$ set their prices in advance, at the price level they expect, $EP$. The rest, $1 - s$, have flexible prices and set
+$P + a(Y - \bar Y)$: the going price level, plus more when output is high (high demand, rising costs), with $a > 0$ measuring how much more.
+The price level is the weighted average of the two:
+
+$$
+\begin{aligned}
+P &= s\,EP + (1-s)\,[P + a(Y - \bar Y)]\\
+P - (1-s)P &= s\,EP + (1-s)\,a(Y - \bar Y)\\
+sP &= s\,EP + (1-s)\,a(Y - \bar Y)\\
+P &= EP + \frac{(1-s)\,a}{s}\,(Y - \bar Y)
+\end{aligned}
+$$ {#eq-sticky-derive}
+
+Line by line: (1) the price level is the average of the two kinds of firm, weighted by their shares; (2) subtract $(1-s)P$ from both
+sides, to collect the $P$ terms on the left; (3) simplify the left, $P - (1-s)P = P - P + sP = sP$; (4) divide both sides by $s$.
+
+Call the coefficient $\lambda = (1-s)a/s$ (Greek "lambda"; it is the $\lambda$ of the slides' Phillips curve, slide 16, which section 3 uses). Mankiw notes that $P$ and $Y$ can be read as **logs** [@mankiw2013, ch. 14,
+p. 399, n. 1], so in our log-point notation the short-run aggregate supply curve is
+
+$$
+p = Ep + \lambda\, x, \qquad \lambda = \frac{(1-s)\,a}{s}
+$$ {#eq-sras}
+
+Read each term: $Ep$ is the price level firms **expected** (if output is normal, prices come in as expected); $\lambda x$ adds more when
+output is above normal. The slope $\lambda$ is **positive**, so the curve slopes up. It is steeper when fewer firms are sticky (small $s$):
+with $s \to 0$ it becomes the vertical LRAS, with $s = 1$ the flat SRAS. This is the upward-sloping AS of slide 7.
+
+| Math | Economics |
+|---|---|
+| $s$ | share of firms whose prices are set in advance (sticky) |
+| $a$ | how much a flexible firm raises its price when output is high |
+| $\lambda = (1-s)a/s$ | slope of the short-run AS curve |
+| $Ep$ | price level firms expected when they set prices |
+| $x$ | output gap, log points (@eq-gap) |
+| $m$ | change in the money stock, log points |
+
+**Period 1: solve the two equations.** Start at $p = 0$, $x = 0$, with firms expecting no change ($Ep = 0$). Then money rises: $m = 5$.
+Take $s = 0.6$ (60% of firms sticky) and $a = 1$, so $\lambda = 0.4/0.6 = 2/3$.
+
+$$
+\begin{aligned}
+p + x &= 5\\
+p &= \tfrac{2}{3}\,x\\
+\tfrac{2}{3}x + x &= 5\\
+\tfrac{5}{3}x &= 5\\
+x &= 3, \quad p = \tfrac{2}{3} \times 3 = 2
+\end{aligned}
+$$
+
+Line by line: (1) demand, @eq-ad-logs; (2) supply, @eq-sras with $Ep = 0$ and $\lambda = 2/3$; (3) substitute supply into demand;
+(4) add the two $x$ terms, $\tfrac{2}{3}x + \tfrac{3}{3}x = \tfrac{5}{3}x$; (5) multiply both sides by $\tfrac{3}{5}$, then put $x = 3$ back into supply.
+
+In general $x = m/(1 + \lambda)$ and $p = \lambda m/(1 + \lambda)$. So **3 of the 5 points go into output, 2 into prices**: a boom with a 3%
+output gap, and prices up 2%.
+
+**Later periods: expectations catch up.** Output 3% above normal can't last: firms that set prices in advance see that the price level
+rose, and next time they set higher prices. Mankiw describes the same adjustment for a fall in demand: prices gradually adjust and output
+returns to its natural level [@mankiw2013, ch. 10, pp. 291–292]. A simple illustrative rule: sticky firms expect **last period's** price level,
+$Ep_t = p_{t-1}$. Then each period, with AD $p_t + x_t = 5$ and SRAS $p_t = p_{t-1} + \lambda x_t$:
+
+$$
+\begin{aligned}
+p_{t-1} + \lambda x_t + x_t &= 5\\
+x_t &= \frac{5 - p_{t-1}}{1 + \lambda}\\
+x_t &= \frac{x_{t-1}}{1+\lambda}
+\end{aligned}
+$$
+
+Line by line: (1) substitute supply into demand; (2) collect $\lambda x_t + x_t = (1 + \lambda)x_t$, move $p_{t-1}$ to the right and divide
+by $1 + \lambda$; (3) last period's demand says $p_{t-1} + x_{t-1} = 5$, so $5 - p_{t-1} = x_{t-1}$.
+
+With $\lambda = 2/3$, $1/(1 + \lambda) = 0.6$: the gap shrinks to 60% of itself every period.
+
+| $t$ | $Ep_t = p_{t-1}$ | $x_t$ | $p_t$ | $\pi_t = p_t - p_{t-1}$ |
+|---|---|---|---|---|
+| 1 | 0 | 3 | 2 | 2 |
+| 2 | 2 | 1.8 | 3.2 | 1.2 |
+| 3 | 3.2 | 1.08 | 3.92 | 0.72 |
+| 4 | 3.92 | 0.648 | 4.352 | 0.432 |
+| … | … | → 0 | → 5 | → 0 |
+
+[Illustrative: $m = 5$, $s = 0.6$, $a = 1$, $\lambda = 2/3$. $x_t = 0.6\,x_{t-1}$; $p_t = 5 - x_t$; $\pi_t$ = inflation in period $t$, log points.]{.small}
+
+Two things to read off the table, and they are the theory half of slide 7:
+
+1. **Short run versus long run.** At first the money raises output (3%); in the long run output is back at natural ($x \to 0$) and prices
+   are up the full 5%. "In the long run, the increase in money only affects prices" [@lagoa2025, slide 7].
+2. **Output and inflation move together.** Each period, $\pi_t = p_t - p_{t-1} = \lambda x_t$: inflation is 2/3 of the gap (2 = 2/3 × 3,
+   1.2 = 2/3 × 1.8, …). High output goes with high inflation, and both fade together. That is why the slides say the correlation between
+   inflation and output is sometimes used "as an indication of the correlation between money and output" [@lagoa2025, slide 7]. The
+   equation $\pi_t = \lambda x_t$ is already a Phillips curve; section 3 builds it properly.
+
+::: {.callout-warning}
+## Common mistake: "money is neutral, so it can't affect output"
+
+Neutrality is a **long-run** property. In the table, money changes output for several periods (3, 1.8, 1.08, …) before the effect dies out.
+Both statements are true at once: money is not neutral in the short run, and it is neutral in the long run. Mixing up the horizons is the
+mistake.
+:::
+
+@fig-as-split and @fig-as-path let you change the share of sticky firms. Try $s = 0.6$ (the table), then make prices more flexible
+(smaller $s$) or stickier (larger $s$).
+
+```{ojs}
+//| echo: false
+viewof sShare = Inputs.range([0.05, 0.95], {value: 0.6, step: 0.05, label: "Share of sticky firms s"})
+lam12 = (1 - sShare) / sShare
+path12 = {
+  const rows = []; let p = 0;
+  for (let t = 1; t <= 10; t++) { const x = (5 - p) / (1 + lam12); const pn = p + lam12 * x; rows.push({t, x, p: pn, pi: pn - p}); p = pn; }
+  return rows;
+}
+md`**λ = (1 − s)/s = ${lam12.toFixed(2)} · period 1: output gap x = ${path12[0].x.toFixed(2)}, prices p = ${path12[0].p.toFixed(2)} (sum 5)**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-as-split
+//| fig-cap: "Period 1 after a 5-log-point rise in money (illustrative, a = 1, log points). The dashed line is the old aggregate demand curve (p + x = 0), the solid blue one the new (p + x = 5). The vertical line is long-run supply at natural output (x = 0); the orange line is short-run supply, p = λx. Where new demand meets short-run supply is period 1: the split of the 5 points into output (x) and prices (p). Move the slider."
+Plot.plot({
+  width: 560, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "output gap x (log points)", domain: [-1, 6]},
+  y: {label: "price level p (log points)", domain: [-1, 6]},
+  marks: [
+    Plot.line([[-1, 1], [6, -6]], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line([[-1, 6], [6, -1]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.ruleX([0], {stroke: "currentColor", strokeWidth: 2}),
+    Plot.line(d3.range(-1, 6.01, 0.05).map(x => [x, lam12 * x]).filter(d => d[1] >= -1 && d[1] <= 6), {stroke: "#e8590c", strokeWidth: 2.5}),
+    Plot.dot([[path12[0].x, path12[0].p]], {fill: "#e8590c", r: 6}),
+    Plot.dot([[0, 5]], {stroke: "currentColor", r: 5}),
+    Plot.text([[0, 5]], {text: ["long run"], dx: 34, dy: -10, fill: "currentColor"}),
+    Plot.text([[5.6, -0.4]], {text: ["new AD"], fill: "#4c6ef5"}),
+    Plot.text([[0.1, 5.8]], {text: ["LRAS"], dx: 22, fill: "currentColor"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-as-path
+//| fig-cap: "The same economy over ten periods (illustrative): the output gap x (blue) shrinks by the factor 1/(1 + λ) each period, the price level p (orange) climbs towards 5, and inflation π (bars) equals λ times the gap. Move the slider: with stickier prices (larger s) the boom is bigger and lasts longer."
+Plot.plot({
+  width: 560, height: 300, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "period t", domain: [0.5, 10.5]},
+  y: {label: "log points", domain: [0, 5.2]},
+  marks: [
+    Plot.rectY(path12, {x1: d => d.t - 0.3, x2: d => d.t + 0.3, y: "pi", fill: "currentColor", fillOpacity: 0.25}),
+    Plot.ruleY([5], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line(path12, {x: "t", y: "x", stroke: "#4c6ef5", strokeWidth: 2.5, marker: "circle"}),
+    Plot.line(path12, {x: "t", y: "p", stroke: "#e8590c", strokeWidth: 2.5, marker: "circle"}),
+    Plot.text([[10, path12[9].x]], {text: ["gap x"], dy: -12, fill: "#4c6ef5"}),
+    Plot.text([[10, path12[9].p]], {text: ["prices p"], dy: -12, fill: "#e8590c"}),
+    Plot.text([[1, path12[0].pi]], {text: ["π"], dy: -10, fill: "currentColor"})
+  ]
+})
+```
+
+::: {.numq answer="2.5" tol="0.01"}
+Half the firms are sticky ($s = 0.5$) and $a = 1$. Money rises 5 log points. What is the output gap $x$ in period 1?
+
+::: {.explain}
+$\lambda = (1 - 0.5) \times 1/0.5 = 1$. Substitute SRAS $p = x$ into AD $p + x = 5$: $2x = 5$, so $x = 2.5$ (and $p = 2.5$). Half the money goes
+into output, half into prices.
+:::
+:::
+
+::: {.mcq answer="2"}
+In the same economy ($s = 0.5$), what is the output gap in the **long run**?
+
+- 2.5, the period-1 gap, for good
+- 0: output returns to its natural level, and prices end up 5 log points higher
+- 5: in the end all the money goes into output
+
+::: {.explain}
+Each period sticky firms catch up with the price level, so the gap halves ($1/(1 + \lambda) = 1/2$): 2.5, 1.25, 0.625, … → 0. In the long
+run supply is vertical at natural output and $p = 5$: money is neutral.
+:::
+:::
+
+@fig-short-run walks through this section's core with the clip's numbers: the 5% split in the long run, the extreme short run and the
+sticky-price model, then the path back.
+
+::: {#fig-short-run}
+<video controls playsinline preload="metadata" poster="../../media/t12-short-run-poster.jpg" src="../../media/t12-short-run.mp4">
+Your browser cannot play this video. Narrated clip (3:05), illustrative numbers in log points. Transcript, step by step: (1) Puzzle: the central bank adds 5% more money, once and for all. Where does it go: into higher prices, or into more goods? (2) From topic 1.1, MV = PY. Take logs: ln M + ln V = ln P + ln Y. Velocity stays put and output starts at its natural level, so in log points the price change plus the output gap equals 5: p + x = 5, where x = 100(ln Y − ln Ȳ) is how far output is above natural output. Every split of the 5 points lies on this demand line. (3) Long run: prices are flexible and output is set by labour, capital and technology, so supply is vertical at natural output. The gap is 0 and all 5 points go into prices (x = 0, p = 5). Money is neutral. (4) So money never moves output? In the extreme short run every price is stuck and supply is flat: prices don't move, so all 5 points go into output (x = 5, p = 0). Neither extreme is realistic. (5) Some firms (share s) set prices in advance at the price level they expect; the others are flexible and charge more when output is high. Together: p = Ep + λx, with slope λ = (1 − s)a/s. (6) Pause and predict: 60% of firms are sticky (s = 0.6) and a = 1. How many of the 5 points go into output? (7) λ = 0.4/0.6 = 2/3. Put supply into demand: (2/3)x + x = 5, so x = 3 and p = 2: three points into goods, two into prices. (8) Next period the sticky firms expect the price level of 2, so supply shifts up to p = 2 + (2/3)x. Solving again: the gap is 1.8 and prices reach 3.2. The gap shrank to 60% of 3. (9) Each period the gap shrinks to 60%: 1.08, then 0.648; prices climb to 3.92, then 4.352. In the long run the gap is 0 and prices are up the full 5. (10) Inflation, the change in prices each period: 2, 1.2, 0.72, 0.432. Each is 2/3 of that period's gap (πₜ = pₜ − pₜ₋₁ = (2/3)xₜ): high output goes with high inflation, and both fade together. (11) Now you can say where extra money goes: in the short run into output and prices, in the long run only into prices. Next: inflation and the output gap, the Phillips curve.
+</video>
+
+Where does extra money go? (narrated, 3:05; illustrative numbers). Also on the [Lecture 1.2 page](lecture/02-money-output.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 2 in brief
+
+::: {.takeaways}
+- **Output gap:** $x_t = 100(\ln Y_t - \ln \bar Y_t)$, the percentage distance from output to natural (flexible-price) output $\bar Y_t$.
+- **Okun's law:** $\%\Delta Y = 3\% - 2\,\Delta u$ (US, correlation −0.89): high output and low unemployment are the same event.
+- **Neutrality** holds in the long run; in the short run many prices are **sticky** (typically changed once or twice a year).
+- **AD** in logs: $p + x = m$. **SRAS** (sticky-price model): $p = Ep + \lambda x$, $\lambda = (1-s)a/s > 0$. **LRAS**: vertical at $x = 0$.
+- **5 more points of money** (s = 0.6): 3 into output and 2 into prices at first; then the gap shrinks to 60% each period, and in the long
+  run all 5 points are in prices. Along the way $\pi_t = \lambda x_t$: output and inflation move together.
+:::
+
+*Sources:* the Lecture 1 slides [@lagoa2025, slides 7, 16]; @walsh2017 [ch. 1, p. 8]; @mankiw2013 [ch. 2, p. 37; ch. 10, pp. 277–292;
+ch. 14, pp. 398–400]; @chugh2015 [ch. 13, p. 195]. All numbers are illustrative, computed by hand and checked with Python.
+
+## References
+
+::: {#refs}
+:::
+
+*Next: section 3, the Phillips curve (being built).*
+:::::
