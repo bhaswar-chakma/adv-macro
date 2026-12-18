@@ -271,3 +271,19 @@ Entry format (newest at the bottom):
 - Confidence: medium
 - Suggested fix: cite the chapter and page where Walsh defines x_t, or drop the sentence.
 - Tier 2: Opus 5.5, 2026-12-18. Verified: Walsh ch. 8 defines the output gap x_t = ŷ_t − ŷ_t^f (relative to flexible-price output, as in the note) in eq. 8.31, PDF 357 = printed p. 331. Sentence now cites [@walsh2017, ch. 8, p. 331, eq. 8.31] and says "in the New Keynesian model" instead of "later in the book". Commit: 93ed81a.
+
+### R33 · 2026-12-18 · 1.2 clip C2 t12-phillips, step 9 · status: open
+- Where: manim/t12.py scene Phillips step 9; frame at 135 s
+- Suspicion: the orange "7" label sits against the left edge of the gold box around the dot, and the shifted line passes through both the label and the box, so the "7" is partly struck through by the box stroke and line.
+- Evidence: 1920 x 1080 frame at 135 s, crop around the dot: the "7" touches the box's left stroke and the line crosses the box and the dot's left side.
+- Confidence: low
+- Suggested fix: move the "7" label up and left of the box (e.g. above the box) or drop the box and keep the label; re-render step 9 only.
+- Tier 2: —
+
+### R34 · 2026-12-18 · 1.2 note 3.3, Okun's law in gaps (eq-okun-gap, step 4) · status: open
+- Where: site/sergio/01-evidence/02-money-output.qmd, the paragraph after eq-okun-gap ("Line by line", point 4)
+- Suspicion: the step from Δx_t = −2Δ(u_t − uⁿ) to x_t = −2(u_t − uⁿ) rests on the two levels being zero together (and on every period's changes being in ratio −2), which is asserted in one long sentence; a beginner may not see why equal changes imply equal levels (it needs the starting point, i.e. a level at which both are zero).
+- Evidence: reading the derivation as a beginner; Mankiw ch. 10 p. 289 only says natural output goes with the natural rate of unemployment, not the levels relation. All numbers in the table recompute (3.5 → 3, 5 → 0, 6.5 → −3).
+- Confidence: low
+- Suggested fix: split point 4 in two: "both are zero when output is natural" and "so adding up the changes from that point, x_t = −2(u_t − uⁿ)", or add a one-line numeric example.
+- Tier 2: —
