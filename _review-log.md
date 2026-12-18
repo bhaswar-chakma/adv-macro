@@ -168,7 +168,7 @@ Entry format (newest at the bottom):
 - Suggested fix: drop "and only straight lines count" from the card, or add it to the narration.
 - Tier 2: Opus 5.5, 2026-12-15: confirmed: step 10 narration says "no straight-line pattern" but never the general claim. Card now reads "and read it on a scale from −1 to 1.", which step 10 says aloud. Re-rendered (narration cache unchanged, 3:39), poster kept at 70 s (matched the old poster), frames 212–218 s checked.
 
-### R20 · 2026-12-16 · 1.1 clip C5 t11-cross-country, step 7 (frame at 120 s) · status: fixed (8d4b670)
+### R20 · 2026-12-16 · 1.1 clip C5 t11-cross-country, step 7 (frame at 120 s) · status: fixed (7390705)
 - Where: manim/t11.py scene CrossCountry, step 7 scatter (axis label "inflation π (%)") and the gold box on country 6's table row
 - Suspicion: the rotated y-axis label sits on top of the y tick labels (10, 20, …) and the gold row box reaches into the plot's left edge, so label, ticks and box touch.
 - Evidence: frame at 120 s (1920 × 1080 extract): label centred at about x = 565 of 960, tick labels at about x = 590, box right edge at about x = 585.
@@ -176,7 +176,7 @@ Entry format (newest at the bottom):
 - Suggested fix: move the y label further left or shorten the table box; re-render step 7 only.
 - Tier 2: Opus 5.5, 2026-12-16: confirmed, and wider than logged: the cause is `self.point(five)` / `self.point(six)` boxing the full 8-column table rows (columns 4–8 still empty), so the gold box ran across the y label and the tick labels at 112 s as well as 120 s. The label itself clears the ticks (about 20 px gap). Fix: box only the three visible columns (`five3`, `six3`). Re-rendered, narrated, remuxed (poster 90 s); frames 112/120 s clean, 240.0 s, −17.0 LUFS, peak −1.3 dB.
 
-### R21 · 2026-12-16 · 1.1 lab lesson 7, screen g5-mw · status: fixed (bc85b05)
+### R21 · 2026-12-16 · 1.1 lab lesson 7, screen g5-mw · status: fixed (bed25cb)
 - Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g5-mw ("McCandless and Weber (1995)")
 - Suspicion: the screen asks "what correlation did they find?" before it states the result anywhere, so it is a guess at a fact, not a task on what the screen teaches (rule: teach before asking). Its wrong-answer hint for "close to zero" also points to "lesson 8", which the learner has not reached.
 - Evidence: reading the screen text (30-year averages, 110 countries, no number) and the choice hints.
@@ -192,7 +192,7 @@ Entry format (newest at the bottom):
 - Suggested fix: add "3" under the g column's avg row and box it (with the 3, 1, 5 as inputs) when the voice says "averages to three".
 - Tier 2: Opus 5.5, 2026-12-18: rejected; the premise does not hold. The 160 s frame is before the voice reaches "Real". manim/t11.py Filtering step 10 fades in "3" in the avg row under g at "Real" and boxes it with gc2[:3] (3, 1, 5) as inputs; frame at 165 s shows avg row 0 (Δln V) and 3 (g, gold box) with 3, 1, 5 boxed.
 
-### R23 · 2026-12-17 · 1.1 note 8.1 (one reveal step) · status: fixed (200d90a)
+### R23 · 2026-12-17 · 1.1 note 8.1 (one reveal step) · status: fixed (a716305)
 - Where: site/sergio/01-evidence/01-money-inflation.qmd, steps for 8 intro + 8.1 (lines ~1553-1672)
 - Suspicion: cognitive load in one step: two callouts (short/long run basics, annual-rate recall), a numq, the US figures paragraph, a Predict mcq, a 7-row identity table with three bullet explanations, and a common-mistake box, all behind one Continue (same pattern as R5 for section 2).
 - Evidence: step length about 120 lines, versus 8.2 (about 145 lines, but one idea) and 8.3.
@@ -200,7 +200,7 @@ Entry format (newest at the bottom):
 - Suggested fix: split 8.1 into "8.1 the US picture and the annual rate" and "8.1b why the quarterly link is weak (seven quarters)".
 - Tier 2: Opus 5.5, 2026-12-18: confirmed (same pattern as R5): one Continue revealed two Basics/Recall boxes, a numq, the US figures, a Predict and the seven-quarter table with its mistake box, i.e. two ideas (how the US data are measured; why the quarterly link is weak). Split into two reveal steps: 8.1 One country, quarter by quarter (up to the Predict) and new 8.2 Seven quarters by hand {#seven-quarters}; moving average → 8.3, HP filter → 8.4; the three "seven quarters of 8.1" references now say 8.2 (no other page refers to these numbers). No content added. Note checker step count 26 → 27; 163 ok, 0 failed; clipped 0 at 390/1280; links 0 bad.
 
-### R24 · 2026-12-17 · 1.1 note 8.1 Predict mcq · status: fixed (200d90a)
+### R24 · 2026-12-17 · 1.1 note 8.1 Predict mcq · status: fixed (a716305)
 - Where: note §8.1, mcq "Across countries ρ is 0.92 to 0.96. For the US quarter by quarter it is 0.21. What is the best explanation?"
 - Suspicion: option 3 ("Quarterly prices are not measured at all") is a throwaway distractor, so the question is easy to answer by elimination and does not test the idea (velocity and real growth swing). Option 1 ("MV = PY fails in the short run") is the real misconception and is handled well in the explanation.
 - Evidence: reading the options; the lab's g8-short screen has three plausible options for comparison.
@@ -208,7 +208,7 @@ Entry format (newest at the bottom):
 - Suggested fix: replace option 3 with a plausible misreading, e.g. "Money growth is measured badly in the US".
 - Tier 2: Opus 5.5, 2026-12-18: confirmed. Option 3 now "Quarterly US money growth is measured badly, so the 0.21 is measurement error" (a real alternative reading), and the explain answers it from the page itself: the next step's seven quarters are measured exactly and still give ρ = 0.19. Key unchanged (2); note checker walks every option.
 
-### R25 · 2026-12-18 · 1.1 note 9.1 (one reveal step) · status: fixed (bd17af4)
+### R25 · 2026-12-18 · 1.1 note 9.1 (one reveal step) · status: fixed (9814e14)
 - Where: site/sergio/01-evidence/01-money-inflation.qmd, step "9.1 A second summary number: the regression slope" (lines ~1921-2080)
 - Suspicion: cognitive load in one step: a Basics box, a three-slope SSE table, a numq, the full two-step least-squares derivation with three numbered equations, a second table, a numq, slope versus correlation, a Math/Economics table and a common-mistake box, all behind one Continue (same pattern as R5, R23). Two ideas: what the best line is (table + SSE) and how the formula is derived and read.
 - Evidence: step length about 160 lines, the longest in section 9-10; 9.2 to 10.2 are 50-120 lines each.
@@ -216,7 +216,7 @@ Entry format (newest at the bottom):
 - Suggested fix: split after the first numq: "9.1 Fitting a line by trial" and "9.1b The slope formula and what it says".
 - Tier 2: Opus 5.5, 2026-12-18: confirmed (same pattern as R5, R23): one Continue revealed the Basics box, the SSE table and numq, then the whole least-squares derivation, the sums table, a second numq, slope versus correlation, the Math/Economics table and the mistake box: two ideas. Split into two reveal steps: 9.1 keeps the trial lines up to the first numq (#slope); new 9.2 Why 0.85 is best: the slope formula {#slope-formula} holds the derivation onward. Sargent–Surico → 9.3, two central banks → 9.4; the in-page references (sections 9.1–9.2, 9.3, 9.4 ×4) and "the table" → "9.1's table" (×3) updated. No other page refers to these numbers (glossary, lecture and lab link #policy/#slope only). No content added. Note checker step pin 30 → 31.
 
-### R26 · 2026-12-18 · 1.1 note 9.1, "Try three lines by hand" · status: fixed (bd17af4)
+### R26 · 2026-12-18 · 1.1 note 9.1, "Try three lines by hand" · status: fixed (9814e14)
 - Where: note 9.1, sentence "Every line we try passes through the point of averages (6, 4) (the next step shows why the best line must)"
 - Suspicion: the reason (eq. ols-intercept, "Step 1, the intercept") is in the same reveal step, further down, not in "the next step"; a reader may wait for the next Continue. Also the table asserts that lines through (6, 4) are the only ones tried before the learner knows why, which the derivation then justifies.
 - Evidence: the 9.1 step closes at the common-mistake box; the derivation sits inside it.
@@ -224,7 +224,7 @@ Entry format (newest at the bottom):
 - Suggested fix: "(the derivation below shows why the best line must)".
 - Tier 2: Opus 5.5, 2026-12-18: confirmed: the derivation sat in the same reveal step. After the R25 split it is the next step, and the sentence now names it: "(step 9.2 shows why the best line must)"; likewise "as the derivation in step 9.2 shows". Lines through (6, 4) before the proof is fine: the sentence flags it as a promise kept in 9.2.
 
-### R27 · 2026-12-18 · 1.1 lab lesson 9, screen g9-stories · status: fixed (bd17af4)
+### R27 · 2026-12-18 · 1.1 lab lesson 9, screen g9-stories · status: fixed (9814e14)
 - Where: site/sergio/01-evidence/lab/01-money-inflation.qmd, screen g9-stories ("Does money cause inflation?")
 - Suspicion: the task sorts statements into "A: money drives prices" / "B: money follows the economy", but stories A and B are only set out on the previous screen (g9-two); this screen defines exogenous/endogenous but not the stories (rule: every screen stands on its own). The sorting also gives away what g9-two's answer line already stated.
 - Evidence: reading both screens; g9-stories text has no statement of A and B.
@@ -232,7 +232,7 @@ Entry format (newest at the bottom):
 - Suggested fix: add one line restating the two stories (A: government prints money, μ first; B: wages and oil push π, bank supplies the money) on g9-stories.
 - Tier 2: Opus 5.5, 2026-12-18: confirmed: g9-stories names the categories but not the stories, so it leans on g9-two (rule: every screen stands on its own). Added two lines restating bank A's table and stories A and B. That does make the first two items easy; they are warm-ups, and the screen's real test (exogenous → A, endogenous → B) is unchanged. Also fixed the success message "Both stories fit a 0.95 correlation": no 0.95 appears in lesson 9 (bank A's table has correlation 1, slope 1), now "Both stories fit bank A's table (correlation 1, slope 1)".
 
-### R28 · 2026-12-18 · 1.1 note 9.2 Predict mcq · status: fixed (bd17af4)
+### R28 · 2026-12-18 · 1.1 note 9.2 Predict mcq · status: fixed (9814e14)
 - Where: note 9.2, Basics box "the central bank and monetary policy" followed by the Predict mcq ("After 1984 ... most likely reason?")
 - Suspicion: the Basics box right above states the answer (a bank that targets an interest rate supplies the money people want, so money grows without pushing prices; the table row "raises rates whenever inflation rises | follows money demand | stays stable"), so the Predict is answered by the box, not by reasoning (rule: predict sits above the answer it reveals).
 - Evidence: reading order in the 9.2 step: Basics, finding table, Predict; option 2 repeats the box's wording.
@@ -240,7 +240,7 @@ Entry format (newest at the bottom):
 - Suggested fix: move the Predict above the Basics box, or drop the "side effect" bullet and the table from the box and keep them for 9.3.
 - Tier 2: Opus 5.5, 2026-12-18: confirmed: the box's "side effect" bullet and its table row ("raises rates whenever inflation rises | follows money demand | stays stable") state option 2 almost word for word. Kept the three bullets the Predict needs (what a central bank is, the rate instrument, "when inflation heats up" the rate rises) and moved the side-effect paragraph and the table, unchanged, below the Predict as "How policy can do this"; the box's cite drops Walsh (it moved with the table). 9.4's "section 9.2's Basics" now says "section 9.3". The lab's g9-ss is a recall question after g9-cb teaches the idea, not a Predict, so it stays.
 
-### R29 · 2026-12-18 · 1.1 clip C7 t11-policy, step 10 (frame at 185 s) · status: fixed (bd17af4)
+### R29 · 2026-12-18 · 1.1 clip C7 t11-policy, step 10 (frame at 185 s) · status: fixed (9814e14)
 - Where: manim/t11.py scene Policy step 10; frame at 185 s
 - Suspicion: the grey label "the bank accommodates" sits directly under the gold box around "⇒ μ = π + 3" with almost no gap (box edge touches the label's top).
 - Evidence: 1920 x 1080 frame at 185 s, crop around the Story B line: box bottom edge and the label's cap height are a few pixels apart; no overlap.
@@ -254,7 +254,7 @@ Entry format (newest at the bottom):
 - Evidence: Mankiw PDF 440 (printed 400) states the assumption; the note's text and the clip (step 5) omit it.
 - Confidence: low
 - Suggested fix: add one clause ("they expect output at its natural level, so their output term is zero").
-- Tier 2: Opus 5.5, 2026-12-18. Confirmed: Mankiw PDF 440 (printed p. 400) assumes sticky firms expect output at its natural level, so a(EY − EȲ) = 0 and p = EP. Note 2.4 now states the assumption with the cite; lab g2-derive intro gets the same clause. Clip step 5 left as is (compressed but not wrong). Commit: 93ed81a.
+- Tier 2: Opus 5.5, 2026-12-18. Confirmed: Mankiw PDF 440 (printed p. 400) assumes sticky firms expect output at its natural level, so a(EY − EȲ) = 0 and p = EP. Note 2.4 now states the assumption with the cite; lab g2-derive intro gets the same clause. Clip step 5 left as is (compressed but not wrong). Commit: 0e60e4b.
 
 ### R31 · 2026-12-18 · 1.2 lab g1-predict, option messages · status: rejected
 - Where: site/sergio/01-evidence/lab/02-money-output.qmd, g1-predict (option 2 message)
@@ -270,7 +270,7 @@ Entry format (newest at the bottom):
 - Evidence: no [@walsh2017, ...] on that sentence; Walsh ch. 1 (the part read for 1.2) does not use x_t.
 - Confidence: medium
 - Suggested fix: cite the chapter and page where Walsh defines x_t, or drop the sentence.
-- Tier 2: Opus 5.5, 2026-12-18. Verified: Walsh ch. 8 defines the output gap x_t = ŷ_t − ŷ_t^f (relative to flexible-price output, as in the note) in eq. 8.31, PDF 357 = printed p. 331. Sentence now cites [@walsh2017, ch. 8, p. 331, eq. 8.31] and says "in the New Keynesian model" instead of "later in the book". Commit: 93ed81a.
+- Tier 2: Opus 5.5, 2026-12-18. Verified: Walsh ch. 8 defines the output gap x_t = ŷ_t − ŷ_t^f (relative to flexible-price output, as in the note) in eq. 8.31, PDF 357 = printed p. 331. Sentence now cites [@walsh2017, ch. 8, p. 331, eq. 8.31] and says "in the New Keynesian model" instead of "later in the book". Commit: 0e60e4b.
 
 ### R33 · 2026-12-18 · 1.2 clip C2 t12-phillips, step 9 · status: fixed
 - Where: manim/t12.py scene Phillips step 9; frame at 135 s
@@ -278,7 +278,7 @@ Entry format (newest at the bottom):
 - Evidence: 1920 x 1080 frame at 135 s, crop around the dot: the "7" touches the box's left stroke and the line crosses the box and the dot's left side.
 - Confidence: low
 - Suggested fix: move the "7" label up and left of the box (e.g. above the box) or drop the box and keep the label; re-render step 9 only.
-- Tier 2: Opus 5.5, 2026-12-18. Confirmed at 135 s: the "7" touched the box and the line crossed it; also the "with oil shock" label covered the y tick 4. Fix: "7" above the box, "with oil shock" above the upper line near its right end, "no boom: 5" above-left of its dot (both clear of the pointer box); step 9 frames at 133, 135, 136.3 s checked. Re-rendered (audio cached, timing unchanged, 3:13; poster unchanged, it is from before step 9). Commit: 803f3f3.
+- Tier 2: Opus 5.5, 2026-12-18. Confirmed at 135 s: the "7" touched the box and the line crossed it; also the "with oil shock" label covered the y tick 4. Fix: "7" above the box, "with oil shock" above the upper line near its right end, "no boom: 5" above-left of its dot (both clear of the pointer box); step 9 frames at 133, 135, 136.3 s checked. Re-rendered (audio cached, timing unchanged, 3:13; poster unchanged, it is from before step 9). Commit: e375196.
 
 ### R34 · 2026-12-18 · 1.2 note 3.3, Okun's law in gaps (eq-okun-gap, step 4) · status: fixed
 - Where: site/sergio/01-evidence/02-money-output.qmd, the paragraph after eq-okun-gap ("Line by line", point 4)
@@ -286,4 +286,4 @@ Entry format (newest at the bottom):
 - Evidence: reading the derivation as a beginner; Mankiw ch. 10 p. 289 only says natural output goes with the natural rate of unemployment, not the levels relation. All numbers in the table recompute (3.5 → 3, 5 → 0, 6.5 → −3).
 - Confidence: low
 - Suggested fix: split point 4 in two: "both are zero when output is natural" and "so adding up the changes from that point, x_t = −2(u_t − uⁿ)", or add a one-line numeric example.
-- Tier 2: Opus 5.5, 2026-12-18. Agreed: equal-ratio changes imply the level relation only from a common zero, and the sentence hid that. Point 4 is now two bullets (common starting point, cited to Mankiw ch. 10 p. 289, re-checked in the PDF: natural output is where unemployment is at its natural rate; then summing the changes), with an illustrative example 0.5 + 1 = 1.5 → −1 − 2 = −3 = −2 × 1.5. Lab and clip do not use the compressed wording. Commit: d150612.
+- Tier 2: Opus 5.5, 2026-12-18. Agreed: equal-ratio changes imply the level relation only from a common zero, and the sentence hid that. Point 4 is now two bullets (common starting point, cited to Mankiw ch. 10 p. 289, re-checked in the PDF: natural output is where unemployment is at its natural rate; then summing the changes), with an illustrative example 0.5 + 1 = 1.5 → −1 − 2 = −3 = −2 × 1.5. Lab and clip do not use the compressed wording. Commit: bf38fcc.
