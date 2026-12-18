@@ -247,3 +247,27 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: move the label down by about 0.1 or shorten the box; re-render step 10 only.
 - Tier 2: Opus 5.5, 2026-12-18: confirmed, and worse than logged: at full resolution the box's bottom stroke covers the tops of "bank" and "accommodates" (crop at 185 s). Label buff 0.12 → 0.3 in manim/t11.py Policy step 10; "both: ρ = 1" and the Walsh quote in step 11 sit below it and moved down with it (frame at 206 s: no overlap, inside the frame). Re-rendered, narrated, remuxed (poster 11 s, step 1, unchanged): same audio files, cue times within 0.05 s, 225.6 s, peak −1.39 dB, the same 1-s gaps (step changes and the 3-s countdown) as the old clip.
+
+### R30 · 2026-12-18 · 1.2 note 2.4, sticky-price model · status: open
+- Where: site/sergio/01-evidence/02-money-output.qmd, 2.4 "The realistic short run" paragraph and eq-sticky-derive
+- Suspicion: Mankiw's sticky firms set p = EP only because he assumes they expect output at its natural level (ch. 14, p. 400: "assume that these firms expect output to be at its natural level"); the note drops that assumption and says only "set their prices ... at the price level they expect", so the step from "set a(EY - EY) term" to p = EP is not shown.
+- Evidence: Mankiw PDF 440 (printed 400) states the assumption; the note's text and the clip (step 5) omit it.
+- Confidence: low
+- Suggested fix: add one clause ("they expect output at its natural level, so their output term is zero").
+- Tier 2:
+
+### R31 · 2026-12-18 · 1.2 lab g1-predict, option messages · status: open
+- Where: site/sergio/01-evidence/lab/02-money-output.qmd, g1-predict (option 2 message)
+- Suspicion: the wrong-answer message for "Output rises 5% for good" says "Output does rise at first", which reveals the content of the correct option before the learner has chosen it.
+- Evidence: reading the message; the correct option says output rises at first and returns later.
+- Confidence: low
+- Suggested fix: reword to "Think about what sets output in the long run: money, or capital, labour and technology?"
+- Tier 2:
+
+### R32 · 2026-12-18 · 1.2 note 2.1, "The name x_t is the one Walsh uses for the gap later in the book" · status: open
+- Where: site/sergio/01-evidence/02-money-output.qmd line 78
+- Suspicion: claim about Walsh's notation is uncited (no chapter/page) and was not verified in this review; the CLAUDE.md rule says never mention a book without a cite.
+- Evidence: no [@walsh2017, ...] on that sentence; Walsh ch. 1 (the part read for 1.2) does not use x_t.
+- Confidence: medium
+- Suggested fix: cite the chapter and page where Walsh defines x_t, or drop the sentence.
+- Tier 2:
