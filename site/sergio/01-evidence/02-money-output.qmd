@@ -18,10 +18,10 @@ This page follows the slides "Money, inflation and the growth rate of real outpu
 and fills them in from @walsh2017 [ch. 1, pp. 4–8], with the basics from @mankiw2013 [chs. 2, 10 and 14] and @chugh2015.
 
 **What you'll learn (so far):** what natural output and the output gap are; how unemployment and output move together (Okun's law); why
-money is neutral in the long run but not in the short run (sticky prices); and how a simple model splits extra money between prices and
-output, first in the short run and then, step by step, in the long run.
+money is neutral in the long run but not in the short run (sticky prices); how a simple model splits extra money between prices and
+output; and the Phillips curve, which ties inflation to expected inflation, the output gap and supply shocks.
 
-*This page is being built one section at a time. Sections 3–6 (the Phillips curve, why it is vertical in the long run, the evidence, and
+*This page is being built one section at a time. Sections 4–6 (why the Phillips curve is vertical in the long run, the evidence, and
 interest rates) come next.*
 
 ::::: {.step}
@@ -458,10 +458,390 @@ Where does extra money go? (narrated, 3:05; illustrative numbers). Also on the [
 *Sources:* the Lecture 1 slides [@lagoa2025, slides 7, 16]; @walsh2017 [ch. 1, p. 8]; @mankiw2013 [ch. 2, p. 37; ch. 10, pp. 277–292;
 ch. 14, pp. 398–400]; @chugh2015 [ch. 13, p. 195]. All numbers are illustrative, computed by hand and checked with Python.
 
+*Next: section 3, the Phillips curve.*
+:::::
+
+::::: {.step}
+## 3. The Phillips curve {#phillips}
+
+Section 2 ended with $\pi_t = \lambda x_t$: in the sticky-price economy, inflation was 2/3 of the output gap. Slide 7 calls this positive link
+between output and inflation the **Phillips curve**, and slide 16 writes its modern form [@lagoa2025, slides 7, 16]:
+
+$$
+\begin{aligned}
+\pi_t = {}& \pi^e_t + \lambda\,(\ln Y_t - \ln \bar Y_t)\\
+&+ \varepsilon^s_t, \qquad \lambda > 0
+\end{aligned}
+$$
+
+Two new terms appear: **expected inflation** $\pi^e_t$ and a **supply shock** $\varepsilon^s_t$. This section derives the equation from the
+supply curve of section 2 (3.1), reads each of its three terms (3.2), and rewrites it with unemployment, the way Phillips first drew it (3.3).
+
+### 3.1 From the supply curve to the Phillips curve {#pc-derive}
+
+::: {.mcq answer="2" data-kind="Predict"}
+In section 2, firms expected no inflation, so inflation came only from the output gap: no boom, no inflation. Now suppose everyone **expects**
+prices to rise 2% this year, and wage contracts and price lists already include it. Output is exactly at its natural level ($x_t = 0$).
+Roughly what inflation do you expect this year?
+
+- 0%: without a boom there is no inflation
+- About 2%: prices rise as expected
+- More than 2%: expectations always overshoot
+
+::: {.explain}
+About 2%. Firms that set their prices in advance raise them by the 2% they expect, and with output at its natural level nothing pushes
+inflation above or below that. The equation below says exactly this: with $x_t = 0$ and no shock, $\pi_t = \pi^e_t$.
+:::
+:::
+
+::: {.callout-note}
+## Basics: expected inflation
+
+An **expectation** is a forecast made *before* the period: what people think a variable will be. **Expected inflation** $\pi^e_t$ (read
+"pi-e") is the inflation rate that price- and wage-setters forecast for period $t$ when they write their price lists and wage contracts.
+Mankiw writes it $E\pi$, with $E$ for "expected" [@mankiw2013, ch. 14, p. 406].
+
+Why it matters: a firm that sets its price for the whole year in January, and expects other prices to rise 2%, raises its own price by
+about 2% to keep its price the same *relative* to everyone else's. If many firms do this, prices rise about 2% because people expected 2%.
+
+Illustrative: three price-setters forecast inflation of 1%, 2% and 3%. With equal weights, expected inflation is their average:
+
+| setter | forecast (%) |
+|---|---|
+| A | 1 |
+| B | 2 |
+| C | 3 |
+| $\pi^e$ | (1 + 2 + 3)/3 = 2 |
+
+[Expected inflation = the average forecast of the people who set prices and wages (equal weights here).]{.small}
+
+**Formally**, in log points, expected inflation is the expected price level minus last period's price level [@mankiw2013, ch. 14, p. 407]:
+$\pi^e_t = Ep_t - p_{t-1}$. Where these forecasts come from is the subject of section 4.
+:::
+
+**The derivation.** Mankiw turns the supply curve into the Phillips curve "with one addition, one subtraction, and one substitution"
+[@mankiw2013, ch. 14, p. 407]. Start from the short-run supply curve of section 2 (@eq-sras), with time subscripts: $p_t = Ep_t + \lambda x_t$.
+
+$$
+\begin{aligned}
+p_t &= Ep_t + \lambda x_t + \varepsilon^s_t\\
+p_t - p_{t-1} &= (Ep_t - p_{t-1}) + \lambda x_t + \varepsilon^s_t\\
+\pi_t &= \pi^e_t + \lambda x_t + \varepsilon^s_t
+\end{aligned}
+$$ {#eq-pc}
+
+Line by line:
+
+1. **Addition.** Add a supply shock $\varepsilon^s_t$: an outside event, such as a jump in world oil prices, that raises (or lowers) the
+   price level at any given output gap [@mankiw2013, ch. 14, p. 407].
+2. **Subtraction.** Subtract last period's price level $p_{t-1}$ from both sides. An equation stays true when you subtract the same thing
+   from both sides; on the right we put $-p_{t-1}$ next to $Ep_t$.
+3. **Rename.** On the left, $p_t - p_{t-1}$ is the change in the log price level: inflation $\pi_t$ in log points (topic 1.1,
+   [section 3](01-money-inflation.qmd#logs); see also @mankiw2013 [ch. 14, p. 407, n. 6]). On the right,
+   $Ep_t - p_{t-1}$ is the expected change: expected inflation $\pi^e_t$.
+
+(Mankiw's "substitution" is Okun's law, which turns the output gap into unemployment; that is section 3.3.)
+
+Our $x_t = 100(\ln Y_t - \ln \bar Y_t)$ is the slides' $\ln Y_t - \ln \bar Y_t$ in log points (× 100); with inflation also in log points,
+@eq-pc is the slides' equation with the same $\lambda$. The notations line up like this:
+
+| here | slides | Mankiw | meaning |
+|---|---|---|---|
+| $\pi_t$ | $\pi_t$ | $\pi$ | inflation |
+| $\pi^e_t$ | $\pi^e_t$ | $E\pi$ | expected inflation |
+| $\lambda x_t$ | $\lambda(\ln Y_t - \ln \bar Y_t)$ | $(1/\alpha)(Y - \bar Y)$ | output-gap term |
+| $\varepsilon^s_t$ | $\varepsilon^s_t$ | $v$ | supply shock |
+
+[Slides: @lagoa2025, slide 16. Mankiw: @mankiw2013, ch. 14, p. 407; his $1/\alpha$ is our $\lambda$.]{.small}
+
+**Check against section 2.** There, the sticky firms expected last period's price level, $Ep_t = p_{t-1}$, so expected inflation was
+$\pi^e_t = Ep_t - p_{t-1} = 0$, and there was no supply shock. Then @eq-pc reduces to $\pi_t = \lambda x_t$: period 1's $\pi_1 = \tfrac{2}{3}
+\times 3 = 2$ is a point on a Phillips curve with zero expected inflation.
+
+::: {.numq answer="5" tol="0.01"}
+Expected inflation is 3%, $\lambda = 0.5$, the output gap is $x_t = 4$ and there is no supply shock. What is inflation $\pi_t$, in %?
+
+::: {.explain}
+$\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t = 3 + 0.5 \times 4 + 0 = 3 + 2 = 5\%$. Expected inflation sets the base, the boom adds 2 points.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 Reading the curve: three forces {#pc-read}
+
+Mankiw sums up the Phillips curve as inflation depending on **three forces**: expected inflation, how far the economy is from its natural
+level, and supply shocks [@mankiw2013, ch. 14, p. 406].
+
+::: {.callout-note}
+## Basics: supply shocks
+
+Economists call outside events that move the economy's curves **shocks**: a **demand shock** shifts aggregate demand, a **supply shock**
+shifts aggregate supply [@mankiw2013, ch. 10, p. 294]. A supply shock changes the cost of producing goods, and so the prices firms charge.
+Mankiw's examples: a drought that destroys crops, a new environmental law, more aggressive unions, an international oil cartel that raises the
+price of oil [@mankiw2013, ch. 10, p. 296].
+
+- **Adverse** shocks push costs and prices up: $\varepsilon^s_t > 0$.
+- **Favourable** shocks (the break-up of an oil cartel) push them down: $\varepsilon^s_t < 0$.
+
+An adverse supply shock can raise prices while output falls. Mankiw calls that mix **stagflation**: stagnation plus inflation
+[@mankiw2013, ch. 10, p. 296]. Section 4 returns to the stagflation of the 1970s.
+:::
+
+Read each term of @eq-pc:
+
+- **$\pi^e_t$, expected inflation.** If everyone expects 2%, price lists and wage contracts build in 2%, so inflation is 2% even when output
+  is normal. Its coefficient is 1: each extra point of expected inflation adds one point to inflation.
+- **$\lambda x_t$, demand-pull.** A boom ($x_t > 0$) pulls inflation up, a slump pulls it down. Mankiw calls this **demand-pull
+  inflation**, because high demand is responsible [@mankiw2013, ch. 14, p. 409]. The sign is $+$ because $\lambda > 0$: flexible firms charge
+  more when output is high (section 2.4).
+- **$\varepsilon^s_t$, cost-push.** An adverse supply shock adds to inflation directly. Mankiw calls this **cost-push inflation**, because
+  it pushes up the costs of production [@mankiw2013, ch. 14, p. 409].
+
+**Minimal example** (illustrative), with the slope of section 2, $\lambda = 2/3$, and expected inflation $\pi^e_t = 2$:
+
+| case | $x_t$ | $\varepsilon^s_t$ | $\lambda x_t$ | $\pi_t$ |
+|---|---|---|---|---|
+| normal | 0 | 0 | 0 | 2 |
+| boom | 3 | 0 | 2 | 4 |
+| slump | −3 | 0 | −2 | 0 |
+| oil shock | 0 | 3 | 0 | 5 |
+| boom + oil | 3 | 3 | 2 | 7 |
+
+[$\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$ (@eq-pc), all in log points ≈ %. Here $\pi^e_t = 2$, $\lambda = 2/3$.]{.small}
+
+Read the rows: with output normal and no shock, inflation is what people expected (2). A boom of 3 adds 2 points, a slump of 3 takes 2 away. An
+oil shock of 3 adds 3 points even with output normal. Both together give 2 + 2 + 3 = 7.
+
+**One line, moved two ways.** Draw @eq-pc with the output gap on the horizontal axis and inflation on the vertical: for given $\pi^e_t$ and
+$\varepsilon^s_t$ it is a straight line with slope $\lambda$, crossing $x_t = 0$ at height $\pi^e_t + \varepsilon^s_t$. This is the
+**short-run Phillips curve**.
+
+- A central bank that changes aggregate demand moves the economy **along** the line: more demand means a bigger gap and higher inflation
+  [@mankiw2013, ch. 14, p. 406]. For given expectations, it can pick any point on the line: that is the short-run **trade-off** between
+  inflation and output (or unemployment) [@mankiw2013, ch. 14, p. 412].
+- A change in expected inflation or a supply shock **shifts** the whole line: "If expected inflation rises, the curve shifts upward"
+  [@mankiw2013, ch. 14, p. 412].
+
+::: {.mcq answer="2" data-kind="Predict"}
+Expected inflation rises from 2% to 4% ($\lambda = 2/3$, no supply shock). What happens to the short-run Phillips curve?
+
+- It gets steeper
+- It shifts up by 2 points at every output gap
+- It shifts right: the same inflation needs a bigger boom
+- Nothing: expectations are not in the curve
+
+::: {.explain}
+$\pi^e_t$ enters @eq-pc with coefficient 1 and does not multiply $x_t$, so it moves the line up by the same 2 points at every gap; the slope
+$\lambda$ is unchanged: higher inflation at every gap, as in Mankiw's figure 14-5 [@mankiw2013, ch. 14, p. 413]. The third option has the
+direction backwards: after the shift, any given inflation rate comes with a *smaller* gap (3 points smaller), not a bigger one.
+:::
+:::
+
+@fig-pc lets you move all four inputs. Start at the dashed curve of the table ($\pi^e_t = 2$, $\varepsilon^s_t = 0$, $\lambda = 2/3$), then
+raise expected inflation, add an oil shock, change the slope, and move the output gap along the line.
+
+```{ojs}
+//| echo: false
+viewof pcPe = Inputs.range([0, 6], {value: 2, step: 0.5, label: "Expected inflation πᵉ"})
+viewof pcEps = Inputs.range([-3, 3], {value: 0, step: 0.5, label: "Supply shock εˢ"})
+viewof pcLam = Inputs.range([1/6, 2], {value: 2/3, step: 1/6, label: "Slope λ"})
+viewof pcX = Inputs.range([-4, 4], {value: 3, step: 0.5, label: "Output gap x"})
+pcPi = pcPe + pcLam * pcX + pcEps
+fx2 = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2)
+md`**π = πᵉ + λx + εˢ = ${pcPe.toFixed(1)} + ${pcLam.toFixed(2)} × ${pcX.toFixed(1)} + ${pcEps.toFixed(1)} = ${fx2(pcPi)}** · unemployment u = 5 − x/2 = ${fx2(5 - pcX / 2)}`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-pc
+//| fig-cap: "The short-run Phillips curve, π = πᵉ + λx + εˢ (illustrative, log points). The dashed grey line is the table's curve (πᵉ = 2, εˢ = 0, λ = 2/3); the orange line is the curve for the slider values, and the dot is the economy at the chosen output gap. Raising πᵉ or εˢ shifts the line up; λ turns it; moving x slides the dot along it."
+Plot.plot({
+  width: 560, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "output gap x (log points)", domain: [-4, 4]},
+  y: {label: "inflation π (%)", domain: [-12, 18]},
+  marks: [
+    Plot.ruleX([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.line([[-4, 2 - 8/3], [4, 2 + 8/3]], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line([[-4, pcPe + pcEps - 4 * pcLam], [4, pcPe + pcEps + 4 * pcLam]], {stroke: "#e8590c", strokeWidth: 2.5}),
+    Plot.dot([[pcX, pcPi]], {fill: "#e8590c", r: 6}),
+    Plot.dot([[0, pcPe + pcEps]], {stroke: "currentColor", r: 4}),
+    Plot.text([[0, pcPe + pcEps]], {text: ["πᵉ + εˢ"], dx: -30, dy: -10, fill: "currentColor"})
+  ]
+})
+```
+
+::: {.numq answer="-3" tol="0.01"}
+Expected inflation is 2%, $\lambda = 2/3$ and there is no supply shock. How big a slump (what output gap $x_t$) brings inflation down to 0?
+
+::: {.explain}
+Set $\pi_t = 0$: $0 = 2 + \tfrac{2}{3}x_t$, so $\tfrac{2}{3}x_t = -2$ and $x_t = -2 \times \tfrac{3}{2} = -3$: output 3% below natural (the "slump"
+row of the table). Bringing inflation down below what people expect costs a slump.
+:::
+:::
+
+::: {.mcq answer="2"}
+World oil prices jump. On the short-run Phillips curve, this is …
+
+- a movement along the curve to the right (a boom)
+- an upward shift of the whole curve (cost-push)
+- a downward shift of the whole curve
+
+::: {.explain}
+An oil price jump is an adverse supply shock, $\varepsilon^s_t > 0$: it raises inflation at every output gap, so the whole line shifts up
+(cost-push inflation). A movement along the curve comes from demand changing the output gap (demand-pull).
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "no boom, no inflation"
+
+Section 2's $\pi_t = \lambda x_t$ might suggest that inflation is zero whenever output is at its natural level. That was true only because
+firms there expected no inflation. In general, at $x_t = 0$ inflation equals expected inflation plus the supply shock, $\pi_t = \pi^e_t +
+\varepsilon^s_t$ [@mankiw2013, ch. 14, p. 412]: in the table's "normal" row, 2%, and in the "oil shock" row, 5%, with no boom at all.
+:::
+:::::
+
+::::: {.step}
+### 3.3 The curve in unemployment {#pc-unemp}
+
+The curve is named after the economist A. W. Phillips, who in 1958 found a **negative** relationship between the unemployment rate and the
+rate of **wage** inflation in UK data [@mankiw2013, ch. 14, p. 408]. Chugh calls a negative link between inflation and unemployment "one
+recurring stylized feature of short-run macroeconomics" [@chugh2015, ch. 12, p. 179]. The modern curve differs from Phillips's in three ways
+[@mankiw2013, ch. 14, p. 408]: it uses **price** inflation instead of wage inflation (the two move closely together); it adds **expected
+inflation**, following Milton Friedman and Edmund Phelps; and it adds **supply shocks**, after the oil price rises of the 1970s.
+
+Chugh tells the same story through **sticky wages**: if many wage contracts fix the nominal wage for a year or two, a fall in demand cannot
+lower the wage, so firms hire fewer hours and unemployment rises; at the same time the price level falls, so inflation falls. Unemployment
+up, inflation down [@chugh2015, ch. 12, pp. 180–181].
+
+To write our curve with unemployment we need Mankiw's "substitution": Okun's law in terms of gaps.
+
+**Okun's law in gaps.** Section 2.2 gave Okun's law in growth rates (@eq-okun): $\%\Delta Y_t = 3 - 2\,\Delta u_t$. Assume the natural rate
+of unemployment $u^n$ stays put and natural output grows 3% a year (the growth with unchanged unemployment).
+
+$$
+\begin{aligned}
+\%\Delta Y_t - 3 &= -2\,\Delta u_t\\
+\Delta x_t &= -2\,\Delta u_t\\
+\Delta x_t &= -2\,\Delta(u_t - u^n)\\
+x_t &= -2\,(u_t - u^n)
+\end{aligned}
+$$ {#eq-okun-gap}
+
+Line by line: (1) subtract 3 from both sides of @eq-okun; (2) the left side is output growth minus natural-output growth, which is the change
+in the gap $x_t = 100(\ln Y_t - \ln \bar Y_t)$ (growth rates are log changes, topic 1.1, [section 3.2](01-money-inflation.qmd#logs)); (3)
+$u^n$ is constant, so a change in $u_t$ is the same as a change in $u_t - u^n$; (4) the gap and **cyclical unemployment** $u_t - u^n$
+(unemployment above its natural rate) are both zero at the same time, when output is natural [@mankiw2013, ch. 10, p. 289], and every
+period they change in the ratio −2 to 1, so they stay in that ratio: the gap is −2 times cyclical unemployment.
+
+So unemployment 1.5 points below its natural rate goes with output 3% above natural. With $u^n = 5$ (illustrative):
+
+| $u_t$ | $u_t - u^n$ | $x_t$ |
+|---|---|---|
+| 3.5 | −1.5 | 3 |
+| 5 | 0 | 0 |
+| 6.5 | 1.5 | −3 |
+
+[$x_t = -2(u_t - u^n)$, @eq-okun-gap; $u^n = 5$.]{.small}
+
+**Substitute into the Phillips curve.** Replace $x_t$ in @eq-pc by $-2(u_t - u^n)$:
+
+$$
+\begin{aligned}
+\pi_t &= \pi^e_t + \lambda\,[-2(u_t - u^n)] + \varepsilon^s_t\\
+\pi_t &= \pi^e_t - b\,(u_t - u^n) + \varepsilon^s_t, \qquad b = 2\lambda
+\end{aligned}
+$$ {#eq-pc-u}
+
+This is Mankiw's form of the Phillips curve, $\pi = E\pi - b(u - u^n) + v$ [@mankiw2013, ch. 14, p. 406], where $b$ measures how strongly
+inflation responds to cyclical unemployment. (Mankiw leaves $b$ general; with Okun's coefficient 2, $b = 2\lambda$.) Note the **minus sign**:
+other things equal, higher unemployment goes with lower inflation. In a picture with unemployment on the horizontal axis, the curve slopes
+**down**: Phillips's original picture.
+
+The same three economies as in 3.2 ($\pi^e_t = 2$, $\lambda = 2/3$, so $b = 4/3$; no shock), now read by unemployment:
+
+| $u_t$ | $u_t - u^n$ | $-b(u_t - u^n)$ | $\pi_t$ |
+|---|---|---|---|
+| 3.5 | −1.5 | 2 | 4 |
+| 5 | 0 | 0 | 2 |
+| 6.5 | 1.5 | −2 | 0 |
+
+[$\pi_t = \pi^e_t - b(u_t - u^n)$, @eq-pc-u, with $\pi^e_t = 2$, $b = 2\lambda = 4/3$, $u^n = 5$.]{.small}
+
+Same numbers as the boom, normal and slump rows of 3.2: low unemployment is the boom, high unemployment the slump.
+
+| Math | Economics |
+|---|---|
+| $x_t$ | output gap, log points |
+| $u_t - u^n$ | cyclical unemployment, percentage points |
+| $-2$ | Okun's coefficient: one point of unemployment ↔ two points of output |
+| $b = 2\lambda$ | how much inflation falls per point of cyclical unemployment |
+
+@fig-pc-u draws the same curve against unemployment; it moves with the sliders of @fig-pc.
+
+```{ojs}
+//| echo: false
+//| label: fig-pc-u
+//| fig-cap: "The same curve drawn against unemployment, π = πᵉ − b(u − uⁿ) + εˢ with b = 2λ and uⁿ = 5 (illustrative). It moves with the four sliders of the gap version: the gap x becomes unemployment u = 5 − x/2. The curve slopes down: Phillips's original negative relationship."
+Plot.plot({
+  width: 560, height: 300, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "unemployment rate u (%)", domain: [3, 7]},
+  y: {label: "inflation π (%)", domain: [-12, 18]},
+  marks: [
+    Plot.ruleX([5], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.line([[3, 2 + 8/3], [7, 2 - 8/3]], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line([[3, pcPe + pcEps + 4 * pcLam], [7, pcPe + pcEps - 4 * pcLam]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.dot([[5 - pcX / 2, pcPi]], {fill: "#4c6ef5", r: 6}),
+    Plot.text([[5, -10]], {text: ["uⁿ = 5"], dx: 26, fill: "currentColor"})
+  ]
+})
+```
+
+::: {.numq answer="3" tol="0.01"}
+$\lambda = 0.5$, Okun's coefficient is 2, the natural rate is $u^n = 5\%$, expected inflation is 2% and there is no supply shock. Unemployment
+is 4%. What is inflation, in %?
+
+::: {.explain}
+Cyclical unemployment: $4 - 5 = -1$. Gap: $x_t = -2 \times (-1) = 2$. Inflation: $2 + 0.5 \times 2 = 3\%$. Or directly with $b = 2\lambda = 1$:
+$\pi_t = 2 - 1 \times (-1) = 3\%$. Unemployment below its natural rate pushes inflation above expected inflation.
+:::
+:::
+
+@fig-phillips works through the whole section with the clip's numbers: the derivation, the three forces, a shifting curve, and the
+unemployment version.
+
+::: {#fig-phillips}
+<video controls playsinline preload="metadata" poster="../../media/t12-phillips-poster.jpg" src="../../media/t12-phillips.mp4">
+Your browser cannot play this video. Narrated clip (3:13), illustrative numbers in log points (≈ %). Transcript, step by step: (1) Puzzle: people expect 2% inflation this year. Output is 3% above its natural level, and then the price of oil jumps. What will inflation be? (2) From clip 1, the sticky-price model gave a supply curve: pₜ = Epₜ + λxₜ, prices equal expected prices plus λ times the output gap. With 60% of firms sticky, λ = 2/3. (3) Subtract last period's price level pₜ₋₁ from both sides: pₜ − pₜ₋₁ = (Epₜ − pₜ₋₁) + λxₜ. On the left, the change in prices is inflation πₜ; on the right, the expected change is expected inflation πᵉₜ. So πₜ = πᵉₜ + λxₜ. (4) Add a supply shock εˢₜ, like a jump in oil prices: πₜ = πᵉₜ + λxₜ + εˢₜ, the Phillips curve on slide 16. Three forces: expected inflation, demand-pull from the gap, cost-push from the shock. (5) A tempting shortcut: clip 1 said πₜ = (2/3)xₜ, so a gap of 3 gives 2%? No: in clip 1 firms expected πᵉ = 0. Here they expect 2, so πₜ = 2 + (2/3) × 3 = 4. (6) Draw it, gap across, inflation up. With πᵉ = 2: gap −3 gives 0 (λx = −2), gap 0 gives 2, gap 3 gives 4 (λx = 2). A straight line with slope 2/3. Demand moves the economy along this line. (7) If people expected 4% instead, every point rises by 2: the whole line shifts up. Expectations shift the curve; they don't turn it. (8) Pause and predict: expected inflation 2, a gap of 3, and the oil shock adds 3. What is inflation? (9) πₜ = 2 + (2/3) × 3 + 3 = 7%. The shock shifts the whole line up by 3; even with no boom (gap 0), inflation would be 5. (10) Phillips drew his curve with unemployment. Okun's law in gaps: xₜ = −2(uₜ − uⁿ). With a natural rate uⁿ = 5, a gap of 3 means unemployment of 3.5 (and gaps 0, −3 mean 5, 6.5). (11) With unemployment across: 3.5 gives 4, 5 gives 2, 6.5 gives 0. The line slopes down, with slope −b = −2λ = −4/3: high unemployment, low inflation, the curve Phillips found in UK data in 1958. (12) Now you can solve the puzzle: expected inflation plus demand-pull plus cost-push, 2 + 2 + 3 = 7. Next: can a central bank keep output above natural for years? Only until expectations catch up.
+</video>
+
+The Phillips curve (narrated, 3:13; illustrative numbers). Also on the [Lecture 1.2 page](lecture/02-money-output.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 3 in brief
+
+::: {.takeaways}
+- **Phillips curve** (slide 16): $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$, $\lambda > 0$, derived from the supply curve
+  $p_t = Ep_t + \lambda x_t$ by adding a supply shock and subtracting $p_{t-1}$.
+- **Three forces:** expected inflation (coefficient 1), demand-pull ($\lambda x_t$) and cost-push ($\varepsilon^s_t$). With $\pi^e = 2$,
+  $\lambda = 2/3$: a boom of 3 gives 4%, a slump of 3 gives 0%, an oil shock of 3 adds 3 points.
+- **Along or shift:** demand moves the economy along the short-run curve (the short-run trade-off); expected inflation and supply shocks
+  shift it. At $x_t = 0$, $\pi_t = \pi^e_t + \varepsilon^s_t$, not 0.
+- **In unemployment:** Okun in gaps, $x_t = -2(u_t - u^n)$, gives $\pi_t = \pi^e_t - b(u_t - u^n) + \varepsilon^s_t$ with $b = 2\lambda$:
+  Phillips's downward-sloping curve.
+- Section 2's $\pi_t = \lambda x_t$ is the special case $\pi^e_t = 0$, $\varepsilon^s_t = 0$.
+:::
+
+*Sources:* the Lecture 1 slides [@lagoa2025, slides 7, 16]; @mankiw2013 [ch. 10, pp. 289–296; ch. 14, pp. 406–413]; @chugh2015 [ch. 12,
+pp. 179–181]. All numbers are illustrative, computed by hand and checked with Python.
+
 ## References
 
 ::: {#refs}
 :::
 
-*Next: section 3, the Phillips curve (being built).*
+*Next: section 4, why the long-run Phillips curve is vertical (being built).*
 :::::

@@ -292,3 +292,274 @@ class ShortRun(Lesson):
         self.play(FadeIn(pay, shift=UP * 0.1), run_time=0.6)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+class Phillips(Lesson):
+    """C2 (note §3, lab lesson 3 Watch screen, lecture 1.2 clip 2). Illustrative, log points ≈ %.
+    Supply p = Ep + λx (clip 1, λ = 2/3) → subtract p₋₁ → π = πᵉ + λx → + εˢ (slide 16). πᵉ = 2:
+    x = −3, 0, 3 → π = 0, 2, 4. πᵉ = 4 shifts the line up 2. Puzzle: πᵉ 2, x 3, εˢ 3 → 7 (x = 0: 5).
+    Okun in gaps x = −2(u − uⁿ), uⁿ = 5: u = 6.5, 5, 3.5 → π = 0, 2, 4; b = 2λ = 4/3.
+    The lab's tasks use other numbers; its Watch question asks the clip's 'no boom' inflation with the shock, 5."""
+    TITLE = "The Phillips curve"
+    REF = "1.2 c2"
+    STEPS = [
+        "Puzzle: πᵉ = 2%, output 3% above natural, oil jumps. Inflation?",
+        "From clip 1: supply p = Ep + λx, with λ = 2/3.",
+        "Subtract last period's price level: π = πᵉ + λx.",
+        "Add a supply shock: the Phillips curve, with three forces.",
+        "Tempting: gap 3 → π = 2? No: expected inflation adds 2 → 4.",
+        "Draw it: a line with slope 2/3, through 2 at gap 0.",
+        "Expected inflation 4: the whole line shifts up by 2.",
+        "Pause: πᵉ = 2, gap 3, oil shock 3. What is π?",
+        "2 + 2/3 × 3 + 3 = 7: the shock shifts the line up by 3.",
+        "Okun in gaps: x = −2(u − uⁿ). Gap 3 ↔ u = 3.5.",
+        "Against unemployment the curve slopes down: Phillips (1958).",
+        "Now you can find inflation from its three forces.",
+    ]
+    SAY = [
+        "Here's a puzzle. People expect two percent inflation this year. Output is three percent above its natural level, "
+        "and then the price of oil jumps. What will inflation be?",
+        "Start from clip one. The sticky price model gave a supply curve: prices equal expected prices, plus lambda times the output gap. "
+        "With sixty percent of firms sticky, lambda was two thirds.",
+        "Now subtract last period's price level from both sides. On the left, the change in prices is inflation. "
+        "On the right, the expected change in prices is expected inflation. So inflation equals expected inflation, plus lambda times the gap.",
+        "Add one more term: a supply shock, like a jump in oil prices. This is the Phillips curve on slide sixteen. "
+        "It has three forces: expected inflation, demand pull from the gap, and cost push from the shock.",
+        "A tempting shortcut: clip one said inflation is two thirds of the gap. So a gap of three gives two percent? "
+        "No. In clip one, firms expected zero inflation. Here they expect two. So inflation is two, plus two: four.",
+        "Draw it. Put the gap across, and inflation up. With expected inflation at two: a gap of minus three gives zero, "
+        "a gap of zero gives two, and a gap of three gives four. A straight line, with slope two thirds. "
+        "Demand moves the economy along this line.",
+        "What if people expected four percent instead? Every point rises by two. The whole line shifts up. "
+        "Expectations shift the curve; they don't turn it.",
+        "Back to the puzzle. Expected inflation two, a gap of three, and the oil shock adds three. What is inflation? "
+        "Think for three seconds.",
+        "Two, plus two thirds of three, plus three: seven percent. The shock shifts the whole line up by three. "
+        "Even with no boom at all, inflation would be five.",
+        "Phillips drew his curve with unemployment. Okun's law links the two: the gap is minus two times unemployment above its "
+        "natural rate. With a natural rate of five, a gap of three means unemployment of three point five.",
+        "So put unemployment across. Three point five gives four, five gives two, and six point five gives zero. "
+        "The line slopes down, with slope minus two lambda: minus four thirds. High unemployment, low inflation. "
+        "That's the curve Phillips found in British data in nineteen fifty eight.",
+        "Now you can solve the puzzle: expected inflation, plus demand pull, plus cost push. Two, plus two, plus three: seven. "
+        "Next: can a central bank keep output above natural for years? Only until expectations catch up.",
+    ]
+
+    def construct(self):
+        self.begin()
+        lam = 2 / 3
+        pi = lambda pe, x, e=0: pe + lam * x + e  # noqa: E731
+        assert [round(pi(2, x), 9) for x in (-3, 0, 3)] == [0, 2, 4]
+        assert round(pi(2, 3, 3), 9) == 7 and round(pi(2, 0, 3), 9) == 5
+        assert [round(2 - 2 * lam * (u - 5), 9) for u in (6.5, 5, 3.5)] == [0, 2, 4]
+        BLUE, ORANGE = ACCENT, WARM
+
+        # ---- 1. puzzle ----
+        big = VGroup(T("People expect 2% inflation", 38),
+                     T("Output 3% above natural", 38),
+                     T("Then oil prices jump", 38),
+                     T("Inflation = ?", 40, WARM)).arrange(DOWN, buff=0.4).move_to(DOWN * 0.4)
+        self.play(*self.step(1), run_time=0.6)
+        self.until("expect"); self.play(FadeIn(big[0]), run_time=0.4)
+        self.until("Output"); self.play(FadeIn(big[1]), run_time=0.4)
+        self.until("oil"); self.play(FadeIn(big[2]), run_time=0.4)
+        self.until("What"); self.play(FadeIn(big[3]), run_time=0.4)
+        self.hold()
+
+        # ---- 2. recall the supply curve ----
+        CARD_C = np.array([-3.55, 1.45, 0])
+        bg = RoundedRectangle(width=6.5, height=2.1, corner_radius=0.12, fill_color=PANEL, fill_opacity=1,
+                              stroke_color=SOFT, stroke_width=1.5).move_to(CARD_C).set_z_index(-1)
+        head = T("supply curve (clip 1: sticky-price model)", 22, SOFT).move_to(bg.get_corner(UL) + np.array([0.25, -0.3, 0]), aligned_edge=LEFT)
+        EQ_C = CARD_C + np.array([0, 0.05, 0])
+        q1 = M(r"p_t", "=", r"Ep_t", r"+\lambda x_t", size=48).move_to(EQ_C)
+        lamnote = T("λ = 2/3 (60% of firms sticky)", 22, WARM).move_to(CARD_C + np.array([0, -0.65, 0]))
+        self.play(*self.step(2), FadeOut(big), run_time=0.4)
+        self.until("supply"); self.play(FadeIn(bg), FadeIn(head), FadeIn(q1), run_time=0.5); self.point(q1)
+        self.until("expected"); self.point(q1[2])
+        self.until("lambda"); self.point(q1[3])
+        self.until("two"); self.play(FadeIn(lamnote), run_time=0.4); self.point(lamnote)
+        self.hold()
+
+        # ---- 3. subtract p_{t-1} ----
+        self.unpoint()
+        self.play(*self.step(3), FadeOut(lamnote), run_time=0.3)
+        q2 = M(r"p_t - p_{t-1}", "=", r"(Ep_t - p_{t-1})", r"+\lambda x_t", size=44).move_to(EQ_C)
+        self.until("subtract"); self.play(TransformMatchingTex(q1, q2), run_time=0.9)
+        self.until("left"); self.point(q2[0])
+        lab_l = T("inflation", 20, SOFT).next_to(q2[0], DOWN, buff=0.15)
+        lab_r = T("expected inflation", 20, SOFT).next_to(q2[2], DOWN, buff=0.15)
+        self.until("inflation", 1); self.play(FadeIn(lab_l), run_time=0.3)
+        self.until("right"); self.point(q2[2])
+        self.until("inflation", 2); self.play(FadeIn(lab_r), run_time=0.3)
+        q3 = M(r"\pi_t", "=", r"\pi^e_t", r"+\lambda x_t", size=48).move_to(EQ_C)
+        self.until("So"); self.unpoint()
+        self.play(TransformMatchingTex(q2, q3), FadeOut(lab_l), FadeOut(lab_r), run_time=0.8); self.point(q3)
+        self.hold()
+
+        # ---- 4. add the supply shock: three forces ----
+        self.unpoint()
+        self.play(*self.step(4), run_time=0.3)
+        q4 = M(r"\pi_t", "=", r"\pi^e_t", r"+\lambda x_t", r"+\varepsilon^s_t", size=48).move_to(EQ_C)
+        self.until("shock"); self.play(TransformMatchingTex(q3, q4), run_time=0.7); self.point(q4[4])
+        head2 = T("the Phillips curve (slide 16)", 22, SOFT).move_to(head, aligned_edge=LEFT)
+        self.until("Phillips"); self.play(Transform(head, head2), run_time=0.4); self.point(q4)
+        fl = VGroup(T("expected", 20, SOFT), T("demand-pull", 20, SOFT), T("cost-push", 20, SOFT)).arrange(RIGHT, buff=0.3)
+        fl.next_to(q4[2:], DOWN, buff=0.3)
+        f1, f2, f3 = fl
+        self.until("expected"); self.play(FadeIn(f1), run_time=0.3); self.point(q4[2])
+        self.until("demand"); self.play(FadeIn(f2), run_time=0.3); self.point(q4[3])
+        self.until("cost"); self.play(FadeIn(f3), run_time=0.3); self.point(q4[4])
+        self.hold()
+
+        # ---- 5. wrong answer first ----
+        self.unpoint()
+        self.play(*self.step(5), run_time=0.3)
+        w1 = M(r"\text{clip 1: }\ \pi_t = \tfrac{2}{3}x_t", size=40).move_to(np.array([-3.55, -0.55, 0]))
+        w2 = M(r"x_t = 3 \;\Rightarrow\; \pi_t = 2\ ?", size=40).next_to(w1, DOWN, buff=0.3)
+        self.until("clip"); self.play(FadeIn(w1), run_time=0.4); self.point(w1)
+        self.until("gap"); self.play(FadeIn(w2), run_time=0.4); self.point(w2)
+        cross = T("✗", 40, BAD).next_to(w2, RIGHT, buff=0.25)
+        self.until("No"); self.play(FadeIn(cross), w2.animate.set_color(SOFT), run_time=0.3)
+        pe0 = T("clip 1: firms expected πᵉ = 0", 22, SOFT).next_to(w2, DOWN, buff=0.3)
+        self.until("zero"); self.play(FadeIn(pe0), run_time=0.3); self.point(pe0)
+        w3 = M(r"\pi_t", "=", "2", "+", r"\tfrac{2}{3}\times 3", "=", "4", size=40).move_to(pe0).shift(DOWN * 0.7)
+        self.until("two", 3); self.play(FadeIn(w3), run_time=0.4); self.point(w3[2], inputs=[q4[2]])
+        self.until("four"); self.point(w3[6], inputs=[w3[2], w3[4]])
+        self.hold()
+
+        # ---- 6. draw the line ----
+        self.unpoint()
+        self.play(*self.step(6), FadeOut(VGroup(w1, w2, cross, pe0, w3)), run_time=0.4)
+        RC = np.array([3.3, -0.85, 0])
+        sp, sc = panel((-4, 4), (-2, 8), (-4, -3, -2, -1, 0, 1, 2, 3, 4), (-2, 0, 2, 4, 6, 8),
+                       "output gap x (log points)", "inflation π (%)", RC, w=5.0, h=4.2)
+        rows = [["x_t", r"\lambda x_t", r"\pi_t", "u_t"]] + [["", "", "", ""] for _ in range(3)]
+        tb = Table(rows, widths=[1.25, 1.25, 1.25, 1.25], row_h=0.55, size=32, head_size=30)
+        tb.shift(UP * (-0.3 - tb.cells[0][0].get_y()) + RIGHT * (-3.55 - tb.get_x()))
+        tb.cells[0][3].set_opacity(0)
+        tnote = T("πᵉ = 2, λ = 2/3, no shock", 20, SOFT).next_to(tb, DOWN, buff=0.5)
+        self.until("Draw"); self.play(FadeIn(sp), FadeIn(tb), FadeIn(tnote), run_time=0.6)
+        data = [(-3, "-3", "-2", "0"), (0, "0", "0", "2"), (3, "3", "2", "4")]
+        dots = []
+        for i, (x, sx, sl, sp_) in enumerate(data):
+            word, occ = [("minus", 1), ("zero", 2), ("three", 2)][i]
+            self.until(word, occ)
+            cells = [tb.make(i + 1, c, v) for c, v in enumerate((sx, sl, sp_))]
+            d = Dot(sc(x, pi(2, x)), color=ORANGE, radius=0.1)
+            self.play(FadeIn(VGroup(*cells)), FadeIn(d, scale=1.5), run_time=0.4)
+            for c, m in enumerate(cells):
+                tb.put(i + 1, c, m)
+            self.point(tb.cells[i + 1][2], inputs=[tb.cells[i + 1][1]])
+            dots.append(d)
+        line = Line(sc(-4, pi(2, -4)), sc(4, pi(2, 4)), color=ORANGE, stroke_width=4)
+        ll = T("πᵉ = 2", 22, ORANGE).next_to(sc(3.6, pi(2, 3.6)), DOWN, buff=0.3)
+        self.until("straight"); self.unpoint(); self.play(Create(line), FadeIn(ll), run_time=0.7)
+        self.until("slope"); self.point(line)
+        mover = Dot(sc(-2, pi(2, -2)), color=INK, radius=0.09)
+        self.until("Demand"); self.play(FadeIn(mover), run_time=0.2)
+        self.play(mover.animate.move_to(sc(2.5, pi(2, 2.5))), run_time=1.2)
+        self.play(FadeOut(mover), run_time=0.2)
+        self.hold()
+
+        # ---- 7. expectations shift the line ----
+        self.unpoint()
+        self.play(*self.step(7), run_time=0.3)
+        line4 = Line(sc(-4, pi(4, -4)), sc(4, pi(4, 4)), color=BLUE, stroke_width=4)
+        l4 = T("πᵉ = 4", 22, BLUE).next_to(sc(-2.2, pi(4, -2.2)), UP, buff=0.35)
+        arrows = VGroup(*[Arrow(sc(x, pi(2, x)), sc(x, pi(4, x)), buff=0.08, color=BLUE, stroke_width=4,
+                                max_tip_length_to_length_ratio=0.3) for x in (-3, 0, 3)])
+        self.until("four"); self.play(FadeIn(l4), run_time=0.3)
+        self.until("rises"); self.play(LaggedStart(*[GrowArrow(a) for a in arrows], lag_ratio=0.2), run_time=0.8)
+        self.until("shifts"); self.play(Create(line4), run_time=0.6); self.point(line4)
+        self.until("turn"); self.point(VGroup(line, line4))
+        self.hold()
+
+        # ---- 8. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(8), FadeOut(VGroup(line4, l4, arrows)), run_time=0.4)
+        given = T("πᵉ = 2,  gap x = 3,  oil shock εˢ = 3", 24, WARM).move_to(np.array([-3.55, -2.95, 0]))
+        self.until("Expected"); self.play(FadeOut(tnote), FadeIn(given), run_time=0.4); self.point(given)
+        qm = T("π = ?", 28, WARM).next_to(sc(3, 7), LEFT, buff=0.2)
+        self.until("What"); self.play(FadeIn(qm), run_time=0.3)
+        self.hold(-0.3)
+        self.unpoint()
+        self.countdown(3, where=RC + np.array([-1.2, 1.6, 0]))
+
+        # ---- 9. answer: 7 ----
+        self.play(*self.step(9), FadeOut(qm), run_time=0.3)
+        a = M(r"\pi_t", "=", "2", r"+\tfrac{2}{3}\times 3", "+3", "=", "7", size=40)
+        a.move_to(given).shift(UP * 0.05)
+        self.until("Two"); self.play(FadeOut(given), FadeIn(a[:3]), run_time=0.3)
+        self.until("plus", 1); self.play(FadeIn(a[3]), run_time=0.3)
+        self.until("plus", 2); self.play(FadeIn(a[4]), run_time=0.3)
+        self.until("seven"); self.play(FadeIn(a[5:]), run_time=0.3); self.point(a[6], inputs=[a[2], a[3], a[4]])
+        line7 = Line(sc(-4, pi(2, -4, 3)), sc(4, pi(2, 4, 3)), color=WARM, stroke_width=4)
+        l7 = T("with oil shock", 22, WARM).next_to(sc(-3.0, pi(2, -3.0, 3)), UP, buff=0.3)
+        up3 = Arrow(sc(1.5, pi(2, 1.5)), sc(1.5, pi(2, 1.5, 3)), buff=0.08, color=WARM, stroke_width=4, max_tip_length_to_length_ratio=0.3)
+        self.until("shifts"); self.play(GrowArrow(up3), Create(line7), FadeIn(l7), run_time=0.7)
+        P7 = Dot(sc(3, 7), color=WARM, radius=0.12)
+        p7l = T("7", 24, WARM).next_to(P7, LEFT, buff=0.15)
+        self.play(FadeIn(P7, scale=1.5), FadeIn(p7l), run_time=0.3); self.point(P7, inputs=[a[6]])
+        P5 = Dot(sc(0, 5), color=WARM, radius=0.1)
+        p5l = T("no boom: 5", 22, WARM).next_to(P5, UL, buff=0.08)
+        self.until("five"); self.play(FadeIn(P5, scale=1.5), FadeIn(p5l), run_time=0.3); self.point(P5)
+        self.hold()
+
+        # ---- 10. Okun in gaps ----
+        self.unpoint()
+        self.play(*self.step(10), FadeOut(VGroup(a, up3, line7, l7, P7, p7l, P5, p5l)), run_time=0.4)
+        ok_eq = M(r"x_t", "=", r"-2\,(u_t - u^n)", size=36)
+        un = T("uⁿ = 5", 22, WARM)
+        okc = self.card("Okun's law in gaps (section 3.3)", VGroup(ok_eq, un).arrange(RIGHT, buff=0.6), width=6.5)
+        okc.move_to(np.array([-3.55, -3.1, 0]))
+        un.set_opacity(0)
+        self.until("Okun's"); self.play(FadeIn(okc), run_time=0.4); un.set_opacity(0); self.point(ok_eq)
+        self.until("five"); self.play(un.animate.set_opacity(1), tb.cells[0][3].animate.set_opacity(1), run_time=0.4)
+        us = ["6.5", "5", "3.5"]
+        ucells = [tb.make(i + 1, 3, us[i], BLUE) for i in range(3)]
+        self.until("three", 2)
+        self.play(FadeIn(ucells[2]), run_time=0.3); tb.put(3, 3, ucells[2])
+        self.point(tb.cells[3][3], inputs=[tb.cells[3][0], un])
+        self.play(FadeIn(ucells[0]), FadeIn(ucells[1]), run_time=0.4)
+        tb.put(1, 3, ucells[0]); tb.put(2, 3, ucells[1])
+        self.hold()
+
+        # ---- 11. against unemployment ----
+        self.unpoint()
+        self.play(*self.step(11), FadeOut(VGroup(sp, line, ll, *dots)), run_time=0.4)
+        sp2, sc2 = panel((3, 7), (-2, 8), (3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7), (-2, 0, 2, 4, 6, 8),
+                         "unemployment u (%)", "inflation π (%)", RC, w=5.0, h=4.2)
+        self.play(FadeIn(sp2), run_time=0.4)
+        pts = [(3.5, 4, 3), (5, 2, 2), (6.5, 0, 1)]
+        udots = []
+        for k, (u, p, r) in enumerate(pts):
+            word, occ = [("three", 1), ("five", 1), ("six", 1)][k]
+            self.until(word, occ)
+            d = Dot(sc2(u, p), color=BLUE, radius=0.1)
+            self.play(FadeIn(d, scale=1.5), run_time=0.3)
+            self.point(VGroup(tb.cells[r][3], tb.cells[r][2]))
+            udots.append(d)
+        uline = Line(sc2(3, 2 - 2 * lam * (3 - 5)), sc2(7, 2 - 2 * lam * (7 - 5)), color=BLUE, stroke_width=4)
+        self.until("slopes"); self.unpoint(); self.play(Create(uline), run_time=0.6); self.point(uline)
+        bl = M(r"\text{slope } -b = -2\lambda = -\tfrac{4}{3}", size=32, color=BLUE).next_to(sc2(7, 7), LEFT, buff=0.1)
+        self.until("minus", 1); self.play(FadeIn(bl), run_time=0.4); self.point(bl)
+        ph = T("Phillips (1958): UK data", 22, SOFT).next_to(bl, DOWN, buff=0.25).align_to(bl, RIGHT)
+        self.until("Phillips"); self.play(FadeIn(ph), run_time=0.4); self.point(ph)
+        self.hold()
+
+        # ---- 12. payoff ----
+        self.unpoint()
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        pay = VGroup(T("Now you can find inflation from its three forces:", 32),
+                     M(r"\pi_t", "=", r"\pi^e_t", r"+\lambda x_t", r"+\varepsilon^s_t", "=", "2", "+2", "+3", "=", "7", size=48))
+        pay.arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        nxt = T("Next: can a central bank keep output above natural for years?", 28, SOFT)
+        end = VGroup(pay, nxt).arrange(DOWN, buff=0.6, aligned_edge=LEFT).move_to(DOWN * 0.4)
+        self.play(FadeIn(pay[0], shift=UP * 0.1), run_time=0.5)
+        self.until("expected"); self.play(FadeIn(pay[1][:3]), run_time=0.3)
+        self.until("demand"); self.play(FadeIn(pay[1][3]), run_time=0.3)
+        self.until("cost"); self.play(FadeIn(pay[1][4]), run_time=0.3)
+        self.until("Two"); self.play(FadeIn(pay[1][5:]), run_time=0.5); self.point(pay[1][10], inputs=[pay[1][6], pay[1][7], pay[1][8]])
+        self.until("Next"); self.unpoint(); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

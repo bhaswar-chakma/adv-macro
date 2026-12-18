@@ -463,7 +463,322 @@ recap(["Long run: money is neutral (5% more money, 5% higher prices, same output
   "Short run: many prices are sticky (typical firm: once or twice a year), so output does some of the adjusting.",
   "Demand in log points: p + x = m. Supply (sticky-price model): p = Ep + λx, λ = (1 − s)a/s.",
   "s = 0.5, a = 1: λ = 1, so 5 points split 2.5 + 2.5; then the gap halves each period (1.25, 0.625, … → 0) and prices → 5.",
-  "Inflation πₜ = λxₜ: output and inflation move together. Next: the Phillips curve (being built)."])
+  "Inflation πₜ = λxₜ: output and inflation move together. Next: the Phillips curve."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The Phillips curve" gate="g3-predict"}
+### Predict first
+
+In lesson 2, firms expected no inflation, so inflation came only from the output gap: πₜ = λxₜ. Now suppose everyone **expects** prices to
+rise **3%** this year, and price lists and wage contracts already include it. Output is exactly at its natural level (gap $x_t = 0$), and
+nothing else happens.
+
+[Roughly what inflation do you expect this year?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "0%: without a boom there is no inflation", msg: "That was lesson 2's special case, where firms expected 0. Let's see what expectations add."},
+  {label: "About 3%: prices rise as expected", ok: true, msg: "Yes: firms raise prices by the 3% they expect, and nothing pushes inflation away from that. This lesson builds the equation."},
+  {label: "More than 3%", msg: "Let's see. With output at natural and no shock, nothing pushes inflation above what people expect."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-expect"}
+### Expected inflation
+
+An **expectation** is a forecast made before the period. **Expected inflation** $\pi^e_t$ is the inflation that price- and wage-setters
+forecast when they write their price lists and contracts (Mankiw writes $E\pi$) [@mankiw2013, ch. 14, p. 406]. Illustrative: three
+setters, equal weights.
+
+```{ojs}
+dataTable(["setter", "forecast (%)"], [["A", 2], ["B", 3], ["C", 4]])
+```
+<small>Expected inflation = the average forecast.</small>
+
+[What is expected inflation πᵉ, in %?]{.task}
+
+```{ojs}
+numberBox("g3-expect", 3, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 9) < 0.01, "9 is the sum of the forecasts. Divide by the number of setters, 3."],
+          [(x) => Math.abs(x - 4) < 0.01, "4 is the highest forecast. Take the average of all three."]],
+  hint: "(2 + 3 + 4) / 3.",
+  explain: "(2 + 3 + 4)/3 = 9/3 = <b>3%</b>.",
+  ok: "πᵉ = 9/3 = 3%. A firm that expects 3% raises its own price about 3%, to keep its price the same relative to the others."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-derive"}
+### From supply to the Phillips curve
+
+Lesson 2's supply curve: $p_t = Ep_t + \lambda x_t$ (prices = expected prices + λ × gap, all in log points). Mankiw turns it into the Phillips
+curve "with one addition, one subtraction, and one substitution" [@mankiw2013, ch. 14, p. 407]. Two facts you need:
+$\pi_t = p_t - p_{t-1}$ (inflation = change in the log price level) and $\pi^e_t = Ep_t - p_{t-1}$ (expected inflation).
+
+$$\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$$
+
+[Click the steps that lead from the supply curve to this equation, in order.]{.task}
+
+```{ojs}
+clickOrder("g3-derive", {
+  items: [
+    {label: "Rename: pₜ − pₜ₋₁ = πₜ and Epₜ − pₜ₋₁ = πᵉₜ", hint: "Renaming comes last: first the terms pₜ − pₜ₋₁ and Epₜ − pₜ₋₁ must appear."},
+    {label: "Add a supply shock: pₜ = Epₜ + λxₜ + εˢₜ", hint: "Start by adding the new term, the supply shock εˢₜ."},
+    {label: "Subtract pₜ₋₁ from both sides", hint: "After adding the shock, subtract last period's price level from both sides."}
+  ],
+  order: ["Add a supply shock: pₜ = Epₜ + λxₜ + εˢₜ", "Subtract pₜ₋₁ from both sides", "Rename: pₜ − pₜ₋₁ = πₜ and Epₜ − pₜ₋₁ = πᵉₜ"],
+  ok: "πₜ = πᵉₜ + λxₜ + εˢₜ, with λ > 0: the Phillips curve of slide 16. (Mankiw's 'substitution', Okun's law, comes at the end of this lesson.)",
+  explain: "Add εˢₜ, subtract pₜ₋₁, rename the two differences.",
+  start: "Steps:"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-compute"}
+### Use it
+
+The Phillips curve (slide 16) [@lagoa2025, slide 16]:
+
+$$\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$$
+
+with $\pi^e_t$ expected inflation, $x_t$ the output gap, $\lambda$ the slope and $\varepsilon^s_t$ a supply shock. Expected inflation is
+**3%**, $\lambda = 0.5$, the gap is $x_t = 2$, no supply shock.
+
+[What is inflation πₜ, in %?]{.task}
+
+```{ojs}
+numberBox("g3-compute", 4, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "1 is λxₜ = 0.5 × 2 alone. Add expected inflation, 3."],
+          [(x) => Math.abs(x - 5) < 0.01, "You added the gap itself. The gap is multiplied by λ = 0.5 first: 0.5 × 2 = 1."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is expected inflation alone. The boom adds λxₜ = 0.5 × 2."]],
+  hint: "πₜ = 3 + 0.5 × 2 + 0.",
+  explain: "3 + 0.5 × 2 + 0 = 3 + 1 = <b>4%</b>.",
+  ok: "πₜ = 3 + 1 = 4%: expectations set the base, the boom adds 1 point."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-special"}
+### Lesson 2 was a special case
+
+In lesson 2, sticky firms expected **last period's** price level: $Ep_t = p_{t-1}$. Expected inflation is $\pi^e_t = Ep_t - p_{t-1}$, and there
+was no supply shock.
+
+[What was expected inflation πᵉₜ in lesson 2's economy?]{.task}
+
+```{ojs}
+numberBox("g3-special", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 2.5) < 0.01, "2.5 was inflation in period 1. Expected inflation is Epₜ − pₜ₋₁, with Epₜ = pₜ₋₁."],
+          [(x) => Math.abs(x - 1) < 0.01, "Put Epₜ = pₜ₋₁ into Epₜ − pₜ₋₁: the two terms are equal."]],
+  hint: "πᵉₜ = Epₜ − pₜ₋₁ = pₜ₋₁ − pₜ₋₁.",
+  explain: "πᵉₜ = pₜ₋₁ − pₜ₋₁ = <b>0</b>.",
+  ok: "πᵉₜ = 0 and εˢₜ = 0, so the Phillips curve becomes πₜ = λxₜ: exactly lesson 2's inflation (2.5 = 1 × 2.5)."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-forces"}
+### Three forces
+
+Inflation depends on three forces [@mankiw2013, ch. 14, pp. 406, 409]: **expected inflation** $\pi^e_t$; **demand-pull**, $\lambda x_t$
+(high demand, a boom, pulls inflation up); and **cost-push**, $\varepsilon^s_t$ (a **supply shock** raises production costs: a drought,
+an oil cartel [@mankiw2013, ch. 10, p. 296]).
+
+[Sort each event by the term of πₜ = πᵉₜ + λxₜ + εˢₜ it moves.]{.task}
+
+```{ojs}
+sortItems("g3-forces", {
+  cats: ["expected inflation", "demand-pull", "cost-push"],
+  items: [
+    {text: "Everyone now expects 4% instead of 2%", cat: "expected inflation", why: "A change in forecasts moves πᵉₜ.", hint: "This is about what people forecast."},
+    {text: "A boom: output 2% above natural", cat: "demand-pull", why: "A positive gap xₜ: high demand pulls inflation up.", hint: "Output above natural is a positive gap xₜ."},
+    {text: "A drought destroys crops", cat: "cost-push", why: "It raises food costs: a supply shock εˢₜ > 0.", hint: "It changes the cost of producing goods: a supply shock."},
+    {text: "An oil cartel raises oil prices", cat: "cost-push", why: "Higher energy costs: εˢₜ > 0.", hint: "Oil is a production cost: a supply shock."},
+    {text: "A slump: output 3% below natural", cat: "demand-pull", why: "A negative gap pulls inflation down.", hint: "Output below natural is a negative gap xₜ."}
+  ],
+  ok: "Expectations, the gap (demand-pull) and supply shocks (cost-push): the three forces of the Phillips curve."
+})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-table"}
+### A small table
+
+Illustrative: expected inflation **πᵉ = 1**, slope **λ = 0.5**. Each row is one possible year.
+
+```{ojs}
+dataTable(["xₜ", "εˢₜ", "λxₜ", "πₜ"], [[0, 0, 0, 1], [2, 0, 1, 2], [0, 2, 0, 3], [-2, 2, "?", "?"]])
+```
+<small>πₜ = πᵉₜ + λxₜ + εˢₜ, with πᵉₜ = 1, λ = 0.5.</small>
+
+[Last row: a slump of 2 and a supply shock of 2. What is inflation πₜ?]{.task}
+
+```{ojs}
+numberBox("g3-table", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "The gap is negative: λxₜ = 0.5 × (−2) = −1, so it lowers inflation."],
+          [(x) => Math.abs(x - 1) < 0.01, "The slump (−1) and the shock (+2) don't cancel: 1 − 1 + 2."],
+          [(x) => Math.abs(x - 3) < 0.01, "That's the shock without the slump. Add λxₜ = 0.5 × (−2) = −1."]],
+  hint: "πₜ = 1 + 0.5 × (−2) + 2.",
+  explain: "λxₜ = −1; πₜ = 1 − 1 + 2 = <b>2</b>.",
+  ok: "πₜ = 1 − 1 + 2 = 2: inflation above expectations even in a slump. Stagflation-like: output down, inflation up."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-shift"}
+### Along the curve, or a shift?
+
+For given $\pi^e_t$ and $\varepsilon^s_t$, $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$ is a straight line in a picture with the gap $x_t$
+across and inflation up: slope $\lambda$, height $\pi^e_t + \varepsilon^s_t$ at $x_t = 0$. This is the **short-run Phillips curve**.
+Demand moves the economy **along** it [@mankiw2013, ch. 14, p. 406].
+
+[Expected inflation rises from 1% to 3% (λ = 0.5, no shock). What happens to the curve?]{.task}
+
+```{ojs}
+choice("g3-shift", [
+  {label: "It gets steeper", msg: "The slope is λ, which hasn't changed. πᵉₜ is added, not multiplied by xₜ."},
+  {label: "It shifts up by 2 at every gap", ok: true, msg: "Yes: πᵉₜ enters with coefficient 1, so every point rises 2. Mankiw: 'If expected inflation rises, the curve shifts upward' [ch. 14, p. 412]."},
+  {label: "The economy moves along it to the right", msg: "Moving along the curve means a change in the gap xₜ. A change in πᵉₜ moves the whole line."}
+], {explain: "<b>Shifts up by 2</b>: at every xₜ, πₜ is 2 points higher."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-slider"}
+### How deep a slump?
+
+Expected inflation is **2%**, $\lambda = 0.5$, no supply shock: $\pi_t = 2 + 0.5\,x_t$. A central bank wants inflation down to **0** this
+year, by reducing demand (moving along the curve).
+
+[Drag the output gap until inflation is 0.]{.task}
+
+```{ojs}
+sliderGate("g3-slider", {label: "Output gap x", min: -6, max: 6, step: 0.5, value: 2, digits: 1,
+  readout: (x) => `πₜ = 2 + 0.5 × (${x.toFixed(1)}) = <b>${(2 + 0.5 * x).toFixed(2)}</b>`,
+  plot: (x) => Plot.plot({width: 380, height: 240, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "output gap x", domain: [-6, 6]}, y: {label: "inflation π (%)", domain: [-2, 6]},
+      marks: [Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}), Plot.ruleX([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+              Plot.line([[-6, -1], [6, 5]], {stroke: "#e8590c", strokeWidth: 2.5}),
+              Plot.dot([[x, 2 + 0.5 * x]], {fill: "#e8590c", r: 6})]}),
+  test: (x) => Math.abs(x + 4) < 1e-9,
+  hint: (x) => (2 + 0.5 * x > 0 ? "Inflation is still above 0: move the gap further left (a deeper slump)." : "Inflation is below 0: move the gap back to the right."),
+  ok: "x = −4: 2 + 0.5 × (−4) = 0. Bringing inflation below what people expect costs a slump: output 4% below natural."})
+```
+<small>Orange: the short-run Phillips curve πₜ = 2 + 0.5xₜ. The dot is the economy.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-noboom"}
+### A common mistake
+
+A classmate says: "Output is at its natural level, so inflation must be zero." With $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$: expected
+inflation **2.5%**, $\lambda = 0.5$, gap $x_t = 0$, and an oil price rise, $\varepsilon^s_t = 1$.
+
+[What is inflation πₜ, in %?]{.task}
+
+```{ojs}
+numberBox("g3-noboom", 3.5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 0) < 0.01, "That's the classmate's answer. With xₜ = 0 only the λxₜ term vanishes: πᵉₜ and εˢₜ remain."],
+          [(x) => Math.abs(x - 2.5) < 0.01, "You left out the oil shock, εˢₜ = 1."],
+          [(x) => Math.abs(x - 1) < 0.01, "You left out expected inflation, 2.5."]],
+  hint: "πₜ = 2.5 + 0.5 × 0 + 1.",
+  explain: "2.5 + 0 + 1 = <b>3.5%</b>.",
+  ok: "πₜ = 2.5 + 1 = 3.5%. At xₜ = 0, inflation = expected inflation + supply shock [Mankiw ch. 14, p. 412], not 0."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-okun"}
+### Okun's law in gaps
+
+Lesson 1's Okun's law, $\%\Delta Y = 3\% - 2\Delta u$, can be written in gaps: with natural output growing 3% and a constant natural rate of
+unemployment $u^n$,
+
+$$x_t = -2\,(u_t - u^n)$$
+
+The gap $x_t$ is −2 times **cyclical unemployment** $u_t - u^n$ (unemployment above its natural rate). The natural rate is $u^n = 6\%$ and
+unemployment is $u_t = 5\%$.
+
+[What is the output gap xₜ?]{.task}
+
+```{ojs}
+numberBox("g3-okun", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - (-2)) < 0.01, "Watch the sign: uₜ − uⁿ = 5 − 6 = −1, and −2 × (−1) = +2."],
+          [(x) => Math.abs(x - 1) < 0.01, "1 point of unemployment is worth 2 points of output: multiply by −2."],
+          [(x) => Math.abs(x - (-1)) < 0.01, "−1 is cyclical unemployment uₜ − uⁿ. The gap is −2 times that."]],
+  hint: "xₜ = −2 × (5 − 6).",
+  explain: "−2 × (5 − 6) = −2 × (−1) = <b>2</b>.",
+  ok: "xₜ = 2: unemployment 1 point below natural goes with output 2% above natural."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-pcu"}
+### The curve in unemployment
+
+Put Okun's law $x_t = -2(u_t - u^n)$ into the Phillips curve: $\pi_t = \pi^e_t + \lambda[-2(u_t - u^n)] + \varepsilon^s_t$, that is
+
+$$\begin{aligned} \pi_t &= \pi^e_t - b\,(u_t - u^n) + \varepsilon^s_t \\ b &= 2\lambda \end{aligned}$$
+
+Mankiw's form [@mankiw2013, ch. 14, p. 406]. Here $\lambda = 0.5$ (so $b = 1$), $\pi^e_t = 2$, $u^n = 6$, no shock, and unemployment is
+$u_t = 7$.
+
+[What is inflation πₜ, in %?]{.task}
+
+```{ojs}
+numberBox("g3-pcu", 1, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "Watch the minus sign: −b(uₜ − uⁿ) = −1 × (7 − 6) = −1, so it lowers inflation."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is expected inflation. Unemployment is 1 point above natural: subtract b × 1."],
+          [(x) => Math.abs(x - 0) < 0.01, "b = 2λ = 1, not 2: the subtraction is 1 × (7 − 6) = 1."]],
+  hint: "πₜ = 2 − 1 × (7 − 6).",
+  explain: "2 − 1 × 1 = <b>1%</b>. (Via the gap: xₜ = −2, πₜ = 2 + 0.5 × (−2) = 1.)",
+  ok: "πₜ = 2 − 1 = 1%: unemployment above its natural rate pulls inflation below expectations. With u across, the curve slopes down."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-history"}
+### Phillips's curve, then and now
+
+In 1958 A. W. Phillips found a **negative** relationship between unemployment and **wage** inflation in UK data. The modern curve differs in
+three ways [@mankiw2013, ch. 14, p. 408]: price inflation instead of wage inflation; **expected inflation** (from Friedman and Phelps); and
+**supply shocks** (after the oil price rises of the 1970s).
+
+[Which two terms of πₜ = πᵉₜ − b(uₜ − uⁿ) + εˢₜ were not in Phillips's 1958 relation?]{.task}
+
+```{ojs}
+choice("g3-history", [
+  {label: "πᵉₜ and εˢₜ", ok: true, msg: "Yes: expected inflation (Friedman, Phelps) and supply shocks (the 1970s). Phillips had only the unemployment term."},
+  {label: "−b(uₜ − uⁿ) and εˢₜ", msg: "Unemployment was Phillips's own variable: his curve was wage inflation against unemployment."},
+  {label: "πᵉₜ and −b(uₜ − uⁿ)", msg: "Unemployment was in Phillips's relation. Which other modern addition came with the 1970s oil prices?"}
+], {explain: "<b>πᵉₜ and εˢₜ</b>: expected inflation and supply shocks were added later."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: the Phillips curve
+
+A narrated clip (3:13) works through the lesson with its own numbers: expected inflation **2%**, slope $\lambda = 2/3$, a gap of
+**3**, and an oil shock of **3** ($\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$).
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t12-phillips-poster.jpg" src="../../../media/t12-phillips.mp4">
+Your browser cannot play this video. Narrated clip (3:13), illustrative numbers in log points (≈ %). Transcript, step by step: (1) Puzzle: people expect 2% inflation this year. Output is 3% above its natural level, and then the price of oil jumps. What will inflation be? (2) From clip 1, the sticky-price model gave a supply curve: pₜ = Epₜ + λxₜ, prices equal expected prices plus λ times the output gap. With 60% of firms sticky, λ = 2/3. (3) Subtract last period's price level pₜ₋₁ from both sides: pₜ − pₜ₋₁ = (Epₜ − pₜ₋₁) + λxₜ. On the left, the change in prices is inflation πₜ; on the right, the expected change is expected inflation πᵉₜ. So πₜ = πᵉₜ + λxₜ. (4) Add a supply shock εˢₜ, like a jump in oil prices: πₜ = πᵉₜ + λxₜ + εˢₜ, the Phillips curve on slide 16. Three forces: expected inflation, demand-pull from the gap, cost-push from the shock. (5) A tempting shortcut: clip 1 said πₜ = (2/3)xₜ, so a gap of 3 gives 2%? No: in clip 1 firms expected πᵉ = 0. Here they expect 2, so πₜ = 2 + (2/3) × 3 = 4. (6) Draw it, gap across, inflation up. With πᵉ = 2: gap −3 gives 0 (λx = −2), gap 0 gives 2, gap 3 gives 4 (λx = 2). A straight line with slope 2/3. Demand moves the economy along this line. (7) If people expected 4% instead, every point rises by 2: the whole line shifts up. Expectations shift the curve; they don't turn it. (8) Pause and predict: expected inflation 2, a gap of 3, and the oil shock adds 3. What is inflation? (9) πₜ = 2 + (2/3) × 3 + 3 = 7%. The shock shifts the whole line up by 3; even with no boom (gap 0), inflation would be 5. (10) Phillips drew his curve with unemployment. Okun's law in gaps: xₜ = −2(uₜ − uⁿ). With a natural rate uⁿ = 5, a gap of 3 means unemployment of 3.5 (and gaps 0, −3 mean 5, 6.5). (11) With unemployment across: 3.5 gives 4, 5 gives 2, 6.5 gives 0. The line slopes down, with slope −b = −2λ = −4/3: high unemployment, low inflation, the curve Phillips found in UK data in 1958. (12) Now you can solve the puzzle: expected inflation plus demand-pull plus cost-push, 2 + 2 + 3 = 7. Next: can a central bank keep output above natural for years? Only until expectations catch up.
+</video>
+
+[After the clip: with the oil shock of 3 but no boom (gap 0), what is inflation, in %?]{.task}
+
+```{ojs}
+numberBox("g3-watch", 5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "7 is with the gap of 3. With no boom, xₜ = 0, so drop λxₜ = 2."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is expected inflation without the shock. Add the oil shock, 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is the shock alone. Add expected inflation, 2."]],
+  hint: "πₜ = 2 + (2/3) × 0 + 3.",
+  explain: "2 + 0 + 3 = <b>5%</b>.",
+  ok: "πₜ = 2 + 3 = 5%: the shock shifts the whole curve up by 3."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Phillips curve (slide 16): πₜ = πᵉₜ + λxₜ + εˢₜ, from the supply curve by adding a shock and subtracting pₜ₋₁.",
+  "Three forces: expected inflation, demand-pull (λxₜ) and cost-push (supply shocks εˢₜ).",
+  "Demand moves the economy along the short-run curve; πᵉ and εˢ shift it. At xₜ = 0, πₜ = πᵉₜ + εˢₜ, not 0.",
+  "Okun in gaps, xₜ = −2(uₜ − uⁿ), gives πₜ = πᵉₜ − b(uₜ − uⁿ) + εˢₜ with b = 2λ: down-sloping in unemployment.",
+  "Lesson 2's πₜ = λxₜ is the case πᵉₜ = 0, εˢₜ = 0. Next: why the long-run curve is vertical (being built)."])
 ```
 ::::
 
