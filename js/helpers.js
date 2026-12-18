@@ -203,6 +203,22 @@ export function moneySim(seed, sdS, n = 224) {
   return {mu, pi};
 }
 
+// Note/lab 1.1 §9: the same economy as moneySim(seed, 2), but only a share phi of the persistent money-growth swings s is
+// excess money that reaches prices; the rest, (1 − phi)·s, is a shift in money demand that the central bank supplies and
+// velocity absorbs. phi = 1 reproduces moneySim(seed, 2) exactly; phi = 0 is a bank that keeps inflation stable.
+export function policySim(seed, phi, n = 224) {
+  const z = randn(rng(seed)), rho = 0.97, burn = 100, sdS = 2;
+  let s = 0, etaPrev = 0; const mu = [], pi = [];
+  for (let t = 0; t < n + burn; t++) {
+    s = rho * s + sdS * Math.sqrt(1 - rho * rho) * z();
+    const eta = z(), v = 3 * (eta - etaPrev); etaPrev = eta;
+    const e = 2 * z(), w = 3 * z();
+    const m = 6 + s + v, dV = -v - (1 - phi) * s + e, g = 3 + w;
+    if (t >= burn) { mu.push(m); pi.push(m + dV - g); }
+  }
+  return {mu, pi};
+}
+
 // Note/lab 1.2: simulated AD–AS economy hit by demand shocks d (sd sdD) and supply shocks s (sd sdS).
 // AS: π = π̄ + λx + s; AD: x = −b(π − π̄) + d, with λ = 0.5, b = 1. Solved: x = (d − b s)/(1 + bλ), π − π̄ = (λd + s)/(1 + bλ).
 export function shockSim(seed, sdD, sdS, n = 69, lam = 0.5, b = 1, pibar = 4) {
