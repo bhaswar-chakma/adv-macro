@@ -423,3 +423,19 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: shift the table right in t13.py, re-render; only if the user cares (cosmetic).
 - Tier 2: Opus 5.5, 2026-12-19: confirmed at 135 s (rule line ~15 px from the left edge; group off-centre). Table centre −3.6 → −3.0, card 3.9 → 4.0 in t13.py; re-rendered, narrated (cached audio), remuxed: margins now ~96 px left, ~85 px right, duration 4:14 (254.6 s), poster (step 10) unchanged. Commit 7e2799c.
+
+### R52 · 2026-12-19 · 1.3 lab lesson 4 vs note §4.3 · status: open
+- Where: lab g4-normal/g4-solve/g4-sseu (world 1) vs note 4.3 Example 1
+- Suspicion: the lab's world 1 (output copies money one quarter later, values ±4, so a₁ = 1, b₁ = 0, SSE 26.67 → 0) differs from the note's Example 1 (two quarters later, ±2, a₁ = b₁ = 0.67, SSE 6.67 → 1.33) and from the clip. Only g4-watch says the clip uses the note's numbers; the lab says "as in lesson 2" without flagging that the note differs.
+- Evidence: recomputed both in Python: lab 48/48/32/32/48 → a₁ 1, b₁ 0, SSE 0; note 12/12/0/8/8 → 0.67/0.67/1.33. Both internally correct.
+- Confidence: low
+- Suggested fix: either align the lab world 1 with the note's example, or add one sentence on the first lab screen saying the lab uses its own scaled numbers.
+- Tier 2:
+
+### R53 · 2026-12-19 · 1.3 note §4.3 step load · status: open
+- Where: site/sergio/01-evidence/03-granger.qmd, step 4.3
+- Suspicion: one reveal step holds a Basics box on partial derivatives, four derivation steps, the SSE shortcut, Example 1 with two tables, a numq and a Math/Economics table; heavy for one "Continue".
+- Evidence: reading end to end (about 190 source lines vs ~80 for 4.2).
+- Confidence: low
+- Suggested fix: split into 4.3 (derivation) and a new step for Example 1, renumbering 4.4 and the lecture/lab pointers.
+- Tier 2:
