@@ -654,7 +654,7 @@ class Reverse(Lesson):
 
 
 class Granger(Lesson):
-    """C3 (note §4.1–4.4, lab lesson 4 Watch screen, lecture 1.3 clip 3). Illustrative. Output cycle y = −2,−1,0,1,2,1,0,−1 (y₀ = −1),
+    """C3 (note §4.1–4.5, lab lesson 4 Watch screen, lecture 1.3 clip 3). Illustrative. Output cycle y = −2,−1,0,1,2,1,0,−1 (y₀ = −1),
     y_{t−1} = −1,−2,−1,0,1,2,1,0: Σy² = 12, S_yy = 12, S_y = Σy y₁ = 8 → b̂ = 0.67, SSE_R = 60/9 = 6.67.
     World A (money drives, y_t = m_{t−2}): m_{t−1} = −1,0,1,2,1,0,−1,−2: S_mm 12, S_ym 0, S_m 8 → b̂ = â = 0.67, SSE_U = 12 − 5.33 − 5.33 = 1.33 (−80%).
     World B (money follows, m = y + u, u = ±1): m_{t−1} = 0,−3,0,−1,2,1,2,−1: S_mm 20, S_ym 12, S_m 8 → ρ₁ = 8/√240 = 0.52, slope 0.4;

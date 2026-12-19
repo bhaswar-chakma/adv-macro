@@ -911,13 +911,13 @@ correlated with output last quarter. Does money's past help predict output?
 
 ::: {.explain}
 **Not necessarily.** If money last quarter simply mirrored output last quarter, it would carry no news that output's own past doesn't
-already carry. Section 4.4 builds exactly such a table: $\rho_1 = 0.52$, and yet money's past adds **nothing** to the forecast. The tool that
+already carry. Section 4.5 builds exactly such a table: $\rho_1 = 0.52$, and yet money's past adds **nothing** to the forecast. The tool that
 tells the cases apart is the Granger regression (4.2–4.3).
 :::
 :::
 
-We build it in four steps: forecast output from its own past (4.1), write down the Granger regression (4.2), fit it by least squares with
-two regressors (4.3), and see why output's own past has to be in it (4.4). Whether a fall in the forecast errors is big enough to count is a
+We build it in five steps: forecast output from its own past (4.1), write down the Granger regression (4.2), fit it by least squares with
+two regressors (4.3), try it on a world where money drives output (4.4), and see why output's own past has to be in it (4.5). Whether a fall in the forecast errors is big enough to count is a
 question for statistics: section 5.
 
 ### 4.1 Predicting output from its own past {#own-past}
@@ -1049,7 +1049,7 @@ $$
 $$ {#eq-granger-1}
 
 R is the **restricted** equation, U the **unrestricted** one. The restricted equation imposes $a_1 = 0$: money is left out. The **unrestricted** one lets the data choose $a_1$. Money Granger-causes
-output if the unrestricted equation forecasts clearly better: $\hat a_1$ is far from 0 and the SSE falls. Section 4.3 fits both.
+output if the unrestricted equation forecasts clearly better: $\hat a_1$ is far from 0 and the SSE falls. Sections 4.3–4.4 fit both.
 
 | Math | Economics |
 |---|---|
@@ -1200,7 +1200,14 @@ $$ {#eq-sse-short}
 Check with 4.1, the restricted case
 ($\hat a_1 = 0$): $12 - 0.67 \times 8 = 12 - 5.33 = 6.67$, the SSE of the error table.
 
-**Example 1: money drives output** (illustrative). The quarters of section 2.2, where output copies money two quarters later,
+The recipe in one line: get the five sums from the table, solve @eq-normal for $\hat b_1$ and $\hat a_1$, and read the SSE off
+@eq-sse-short. Section 4.4 runs it on numbers.
+:::::
+
+::::: {.step}
+### 4.4 Example 1: when money drives output {#money-drives}
+
+**Example 1: money drives output** (illustrative). We now fit the unrestricted equation of 4.2 with the recipe of 4.3. The quarters of section 2.2, where output copies money two quarters later,
 $y_t = m_{t-2}$. Money last quarter is the cycle continued, $m_{t-1}$ = −1, 0, 1, 2, 1, 0, −1, −2:
 
 | $t$ | $y_t$ | $y_{t-1}$ | $m_{t-1}$ |
@@ -1271,7 +1278,7 @@ $(6.67 - 1.33)/6.67 = 5.33/6.67 = 0.80$: a fall of **80%**. (Exactly: $(20/3 - 4
 :::::
 
 ::::: {.step}
-### 4.4 Holding output's past fixed: why own past comes first {#holding-fixed}
+### 4.5 Holding output's past fixed: why own past comes first {#holding-fixed}
 
 **Example 2: money follows output** (illustrative). Now the opposite world, a central bank with a rate target (section 3.4): money moves
 with output in the same quarter, $m_t = y_t + u_t$, where $u_t$ = +1, −1, +1, −1, … are changes in money unrelated to output (like the
@@ -1390,7 +1397,7 @@ output, and the SSE falls by at most 1.6%. In
 simulated data $\hat a_1$ is never **exactly** 0 and the SSE always falls a little: adding a regressor can never raise the SSE, because
 setting its coefficient to 0 is still allowed. How large a fall is more than luck is the subject of section 5.
 
-@fig-t13-granger walks through sections 4.1–4.4 step by step.
+@fig-t13-granger walks through sections 4.1–4.5 step by step.
 
 ::: {#fig-t13-granger}
 <video controls playsinline preload="metadata" poster="../../media/t13-granger-poster.jpg" src="../../media/t13-granger.mp4">
