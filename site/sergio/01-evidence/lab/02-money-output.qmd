@@ -14,6 +14,7 @@ Study order: [Lecture 1.2](../lecture/02-money-output.qmd) (the narrated clips),
 ```{ojs}
 import {initLab, choice, numberBox, unlock, sortItems, clickOrder, dataTable} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
+import {rng, randn} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -778,9 +779,956 @@ recap(["Phillips curve (slide 16): πₜ = πᵉₜ + λxₜ + εˢₜ, from the
   "Three forces: expected inflation, demand-pull (λxₜ) and cost-push (supply shocks εˢₜ).",
   "Demand moves the economy along the short-run curve; πᵉ and εˢ shift it. At xₜ = 0, πₜ = πᵉₜ + εˢₜ, not 0.",
   "Okun in gaps, xₜ = −2(uₜ − uⁿ), gives πₜ = πᵉₜ − b(uₜ − uⁿ) + εˢₜ with b = 2λ: down-sloping in unemployment.",
-  "Lesson 2's πₜ = λxₜ is the case πᵉₜ = 0, εˢₜ = 0. Next: why the long-run curve is vertical (being built)."])
+  "Lesson 2's πₜ = λxₜ is the case πᵉₜ = 0, εˢₜ = 0. Next: why the long-run curve is vertical."])
 ```
 ::::
+
+:::: {.screen lesson="4" ltitle="Why the long-run curve is vertical" gate="g4-predict"}
+### Predict first
+
+Lesson 3's Phillips curve: inflation = expected inflation + λ × gap. Suppose inflation was **2%** last year, $\lambda = 2/3$, there are no supply
+shocks, and people expect this year's inflation to equal last year's. The central bank now holds output **3% above natural, every year**.
+
+[What do you expect to happen to inflation?]{.task}
+
+```{ojs}
+choice("g4-predict", [
+  {label: "It jumps to 4% and stays there", msg: "Let's see. Next year people expect that 4%, and the boom adds to it again."},
+  {label: "It rises every year, by about 2 points", ok: true, msg: "Yes: each year's inflation becomes next year's expectation, and the boom adds λ × gap = 2 on top. This lesson builds it step by step."},
+  {label: "It rises for a year or two, then falls back to 2%", msg: "Let's see. Nothing in the equation pulls inflation back while the boom lasts."},
+  {label: "It falls, because output stays high", msg: "A boom pushes inflation up, not down (the demand-pull term λx is positive when x is). Let's see how far up."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-adapt"}
+### Adaptive expectations
+
+Lesson 3 took expected inflation $\pi^e_t$ as given. A simple rule for where it comes from is **adaptive expectations**: people expect this
+year's inflation to equal **last year's**, $\pi^e_t = \pi_{t-1}$ [@mankiw2013, ch. 14, p. 408]. Illustrative inflation rates:
+
+```{ojs}
+dataTable(["year", "inflation (%)"], [[1, 2], [2, 3], [3, 5]])
+```
+<small>Rule: expected inflation for a year = inflation in the year before.</small>
+
+[What is expected inflation for year 4, in %?]{.task}
+
+```{ojs}
+numberBox("g4-adapt", 5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "3 is year 2's inflation. The rule uses only the latest year, year 3."],
+          [(x) => Math.abs(x - 10) < 0.01, "10 is the sum of the three years. Take just last year's value."],
+          [(x) => Math.abs(x - 10 / 3) < 0.01, "That is the average of the three years. Adaptive expectations use only last year's inflation."]],
+  hint: "Look at the last row of the table.",
+  explain: "Last year (year 3) inflation was <b>5%</b>, so πᵉ for year 4 is 5%.",
+  ok: "πᵉ₄ = π₃ = 5%. People simply carry last year's inflation forward."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-eq"}
+### The Phillips curve with adaptive expectations
+
+Put $\pi^e_t = \pi_{t-1}$ into $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$:
+
+$$\pi_t = \pi_{t-1} + \lambda\,x_t + \varepsilon^s_t$$
+
+Move $\pi_{t-1}$ to the left: $\pi_t - \pi_{t-1} = \lambda x_t + \varepsilon^s_t$. The gap sets how fast inflation **changes**. Here: last year's
+inflation $\pi_{t-1} = 3$, $\lambda = 0.5$, gap $x_t = 2$, no shock.
+
+[What is inflation πₜ this year, in %?]{.task}
+
+```{ojs}
+numberBox("g4-eq", 4, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "1 is only the demand-pull term λxₜ = 0.5 × 2. Add last year's inflation, 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is last year's inflation. The boom adds λxₜ = 0.5 × 2 = 1."],
+          [(x) => Math.abs(x - 5) < 0.01, "5 = 3 + 2 leaves out λ. The boom adds λxₜ = 0.5 × 2 = 1."]],
+  hint: "πₜ = 3 + 0.5 × 2.",
+  explain: "3 + 0.5 × 2 = 3 + 1 = <b>4%</b>.",
+  ok: "πₜ = 3 + 1 = 4%: inflation rises by λxₜ = 1 point, from 3 to 4."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-table"}
+### Hold the boom
+
+Now hold the gap at **4 in every year** (λ = 0.5, no shocks), so the boom adds $\lambda x_t = 2$ each year. Last year's inflation was
+$\pi_0 = 1$. Each row: expected inflation = last row's inflation.
+
+```{ojs}
+dataTable(["year", "πᵉ = last π", "λx", "π"], [[1, 1, 2, 3], [2, 3, 2, 5], [3, "?", 2, "?"]])
+```
+<small>πₜ = πᵉₜ + λxₜ with πᵉₜ = πₜ₋₁.</small>
+
+[What is inflation in year 3, in %?]{.task}
+
+```{ojs}
+numberBox("g4-table", 7, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "5 is year 2's inflation. Year 3 expects 5 and adds the boom, 2."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is year 1. Keep going: year 2 is 5, then year 3."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is only the boom's contribution. Add the expectation, 5."]],
+  hint: "Year 3: expect 5, add 2.",
+  explain: "πᵉ₃ = π₂ = 5; π₃ = 5 + 2 = <b>7%</b>.",
+  ok: "π₃ = 5 + 2 = 7%: inflation accelerates, 3, 5, 7, … by 2 every year."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-closed"}
+### A formula for any year
+
+Iterating (applying the rule again and again) turns the difference equation $\pi_t = \pi_{t-1} + \lambda x$ into a formula [@chiang2005, ch. 17, p. 547]:
+
+$$\pi_t = \pi_0 + \lambda x\cdot t$$
+
+Check it on the last screen's table (3, 5, 7): $\pi_0 = 1$, $\lambda x = 2$, so $\pi_3 = 1 + 2 \times 3 = 7$. ✓. Same economy ($\pi_0 = 1$, $\lambda x = 2$ every year).
+
+[What is inflation after 10 years, in %?]{.task}
+
+```{ojs}
+numberBox("g4-closed", 21, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 20) < 0.01, "20 = 2 × 10 leaves out the starting inflation π₀ = 1."],
+          [(x) => Math.abs(x - 11) < 0.01, "11 = 1 + 10 adds 10 years but not the 2 points a year: it is π₀ + t, not π₀ + λx·t."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is year 1. Use t = 10."]],
+  hint: "π₁₀ = 1 + 2 × 10.",
+  explain: "1 + 2 × 10 = <b>21%</b>.",
+  ok: "π₁₀ = 1 + 20 = 21%. A boom held for ten years takes inflation from 1% to 21%: not a menu, an escalator."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-stop"}
+### What stops the acceleration?
+
+Inflation in year 0 is 4% ($\lambda = 0.5$, adaptive expectations, no shocks), so $\pi_t = 4 + 0.5\,x\,t$ if the gap is held at $x$.
+
+[Drag the gap until inflation stops changing from year to year.]{.task}
+
+```{ojs}
+sliderGate("g4-stop", {label: "Gap held x", min: -4, max: 4, step: 0.5, value: 3, digits: 1,
+  readout: (x) => `each year inflation changes by λx = 0.5 × (${x.toFixed(1)}) = <b>${(0.5 * x).toFixed(2)}</b> points`,
+  plot: (x) => Plot.plot({width: 380, height: 240, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "year t", domain: [0, 5], ticks: 5}, y: {label: "inflation π (%)", domain: [-6, 14]},
+      marks: [Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+              Plot.line(Array.from({length: 6}, (_, t) => [t, 4 + 0.5 * x * t]), {stroke: "#e8590c", strokeWidth: 2.5}),
+              Plot.dot(Array.from({length: 6}, (_, t) => [t, 4 + 0.5 * x * t]), {fill: "#e8590c", r: 4})]}),
+  test: (x) => Math.abs(x) < 1e-9,
+  hint: (x) => (x > 0 ? "Inflation is still rising every year: lower the gap." : "Inflation is falling every year: raise the gap."),
+  ok: "x = 0: λx = 0, so πₜ = πₜ₋₁. Inflation stops accelerating (Mankiw's NAIRU: unemployment at its natural rate), but it stays at 4%, not back at 2%."})
+```
+<small>Orange: inflation over the years for the gap on the slider. The flat line is the zero gap.</small>
+::::
+
+:::: {.screen lesson="4" gate="g4-down"}
+### And back down?
+
+The same equation works in reverse. Inflation is 6% and the central bank wants **2%**. It holds the gap at $-2$ every year ($\lambda = 0.5$, adaptive
+expectations, no shocks), so each year $\lambda x_t = 0.5 \times (-2) = -1$.
+
+[After how many years is inflation back at 2%?]{.task}
+
+```{ojs}
+numberBox("g4-down", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "2 divides the fall (4 points) by the gap alone. Each year inflation falls by λ × gap = 1."],
+          [(x) => Math.abs(x - 8) < 0.01, "8 divides the fall by λ alone. Each year inflation falls by λ × gap = 0.5 × 2 = 1."],
+          [(x) => Math.abs(x - 1) < 0.01, "1 is the fall per year. How many years to fall by 6 − 2 = 4 points?"]],
+  hint: "6, 5, 4, …",
+  explain: "6 → 5 → 4 → 3 → 2: <b>4 years</b> (4 points at 1 point a year).",
+  ok: "4 years of output 2% below natural. Without a favourable supply shock, lowering inflation takes a slump [@mankiw2013, ch. 14, p. 414]."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-lr"}
+### The long run: expectations catch up
+
+In the **long run** nobody is surprised any more: expected inflation equals actual inflation, $\pi^e_t = \pi_t$ [@mankiw2013, ch. 14, p. 412]. Take the Phillips
+curve with no supply shock, $\pi_t = \pi^e_t + \lambda x_t$, and find the gap.
+
+$$\pi_t = \pi^e_t + \lambda x_t \quad\Rightarrow\quad x_t = \,?$$
+
+[Click the steps in order.]{.task}
+
+```{ojs}
+clickOrder("g4-lr", {
+  items: [
+    {label: "Divide by λ > 0: xₜ = 0", hint: "Dividing comes last, once only λxₜ is left."},
+    {label: "Subtract πₜ from both sides: 0 = λxₜ", hint: "Subtract only after replacing πᵉₜ by πₜ; the two πₜ then cancel."},
+    {label: "Replace πᵉₜ by πₜ: πₜ = πₜ + λxₜ", hint: "Start with the long-run condition: expectations are right."}
+  ],
+  order: ["Replace πᵉₜ by πₜ: πₜ = πₜ + λxₜ", "Subtract πₜ from both sides: 0 = λxₜ", "Divide by λ > 0: xₜ = 0"],
+  ok: "xₜ = 0, and the inflation rate cancelled: this holds for every inflation rate. With Okun's law, unemployment is at its natural rate.",
+  explain: "Replace, subtract, divide.",
+  start: "Steps:"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-points"}
+### Different inflation, same unemployment
+
+Illustrative long-run economies, each settled at a steady inflation rate with correct expectations. The natural rate of unemployment is
+$u^n = 6\%$, and Okun's law in gaps is $x_t = -2(u_t - u^n)$.
+
+```{ojs}
+dataTable(["π", "πᵉ", "x", "u"], [[3, 3, 0, "?"], [7, 7, 0, "?"], [11, 11, 0, "?"]])
+```
+<small>π: steady inflation (%); πᵉ = π: expected inflation; x: output gap; u: unemployment (%). Long run: xₜ = 0 (previous screen), so uₜ = uⁿ.</small>
+
+[What is unemployment u in the economy with steady inflation of 7%, in %?]{.task}
+
+```{ojs}
+numberBox("g4-points", 6, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "7 is the inflation rate. Unemployment depends on the gap, which is 0."],
+          [(x) => Math.abs(x - 0) < 0.01, "0 is the gap. Zero gap means unemployment at its natural rate, 6%."]],
+  hint: "x = 0 → u = uⁿ.",
+  explain: "x = 0 gives −2(u − 6) = 0, so u = <b>6%</b>.",
+  ok: "u = 6% in all three economies: a long-run inflation rate of 3, 7 or 11 changes nothing real."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-vertical"}
+### The long-run curve
+
+Draw inflation up and the output gap across. The three economies of the last screen (steady inflation 3%, 7%, 11%) are three points, each with $x = 0$. Short-run curves have slope λ and
+move up when expected inflation rises [@mankiw2013, ch. 14, p. 413].
+
+[What does the long-run Phillips curve look like in this picture?]{.task}
+
+```{ojs}
+choice("g4-vertical", [
+  {label: "A vertical line at x = 0", ok: true, msg: "Yes: every steady inflation rate has x = 0. Chugh's figure 12.5 draws the same line with unemployment across, vertical at the natural rate [ch. 12, p. 183]."},
+  {label: "A horizontal line at the expected inflation rate", msg: "A horizontal line would mean the gap can take any value at one inflation rate. In the long run it is the other way round: the gap is fixed, inflation is free."},
+  {label: "A line with slope λ", msg: "Slope λ is the short-run curve, for a given expected inflation. In the long run expectations move with inflation."},
+  {label: "A downward-sloping line", msg: "Downward is Phillips's curve with unemployment across, which is the short run. In the long run unemployment does not change with inflation."}
+], {explain: "<b>Vertical at x = 0</b> (u = uⁿ): the same output and unemployment at any inflation rate."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-ad"}
+### Slide 9: demand in growth rates
+
+Slide 9 draws inflation π against output **growth** Δy [@lagoa2025, slide 9]. Topic 1.1's quantity equation in growth rates is
+$\mu_t + \Delta\ln V_t = \pi_t + \Delta y_t$ (money growth plus velocity growth is spent on price rises or output growth). Solving for inflation gives the
+**AD** curve:
+
+$$\pi_t = \mu_t + \Delta\ln V_t - \Delta y_t$$
+
+Here $\mu_t = 7$, $\Delta\ln V_t = 0$ and output growth $\Delta y_t = 3$ (all in %).
+
+[What is inflation πₜ, in %?]{.task}
+
+```{ojs}
+numberBox("g4-ad", 4, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "10 = 7 + 3 adds output growth. Money growth is spent on prices or on output, so output growth is subtracted."],
+          [(x) => Math.abs(x - 7) < 0.01, "7 is money growth alone. Some of the spending growth goes into output growth (3), leaving 7 − 3 for prices."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is output growth. Inflation = 7 + 0 − 3."]],
+  hint: "π = 7 + 0 − 3.",
+  explain: "7 + 0 − 3 = <b>4%</b>.",
+  ok: "π = 4%. Slope: for given μ, one more point of output growth leaves one point less for inflation, so AD has slope −1."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-slide"}
+### Supply is vertical, so money moves only inflation
+
+In the long run output grows at the natural rate $g$, set by labour, capital and technology, so AS is a **vertical** line at $\Delta y = g$. Here
+$g = 3$ and $\Delta\ln V = 0$: the economy sits where AD meets AS, so $\pi = \mu - 3$.
+
+[Drag money growth μ until inflation is 6%.]{.task}
+
+```{ojs}
+sliderGate("g4-slide", {label: "Money growth μ", min: 0, max: 12, step: 1, value: 5, digits: 0,
+  readout: (m) => `π = μ + 0 − 3 = ${m} − 3 = <b>${m - 3}</b>`,
+  plot: (m) => Plot.plot({width: 380, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "output growth Δy (%)", domain: [-2, 8]}, y: {label: "inflation π (%)", domain: [-4, 12]},
+      marks: [Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+              Plot.line([[-2, m + 2], [8, m - 8]], {stroke: "#e8590c", strokeWidth: 2.5}),
+              Plot.line([[3, -4], [3, 12]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+              Plot.dot([[3, m - 3]], {fill: "#e8590c", r: 6}),
+              Plot.text([[-2, m + 2]], {text: ["AD"], dx: 14, dy: -8, fill: "#e8590c"}),
+              Plot.text([[3, 11]], {text: ["AS"], dx: 14, fill: "#4c6ef5"})]}),
+  test: (m) => m === 9,
+  hint: (m) => (m - 3 < 6 ? "Inflation is below 6: raise μ, which shifts AD up." : "Inflation is above 6: lower μ."),
+  ok: "μ = 9: π = 9 − 3 = 6. Moving μ shifted AD up along the vertical AS: AD shifted up along the vertical AS, and inflation rose to 6."})
+```
+<small>Orange: AD, π = μ − Δy. Blue: AS, vertical at g = 3. The dot is where they meet.</small>
+::::
+
+:::: {.screen lesson="4" gate="g4-as"}
+### Money growth and output growth
+
+Money growth rises from 5% to 9%, velocity growth is 0 and natural growth $g$ is 3%. AD shifts up by 4 along the vertical AS.
+
+[In the long run, what happens to output growth Δy?]{.task}
+
+```{ojs}
+choice("g4-as", [
+  {label: "It stays at 3%", ok: true, msg: "Yes: AS is vertical at g. Inflation rises by 4 points, from 2% to 6%, and output growth does not move."},
+  {label: "It rises by 4 points, to 7%", msg: "That would need a sloped AS. In the long run, output growth is g whatever money does."},
+  {label: "It falls, because prices rose", msg: "Prices rise by exactly the extra money growth; real growth is unaffected. AS is vertical at g."}
+], {explain: "<b>Stays at 3%</b>: the whole increase goes into inflation, π = μ − g."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-mistake"}
+### A common mistake
+
+A classmate says: "The long-run Phillips curve is vertical, so monetary policy can **never** affect output."
+
+[Which reply is right?]{.task}
+
+```{ojs}
+choice("g4-mistake", [
+  {label: "Right: vertical means money never moves output", msg: "Vertical is the long run only. Lesson 2's sticky prices let money move output in the short run."},
+  {label: "Wrong: vertical is the long run; in the short run money moves output, and surprises still do", ok: true, msg: "Yes. What the vertical curve rules out is a permanent gain: output cannot be held above natural at a steady inflation rate, because expectations catch up."},
+  {label: "Wrong: a vertical curve means inflation never changes", msg: "A vertical curve says the gap is 0 at every inflation rate. Inflation can be any level; it is set by money growth."}
+], {explain: "<b>Long run only</b>: a permanent boom needs ever-rising inflation (lesson 4's table)."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-history"}
+### What history taught
+
+In the 1960s many policymakers treated the short-run curve as a **menu**: pick a boom, pay with a little more inflation. Romer and Romer, reported by
+Walsh, attribute the policy mistakes of the late 1960s and the 1970s to this wrong model [@walsh2017, ch. 6, p. 268]. Mankiw's US data: by 1972 unemployment was
+the same as a decade earlier "while inflation was 3 percentage points higher" [@mankiw2013, ch. 14, p. 410].
+
+In the table of this lesson, a held gap of 4 added $\lambda x = 2$ to last year's inflation: 1, 3, 5, 7.
+
+[Why does a permanent boom not give a permanent, steady rate of extra inflation?]{.task}
+
+```{ojs}
+choice("g4-history", [
+  {label: "Expectations adapt: each year's inflation becomes next year's base, so inflation keeps rising", ok: true, msg: "Yes: Taylor's summary of the consensus is that there is no long-run trade-off between inflation and unemployment [Walsh ch. 1, p. 7]."},
+  {label: "Supply shocks always offset the boom", msg: "Supply shocks were not needed in the table: with no shocks at all, a held boom still accelerates inflation."},
+  {label: "Because the gap shrinks by itself", msg: "In the table the gap is held. It is inflation that moves, by λx every year."}
+], {explain: "<b>Adaptive expectations</b>: πₜ = πₜ₋₁ + λxₜ."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-watch"}
+### Watch: why the long-run curve is vertical
+
+A narrated clip (3:24) works through the lesson with its own numbers: last year's inflation **2%**, $\lambda = 2/3$, the gap held at **3** every year
+(so $\lambda x = 2$ each year), then the long run and slide 9.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t12-vertical-poster.jpg" src="../../../media/t12-vertical.mp4">
+Your browser cannot play this video. Narrated clip (3:24), illustrative numbers. Transcript, step by step: (1) Puzzle: last year inflation was 2%. The central bank now keeps output 3% above its natural level, every year. What happens to inflation in year 1, year 2, year 3? (2) Adaptive expectations: people expect this year's inflation to equal last year's, πᵉₜ = πₜ₋₁. In the Phillips curve this gives πₜ = πₜ₋₁ + λxₜ. (3) A tempting answer: year 1 is 2 + 2 = 4, so it settles at 4? No: next year people expect 4 and the same boom adds 2 again: 6. (4) The table, with λ = 2/3 and a gap of 3 every year (λx = 2): year 1: expected 2, +2 = 4; year 2: expected 4, +2 = 6; year 3: 8; year 4: 10. Inflation keeps accelerating. (5) With the gap across, the short-run curve shifts up by 2 each year (πᵉ = 2, 4, 6, 8) and the economy, held at a gap of 3, rides it upward: 4, 6, 8, 10. (6) Pause and predict: inflation has reached 10. What output gap would stop it rising? (7) A gap of 0: λx = 0 and inflation equals last year's, 10, year after year. It stops accelerating, but it does not go back to 2. (8) Long run: expectations have caught up, πᵉₜ = πₜ. Then πₜ = πₜ + λxₜ, inflation cancels from both sides, and xₜ = 0, whatever the inflation rate. (9) Plot the long-run points: inflation 2, 6 and 10, each with gap 0. They line up on a vertical line, the long-run Phillips curve: any inflation rate, the same output, the same unemployment. (10) Slide 9, in growth rates: μ + Δln V = π + Δy, so AD is π = μ + Δln V − Δy, with slope −1. With μ = 5 and Δln V = 0, and AS vertical at natural growth g = 3, they meet at inflation 2. (11) Raise money growth from 5 to 8: AD shifts up by 3, output growth stays at 3 and inflation rises from 2 to 5. More money growth only buys more inflation. (12) Now you can answer the puzzle: inflation climbs 2 points every year; only a zero gap stops it, and in the long run any inflation rate comes with the same output (Taylor, 1996, slide 8: no long-run trade-off). Next: what does the data say?
+</video>
+
+[After the clip: if the boom lasted 5 years instead of 4, what would inflation be in year 5, in %?]{.task}
+
+```{ojs}
+numberBox("g4-watch", 12, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "10 is year 4, the last row in the clip. Year 5 expects 10 and adds 2."],
+          [(x) => Math.abs(x - 14) < 0.01, "14 would be year 6. Count: 4, 6, 8, 10, then year 5 is the fifth value."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is only the boom's contribution. Add the expected inflation, 10."]],
+  hint: "π₅ = 2 + 2 × 5.",
+  explain: "Year 5 expects 10 and adds 2: <b>12%</b> (or 2 + 2 × 5).",
+  ok: "π₅ = 10 + 2 = 12%: still accelerating, 2 points every year."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4
+
+```{ojs}
+recap(["Adaptive expectations: πᵉₜ = πₜ₋₁, so the Phillips curve is πₜ = πₜ₋₁ + λxₜ + εˢₜ: the gap sets how fast inflation changes.",
+  "A gap held at x gives πₜ = π₀ + λx·t: inflation accelerates every year (4, 6, 8, 10 for π₀ = 2, λx = 2). Only x = 0 stops it, at the inflation already reached; bringing it down takes a slump.",
+  "Long run (πᵉ = π, no shock): π = π + λx, so x = 0 and u = uⁿ at every inflation rate: the long-run Phillips curve is vertical.",
+  "Slide 9: AD π = μ + Δln V − Δy (slope −1), AS vertical at Δy = g. More money growth only raises inflation, π = μ + Δln V − g.",
+  "Vertical = the long run only. Taylor: no long-run trade-off. Next: lesson 5, the evidence on money, output and inflation."])
+```
+::::
+
+
+::::: {.screen lesson="5" ltitle="The evidence" gate="g5-predict"}
+### Predict: inflation and output growth in the data
+
+US quarterly data, 1960:1–2015:4 (224 quarters). Each quarter is one dot: **inflation** $\pi$ across, **output growth** $\Delta y$ up (both annual rates, in %).
+Lessons 1–4 say that in the short run, demand pushes output and prices up together [@lagoa2025, slide 7].
+
+[What do you expect the cloud of 224 dots to look like?]{.task}
+
+```{ojs}
+choice("g5-predict", [
+  {label: "A clear upward slope", msg: "That is what a pure demand story would give. The real cloud is different, and the next screens show why."},
+  {label: "A clear downward slope", msg: "A downward slope would be a pure supply-shock story (oil: prices up, output down). The data are not that either."},
+  {label: "A shapeless cloud with no clear slope", ok: true, msg: "Yes: Walsh's Figure 1.5, slide 10 (Walsh 2017, ch. 1, p. 6). McCandless and Weber found the same across countries. The lesson explains how a short-run link can still hide inside it."},
+  {label: "All the dots on a straight line", msg: "Real data are never on a line: many things move inflation and output growth at once."}
+], {anyUnlocks: true})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-theory"}
+### What the theory says
+
+With **sticky prices** (lesson 2) a rise in demand, for example faster money growth, shifts aggregate demand along an upward-sloping short-run supply curve:
+output rises and the price level rises too [@mankiw2013, ch. 10, p. 295]. Slide 7 says that is why the correlation between inflation and output is used as a
+stand-in for the one between money and output [@lagoa2025, slide 7]. In the **long run** supply is vertical (lesson 4), so output growth is set by $g$.
+
+[After a rise in demand, in the short run, what happens to inflation and to output growth?]{.task}
+
+```{ojs}
+choice("g5-theory", [
+  {label: "Both rise", ok: true, msg: "Yes: the dot moves up and to the right. Call that move a demand shock, $d$."},
+  {label: "Inflation rises, output growth falls", msg: "That is what a *supply* shock does (stagflation). A demand rise moves along the upward-sloping supply curve: both rise."},
+  {label: "Inflation falls, output growth rises", msg: "With an upward-sloping supply curve more demand means higher prices, not lower."},
+  {label: "Neither changes", msg: "That is the long run, where supply is vertical. In the short run prices are sticky and output responds."}
+], {explain: "Both rise: along an upward-sloping short-run supply curve."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-supply"}
+### The other shock: supply
+
+An **adverse supply shock**, for example an oil-price rise, raises costs and prices and lowers output: **stagflation** [@mankiw2013, ch. 10, pp. 296–297]. A
+**demand shock** moves inflation and output growth the same way (up and right in the plot).
+
+[Where does an oil-price rise move a quarter's dot?]{.task}
+
+```{ojs}
+choice("g5-supply", [
+  {label: "Up and to the right (both rise)", msg: "That is the demand shock. Oil raises prices but lowers output."},
+  {label: "Down and to the right (inflation up, output growth down)", ok: true, msg: "Yes: prices up, output down. The two shocks push the dot along different diagonals."},
+  {label: "Up and to the left (inflation down, output growth up)", msg: "That is a favourable supply shock (an oil price fall). An oil price rise is adverse."},
+  {label: "It does not move", msg: "Oil prices are the textbook supply shock: costs and prices rise, output falls."}
+], {explain: "Adverse supply shock: π up, Δy down, so the dot moves down and to the right."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-eq"}
+### Two shocks in one equation
+
+Write each quarter's departure from its average (average inflation 3, average output growth 3) as the sum of the two shocks:
+
+$$\begin{aligned}\pi - 3 &= d + s,\\ \Delta y - 3 &= d - s\end{aligned}$$
+
+$d$: the demand shock (moves both the same way); $s$: the supply shock (an adverse one, $s > 0$, raises $\pi$ and lowers $\Delta y$).
+
+[A quarter has $d = 1$ and $s = 2$. What is output growth $\Delta y$, in %?]{.task}
+
+```{ojs}
+numberBox("g5-eq", 2, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "6 = 3 + 1 + 2 is inflation, π = 3 + d + s. Output growth uses d − s."],
+          [(x) => Math.abs(x - 4) < 0.01, "4 = 3 + d leaves out the supply shock. Δy − 3 = d − s = 1 − 2."],
+          [(x) => Math.abs(x + 1) < 0.01, "−1 = d − s = 1 − 2 is the deviation. Add the average 3 back."]],
+  hint: "Δy = 3 + d − s.",
+  explain: "Δy − 3 = d − s = 1 − 2 = −1, so Δy = 3 − 1 = <b>2%</b> (while π = 3 + 1 + 2 = 6%).",
+  ok: "Δy = 3 + 1 − 2 = 2%, π = 6%. The big supply shock pushed output growth below average while inflation rose."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-prod"}
+### Four quarters, one product at a time
+
+Averages are 2 for both series. Demand quarters 1 and 2; supply quarters 3 and 4.
+
+| quarter | $\pi$ | $\Delta y$ | $\pi - 2$ | $\Delta y - 2$ | product |
+|---|---|---|---|---|---|
+| 1 (demand) | 1 | 1 | −1 | −1 | 1 |
+| 2 (demand) | 3 | 3 | 1 | 1 | 1 |
+| 3 (supply) | 1 | 3 | −1 | 1 | ? |
+| 4 (supply) | 3 | 1 | 1 | −1 | −1 |
+
+[product $= (\pi - 2)(\Delta y - 2)$ (the covariance column of topic 1.1). What is the product of quarter 3?]{.small}
+
+[Fill the `?`: the product of quarter 3.]{.task}
+
+```{ojs}
+numberBox("g5-prod", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "+1 would need both deviations to have the same sign. Quarter 3 has π − 2 = −1 but Δy − 2 = +1."],
+          [(x) => x === 0, "0 would need a zero deviation. Here the deviations are −1 and +1."]],
+  hint: "(−1) × (+1).",
+  explain: "(π − 2)(Δy − 2) = (−1)(+1) = <b>−1</b>.",
+  ok: "(−1)(+1) = −1: a supply quarter has deviations of opposite signs, so its product is negative."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-sum"}
+### Add them up
+
+The completed table of the last screen: products 1, 1, −1, −1.
+
+| quarter | 1 (demand) | 2 (demand) | 3 (supply) | 4 (supply) |
+|---|---|---|---|---|
+| product | 1 | 1 | −1 | −1 |
+
+Sum of products $= 1 + 1 - 1 - 1$. Covariance and correlation have this sum on top (topic 1.1, $\rho = \sum \text{products}/\sqrt{\sum (\pi-\bar\pi)^2 \sum (\Delta y - \bar g)^2}$).
+
+[What is the correlation $\rho$ of the four quarters? (Type a number.)]{.task}
+
+```{ojs}
+numberBox("g5-sum", 0, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "ρ = 1 would need all four dots on a rising line. Look at the sum of products."],
+          [(x) => Math.abs(x + 1) < 0.01, "ρ = −1 would need all four on a falling line. The sum of products is the numerator."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "The sum 1 + 1 − 1 − 1 is 0, and 0 divided by anything is 0."]],
+  hint: "1 + 1 − 1 − 1 = ?",
+  explain: "The sum of products is 0, so the covariance is 0 and <b>ρ = 0</b>.",
+  ok: "ρ = 0: the demand quarters (rising) and the supply quarters (falling) cancel. Every demand quarter did move output, and the four dots have no slope."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-rule"}
+### The rule: how many demand shocks?
+
+Each quarter's product is $(d + s)(d - s) = d^2 - s^2$, so with unrelated shocks (sums over all quarters):
+
+$$\begin{aligned}\rho &= \frac{\sum d^2 - \sum s^2}{\sum d^2 + \sum s^2} = 2w - 1,\\ w &= \frac{\sum d^2}{\sum d^2 + \sum s^2}\end{aligned}$$
+
+[Over many quarters $\sum d^2 = 20$ and $\sum s^2 = 5$. What is $\rho$?]{.task}
+
+```{ojs}
+numberBox("g5-rule", 0.6, 0.005, {
+  hints: [[(x) => Math.abs(x - 15) < 0.01, "15 = 20 − 5 is only the top. Divide by 20 + 5 = 25."],
+          [(x) => Math.abs(x - 0.8) < 0.005, "0.8 = 20/25 is the demand share w. Then ρ = 2w − 1."],
+          [(x) => Math.abs(x + 0.6) < 0.005, "The sign is reversed: demand squares (20) are the larger, so ρ is positive."]],
+  hint: "(20 − 5)/(20 + 5).",
+  explain: "(20 − 5)/(20 + 5) = 15/25 = <b>0.6</b>. Or w = 20/25 = 0.8 and ρ = 2(0.8) − 1 = 0.6.",
+  ok: "ρ = 0.6: mostly demand shocks, so a clear upward slope. Equal sums would give 0."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-slider"}
+### Move the mix
+
+Each quarter in the plot is built from the two shocks: $\pi = 3 + d + s$, $\Delta y = 3 + d - s$ (100 simulated quarters, not real data). Blue: quarters where the demand shock is larger; orange: where the supply shock is. The rule is $\rho = 2w - 1$.
+
+[Drag the share of demand shocks $w$ until the rule gives $\rho = 0.5$.]{.task}
+
+```{ojs}
+sliderGate("g5-slider", {label: "Share of demand shocks w", min: 0, max: 1, step: 0.05, value: 0.5, digits: 2,
+  readout: (w) => `ρ = 2w − 1 = 2 × ${w.toFixed(2)} − 1 = <b>${(2 * w - 1).toFixed(2)}</b>`,
+  plot: (w) => {
+    const u = rng(21), z = randn(u);
+    const pts = Array.from({length: 100}, () => { const a = z(), b = z();
+      const d = 2 * Math.sqrt(w) * a, s = 2 * Math.sqrt(1 - w) * b;
+      return {pi: 3 + d + s, dy: 3 + d - s, dem: Math.abs(d) >= Math.abs(s)}; });
+    return Plot.plot({width: 380, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "inflation π (%)", domain: [-4, 10]}, y: {label: "output growth Δy (%)", domain: [-4, 10]},
+      marks: [Plot.dot(pts, {x: "pi", y: "dy", fill: (d) => d.dem ? "#4c6ef5" : "#e8590c", r: 3, fillOpacity: 0.7}),
+              Plot.linearRegressionY(pts, {x: "pi", y: "dy", stroke: "#2f9e44", ci: 0})]});
+  },
+  test: (w) => Math.abs(w - 0.75) < 1e-9,
+  hint: (w) => (w < 0.75 ? "ρ is still below 0.5: raise w (ρ = 2w − 1 = 0.5 needs w = 0.75)." : "ρ is above 0.5: lower w."),
+  ok: "w = 0.75: ρ = 2(0.75) − 1 = 0.5, three demand shocks for every supply shock (as in the note: Σd² = 24, Σs² = 8)."})
+```
+<small>Green: the least-squares line through the 100 simulated quarters. At w = 0.5 it is nearly flat: the cloud of the data.</small>
+:::::
+
+::::: {.screen lesson="5" gate="g5-mistake"}
+### A tempting conclusion
+
+A student looks at the flat cloud of 224 US quarters (correlation near 0) and writes: "so money does not move output."
+
+[Which reply is right?]{.task}
+
+```{ojs}
+choice("g5-mistake", [
+  {label: "Right: if the correlation is 0, money has no effect on output", msg: "A correlation of 0 says the dots show no *net* slope. In the four-quarter table every demand quarter moved output; the supply quarters cancelled it."},
+  {label: "Wrong: demand quarters (rising) and supply quarters (falling) can cancel, so ρ ≈ 0 even though demand moves output", ok: true, msg: "Yes. Walsh calls the output result 'not as robust' as the money–inflation one (Walsh 2017, ch. 1, p. 6): the quarter-by-quarter cloud mixes shocks."},
+  {label: "Wrong: the correlation must be positive because prices are sticky", msg: "Sticky prices give a positive slope in demand quarters only. With supply shocks mixed in, the sign of ρ depends on which dominates (ρ = 2w − 1)."}
+], {explain: "ρ = 0 means the effects <b>cancel on average</b>, not that there is no effect."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-level"}
+### The long run: level versus growth
+
+Walsh's survey of the long-run studies separates two kinds of monetary shock. A one-off shock to the **level** of money (the 5% rise of lesson 2) does not appear to have long-run effects on real output. A shock to money **growth**, a permanent change in $\mu$, is different: the postwar US evidence of King and Watson is consistent with an effect on output [@walsh2017, ch. 1, p. 7].
+
+[Which one is a shock to money **growth**?]{.task}
+
+```{ojs}
+choice("g5-level", [
+  {label: "The central bank adds 5% to the money stock once, then grows it as before", msg: "That is a one-off shock to the level of money: lesson 2's 5%."},
+  {label: "The central bank raises money growth μ permanently from 5% to 8% a year", ok: true, msg: "Yes: a permanent change in the growth rate, as in lesson 4's slide-9 example (μ from 5 to 8). The evidence on this one is mixed."},
+  {label: "A one-year oil price rise", msg: "That is a supply shock, not a monetary one."}
+], {explain: "Level shock: one jump. Growth shock: a permanent change in μ."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-menu"}
+### Is a positive link a menu?
+
+Berentsen, Menzio and Wright find that, with HP-filtered data for 1985–2006, inflation and unemployment are **positively** related in the long run (Walsh's Fig. 1.6) [@walsh2017, ch. 1, p. 7]. The 1960s "menu" of lesson 4 said that **lower** unemployment can be bought with **higher** inflation.
+
+[Does a positive long-run inflation–unemployment link revive the menu?]{.task}
+
+```{ojs}
+choice("g5-menu", [
+  {label: "Yes: it shows a link between inflation and unemployment that policy can exploit", msg: "The menu needs a negative link: more inflation, less unemployment. A positive link has the opposite sign."},
+  {label: "No: the menu is a negative link; a positive one has the opposite sign, so it is no trade-off to exploit", ok: true, msg: "Yes. The consensus remains Taylor's: no long-run trade-off between inflation and unemployment (Walsh 2017, ch. 1, p. 7; slide 8)."},
+  {label: "No: because the study uses filtered data", msg: "Filtering is not the issue (topic 1.1 §8 used it too). The sign is: the menu is negative, this finding is positive."}
+], {explain: "Opposite sign: higher inflation with <b>higher</b> unemployment."})
+```
+:::::
+
+::::: {.screen lesson="5" gate="g5-watch"}
+### Watch: why the cloud has no slope
+
+A narrated clip (3:30) works through the lesson with its own numbers: four quarters with averages of 3 ((1, 1), (5, 5) demand; (1, 5), (5, 1) supply, $\rho = 0$), then four more demand quarters ($\sum d^2 = 24$, $\sum s^2 = 8$, $\rho = 0.5$), and the long-run studies.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t12-evidence-poster.jpg" src="../../../media/t12-evidence.mp4">
+Your browser cannot play this video. Narrated clip (3:30), illustrative numbers; the cloud is simulated. Transcript, step by step: (1) Puzzle: theory says that in the short run inflation and output growth rise together. In 224 US quarters (1960:1–2015:4), do high-inflation quarters have high output growth? (2) The answer: a cloud with no slope (simulated, in the style of Walsh Fig. 1.5, slide 10). (3) Tempting: no slope, so money does not move output? It does not follow. (4) Two shocks: π − 3 = d + s and Δy − 3 = d − s. A demand shock d moves inflation and output growth the same way, a supply shock s (an oil price rise) moves them oppositely. (5) Four quarters, averages 3: quarter 1 (1, 1), deviations −2, −2, product 4; quarter 2 (5, 5), product 4: demand quarters. Quarter 3 (1, 5), deviations −2, +2, product −4; quarter 4 (5, 1), product −4: supply quarters. (6) The products add up to 4 + 4 − 4 − 4 = 0, so the covariance and ρ are 0: a square of dots, even though every demand quarter moved output. (7) Pause and predict: add four demand quarters, two at (5, 5) and two at (1, 1). Does ρ turn positive, negative or stay 0? (8) Positive: Σd² = 6 × 4 = 24 and Σs² = 2 × 4 = 8, so ρ = (Σd² − Σs²)/(Σd² + Σs²) = (24 − 8)/(24 + 8) = 16/32 = 0.5. (9) The long run: do permanent changes in money or inflation change output? The studies disagree: no effect (Kormendi–Meguire, Geweke and others), a negative inflation–growth link (Barro), it depends on the inflation level (Bullard–Keating), a positive inflation–unemployment link (Berentsen–Menzio–Wright). (10) A positive link is the opposite sign of the 1960s menu (negative); the consensus is Taylor's: no long-run trade-off. (11) Now you can answer the puzzle: quarter by quarter demand and supply shocks cancel, so the cloud has no slope, yet each demand quarter moves output. Next: interest rates and inflation.
+</video>
+
+[After the clip: over some quarters $\sum d^2 = 6$ and $\sum s^2 = 18$. What is $\rho$?]{.task}
+
+```{ojs}
+numberBox("g5-watch", -0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.005, "The sign is reversed: supply squares (18) are the larger, so ρ is negative."],
+          [(x) => Math.abs(x + 12) < 0.01, "−12 = 6 − 18 is only the top. Divide by 6 + 18 = 24."],
+          [(x) => Math.abs(x - 0.25) < 0.005, "0.25 = 6/24 is the demand share w. Then ρ = 2w − 1."]],
+  hint: "(6 − 18)/(6 + 18).",
+  explain: "(6 − 18)/(6 + 18) = −12/24 = <b>−0.5</b>. Or w = 6/24 = 0.25 and ρ = 2(0.25) − 1 = −0.5.",
+  ok: "ρ = −0.5: mostly supply shocks, so a downward slope. The sign of the cloud depends on which shock dominates."})
+```
+:::::
+
+::::: {.screen lesson="5"}
+### Recap: lesson 5
+
+```{ojs}
+recap(["Theory: a short-run positive link between inflation and output growth (sticky prices), none in the long run. Data: US quarters 1960–2015 form a cloud with no slope (Walsh Fig. 1.5, slide 10); across countries McCandless and Weber find no correlation of output growth with inflation or money growth, 'not as robust' as money and inflation.",
+  "Two shocks: π − π̄ = d + s and Δy − ḡ = d − s. Demand shocks move them together, supply shocks oppositely.",
+  "ρ = (Σd² − Σs²)/(Σd² + Σs²) = 2w − 1, with w the share of demand shocks. Four quarters (1,1), (5,5), (1,5), (5,1): ρ = 0; with Σd² = 24, Σs² = 8: ρ = 0.5.",
+  "No slope is not no effect: the demand and supply patterns cancel. Long run: mixed studies (no effect, negative, level versus growth, positive inflation–unemployment); consensus, Taylor: no long-run trade-off. Next: lesson 6, interest rates and inflation."])
+```
+:::::
+
+::::: {.screen lesson="6" ltitle="Interest rates and inflation" gate="g6-predict"}
+### Predict: what does 8% buy?
+
+You deposit your savings at **8%** interest a year. Over the year, prices rise by **5%**.
+
+[About how much more can you buy at the end of the year than at the start?]{.task}
+
+```{ojs}
+choice("g6-predict", [
+  {label: "8% more: that is what the bank pays", msg: "The bank pays 8% more euros, but each euro buys less after a 5% price rise. The next screens make this exact."},
+  {label: "About 3% more: 8% minus the 5% rise in prices", ok: true, msg: "Yes (Mankiw 2013, ch. 5, p. 110). The 8% is the nominal rate, the 3% the real rate."},
+  {label: "13% more: 8% plus 5%", msg: "Rising prices eat into the 8%; they do not add to it."},
+  {label: "Nothing: with inflation savings are worth nothing", msg: "Inflation lowers the value of the euros, but 8% interest still more than makes up for 5% inflation."}
+], {anyUnlocks: true})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-real"}
+### Nominal and real
+
+The **nominal interest rate** $i$ is the return in money. The **real interest rate** $r$ is the return in goods: what the money buys. Chugh's example: you borrow €500 for 5 books at €100 each and repay 10% interest, €550. With no inflation €550 buys 5.5 books, so $r = 10\%$. If books rise to €110 (10% inflation), €550 buys 5 books: $r = 0\%$ [@chugh2015, ch. 4, p. 54]. With inflation $\pi$:
+
+$$r \approx i - \pi$$
+
+[$i$ = 6% and inflation $\pi$ = 4%. What is the real rate $r$, in %?]{.task}
+
+```{ojs}
+numberBox("g6-real", 2, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "10 = 6 + 4 adds the inflation. Inflation takes value away from money, so subtract it."],
+          [(x) => Math.abs(x - 6) < 0.01, "6 is the nominal rate. The real rate is what is left after inflation eats part of it."],
+          [(x) => Math.abs(x + 2) < 0.01, "The sign is reversed: r = i − π = 6 − 4, not 4 − 6."]],
+  hint: "r ≈ i − π = 6 − 4.",
+  explain: "r ≈ i − π = 6 − 4 = <b>2%</b>.",
+  ok: "r ≈ 6 − 4 = 2%: your purchasing power rises by about 2% a year."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-exact"}
+### The exact rule
+
+One euro lent becomes $1 + i$ euros. One unit of goods lent becomes $1 + r$ units. Goods cost $1 + \pi$ times as many euros after a year, so the money repaid must buy $1 + r$ units of goods:
+
+$$1 + i = (1 + r)(1 + \pi)$$
+
+so the exact real rate is $r = \dfrac{1 + i}{1 + \pi} - 1$.
+
+[With $i$ = 20% and $\pi$ = 10%, what is the **exact** real rate, in % (two decimals)? Use $1.20 / 1.10 - 1$.]{.task}
+
+```{ojs}
+numberBox("g6-exact", 9.09, 0.02, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "10 = 20 − 10 is the approximation r ≈ i − π. With rates this large the exact value differs: compute 1.20 ÷ 1.10 − 1."],
+          [(x) => Math.abs(x - 1.0909) < 0.01, "1.0909 is the ratio 1.20 ÷ 1.10. Subtract 1, then write it in percent."]],
+  hint: "1.20 ÷ 1.10 = 1.0909…, minus 1, times 100.",
+  explain: "1.20 ÷ 1.10 = 1.0909, minus 1 is 0.0909, so <b>9.09%</b>. The approximation i − π = 10% is close but not exact.",
+  ok: "r = 1.20/1.10 − 1 = 9.09%. The approximation i − π = 10% overstates it a little because rates are large."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-cross"}
+### Why the approximation works
+
+Multiply out the exact rule: $(1 + r)(1 + \pi) = 1 + r + \pi + r\pi$. Cancel the 1s from $1 + i = 1 + r + \pi + r\pi$ and you get $i = r + \pi + r\pi$. The last term is a **product of two small numbers**, so it is tiny, and dropping it gives the Fisher equation $i \approx r + \pi$ [@chugh2015, ch. 4, p. 55].
+
+[With $r = 4\%$ and $\pi = 3\%$ (that is, 0.04 and 0.03), how big is the dropped term $r\pi$, in **percentage points**?]{.task}
+
+```{ojs}
+numberBox("g6-cross", 0.12, 0.005, {prefix: "pp",
+  hints: [[(x) => Math.abs(x - 0.0012) < 0.0001, "0.0012 is the right number as a fraction. Multiply by 100 to read it in percentage points."],
+          [(x) => Math.abs(x - 12) < 0.01, "12 is 100 times too big: 0.04 × 0.03 = 0.0012, which is 0.12 percentage points."],
+          [(x) => Math.abs(x - 7) < 0.01, "7 = 4 + 3 is the sum r + π. The cross term is the product: 0.04 × 0.03."]],
+  hint: "0.04 × 0.03 = 0.0012 → ×100.",
+  explain: "0.04 × 0.03 = 0.0012 = <b>0.12 percentage points</b>.",
+  ok: "0.12 pp out of i ≈ 7%: small enough to drop, which is why i ≈ r + π works for moderate rates."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-expost"}
+### Expected and actual inflation
+
+The lender fixes $i$ **before** inflation is known. She uses her **expected** inflation $\pi^e$: $i = r + \pi^e$, with $r$ the **expected (ex ante) real rate**. What she actually earns is the **ex post** real rate $i - \pi$ [@mankiw2013, ch. 5, p. 113].
+
+A lender sets $i$ = 7% expecting $\pi^e$ = 3%.
+
+[Inflation turns out to be $\pi$ = 5%. What ex post real rate does she earn, in %?]{.task}
+
+```{ojs}
+numberBox("g6-expost", 2, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "4 = 7 − 3 is the expected (ex ante) real rate. The ex post rate uses the actual inflation, 5."],
+          [(x) => Math.abs(x - 7) < 0.01, "7 is the nominal rate. Subtract the actual inflation."],
+          [(x) => Math.abs(x + 2) < 0.01, "The sign is reversed: i − π = 7 − 5."]],
+  hint: "i − π = 7 − 5.",
+  explain: "Ex post: i − π = 7 − 5 = <b>2%</b>. She expected 7 − 3 = 4%, so higher inflation than expected cost her 2 points.",
+  ok: "Ex post r = 7 − 5 = 2%, below the 4% she expected: inflation above expectations favours the borrower."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-chain"}
+### From money to the interest rate
+
+Topic 1.1: $\pi = \mu - g$ (inflation = money growth minus real growth). With the Fisher equation, $i = r + \pi$:
+
+| $\mu$ | $g$ | $\pi = \mu - g$ | $r$ | $i = r + \pi$ |
+|---|---|---|---|---|
+| 6 | 2 | ? | 3 | ? |
+
+[Money growth is 6, real growth 2 and the real rate 3 (all in % a year). What is the nominal rate $i$?]{.task}
+
+```{ojs}
+numberBox("g6-chain", 7, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "4 is the inflation π = 6 − 2. The nominal rate adds the real rate 3."],
+          [(x) => Math.abs(x - 11) < 0.01, "11 = 6 + 2 + 3 adds g instead of subtracting it. First π = μ − g = 4."],
+          [(x) => Math.abs(x - 9) < 0.01, "9 = 6 + 3 skips real growth. First π = μ − g = 6 − 2 = 4."]],
+  hint: "π = 6 − 2, then i = 3 + π.",
+  explain: "π = μ − g = 6 − 2 = 4, then i = r + π = 3 + 4 = <b>7%</b>.",
+  ok: "π = 4 and i = 3 + 4 = 7%: money growth feeds into inflation and then into the nominal rate."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-effect"}
+### The Fisher effect
+
+Take the table of the last screen: $\mu = 6$, $g = 2$, $r = 3$, so $\pi = 4$ and $i = 7$. Now the central bank raises money growth **permanently** by 2 points, to $\mu = 8$. Real growth $g$ and the real rate $r$ stay as they were. Mankiw calls the one-for-one link from inflation to the nominal rate the **Fisher effect** [@mankiw2013, ch. 5, p. 111].
+
+[What happens to the nominal rate?]{.task}
+
+```{ojs}
+choice("g6-effect", [
+  {label: "It stays at 7: the real rate did not change", msg: "With π = 8 − 2 = 6 and r = 3, i = r + π = 9. If i stayed at 7 the real rate would fall to 7 − 6 = 1, not stay at 3."},
+  {label: "It rises by 2, to 9: one-for-one with inflation", ok: true, msg: "Yes: π = 8 − 2 = 6 and i = 3 + 6 = 9. Money growth up 2, inflation up 2, nominal rate up 2: the Fisher effect."},
+  {label: "It rises by more than 2", msg: "With r unchanged, i = r + π moves exactly as much as π does, and π = μ − g moves exactly as much as μ."},
+  {label: "It falls: more money means cheaper credit", msg: "That is the short-run liquidity effect (last screens of this lesson). A permanent rise in money growth raises i in the long run."}
+], {explain: "Δi = Δπ = Δμ = 2 when r and g do not move."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-mistake"}
+### A tempting reading of a high rate
+
+A newspaper says: "At 12%, interest rates are at their highest in years: money has never been so tight." Inflation is also 12%.
+
+[Which reply is right?]{.task}
+
+```{ojs}
+choice("g6-mistake", [
+  {label: "Right: 12% is a high price of credit, so policy is tight", msg: "Compare with inflation: borrowers repay euros that lose 12% of their value each year."},
+  {label: "Wrong: the real rate is about 12 − 12 = 0, so credit is not dear at all", ok: true, msg: "Yes. Judge the stance of policy by the real rate i − π^e, not by the nominal rate. In the long run i is high because inflation is high."},
+  {label: "Wrong: nominal rates cannot be above inflation", msg: "They can and usually are: i = r + π with r > 0. Here r happens to be about 0."}
+], {explain: "Real rate ≈ 12 − 12 = 0: not tight."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-line"}
+### What the data should look like
+
+Walsh plots the US federal funds rate against inflation (1960:1–2015:4). If the real rate $r$ is about the same all the time, the Fisher equation $i = r + \pi$ says each quarter's point $(\pi, i)$ lies on a line with **slope 1 and intercept $r$**. Walsh draws it with intercept 2%, "the average real interest rate", and finds the fitted regression line "essentially on top of this 45° degree line" [@walsh2017, ch. 1, pp. 4–5].
+
+[On this line, if inflation is 6%, what is the funds rate $i$, in %?]{.task}
+
+```{ojs}
+numberBox("g6-line", 8, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "6 is the inflation. The line has intercept 2: i = 2 + π."],
+          [(x) => Math.abs(x - 12) < 0.01, "12 = 2 × 6 would be a slope of 2. The Fisher line has slope 1: i = 2 + π."],
+          [(x) => Math.abs(x - 4) < 0.01, "4 = 6 − 2 subtracts the real rate. The nominal rate is higher than inflation: i = 2 + π."]],
+  hint: "i = 2 + π.",
+  explain: "i = 2 + 6 = <b>8%</b>.",
+  ok: "i = 2 + 6 = 8%: the 45° line shifted up by the real rate."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-rbar"}
+### The average real rate in a small sample
+
+Four countries (illustrative, % a year), average inflation $\pi$ and average nominal rate $i$:
+
+| country | $\pi$ | $i$ |
+|---|---|---|
+| A | 1 | 3 |
+| B | 2 | 5 |
+| C | 4 | 6 |
+| D | 5 | 8 |
+
+The average real rate is the average of $i - \pi$, which equals $\bar i - \bar\pi$ (average $i$ minus average $\pi$).
+
+[What is $\bar i - \bar\pi$, in %?]{.task}
+
+```{ojs}
+numberBox("g6-rbar", 2.5, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 5.5) < 0.01, "5.5 is the average nominal rate ī. Subtract the average inflation π̄ = 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is the average inflation π̄. Subtract it from ī = 5.5, not the other way."],
+          [(x) => Math.abs(x + 2.5) < 0.01, "The sign is reversed: ī − π̄ = 5.5 − 3."]],
+  hint: "ī = (3+5+6+8)/4, π̄ = (1+2+4+5)/4.",
+  explain: "ī = 22/4 = 5.5, π̄ = 12/4 = 3, so ī − π̄ = <b>2.5%</b>.",
+  ok: "ī − π̄ = 5.5 − 3 = 2.5%: the average real interest rate, the intercept of the Fisher line."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-slope"}
+### The slope of the fitted line
+
+Same four countries: $\bar\pi = 3$, $\bar i = 5.5$. Deviations from the means:
+
+| country | $\pi - 3$ | $i - 5.5$ | product |
+|---|---|---|---|
+| A | −2 | −2.5 | 5 |
+| B | −1 | −0.5 | 0.5 |
+| C | 1 | 0.5 | 0.5 |
+| D | 2 | 2.5 | 5 |
+
+Slope of $i$ on $\pi$ = (sum of products) ÷ (sum of squared deviations of $\pi$), as in topic 1.1: the squares are $4 + 1 + 1 + 4 = 10$.
+
+[What is the least-squares slope? (Fisher predicts about 1.)]{.task}
+
+```{ojs}
+numberBox("g6-slope", 1.1, 0.005, {
+  hints: [[(x) => Math.abs(x - 11) < 0.01, "11 is the sum of products. Divide by the sum of squares, 10."],
+          [(x) => Math.abs(x - 0.909) < 0.01, "0.909 = 10/11 divides the wrong way round. The slope is products ÷ squares of π: 11 ÷ 10."]],
+  hint: "11 ÷ 10.",
+  explain: "Sum of products = 5 + 0.5 + 0.5 + 5 = 11; sum of squares = 10; slope = 11/10 = <b>1.1</b>.",
+  ok: "Slope 1.1: close to the Fisher slope of 1. (The intercept is 5.5 − 1.1 × 3 = 2.2, close to the average real rate 2.5.)"})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-psi"}
+### When the slope is above 1
+
+In the figure, the nominal rate is $i = \bar r + \psi\,\pi$ + noise (80 simulated quarters, not real data), with $\bar r = 2$. $\psi = 1$ is the pure Fisher line (grey). The green line is the fitted one. A central bank that raises the rate by **more** than inflation has $\psi > 1$.
+
+[Set $\psi$ to **1.5** and watch the green line follow it.]{.task}
+
+```{ojs}
+sliderGate("g6-psi", {label: "Slope ψ in i = 2 + ψπ + noise", min: 0, max: 2, step: 0.1, value: 1, digits: 1,
+  readout: (p) => `Policy slope ψ = <b>${p.toFixed(1)}</b>: for each extra point of inflation the funds rate rises by about ${p.toFixed(1)} points`,
+  plot: (p) => {
+    const u = rng(21), z = randn(u);
+    const pts = Array.from({length: 80}, () => { const a = z(), e = z(); const pi = 3 + 1.8 * a; return {pi, i: 2 + p * pi + 0.5 * e}; });
+    return Plot.plot({width: 380, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "inflation π (%)", domain: [-3, 9]}, y: {label: "funds rate i (%)", domain: [-2, 20]},
+      marks: [Plot.dot(pts, {x: "pi", y: "i", fill: "#4c6ef5", r: 3, fillOpacity: 0.7}),
+              Plot.line([[-3, -1], [9, 11]], {stroke: "#868e96", strokeDasharray: "5 4", strokeWidth: 2}),
+              Plot.linearRegressionY(pts, {x: "pi", y: "i", stroke: "#2f9e44", ci: 0})]});
+  },
+  test: (p) => Math.abs(p - 1.5) < 1e-9,
+  hint: (p) => (p < 1.5 ? "The green line is not steep enough yet: raise ψ." : "The green line is steeper than 1.5: lower ψ."),
+  ok: "ψ = 1.5: each extra point of inflation raises i by about 1.5 points, so the real rate i − π rises too: a central bank leaning against inflation."})
+```
+<small>Grey dashed: the Fisher line i = 2 + π. At ψ = 1 the green line sits on it.</small>
+:::::
+
+::::: {.screen lesson="6" gate="g6-fed"}
+### Reading Walsh's second figure
+
+For 1985:1–2015:4 Walsh finds that the funds rate and inflation are much less correlated than in 1960–2015, and that the regression line has a slope **greater than one**. "If the regression line is interpreted as reflecting the reaction of policy to inflation," he writes, the Fed raised the funds rate by more than one-for-one when inflation rose [@walsh2017, ch. 1, pp. 4–6].
+
+[What does a slope above 1 say?]{.task}
+
+```{ojs}
+choice("g6-fed", [
+  {label: "The real interest rate was constant", msg: "If r were constant, the slope would be exactly 1 (Fisher). A slope above 1 means r moved with inflation."},
+  {label: "When inflation rose, the funds rate rose by more, so the real rate rose: policy reacting to inflation", ok: true, msg: "Yes. This is not the Fisher effect any more but the central bank's reaction: the idea behind the Taylor rule of the New Keynesian model."},
+  {label: "Expected inflation was lower than actual inflation", msg: "That would change the intercept in a given quarter, not the slope across 30 years."},
+  {label: "Money growth fell", msg: "The figure plots the funds rate against inflation, not money growth."}
+], {explain: "Slope above 1: Δi > Δπ, so the real rate rose when inflation rose."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-liq"}
+### The short run: prices fixed
+
+Slide 28: money market equilibrium is $M/P = L(i, Y)$. Money pays no interest, bonds pay $i$, so demand for real money $L$ **falls** when $i$ rises [@lagoa2025, slide 28]. Now the central bank raises $M$ while prices $P$ are fixed.
+
+[What must happen to the nominal rate $i$ for the money market to clear?]{.task}
+
+```{ojs}
+choice("g6-liq", [
+  {label: "It must fall, so people want to hold the extra money", ok: true, msg: "Yes: more real money must be absorbed, so demand has to rise, which needs a lower i. This is the liquidity effect."},
+  {label: "It must rise, because money is more plentiful", msg: "More money than people want to hold makes them buy bonds, which pushes bond prices up and i down."},
+  {label: "It does not change: money is neutral", msg: "Neutrality is a long-run property. With prices fixed, the extra real money must be willed into demand by a lower i."}
+], {explain: "M/P up with P fixed means L(i, Y) must rise, so i falls: the liquidity effect."})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-order"}
+### Putting the two effects in order
+
+A permanent rise in money **growth** works in two stages, [@lagoa2025, slide 28]:
+
+[Click the four events in the order they happen.]{.task}
+
+```{ojs}
+clickOrder("g6-order", {
+  items: [
+    {label: "Expected inflation rises, so i rises one-for-one (Fisher effect)", hint: "The Fisher effect needs expectations to catch up first, so it comes last."},
+    {label: "Money growth is raised for good", hint: "Start with the policy change."},
+    {label: "Prices fixed: more real money lowers i (liquidity effect)", hint: "Right after the policy change, prices have not yet moved."},
+    {label: "Prices start rising and people expect more inflation", hint: "This comes after the liquidity effect and before the Fisher effect."}
+  ],
+  order: ["Money growth is raised for good", "Prices fixed: more real money lowers i (liquidity effect)", "Prices start rising and people expect more inflation", "Expected inflation rises, so i rises one-for-one (Fisher effect)"],
+  ok: "First i falls (liquidity), then, as expectations catch up, it rises above its starting level (Fisher). With μ from 5 to 8 and g = 3, r = 2, the clip's path is 4 → 3 → 7.",
+  explain: "Policy change → liquidity effect → prices and expectations rise → Fisher effect.",
+  start: "Events:"})
+```
+:::::
+
+::::: {.screen lesson="6" gate="g6-watch"}
+### Watch: interest rates and inflation
+
+A narrated clip (4:16) works through the lesson with its own numbers: €108 buys 102.86 loaves, the exact rule, $i \approx r + \pi$, a rise in money growth from 5 to 8 ($\pi$ 2 → 5, $i$ 4 → 7), the clouds of Walsh's Figures 1.3 and 1.4, the cross-country correlations, and the liquidity and Fisher effects.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t12-fisher-poster.jpg" src="../../../media/t12-fisher.mp4">
+Your browser cannot play this video. Narrated clip (4:16), illustrative numbers; the clouds are simulated. Transcript, step by step: (1) Puzzle: you deposit savings at 8% and prices rise 5%. How much richer are you, in what you can buy? And if money growth rises by 3 points, what happens to the interest rate? (2) A loaf story: €100 buys 100 loaves at €1. A year later you hold €108 and a loaf costs €1.05: 108 ÷ 1.05 = 102.86 loaves, 2.86% more bread, not 8%. (3) The exact rule: 1 + i = (1 + r)(1 + π). Here 1.08 = (1 + r) × 1.05, so 1 + r = 1.0286 and r = 2.86%. (4) For small rates, multiply out and drop the cross term rπ: i ≈ r + π, the Fisher equation. At i = 8%: π = 0 gives r = 8 (exact 8.00); π = 5 gives about 3 (exact 2.86); π = 10 gives about −2 (exact −1.82). (5) Pause and predict: g = 3, r = 2, money growth μ = 5, so π = 2 and i = 4. Money growth rises for good to 8: what happens to i? (6) Tempting: i stays 4 because r has not changed? Then lenders earn 4 − 5 = −1. Instead π = μ − g = 8 − 3 = 5 and i = 2 + 5 = 7: money growth up 3, i up 3, the Fisher effect. (7) The lender sets the rate before inflation is known: at i = 4 she expected π = 2 (expected real rate 2); if π turns out 5, the real rate earned is 4 − 5 = −1. The rate follows expected inflation. (8) The data, a simulated cloud in the style of Walsh Fig. 1.3 (US funds rate against inflation, 1960:1–2015:4): the dots follow the 45° line shifted up by 2, the average real rate, and the fitted line sits on top of it. (9) After 1985 (Fig. 1.4 style): a weaker correlation and a slope above 1, because the Fed raised the funds rate by more than the rise in inflation: policy, not just the Fisher effect. (10) Across countries: Monnet and Weber, 31 countries, 1961–98, correlation of money growth with long-term interest rates 0.87; developed countries 0.70, developing 0.84; Mankiw finds 0.77 and 0.76. (11) Slide 28: in the short run, with prices fixed, more money lowers i (liquidity effect); in the long run higher money growth raises expected inflation and i climbs (Fisher effect): 4, then 3, then 7. (12) Now you can answer the puzzle: 8% with 5% inflation is about 3% real, and 3 points more money growth means 3 points more nominal interest, the real rate unchanged. Next: the exam link, then timing and causality.
+</video>
+
+[After the clip: money growth is $\mu$ = 9, real growth $g$ = 3 and the real rate $r$ = 2. What is the nominal rate $i$, in %?]{.task}
+
+```{ojs}
+numberBox("g6-watch", 8, 0.01, {prefix: "%",
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "6 = 9 − 3 is the inflation. Add the real rate 2."],
+          [(x) => Math.abs(x - 14) < 0.01, "14 = 9 + 3 + 2 adds g. Inflation is μ − g = 6."],
+          [(x) => Math.abs(x - 11) < 0.01, "11 = 9 + 2 skips real growth. First π = μ − g = 6."]],
+  hint: "π = 9 − 3, then i = 2 + π.",
+  explain: "π = μ − g = 9 − 3 = 6, then i = r + π = 2 + 6 = <b>8%</b>.",
+  ok: "i = 2 + 6 = 8%. With the clip's μ = 8 it was 7: each extra point of money growth adds a point to the nominal rate."})
+```
+:::::
+
+::::: {.screen lesson="6"}
+### Recap: lesson 6
+
+```{ojs}
+recap(["Nominal rate i = return in money; real rate r = return in goods. Exact: 1 + i = (1 + r)(1 + π); dropping the small cross term rπ gives the Fisher equation i ≈ r + π. Mankiw's 8% deposit: π = 0, 5, 10 gives r ≈ 8, 3, −2 (exact 8.00, 2.86, −1.82).",
+  "The nominal rate follows expected inflation: i = r + πᵉ. The ex post real rate is i − π and differs from the expected one when inflation surprises.",
+  "With π = μ − g: Δμ = Δi when g and r are fixed (the Fisher effect). Example: μ 5 → 8 (g = 3, r = 2): π 2 → 5, i 4 → 7.",
+  "Data: 1960–2015 the funds rate lies on a 45° line with intercept about 2 (Walsh Fig. 1.3); since 1985 weaker, slope above 1 = the central bank reacting to inflation (Fig. 1.4); Monnet–Weber: money growth and long rates correlate 0.87 across 31 countries.",
+  "Liquidity effect (prices fixed): more money lowers i. Fisher effect (long run): higher money growth raises i one-for-one with expected inflation. Next: the exam link and the summary of topic 1.2 (the note, section 7)."])
+```
+:::::
 
 :::::::::
 

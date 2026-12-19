@@ -287,3 +287,139 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: split point 4 in two: "both are zero when output is natural" and "so adding up the changes from that point, x_t = −2(u_t − uⁿ)", or add a one-line numeric example.
 - Tier 2: Opus 5.5, 2026-12-18. Agreed: equal-ratio changes imply the level relation only from a common zero, and the sentence hid that. Point 4 is now two bullets (common starting point, cited to Mankiw ch. 10 p. 289, re-checked in the PDF: natural output is where unemployment is at its natural rate; then summing the changes), with an illustrative example 0.5 + 1 = 1.5 → −1 − 2 = −3 = −2 × 1.5. Lab and clip do not use the compressed wording. Commit: bf38fcc.
+
+### R35 · 2026-12-18 · 1.2 lab lesson 4, g4-points (ok message) → g4-vertical · status: fixed
+- Where: site/sergio/01-evidence/lab/02-money-output.qmd, g4-points `ok` ("Plot gap against inflation and these points form a vertical line")
+- Suspicion: the message shown after g4-points says the points form a vertical line, and the very next screen (g4-vertical) asks what the long-run curve looks like; its correct answer (a vertical line at x = 0) is given away one screen early.
+- Evidence: read both screens in order; the g4-points ok text and the g4-vertical task/answer say the same thing.
+- Confidence: medium
+- Suggested fix: end the g4-points message after "changes nothing real." and leave the plot picture to g4-vertical.
+- Tier 2: Sonnet 5.5 in a fresh session (run as tier 2 on request), 2026-12-18. Agreed: the ok text gave away g4-vertical's answer. Sentence about the vertical line removed. Commit: 308b60c.
+
+### R36 · 2026-12-18 · 1.2 lab lesson 4, g4-slide (ok message and readout) → g4-as · status: fixed
+- Where: site/sergio/01-evidence/lab/02-money-output.qmd, g4-slide `ok` ("only inflation moved, output growth stayed at 3") and its slider readout ("output growth Δy = g = 3")
+- Suspicion: g4-as asks "In the long run, what happens to output growth Δy?" when money growth rises; the previous screen's success message states the answer ("output growth stayed at 3") and the screen's own screen text says AS is vertical at g.
+- Evidence: read the two screens in order; the numbers (μ 5 → 9, π 2 → 6, Δy = 3) are all correct (recomputed), the issue is only the order of reveal.
+- Confidence: medium
+- Suggested fix: drop "output growth stayed at 3" from the g4-slide ok text (keep "AD shifted up along the vertical AS"), or make g4-as ask something not already stated (e.g. inflation after μ rises 5 → 9 with a different g).
+- Tier 2: Agreed: the ok text and the slider readout both stated Δy = 3, which g4-as asks. Both now say only that AD shifted up along the vertical AS and π rose to 6. Commit: 308b60c.
+
+### R37 · 2026-12-18 · 1.2 lab lesson 4, screens g4-closed, g4-vertical, g4-history (stand-alone rule) · status: fixed
+- Where: site/sergio/01-evidence/lab/02-money-output.qmd: g4-closed ("Check it on lesson 4's table", the table is on the g4-table screen); g4-vertical ("Each economy of the last screen is a point with x = 0", the three economies are not on this screen); g4-history task ("Using this lesson's table", no table on the screen)
+- Suspicion: `_lab-rules.md` / checklist: every screen shows the table, formula and numbers its task needs. These three point to an earlier screen instead of showing the numbers (g4-closed does restate π₀ = 1, λx = 2, so it is the mildest; "lesson 4's table" is also a slip for "the last screens' table").
+- Evidence: read the three screens; g4-vertical and g4-history need the earlier table to be answered with confidence.
+- Confidence: medium
+- Suggested fix: g4-vertical: add the three points inline (π = 3, 7, 11, each x = 0); g4-history: restate the 4.1 table in one line (2 → 4 → 6 → 8 → 10) or the rule π_t = π_{t−1} + λx_t with λx = 2; g4-closed: "the table above" → "the last screen's table (3, 5, 7)".
+- Tier 2: Agreed on g4-vertical (the three points, π = 3, 7, 11, now on the screen), g4-history (table 1, 3, 5, 7 with λx = 2 restated) and g4-closed ("the last screen's table (3, 5, 7)"; also fixes the "lesson 4's table" slip). Commit: 308b60c.
+
+### R38 · 2026-12-18 · 1.2 note 4.2, slide 9 block (cognitive load, ordering) · status: rejected
+- Where: site/sergio/01-evidence/02-money-output.qmd, 4.2 after @fig-lrpc ("The same idea in growth rates (slide 9)")
+- Suspicion: 4.2 carries two pictures in different axes (gap vs π, then Δy vs π), with two sliders widgets, an extra equation, a table and two questions, in one reveal step; a beginner may lose the link between "x = 0" and "Δy = g".
+- Evidence: reading as a beginner; all numbers recompute (π = 2, 5, 8 for μ = 5, 8, 11 at g = 3; 6 + 0 − 2 = 4). The link is stated in one sentence (x_t − x_{t−1} = Δy_t − g).
+- Confidence: low
+- Suggested fix: split 4.2 into 4.2 (gap picture) and 4.3 (slide 9 in growth rates), renumbering history to 4.4; or leave as is.
+- Tier 2: Not a defect: 4.2 is one idea (x = 0 at any π, then the same in growth rates), the link is stated, each part has its own figure and question, and 4.3 has its own step. Splitting would add a page for a low-confidence taste call. Kept as is.
+
+### R39 · 2026-12-19 · 1.2 note 5.3 table vs "Level versus growth" bullet (King and Watson) · status: fixed
+- Where: site/sergio/01-evidence/02-money-output.qmd, 5.3: table row "Boschen and Mills; King and Watson | permanent monetary shocks did not contribute to permanent shifts in US GDP", and the bullet below it saying King and Watson's evidence is "consistent with an effect on output".
+- Suspicion: the page attributes opposite findings to King and Watson. Walsh p. 7 says Boschen and Mills concluded no contribution, "a result consistent with the findings of King and Watson (1997)", and, a paragraph later, that King and Watson's postwar US evidence "is consistent with an effect of money growth on real output". The table row lumps both under "did not contribute"; the lab (g5-level) repeats only the second reading.
+- Evidence: read Walsh ch. 1 p. 7 (PDF 33) against the table and the bullet; both quotes are in Walsh, so the page cites correctly but does not reconcile them.
+- Confidence: medium
+- Suggested fix: table row = Boschen and Mills only ("permanent monetary shocks made no contribution to permanent shifts in US GDP"); move King and Watson to the level-vs-growth bullet only, or add a half-sentence saying Walsh reports both readings.
+- Tier 2: Confirmed against Walsh ch. 1 p. 7 (PDF 33): Boschen–Mills made no contribution, 'consistent with the findings of King and Watson'; later King–Watson's postwar evidence 'is consistent with an effect of money growth on real output'. Table row now Boschen and Mills only, with Walsh's remark; the level-vs-growth bullet says Walsh reports both readings.
+
+### R40 · 2026-12-19 · 1.2 notation for the average of output growth: ḡ (note) vs ȳ (lab, clip) · status: fixed
+- Where: note 5.2 (eq-two-shocks, formulas.qmd, glossary.qmd) use $\bar g$; lab screen g5-sum ("$\Delta y - \bar y$") and the clip step 5 note ("ȳ = 3") use ȳ.
+- Suspicion: same quantity, two symbols across the topic's pieces. ȳ also clashes with the log of output y used in 1.1 and in the Okun/gap sections.
+- Evidence: grep of the three files; no number is affected.
+- Confidence: medium
+- Suggested fix: use ḡ everywhere. The lab edit is trivial; the clip label needs a re-render of t12.py Evidence (same audio), so it was not done at tier 1.
+- Tier 2: ḡ now in lab g5-sum and in clip step 5 note; t12-evidence re-rendered, re-narrated (same audio), remuxed (3:30.6), frame at 120 s checked, poster unchanged.
+
+### R41 · 2026-12-19 · 1.2 note page intro, line 23 (reveal order of the Predict) · status: fixed
+- Where: site/sergio/01-evidence/02-money-output.qmd line 23 (the opening summary of the page): "...and what the data say, and why a flat cloud of inflation and output growth hides a short-run link."
+- Suspicion: the page summary states the answer of the 5.1 Predict (a shapeless cloud) before the learner meets the question. Checklist: every predict question sits above the answer it reveals.
+- Evidence: read line 23, then 5.1 Predict ("What do you expect to see?", answer: shapeless cloud). The lab's g5-predict has no such leak.
+- Confidence: low (the intro is outside the step reveal and the page may be meant to preview)
+- Suggested fix: "...and what the data say about money, inflation and output growth."
+- Tier 2: Intro no longer states the Predict's answer: now 'what the data say about money, inflation and output growth.'
+
+### R42 · 2026-12-19 · 1.2 lab lesson 5, g5-sum (answer on screen) · status: rejected
+- Where: site/sergio/01-evidence/lab/02-money-output.qmd, screen g5-sum: the text shows "Sum of products = 1 + 1 − 1 − 1" and the full product row, then the task asks for ρ.
+- Suspicion: the sum is shown as an expression, so the one remaining step is "0 over anything is 0"; the screen teaches rather than tests the new idea (ρ = 0 despite demand quarters). Low load, fine as a consolidation screen.
+- Evidence: reading the screen next to g5-prod; the numbers are right (products 1, 1, −1, −1, ρ = 0).
+- Confidence: low
+- Suggested fix: leave as is, or remove the "1 + 1 − 1 − 1" expression and let the learner add the table row.
+- Tier 2: g5-sum is a consolidation screen right after g5-prod; ρ = 0 despite demand quarters is the idea of g5-rule, not this screen, and the task still needs the covariance/correlation step. Kept as is.
+
+### R43 · 2026-12-19 · 1.2 clip C5 t12-fisher, step 11 narration says "slide twenty seven" · status: fixed
+- Where: manim/Fisher.txt line 32, manim/t12.py:1133 (comment) and the clip's step 11; transcripts "(11) Slide 27" in note, lab g6-watch and lecture page.
+- Suspicion: the liquidity/Fisher slide is slide 28 of lecture1_2_2025.pdf ("28 / 46"; slide 27 is Eichenbaum 1992). Tier 1 fixed every written cite in note, lab and glossary to 28, but the rendered clip (audio and the transcripts that mirror it) still says 27 and the clip was not to be re-rendered.
+- Evidence: pdftotext of pages 27, 28 of the slides.
+- Confidence: high
+- Suggested fix: change "twenty seven" to "twenty eight" in Fisher.txt (and any on-screen "slide 27"), re-render and re-narrate t12-fisher, then change "Slide 27" to "Slide 28" in the three transcripts.
+- Tier 2: verified on the PDF (slide 28 is the liquidity/Fisher slide, 27 is Eichenbaum). Fixed SAY, Fisher.txt and the t12.py comment; clip re-rendered and re-narrated (4:16, -17.0 LUFS, peak -1.3 dB, only silence is the predict countdown); frame at 235 s checked; transcripts in note, lab and lecture now say Slide 28. Commit: see Review: tier 2 for 1.2 s5.
+
+### R44 · 2026-12-19 · 1.1 note section 6.1 table vs section 6 clip and 7.3 (inconsistent five-country π) · status: rejected
+- Where: site/sergio/01-evidence/01-money-inflation.qmd 6.1 table (μ 2..10, π 1, 2, 4, 5, 8) against the C4 clip transcript and 7.3 (μ 1, 3, 5, 7, 9; π 1, 3, 2, 5, 9, ρ 0.9).
+- Suspicion: topic 1.1 uses two different "five countries" (note 6.1-6.3 vs clip/7.3). The 1.2 note used the second one while pointing to 6.1; Tier 1 re-pointed the 1.2 link to 7.3, but the 1.1 inconsistency itself is outside this piece.
+- Evidence: reading both tables; 1.1 note 6.3 gives Σ(π-π̄)² = 30, the clip 40.
+- Confidence: medium
+- Suggested fix: decide in a 1.1 review whether note and clip should share one table.
+- Tier 2: not an inconsistency for the learner: the 1.1 note introduces the clip as "a new set of five countries" and 7.3 explicitly points back to the clip's countries (μ 1, 3, 5, 7, 9; π 1, 3, 2, 5, 9). The 6.1–6.3 table (Σ(π−π̄)² = 30) is a different worked example. The 1.2 link already points to 7.3.
+
+### R45 · 2026-12-19 · 1.2 lab g6-psi, task vs test · status: fixed
+- Where: site/sergio/01-evidence/lab/02-money-output.qmd, screen g6-psi.
+- Suspicion: the task says "until the fitted slope is 1.5" but the gate tests the slider ψ = 1.5, and the readout shows ψ; with noise 0.5 the fitted slope differs slightly from ψ (about 1.5 + a small sampling term), so a learner reading the green line is not told it is the slider that must be 1.5.
+- Evidence: ran the helpers with the lab's seed 21: fitted slope at ψ = 1.5 is near, not exactly, 1.5.
+- Confidence: low
+- Suggested fix: reword the task to "Set ψ to 1.5 and watch the green line follow it".
+- Tier 2: task reworded to "Set ψ to 1.5 and watch the green line follow it", matching the gate.
+
+### R46 · 2026-12-19 · 1.3 §2.3 note and lab g2-walsh, "a test on new data" · status: fixed
+- Where: site/sergio/01-evidence/03-granger.qmd, 2.3 "The US since 1960" paragraph ("so it is a test on new data [@walsh2017, ch. 1, pp. 9–10]"); lab/03-granger.qmd screen g2-walsh ("a test on new data").
+- Suspicion: the cite is placed after an interpretation Walsh does not state. Walsh p. 9 only says the sample "starts after the Friedman and Schwartz study ends"; calling it a test on new data is the builder's gloss.
+- Evidence: pdftotext of Walsh printed pp. 9–10 (PDF 35–36): the only statement is "so this figure starts after the Friedman and Schwartz study ends"; nothing says "test". The gloss is reasonable, not false.
+- Confidence: low
+- Suggested fix: write "so it is out-of-sample for their study (our reading)" or move the cite to the factual half of the sentence.
+- Tier 2: confirmed against Walsh p. 9 (PDF 35): the cite now sits on the fact ("starts after the Friedman and Schwartz study ends") and the gloss is marked as ours: "so (our reading) it checks their claim on data they never saw" (note, now §2.4; lab g2-walsh). Commit 115a82c.
+
+### R47 · 2026-12-19 · 1.3 note §2.2 load · status: fixed
+- Where: site/sergio/01-evidence/03-granger.qmd, step "2.2 Who leads whom" (about 130 lines).
+- Suspicion: one reveal step carries the lead-lag formula, an 10-row table with three lag columns, the product table, the pooled variable-lag table, two numq, a warning, and the widget with two figures. High cognitive load for a beginner in one "Continue" step; the pooled-episode table (episodes A and B) could be its own step "2.2b Long and variable lags".
+- Evidence: reading the page at 1280 px (step 2.2 is the longest of the three steps); all numbers in it recomputed and correct (Python: sums 0/8/12, pooled 8/20/20/8 over 24, widget values 0.99/0.55/0.71/0.64/0.65).
+- Confidence: low
+- Suggested fix: split step 2.2 at "Long and variable lags" (the lab already separates them on screen g2-variable), or leave it, since the lab carries the pacing.
+- Tier 2: agreed, one Continue step carried two ideas. Split at "Long and variable lags": new step 2.3 (#variable-lags: pooled table, numq ρ₃, widget with the spread slider), Friedman–Schwartz renumbered 2.4 (anchor #friedman-schwartz kept). In-page refs (2.3/2.4, pooled example link), lecture page links and checker STEPS 5 → 6 updated. Clip transcript has no section numbers; unchanged. Commit d7a7fda.
+
+### R48 · 2026-12-19 · 1.3 note step 3.1 load · status: fixed (f165026)
+- Where: site/sergio/01-evidence/03-granger.qmd, step "3.1 Where money comes from" (about 110 lines).
+- Suspicion: one reveal step carries a four-part Basics callout (100% reserves, a lending bank with a balance sheet, the chain table, the geometric-series derivation), a numq, the full multiplier derivation (M/B), the "who sets each number" table and the Math/Economics table. For a beginner this is two ideas (banks create money; the multiplier formula) in one "Continue".
+- Evidence: reading the step at 1280 px; all numbers in it recomputed and correct (800, 640, 512, 409.6, 1/0.2 = 5, (0.8+1)/(0.8+0.1) = 2, 1.41/0.62 = 2.27).
+- Confidence: low
+- Suggested fix: split at "The money supply in three numbers" (new step 3.2, rename the rest), as was done for 2.2/2.3, or leave it since the lab already paces it over 4 screens.
+- Tier 2: Opus 5.5, 2026-12-19: agreed, two ideas in one Continue (banks create money; the multiplier and who controls it). Split at "The money supply in three numbers": new step 3.2 "The money multiplier: who controls money?" (#multiplier), inside/outside money, rate target, lend ahead and King–Plosser renumbered 3.3–3.6 (anchors kept). Intro roadmap, in-page refs, figure sentence (3.1–3.6), lecture page links, glossary multiplier link (#multiplier) and checker STEPS 12 → 13 updated. Lab has no section numbers; unchanged. Commit f165026.
+
+### R49 · 2026-12-19 · 1.3 note 3.5 and lab g3-kp, King and Plosser's "test" · status: fixed (644e38e)
+- Where: note 3.5 first paragraph ("In story A the central bank moves money, through the base: outside money should track output. In story B banks move money ... inside money should track output") and lab screen g3-kp (cite `[@king1984]`, no page).
+- Suspicion: Walsh ch. 1 pp. 10-11 only says King and Plosser "showed that inside money ... is more highly correlated with output ... than is outside money" and interpreted it as endogenous banking-sector response. The framing as a test with two predictions (story A: base tracks output) is the builder's reading, and it is cited only to King and Plosser (1984) with no page, which was not opened.
+- Evidence: pdftotext of Walsh printed pp. 10-11 (PDF 36-37): no statement of the two predictions.
+- Confidence: low
+- Suggested fix: mark the two predictions as "our reading of their idea" and cite Walsh p. 10-11 for the finding in the lab screen, or say "unverified" for the King-Plosser cite.
+- Tier 2: Opus 5.5, 2026-12-19: confirmed against Walsh printed pp. 10–11 (PDF 36–37): only the comparison and the finding are stated. Note 3.6 now cites Walsh pp. 10–11 for the comparison and marks the two predictions "(our reading, not Walsh's words)"; lab g3-kp cites Walsh pp. 10–11 instead of the unopened @king1984 and marks "Why the split helps (our reading)". @king1984 stays in the note as the work Walsh names. Commit 644e38e.
+
+### R50 · 2026-12-19 · 1.3 note 3.5 "Not the last word", unmarked gloss after the Coleman cite · status: fixed (4825519)
+- Where: site/sergio/01-evidence/03-granger.qmd, "Banks that respond to the economy tend to follow it, so story B needs banks that see booms coming."
+- Suspicion: this sentence follows the Walsh p. 11 cite and reads as Walsh's, but Walsh states only Coleman's result (M2 leads output; his model makes money correlate more with lagged output). The inference is the builder's.
+- Evidence: Walsh printed p. 11 (PDF 37).
+- Confidence: low
+- Suggested fix: begin it with "Our reading:" (as was done for R46).
+- Tier 2: Opus 5.5, 2026-12-19: confirmed, Walsh p. 11 (PDF 37) gives only Coleman's result. Sentence now begins "Our reading:". Lab g3-found and clip step 12 paraphrase Coleman's result ("money follows output" ≈ Walsh's "more highly correlated with lagged output"), no added inference; unchanged. Commit 4825519.
+
+### R51 · 2026-12-19 · 1.3 clip C2 t13-reverse step 7 layout · status: fixed (7e2799c)
+- Where: step 7 (Channel 1, rate target) at about 135 s; table starts about 8 px from the left edge of a 960 px preview frame (about 17 px at Full HD).
+- Suspicion: the three-column table is left of the safe margin used by the other steps (step 11's table starts at about 30 px); nothing is cut, but it looks off-centre against the caption.
+- Evidence: frame at 135 s viewed (table, card and caption all fully visible).
+- Confidence: low
+- Suggested fix: shift the table right in t13.py, re-render; only if the user cares (cosmetic).
+- Tier 2: Opus 5.5, 2026-12-19: confirmed at 135 s (rule line ~15 px from the left edge; group off-centre). Table centre −3.6 → −3.0, card 3.9 → 4.0 in t13.py; re-rendered, narrated (cached audio), remuxed: margins now ~96 px left, ~85 px right, duration 4:14 (254.6 s), poster (step 10) unchanged. Commit 7e2799c.

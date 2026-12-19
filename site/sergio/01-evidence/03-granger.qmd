@@ -1,0 +1,898 @@
+---
+title: "1.3 Timing and Granger causality"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 1.3 →](lecture/03-granger.qmd) · [Lab 1.3 →](lab/03-granger.qmd)
+:::
+
+::: {.hook}
+From 1929 to 1933 the US money supply fell 25%, and the unemployment rate rose from 3.2% to 25.2% [@mankiw2013, ch. 12, p. 344].
+Milton Friedman and Anna Schwartz blamed the Federal Reserve for letting money fall. But both moved in the same years. **How could anyone
+tell whether the fall in money caused the Depression, or the Depression caused the fall in money?** Their answer was to look at
+**which one moves first**.
+:::
+
+This page follows the slides "Friedman and Schwartz's (1963) evidence" and "Granger causality" [@lagoa2025, slides 11–13] and fills them
+in from @walsh2017 [ch. 1, §1.3, pp. 9–15], with the basics from @mankiw2013 [chs. 10, 12 and 18] and @chugh2015 [ch. 10], and the
+time notation from @chiang2005 [ch. 17].
+
+**What you'll learn:** how to write a time series with subscripts, lags and leads; what a business cycle and a recession are; how to find
+which of two series moves first by correlating one with the other's past (a lead–lag table); what Friedman and Schwartz found and what
+"long and variable lags" means; why a variable that moves first need not be the cause; how banks create money, and why money can follow
+output (**reverse causality**) and still move first.
+
+*Topic 1.3 is being built one section at a time: sections 1–3 so far. Coming next: the Granger regression (section 4).*
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="2" data-kind="Predict"}
+Before most US recessions up to the early 1980s, money growth slowed first, and output fell a few quarters later. What does this
+**timing** show?
+
+- That the slowdown in money caused the recessions: a cause always comes before its effect
+- That money moving first is consistent with money causing output, but it is not proof
+- Nothing at all: the order in which two series move carries no information
+
+::: {.explain}
+Timing is **evidence**, and Friedman and Schwartz built their case on it [@walsh2017, ch. 1, p. 9]. But Walsh calls such evidence
+"suggestive": something that moves first is not always the cause [@walsh2017, ch. 1, p. 10]. Section 2 shows how to measure who moves
+first; the end of section 2.4 says why that is not proof, and section 3 gives the main alternative explanation.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. Who moves first? The timing evidence {#timing}
+
+Slide 11 says that Friedman and Schwartz's evidence "is based on patterns of timing", and that they concluded that changes in money growth
+rates cause changes in real output "after long and variable lags" [@lagoa2025, slide 11]. To read that sentence we need three tools: a way
+to write "last quarter" and "two quarters ago" (2.1), a way to measure which series moves first (2.2), what a delay that changes does to it (2.3), and the evidence itself (2.4).
+
+### 2.1 Quarters, lags and leads {#notation}
+
+::: {.callout-note}
+## Basics: the business cycle and recessions
+
+US real GDP grows about 3% a year on average, but not smoothly: some years it grows faster, sometimes it falls. These short-run ups and
+downs in output and employment are called the **business cycle**. A period of **falling output and rising unemployment** is a
+**recession** [@mankiw2013, ch. 10, p. 273]. The name "cycle" suggests regular waves, but recessions are as irregular as they are common
+[@mankiw2013, ch. 10, p. 273].
+
+When is a downturn a recession? An old rule of thumb says **at least two consecutive quarters of falling real GDP**. In the US, the
+National Bureau of Economic Research (NBER) dates recessions with no fixed rule, looking at many series and using judgement
+[@mankiw2013, ch. 10, p. 275].
+
+Illustrative example, six quarters:
+
+| quarter | growth (%) |
+|---|---|
+| 1 | 0.8 |
+| 2 | 0.5 |
+| 3 | −0.3 |
+| 4 | 0.2 |
+| 5 | −0.4 |
+| 6 | −0.6 |
+
+[Growth of real GDP from the quarter before. Rule of thumb: a recession needs two falls in a row.]{.small}
+
+Quarter 3 is a fall, but quarter 4 grows again, so quarter 3 alone is not a recession by the rule. Quarters 5 and 6 are two falls in a row:
+by the rule of thumb, a recession starts in quarter 5.
+:::
+
+**Cycle, not level.** Money and output both grow over the decades, so their levels always rise together. To see the short-run timing,
+the studies take the **cycle** part of each series: how far it is above or below its smooth trend (topic 1.1,
+[section 8.3](01-money-inflation.qmd#moving-average), and @chugh2015 [ch. 10, pp. 162–164]). On this page
+
+- $y_t$ is the **output cycle**: how far log real output is above its trend in quarter $t$, in percent (log points);
+- $m_t$ is the **money cycle**: the same for the log of the money stock.
+
+$y_t = 2$ means output is 2% above its trend: a boom; $y_t = -2$ is 2% below: a slump. This is what Walsh's Figure 1.7 plots for the US,
+using the HP filter of topic 1.1 ([section 8.4](01-money-inflation.qmd#hp-filter)) [@walsh2017, ch. 1, p. 9]. (When the trend is natural
+output, $y_t$ is the output gap $x_t$ of [topic 1.2](02-money-output.qmd#gap).)
+
+::: {.callout-note}
+## Basics: time subscripts, lags and leads
+
+In **discrete time**, $t$ counts whole periods (here, quarters): $t = 1$ is period 1, $t = 2$ is period 2 [@chiang2005, ch. 17, p. 544].
+A subscript says which period a value belongs to: $y_t$ is the value of $y$ in period $t$, $y_{t+1}$ its value in the period right after,
+and $y_{t-1}$ its value in the period right before [@chiang2005, ch. 17, p. 545].
+
+- $m_{t-1}$, read "m at t minus 1", is money **one quarter earlier**: its **first lag**.
+- $m_{t-k}$ is money **$k$ quarters earlier**: its $k$-th lag.
+- $m_{t+k}$ is money **$k$ quarters later**: its $k$-th lead.
+
+**In a table, a lag is a column shifted down.** Illustrative money cycle over five quarters:
+
+| $t$ | $m_t$ | $m_{t-1}$ | $m_{t-2}$ |
+|---|---|---|---|
+| 1 | 0 | – | – |
+| 2 | 1 | 0 | – |
+| 3 | 2 | 1 | 0 |
+| 4 | 1 | 2 | 1 |
+| 5 | 0 | 1 | 2 |
+
+[$m_{t-1}$ in row $t$ is $m_t$ from the row above; $m_{t-2}$ is from two rows above. "–": before the data start.]{.small}
+
+In row 4, $m_{t-1} = m_3 = 2$: the value one row up. Shifting a column down by one row lines up **this** quarter's output with **last**
+quarter's money, which is exactly what we need to ask "does output follow money?".
+:::
+
+::: {.numq answer="2" tol="0.01"}
+In the table above, what is $m_{t-2}$ in row $t = 5$?
+
+::: {.explain}
+$m_{t-2}$ in row 5 is $m_{5-2} = m_3$, the money value two rows up: **2**. (A common slip: reading $m_5 - 2 = 0 - 2 = -2$. The subscript
+$t - 2$ names a period; it does not subtract 2 from the value.)
+:::
+:::
+
+**A leading indicator.** Forecasters watch **leading indicators**: variables that tend to move before the overall economy, such as the
+average workweek in manufacturing (firms lengthen hours before they hire) [@mankiw2013, ch. 10, p. 279]. In this language, Friedman and
+Schwartz's question was: **is money a leading indicator of output?** If $y_t$ looks like $m_{t-2}$, then money **leads** output by two
+quarters, and output **lags** money by two quarters.
+
+::: {.mcq answer="1"}
+Output this quarter, $y_t$, matches money two quarters earlier, $m_{t-2}$. Which sentence says the same thing?
+
+- Money leads output by two quarters
+- Output leads money by two quarters
+- Money and output move in the same quarter
+
+::: {.explain}
+$y_t$ copies $m_{t-2}$: whatever money does now, output does two quarters later. So money moves **first**: money **leads**, output **lags**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 Who leads whom: a correlation at each lag {#lead-lag}
+
+Topic 1.1 measured "moving together" with the correlation coefficient $\rho$ ([section 6.3](01-money-inflation.qmd#rho)). To measure
+moving together **with a delay**, correlate output with money from $k$ quarters earlier:
+
+$$
+\rho_k = \text{corr}(y_t,\; m_{t-k})
+$$ {#eq-lagcorr}
+
+Read it as: line up each quarter's output with money $k$ quarters before, then compute the usual correlation. $\rho_0$ compares the same
+quarter, $\rho_1$ output with last quarter's money, $\rho_2$ with money two quarters back. The lag $k$ with the **largest** $\rho_k$ says how
+far money leads. (A negative $k$ would compare output with **later** money, $m_{t+|k|}$: output leading.)
+
+**Minimal example** (illustrative). Eight quarters of a money cycle that rises and falls once, and output that copies it two quarters
+later ($y_t = m_{t-2}$). The rows $t = -1, 0$ are the two quarters before the sample, needed for the lags:
+
+| $t$ | $y_t$ | $m_t$ | $m_{t-1}$ | $m_{t-2}$ |
+|---|---|---|---|---|
+| −1 | | −2 | | |
+| 0 | | −1 | −2 | |
+| 1 | −2 | 0 | −1 | −2 |
+| 2 | −1 | 1 | 0 | −1 |
+| 3 | 0 | 2 | 1 | 0 |
+| 4 | 1 | 1 | 2 | 1 |
+| 5 | 2 | 0 | 1 | 2 |
+| 6 | 1 | −1 | 0 | 1 |
+| 7 | 0 | −2 | −1 | 0 |
+| 8 | −1 | −1 | −2 | −1 |
+
+[$y_t$, $m_t$: output and money cycles, % from trend; each lag column is $m_t$ shifted down.]{.small}
+
+Every column over quarters 1–8 averages **0** (a full cycle: the ups and downs cancel), and each has the same sum of squares,
+$4 + 1 + 0 + 1 + 4 + 1 + 0 + 1 = 12$. With averages of 0, the deviations are the values themselves, and the correlation shortcut of topic 1.1
+becomes
+
+$$
+\begin{aligned}
+\rho_k &= \frac{\sum y_t\, m_{t-k}}{\sqrt{\sum y_t^2 \sum m_{t-k}^2}} \\
+&= \frac{\sum y_t\, m_{t-k}}{\sqrt{12 \times 12}} \\
+&= \frac{\sum y_t\, m_{t-k}}{12}
+\end{aligned}
+$$ {#eq-lagcorr-12}
+
+So we only need the sum of the products, one column per lag:
+
+| $t$ | $y_t m_t$ | $y_t m_{t-1}$ | $y_t m_{t-2}$ |
+|---|---|---|---|
+| 1 | 0 | 2 | 4 |
+| 2 | −1 | 0 | 1 |
+| 3 | 0 | 0 | 0 |
+| 4 | 1 | 2 | 1 |
+| 5 | 0 | 2 | 4 |
+| 6 | −1 | 0 | 1 |
+| 7 | 0 | 0 | 0 |
+| 8 | 1 | 2 | 1 |
+| **sum** | **0** | **8** | **12** |
+| $\rho_k$ | 0/12 = **0** | 8/12 = **0.67** | 12/12 = **1** |
+
+[Product = $y_t \times m_{t-k}$, e.g. row 1, lag 1: $(-2)(-1) = 2$. $\rho_k$ = sum / 12, @eq-lagcorr-12.]{.small}
+
+Read the last row from left to right: in the same quarter there is **no** correlation at all; with money one quarter back it is 0.67;
+with money two quarters back it is **1**, a perfect match. Going on to lag 3 gives 8/12 = 0.67 again, and lag 4 gives 0: the correlation
+**peaks at lag 2**. Money leads output by two quarters.
+
+| Math | Economics |
+|---|---|
+| $m_t$, $y_t$ | the money and output cycles: % above their trends |
+| $m_{t-k}$ | money $k$ quarters earlier |
+| $\rho_k$ | how closely output follows money with a delay of $k$ quarters |
+| lag $k$ with the largest $\rho_k$ | how long money takes to show up in output: the **lead** of money |
+
+::: {.numq answer="0.67" tol="0.01"}
+Using the product table, what is $\rho_1$, the correlation of $y_t$ with $m_{t-1}$? (Two decimals.)
+
+::: {.explain}
+Sum of the $y_t m_{t-1}$ column: $2 + 0 + 0 + 2 + 2 + 0 + 0 + 2 = 8$. Both sums of squares are 12, so
+$\rho_1 = 8/\sqrt{12 \times 12} = 8/12 = 0.67$.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "$\rho_0 = 0$, so money and output are unrelated"
+
+In the table, output is an exact copy of money, two quarters late, yet the same-quarter correlation is **0**: when money is at its peak
+(quarter 3), output is only at its average, and when output peaks (quarter 5), money is back at average. Comparing the wrong quarters hides
+a perfect link. Always look at the whole row of $\rho_k$, not just $\rho_0$.
+:::
+
+:::::
+
+::::: {.step}
+### 2.3 Long and variable lags: a lower, flatter peak {#variable-lags}
+
+In the table of 2.2 the delay was always exactly two quarters. In real data the delay is not always the same. Add a second episode of eight quarters, the same money cycle,
+but this time output follows money **three** quarters later. By the same steps, its product sums are 0, 8 and 12 at lags 1, 2 and 3 (the
+pattern of the first episode, moved one lag to the right). Pool the two episodes (16 quarters; each sum of squares is now $12 + 12 = 24$):
+
+| lag $k$ | A | B | A + B | $\rho_k$ |
+|---|---|---|---|---|
+| 1 | 8 | 0 | 8 | 0.33 |
+| 2 | 12 | 8 | 20 | 0.83 |
+| 3 | 8 | 12 | 20 | 0.83 |
+| 4 | 0 | 8 | 8 | 0.33 |
+
+[A: episode A (output lags money by 2); B: episode B (lag 3). Each cell is a sum of products $y_t m_{t-k}$; $\rho_k = (A + B)/\sqrt{24 \times 24} = (A + B)/24$. Illustrative.]{.small}
+
+No single lag fits perfectly any more: the peak is **lower** (0.83 instead of 1) and **flatter** (spread over lags 2 and 3). That is what
+"variable lags" does to a lead–lag table.
+
+::: {.numq answer="0.83" tol="0.01"}
+In the pooled table, what is $\rho_3$? (Two decimals.)
+
+::: {.explain}
+At lag 3, episode A gives 8 and episode B gives 12: the sum is 20. Each sum of squares is 24, so $\rho_3 = 20/24 = 0.83$.
+:::
+:::
+
+@fig-lead-lag and @fig-lead-lag-series use **simulated** quarters (not real data): a money cycle, and output that follows it with a lag you
+choose. "Spread" makes the lag vary: every 16 quarters a new lag is drawn between lag − spread and lag + spread.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {leadLagSim, lagCorr} from "../../js/helpers.js"
+viewof llLag = Inputs.range([0, 6], {value: 2, step: 1, label: "Output's lag behind money (quarters)"})
+viewof llSpread = Inputs.range([0, 2], {value: 0, step: 1, label: "Spread of the lag (± quarters)"})
+llSim = leadLagSim(7, llLag, llSpread)
+llRows = d3.range(-4, 9).map(k => ({k, rho: lagCorr(llSim.y, llSim.m, k)}))
+llPeak = llRows.reduce((a, b) => b.rho > a.rho ? b : a)
+md`Peak at lag **k = ${llPeak.k}** with ρ = **${llPeak.rho.toFixed(2)}** · same quarter ρ₀ = **${llRows.find(r => r.k === 0).rho.toFixed(2)}** (160 simulated quarters)`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-lead-lag
+//| fig-cap: "Lead–lag correlations in 160 simulated quarters (not real data). Each bar is ρₖ = corr(yₜ, mₜ₋ₖ): positive k compares output with money k quarters earlier, negative k with money |k| quarters later. The orange bar is the peak: how far money leads. Move the sliders."
+Plot.plot({
+  width: 560, height: 300, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "lag k (quarters) →", tickFormat: d => String(d)}, y: {label: "↑ ρₖ", domain: [-1, 1]},
+  marks: [
+    Plot.ruleY([0]),
+    Plot.barY(llRows, {x: "k", y: "rho", fill: d => d.k === llPeak.k ? "#e8590c" : "#4c6ef5"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-lead-lag-series
+//| fig-cap: "The first 48 of the simulated quarters: the money cycle mₜ (blue) and the output cycle yₜ (orange), both in % from trend. Output's swings arrive later than money's; with a spread, the delay changes from one 16-quarter episode to the next."
+Plot.plot({
+  width: 560, height: 260, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "quarter →"}, y: {label: "↑ % from trend"},
+  marks: [
+    Plot.ruleY([0]),
+    Plot.line(llSim.m.slice(0, 48).map((v, t) => ({t, v})), {x: "t", y: "v", stroke: "#4c6ef5", strokeWidth: 2}),
+    Plot.line(llSim.y.slice(0, 48).map((v, t) => ({t, v})), {x: "t", y: "v", stroke: "#e8590c", strokeWidth: 2})
+  ]
+})
+```
+:::
+
+With a fixed lag of 2 the bars peak at $k = 2$ with $\rho = 0.99$ (the small noise keeps it below 1) and the same-quarter $\rho_0$ is 0.55.
+With a spread of 2 the peak at $k = 2$ falls to 0.71 and its neighbours are almost as high (0.64 and 0.65): long and variable lags blur the
+timing. With a lag of 0, the bars are symmetric around $k = 0$: no one leads.
+:::::
+
+::::: {.step}
+### 2.4 Friedman and Schwartz: money moves first {#friedman-schwartz}
+
+**The study.** @friedman1963 studied almost 100 years of US data, and their evidence "relies heavily on patterns of timing": systematic
+evidence that changes in money growth **lead** changes in real activity was taken to support the reading that money causes output
+fluctuations [@walsh2017, ch. 1, p. 9]. In their words, money growth conforms to the business cycle "positively with a long lead"
+[@walsh2017, ch. 1, p. 9]: faster money growth tends to be followed by output rising above trend, and slower money growth by output falling.
+
+**Their conclusion,** on slide 11: changes in money growth rates **cause**, after long and variable lags, changes in real output
+[@lagoa2025, slide 11]. Slide 12 draws it as a time line: money changes at $t$, output changes at $t + 1$ [@lagoa2025, slide 12]:
+
+$$
+\Delta M_t \;\longrightarrow\; \Delta Y_{t+1}
+$$ {#eq-fs-timing}
+
+Read it as: a change in money in one period is followed by a change in output in a **later** period. In the notation of 2.1, output
+**lags** money; in a lead–lag table, the correlation peaks at a positive lag $k$.
+
+**The Great Depression** is their most vivid example. The US money supply fell 25% from 1929 to 1933, while unemployment rose from 3.2% to
+25.2%. Friedman and Schwartz argue that contractions in the money supply caused most economic downturns, and blame the Federal Reserve for
+letting money fall so much; this is the **money hypothesis** of the Depression [@mankiw2013, ch. 12, p. 344].
+
+**Why "long and variable".** Mankiw compares policy to steering a large ship rather than a car: the ship turns long after the rudder moves,
+and keeps turning after it is set back [@mankiw2013, ch. 18, p. 523]. Economists split the delay in two:
+
+- the **inside lag**: from a shock to the policy response. For monetary policy it is short: a central bank can decide in less than a day;
+- the **outside lag**: from the policy action to its effect on the economy. For monetary policy it is long: many firms plan investment far
+  in advance, so a policy change is thought not to affect activity until **about six months** later [@mankiw2013, ch. 18, p. 523].
+
+And "the lengths of the lags are hard to predict" [@mankiw2013, ch. 18, p. 523]: **variable**. In a lead–lag table, that is the pooled
+example of [2.3](#variable-lags): a lower, flatter peak.
+
+**The US since 1960.** Walsh's Figure 1.7 plots the logs of **M2** (a broad measure of money: currency, checking and savings deposits,
+small time deposits and retail money market funds; topic 1.1, [section 2.1](01-money-inflation.qmd#measuring)) and real GDP, both detrended
+with the HP filter, quarterly from 1960:1 to 2015:1, with NBER recessions shaded. The figure starts after Friedman and Schwartz's sample
+ends [@walsh2017, ch. 1, pp. 9–10], so (our reading, not Walsh's words) it checks their claim on data they never saw. What it shows [@walsh2017, ch. 1, p. 10]:
+
+| period | what the detrended series show |
+|---|---|
+| 1960 to early 1980s | slowdowns in money **lead most** business-cycle downturns |
+| after 1982 | the pattern is **not so apparent** |
+
+[Walsh's reading of his Fig. 1.7 (US, M2 and real GDP, HP-filtered, 1960:1–2015:1).]{.small}
+
+@friedman1992 documented this breakdown of the link between monetary aggregates and real output, and Walsh notes that it changed how US
+monetary policy was conducted [@walsh2017, ch. 1, p. 10]. The debate is not closed: Belongia and Ireland (2016) measured money with a
+**Divisia** index (a weighted average of the components of money, instead of M2's plain sum) and found large positive correlations with GDP
+over 1967–2013, **with money leading output**, consistent with Friedman and Schwartz. But the exact correlations and the lead varied across
+subsamples, with some evidence that the lead has **lengthened** [@walsh2017, ch. 1, p. 13]. Long and variable, again.
+
+::: {.mcq answer="3"}
+Walsh's Figure 1.7 (US, 1960–2015, HP-filtered M2 and real GDP). Which reading matches Walsh's?
+
+- Money and output are unrelated in every period
+- Output leads money throughout: output turns first, money follows
+- Money slowdowns lead most downturns until the early 1980s; after 1982 the pattern is not so apparent
+- Money leads output by exactly two quarters in every cycle
+
+::: {.explain}
+Walsh: slowdowns in money lead most downturns through the early 1980s, but the pattern is not so apparent after 1982 [@walsh2017, ch. 1,
+p. 10]. "Exactly two quarters" is the textbook table of 2.2, not real data: the real lags are long and **variable**.
+:::
+:::
+
+**Timing is not proof.** Walsh's verdict: "While suggestive", evidence from timing patterns and simple correlations "may not indicate the
+true causal role of money" [@walsh2017, ch. 1, p. 10]. A weather forecast moves before the rain, every time, and does not cause it: it moves
+first because forecasters see the rain coming.
+
+::: {.callout-warning}
+## Common mistake: "money moved first, so money is the cause"
+
+"After this, therefore because of this" is a classic error of logic. Money can move first because something else drives both money and
+output, or because the banks and the central bank **expect** output to change and money responds to that expectation.
+[Section 3](#reverse) takes this second story, **reverse causality**, seriously; it is the second half of slide 11.
+:::
+
+@fig-t13-timing walks through sections 2.1–2.4 step by step.
+
+::: {#fig-t13-timing}
+<video controls playsinline preload="metadata" poster="../../media/t13-timing-poster.jpg" src="../../media/t13-timing.mp4">
+Your browser cannot play this video. Narrated clip (3:41), illustrative numbers. Transcript, step by step: (1) Puzzle: from 1929 to 1933 the US money supply fell 25% and unemployment rose from 3.2% to 25.2%. Did the fall in money cause the Depression, or did the Depression shrink money? (2) Friedman and Schwartz answered with timing: if money changes first (ΔM at t) and output later (ΔY at t + 1, slide 12), money looks like the cause. How do you measure who moves first? (3) Eight illustrative quarters of the money cycle mₜ and the output cycle yₜ, each in % from its trend: money 0, 1, 2, 1, 0, −1, −2, −1; output −2, −1, 0, 1, 2, 1, 0, −1. Money peaks in quarter 3, output in quarter 5. (4) Tempting first try: compare the same quarter. The products yₜmₜ (0, −1, 0, 1, 0, −1, 0, 1) add up to 0. Both sums of squares are 12, so ρ₀ = 0/12 = 0. Unrelated? (5) No. Shift the money column down one row (mₜ₋₁, last quarter's money; m₀ = −1, m₋₁ = −2 continue the cycle). The products (2, 0, 0, 2, 2, 0, 0, 2) add up to 8, so ρ₁ = 8/12 = 0.67. (6) Pause and predict: shift money down two quarters. What is ρ₂? (7) Every product is a square: 4, 1, 0, 1, 4, 1, 0, 1, summing to 12, so ρ₂ = 12/12 = 1. Output is an exact copy of money two quarters late: slide the money line right by two and it lands on output. (8) One bar per lag: ρ = 0, 0.67, 1, 0.67, 0 at lags 0 to 4. The peak is at lag 2: money leads output by two quarters. (9) Long and variable lags: add a second episode in which output follows money by three quarters, and pool the two. At lags 1 to 4 the correlations are 0.33, 0.83, 0.83, 0.33: no lag fits perfectly, the peak is lower and flatter. (10) Friedman and Schwartz: almost 100 years of US data; money growth leads output "with a long lead" (Walsh, p. 9). Their conclusion (slide 11): money causes output, after long and variable lags. Mankiw compares policy to steering a big ship: monetary policy reaches spending after about six months (the outside lag), and the delay is hard to predict. (11) Walsh's Figure 1.7 (US M2 and real GDP, HP-filtered, 1960–2015): money slowdowns lead most downturns until the early 1980s; after 1982 the pattern is not so apparent. Timing is suggestive, not proof: a weather forecast moves before the rain but doesn't cause it. (12) Now you can measure who moves first: correlate output with money from k quarters back, ρₖ = corr(yₜ, mₜ₋ₖ), and find the peak. But moving first is not causing. Next: could output be causing money?
+</video>
+
+Who moves first? (narrated, 3:41; illustrative numbers). Also on the [Lecture 1.3 page](lecture/03-granger.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 2 in brief
+
+::: {.takeaways}
+- **Notation:** $y_t$ is the value in quarter $t$; $m_{t-k}$ is money $k$ quarters earlier (its $k$-th lag), $m_{t+k}$ $k$ quarters later
+  (a lead). In a table, a lag is a column shifted down.
+- **Business cycle:** short-run ups and downs in output and employment; a recession is a period of falling output and rising unemployment
+  (rule of thumb: two quarters of falling GDP).
+- **Lead–lag correlations:** $\rho_k = \text{corr}(y_t, m_{t-k})$ (@eq-lagcorr). The lag with the largest $\rho_k$ is how far money
+  leads output; $\rho_0$ alone can be 0 even when output copies money with a delay.
+- **Friedman and Schwartz:** in almost 100 years of US data, money growth leads output, "with a long lead"; they concluded that money
+  causes output after long and variable lags (slides 11–12). Variable lags make the peak lower and flatter.
+- **After 1982** the US pattern is not so apparent (Walsh Fig. 1.7); and timing alone is suggestive, not proof.
+:::
+
+*Sources for section 2:* @lagoa2025 [slides 11–12]; @walsh2017 [ch. 1, pp. 9–10, 13]; @mankiw2013 [ch. 10, pp. 273, 275, 279; ch. 12,
+p. 344; ch. 18, p. 523]; @chiang2005 [ch. 17, pp. 544–545]; @chugh2015 [ch. 10, pp. 162–164]. Worked numbers computed with NumPy;
+simulated figures seeded (`leadLagSim` in `js/helpers.js`).
+
+*Next: [section 3](#reverse), reverse causality: could output be causing money?*
+:::::
+
+::::: {.step}
+## 3. Could output be causing money? Reverse causality {#reverse}
+
+Slide 11 has a second half. Friedman and Schwartz's timing "may actually be due to reverse causality (King and Plosser, 1984): it is output
+that is causing money" [@lagoa2025, slide 11]. **Reverse causation** means the arrow runs the other way from the one we assumed: Mankiw's
+example is a rich country that saves a lot, where high income may foster saving rather than saving creating the income
+[@mankiw2013, ch. 8, p. 217]. Here the claim is that output may drive money, not money output.
+
+To see how that could happen, we first need to know where money comes from (3.1), how much of it the central bank controls (3.2) and
+which parts of it the central bank owes (3.3). Then come the two channels of slide 11: an interest-rate target (3.4) and banks lending ahead
+of a boom (3.5). Last, a test that tries to tell the stories apart (3.6).
+
+### 3.1 Where money comes from: banks create it {#banks-money}
+
+::: {.callout-note}
+## Basics: reserves, loans and money creation
+
+Money is currency **plus** deposits: the dollars in your wallet and the balance in your checking account both pay for things (topic 1.1,
+[section 2](01-money-inflation.qmd#measuring)). Mankiw's story starts with \$1,000 of currency and one bank, Firstbank
+[@mankiw2013, ch. 4, pp. 88–90].
+
+**Step 1: a bank that only stores money.** Households deposit the \$1,000. Deposits the bank keeps and does not lend are its **reserves**.
+If it keeps all of them (100-percent-reserve banking), the money supply is still \$1,000: currency fell by \$1,000 and deposits rose by
+\$1,000 [@mankiw2013, ch. 4, p. 88].
+
+**Step 2: a bank that lends.** Firstbank keeps a fraction $rr$ of deposits in reserve, the **reserve–deposit ratio**, here 20%, and lends
+the rest [@mankiw2013, ch. 4, p. 89]:
+
+| Firstbank | assets | liabilities |
+|---|---|---|
+| reserves | 200 | |
+| loans | 800 | |
+| deposits | | 1,000 |
+
+[Dollars. Assets are what the bank owns or is owed; liabilities are what it owes (here, to its depositors).]{.small}
+
+The depositor still has \$1,000 in the account, and the borrower now holds \$800 to spend. The money supply is $1{,}000 + 800 = 1{,}800$:
+**in a system of fractional-reserve banking, banks create money** [@mankiw2013, ch. 4, p. 89].
+
+**Step 3: the chain.** The borrower pays someone who deposits the \$800 in Secondbank, which keeps 20% and lends \$640, and so on:
+
+| bank | deposit | reserve (20%) | loan |
+|---|---|---|---|
+| First | 1,000 | 200 | 800 |
+| Second | 800 | 160 | 640 |
+| Third | 640 | 128 | 512 |
+| … | … | … | … |
+| all banks | **5,000** | **1,000** | **4,000** |
+
+[Each bank's deposit is the loan of the bank above it: deposit × (1 − rr). Illustrative, after @mankiw2013 [ch. 4, pp. 89–90].]{.small}
+
+**Step 4: why the total is 5,000.** The deposits are $1{,}000 \times \left[1 + (1-rr) + (1-rr)^2 + \dots\right]$. Call the bracket $S$ and
+write $x = 1 - rr = 0.8$:
+
+$$
+\begin{aligned}
+S &= 1 + x + x^2 + x^3 + \dots \\
+xS &= \phantom{1 + {}} x + x^2 + x^3 + \dots \\
+S - xS &= 1 \\
+S &= \frac{1}{1-x} = \frac{1}{rr}
+\end{aligned}
+$$ {#eq-geom}
+
+Line 2 is line 1 times $x$; subtracting it cancels every term except the 1. This works when $0 < x < 1$, so the terms shrink
+[@mankiw2013, ch. 4, p. 90, n. 3]. With $rr = 0.2$, $S = 1/0.2 = 5$: each dollar of reserves supports **\$5** of deposits, and the \$1,000
+becomes \$5,000 [@mankiw2013, ch. 4, p. 90].
+
+Money is created, but not wealth: the borrower who holds \$800 also owes the bank \$800. Lending raises the economy's **liquidity**, not
+its wealth [@mankiw2013, ch. 4, p. 90].
+:::
+
+::: {.numq answer="409.6" tol="0.1"}
+The chain goes on. The fourth bank receives the third bank's loan of \$512 as a deposit. How much does **it** lend? (Dollars.)
+
+::: {.explain}
+It keeps 20% in reserve, $0.2 \times 512 = 102.4$, and lends the rest: $512 - 102.4 = 0.8 \times 512 =$ **409.6**. Each loan is the one
+before it times $1 - rr = 0.8$: 800, 640, 512, 409.6, …
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 The money multiplier: who controls money? {#multiplier}
+
+3.1 followed one deposit of \$1,000 through the banks. Now the whole economy.
+
+**The money supply in three numbers.** Mankiw turns the story into a formula [@mankiw2013, ch. 4, pp. 92–93]. Let $C$ be currency held by
+the public, $D$ deposits and $R$ bank reserves. Two definitions:
+
+- the **money supply** $M = C + D$ (what people can spend);
+- the **monetary base** $B = C + R$ (the dollars the central bank has issued: in wallets, or held by banks as reserves).
+
+Divide the first by the second, then divide top and bottom by $D$:
+
+$$
+\begin{aligned}
+\frac{M}{B} &= \frac{C + D}{C + R} \\
+&= \frac{C/D + 1}{C/D + R/D} \\
+&= \frac{cr + 1}{cr + rr}
+\end{aligned}
+$$
+
+where $cr = C/D$ is the **currency–deposit ratio** and $rr = R/D$ the reserve–deposit ratio. Multiply by $B$:
+
+$$
+M = \frac{cr + 1}{cr + rr}\; B
+$$ {#eq-multiplier}
+
+The fraction is the **money multiplier**: each dollar of base becomes that many dollars of money. (Mankiw calls it $m$; we write it out,
+because $m_t$ on this page is the money cycle.) Mankiw's example: $cr = 0.8$, $rr = 0.1$ give $(0.8 + 1)/(0.8 + 0.1) = 1.8/0.9 = 2$, so a base
+of \$800 billion supports \$1,600 billion of money [@mankiw2013, ch. 4, p. 93].
+
+**Who sets each number** [@mankiw2013, ch. 4, p. 92]:
+
+| number | set by |
+|---|---|
+| base $B$ | the central bank, directly |
+| $rr$ | banks (within the law) |
+| $cr$ | households |
+
+[The three inputs of @eq-multiplier.]{.small}
+
+So the central bank controls the base, but **banks and households** decide how much money that base becomes. Mankiw: banks' choices can
+change the money supply in ways the central bank did not intend [@mankiw2013, ch. 4, pp. 96–97].
+
+| Math | Economics |
+|---|---|
+| $rr$ | share of deposits a bank keeps as reserves |
+| $cr$ | currency people hold per dollar of deposits |
+| $B$ | money the central bank has issued |
+| $M$ | money people can spend: currency + deposits |
+| $(cr+1)/(cr+rr)$ | how many dollars of money each dollar of base becomes |
+:::::
+
+::::: {.step}
+### 3.3 Inside and outside money {#inside-outside}
+
+Who **owes** each piece of money? A banknote is a liability of the central bank; a deposit is a liability of your bank (its IOU to you). Walsh
+uses this to split money in two [@walsh2017, ch. 1, pp. 10–11]:
+
+- **outside money**: the liabilities of the central bank (the Federal Reserve in the US): currency and bank reserves, i.e. the base $B$;
+- **inside money**: the part of a money aggregate such as M1 that is a liability of the banking sector: deposits $D$.
+
+| piece | owed by | kind |
+|---|---|---|
+| currency $C$ | central bank | outside |
+| reserves $R$ | central bank | outside |
+| deposits $D$ | banks | inside |
+
+[$B = C + R$ is all outside money; $M = C + D$ mixes the two: currency is outside, deposits inside.]{.small}
+
+Inside money is the money banks create when they lend (3.1). Its amount depends on what **banks and households** do, not only on the
+central bank.
+
+**The Great Depression, again.** Mankiw's Table 4-2 takes its numbers from Friedman and Schwartz [@mankiw2013, ch. 4, p. 97]:
+
+| item | Aug 1929 | Mar 1933 | change |
+|---|---|---|---|
+| money $M$ | 26.5 | 19.0 | −28% |
+| deposits $D$ | 22.6 | 13.5 | −40% |
+| base $B$ | 7.1 | 8.4 | +18% |
+| $rr$ | 0.14 | 0.21 | |
+| $cr$ | 0.17 | 0.41 | |
+| multiplier | 3.7 | 2.3 | −38% |
+
+[Billions of dollars; change = new/old − 1. Mankiw, ch. 4, p. 97, Table 4-2. (The hook's "25%" compares the years 1929 and 1933 [@mankiw2013, ch. 12, p. 344]; these are the months August 1929 and March 1933.)]{.small}
+
+The fall in money **cannot** be blamed on the base: the central bank's outside money **rose** 18%. Money fell because inside money fell:
+deposits shrank by 40%. More than 9,000 banks suspended operations in 1930–1933; people moved from deposits to currency ($cr$ up) and
+banks held more reserves ($rr$ up), so the multiplier fell from 3.7 to 2.3 [@mankiw2013, ch. 4, p. 97]. Friedman and Schwartz still blame
+the Fed, for not offsetting the fall [@mankiw2013, ch. 12, p. 344]. But the lesson for this section is plain: **"money" is not a lever the
+central bank holds directly**; a large part of it is made by banks.
+
+::: {.numq answer="2.27" tol="0.035"}
+Check the 1933 multiplier with @eq-multiplier: $cr = 0.41$, $rr = 0.21$. (Two decimals.)
+
+::: {.explain}
+$(cr + 1)/(cr + rr) = 1.41/0.62 = 2.27$, which Mankiw's table rounds to 2.3. (Check: $M/B = 19.0/8.4 = 2.26$, the same up to rounding.)
+In 1929: $1.17/0.31 = 3.77$; the table's 3.7 is $26.5/7.1 = 3.73$.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "the central bank prints the money, so money is its choice"
+
+The central bank issues the **base**. Most money is **deposits**, created when banks lend. In 1929–1933 the base rose 18% and money still fell
+28%. Whenever the data's "money" is M1 or M2, it contains inside money that banks and households move.
+:::
+:::::
+
+::::: {.step}
+### 3.4 A central bank that sets the interest rate {#rate-target}
+
+Slide 11's first channel: "If the central bank controls the short-term interest rate, then the evolution of money stock is not controlled
+directly by it" [@lagoa2025, slide 11].
+
+::: {.callout-note}
+## Basics: the policy instrument is an interest rate
+
+In the news, central banks "raise" or "cut" rates. The Fed's short-term **policy instrument** is the **federal funds rate**, the rate banks
+charge one another for overnight loans. Its committee votes on a target for this rate, and the Fed's traders then buy or sell bonds
+(open-market operations, which change the base) until the rate hits the target [@mankiw2013, ch. 12, pp. 336–337]. Behind every rate
+decision is a change in money, so setting money and setting the rate are "two sides of the same coin" [@mankiw2013, ch. 12, p. 337].
+:::
+
+**Why money then follows output.** Take the money demand of topic 1.1 ([section 4.2](01-money-inflation.qmd#velocity), [equation](01-money-inflation.qmd#eq-money-demand)):
+people want to hold real money $M/P = kY$, where $Y$ is real income. Here $k$ depends on the interest rate (holding money means giving up
+interest), but with the rate held at its target, $k$ stays put. In the short run prices are sticky (topic 1.2,
+[section 2.3](02-money-output.qmd#sticky)), so set $P = 1$:
+
+$$
+M_t = k\,Y_t
+$$ {#eq-rate-target}
+
+Read it as: at the target rate, the money people want each quarter is a fixed share $k$ of that quarter's output. When output rises, people
+need more money for their extra buying. If the central bank kept money fixed, the extra demand would push the interest rate up; to hold the
+rate at its target, it **must supply the money**. Illustrative, with $k = 0.5$:
+
+| quarter | output $Y_t$ | money $M_t$ |
+|---|---|---|
+| 1 | 100 | 50 |
+| 2 | 102 | 51 |
+| 3 | 104 | 52 |
+| 4 | 102 | 51 |
+| 5 | 100 | 50 |
+
+[$M_t = 0.5\,Y_t$ (@eq-rate-target). Nobody changed policy: the rate target stayed the same all five quarters.]{.small}
+
+Money rises 2% when output rises 2%, and falls when output falls. The correlation is 1, and yet the arrow runs from output to money: money is
+**endogenous**, an output of the economy (topic 1.1, [section 10.1](01-money-inflation.qmd#exogenous)). Walsh: the money stock then moves
+with policy actions **and** with developments in the economy that have nothing to do with policy, and this endogeneity problem is
+"particularly severe" when the central bank's instrument is a short-term rate, as it generally has been in the US [@walsh2017, ch. 1,
+pp. 10–11].
+
+::: {.numq answer="53" tol="0.01"}
+With $k = 0.5$ and the rate at its target, output in quarter 3 is 106 instead of 104. How much money must the central bank supply?
+
+::: {.explain}
+$M_t = k\,Y_t = 0.5 \times 106 = 53$. Supplying less would push the interest rate above its target.
+:::
+:::
+
+This channel makes money move **with** output, in the same quarter. It does not yet explain why money would move **first**. That is the
+second channel.
+:::::
+
+::::: {.step}
+### 3.5 Banks lend ahead of a boom {#lend-ahead}
+
+Slide 11: "Ahead of an economic expansion, banks may increase credit and, thus, money (endogenous money). Therefore, money increases due to
+increase in output, and not the reverse", written as expected $\uparrow Y \Rightarrow\; \uparrow M$ [@lagoa2025, slide 11]. Walsh makes the
+same point: an expansion may lead banks to lend more, raising the money stock **even if the central bank has not changed its policy**
+[@walsh2017, ch. 1, p. 10].
+
+**The story.** A firm expects its sales to rise in two quarters (a new product, a coming order). To be ready, it borrows **now** to buy
+inputs and hire. The loan lands in its deposit account: by 3.1, inside money rises **now**. Output rises two quarters later, because of the
+demand the firm saw coming, not because of the money. In the cycle notation of section 2, money today equals output two quarters ahead:
+
+$$
+m_t = y_{t+2}
+$$ {#eq-lend-ahead}
+
+Take the output cycle of [2.2](#lead-lag), $y_t$ = −2, −1, 0, 1, 2, 1, 0, −1 (quarters 1–8; the cycle continues with $y_9 = -2$,
+$y_{10} = -1$), and let banks lend two quarters ahead:
+
+| $t$ | $y_t$ | $m_t = y_{t+2}$ |
+|---|---|---|
+| 1 | −2 | 0 |
+| 2 | −1 | 1 |
+| 3 | 0 | 2 |
+| 4 | 1 | 1 |
+| 5 | 2 | 0 |
+| 6 | 1 | −1 |
+| 7 | 0 | −2 |
+| 8 | −1 | −1 |
+
+[Illustrative. $m_t$ in row $t$ is $y$ from two rows **below**: money looks ahead.]{.small}
+
+The money column is 0, 1, 2, 1, 0, −1, −2, −1: **exactly** the money cycle of 2.2. Rewrite @eq-lend-ahead two quarters earlier and it is
+$y_t = m_{t-2}$, the same relation as before. So the lead–lag table is the same, $\rho_0, \rho_1, \rho_2$ = 0, 0.67, 1, with the peak at lag 2:
+money leads output by two quarters, **although output is the cause**.
+
+| | story A | story B |
+|---|---|---|
+| who | Friedman–Schwartz | King–Plosser |
+| moves first | money | money |
+| the cause | money | expected output |
+| equation | $y_t = m_{t-2}$ | $m_t = y_{t+2}$ |
+| $\rho_0, \rho_1, \rho_2$ | 0, 0.67, 1 | 0, 0.67, 1 |
+
+[Two stories, one table: the same eight quarters fit both. Compare topic 1.1, [section 10.2](01-money-inflation.qmd#two-stories).]{.small}
+
+| Math | Economics |
+|---|---|
+| $y_{t+2}$ | output two quarters ahead, which firms and banks expect |
+| $m_t = y_{t+2}$ | banks' lending today, and so inside money, tracks the expected boom |
+| peak of $\rho_k$ at $k = 2$ | money moves two quarters before output, whichever way the causation runs |
+
+The first economist to model this formally was Tobin (1970): the positive money–output correlation that Friedman and Schwartz read as
+money causing output could reflect the opposite, output causing money [@walsh2017, ch. 1, p. 10]. His paper's title asks the question of
+the common mistake in [2.4](#friedman-schwartz): "Post hoc ergo propter hoc?", after this, therefore because of this? [@tobin1970].
+
+::: {.mcq answer="3"}
+A lead–lag table shows $\rho_k$ peaking at $k = 2$. Which story does it support?
+
+- Story A: money causes output, because money moves first
+- Story B: output causes money, because the peak is not at $k = 0$
+- Neither over the other: both stories produce this same table
+
+::: {.explain}
+In story A money moves first because it is the cause; in story B it moves first because banks see the boom coming. Both give
+$y_t = m_{t-2}$ and the same $\rho_k$ row. Timing alone cannot tell them apart.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 Inside or outside money? King and Plosser's test {#king-plosser}
+
+If timing cannot tell the stories apart, what can? @king1984 used the split of 3.3: they compared inside and outside money [@walsh2017, ch. 1, pp. 10–11]. Why the split helps
+(our reading, not Walsh's words): in story A the **central bank** moves money, through the base, so outside money should track output. In
+story B **banks** move money as they lend ahead, so inside money should track output, and outside money need not.
+
+::: {.mcq answer="2" data-kind="Predict"}
+Suppose story B is true: banks lend ahead of booms, and the central bank's base moves for reasons unrelated to the cycle. Which part of money
+should be more closely correlated with later output?
+
+- Outside money (the base)
+- Inside money (deposits)
+- Both equally
+
+::: {.explain}
+**Inside money.** In story B the deposits created by lending are what track the coming boom; the base does not. The table below works it out.
+:::
+:::
+
+**Minimal example** (illustrative). Keep story B's quarters: inside money is $d_t = y_{t+2}$, so two quarters back it equals output. Outside
+money $b_t$ moves up and down by 1 each quarter, for reasons unrelated to the cycle. Total money is $m_t = b_t + d_t$. Each column below is the
+value **two quarters back** (lag 2), next to this quarter's output:
+
+| $t$ | $y_t$ | $d_{t-2}$ | $b_{t-2}$ | $m_{t-2}$ |
+|---|---|---|---|---|
+| 1 | −2 | −2 | 1 | −1 |
+| 2 | −1 | −1 | −1 | −2 |
+| 3 | 0 | 0 | 1 | 1 |
+| 4 | 1 | 1 | −1 | 0 |
+| 5 | 2 | 2 | 1 | 3 |
+| 6 | 1 | 1 | −1 | 0 |
+| 7 | 0 | 0 | 1 | 1 |
+| 8 | −1 | −1 | −1 | −2 |
+| $\Sigma\, y \times$ | | **12** | **0** | **12** |
+| $\Sigma$ squares | 12 | 12 | 8 | 20 |
+
+[$d$: inside money, $b$: outside money, $m = b + d$: total; all cycles in % from trend, lagged 2. Every column averages 0.]{.small}
+
+With averages of 0, the shortcut of [2.2](#lead-lag) applies: $\rho = \Sigma\, y\,x \big/ \sqrt{\Sigma y^2\, \Sigma x^2}$, for each money column $x$.
+
+| money two quarters back | $\rho_2$ |
+|---|---|
+| inside $d$ | $12/\sqrt{12 \times 12} = 1$ |
+| outside $b$ | $0/\sqrt{12 \times 8} = 0$ |
+| total $m$ | $12/\sqrt{12 \times 20} = 0.77$ |
+
+[The total's sum is the inside sum plus the outside sum: $12 + 0$.]{.small}
+
+Total money, the M1 or M2 of the data, correlates with later output (0.77) **only through its inside part**. A researcher who looks only at
+total money sees money leading output; splitting it shows who did the leading.
+
+::: {.numq answer="0.77" tol="0.01"}
+Using the table, compute $\rho_2$ for total money $m$. (Two decimals.)
+
+::: {.explain}
+Products $y_t\, m_{t-2}$: $2, 2, 0, 0, 6, 0, 0, 2$, sum $12$. Squares of $m_{t-2}$: $1, 4, 1, 0, 9, 0, 1, 4$, sum $20$. So
+$\rho_2 = 12/\sqrt{12 \times 20} = 12/15.49 = 0.77$.
+:::
+:::
+
+**What King and Plosser found.** In US data, inside money is **more highly correlated** with output than outside money. They read this as
+evidence that much of the correlation between broad aggregates such as M1 or M2 and output comes from the **endogenous response of the
+banking sector** to disturbances that are not policy actions [@walsh2017, ch. 1, pp. 10–11]: story B, at least in part.
+
+@fig-reverse-sim plays both stories with **simulated** quarters (not real data). Pick a story and a lag: the total-money curve looks much
+the same in both; the split into inside and outside money does not.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {reverseSim} from "../../js/helpers.js"
+viewof rvWorld = Inputs.radio(new Map([["A: money drives output", "money"], ["B: banks lend ahead of output", "output"]]), {value: "output", label: "Story"})
+viewof rvLag = Inputs.range([0, 4], {value: 2, step: 1, label: "Lag (quarters)"})
+rvSim = reverseSim(11, rvWorld, rvLag)
+rvRows = d3.range(-4, 9).flatMap(k => [["total", rvSim.m], ["inside", rvSim.d], ["outside", rvSim.b]].map(([s, x]) => ({k, s, rho: lagCorr(rvSim.y, x, k)})))
+rvAt = s => rvRows.find(r => r.k === rvLag && r.s === s).rho.toFixed(2)
+md`At lag **${rvLag}**: total ρ = **${rvAt("total")}** · inside ρ = **${rvAt("inside")}** · outside ρ = **${rvAt("outside")}** (160 simulated quarters)`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-reverse-sim
+//| fig-cap: "Lead–lag correlations ρₖ = corr(yₜ, xₜ₋ₖ) of output with total money (blue), inside money (orange) and outside money (green), in 160 simulated quarters (not real data). Story A: the central bank's base drives money and output follows. Story B: output is driven by something else and banks lend ahead of it; the base moves for unrelated reasons."
+Plot.plot({
+  width: 560, height: 300, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "lag k (quarters) →", tickFormat: d => String(d)}, y: {label: "↑ ρₖ", domain: [-1, 1]},
+  marks: [
+    Plot.ruleY([0]),
+    ...[["total", "#4c6ef5"], ["inside", "#e8590c"], ["outside", "#2f9e44"]].flatMap(([s, c]) => [
+      Plot.line(rvRows.filter(r => r.s === s), {x: "k", y: "rho", stroke: c, strokeWidth: 2.5}),
+      Plot.dot(rvRows.filter(r => r.s === s), {x: "k", y: "rho", fill: c, r: 3}),
+      Plot.text(rvRows.filter(r => r.s === s && r.k === 8), {x: "k", y: "rho", text: () => s, fill: c, dx: 6, dy: s === "inside" ? -8 : s === "total" ? 8 : 0, textAnchor: "start"})
+    ])
+  ],
+  marginRight: 60
+})
+```
+:::
+
+With story B and a lag of 2, total money peaks at lag 2 with $\rho = 0.94$, inside money reaches 0.99 and outside money only 0.08. Switch to
+story A: all three curves peak together at 0.98, because the base drives everything. Only the split tells the stories apart.
+
+**Not the last word.** Coleman (1996) built an estimated equilibrium model with endogenous money and found it **cannot match** the lead–lag
+pattern: in the data M2 **leads** output, but his model implied that money should correlate more with **past** output than with future output
+[@walsh2017, ch. 1, p. 11]. Our reading: banks that respond to the economy tend to follow it, so story B needs banks that see booms coming. And Lacker
+(1988) showed that inside money could lead output for yet another reason: if movements in inside money reflect news about **future
+monetary policy** [@walsh2017, ch. 1, p. 11, n. 8]. Walsh's verdict on this whole kind of evidence: "Simple plots and correlations are
+suggestive, but they cannot be decisive" [@walsh2017, ch. 1, p. 12].
+
+::: {.callout-warning}
+## Common mistake: "inside money leads, so the central bank doesn't matter"
+
+King and Plosser's result says much of the money–output **correlation** comes from banks. It does not say policy has no effect on output; it
+says the money **series** is a poor measure of policy when money is endogenous. Measuring policy better, and holding more things fixed, is
+what the next sections and topics do.
+:::
+
+@fig-t13-reverse walks through sections 3.1–3.6 step by step.
+
+::: {#fig-t13-reverse}
+<video controls playsinline preload="metadata" poster="../../media/t13-reverse-poster.jpg" src="../../media/t13-reverse.mp4">
+Your browser cannot play this video. Narrated clip (4:14), illustrative numbers unless cited. Transcript, step by step: (1) Puzzle: clip 1 found that money leads output by two quarters (ρ₀, ρ₁, ρ₂ = 0, 0.67, 1). Friedman and Schwartz read that as money causing output. Could output be causing money? (2) Tempting: money moved first, so money is the cause. That is the old trap "after this, therefore because of this". Slide 11: the timing may be reverse causality (King and Plosser, 1984): expected ↑Y ⇒ ↑M. (3) Where money comes from: a household deposits $1,000; the bank keeps 20% as reserves ($200) and lends $800. The depositor still has $1,000 and the borrower $800: money is $1,800. Banks create money. (4) The chain: the $800 is deposited at a second bank, which lends $640; the third lends $512, and so on. All banks together: deposits $5,000 = 1,000/rr = 1,000/0.2. (5) Outside money is what the central bank owes (currency and bank reserves: the base B); inside money is what banks owe (deposits). M = (cr + 1)/(cr + rr) × B: the central bank sets B, banks set rr, households cr. (6) The Great Depression (Mankiw, ch. 4, p. 97, Table 4-2, billions of dollars): from August 1929 to March 1933 the base rose 18% (7.1 → 8.4), yet money fell 28% (26.5 → 19.0), because deposits fell 40% (22.6 → 13.5) as thousands of banks failed. The fall was inside money. (7) Channel 1: most central banks set an interest rate. At that rate, money demand is M = kY with k = 0.5: output 100, 102, 104 needs money 50, 51, 52. Money follows output with no change in policy. (8) Channel 2: a firm expects its sales to rise in two quarters and borrows now; the loan becomes a deposit. Money today equals output two quarters ahead, mₜ = yₜ₊₂. With clip 1's output cycle (−2, −1, 0, 1, 2, 1, 0, −1, then −2, −1), each money value is the output two rows down. (9) The money column is 0, 1, 2, 1, 0, −1, −2, −1: exactly clip 1's money. So the correlations are the same: 0, 0.67, 1. In the first story money causes output; in the second, expected output causes money. Same table. (10) Pause and predict: if banks drive the link, which part of money tracks later output, inside or outside? (11) Inside money. Split money two quarters back into inside d (equal to output) and outside b (1, −1, 1, −1, …): the sums of products with output are 12 and 0, so ρ₂ = 12/√(12·12) = 1 for inside, 0/√(12·8) = 0 for outside, and 12/√(12·20) = 0.77 for total money m = b + d. King and Plosser: in US data inside money is more correlated with output than outside money. (12) Not settled: Coleman (1996) found that a model where banks respond to the economy makes money follow output, while in the data M2 leads output. Walsh: simple plots and correlations are suggestive, but they cannot be decisive. (13) Now you can explain how money can move first without being the cause: banks lend ahead of booms; mₜ = yₜ₊₂ gives the same table as yₜ = mₜ₋₂. Next: the Granger test: does money's past help predict output, once output's own past is known?
+</video>
+
+Could output be causing money? (narrated, 4:14; illustrative numbers). Also on the [Lecture 1.3 page](lecture/03-granger.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 3 in brief
+
+::: {.takeaways}
+- **Reverse causality** (slide 11, King and Plosser 1984): the money–output link may run from output to money.
+- **Banks create money:** a bank that keeps a share $rr$ of deposits and lends the rest turns \$1 of reserves into $1/rr$ of deposits
+  (@eq-geom); $M = \frac{cr+1}{cr+rr} B$ (@eq-multiplier). The central bank sets the base $B$; banks and households set $rr$ and $cr$.
+- **Outside money** (central bank liabilities: currency, reserves) vs **inside money** (bank deposits). In 1929–1933 the base rose 18% while
+  money fell 28%: the fall was inside money.
+- **Interest-rate target:** with the rate fixed, money demand $M = kY$ (@eq-rate-target) must be supplied, so money follows output.
+- **Banks lend ahead:** $m_t = y_{t+2}$ (@eq-lend-ahead) gives the same lead–lag table as $y_t = m_{t-2}$: money moves first, output is
+  the cause. Timing cannot tell the stories apart.
+- **King and Plosser:** inside money is more correlated with output than outside money, so much of the correlation comes from banks. But
+  Coleman (1996) finds that endogenous money should follow output, while M2 leads it. Correlations are suggestive, not decisive.
+:::
+
+*Sources for section 3:* @lagoa2025 [slide 11]; @walsh2017 [ch. 1, pp. 10–12]; @mankiw2013 [ch. 4, pp. 88–93, 96–97; ch. 8, p. 217;
+ch. 12, pp. 336–337, 344]; @tobin1970; @king1984. Worked numbers computed with NumPy; simulated figures seeded (`reverseSim` in
+`js/helpers.js`).
+
+*Next: section 4, the Granger regression: does money's past help predict output once output's own past is known? (being built).*
+
+## References
+
+::: {#refs}
+:::
+:::::

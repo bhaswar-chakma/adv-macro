@@ -1,0 +1,779 @@
+---
+title: "Lab 1.3: Timing and Granger causality"
+subtitle: "A hands-on version of note 1.3, in short lessons (more lessons come as the note grows)."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.3](../lecture/03-granger.qmd) (the narrated clips), then this lab, then the full written note, [1.3 Timing and Granger causality](../03-granger.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Quarters, lags and leads" gate="g1-predict"}
+### Predict first
+
+Before most US recessions up to the early 1980s, money growth slowed **first**, and output fell a few quarters **later**.
+
+[What does this timing show?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "That the slowdown in money caused the recessions: a cause always comes before its effect", msg: "Timing is evidence, but is it proof? Something can move first without being the cause. Keep this question in mind."},
+  {label: "That money moving first is consistent with money causing output, but it is not proof", ok: true, msg: "That's Walsh's verdict: timing is suggestive, not decisive. These lessons show how to measure who moves first."},
+  {label: "Nothing at all: the order in which two series move carries no information", msg: "Order does carry information: Friedman and Schwartz built their case on it. The question is how much it proves."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-cycle"}
+### The business cycle
+
+Real GDP grows on average (about 3% a year in the US), but not smoothly. The short-run ups and downs of output and employment are the
+**business cycle** [@mankiw2013, ch. 10, p. 273].
+
+[Which of these is a recession?]{.task}
+
+```{ojs}
+choice("g1-cycle", [
+  {label: "A period of falling output and rising unemployment", ok: true, msg: "Yes: that's Mankiw's definition."},
+  {label: "A period when output grows more slowly than 3% a year", msg: "Slower growth is not yet a recession: output is still rising. A recession is when output actually falls and unemployment rises."},
+  {label: "A period when prices fall", msg: "Falling prices is deflation (topic 1.1), a different thing. A recession is about output and jobs."}
+], {explain: "<b>Falling output and rising unemployment</b> [Mankiw, ch. 10, p. 273]."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-rule"}
+### Two quarters in a row
+
+An old rule of thumb: a recession is **at least two consecutive quarters of falling real GDP**. (The US NBER uses judgement instead of a
+fixed rule [@mankiw2013, ch. 10, p. 275].) Illustrative quarterly growth of real GDP:
+
+```{ojs}
+dataTable(["quarter", "1", "2", "3", "4", "5", "6"], [["growth %", 0.6, -0.2, 0.4, -0.1, -0.5, 0.3]])
+```
+
+[By the rule of thumb, in which quarter does a recession start?]{.task}
+
+```{ojs}
+choice("g1-rule", [
+  {label: "Quarter 2", msg: "Quarter 2 falls (−0.2), but quarter 3 grows again (+0.4): one fall alone is not two in a row."},
+  {label: "Quarter 4", ok: true, msg: "Yes: quarters 4 and 5 both fall (−0.1, −0.5): two in a row, starting in quarter 4."},
+  {label: "Quarter 5", msg: "Quarter 5 is the second fall. The run of two falls began one quarter earlier."},
+  {label: "There is no recession", msg: "Look for two negative numbers next to each other."}
+], {explain: "<b>Quarter 4</b>: −0.1 then −0.5, two falls in a row."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-trend"}
+### Cycle, not level
+
+Money and output both grow over the decades, so their **levels** always rise together. To see short-run timing, studies use each series'
+**cycle**: how far it is above its smooth trend, in percent (topic 1.1, filtering). We write $y_t$ for the **output cycle** in quarter $t$
+and $m_t$ for the **money cycle**.
+
+[In some quarter, yₜ = −3. What does it mean?]{.task}
+
+```{ojs}
+choice("g1-trend", [
+  {label: "Output fell 3% from the quarter before", msg: "That would be a growth rate. yₜ compares output with its trend, not with last quarter."},
+  {label: "Output is 3% below its trend: a slump", ok: true, msg: "Yes: a negative cycle value is a slump, a positive one a boom."},
+  {label: "Output is 3% above its trend: a boom", msg: "Check the sign: −3 is below the trend."}
+], {explain: "<b>3% below trend</b>: yₜ is the distance from the trend, in percent."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sub"}
+### Subscripts: last quarter
+
+$t$ counts quarters. $m_t$ is money **in quarter $t$**; $m_{t-1}$ ("m at t minus 1") is money **one quarter earlier**, its **first lag**
+[@chiang2005, ch. 17, p. 545]. In a table, the lag column is the $m_t$ column **shifted down one row**:
+
+```{ojs}
+dataTable(["t", "mₜ", "mₜ₋₁"], [[1, 0, "–"], [2, 2, 0], [3, 4, 2], [4, 2, 4], [5, 0, 2]])
+```
+<small>Illustrative money cycle. "–": before the data start.</small>
+
+[What is mₜ₋₁ in row t = 4?]{.task}
+
+```{ojs}
+numberBox("g1-sub", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "2 is m₄, money in quarter 4 itself. mₜ₋₁ in row 4 is m₃: one row up."],
+          [(x) => Math.abs(x - 1) < 0.01, "The subscript t − 1 names a period; it doesn't subtract 1 from the value. Read m₃ from the table."]],
+  hint: "In row 4, mₜ₋₁ = m₄₋₁ = m₃: look one row up in the mₜ column.",
+  explain: "m₄₋₁ = m₃ = <b>4</b>.",
+  ok: "m₃ = 4: last quarter's money, lined up with this quarter."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-lag2"}
+### Two quarters back
+
+$m_{t-2}$ is money **two quarters earlier**: the $m_t$ column shifted down **two** rows. The same money cycle:
+
+```{ojs}
+dataTable(["t", "mₜ"], [[1, 0], [2, 2], [3, 4], [4, 2], [5, 0]])
+```
+
+[What is mₜ₋₂ in row t = 5?]{.task}
+
+```{ojs}
+numberBox("g1-lag2", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - (-2)) < 0.01, "That's m₅ − 2 = 0 − 2. The subscript t − 2 names a period: m₅₋₂ = m₃."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is m₄, one quarter back. Go two rows up from row 5."],
+          [(x) => Math.abs(x - 0) < 0.01, "0 is m₅ itself. mₜ₋₂ is two rows up."]],
+  hint: "m₅₋₂ = m₃: two rows up from row 5.",
+  explain: "m₅₋₂ = m₃ = <b>4</b>.",
+  ok: "m₃ = 4."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-lead"}
+### A lead: next quarter
+
+A **lead** looks forward: $m_{t+1}$ is money **one quarter later**, the column shifted **up** one row. The same money cycle:
+
+```{ojs}
+dataTable(["t", "mₜ"], [[1, 0], [2, 2], [3, 4], [4, 2], [5, 0]])
+```
+
+[What is mₜ₊₁ in row t = 2?]{.task}
+
+```{ojs}
+numberBox("g1-lead", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 0) < 0.01, "0 is m₁, the quarter before. A lead looks forward: m₂₊₁ = m₃."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is m₂, this quarter's own value. Look one row down."],
+          [(x) => Math.abs(x - 3) < 0.01, "That adds 1 to the value. The subscript names a period: m₃."]],
+  hint: "m₂₊₁ = m₃: one row down from row 2.",
+  explain: "m₂₊₁ = m₃ = <b>4</b>.",
+  ok: "m₃ = 4: next quarter's money."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-word"}
+### Who leads?
+
+If this quarter's output looks like money from **three** quarters ago, $y_t \approx m_{t-3}$, then whatever money does now, output does three
+quarters later.
+
+[Which sentence says the same thing?]{.task}
+
+```{ojs}
+choice("g1-word", [
+  {label: "Output leads money by three quarters", msg: "Output copies an older money value, so output moves later. The one that moves first leads."},
+  {label: "Money leads output by three quarters", ok: true, msg: "Yes: money moves first, output follows three quarters later. Output lags money."},
+  {label: "They move in the same quarter", msg: "yₜ ≈ mₜ₋₃ pairs output with money three quarters earlier, not the same quarter."}
+], {explain: "<b>Money leads by three quarters</b>: output lags money."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-indicator"}
+### A leading indicator?
+
+A **leading indicator** is a variable that tends to move **before** the overall economy. Example: the average workweek in manufacturing,
+because firms lengthen hours before they hire [@mankiw2013, ch. 10, p. 279].
+
+[What was Friedman and Schwartz's question, in this language?]{.task}
+
+```{ojs}
+choice("g1-indicator", [
+  {label: "Is money a leading indicator of output?", ok: true, msg: "Yes: does money move first, with output following?"},
+  {label: "Is output a leading indicator of money?", msg: "That would be the reverse story (output moving first). Their claim was that money moves first."},
+  {label: "Do money and output have the same trend?", msg: "Trends always rise together; their question was about the short-run timing of the cycles."}
+], {explain: "<b>Is money a leading indicator of output?</b>"})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Business cycle: short-run ups and downs of output and jobs; recession: falling output, rising unemployment (rule of thumb: two falling quarters in a row).",
+  "yₜ, mₜ: the output and money cycles, % above trend.",
+  "mₜ₋ₖ: money k quarters earlier (a lag: the column shifted down); mₜ₊ₖ: k quarters later (a lead).",
+  "If yₜ ≈ mₜ₋ₖ, money leads output by k quarters: is money a leading indicator?"])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Who leads whom" gate="g2-same"}
+### Same quarter
+
+Eight illustrative quarters. Both columns average **0**, and each has the sum of squares **48**. With averages of 0 the correlation is
+(topic 1.1):
+
+$$\rho = \frac{\sum y_t m_t}{\sqrt{48 \times 48}} = \frac{\sum y_t m_t}{48}$$
+
+```{ojs}
+dataTable(["t", "yₜ", "mₜ", "yₜ × mₜ"], [[1, -2, 0, 0], [2, 0, 2, 0], [3, 2, 4, 8], [4, 4, 2, 8], [5, 2, 0, 0], [6, 0, -2, 0], [7, -2, -4, 8], [8, -4, -2, 8]])
+```
+
+[What is ρ₀, the same-quarter correlation? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g2-same", 0.67, 0.01, {
+  hints: [[(x) => Math.abs(x - 32) < 0.01, "32 is the sum of the products. Divide by 48."],
+          [(x) => Math.abs(x - 1) < 0.01, "1 would need the sum of products to equal 48. Add the last column: 0 + 0 + 8 + 8 + 0 + 0 + 8 + 8."],
+          [(x) => Math.abs(x - 0) < 0.01, "The products are not all 0: add the last column."]],
+  hint: "Add the last column, then divide by 48.",
+  explain: "Σ yₜmₜ = 8 + 8 + 8 + 8 = 32; ρ₀ = 32/48 = <b>0.67</b>.",
+  ok: "ρ₀ = 32/48 = 0.67: related, but not a perfect match."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-shift"}
+### Shift money down
+
+Now compare output with money **k quarters earlier**: $\rho_k = \sum y_t m_{t-k} / 48$. The same eight quarters; the quarters before
+$t = 1$ continue the cycle ($m_0 = -2$, $m_{-1} = -4$, $m_{-2} = -2$).
+
+```{ojs}
+yL = [-2, 0, 2, 4, 2, 0, -2, -4]
+mAt = (t) => [0, 2, 4, 2, 0, -2, -4, -2][((t - 1) % 8 + 8) % 8]
+sliderGate("g2-shift", {label: "lag k", min: 0, max: 3, step: 1, value: 0, digits: 0,
+  plot: (k) => dataTable(["t", "yₜ", "mₜ₋ₖ", "product"], yL.map((y, i) => [i + 1, y, mAt(i + 1 - k), y * mAt(i + 1 - k)])),
+  readout: (k) => { const s = yL.reduce((a, y, i) => a + y * mAt(i + 1 - k), 0); return `k = ${k}: Σ yₜmₜ₋ₖ = ${s}, ρ<sub>${k}</sub> = ${s}/48 = <b>${(s / 48).toFixed(2)}</b>`; },
+  test: (v) => Math.abs(v - 1) < 0.01,
+  hint: (k) => k === 0 ? "Same quarter: ρ₀ = 0.67. Shift money down one quarter." : `ρ<sub>${k}</sub> is lower than at the best lag. Try another k.`,
+  ok: "At k = 1 every row matches (yₜ = mₜ₋₁): Σ = 48 and ρ₁ = 1."})
+```
+
+[Move the slider to the lag where output matches money perfectly (ρₖ = 1).]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-lead"}
+### Reading the peak
+
+The lead–lag correlations for these eight quarters (from the last screen):
+
+```{ojs}
+dataTable(["lag k", "0", "1", "2", "3"], [["ρₖ", 0.67, 1, 0.67, 0]])
+```
+
+[What does the peak at k = 1 say?]{.task}
+
+```{ojs}
+choice("g2-lead", [
+  {label: "Money leads output by one quarter", ok: true, msg: "Yes: output this quarter matches money last quarter."},
+  {label: "Output leads money by one quarter", msg: "ρ₁ pairs yₜ with mₜ₋₁, money from the quarter before. So money moves first."},
+  {label: "Money and output are unrelated, because ρ₃ = 0", msg: "One lag with ρ = 0 doesn't make them unrelated: at k = 1 they match perfectly. Look at the whole row."}
+], {explain: "<b>Money leads by one quarter</b>: the peak is at k = 1."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-trap"}
+### The same-quarter trap
+
+A different economy: output copies money exactly, **two** quarters late ($y_t = m_{t-2}$). Its money cycle peaks in quarter 3, where
+output is only at its average (0); output peaks in quarter 5, when money is back at average (0). A student computes $\rho_0 = 0$.
+
+```{ojs}
+dataTable(["lag k", "0", "1", "2", "3"], [["ρₖ", 0, 0.67, 1, 0.67]])
+```
+
+[What should the student conclude?]{.task}
+
+```{ojs}
+choice("g2-trap", [
+  {label: "Money and output are unrelated: ρ₀ = 0", msg: "ρ₂ = 1: output is an exact copy of money two quarters late. ρ₀ compared the wrong quarters."},
+  {label: "Output follows money two quarters later; ρ₀ compared the wrong quarters", ok: true, msg: "Yes: always read the whole row of ρₖ, not just ρ₀."},
+  {label: "Output leads money by two quarters", msg: "ρ₂ pairs yₜ with mₜ₋₂, money two quarters earlier: money moves first."}
+], {explain: "<b>Output follows money two quarters later</b>: the peak is at k = 2."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-variable"}
+### Long and variable lags
+
+Two episodes of eight quarters with the same money cycle. In episode A output follows money by **one** quarter, in episode B by **two**.
+The sums of products $\sum y_t m_{t-k}$ at each lag:
+
+```{ojs}
+dataTable(["lag k", "episode A", "episode B", "both"], [[0, 32, 0, 32], [1, 48, 32, 80], [2, 32, 48, 80], [3, 0, 32, 32]])
+```
+<small>Pooled, each sum of squares is 48 + 48 = 96, so ρₖ = both / 96.</small>
+
+[What is the pooled ρ₂? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g2-variable", 0.83, 0.01, {
+  hints: [[(x) => Math.abs(x - 80) < 0.01, "80 is the pooled sum. Divide by 96."],
+          [(x) => Math.abs(x - 1) < 0.01, "1 is episode B alone (48/48). Pooled: (32 + 48)/96."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "That's 48/96: episode B's sum only. Add episode A's 32."]],
+  hint: "Pooled ρ₂ = (32 + 48) / 96.",
+  explain: "(32 + 48)/96 = 80/96 = <b>0.83</b>.",
+  ok: "ρ₂ = 80/96 = 0.83, the same as ρ₁: the peak is lower than 1 and spread over lags 1 and 2."})
+```
+
+::: {.after}
+That is what **variable** lags do: no single lag fits perfectly, so the peak is lower and flatter.
+:::
+::::
+
+:::: {.screen lesson="2" gate="g2-fs"}
+### Friedman and Schwartz
+
+Friedman and Schwartz (1963) studied almost 100 years of US data, relying on **patterns of timing**: money growth led changes in real activity
+"with a long lead" [@walsh2017, ch. 1, p. 9]. Slide 12 draws it as $\Delta M_t \rightarrow \Delta Y_{t+1}$ [@lagoa2025, slide 12].
+
+[What did they conclude (slide 11)?]{.task}
+
+```{ojs}
+choice("g2-fs", [
+  {label: "Changes in money growth cause changes in real output, after long and variable lags", ok: true, msg: "Yes: that's slide 11's sentence."},
+  {label: "Changes in output cause changes in money growth", msg: "That's the reverse-causality critique (King and Plosser), the next section. Friedman and Schwartz read the timing the other way."},
+  {label: "Money growth affects output in the same quarter, with a fixed lag of zero", msg: "Their whole point was a delay: money first, output later, and the delay varies."}
+], {explain: "<b>Money causes output, after long and variable lags</b> [slide 11]."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-depression"}
+### The Great Depression
+
+From 1929 to 1933 the US money supply fell **25%** while unemployment rose from **3.2%** to **25.2%**. Friedman and Schwartz argue that
+contractions in money caused most downturns [@mankiw2013, ch. 12, p. 344].
+
+[Whom does this "money hypothesis" blame for the Depression?]{.task}
+
+```{ojs}
+choice("g2-depression", [
+  {label: "The Federal Reserve, for letting the money supply fall so much", ok: true, msg: "Yes: Mankiw's summary of the money hypothesis."},
+  {label: "Firms, for cutting output first", msg: "If output fell first and money followed, that would be the reverse story. The money hypothesis puts money first."},
+  {label: "Nobody: money and unemployment just happened to move together", msg: "Friedman and Schwartz read the co-movement causally: the Fed let money fall, and output followed."}
+], {explain: "<b>The Federal Reserve</b> [Mankiw, ch. 12, p. 344]."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ship"}
+### Why the lags are long
+
+Policy is like steering a large ship: it turns long after the rudder moves [@mankiw2013, ch. 18, p. 523]. Two delays:
+
+- **inside lag**: from a shock to the policy response;
+- **outside lag**: from the policy action to its effect on the economy.
+
+A central bank can decide on a rate change in less than a day, but firms plan investment far in advance.
+
+[Which lag is long for monetary policy (about six months)?]{.task}
+
+```{ojs}
+choice("g2-ship", [
+  {label: "The inside lag", msg: "The inside lag is short for a central bank: it can act within a day. The delay is in the effect."},
+  {label: "The outside lag", ok: true, msg: "Yes: the effect on spending and output takes about six months, and its length is hard to predict."}
+], {explain: "<b>The outside lag</b>: about six months [Mankiw, ch. 18, p. 523]."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-walsh"}
+### The US since 1960
+
+Walsh's Figure 1.7 plots US **M2** (a broad measure of money) and real GDP, both detrended with the HP filter, 1960:1–2015:1, with recessions
+shaded. It starts after Friedman and Schwartz's data end [@walsh2017, ch. 1, pp. 9–10], so (our reading) it checks their claim on data they never saw.
+
+[Which reading matches Walsh's?]{.task}
+
+```{ojs}
+choice("g2-walsh", [
+  {label: "Money leads output in every cycle, before and after 1982", msg: "Not after 1982: Walsh says the pattern is not so apparent then (B. Friedman and Kuttner, 1992, documented the breakdown)."},
+  {label: "Money slowdowns lead most downturns until the early 1980s; after 1982 the pattern is not so apparent", ok: true, msg: "Yes [Walsh, ch. 1, p. 10]."},
+  {label: "Output leads money throughout", msg: "Walsh reads money slowdowns as coming before the downturns, at least until the early 1980s."}
+], {explain: "<b>Money leads most downturns until the early 1980s, not so clearly after 1982</b>."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-proof"}
+### Timing is not proof
+
+Walsh calls timing evidence "suggestive": it "may not indicate the true causal role of money" [@walsh2017, ch. 1, p. 10]. Compare: a weather
+forecast moves before the rain, every time.
+
+[Why does the forecast move first?]{.task}
+
+```{ojs}
+choice("g2-proof", [
+  {label: "Because the forecast causes the rain", msg: "Clearly not. Something that moves first can still not be the cause."},
+  {label: "Because forecasters see the rain coming: the coming rain drives the forecast", ok: true, msg: "Yes. Likewise, money might move first because banks expect output to rise: the next section's reverse causality."},
+  {label: "By coincidence", msg: "It happens every time, so it's no coincidence. Think about what the forecaster is reacting to."}
+], {explain: "<b>Forecasters see the rain coming.</b> Moving first ≠ causing."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: who moves first?
+
+A narrated clip (3:41) works through the same steps with eight other quarters, where output follows money **two** quarters later.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t13-timing-poster.jpg" src="../../../media/t13-timing.mp4">
+Your browser cannot play this video. Narrated clip (3:41), illustrative numbers. Transcript, step by step: (1) Puzzle: from 1929 to 1933 the US money supply fell 25% and unemployment rose from 3.2% to 25.2%. Did the fall in money cause the Depression, or did the Depression shrink money? (2) Friedman and Schwartz answered with timing: if money changes first (ΔM at t) and output later (ΔY at t + 1, slide 12), money looks like the cause. How do you measure who moves first? (3) Eight illustrative quarters of the money cycle mₜ and the output cycle yₜ, each in % from its trend: money 0, 1, 2, 1, 0, −1, −2, −1; output −2, −1, 0, 1, 2, 1, 0, −1. Money peaks in quarter 3, output in quarter 5. (4) Tempting first try: compare the same quarter. The products yₜmₜ (0, −1, 0, 1, 0, −1, 0, 1) add up to 0. Both sums of squares are 12, so ρ₀ = 0/12 = 0. Unrelated? (5) No. Shift the money column down one row (mₜ₋₁, last quarter's money; m₀ = −1, m₋₁ = −2 continue the cycle). The products (2, 0, 0, 2, 2, 0, 0, 2) add up to 8, so ρ₁ = 8/12 = 0.67. (6) Pause and predict: shift money down two quarters. What is ρ₂? (7) Every product is a square: 4, 1, 0, 1, 4, 1, 0, 1, summing to 12, so ρ₂ = 12/12 = 1. Output is an exact copy of money two quarters late: slide the money line right by two and it lands on output. (8) One bar per lag: ρ = 0, 0.67, 1, 0.67, 0 at lags 0 to 4. The peak is at lag 2: money leads output by two quarters. (9) Long and variable lags: add a second episode in which output follows money by three quarters, and pool the two. At lags 1 to 4 the correlations are 0.33, 0.83, 0.83, 0.33: no lag fits perfectly, the peak is lower and flatter. (10) Friedman and Schwartz: almost 100 years of US data; money growth leads output "with a long lead" (Walsh, p. 9). Their conclusion (slide 11): money causes output, after long and variable lags. Mankiw compares policy to steering a big ship: monetary policy reaches spending after about six months (the outside lag), and the delay is hard to predict. (11) Walsh's Figure 1.7 (US M2 and real GDP, HP-filtered, 1960–2015): money slowdowns lead most downturns until the early 1980s; after 1982 the pattern is not so apparent. Timing is suggestive, not proof: a weather forecast moves before the rain but doesn't cause it. (12) Now you can measure who moves first: correlate output with money from k quarters back, ρₖ = corr(yₜ, mₜ₋ₖ), and find the peak. But moving first is not causing. Next: could output be causing money?
+</video>
+
+[After the clip: in the clip's table, money shifted down one quarter, what is the sum of the products yₜ × mₜ₋₁?]{.task}
+
+```{ojs}
+numberBox("g2-watch", 8, 0.01, {
+  hints: [[(x) => Math.abs(x - 12) < 0.01, "12 is the sum at lag 2 (every product a square). At lag 1 the products are 2, 0, 0, 2, 2, 0, 0, 2."],
+          [(x) => Math.abs(x - 0) < 0.01, "0 is the same-quarter sum. Shifted down one quarter the products are 2, 0, 0, 2, 2, 0, 0, 2."],
+          [(x) => Math.abs(x - 0.67) < 0.01, "0.67 is the correlation ρ₁ = sum/12. The question asks for the sum itself."],
+          [(x) => Math.abs(x - 48) < 0.01, "48 is this lab's table. In the clip the values are smaller (money 0, 1, 2, 1, 0, −1, −2, −1)."]],
+  hint: "In the clip, at lag 1 the products are 2, 0, 0, 2, 2, 0, 0, 2.",
+  explain: "2 + 0 + 0 + 2 + 2 + 0 + 0 + 2 = <b>8</b>, so ρ₁ = 8/12 = 0.67.",
+  ok: "Sum 8, so ρ₁ = 8/12 = 0.67; at lag 2 the sum is 12 and ρ₂ = 1."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Lead–lag correlation ρₖ = corr(yₜ, mₜ₋ₖ): output against money k quarters earlier. The lag with the largest ρₖ is money's lead.",
+  "ρ₀ alone can mislead: output can copy money with a delay and still have ρ₀ = 0.",
+  "Variable lags make the peak lower and flatter (0.83 at two lags instead of 1 at one).",
+  "Friedman and Schwartz: money leads output, so money causes output after long and variable lags (slides 11–12). Outside lag ≈ 6 months.",
+  "US since 1960: money led most downturns until the early 1980s, less clearly after 1982. Timing is suggestive, not proof."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Could output cause money?" gate="g3-predict"}
+### Predict first
+
+Lesson 2's table: output copies money **one** quarter later, so ρ₁ = 1 and money leads. Now suppose instead that **banks** see booms
+coming and lend more a quarter **before** output rises.
+
+[Could that story produce the very same table?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "No: if money moves first, money must be the cause", msg: "That's the trap \"after this, therefore because of this\". This lesson builds a story where money moves first and output is the cause."},
+  {label: "Yes: money can move first because banks respond to the output they expect", ok: true, msg: "That's slide 11's reverse-causality point (King and Plosser, 1984). This lesson shows how."},
+  {label: "Only if the central bank prints the money", msg: "Banks create most money themselves, as you'll see next. No printing needed."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-loan"}
+### A bank lends
+
+Money is currency **plus** deposits. A household deposits **\$200** in a bank. The bank keeps a share **rr = 25%** of deposits as
+**reserves** (money it does not lend) and lends the rest [@mankiw2013, ch. 4, pp. 88–89].
+
+```{ojs}
+dataTable(["", "assets", "liabilities"], [["reserves", 50, ""], ["loans", 150, ""], ["deposits", "", 200]])
+```
+
+The depositor still has \$200 in the account, and the borrower now holds \$150 to spend.
+
+[How much money (dollars) is there now?]{.task}
+
+```{ojs}
+numberBox("g3-loan", 350, 0.5, {
+  hints: [[(x) => Math.abs(x - 200) < 0.5, "200 is only the deposit. The borrower also holds the $150 loan, and can spend it."],
+          [(x) => Math.abs(x - 150) < 0.5, "150 is only the loan. The depositor still has $200 too."],
+          [(x) => Math.abs(x - 50) < 0.5, "50 is the reserves: they are not spent by anyone. Add the deposit and the loan."]],
+  hint: "Money = the depositor's deposit + the cash the borrower now holds.",
+  explain: "200 + 150 = <b>350</b>: by lending, the bank created $150 of money.",
+  ok: "200 + 150 = 350. In fractional-reserve banking, banks create money [Mankiw, ch. 4, p. 89]."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-chain"}
+### The chain
+
+The borrower's \$150 ends up deposited at a second bank, which keeps 25% and lends the rest, and so on. Each deposit is the one before
+times $1 - rr = 0.75$:
+
+```{ojs}
+dataTable(["bank", "deposit", "reserve", "loan"], [["1st", 200, 50, 150], ["2nd", 150, 37.5, 112.5], ["3rd", 112.5, 28.125, 84.375], ["…", "…", "…", "…"]])
+```
+
+The sum of $1 + x + x^2 + \dots$ is $1/(1-x)$ when $0 < x < 1$, so the deposits add up to $200 \times 1/(1 - 0.75) = 200/rr$
+[@mankiw2013, ch. 4, p. 90].
+
+[What do all the deposits add up to? (Dollars.)]{.task}
+
+```{ojs}
+numberBox("g3-chain", 800, 0.5, {
+  hints: [[(x) => Math.abs(x - 462.5) < 0.5, "462.5 is only the first three deposits. The chain goes on forever: use 200/rr."],
+          [(x) => Math.abs(x - 50) < 0.5, "200 × 0.25 = 50 is the first reserve. Divide by rr instead: 200/0.25."],
+          [(x) => Math.abs(x - 266.67) < 0.5, "That's 200/0.75. The formula is 200/(1 − 0.75) = 200/0.25."]],
+  hint: "200 / rr with rr = 0.25.",
+  explain: "200/0.25 = <b>800</b>: each dollar of reserves supports 1/rr = 4 dollars of deposits.",
+  ok: "200/0.25 = 800: four dollars of deposits per dollar of reserves."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-mult"}
+### The money multiplier
+
+With currency $C$, deposits $D$ and reserves $R$: money is $M = C + D$, the **monetary base** (what the central bank has issued) is $B = C + R$.
+Dividing gives [@mankiw2013, ch. 4, pp. 92–93]:
+
+$$M = \frac{cr + 1}{cr + rr}\, B$$
+
+$cr = C/D$ is the currency–deposit ratio, $rr = R/D$ the reserve–deposit ratio. Take $cr = 0.5$, $rr = 0.25$.
+
+[How many dollars of money does each dollar of base become?]{.task}
+
+```{ojs}
+numberBox("g3-mult", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "4 = 1/rr ignores currency. Use (cr + 1)/(cr + rr) = 1.5/0.75."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "That's the fraction upside down: (cr + rr)/(cr + 1). Flip it."],
+          [(x) => Math.abs(x - 6) < 0.01, "1.5/0.25 forgets cr in the bottom: cr + rr = 0.75."]],
+  hint: "(0.5 + 1)/(0.5 + 0.25).",
+  explain: "1.5/0.75 = <b>2</b>.",
+  ok: "1.5/0.75 = 2: a base of 100 supports money of 200."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-who"}
+### Who sets what
+
+In $M = \frac{cr + 1}{cr + rr} B$, three numbers decide the money supply [@mankiw2013, ch. 4, p. 92]: the base $B$, the reserve ratio
+$rr$ (banks' choice, within the law) and the currency ratio $cr$ (households' choice).
+
+[Which one does the central bank set directly?]{.task}
+
+```{ojs}
+choice("g3-who", [
+  {label: "The base B", ok: true, msg: "Yes. Banks set rr and households set cr, so the money supply M is not the central bank's alone."},
+  {label: "The reserve ratio rr", msg: "rr is chosen by banks (rules set only a minimum). The central bank issues the base."},
+  {label: "The money supply M itself", msg: "M also depends on rr and cr, which banks and households choose. The central bank sets the base."}
+], {explain: "<b>The base B</b>; rr is set by banks, cr by households."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-inside"}
+### Inside and outside money
+
+Who **owes** each piece? A banknote is a liability of the central bank; a deposit is a liability of your bank. Walsh: **outside money** is
+the central bank's liabilities (currency and reserves: the base); **inside money** is the banking sector's liabilities (deposits)
+[@walsh2017, ch. 1, pp. 10–11].
+
+[Which of these is inside money?]{.task}
+
+```{ojs}
+choice("g3-inside", [
+  {label: "The €50 note in your wallet", msg: "A banknote is owed by the central bank: outside money."},
+  {label: "The balance of your checking account", ok: true, msg: "Yes: your bank owes it to you. Banks create it when they lend."},
+  {label: "Reserves a bank holds at the central bank", msg: "Reserves are the central bank's liability: outside money, part of the base."}
+], {explain: "<b>The checking account</b>: a deposit is owed by a bank, so it is inside money."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-1933"}
+### 1929–1933
+
+Mankiw's Table 4-2, from Friedman and Schwartz (billions of dollars) [@mankiw2013, ch. 4, p. 97]:
+
+```{ojs}
+dataTable(["", "Aug 1929", "Mar 1933"], [["base B", 7.1, 8.4], ["money M", 26.5, 19.0], ["deposits", 22.6, 13.5]])
+```
+
+More than 9,000 banks suspended operations in 1930–1933.
+
+[Which part of money fell?]{.task}
+
+```{ojs}
+choice("g3-1933", [
+  {label: "Outside money: the central bank cut the base", msg: "The base rose, from 7.1 to 8.4 (+18%)."},
+  {label: "Inside money: deposits fell from 22.6 to 13.5", ok: true, msg: "Yes (−40%). Money fell 28% while the base rose 18%."},
+  {label: "Neither: money rose", msg: "Money fell from 26.5 to 19.0 (−28%)."}
+], {explain: "<b>Inside money</b>: deposits −40%, while the base rose 18%."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-rate"}
+### A central bank that sets a rate
+
+Most central banks set a short-term **interest rate**, not the money stock; they buy or sell bonds until the rate hits its target
+[@mankiw2013, ch. 12, pp. 336–337]. At the target rate people want money $M = kY$ (topic 1.1's money demand, prices held fixed in the
+short run). Take $k = 0.4$. If the central bank did not supply the money people want, the rate would rise above its target.
+
+[Output rises from 100 to 105. How much money must the central bank supply?]{.task}
+
+```{ojs}
+numberBox("g3-rate", 42, 0.01, {
+  hints: [[(x) => Math.abs(x - 40) < 0.01, "40 = 0.4 × 100 is before the rise. Use the new output, 105."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is the increase (42 − 40). The question asks for the total money."],
+          [(x) => Math.abs(x - 105) < 0.01, "Multiply output by k = 0.4."]],
+  hint: "M = k × Y = 0.4 × 105.",
+  explain: "0.4 × 105 = <b>42</b>.",
+  ok: "0.4 × 105 = 42: money rises 5%, because output did. Nobody changed policy."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-endog"}
+### Endogenous money
+
+Recap of the last screen: with the rate fixed at its target, money $M = 0.4\,Y$ moved from 40 to 42 because output moved from 100 to 105.
+A variable is **exogenous** if it comes from outside the model (an input), **endogenous** if the model explains it (an output)
+[@mankiw2013, ch. 1, p. 8].
+
+[Under a rate target, money is…]{.task}
+
+```{ojs}
+choice("g3-endog", [
+  {label: "exogenous: the central bank picks it", msg: "The central bank picked the rate. Money was whatever people wanted at that rate: it followed output."},
+  {label: "endogenous: it follows output", ok: true, msg: "Yes. Walsh: the problem is \"particularly severe\" when policy uses a short-term rate, as in the US [ch. 1, p. 11]."}
+], {explain: "<b>Endogenous</b>: 40 → 42 because output went 100 → 105."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-ahead"}
+### Banks lend ahead
+
+Slide 11: "Ahead of an economic expansion, banks may increase credit and, thus, money". A firm expects sales to rise next quarter, borrows
+**now**, and the loan becomes a deposit. Money now equals output one quarter ahead: $m_t = y_{t+1}$. Lesson 2's output (the cycle repeats,
+so $y_9 = -2$):
+
+```{ojs}
+dataTable(["t", "1", "2", "3", "4", "5", "6", "7", "8", "9"], [["yₜ", -2, 0, 2, 4, 2, 0, -2, -4, -2]])
+```
+
+[With mₜ = yₜ₊₁, what is money in quarter 3, m₃?]{.task}
+
+```{ojs}
+numberBox("g3-ahead", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "2 is y₃. Money looks one quarter ahead: m₃ = y₄."],
+          [(x) => Math.abs(x - 0) < 0.01, "0 is y₂, one quarter back. Money looks ahead: m₃ = y₄."],
+          [(x) => Math.abs(x - 1) < 0.01, "The subscript t + 1 names a quarter: m₃ = y₃₊₁ = y₄. Read y₄ from the table."]],
+  hint: "m₃ = y₃₊₁ = y₄.",
+  explain: "m₃ = y₄ = <b>4</b>.",
+  ok: "m₃ = y₄ = 4. Money for quarters 1–8: 0, 2, 4, 2, 0, −2, −4, −2."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-same"}
+### Two stories, one table
+
+The money column from the last screen (row "ahead": banks lend ahead, $m_t = y_{t+1}$), next to lesson 2's money (row "lesson 2"):
+
+```{ojs}
+dataTable(["", "1", "2", "3", "4", "5", "6", "7", "8"], [["ahead", 0, 2, 4, 2, 0, -2, -4, -2], ["lesson 2", 0, 2, 4, 2, 0, -2, -4, -2]])
+```
+
+In lesson 2, money **caused** output ($y_t = m_{t-1}$, ρ₁ = 1). Here **expected output** causes money.
+
+[What does the lead–lag table (ρ₀, ρ₁, …) tell us about which story is true?]{.task}
+
+```{ojs}
+choice("g3-same", [
+  {label: "Money causes output: ρ₁ = 1 and money moves first", msg: "Money moves first in both stories. The numbers are identical, so they can't favour one."},
+  {label: "Output causes money: banks always lend ahead", msg: "That's this screen's story, but lesson 2's story gives the same numbers."},
+  {label: "Nothing: both stories give the same table, so timing can't tell them apart", ok: true, msg: "Yes. Timing alone cannot separate the two."}
+], {explain: "<b>Nothing</b>: identical columns, identical correlations."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-kp"}
+### King and Plosser's idea
+
+King and Plosser compared **outside** money (the central bank's base) with **inside** money (bank deposits) [@walsh2017, ch. 1,
+pp. 10–11]. Why the split helps (our reading): if the central bank drives output, the base should track output. If banks lend ahead of
+booms, deposits should, and the base need not.
+
+[If banks drive the link, which part of money should be more correlated with later output?]{.task}
+
+```{ojs}
+choice("g3-kp", [
+  {label: "Outside money (the base)", msg: "In the banks' story the base moves for other reasons. It is the deposits created by lending that track the boom."},
+  {label: "Inside money (deposits)", ok: true, msg: "Yes. Next screen: check it with numbers."},
+  {label: "Both equally", msg: "They'd match only if the base also drove the cycle. In the banks' story it doesn't."}
+], {explain: "<b>Inside money</b>: the deposits created by lending ahead."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-split"}
+### Split the money
+
+The banks' story, money one quarter back: inside money $d_{t-1}$ equals output; outside money $b_{t-1}$ moves for unrelated reasons.
+All columns average 0, so $\rho = \Sigma\, y\,x / \sqrt{\Sigma y^2\, \Sigma x^2}$, with $\Sigma y^2 = 48$.
+
+```{ojs}
+dataTable(["t", "yₜ", "dₜ₋₁", "bₜ₋₁", "yₜ × bₜ₋₁"], [[1, -2, -2, 1, -2], [2, 0, 0, 1, 0], [3, 2, 2, -1, -2], [4, 4, 4, -1, -4], [5, 2, 2, 1, 2], [6, 0, 0, 1, 0], [7, -2, -2, -1, 2], [8, -4, -4, -1, 4]])
+```
+
+[What is the sum of the products yₜ × bₜ₋₁ (outside money)?]{.task}
+
+```{ojs}
+numberBox("g3-split", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 48) < 0.01, "48 is the inside-money sum (each product a square). Add the last column: −2, 0, −2, −4, 2, 0, 2, 4."],
+          [(x) => Math.abs(x - 8) < 0.01, "8 is Σ b², the sum of squares of outside money. Add the products in the last column."],
+          [(x) => x === -8, "Check the signs: −2 − 2 − 4 = −8 and 2 + 2 + 4 = +8."]],
+  hint: "Add −2, 0, −2, −4, 2, 0, 2, 4.",
+  explain: "−2 + 0 − 2 − 4 + 2 + 0 + 2 + 4 = <b>0</b>, so outside money's ρ₁ = 0, while inside money's is 48/48 = 1.",
+  ok: "Sum 0: outside ρ₁ = 0, inside ρ₁ = 1. Total money (b + d) still gets 48/√(48 × 56) = 0.93, only through its inside part."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-found"}
+### What they found
+
+King and Plosser: in US data, **inside** money is more highly correlated with output than **outside** money. They read it as much of the
+M1/M2–output correlation coming from banks responding to the economy, not from policy. But Coleman (1996) found that a model where banks
+respond to the economy makes money **follow** output, while in the data M2 **leads** it [@walsh2017, ch. 1, pp. 10–11].
+
+[Which is Walsh's verdict on such evidence?]{.task}
+
+```{ojs}
+choice("g3-found", [
+  {label: "Reverse causality is proven: money never affects output", msg: "Too strong: the correlation coming from banks does not show policy has no effect. And Coleman's result cuts the other way."},
+  {label: "Friedman and Schwartz are proven right", msg: "Timing can't prove it, as this lesson showed."},
+  {label: "Simple plots and correlations are suggestive, but they cannot be decisive", ok: true, msg: "Yes [Walsh, ch. 1, p. 12]. The next lessons add more structure: the Granger regression."}
+], {explain: "<b>Suggestive, not decisive</b> [Walsh, ch. 1, p. 12]."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: could output be causing money?
+
+A narrated clip (4:14) tells the same story with other numbers: Firstbank, the 1929–1933 money supply, a rate target, banks lending two
+quarters ahead, and the inside/outside split with clip 1's quarters.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t13-reverse-poster.jpg" src="../../../media/t13-reverse.mp4">
+Your browser cannot play this video. Narrated clip (4:14), illustrative numbers unless cited. Transcript, step by step: (1) Puzzle: clip 1 found that money leads output by two quarters (ρ₀, ρ₁, ρ₂ = 0, 0.67, 1). Friedman and Schwartz read that as money causing output. Could output be causing money? (2) Tempting: money moved first, so money is the cause. That is the old trap "after this, therefore because of this". Slide 11: the timing may be reverse causality (King and Plosser, 1984): expected ↑Y ⇒ ↑M. (3) Where money comes from: a household deposits $1,000; the bank keeps 20% as reserves ($200) and lends $800. The depositor still has $1,000 and the borrower $800: money is $1,800. Banks create money. (4) The chain: the $800 is deposited at a second bank, which lends $640; the third lends $512, and so on. All banks together: deposits $5,000 = 1,000/rr = 1,000/0.2. (5) Outside money is what the central bank owes (currency and bank reserves: the base B); inside money is what banks owe (deposits). M = (cr + 1)/(cr + rr) × B: the central bank sets B, banks set rr, households cr. (6) The Great Depression (Mankiw, ch. 4, p. 97, Table 4-2, billions of dollars): from August 1929 to March 1933 the base rose 18% (7.1 → 8.4), yet money fell 28% (26.5 → 19.0), because deposits fell 40% (22.6 → 13.5) as thousands of banks failed. The fall was inside money. (7) Channel 1: most central banks set an interest rate. At that rate, money demand is M = kY with k = 0.5: output 100, 102, 104 needs money 50, 51, 52. Money follows output with no change in policy. (8) Channel 2: a firm expects its sales to rise in two quarters and borrows now; the loan becomes a deposit. Money today equals output two quarters ahead, mₜ = yₜ₊₂. With clip 1's output cycle (−2, −1, 0, 1, 2, 1, 0, −1, then −2, −1), each money value is the output two rows down. (9) The money column is 0, 1, 2, 1, 0, −1, −2, −1: exactly clip 1's money. So the correlations are the same: 0, 0.67, 1. In the first story money causes output; in the second, expected output causes money. Same table. (10) Pause and predict: if banks drive the link, which part of money tracks later output, inside or outside? (11) Inside money. Split money two quarters back into inside d (equal to output) and outside b (1, −1, 1, −1, …): the sums of products with output are 12 and 0, so ρ₂ = 12/√(12·12) = 1 for inside, 0/√(12·8) = 0 for outside, and 12/√(12·20) = 0.77 for total money m = b + d. King and Plosser: in US data inside money is more correlated with output than outside money. (12) Not settled: Coleman (1996) found that a model where banks respond to the economy makes money follow output, while in the data M2 leads output. Walsh: simple plots and correlations are suggestive, but they cannot be decisive. (13) Now you can explain how money can move first without being the cause: banks lend ahead of booms; mₜ = yₜ₊₂ gives the same table as yₜ = mₜ₋₂. Next: the Granger test: does money's past help predict output, once output's own past is known?
+</video>
+
+[After the clip: what is the clip's correlation of output with **total** money two quarters back, ρ₂? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g3-watch", 0.77, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "1 is inside money's ρ₂. The clip's total money adds the outside part: 12/√(12 × 20)."],
+          [(x) => Math.abs(x - 0) < 0.01, "0 is outside money's ρ₂. Total money: 12/√(12 × 20)."],
+          [(x) => Math.abs(x - 0.93) < 0.01, "0.93 is this lab's split (lag 1). In the clip: 12/√(12 × 20)."],
+          [(x) => Math.abs(x - 12) < 0.01, "12 is the sum of products. Divide by √(12 × 20) = 15.49."]],
+  hint: "In the clip: sum of products 12, Σy² = 12, Σm² = 20.",
+  explain: "12/√(12 × 20) = 12/15.49 = <b>0.77</b>.",
+  ok: "0.77: total money correlates with later output only through its inside part."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Banks create money: a bank keeping a share rr of deposits turns $1 of reserves into 1/rr of deposits (200/0.25 = 800).",
+  "M = (cr + 1)/(cr + rr) × B: the central bank sets the base B; banks set rr, households cr.",
+  "Outside money = central bank liabilities (currency, reserves); inside money = bank deposits. 1929–33: base +18%, money −28%.",
+  "With an interest-rate target, money M = kY follows output: money is endogenous.",
+  "Banks lending ahead (mₜ = yₜ₊₁) give the same lead–lag table as money causing output: timing can't tell them apart.",
+  "King and Plosser: inside money is more correlated with output than outside money. Coleman: but endogenous money should follow output. Suggestive, not decisive."])
+```
+::::
+
+:::::::::
+
+## References
+
+::: {#refs}
+:::

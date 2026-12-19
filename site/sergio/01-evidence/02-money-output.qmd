@@ -15,14 +15,14 @@ or into goods?**
 :::
 
 This page follows the slides "Money, inflation and the growth rate of real output" and "Vertical Phillips curve" [@lagoa2025, slides 7–10]
-and fills them in from @walsh2017 [ch. 1, pp. 4–8], with the basics from @mankiw2013 [chs. 2, 10 and 14] and @chugh2015.
+and fills them in from @walsh2017 [ch. 1, pp. 4–8], with the basics from @mankiw2013 [chs. 2, 5, 10 and 14] and @chugh2015 [ch. 4].
 
-**What you'll learn (so far):** what natural output and the output gap are; how unemployment and output move together (Okun's law); why
+**What you'll learn:** what natural output and the output gap are; how unemployment and output move together (Okun's law); why
 money is neutral in the long run but not in the short run (sticky prices); how a simple model splits extra money between prices and
-output; and the Phillips curve, which ties inflation to expected inflation, the output gap and supply shocks.
+output; the Phillips curve, which ties inflation to expected inflation, the output gap and supply shocks; and why, once expectations
+adapt, the long-run Phillips curve is vertical; what the data say about money, inflation and output growth; and how nominal interest rates follow inflation (the Fisher equation) and respond to money (liquidity and Fisher effects).
 
-*This page is being built one section at a time. Sections 4–6 (why the Phillips curve is vertical in the long run, the evidence, and
-interest rates) come next.*
+*Topic 1.2 is complete: sections 1–7.*
 
 ::::: {.step}
 ## 1. Predict first
@@ -843,10 +843,1009 @@ The Phillips curve (narrated, 3:13; illustrative numbers). Also on the [Lecture 
 *Sources:* the Lecture 1 slides [@lagoa2025, slides 7, 16]; @mankiw2013 [ch. 10, pp. 289–296; ch. 14, pp. 406–413]; @chugh2015 [ch. 12,
 pp. 179–181]. All numbers are illustrative, computed by hand and checked with Python.
 
+*Next: section 4, why the long-run Phillips curve is vertical.*
+:::::
+
+::::: {.step}
+## 4. Why the long-run Phillips curve is vertical {#vertical}
+
+Slide 8 states the consensus in one line: "there is no long-run trade-off" between inflation and unemployment (John Taylor, 1996), so
+"the long-run Phillips curve is vertical"; slide 9 draws it [@lagoa2025, slides 8–9]. Walsh calls the same sentence the general consensus of
+the empirical literature [@walsh2017, ch. 1, p. 7]. The short-run curve of section 3 looks like a **menu**: pick a boom, pay with a bit more
+inflation. This section shows why the menu cannot be ordered from every year: what happens if a boom is held for years (4.1), why the
+long-run curve is vertical, in two pictures (4.2), and what the 1960s and 1970s taught (4.3).
+
+### 4.1 Expectations catch up {#adaptive}
+
+::: {.mcq answer="2" data-kind="Predict"}
+Last year inflation was 2%, $\lambda = 2/3$, there are no supply shocks, and people expect this year's inflation to equal last year's. The central
+bank now keeps output **3% above natural, every year**. What happens to inflation?
+
+- It jumps to 4% and stays there
+- It rises every year, by 2 points: 4%, 6%, 8%, 10%, …
+- It rises for a year or two and then falls back to 2%
+- It falls, because output stays high
+
+::: {.explain}
+Section 3 gave 4% for the first year (2 expected + 2 from the boom). But in year 2 people expect last year's 4%, so the same boom adds 2 to a
+base of 4: 6%. Each year the base moves up by what the boom added, so inflation keeps rising by 2 points a year for as long as the boom lasts.
+The rest of 4.1 builds this with a table.
+:::
+:::
+
+::: {.callout-note}
+## Basics: adaptive expectations and difference equations
+
+**Adaptive expectations.** In section 3, expected inflation $\pi^e_t$ was simply given. We now need a rule for where it comes from. A simple and
+often plausible rule is that people base their forecast on recently observed inflation. Mankiw calls this **adaptive expectations**: people
+expect this year's inflation to equal last year's [@mankiw2013, ch. 14, p. 408]:
+
+$$
+\pi^e_t = \pi_{t-1}
+$$ {#eq-adaptive}
+
+Example: inflation was 4% last year, so price-setters expect 4% this year.
+
+**Difference equations.** A **difference equation** is a rule that gives this period's value from last period's. The rule
+$\pi_t = \pi_{t-1} + 2$ says "inflation is 2 points higher than last year". Chiang's first example is the same rule, $y_{t+1} = y_t + 2$ (the choice
+of time subscripts is arbitrary, so it can also be written $y_t = y_{t-1} + 2$) [@chiang2005, ch. 17, p. 545]. To solve it, start from a known
+first value $y_0$ and **iterate**: apply the rule again and again.
+
+$$
+\begin{aligned}
+y_1 &= y_0 + 2\\
+y_2 &= y_1 + 2\\
+    &= (y_0 + 2) + 2\\
+    &= y_0 + 2(2)\\
+y_3 &= y_2 + 2\\
+    &= [y_0 + 2(2)] + 2\\
+    &= y_0 + 3(2)
+\end{aligned}
+$$
+
+and in general $y_t = y_0 + 2t$ [@chiang2005, ch. 17, p. 547, eq. 17.4]. With $y_0 = 15$ that is $15 + 2t$. The time path is a straight line: 15,
+17, 19, 21, …
+:::
+
+**Phillips curve with adaptive expectations.** Put @eq-adaptive into the Phillips curve of section 3 ($\pi_t = \pi^e_t + \lambda x_t +
+\varepsilon^s_t$):
+
+$$
+\pi_t = \pi_{t-1} + \lambda\,x_t + \varepsilon^s_t
+$$ {#eq-pc-adaptive}
+
+This is Mankiw's form, "$\pi = \pi_{-1} - b(u - u^n) + v$", which says that inflation depends on past inflation, the output gap (cyclical
+unemployment) and a supply shock [@mankiw2013, ch. 14, p. 408]. It is a difference equation. Move $\pi_{t-1}$ to the left:
+
+$$
+\pi_t - \pi_{t-1} = \lambda\,x_t + \varepsilon^s_t
+$$
+
+so **the gap no longer sets the level of inflation, it sets how fast inflation changes**. A boom ($x_t > 0$) makes inflation *rise*, period after
+period. Mankiw calls the persistence **inflation inertia**: inflation keeps going unless something acts to stop it [@mankiw2013, ch. 14,
+pp. 408–409].
+
+**Minimal example** (illustrative). Last year's inflation (year 0) was $\pi_0 = 2$. The gap is held at $x_t = 3$ in every year, $\lambda = 2/3$, no
+shocks. Each row: expected inflation is last row's inflation, the boom adds $\lambda x_t = 2$.
+
+| year $t$ | $\pi^e_t = \pi_{t-1}$ | $\lambda x_t$ | $\pi_t$ |
+|---|---|---|---|
+| 1 | 2 | 2 | 4 |
+| 2 | 4 | 2 | 6 |
+| 3 | 6 | 2 | 8 |
+| 4 | 8 | 2 | 10 |
+
+[$\pi_t = \pi^e_t + \lambda x_t$ with $\pi^e_t = \pi_{t-1}$ (@eq-pc-adaptive). Here $\pi_0 = 2$, $\lambda x_t = (2/3)\times 3 = 2$.]{.small}
+
+Year 1 is the "boom" row of section 3: 4%. Year 2 is where adaptive expectations bite: the 4 is now what people expect, so the same boom
+lands at 6. By iterating (Chiang's method) the whole path is $\pi_t = \pi_0 + \lambda x\,t = 2 + 2t$: **accelerating inflation**, not a higher steady
+rate. In a picture with the gap across, the short-run Phillips curve of section 3 shifts up by 2 every year, and the economy, held at $x = 3$,
+rides it upward: Mankiw says the same in the language of AS and AD, the supply curve shifting up as expectations rise
+[@mankiw2013, ch. 14, p. 409]. @fig-accel lets you hold any gap.
+
+```{ojs}
+//| echo: false
+viewof acX = Inputs.range([-4, 4], {value: 3, step: 0.5, label: "Gap held every year x"})
+viewof acLam = Inputs.range([1/6, 1], {value: 2/3, step: 1/6, label: "Slope λ"})
+viewof acPi0 = Inputs.range([0, 6], {value: 2, step: 0.5, label: "Inflation in year 0"})
+viewof acT = Inputs.range([1, 6], {value: 4, step: 1, label: "Years"})
+acPath = Array.from({length: acT + 1}, (_, t) => ({t, pi: acPi0 + acLam * acX * t}))
+fxa = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2)
+md`**π after ${acT} years = π₀ + λx·t = ${acPi0.toFixed(1)} + ${acLam.toFixed(2)} × ${acX.toFixed(1)} × ${acT} = ${fxa(acPath[acT].pi)}** · each year inflation changes by λx = ${fxa(acLam * acX)}`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-accel
+//| fig-cap: "Inflation when the output gap is held, with adaptive expectations (illustrative). The orange line is π_t = π₀ + λx·t for the slider values (default: π₀ = 2, λ = 2/3, x = 3: 2, 4, 6, 8, 10); the grey dashed line is the same economy with the gap at 0, where inflation stays put. A positive gap makes inflation rise every year; a negative gap makes it fall every year."
+Plot.plot({
+  width: 560, height: 320, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "year t", domain: [0, 6], ticks: 6},
+  y: {label: "inflation π_t (%)", nice: true},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.line(acPath.map(d => [d.t, acPi0]), {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line(acPath.map(d => [d.t, d.pi]), {stroke: "#e8590c", strokeWidth: 2.5}),
+    Plot.dot(acPath.map(d => [d.t, d.pi]), {fill: "#e8590c", r: 5})
+  ]
+})
+```
+
+**What stops the acceleration?** $\pi_t = \pi_{t-1}$ requires $\lambda x_t + \varepsilon^s_t = 0$, that is, with no shock, **a zero gap**. When the
+gap is back at 0 (unemployment at its natural rate), inflation stops rising, but it stays where it is: in the example at 10%, not back at 2.
+Mankiw calls the natural rate of unemployment, written this way, the **NAIRU**, the non-accelerating inflation rate of unemployment
+[@mankiw2013, ch. 14, p. 408].
+
+**And back down?** The same equation works in reverse. Suppose inflation has reached 8% and the central bank wants 2%. With a gap of $-3$ each
+year, $\lambda x_t = -2$:
+
+| year $t$ | $\pi^e_t = \pi_{t-1}$ | $\lambda x_t$ | $\pi_t$ |
+|---|---|---|---|
+| 1 | 8 | −2 | 6 |
+| 2 | 6 | −2 | 4 |
+| 3 | 4 | −2 | 2 |
+
+[$\pi_t = \pi_{t-1} + \lambda x_t$, @eq-pc-adaptive, with $\pi_0 = 8$, $x_t = -3$, $\lambda = 2/3$, no shock.]{.small}
+
+Three years with output 3% below natural. Without a favourable supply shock, lowering inflation takes a period of high unemployment and
+reduced output [@mankiw2013, ch. 14, p. 414].
+
+| Math | Economics |
+|---|---|
+| $\pi_t - \pi_{t-1}$ | how fast inflation is changing (its acceleration) |
+| $\lambda x_t$ | the push of demand: each point of gap adds $\lambda$ points to the change in inflation |
+| $\pi_{t-1}$ | inflation inertia: last year's inflation is this year's starting point |
+| $x_t = 0$ | NAIRU: unemployment at its natural rate, inflation neither accelerating nor slowing |
+
+::: {.numq answer="6" tol="0.01"}
+Inflation was 3% last year, expectations are adaptive, $\lambda = 0.5$, the output gap is held at 2 in every year and there are no shocks. What is
+inflation after **3 years**, in %?
+
+::: {.explain}
+Each year adds $\lambda x = 0.5 \times 2 = 1$ point to last year's inflation: 4, 5, 6. Or $\pi_3 = \pi_0 + \lambda x \cdot 3 = 3 + 1 \times 3 = 6\%$.
+:::
+:::
+
+::: {.numq answer="3" tol="0.01"}
+Inflation has reached 8%. The central bank holds the gap at $-3$ every year ($\lambda = 2/3$, adaptive expectations, no shocks). After how many
+**years** is inflation back at 2%?
+
+::: {.explain}
+Each year changes inflation by $\lambda x = (2/3)\times(-3) = -2$: 6, 4, 2. Three years. (Or: a fall of $8 - 2 = 6$ points at 2 points a year.)
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "a boom raises the inflation rate once"
+
+With $\pi^e_t$ given (section 3), a boom of 3 lifts inflation by 2 *above expected inflation*. It is tempting to conclude that a permanent boom
+means a permanent 2 points of extra inflation, "4% instead of 2%". But with adaptive expectations the 4 becomes next year's expectation, and the
+same boom adds another 2 on top. The extra 2 points are a *change* of inflation every year, not a level.
+:::
+:::::
+
+::::: {.step}
+### 4.2 The long-run curve is vertical {#vertical-curve}
+
+4.1 shows that a boom cannot be held at a steady inflation rate: with adaptive expectations, inflation only stops accelerating when the gap is 0.
+Now ask the question the other way round. Suppose inflation has settled at some constant rate and nobody is surprised any more: price-setters
+expect exactly the inflation that occurs. Call this the **long run**: the period after expectations have caught up. Mankiw: eventually
+expectations adapt to whatever inflation rate the policymaker has chosen, and in the long run there is no trade-off between inflation and
+unemployment [@mankiw2013, ch. 14, p. 412]. Chugh tells the same story with wages: given time, contracts are renegotiated, and unemployment returns to its
+natural rate whatever the inflation rate [@chugh2015, ch. 12, p. 182].
+
+**The algebra.** In the long run $\pi^e_t = \pi_t$. Put this into the Phillips curve with no supply shock:
+
+$$
+\begin{aligned}
+\pi_t &= \pi^e_t + \lambda x_t + \varepsilon^s_t\\
+\pi_t &= \pi_t + \lambda x_t + 0\\
+0 &= \lambda x_t\\
+x_t &= 0
+\end{aligned}
+$$ {#eq-lr-gap}
+
+Line by line: (1) the Phillips curve; (2) replace $\pi^e_t$ by $\pi_t$ and drop the shock; (3) subtract $\pi_t$ from both sides: the inflation rate
+**cancels**, whatever its value; (4) divide by $\lambda$, which is positive. The long-run gap is zero, so (Okun in gaps, section 3.3) unemployment is at its natural
+rate: $u_t = u^n$, **for every inflation rate**.
+
+**Minimal example** (illustrative; $u^n = 5$, $\lambda = 2/3$). Three economies that have each settled at a different steady inflation rate:
+
+| steady $\pi$ | $\pi^e = \pi$ | $x$ | $u$ |
+|---|---|---|---|
+| 2 | 2 | 0 | 5 |
+| 6 | 6 | 0 | 5 |
+| 10 | 10 | 0 | 5 |
+
+[Long run: $\pi^e_t = \pi_t$, so $x_t = 0$ (@eq-lr-gap) and $u_t = u^n$ by $x_t = -2(u_t - u^n)$, @eq-okun-gap.]{.small}
+
+Inflation of 2, 6 or 10: the same output and the same unemployment. Plot these points with the gap across and inflation up and they lie **on a
+vertical line at $x = 0$**: the **long-run Phillips curve**. Each point is also on a short-run curve with the matching $\pi^e$, the 4.1
+picture: a family of parallel lines of slope $\lambda$, each cutting the vertical line at its own expected inflation. Chugh's figure 12.5 has the
+same picture, with unemployment across [@chugh2015, ch. 12, p. 183]. @fig-lrpc lets you move along it.
+
+```{ojs}
+//| echo: false
+viewof lrPe = Inputs.range([0, 12], {value: 6, step: 1, label: "Expected inflation πᵉ"})
+viewof lrX = Inputs.range([-4, 4], {value: 0, step: 0.5, label: "Output gap x"})
+lrLam = 2 / 3
+lrPi = lrPe + lrLam * lrX
+fxl = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2)
+md`**π = πᵉ + λx = ${lrPe.toFixed(1)} + 0.67 × ${lrX.toFixed(1)} = ${fxl(lrPi)}** · people were wrong by π − πᵉ = λx = ${fxl(lrLam * lrX)} ${Math.abs(lrX) < 0.01 ? "→ expectations are right: this is a long-run point, on the vertical line" : "→ a surprise: this can't last, because next year πᵉ moves toward π (4.1)"}`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-lrpc
+//| fig-cap: "Short-run and long-run Phillips curves (illustrative, λ = 2/3, no supply shock). The three grey lines are the short-run curves for πᵉ = 2, 6, 10 (the table's economies); the orange line is the one for the slider πᵉ, and the dot is the economy at the chosen gap. The vertical line at x = 0 is the long-run curve: where the dot sits when expectations are right, whatever the inflation rate."
+Plot.plot({
+  width: 560, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "output gap x (log points)", domain: [-4, 4]},
+  y: {label: "inflation π (%)", domain: [-4, 18]},
+  marks: [
+    Plot.line([[0, -4], [0, 18]], {stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.text([[0, 17]], {text: ["long-run curve"], dx: 56, fill: "#4c6ef5"}),
+    ...[2, 6, 10].map(p => Plot.line([[-4, p - 4 * lrLam], [4, p + 4 * lrLam]], {stroke: "currentColor", strokeOpacity: 0.35})),
+    Plot.dot([[0, 2], [0, 6], [0, 10]], {stroke: "currentColor", r: 4}),
+    Plot.line([[-4, lrPe - 4 * lrLam], [4, lrPe + 4 * lrLam]], {stroke: "#e8590c", strokeWidth: 2.5}),
+    Plot.dot([[lrX, lrPi]], {fill: "#e8590c", r: 6})
+  ]
+})
+```
+
+**The same idea in growth rates (slide 9).** The slide draws inflation $\pi$ against output **growth** $\Delta y$ (where $y = \ln Y$, so $\Delta y =
+\Delta\ln Y$ is the growth rate of real output, called $g_t$ in topic 1.1). It has a downward-sloping curve AD and a vertical line AS
+[@lagoa2025, slide 9]. Both come from pieces you already know.
+
+- **AD.** The quantity equation in growth rates, topic 1.1 ([section 5](01-money-inflation.qmd#mv-growth)), is $\mu_t + \Delta\ln V_t = \pi_t + \Delta y_t$:
+  money growth plus velocity growth is spent on either price rises or output growth. Solve for inflation:
+
+$$
+\pi_t = \mu_t + \Delta\ln V_t - \Delta y_t
+$$ {#eq-ad-growth}
+
+  For given $\mu_t$ and $\Delta\ln V_t$ this is a straight line in the $(\Delta y, \pi)$ picture with **slope $-1$**: faster output growth leaves
+  less room for inflation. Faster money growth shifts it **up**.
+- **AS.** In the long run output follows natural output, which grows at the rate $g$ set by labour, capital and technology, not money (section 2.3
+  and building block 1 of topic 1.1). So $\Delta y_t = g$ whatever happens to inflation: a **vertical** line at $g$. It is the growth version of the
+  zero gap: with growth rates in % (log points), $x_t - x_{t-1} = \Delta y_t - g$, the growth of output minus the growth of natural output,
+  so the gap stays at 0 exactly when $\Delta y_t = g$.
+
+The intersection is $\Delta y = g$ and $\pi = \mu + \Delta\ln V - g$: topic 1.1's equation, the 45° line. **Minimal example** (illustrative; $g = 3$, $\Delta\ln V = 0$):
+
+| $\mu$ | AD at $\Delta y = g$ | $\Delta y$ | $\pi$ |
+|---|---|---|---|
+| 5 | $5 - 3$ | 3 | 2 |
+| 8 | $8 - 3$ | 3 | 5 |
+| 11 | $11 - 3$ | 3 | 8 |
+
+[$\pi = \mu + \Delta\ln V - \Delta y$ (@eq-ad-growth) evaluated at $\Delta y = g = 3$, with $\Delta\ln V = 0$.]{.small}
+
+Raising money growth by 3 points shifts AD up by 3 and inflation rises by 3 points, with output growth untouched at 3. Slide 9's two curves
+and the vertical Phillips curve say the same thing: **in the long run, money growth decides inflation and cannot buy output or unemployment**.
+
+| Math | Economics |
+|---|---|
+| $\Delta y$ | growth of real output, $\Delta\ln Y$ |
+| $g$ | natural growth: the growth of natural output, from labour, capital and technology |
+| $\mu + \Delta\ln V$ | nominal spending growth: what money growth and velocity growth put into the economy |
+| AS vertical at $g$ | whatever the money growth, long-run output growth is $g$ |
+
+@fig-vertical draws slide 9 with sliders.
+
+```{ojs}
+//| echo: false
+viewof vMu = Inputs.range([0, 12], {value: 5, step: 1, label: "Money growth μ"})
+viewof vDv = Inputs.range([-3, 3], {value: 0, step: 1, label: "Velocity growth Δln V"})
+viewof vG = Inputs.range([0, 5], {value: 3, step: 0.5, label: "Natural growth g"})
+vPi = vMu + vDv - vG
+fxv = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2)
+md`**Δy = g = ${vG.toFixed(1)}; π = μ + Δln V − g = ${vMu.toFixed(1)} + ${vDv.toFixed(1)} − ${vG.toFixed(1)} = ${fxv(vPi)}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-vertical
+//| fig-cap: "Slide 9 in numbers (illustrative): AD, π = μ + Δln V − Δy, slopes down with slope −1; AS is vertical at the natural growth rate g. The grey dashed curves are the table's starting point (μ = 5, Δln V = 0, g = 3: π = 2); the coloured ones follow the sliders. Raising μ shifts AD up and moves the equilibrium straight up the vertical AS: more inflation, same output growth."
+Plot.plot({
+  width: 560, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "output growth Δy (%)", domain: [-2, 10]},
+  y: {label: "inflation π (%)", domain: [-14, 18]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.line([[-2, 7], [10, -5]], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line([[3, -14], [3, 18]], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line([[-2, vMu + vDv + 2], [10, vMu + vDv - 10]], {stroke: "#e8590c", strokeWidth: 2.5}),
+    Plot.line([[vG, -14], [vG, 18]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.dot([[vG, vPi]], {fill: "#e8590c", r: 6}),
+    Plot.text([[-2, vMu + vDv + 2]], {text: ["AD"], dx: 16, dy: -10, fill: "#e8590c"}),
+    Plot.text([[vG, 17]], {text: ["AS"], dx: 14, fill: "#4c6ef5"})
+  ]
+})
+```
+
+::: {.numq answer="4" tol="0.01"}
+Money growth is 6%, velocity growth is 0 and natural growth is 2%. In the long run (AS vertical at $g$), what is inflation, in %?
+
+::: {.explain}
+Output growth is $g = 2$. AD: $\pi = \mu + \Delta\ln V - \Delta y = 6 + 0 - 2 = 4\%$.
+:::
+:::
+
+::: {.mcq answer="3"}
+Money growth rises by 3 points and stays there. Velocity and $g$ are unchanged. In the long run (slide 9),
+
+- output growth rises by 3 points and inflation is unchanged
+- output growth rises by 1.5 points and inflation by 1.5
+- inflation rises by 3 points and output growth is unchanged
+- both are unchanged: money growth is irrelevant
+
+::: {.explain}
+AD shifts up by 3 (@eq-ad-growth) and AS is vertical at $g$: the equilibrium moves straight up the vertical line. Inflation rises by 3,
+output growth stays at $g$. This is $\pi = \mu + \Delta\ln V - g$, the 45° line of topic 1.1.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "vertical means money never affects output"
+
+The vertical curve is the **long-run** curve. In the short run, sticky prices let money move output (section 2.4), and a *surprise* (inflation
+above expected, $\pi_t \neq \pi^e_t$) moves output along the short-run curve of section 3. What is ruled out is a permanent gain: output cannot be
+held above natural year after year at a steady inflation rate, because expectations catch up (4.1).
+:::
+:::::
+
+::::: {.step}
+### 4.3 What history taught {#taylor}
+
+The 1960s are the cautionary tale. The tax cut of 1964 and expansionary monetary policy pushed US unemployment below 5%, later helped by
+spending on the Vietnam War: "Unemployment fell lower and inflation rose higher than policymakers intended" [@mankiw2013, ch. 14, p. 410]. Romer and Romer
+(as Walsh reports) attribute the policy mistakes of the late 1960s and the 1970s to a **wrong model**: policymakers believed the Phillips curve
+offered a permanent trade-off between average unemployment and average inflation, a menu to choose from, so inflation was allowed to rise
+[@walsh2017, ch. 6, p. 268]. By
+the 4.1 table, inflation then rises every year the boom lasts.
+
+The 1970s showed the result. Mankiw's US data: by 1972 the unemployment rate was the same as a decade earlier, "while inflation was 3 percentage
+points higher" [@mankiw2013, ch. 14, p. 410]. Then OPEC raised oil prices, an adverse supply shock ($\varepsilon^s_t > 0$ in the Phillips curve, see the section 3.2 Basics box), pushing inflation up to
+about 10% and, with tight monetary policy, into a recession in 1975 [@mankiw2013, ch. 14, pp. 410–411]. Unemployment *and* inflation were high together:
+stagflation, which no menu allows. The vertical long-run curve was proposed by Milton Friedman and Edmund Phelps in the 1960s and rose to
+prominence during these years [@chugh2015, ch. 12, p. 182]; Mankiw credits their emphasis on expectations as the addition that turned Phillips's curve into
+the modern one [@mankiw2013, ch. 14, p. 408].
+
+By now, Taylor's sentence is the common ground, "about which there is now little disagreement": **no long-run trade-off** [@walsh2017, ch. 1, p. 7].
+Two cautions:
+
+- It is a statement about the **long run**. Sections 2–3 still hold in the short run: money moves output, demand moves the economy along the
+  short-run curve. The slides name the cause, sticky prices and wages [@lagoa2025, slide 7].
+- It is a **consensus**, not a unanimous finding. Slide 7 says the empirical money–output relationship "is not as robust" as the money–inflation one, and
+  Walsh reports mixed long-run results: some studies find no long-run effect of money on output, others find positive or negative effects
+  [@walsh2017, ch. 1, p. 7]. Section 5 looks at the evidence.
+
+::: {.mcq answer="2"}
+A policymaker says: "Output is 3% below natural. I will boost demand until it is 3% above, and keep it there for good: the Phillips curve says
+inflation will just settle a bit higher." What is wrong?
+
+- Nothing: that is what the short-run curve of section 3 implies
+- Expectations adapt: holding output above natural makes inflation rise every year, not settle
+- Inflation cannot rise above 2%
+- Unemployment cannot fall below its natural rate even for one year
+
+::: {.explain}
+This is the 1960s mistake. The short-run curve holds only while expectations stay put. Holding the gap at 3 adds $\lambda x$ to last year's inflation,
+every year (@eq-pc-adaptive); the only steady inflation rate has $x = 0$ (@eq-lr-gap). The last option is false: in the short run unemployment
+can fall below natural (a boom), just not for ever at a steady inflation rate.
+:::
+:::
+
+@fig-vertical-clip works through the whole section with the clip's numbers: the boom table, the vertical curve, and slide 9.
+
+::: {#fig-vertical-clip}
+<video controls playsinline preload="metadata" poster="../../media/t12-vertical-poster.jpg" src="../../media/t12-vertical.mp4">
+Your browser cannot play this video. Narrated clip (3:24), illustrative numbers. Transcript, step by step: (1) Puzzle: last year inflation was 2%. The central bank now keeps output 3% above its natural level, every year. What happens to inflation in year 1, year 2, year 3? (2) Adaptive expectations: people expect this year's inflation to equal last year's, πᵉₜ = πₜ₋₁. In the Phillips curve this gives πₜ = πₜ₋₁ + λxₜ. (3) A tempting answer: year 1 is 2 + 2 = 4, so it settles at 4? No: next year people expect 4 and the same boom adds 2 again: 6. (4) The table, with λ = 2/3 and a gap of 3 every year (λx = 2): year 1: expected 2, +2 = 4; year 2: expected 4, +2 = 6; year 3: 8; year 4: 10. Inflation keeps accelerating. (5) With the gap across, the short-run curve shifts up by 2 each year (πᵉ = 2, 4, 6, 8) and the economy, held at a gap of 3, rides it upward: 4, 6, 8, 10. (6) Pause and predict: inflation has reached 10. What output gap would stop it rising? (7) A gap of 0: λx = 0 and inflation equals last year's, 10, year after year. It stops accelerating, but it does not go back to 2. (8) Long run: expectations have caught up, πᵉₜ = πₜ. Then πₜ = πₜ + λxₜ, inflation cancels from both sides, and xₜ = 0, whatever the inflation rate. (9) Plot the long-run points: inflation 2, 6 and 10, each with gap 0. They line up on a vertical line, the long-run Phillips curve: any inflation rate, the same output, the same unemployment. (10) Slide 9, in growth rates: μ + Δln V = π + Δy, so AD is π = μ + Δln V − Δy, with slope −1. With μ = 5 and Δln V = 0, and AS vertical at natural growth g = 3, they meet at inflation 2. (11) Raise money growth from 5 to 8: AD shifts up by 3, output growth stays at 3 and inflation rises from 2 to 5. More money growth only buys more inflation. (12) Now you can answer the puzzle: inflation climbs 2 points every year; only a zero gap stops it, and in the long run any inflation rate comes with the same output (Taylor, 1996, slide 8: no long-run trade-off). Next: what does the data say?
+</video>
+
+The long-run Phillips curve (narrated, 3:24; illustrative numbers). Also on the [Lecture 1.2 page](lecture/02-money-output.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 4 in brief
+
+::: {.takeaways}
+- **Adaptive expectations:** $\pi^e_t = \pi_{t-1}$, so the Phillips curve becomes $\pi_t = \pi_{t-1} + \lambda x_t + \varepsilon^s_t$: the gap sets how fast
+  inflation *changes*. A gap held at 3 ($\lambda = 2/3$, $\pi_0 = 2$) gives 4, 6, 8, 10: $\pi_t = \pi_0 + \lambda x\,t$.
+- **Only $x = 0$ stops the acceleration** (the NAIRU), at whatever inflation has been reached; bringing inflation down takes a slump (from 8 to 2 in
+  3 years at a gap of −3).
+- **Long run** ($\pi^e = \pi$, no shock): $\pi = \pi + \lambda x$, so $x = 0$ and $u = u^n$ at **every** inflation rate: the long-run Phillips curve is vertical.
+- **Slide 9 in growth rates:** AD $\pi = \mu + \Delta\ln V - \Delta y$ (slope −1), AS vertical at $\Delta y = g$: more money growth only raises inflation,
+  $\pi = \mu + \Delta\ln V - g$.
+- **History:** the 1960s menu belief, then 1970s stagflation; Taylor: no long-run trade-off. A long-run statement; the evidence is mixed (section 5).
+:::
+
+*Sources:* the Lecture 1 slides [@lagoa2025, slides 7–9]; @mankiw2013 [ch. 14, pp. 406–414]; @chugh2015 [ch. 12, pp. 182–183]; @walsh2017
+[ch. 1, p. 7; ch. 6, p. 268]; @chiang2005 [ch. 17, pp. 545–547]. All numbers are illustrative, computed by hand and checked with Python.
+:::::
+
+::::: {.step}
+## 5. The evidence: money, inflation and output in the data {#evidence}
+
+Sections 2–4 are theory: in the short run money moves output and inflation together (sticky prices), in the long run it only moves
+prices. This section asks what the **data** say. Slide 7 gives the plan: "the relationship between money and output is not as robust as the
+relationship between money and inflation" [@lagoa2025, slide 7]. We look at the US quarterly cloud (5.1), why it has no slope (5.2), and the
+long-run studies (5.3).
+
+### 5.1 What the data show: no slope {#evidence-us}
+
+::: {.mcq answer="3" data-kind="Predict"}
+Take US quarterly data, 1960:1–2015:4 (224 quarters). Plot **output growth** (vertical) against **inflation** (horizontal), one dot per quarter.
+Sections 2–3 say that in the short run, demand moves output and inflation up together. What do you expect to see?
+
+- A clear upward slope: high-inflation quarters have high output growth
+- A clear downward slope: high-inflation quarters have low output growth
+- A shapeless cloud, with no clear slope in either direction
+- All the dots on a straight line
+
+::: {.explain}
+The cloud has no slope: this is Walsh's Figure 1.5, reproduced on slide 10 [@walsh2017, ch. 1, p. 6; @lagoa2025, slide 10]. Section 5.2 shows why a short-run
+link can exist and still leave a shapeless cloud.
+:::
+:::
+
+::: {.callout-note}
+## Basics: output growth and a quarter as one dot
+
+**Output growth** $\Delta y_t$ is the growth rate of real GDP. In logs it is the change, $\Delta y_t = \ln Y_t - \ln Y_{t-1}$, and for the US it
+averages about 3% a year [@mankiw2013, ch. 10, p. 273]. Like inflation in topic 1.1 (section 8) it is quoted as an **annual rate**: a quarter's change
+times four. **Inflation** $\pi_t$ is the growth rate of the price level, the GDP deflator in Walsh's figures. Each quarter then gives one pair
+$(\pi_t, \Delta y_t)$, one dot, exactly as each country gave one dot in topic 1.1 (section 7): "do high-inflation quarters tend to be
+high-growth quarters?" is the question about the **correlation** $\rho$ of topic 1.1 (section 6).
+
+Why plot inflation rather than money? Slide 7 explains: in the short run money moves output through sticky prices, so output and inflation
+move together, and "the correlation between inflation and output [is] an indication of the correlation between money and output"
+[@lagoa2025, slide 7].
+:::
+
+**What theory predicts.** The short-run supply curve slopes up (section 2.3), so a rise in demand pushes output and prices up together:
+**$\rho > 0$ in the short run**. In the long run supply is vertical (section 4.2), so output growth is set by $g$ and **should not depend on
+inflation at all** [@lagoa2025, slide 7].
+
+**What the data show.** @walsh2017 [ch. 1, p. 6] plots the 224 US quarters: output growth ranges from about −8% to +15% (read off the figure), mostly at inflation rates of 0–6%, with no visible slope. Smoothing with the HP filter of topic 1.1 (section 8.4) leaves a curve that wanders but whose fitted
+line is almost flat [@walsh2017, ch. 1, p. 6, fig. 1.5; @lagoa2025, slide 10]. The same holds across countries: McCandless and Weber's second general
+conclusion is "that there is no correlation between either inflation or money growth and the growth rate of real output": there are countries with
+low growth and low money growth and inflation, low growth and high money growth, and every other combination [@walsh2017, ch. 1, p. 6;
+@mccandless1995]. Walsh adds that this is **not as robust** as the money–inflation result of topic 1.1: McCandless and Weber themselves found a
+positive correlation between real growth and money growth (not inflation) for a subsample of OECD countries [@walsh2017, ch. 1, pp. 6–7].
+
+So the plain reading of the cloud, "money and output are unrelated", clashes with sections 2–3. Where does the short-run link go?
+:::::
+
+::::: {.step}
+### 5.2 Why the cloud has no slope: two kinds of shocks {#evidence-shocks}
+
+A quarter's inflation and output growth are moved by **two kinds of shocks**, and they push the dot in different directions.
+
+- **Demand shocks** (a rise in money growth, a jump in velocity) shift aggregate demand. With sticky prices, output and prices rise together
+  in the short run [@mankiw2013, ch. 10, p. 295]. The dot moves **up and to the right** (or, for a fall in demand, down and to the left).
+- **Supply shocks** (an oil-price rise, a drought) shift aggregate supply. An adverse supply shock pushes prices up and output down:
+  stagflation [@mankiw2013, ch. 10, pp. 296–297]. The dot moves **down and to the right** (or, for a favourable shock, up and to the left).
+
+Write each quarter's departure from its usual level, in percentage points, as the sum of the two:
+
+$$
+\pi_t - \bar\pi = d_t + s_t, \qquad \Delta y_t - \bar g = d_t - s_t
+$$ {#eq-two-shocks}
+
+[$d_t$: the demand shock, which moves inflation and output growth the **same** way. $s_t$: the supply shock (positive = adverse, like $\varepsilon^s_t$ in the
+Phillips curve), which moves them **opposite** ways. $\bar\pi$, $\bar g$: the averages. Illustrative, not estimated.]{.small}
+
+**Minimal example** (illustrative). Four quarters, average inflation 3 and average growth 3. Quarters 1–2 are hit by a demand shock only
+($d = \mp 2$), quarters 3–4 by a supply shock only ($s = \mp 2$).
+
+| $t$ | $\pi$ | $\Delta y$ | $\pi - 3$ | $\Delta y - 3$ | product |
+|---|---|---|---|---|---|
+| 1 | 1 | 1 | −2 | −2 | 4 |
+| 2 | 5 | 5 | 2 | 2 | 4 |
+| 3 | 1 | 5 | −2 | 2 | −4 |
+| 4 | 5 | 1 | 2 | −2 | −4 |
+| sum | | | | | 0 |
+
+[$t$ = quarter. Quarters 1–2 have only a demand shock ($d = -2, +2$), quarters 3–4 only a supply shock ($s = -2, +2$): $\pi - 3 = d + s$ and $\Delta y - 3 = d - s$ (@eq-two-shocks). Product $= (\pi - 3)(\Delta y - 3)$, the column of topic 1.1 ([topic 1.1, section 6.2](01-money-inflation.qmd#covariance)).]{.small}
+
+The two demand quarters lie on a rising line (alone they would have $\rho = +1$), the two supply quarters on a falling line ($\rho = -1$). Together the
+products cancel: the sum is 0, so the covariance is 0 and $\rho = 0$ (the correlation shortcut of [topic 1.1, section 6.3](01-money-inflation.qmd#rho)). The four dots form a square, with no slope. A short-run
+link exists in every demand quarter, and the cloud still has no slope.
+
+**The general rule.** Each quarter's product is $(d + s)(d - s) = d^2 - s^2$ exactly. If the two kinds of shocks are unrelated ($\sum ds = 0$), the
+sums of squares are $\sum(\pi - \bar\pi)^2 = \sum(\Delta y - \bar g)^2 = \sum d^2 + \sum s^2$. By the correlation shortcut of topic 1.1 (section 6.3), $\rho = \sum\text{products}/\sqrt{\sum(\pi-\bar\pi)^2\sum(\Delta y-\bar g)^2}$:
+
+$$
+\rho = \frac{\sum d^2 - \sum s^2}{\sum d^2 + \sum s^2} = 2w - 1, \qquad w = \frac{\sum d^2}{\sum d^2 + \sum s^2}
+$$ {#eq-rho-shocks}
+
+where $w$ is the **share of demand shocks** in all the movement. $w = 1/2$ gives $\rho = 0$; mostly demand shocks give a positive $\rho$; mostly
+supply shocks a negative one. Add four demand quarters to the table, two at (5, 5) and two at (1, 1): then $\sum d^2 = 24$, $\sum s^2 = 8$,
+$w = 3/4$ and $\rho = 16/32 = 0.5$.
+
+| Math | Economics |
+|---|---|
+| $d_t$ | demand shock: moves output growth and inflation the same way (money growth, velocity) |
+| $s_t$ | supply shock: moves them opposite ways (oil, drought) |
+| $w$ | the share of the quarters' movement that comes from demand |
+| $\rho = 2w - 1$ | the correlation of the cloud: positive, zero or negative depending on which shock dominates |
+
+@fig-evidence-sim draws 160 simulated quarters. Move the share of demand shocks.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {rng, randn, corr} from "../../js/helpers.js"
+viewof wDem = Inputs.range([0, 1], {value: 0.5, step: 0.05, label: "Share of demand shocks w"})
+shockQ = {
+  const u = rng(12), z = randn(u);
+  return d3.range(160).map(() => ({a: z(), b: z()}));
+}
+cloudQ = shockQ.map(q => {
+  const d = 2.2 * Math.sqrt(wDem) * q.a, s = 2.2 * Math.sqrt(1 - wDem) * q.b;
+  return {pi: 3 + d + s, dy: 3 + d - s, demand: Math.abs(d) >= Math.abs(s)};
+})
+rhoQ = corr(cloudQ.map(d => d.pi), cloudQ.map(d => d.dy))
+md`Share of demand shocks **w = ${wDem.toFixed(2)}** · rule ρ = 2w − 1 = **${(2 * wDem - 1).toFixed(2)}** · simulated correlation (160 quarters) = **${rhoQ.toFixed(2)}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-evidence-sim
+//| fig-cap: "160 simulated quarters (not real data): inflation (horizontal) and output growth (vertical), both around 3%, built from the two shocks above. Blue dots: quarters where the demand shock is the larger; orange: where the supply shock is. Green: the least-squares line. With w = 0.5 the cloud has no slope even though every blue dot is part of a rising pattern."
+Plot.plot({
+  width: 560, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Inflation π (%) →", domain: [-4, 10]}, y: {label: "↑ Output growth Δy (%)", domain: [-4, 10]},
+  marks: [
+    Plot.dot(cloudQ, {x: "pi", y: "dy", fill: d => d.demand ? "#4c6ef5" : "#e8590c", r: 3.5, fillOpacity: 0.7}),
+    Plot.linearRegressionY(cloudQ, {x: "pi", y: "dy", stroke: "#2f9e44", ci: 0})
+  ]
+})
+```
+:::
+
+At $w = 0.5$ the simulated cloud has $\rho = -0.03$, near 0 (sampling noise); at $w = 1$ it is a rising line ($\rho = 1$), at $w = 0$ a falling one ($\rho = -1$); $w = 0.75$ gives 0.48 and $w = 0.25$ gives $-0.52$.
+
+::: {.numq answer="0.5" tol="0.01"}
+Over some years, $\sum d^2 = 24$ and $\sum s^2 = 8$ (as in the example). What is the correlation between inflation and output growth? (Use @eq-rho-shocks.)
+
+::: {.explain}
+$\rho = (24 - 8)/(24 + 8) = 16/32 = 0.5$. Equivalently $w = 24/32 = 0.75$ and $\rho = 2(0.75) - 1 = 0.5$.
+:::
+:::
+
+::: {.numq answer="-0.5" tol="0.01"}
+Now $\sum d^2 = 9$ and $\sum s^2 = 27$: supply shocks dominate. What is $\rho$?
+
+::: {.explain}
+$\rho = (9 - 27)/(9 + 27) = -18/36 = -0.5$. With $w = 9/36 = 0.25$: $2(0.25) - 1 = -0.5$. A negative correlation does not mean demand has no effect; it means supply shocks dominate.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "no slope means money does not move output"
+
+The flat cloud mixes two patterns: demand quarters on a rising line and supply quarters on a falling line. When they offset, $\rho$ is near 0 although
+each demand quarter does move output. A zero correlation says **the shocks' effects cancel on average**, not that money has no effect. (The central bank's own
+reactions add to the mix: topic 1.1, section 10.) This is why Walsh calls the output result "not as robust" as the money–inflation one.
+:::
+:::::
+
+::::: {.step}
+### 5.3 The long run: a mixed record, one consensus {#evidence-long}
+
+For the **long run** the question is different: does a **permanent** change in money or inflation change output permanently? The studies Walsh lists
+disagree [@walsh2017, ch. 1, p. 7]:
+
+| Study | Finding (as Walsh reports it) |
+|---|---|
+| McCandless and Weber | no correlation of real growth with inflation or money growth; but a positive correlation of growth with money growth in an OECD subsample |
+| Kormendi and Meguire (almost 50 countries); Geweke (US) | no long-run effect of money growth on real output growth |
+| Barro | a **negative** correlation between inflation and growth across countries |
+| Bullard and Keating (58 countries) | weak evidence that permanent inflation shifts change output; positive effects at low inflation, zero or negative at high inflation |
+| Boschen and Mills | permanent monetary shocks in the US made no contribution to permanent shifts in GDP (Walsh adds that this is consistent with King and Watson's findings, see below) |
+| Berentsen, Menzio and Wright | inflation and unemployment **positively** related in the long run (Walsh's Fig. 1.6, 1985–2006) |
+
+[Condensed from @walsh2017, ch. 1, p. 7; see also p. 8 and Fig. 1.6. Berentsen, Menzio and Wright: @berentsen2011.]{.small}
+
+Two points help make sense of the table.
+
+- **Level versus growth** (Bullard's survey). A one-off shock to the **level** of money does not appear to have long-run effects on real output: that is
+  section 2's 5% rise, ending in prices. A shock to money **growth**, a permanent change in $\mu$, is different: King and Watson's postwar US evidence is
+  *consistent* with an effect of money growth on output (Walsh reports both readings of King and Watson), so the verdict is not unanimous [@walsh2017, ch. 1, p. 7]. Section 4.2's vertical curve is about changes in $\mu$ with
+  $x = 0$ at the end, which is the stronger claim.
+- **A positive inflation–unemployment link is not a menu.** The 1960s "menu" of section 4.3 says lower unemployment is bought with *higher* inflation, a negative
+  relation. Berentsen, Menzio and Wright find the opposite sign in the filtered Great Moderation data (@walsh2017, Fig. 1.6): higher average inflation goes with
+  *higher* unemployment. Whatever it means, it is not a trade-off to exploit.
+
+Despite this variety, Walsh quotes the consensus on slide 8: "no long-run trade-off between the rate of inflation and the rate of unemployment"
+[@walsh2017, ch. 1, p. 7; @lagoa2025, slide 8]. The empirical case for **short-run** non-neutrality sits in the Phillips curve and, as the next topics show,
+in the VAR evidence; the cloud of 5.1 does not contradict it, as 5.2 showed.
+
+::: {.mcq answer="3"}
+A study of 50 countries finds a correlation of about 0 between average inflation and average output growth. Which conclusion is justified?
+
+- Money has no short-run effect on output
+- The long-run Phillips curve is not vertical
+- Over the long run, average output growth does not depend on average inflation in this sample; it says nothing yet about short-run effects
+- Supply shocks must have dominated every country in every quarter
+
+::: {.explain}
+Averaging over decades removes the quarterly demand and supply shocks of 5.2, so the cross-country correlation speaks to the **long-run** link: none,
+consistent with a vertical curve. The short-run link needs the quarter-by-quarter data, where demand and supply shocks mix. The last option confuses a
+zero sum of products with "only supply shocks".
+:::
+:::
+
+@fig-evidence-clip works through the section with the clip's numbers: the four-quarter table, the 0.5 case and the long-run studies.
+
+::: {#fig-evidence-clip}
+<video controls playsinline preload="metadata" poster="../../media/t12-evidence-poster.jpg" src="../../media/t12-evidence.mp4">
+Your browser cannot play this video. Narrated clip (3:30), illustrative numbers; the cloud is simulated. Transcript, step by step: (1) Puzzle: theory says that in the short run inflation and output growth rise together. In 224 US quarters (1960:1–2015:4), do high-inflation quarters have high output growth? (2) The answer: a cloud with no slope (simulated, in the style of Walsh Fig. 1.5, slide 10). (3) Tempting: no slope, so money does not move output? It does not follow. (4) Two shocks: π − 3 = d + s and Δy − 3 = d − s. A demand shock d moves inflation and output growth the same way, a supply shock s (an oil price rise) moves them oppositely. (5) Four quarters, averages 3: quarter 1 (1, 1), deviations −2, −2, product 4; quarter 2 (5, 5), product 4: demand quarters. Quarter 3 (1, 5), deviations −2, +2, product −4; quarter 4 (5, 1), product −4: supply quarters. (6) The products add up to 4 + 4 − 4 − 4 = 0, so the covariance and ρ are 0: a square of dots, even though every demand quarter moved output. (7) Pause and predict: add four demand quarters, two at (5, 5) and two at (1, 1). Does ρ turn positive, negative or stay 0? (8) Positive: Σd² = 6 × 4 = 24 and Σs² = 2 × 4 = 8, so ρ = (Σd² − Σs²)/(Σd² + Σs²) = (24 − 8)/(24 + 8) = 16/32 = 0.5. (9) The long run: do permanent changes in money or inflation change output? The studies disagree: no effect (Kormendi–Meguire, Geweke and others), a negative inflation–growth link (Barro), it depends on the inflation level (Bullard–Keating), a positive inflation–unemployment link (Berentsen–Menzio–Wright). (10) A positive link is the opposite sign of the 1960s menu (negative); the consensus is Taylor's: no long-run trade-off. (11) Now you can answer the puzzle: quarter by quarter demand and supply shocks cancel, so the cloud has no slope, yet each demand quarter moves output. Next: interest rates and inflation.
+</video>
+
+The evidence on money and output (narrated, 3:30; illustrative numbers). Also on the [Lecture 1.2 page](lecture/02-money-output.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 5 in brief
+
+::: {.takeaways}
+- **Theory:** a short-run positive link between inflation and output growth (sticky prices), none in the long run [@lagoa2025, slide 7].
+- **Data:** US quarters 1960:1–2015:4 give a cloud with no slope (Walsh Fig. 1.5, slide 10); across countries McCandless and Weber find no correlation of
+  inflation or money growth with output growth, "not as robust" as money and inflation.
+- **Why:** demand shocks move $\pi$ and $\Delta y$ together, supply shocks oppositely; $\rho = (\sum d^2 - \sum s^2)/(\sum d^2 + \sum s^2) = 2w - 1$. Four quarters
+  (1,1), (5,5), (1,5), (5,1) give $\rho = 0$; with $\sum d^2 = 24$, $\sum s^2 = 8$, $\rho = 0.5$. No slope is not "no effect".
+- **Long run:** mixed studies (no effect, positive, negative; level vs growth shocks); Berentsen–Menzio–Wright find a positive inflation–unemployment link. The
+  consensus (Taylor, slide 8): no long-run trade-off.
+:::
+
+*Sources:* the Lecture 1 slides [@lagoa2025, slides 7, 8, 10]; @walsh2017 [ch. 1, pp. 6–8]; @mccandless1995; @mankiw2013 [ch. 10, pp. 273, 295–297].
+All numbers in 5.2 are illustrative, computed by hand and checked with Python.
+
+:::::
+
+::::: {.step}
+## 6. Interest rates and inflation {#fisher}
+
+Slide 5 sets the goal of Part 1: "revise the empirical evidence on money, nominal interest rate, inflation and output" [@lagoa2025, slide 5].
+Money, inflation and output are done; this section adds the **nominal interest rate**. @walsh2017 [ch. 1, p. 4] opens the topic with one claim: "models in
+monetary economics imply that nominal interest rates and inflation should tend to move together one-to-one". We build that claim (6.1), look at the
+evidence (6.2), and then see what a rise in money does to the interest rate in the short and in the long run (6.3).
+
+### 6.1 Nominal and real: the Fisher equation {#fisher-eq}
+
+::: {.mcq answer="2" data-kind="Predict"}
+You deposit your savings at **8%** interest. Over the year, prices rise by **5%**. By about how much has what you can **buy** increased?
+
+- 8%: that is the interest the bank pays
+- About 3%: the interest minus the rise in prices
+- 13%: the interest plus the rise in prices
+- 0%: when prices rise, savings are worth nothing
+
+::: {.explain}
+Your account holds 8% more euros, but each euro buys about 5% less, so your purchasing power rises by about 3% [@mankiw2013, ch. 5, p. 110]. The 8% is the
+**nominal** rate, the 3% the **real** rate. The rest of 6.1 makes this exact.
+:::
+:::
+
+::: {.callout-note}
+## Basics: nominal and real interest rates
+
+The **nominal interest rate** $i$ is the return measured in money: "if your savings account pays you \$3 per year for every \$100 you have on balance,
+the nominal interest rate on your savings account is three percent" [@chugh2015, ch. 4, p. 53]. But "it is goods (i.e., consumption) that individuals ultimately care about and not the dollars in their pockets or bank accounts", so economists also use the **real interest rate** $r$, "a return that is measured in terms of goods rather than in terms of dollars"
+[@chugh2015, ch. 4, p. 54]. Mankiw: the nominal rate is what the bank pays, and "the increase in your purchasing power is called the real interest rate"
+[@mankiw2013, ch. 5, p. 110].
+
+**A tiny example** (Chugh's textbook loan, p. 54). You borrow €500 to buy 5 books at €100 each, and repay 10% interest: €550. If prices did not move, €550 buys
+5.5 books: you repay 10% more *books*, so $r = 10\%$. If the price of a book rose to €110 (10% inflation), €550 buys only 5 books: you repay no more books than you borrowed,
+so $r = 0\%$. Same nominal rate $i = 10\%$, two different real rates.
+:::
+
+Write $\pi$ for the inflation rate over the loan's life (topic 1.1, [section 2](01-money-inflation.qmd#measuring)). One euro lent becomes $1 + i$ euros; one unit of goods
+lent becomes $1 + r$ units of goods. A unit of goods costs one euro today and $1 + \pi$ euros next year, so the money repaid must buy $1 + r$ units:
+$1 + i = (1 + r)(1 + \pi)$. This is the **exact Fisher equation** [@chugh2015, ch. 4, p. 55, eq. 2]:
+
+$$
+1 + i = (1 + r)(1 + \pi)
+$$ {#eq-fisher-exact}
+
+Multiply out the right side: $1 + i = 1 + r + \pi + r\pi$. The cross term $r\pi$ is a product of two small numbers: with $r = 0.02$ and $\pi = 0.02$ it is
+$0.0004$, "essentially zero" [@chugh2015, ch. 4, p. 55]. Drop it, cancel the 1s, and you get the **Fisher equation** [@mankiw2013, ch. 5, pp. 110–111;
+@lagoa2025, slide 28]:
+
+$$
+i \approx r + \pi \qquad\Longleftrightarrow\qquad r \approx i - \pi
+$$ {#eq-fisher}
+
+[$i$: the nominal interest rate. $r$: the real interest rate. $\pi$: inflation. Read it as: the nominal rate pays you for waiting ($r$) **and** compensates you for the euros
+losing value ($\pi$).]{.small}
+
+**Minimal example** (Mankiw's 8% deposit, [@mankiw2013, ch. 5, p. 110]; the exact column is ours).
+
+| $\pi$ | $r \approx i - \pi$ | $r$ exact |
+|---|---|---|
+| 0% | 8% | 8.00% |
+| 5% | 3% | 2.86% |
+| 10% | −2% | −1.82% |
+
+[Nominal rate $i = 8\%$ in every row. Approximate: $r \approx i - \pi$. Exact: $r = (1+i)/(1+\pi) - 1$, e.g. $1.08/1.05 - 1 = 0.0286$. Mankiw notes the approximation is
+reasonable "as long as $r$, $i$ and $\pi$ are relatively small (say, less than 20 percent per year)" [@mankiw2013, ch. 5, p. 110, n. 3].]{.small}
+
+**Expected inflation.** When a loan is signed, nobody knows the inflation that will occur. The nominal rate can only adjust to **expected** inflation $\pi^e$
+(the idea of topic 1.2, [section 3.1](#pc-derive)), so the equation is really [@mankiw2013, ch. 5, p. 113]
+
+$$
+i = r + \pi^e
+$$ {#eq-fisher-ex-ante}
+
+with $r$ the **ex ante** real rate (the one expected when the loan is made, $i - \pi^e$). The rate actually earned, the **ex post** real rate, is $i - \pi$, and it
+differs from $r$ whenever inflation surprises: lend at $i = 4\%$ expecting $\pi^e = 2\%$ (so $r = 2\%$); if inflation comes in at 5%, the ex post real rate is
+$4 - 5 = -1\%$. Slide 28 writes the same thing as $r + \pi^e = i$ [@lagoa2025, slide 28].
+
+**Money, inflation and the interest rate.** Topic 1.1 gave $\pi = \mu - g$ ([section 5.3](01-money-inflation.qmd#qty-theory)): inflation is money growth
+$\mu$ minus real growth $g$. Mankiw puts it together: "an increase in the rate of money growth of 1 percent causes a 1 percent increase in the rate of
+inflation", which "in turn causes a 1 percent increase in the nominal interest rate"; the one-for-one link between inflation and the nominal rate is the
+**Fisher effect** [@mankiw2013, ch. 5, p. 111].
+
+| $\mu$ | $g$ | $\pi = \mu - g$ | $r$ | $i = r + \pi$ |
+|---|---|---|---|---|
+| 5 | 3 | 2 | 2 | 4 |
+| 8 | 3 | 5 | 2 | 7 |
+
+[Illustrative numbers, in % a year. $g$ and $r$ are unchanged (real things); money growth up by 3 raises inflation by 3 and the nominal rate by 3. Rule: $\Delta i = \Delta\mu$ when
+$g$ and $r$ do not move.]{.small}
+
+| Math | Economics |
+|---|---|
+| $i$ | the nominal rate: what the bank pays, in euros |
+| $r$ | the real rate: what the euros buy, in goods; set by saving and investment, not by money |
+| $\pi$ or $\pi^e$ | actual or expected inflation; the nominal rate can only follow the expected one |
+| $\Delta i = \Delta\mu$ | the Fisher effect: permanent money growth feeds one-for-one into the nominal rate |
+
+::: {.numq answer="7" tol="0.01"}
+Real growth is $g = 3$, the real interest rate is $r = 2$, and money growth is $\mu = 8$ (all in % a year). What is the nominal interest rate? (Inflation first, $\pi = \mu - g$ from [topic 1.1, section 5.3](01-money-inflation.qmd#qty-theory), then @eq-fisher.)
+
+::: {.explain}
+$\pi = \mu - g = 8 - 3 = 5$, then $i = r + \pi = 2 + 5 = 7$. (Table above, second row.)
+:::
+:::
+
+::: {.numq answer="1" tol="0.01"}
+A bank lends at $i = 6\%$, expecting $\pi^e = 2\%$. Inflation turns out to be $\pi = 5\%$. What is the **ex post** real rate, in %?
+
+::: {.explain}
+Ex post: $i - \pi = 6 - 5 = 1$. The lender expected $6 - 2 = 4\%$ ex ante and got 1%: inflation above expectations transfers from lender to borrower.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "a high nominal rate means tight money"
+
+In 1970s-style high inflation, $i = 12\%$ looks expensive. But with $\pi = 12\%$ the real rate is $12 - 12 \approx 0$: borrowers repay in euros worth less, so credit
+is not dear at all. Judge the stance by the **real** rate $i - \pi^e$, not by $i$. And in the long run $i$ is high **because** inflation is high (@eq-fisher),
+which is why the correlation in 6.2 is not a surprise.
+:::
+:::::
+
+::::: {.step}
+### 6.2 What the data show {#fisher-data}
+
+If the real rate $r$ is roughly constant and inflation moves, @eq-fisher says the points $(\pi, i)$ lie on a **45° line with intercept $r$**.
+
+**Minimal example** (illustrative, five countries; $\pi$ as in the five countries of the topic 1.1 clip ([section 7.3](01-money-inflation.qmd#mw-spread): $\pi$ = 1, 3, 2, 5, 9)).
+
+| Country | $\pi$ | $i$ | $2 + \pi$ | $i - \pi$ |
+|---|---|---|---|---|
+| A | 1 | 3 | 3 | 2 |
+| B | 3 | 5 | 5 | 2 |
+| C | 2 | 4 | 4 | 2 |
+| D | 5 | 8 | 7 | 3 |
+| E | 9 | 10 | 11 | 1 |
+| mean | 4 | 6 | 6 | 2 |
+
+[Illustrative averages, % a year. Column 4 is the Fisher line with $r = 2$ (@eq-fisher). The mean of $i - \pi$ is the average real rate: $\bar i - \bar\pi = 6 - 4 = 2$.]{.small}
+
+Every country's real rate $i - \pi$ is within a point of 2, and the mean is exactly 2. With the tools of topic 1.1: the deviations from the means are $-3, -1, -2, 1, 5$ for $\pi$ and
+$-3, -1, -2, 2, 4$ for $i$, so $\sum\text{products} = 9 + 1 + 4 + 2 + 20 = 36$ and $\sum(\pi - \bar\pi)^2 = 40$. The least-squares slope is $36/40 = 0.9$
+([topic 1.1, section 9.1](01-money-inflation.qmd#slope)), close to 1, and the correlation is $36/\sqrt{40 \times 34} = 0.98$.
+
+**Walsh's two figures.** Federal funds rate against inflation (GDP deflator), US, his Figures 1.3 and 1.4 [@walsh2017, ch. 1, pp. 4–6]:
+
+- **1960:1–2015:4 (Fig. 1.3).** "A strong positive relationship between this interest rate and inflation shows up in both the quarterly and the smoothed data."
+  The solid line is the 45° line with intercept 2%, "to adjust for the average real interest rate", and "the regression line is essentially on top of this 45° degree line"
+  [@walsh2017, ch. 1, pp. 4–5].
+- **1985:1–2015:4 (Fig. 1.4)**, the Great Moderation plus the Great Recession. The upper-panel correlation "is much weaker", and the regression line in the filtered
+  data has a slope **greater than one**. If the line reflects how the central bank reacts to inflation, Walsh reads this as the Fed raising the funds rate more than one-for-one
+  when inflation rises [@walsh2017, ch. 1, pp. 4–6].
+
+Slope above 1 is **not** the Fisher effect any more: it is policy. The funds rate is chosen by the central bank, so in this period the line shows how the Fed reacts to inflation
+(the Taylor-rule idea of the New Keynesian model; [topic 1.1, section 10](01-money-inflation.qmd#causality) made the same point for money).
+
+@fig-fisher-sim draws 80 simulated quarters. Move the real rate (intercept), the slope $\psi$ and the noise.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rbar = Inputs.range([0, 4], {value: 2, step: 0.25, label: "Real rate r̄ (%)"})
+viewof psiF = Inputs.range([0, 2], {value: 1, step: 0.1, label: "Slope ψ (1 = Fisher)"})
+viewof sdF = Inputs.range([0, 2], {value: 0.7, step: 0.1, label: "Noise in i (sd, points)"})
+fishBase = {
+  const u = rng(21), z = randn(u);
+  return d3.range(80).map(() => ({p: 3 + 1.8 * z(), e: z()}));
+}
+fishCloud = fishBase.map(q => ({pi: q.p, i: rbar + psiF * q.p + sdF * q.e}))
+fishFit = {
+  const n = fishCloud.length, mx = d3.mean(fishCloud, d => d.pi), my = d3.mean(fishCloud, d => d.i);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (const d of fishCloud) { sxy += (d.pi - mx) * (d.i - my); sxx += (d.pi - mx) ** 2; syy += (d.i - my) ** 2; }
+  return {slope: sxy / sxx, icpt: my - sxy / sxx * mx, rho: sxy / Math.sqrt(sxx * syy)};
+}
+md`Fitted slope **${fishFit.slope.toFixed(2)}** · intercept **${fishFit.icpt.toFixed(2)}** · correlation **${fishFit.rho.toFixed(2)}** (80 simulated quarters)`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-fisher-sim
+//| fig-cap: "80 simulated quarters (not real data): inflation π (horizontal) and the nominal interest rate i (vertical). Grey: the Fisher line i = r̄ + π (slope 1). Green: the least-squares line. With ψ = 1 the green line sits on the grey one; with ψ above 1 (a central bank that reacts strongly to inflation) it is steeper, as in Walsh's Fig. 1.4."
+Plot.plot({
+  width: 560, height: 340, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "Inflation π (%) →", domain: [-3, 9]}, y: {label: "↑ Nominal rate i (%)", domain: [-2, 14]},
+  marks: [
+    Plot.dot(fishCloud, {x: "pi", y: "i", fill: "#4c6ef5", r: 3.5, fillOpacity: 0.7}),
+    Plot.line([[-3, rbar - 3], [9, rbar + 9]], {stroke: "#868e96", strokeDasharray: "5 4", strokeWidth: 2}),
+    Plot.linearRegressionY(fishCloud, {x: "pi", y: "i", stroke: "#2f9e44", ci: 0})
+  ]
+})
+```
+:::
+
+With $\psi = 1$ and noise 0.7 the fitted slope is 0.93, the intercept 2.17 and the correlation 0.94: the green line sits almost on the Fisher line ($\bar r = 2$). Set the noise to 0 and the fit is exact; set $\psi = 1.5$ and the slope follows it.
+
+::: {.mcq answer="3"}
+In 1985–2015 the funds rate on inflation has a regression slope clearly **above** 1. What is the natural reading?
+
+- The real interest rate fell steadily during the period
+- Expected inflation was above actual inflation
+- The Fed raised the funds rate by more than the rise in inflation, so the line reflects policy and not only the Fisher effect
+- Inflation caused the funds rate to fall
+
+::: {.explain}
+A pure Fisher relationship has slope 1. A slope above 1 means the nominal rate rose by more than inflation did, so the **real** rate rose with inflation:
+that is the signature of a central bank that "increased the funds rate more than one-for-one" [@walsh2017, ch. 1, p. 6]. Only the third option says this.
+:::
+:::
+
+**The long-run, cross-country evidence.** The Fisher equation says average nominal rates should follow average inflation, and (topic 1.1) average inflation follows average
+money growth, so nominal rates should also follow money growth [@walsh2017, ch. 1, p. 7]. @walsh2017 [ch. 1, pp. 7–8] reports that Monnet and Weber (2001), using annual average rates for
+**31 countries, 1961–1998**, found a correlation of **0.87** between money growth and long-term interest rates: 0.70 for developed countries, 0.84 for developing
+ones (0.66 without Venezuela), "consistent with the Fisher equation". Mankiw's two correlations are similar: 0.77 for the US over time (Fig. 5-3, three-month Treasury
+bills against CPI inflation since 1954) and 0.76 across almost 100 countries in 2000–2010 (Fig. 5-4) [@mankiw2013, ch. 5, pp. 111–112].
+
+One warning from history: in late-nineteenth- and early-twentieth-century data "high nominal interest rates did not accompany high inflation", which "puzzled Irving
+Fisher" himself, who suggested inflation "caught merchants napping" [@mankiw2013, ch. 5, p. 113]. The theory is about **expected** inflation; when expectations lag,
+the link in the data is weaker.
+
+::: {.numq answer="2" tol="0.01"}
+In the five-country table, what is the average real interest rate $\bar i - \bar\pi$, in %?
+
+::: {.explain}
+$\bar i = (3 + 5 + 4 + 8 + 10)/5 = 6$ and $\bar\pi = (1 + 3 + 2 + 5 + 9)/5 = 4$, so $\bar i - \bar\pi = 2$. This is the intercept of the Fisher line, and Walsh's figure uses the same 2%.
+:::
+:::
+
+::: {.numq answer="0.9" tol="0.01"}
+In the same table, $\sum(\pi - \bar\pi)(i - \bar i) = 36$ and $\sum(\pi - \bar\pi)^2 = 40$. What is the least-squares slope of $i$ on $\pi$?
+
+::: {.explain}
+Slope $= 36/40 = 0.9$ ([topic 1.1, section 9.1](01-money-inflation.qmd#slope)): close to the Fisher slope of 1.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.3 Money and the interest rate: liquidity and Fisher effects {#liquidity}
+
+So far money raised the nominal rate. Slide 28 states the other half: the **liquidity effect** and the **Fisher effect** of a rise in the money supply
+[@lagoa2025, slide 28].
+
+- **Short run, prices fixed: the liquidity effect.** Money market equilibrium requires real money supply to equal real money demand,
+  $M/P = L(i, Y)$, where demand $L$ **falls** when $i$ rises [@lagoa2025, slide 28]. Why falls? Money pays zero interest while bonds pay $i$ (the household in the 2018 exam
+  holds both), so the higher $i$ is, the more it costs to hold money. Now raise $M$ with $P$ fixed: people hold more real money than they want, so they buy bonds, bond
+  prices rise and **$i$ falls**, until demand has grown to meet supply. "An increase in money supply, decreases nominal interest rate to maintain equilibrium in the
+  money market" [@lagoa2025, slide 28].
+- **Long run: the Fisher effect.** If money **growth** has risen for good, inflation and expected inflation rise ($\pi = \mu - g$, topic 1.1), and $r + \pi^e = i$ pushes the nominal
+  rate up one-for-one while "does not change the real interest rate, only changes expected inflation" [@lagoa2025, slide 28].
+
+| When | $i$ | Why |
+|---|---|---|
+| Before | 4 | $r = 2$, $\pi^e = 2$ |
+| Impact (prices fixed) | 3 | liquidity effect: more real money, bonds bid up, $i$ falls by 1 |
+| Long run ($\mu$ 5 → 8) | 7 | Fisher effect: $\pi^e$ rises by 3, $r$ unchanged, $i = 2 + 5$ |
+
+[Illustrative numbers, % a year. The first and last rows are the table of 6.1; the dip on impact (−1) is invented to show the sign. The two effects work in **opposite directions**
+and at different horizons, so the sign of money's effect on $i$ depends on how long you wait.]{.small}
+
+::: {.mcq answer="2"}
+The central bank raises the **growth rate** of money permanently. Which describes the nominal interest rate after several years?
+
+- Lower than before: more money lowers the cost of borrowing
+- Higher than before, by about the rise in inflation, with the real rate unchanged
+- Unchanged: money is neutral
+- Higher than before by more than the rise in inflation, because money is more plentiful
+
+::: {.explain}
+After several years expectations have caught up (topic 1.2, section 4): $i = r + \pi^e$ with $r$ unchanged, so $i$ rises one-for-one with expected inflation: the Fisher effect.
+The first option is the short-run liquidity effect, which fades as prices adjust.
+:::
+:::
+
+@fig-fisher-clip works through the section with the clip's numbers: Mankiw's 8% deposit, the table $\mu$ 5 → 8, the evidence, and liquidity versus Fisher.
+
+::: {#fig-fisher-clip}
+<video controls playsinline preload="metadata" poster="../../media/t12-fisher-poster.jpg" src="../../media/t12-fisher.mp4">
+Your browser cannot play this video. Narrated clip (4:16), illustrative numbers; the clouds are simulated. Transcript, step by step: (1) Puzzle: you deposit savings at 8% and prices rise 5%. How much richer are you, in what you can buy? And if money growth rises by 3 points, what happens to the interest rate? (2) A loaf story: €100 buys 100 loaves at €1. A year later you hold €108 and a loaf costs €1.05: 108 ÷ 1.05 = 102.86 loaves, 2.86% more bread, not 8%. (3) The exact rule: 1 + i = (1 + r)(1 + π). Here 1.08 = (1 + r) × 1.05, so 1 + r = 1.0286 and r = 2.86%. (4) For small rates, multiply out and drop the cross term rπ: i ≈ r + π, the Fisher equation. At i = 8%: π = 0 gives r = 8 (exact 8.00); π = 5 gives about 3 (exact 2.86); π = 10 gives about −2 (exact −1.82). (5) Pause and predict: g = 3, r = 2, money growth μ = 5, so π = 2 and i = 4. Money growth rises for good to 8: what happens to i? (6) Tempting: i stays 4 because r has not changed? Then lenders earn 4 − 5 = −1. Instead π = μ − g = 8 − 3 = 5 and i = 2 + 5 = 7: money growth up 3, i up 3, the Fisher effect. (7) The lender sets the rate before inflation is known: at i = 4 she expected π = 2 (expected real rate 2); if π turns out 5, the real rate earned is 4 − 5 = −1. The rate follows expected inflation. (8) The data, a simulated cloud in the style of Walsh Fig. 1.3 (US funds rate against inflation, 1960:1–2015:4): the dots follow the 45° line shifted up by 2, the average real rate, and the fitted line sits on top of it. (9) After 1985 (Fig. 1.4 style): a weaker correlation and a slope above 1, because the Fed raised the funds rate by more than the rise in inflation: policy, not just the Fisher effect. (10) Across countries: Monnet and Weber, 31 countries, 1961–98, correlation of money growth with long-term interest rates 0.87; developed countries 0.70, developing 0.84; Mankiw finds 0.77 and 0.76. (11) Slide 28: in the short run, with prices fixed, more money lowers i (liquidity effect); in the long run higher money growth raises expected inflation and i climbs (Fisher effect): 4, then 3, then 7. (12) Now you can answer the puzzle: 8% with 5% inflation is about 3% real, and 3 points more money growth means 3 points more nominal interest, the real rate unchanged. Next: the exam link, then timing and causality.
+</video>
+
+Interest rates and inflation (narrated; illustrative numbers). Also on the [Lecture 1.2 page](lecture/02-money-output.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 6 in brief
+
+::: {.takeaways}
+- **Fisher equation:** $1 + i = (1 + r)(1 + \pi)$, so $i \approx r + \pi$ (drop $r\pi$); nominal = real + inflation. Ex ante: $i = r + \pi^e$; ex post real rate $i - \pi$.
+  With $i = 8$: $\pi = 0, 5, 10$ gives $r \approx 8, 3, -2$ (exact 8.00, 2.86, −1.82).
+- **Fisher effect:** $\Delta\mu = 3$ with $g$, $r$ fixed: $\pi$ 2 → 5 and $i$ 4 → 7.
+- **Data:** 1960–2015 the funds rate lies on a 45° line with intercept 2 (Walsh Fig. 1.3); in 1985–2015 correlation is weaker and the slope exceeds 1 (policy reaction, Fig. 1.4);
+  across 31 countries money growth and long-term rates correlate 0.87 (Monnet–Weber).
+- **Liquidity vs Fisher:** in the short run (prices fixed) more money lowers $i$; in the long run higher money growth raises $i$ one-for-one with expected inflation (slide 28).
+:::
+
+*Sources:* the Lecture 1 slides [@lagoa2025, slides 5, 28]; @walsh2017 [ch. 1, pp. 4–8]; @mankiw2013 [ch. 5, pp. 110–113]; @chugh2015 [ch. 4, pp. 53–55]. Numbers in 6.1–6.3
+are illustrative, computed by hand and checked with Python.
+:::::
+
+::::: {.step}
+## 7. Exam link and summary of topic 1.2 {#exam}
+
+::: {.examlink}
+**Exercises 2018, topic 1:** "Explain the liquidity and Fisher effects of money supply" [@lagoa2025, slide 28]. The slides' Phillips-curve and
+vertical-curve results of sections 3–4 are the theory behind the first part of the same exercise sheet and the 2018 exam's short-run versus long-run questions.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+1. **Set-up.** Money market equilibrium: $M/P = L(i, Y)$, with $L$ decreasing in $i$ (money pays 0, bonds pay $i$).
+2. **Liquidity effect (short run, $P$ fixed).** $M \uparrow$ with $P$ fixed: real money supply rises. To restore equilibrium, money demand must rise, which needs a **lower $i$**.
+   Agents use the extra money to buy bonds, bid up bond prices and push $i$ down. Result: $i \downarrow$.
+3. **Fisher effect (long run).** A permanent rise in the **growth rate** of money raises $\pi = \mu - g$ and therefore $\pi^e$. By $i = r + \pi^e$ with $r$ fixed by real factors, $i \uparrow$ one-for-one.
+   Result: $\Delta i = \Delta\mu$ (when $g$ is constant).
+4. **Combine.** The effects have opposite signs and different horizons: $i$ first falls, then rises above its original level. Example: 4 → 3 → 7 (money growth 5 → 8, $g = 3$, $r = 2$).
+:::
+
+**Topic 1.2 in one view.**
+
+::: {.takeaways}
+- **Short run:** sticky prices make aggregate supply slope upward: extra money raises output and prices (a 5% rise: 3 into output, 2 into prices with $s = 0.6$), and the gap fades (3, 1.8, 1.08, …).
+- **Phillips curve:** $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$: expected inflation, demand-pull ($\lambda x$), cost-push ($\varepsilon^s$); in unemployment, a downward curve with slope $-2\lambda$.
+- **Long run:** once expectations catch up ($\pi^e = \pi$), $x = 0$ at any inflation: the long-run Phillips curve is vertical; $\Delta\mu$ buys only inflation (Taylor: no long-run trade-off).
+- **Evidence:** the money–output cloud has no slope because demand and supply shocks cancel ($\rho = 2w - 1$), not because money is powerless.
+- **Interest rates:** $i = r + \pi^e$; money growth raises $i$ one-for-one in the long run (Fisher), but lowers it first (liquidity).
+:::
+
+*Sources for section 7:* @lagoa2025 [slides 7–10, 28]; the 2018 exercise sheet (topic 1 questions; course material, not a book).
+
+*Next: [1.3 Timing and Granger causality](03-granger.qmd): who moves first, money or output, and what that proves.*
+
 ## References
 
 ::: {#refs}
 :::
-
-*Next: section 4, why the long-run Phillips curve is vertical (being built).*
 :::::

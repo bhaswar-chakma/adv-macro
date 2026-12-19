@@ -563,3 +563,855 @@ class Phillips(Lesson):
         self.until("Two"); self.play(FadeIn(pay[1][5:]), run_time=0.5); self.point(pay[1][10], inputs=[pay[1][6], pay[1][7], pay[1][8]])
         self.until("Next"); self.unpoint(); self.play(FadeIn(nxt), run_time=0.5)
         self.hold(1.0)
+
+
+class Vertical(Lesson):
+    """C3 (note §4, lab lesson 4 Watch screen, lecture 1.2 clip 3). Illustrative. λ = 2/3, π₀ = 2, gap held at x = 3:
+    adaptive expectations πᵉₜ = πₜ₋₁ → π = 4, 6, 8, 10 (π_t = 2 + 2t); gap 0 keeps π at 10. Long run πᵉ = π → x = 0 at any π
+    (points 2, 6, 10). Slide 9: AD π = μ + ΔlnV − Δy (slope −1), AS vertical at g = 3; μ = 5, ΔlnV = 0 → π = 2; μ = 8 → π = 5.
+    The lab's tasks use other numbers; its Watch question asks the boom's inflation after 5 years, 12 (the clip stops at 4 years)."""
+    TITLE = "Why the long-run Phillips curve is vertical"
+    REF = "1.2 c3"
+    STEPS = [
+        "Puzzle: output held 3% above natural. Inflation in years 1, 2, 3?",
+        "Adaptive expectations: πᵉ = last year's π, so π = π₋₁ + λx.",
+        "Tempting: year 1 is 4, so it stays at 4? No: year 2 is 6.",
+        "Fill the table: 4, 6, 8, 10. Inflation accelerates.",
+        "The curve shifts up 2 each year; the economy rides it up.",
+        "Pause: π has reached 10. Which gap stops it rising?",
+        "Gap 0: π stays at 10. Not accelerating, not back at 2.",
+        "Long run: expectations right (πᵉ = π), so x = 0.",
+        "At any inflation rate x = 0: the long-run curve is vertical.",
+        "Slide 9 in growth rates: AD slopes down, AS vertical at g.",
+        "Money growth 5 → 8: AD up 3, π 2 → 5, output growth stays 3.",
+        "Now you can say why there is no long-run menu.",
+    ]
+    SAY = [
+        "Here's a puzzle. Last year inflation was two percent. Now the central bank keeps output three percent above its natural "
+        "level, every year. What happens to inflation in year one, year two, year three?",
+        "Last clip, expected inflation was given. Now we need a rule for it. The simplest rule: people expect this year's inflation "
+        "to equal last year's. Put that into the Phillips curve, and inflation equals last year's inflation, plus lambda times the gap.",
+        "A tempting answer. In year one, inflation is two plus two: four. So it settles at four? No. Next year people expect four, "
+        "and the same boom adds two again: six.",
+        "So fill the table. Year one: expected two, the boom adds two: four. Year two: expected four, plus two: six. Year three: "
+        "eight. Year four: ten. Inflation keeps accelerating.",
+        "Draw it, with the gap across. Each year the short run curve shifts up by two, and the economy, held at a gap of three, "
+        "rides it upward.",
+        "Now pause and predict. Inflation has reached ten. What output gap would stop it rising any further? "
+        "Think for three seconds.",
+        "A gap of zero. Then lambda times the gap is zero, and inflation equals last year's: ten, year after year. "
+        "It stops accelerating, but it doesn't go back to two.",
+        "Now the long run. Expectations have caught up, so expected inflation equals actual inflation. Put that into the Phillips "
+        "curve: inflation equals inflation, plus lambda times the gap. Inflation cancels from both sides, and the gap is zero. "
+        "Whatever the inflation rate.",
+        "So plot the long run points: inflation two, six and ten, each with a gap of zero. They line up on a vertical line. "
+        "That is the long run Phillips curve: any inflation rate, the same output, the same unemployment.",
+        "Slide nine draws the same idea in growth rates. Topic one point one gave us: money growth plus velocity growth equals "
+        "inflation plus output growth. So demand slopes down: inflation equals mew, plus velocity growth, minus output growth. "
+        "Take money growth five, velocity growth zero. Supply is vertical at natural growth, which is three. They meet at inflation two.",
+        "Now raise money growth from five to eight. Demand shifts up by three. Supply is vertical, so output growth stays at three, "
+        "and inflation rises from two to five. More money growth only buys more inflation.",
+        "Now you can answer the puzzle. Hold output above natural, and inflation doesn't settle: it climbs two points every year. "
+        "Only a zero gap stops it, and in the long run any inflation rate comes with the same output. That is Taylor's summary: "
+        "no long run trade off. Next: what does the data say?",
+    ]
+
+    def construct(self):
+        self.begin()
+        lam = 2 / 3
+        assert [round(2 + 2 * t, 9) for t in (1, 2, 3, 4)] == [4, 6, 8, 10] and round(lam * 3, 9) == 2
+        assert 5 + 0 - 3 == 2 and 8 + 0 - 3 == 5
+        BLUE, ORANGE = ACCENT, WARM
+        pe_line = lambda sc, pe, x0=-4, x1=4: Line(sc(x0, pe + lam * x0), sc(x1, pe + lam * x1))  # noqa: E731
+        LEFT_C = np.array([-3.55, 1.45, 0])
+        RC = np.array([3.3, -0.85, 0])
+
+        # ---- 1. puzzle ----
+        big = VGroup(T("Last year: inflation 2%", 38),
+                     T("Output 3% above natural, every year", 38),
+                     T("Inflation in years 1, 2, 3 = ?", 40, WARM)).arrange(DOWN, buff=0.45).move_to(DOWN * 0.4)
+        self.play(*self.step(1), run_time=0.6)
+        self.until("Last"); self.play(FadeIn(big[0]), run_time=0.4)
+        self.until("output"); self.play(FadeIn(big[1]), run_time=0.4)
+        self.until("What"); self.play(FadeIn(big[2]), run_time=0.4)
+        self.hold()
+
+        # ---- 2. adaptive expectations ----
+        bg = RoundedRectangle(width=6.5, height=2.2, corner_radius=0.12, fill_color=PANEL, fill_opacity=1,
+                              stroke_color=SOFT, stroke_width=1.5).move_to(LEFT_C + np.array([0, -0.15, 0])).set_z_index(-1)
+        head = T("Phillips curve (clip 2)", 22, SOFT).move_to(bg.get_corner(UL) + np.array([0.25, -0.3, 0]), aligned_edge=LEFT)
+        EQ_C = LEFT_C + np.array([0, 0.0, 0])
+        q1 = M(r"\pi_t", "=", r"\pi^e_t", r"+\lambda x_t", size=48).move_to(EQ_C)
+        rule = M(r"\pi^e_t", "=", r"\pi_{t-1}", size=40, color=WARM).move_to(LEFT_C + np.array([0, -0.75, 0]))
+        rname = T("adaptive expectations", 20, WARM).next_to(rule, RIGHT, buff=0.35)
+        VGroup(rule, rname).move_to(LEFT_C + np.array([0, -0.75, 0]))   # centred inside the card
+        self.play(*self.step(2), FadeOut(big), run_time=0.4)
+        self.until("Last"); self.play(FadeIn(bg), FadeIn(head), FadeIn(q1), run_time=0.5); self.point(q1[2])
+        self.until("rule", 2); self.play(FadeIn(rule), FadeIn(rname), run_time=0.4); self.point(rule)
+        self.until("Put"); self.unpoint()
+        q2 = M(r"\pi_t", "=", r"\pi_{t-1}", r"+\lambda x_t", size=48).move_to(EQ_C)
+        self.play(TransformMatchingTex(q1, q2), run_time=0.9)
+        self.until("lambda"); self.point(q2[3])
+        self.hold()
+
+        # ---- 3. wrong answer first ----
+        self.unpoint()
+        self.play(*self.step(3), run_time=0.3)
+        R = np.array([3.3, 0.9, 0])
+        r1 = M(r"\text{year 1: }", "2", "+", "2", "=", "4", size=44).move_to(R)
+        s1 = T("so it settles at 4 ?", 32, WARM).next_to(r1, DOWN, buff=0.4)
+        r2 = M(r"\text{year 2: }", "4", "+", "2", "=", "6", size=44).next_to(s1, DOWN, buff=0.5).align_to(r1, LEFT)
+        self.until("tempting"); self.play(FadeIn(r1), run_time=0.4)
+        self.until("four"); self.point(r1[5], inputs=[r1[1], r1[3]])
+        self.until("settles"); self.unpoint(); self.play(FadeIn(s1), run_time=0.4)
+        cross = T("✗", 40, BAD).next_to(s1, RIGHT, buff=0.25)
+        self.until("No"); self.play(FadeIn(cross), s1.animate.set_color(SOFT), run_time=0.3)
+        self.until("expect"); self.play(FadeIn(r2[:2]), run_time=0.4); self.point(r2[1], inputs=[r1[5]])
+        self.until("adds"); self.play(FadeIn(r2[2:4]), run_time=0.3)
+        self.until("six"); self.play(FadeIn(r2[4:]), run_time=0.3); self.point(r2[5], inputs=[r2[1], r2[3]])
+        self.hold()
+
+        # ---- 4. the table ----
+        self.unpoint()
+        self.play(*self.step(4), FadeOut(VGroup(r1, s1, cross, r2)), FadeOut(VGroup(bg, head, rule, rname)),
+                  q2.animate.move_to(np.array([-3.55, 1.95, 0])).scale(0.62), run_time=0.5)
+        rows = [["t", r"\pi^e_t", r"\lambda x_t", r"\pi_t"]] + [["", "", "", ""] for _ in range(5)]
+        tb = Table(rows, widths=[1.0, 1.25, 1.25, 1.25], row_h=0.55, size=34, head_size=32)
+        tb.shift(UP * (0.8 - tb.cells[0][0].get_y()) + RIGHT * (-3.55 - tb.get_x()))
+        tnote = T("λ = 2/3, gap x = 3 every year", 20, SOFT).next_to(tb, DOWN, buff=1.05)
+        self.until("fill"); self.play(FadeIn(tb), FadeIn(tnote), run_time=0.5)
+        for r in range(1, 6):
+            tb.put(r, 0, tb.make(r, 0, str(r), SOFT)) if r <= 4 else None
+        self.play(FadeIn(VGroup(*[tb.cells[r][0] for r in range(1, 5)])), run_time=0.3)
+
+        def fill(r, vals, colors=(INK, INK, INK)):
+            cells = [tb.make(r, c + 1, v, colors[c]) for c, v in enumerate(vals)]
+            return cells
+
+        c1 = fill(1, ("2", "2", "4"))
+        self.until("expected"); self.play(FadeIn(c1[0]), run_time=0.3); tb.put(1, 1, c1[0]); self.point(c1[0])
+        self.until("adds"); self.play(FadeIn(c1[1]), run_time=0.3); tb.put(1, 2, c1[1]); self.point(c1[1])
+        self.until("four"); self.play(FadeIn(c1[2]), run_time=0.3); tb.put(1, 3, c1[2]); self.point(c1[2], inputs=[c1[0], c1[1]])
+        c2 = fill(2, ("4", "2", "6"))
+        self.until("expected", 2); self.play(FadeIn(c2[0]), run_time=0.3); tb.put(2, 1, c2[0]); self.point(c2[0], inputs=[c1[2]])
+        self.until("plus"); self.play(FadeIn(c2[1]), run_time=0.3); tb.put(2, 2, c2[1]); self.point(c2[1])
+        self.until("six"); self.play(FadeIn(c2[2]), run_time=0.3); tb.put(2, 3, c2[2]); self.point(c2[2], inputs=[c2[0], c2[1]])
+        c3 = fill(3, ("6", "2", "8"))
+        self.until("eight"); self.play(FadeIn(VGroup(*c3)), run_time=0.4)
+        for i, m in enumerate(c3): tb.put(3, i + 1, m)
+        self.point(c3[2], inputs=[c3[0], c3[1]])
+        c4 = fill(4, ("8", "2", "10"))
+        self.until("ten"); self.play(FadeIn(VGroup(*c4)), run_time=0.4)
+        for i, m in enumerate(c4): tb.put(4, i + 1, m)
+        self.point(c4[2], inputs=[c4[0], c4[1]])
+        self.until("accelerating"); self.unpoint()
+        pibr = self.brace(list(tb.column(3, range(1, 5))), RIGHT, label=T("rising", 22, WARM))
+        self.hold()
+
+        # ---- 5. draw it ----
+        self.play(*self.step(5), FadeOut(pibr), run_time=0.4)
+        sp, sc = panel((-4, 4), (-2, 12), (-4, -2, 0, 2, 4), (0, 2, 4, 6, 8, 10, 12),
+                       "output gap x (log points)", "inflation π (%)", RC, w=5.0, h=4.4)
+        self.until("Draw"); self.play(FadeIn(sp), run_time=0.5)
+        lines, labs = {}, {}
+        cols = {2: SOFT, 4: BLUE, 6: BLUE, 8: BLUE}
+        for pe in (2, 4, 6, 8):
+            lines[pe] = pe_line(sc, pe).set_color(ORANGE if pe == 2 else BLUE).set_stroke(width=4)
+            labs[pe] = T(f"πᵉ = {pe}", 20, ORANGE if pe == 2 else BLUE).next_to(sc(-1.6, pe + lam * -1.6), UL, buff=0.04)
+        self.play(Create(lines[2]), FadeIn(labs[2]), run_time=0.5)
+        self.until("shifts")
+        for pe in (4, 6, 8):
+            self.play(Create(lines[pe]), FadeIn(labs[pe]), run_time=0.5)
+        dots = []
+        d = Dot(sc(3, 4), color=ORANGE, radius=0.1); dots.append(d)
+        self.until("economy"); self.play(FadeIn(d, scale=1.5), run_time=0.3); self.point(d)
+        self.until("three")
+        for yv in (6, 8, 10):
+            d = Dot(sc(3, yv), color=ORANGE, radius=0.1); dots.append(d)
+            self.play(FadeIn(d, scale=1.5), run_time=0.3); self.point(d)
+        self.until("upward"); self.unpoint()
+        climb = Arrow(sc(3.5, 3.6), sc(3.5, 9.6), buff=0, color=ORANGE, stroke_width=4, max_tip_length_to_length_ratio=0.12)
+        self.play(GrowArrow(climb), run_time=0.5)
+        self.hold()
+
+        # ---- 6. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(6), FadeOut(climb), run_time=0.3)
+        q = T("gap x = ?", 28, WARM).next_to(sc(3, 10), LEFT, buff=0.35)
+        self.until("ten"); self.point(dots[3])
+        self.until("What"); self.play(FadeIn(q), run_time=0.3)
+        self.hold(-0.3)
+        self.unpoint()
+        self.countdown(3, where=np.array([-3.55, -3.35, 0]))
+
+        # ---- 7. gap zero ----
+        self.play(*self.step(7), FadeOut(q), run_time=0.3)
+        row5 = [tb.make(5, 0, "5", SOFT), tb.make(5, 1, "10"), tb.make(5, 2, "0", WARM), tb.make(5, 3, "10")]
+        l10 = pe_line(sc, 10, -4, 3).set_color(BLUE).set_stroke(width=4)
+        t10 = T("πᵉ = 10", 20, BLUE).next_to(sc(-1.6, 10 + lam * -1.6), UL, buff=0.04)
+        d0 = Dot(sc(0, 10), color=WARM, radius=0.12)
+        self.until("zero"); self.play(FadeIn(row5[0]), FadeIn(row5[2]), Create(l10), FadeIn(t10), FadeIn(d0, scale=1.5), run_time=0.5)
+        tb.put(5, 0, row5[0]); tb.put(5, 2, row5[2]); self.point(row5[2])
+        self.until("ten"); self.play(FadeIn(row5[1]), FadeIn(row5[3]), run_time=0.3)
+        tb.put(5, 1, row5[1]); tb.put(5, 3, row5[3]); self.point(row5[3], inputs=[row5[1], row5[2]])
+        self.until("two"); self.point(c1[0])
+        self.hold()
+
+        # ---- 8. long run: x = 0 ----
+        self.unpoint()
+        self.play(*self.step(8), FadeOut(Group(tb, tnote, q2, *dots, *lines.values(), *labs.values(), l10, t10, d0, sp)), run_time=0.5)
+        lr = T("long run: πᵉ = π", 28, WARM).move_to(np.array([-3.55, 2.0, 0]))
+        e1 = M(r"\pi_t", "=", r"\pi^e_t", r"+\lambda x_t", size=56).move_to(np.array([0, 0.3, 0]))
+        self.until("Now"); self.play(FadeIn(lr), FadeIn(e1), run_time=0.5)
+        self.until("actual"); self.point(lr)
+        e2 = M(r"\pi_t", "=", r"\pi_t", r"+\lambda x_t", size=56).move_to(e1)
+        self.until("Put"); self.unpoint(); self.play(TransformMatchingTex(e1, e2), run_time=0.9)
+        e3 = M("0", "=", r"\lambda x_t", size=56).move_to(e1)
+        self.until("cancels"); self.play(TransformMatchingTex(e2, e3), run_time=0.9)
+        e4 = M(r"x_t", "=", "0", size=56, color=WARM).move_to(e1)
+        self.until("zero"); self.play(TransformMatchingTex(e3, e4), run_time=0.8); self.point(e4)
+        any_ = T("whatever the inflation rate", 28, SOFT).next_to(e4, DOWN, buff=0.5)
+        self.until("Whatever"); self.play(FadeIn(any_), run_time=0.4)
+        self.hold()
+
+        # ---- 9. vertical ----
+        self.unpoint()
+        self.play(*self.step(9), FadeOut(Group(any_, lr)), e4.animate.scale(0.7).move_to(np.array([-3.55, 1.6, 0])), run_time=0.5)
+        sp2, sc2 = panel((-4, 4), (-2, 12), (-4, -2, 0, 2, 4), (0, 2, 4, 6, 8, 10, 12),
+                         "output gap x (log points)", "inflation π (%)", RC, w=5.0, h=4.4)
+        self.play(FadeIn(sp2), run_time=0.4)
+        grey = []
+        for pe in (2, 6, 10):
+            ln = pe_line(sc2, pe, -4, 3 if pe == 10 else 4).set_color(SOFT).set_stroke(width=3)
+            grey.append(ln)
+        self.play(*[Create(g) for g in grey], run_time=0.6)
+        pts = []
+        for word, pe in (("two", 2), ("six", 6), ("ten", 10)):
+            d = Dot(sc2(0, pe), color=WARM, radius=0.1); pts.append(d)
+            self.until(word); self.play(FadeIn(d, scale=1.5), run_time=0.3); self.point(d)
+        vline = Line(sc2(0, -2), sc2(0, 12), color=BLUE, stroke_width=5)
+        self.until("vertical"); self.unpoint(); self.play(Create(vline), run_time=0.6)
+        vl = T("long-run curve", 22, BLUE).next_to(sc2(0, 11.5), RIGHT, buff=0.4)
+        self.until("That"); self.play(FadeIn(vl), run_time=0.3); self.point(vline)
+        self.hold()
+
+        # ---- 10. slide 9: AD / AS in growth rates ----
+        self.unpoint()
+        self.play(*self.step(10), FadeOut(Group(sp2, vline, vl, e4, *grey, *pts)), run_time=0.5)
+        card_bg = RoundedRectangle(width=6.5, height=2.3, corner_radius=0.12, fill_color=PANEL, fill_opacity=1,
+                                   stroke_color=SOFT, stroke_width=1.5).move_to(np.array([-3.55, 1.0, 0])).set_z_index(-1)
+        ch = T("topic 1.1: quantity equation in growth rates", 20, SOFT).move_to(card_bg.get_corner(UL) + np.array([0.25, -0.3, 0]), aligned_edge=LEFT)
+        qe = M(r"\mu", "+", r"\Delta\ln V", "=", r"\pi", "+", r"\Delta y", size=44).move_to(np.array([-3.55, 1.3, 0]))
+        qd = M(r"\pi", "=", r"\mu", "+", r"\Delta\ln V", "-", r"\Delta y", size=44).move_to(qe)
+        sp3, sc3 = panel((-2, 8), (-4, 10), (-2, 0, 2, 4, 6, 8), (-4, -2, 0, 2, 4, 6, 8, 10),
+                         "output growth Δy (%)", "inflation π (%)", RC, w=5.0, h=4.4)
+        self.until("Slide"); self.play(FadeIn(sp3), run_time=0.4)
+        self.until("Topic"); self.play(FadeIn(card_bg), FadeIn(ch), FadeIn(qe), run_time=0.5); self.point(qe)
+        self.until("So"); self.unpoint(); self.play(TransformMatchingTex(qe, qd), run_time=0.9)
+        ad1 = Line(sc3(-2, 7), sc3(8, -3), color=ORANGE, stroke_width=4)
+        adl = T("AD", 24, ORANGE).next_to(sc3(-1.4, 6.4), UR, buff=0.1)
+        self.until("slopes"); self.play(Create(ad1), FadeIn(adl), run_time=0.7); self.point(ad1)
+        given = T("μ = 5, Δln V = 0, g = 3", 24, WARM).move_to(np.array([-3.55, 0.3, 0]))
+        self.until("five"); self.unpoint(); self.play(FadeIn(given), run_time=0.4); self.point(given)
+        asl = Line(sc3(3, -4), sc3(3, 10), color=BLUE, stroke_width=4)
+        asx = T("AS", 24, BLUE).next_to(sc3(3, 9.4), RIGHT, buff=0.3)
+        self.until("vertical"); self.unpoint(); self.play(Create(asl), FadeIn(asx), run_time=0.6)
+        self.until("three"); self.point(asl)
+        eq1 = Dot(sc3(3, 2), color=WARM, radius=0.12)
+        self.until("meet"); self.unpoint(); self.play(FadeIn(eq1, scale=1.5), run_time=0.3); self.point(eq1)
+        self.hold()
+
+        # ---- 11. raise money growth ----
+        self.unpoint()
+        self.play(*self.step(11), run_time=0.3)
+        ad2 = Line(sc3(-2, 10), sc3(8, 0), color=WARM, stroke_width=4)
+        adl2 = T("μ = 8", 22, WARM).next_to(sc3(6.4, 1.6), UR, buff=0.05)
+        self.until("eight"); self.play(Create(ad2), FadeIn(adl2), run_time=0.7)
+        up = Arrow(sc3(5, 0), sc3(5, 3), buff=0, color=WARM, stroke_width=4, max_tip_length_to_length_ratio=0.25)
+        upl = T("+3", 24, WARM).next_to(up, LEFT, buff=0.1)
+        self.until("shifts"); self.play(GrowArrow(up), FadeIn(upl), run_time=0.5)
+        eq2 = Dot(sc3(3, 5), color=WARM, radius=0.12)
+        calc = M("8", "-", "3", "=", "5", size=40).move_to(np.array([-3.55, -0.5, 0]))
+        self.until("stays"); self.point(asl)
+        self.until("five", 2); self.play(FadeIn(eq2, scale=1.5), FadeIn(calc), run_time=0.4)
+        self.point(calc[4], inputs=[calc[0], calc[2]])
+        self.hold()
+
+        # ---- 12. payoff ----
+        self.unpoint()
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        p1 = VGroup(T("Boom held, adaptive expectations:", 30), M(r"\pi_t", "=", "2", "+", "2t", r"\quad(4,\ 6,\ 8,\ 10,\ \ldots)", size=44)
+                    ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
+        p2 = VGroup(T("Long run:", 30), M(r"x", "=", "0", r"\ \text{at any inflation rate}", size=44)).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
+        tay = T("Taylor (1996), slide 8: no long-run trade-off between inflation and unemployment", 24, SOFT)
+        nxt = T("Next: what does the data say?", 28, SOFT)
+        end = VGroup(p1, p2, tay, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT).move_to(DOWN * 0.3)
+        self.play(FadeIn(p1, shift=UP * 0.1), run_time=0.5)
+        self.until("Only"); self.play(FadeIn(p2, shift=UP * 0.1), run_time=0.5)
+        self.until("Taylor's"); self.play(FadeIn(tay), run_time=0.4)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)
+
+
+class Evidence(Lesson):
+    """C4 (note §5, lab lesson 5 Watch screen, lecture 1.2 clip 4). Illustrative. π − 3 = d + s, Δy − 3 = d − s. Four quarters
+    (π, Δy) = (1,1), (5,5) demand (d = ∓2) and (1,5), (5,1) supply (s = ∓2): products 4, 4, −4, −4, sum 0, ρ = 0.
+    Add (5,5) ×2 and (1,1) ×2: Σd² = 6 × 4 = 24, Σs² = 2 × 4 = 8, ρ = (24 − 8)/(24 + 8) = 16/32 = 0.5.
+    The cloud is simulated (n = 60, seeded), in the style of Walsh Fig. 1.5. Long-run studies from Walsh ch. 1 p. 7.
+    The lab's tasks use other numbers; its Watch question asks ρ for Σd² = 6, Σs² = 18 (−0.5)."""
+    TITLE = "The evidence: why the cloud has no slope"
+    REF = "1.2 c4"
+    STEPS = [
+        "Puzzle: US quarters, 1960–2015. High inflation, high output growth?",
+        "The answer: a cloud with no slope (simulated, like Walsh Fig. 1.5).",
+        "Tempting: no slope, so money does not move output? It doesn't follow.",
+        "Two shocks: demand moves π and Δy together, supply apart.",
+        "Four quarters, averages 3: demand quarters 1–2, supply quarters 3–4.",
+        "The products add up to 0: so ρ = 0, a square of dots.",
+        "Pause: add four demand quarters. Does ρ turn positive?",
+        "ρ = (Σd² − Σs²)/(Σd² + Σs²) = (24 − 8)/(24 + 8) = 0.5.",
+        "The long run: studies disagree.",
+        "A positive inflation–unemployment link is not the 1960s menu.",
+        "Now you can say why a flat cloud hides a short-run link.",
+    ]
+    SAY = [
+        "Here's a puzzle. Theory says that in the short run, inflation and output growth rise together. Walsh plots two hundred "
+        "and twenty four quarters of US data, one dot per quarter. Do high inflation quarters have high output growth?",
+        "Here is the answer, in a cloud like Walsh's figure one point five, which is slide ten. Each dot is one quarter: "
+        "inflation across, output growth up. The cloud has no slope at all.",
+        "A tempting conclusion: no slope, so money does not move output. But that doesn't follow. Look at what moves each dot.",
+        "Two kinds of shocks move a quarter's dot. A demand shock, like more money growth, pushes inflation and output growth "
+        "up together: up and to the right. A supply shock, like an oil price rise, pushes inflation up and output growth down: "
+        "down and to the right.",
+        "Take four quarters, with averages of three. Quarter one: inflation one, output growth one, both two below average, "
+        "product four. Quarter two: five and five, product four. Quarters one and two are demand quarters. Quarter three: "
+        "inflation one, output growth five: minus two and plus two, product minus four. Quarter four: five and one, product "
+        "minus four. Quarters three and four are supply quarters.",
+        "Now add up the products. Four plus four minus four minus four is zero. So the covariance is zero, and so is the "
+        "correlation. The four dots form a square: no slope, even though every demand quarter did move output.",
+        "Now pause and predict. Add four more demand quarters: two at five and five, and two at one and one. Does the "
+        "correlation turn positive, negative, or stay at zero? Think for three seconds.",
+        "Positive. Demand shocks: six quarters, each two squared, which is four, so twenty four. Supply shocks: two quarters, "
+        "eight. The correlation is demand squares minus supply squares, over their total: twenty four minus eight, over twenty "
+        "four plus eight. That is sixteen over thirty two: zero point five. More demand shocks, a positive slope.",
+        "Now the long run. Does a permanent change in money or inflation change output for good? The studies disagree. Some "
+        "find no effect. Barro finds a negative link between inflation and growth. Bullard and Keating find that it depends on "
+        "how high inflation is. Berentsen, Menzio and Wright find that inflation and unemployment move together, positively.",
+        "Does a positive link between inflation and unemployment revive the nineteen sixties menu? No. The menu says lower "
+        "unemployment for higher inflation: a negative link. This is the opposite sign. And the consensus, Taylor on slide "
+        "eight: no long run trade off.",
+        "Now you can answer the puzzle. Quarter by quarter, demand and supply shocks cancel, so the cloud has no slope, yet each "
+        "demand quarter moves output. In the long run, no trade off. Next: interest rates and inflation.",
+    ]
+
+    def construct(self):
+        self.begin()
+        BLUE, ORANGE = ACCENT, WARM
+        RC = np.array([3.3, -0.85, 0])
+        LC = np.array([-3.55, 1.0, 0])
+        # numbers (checked)
+        quarters = [(1, 1), (5, 5), (1, 5), (5, 1)]
+        prods = [(p - 3) * (y - 3) for p, y in quarters]
+        assert prods == [4, 4, -4, -4] and sum(prods) == 0
+        sd2, ss2 = 6 * 4, 2 * 4
+        assert (sd2 - ss2, sd2 + ss2) == (16, 32) and (sd2 - ss2) / (sd2 + ss2) == 0.5
+        # simulated cloud: pi = 3 + d + s, dy = 3 + d - s, equal demand and supply variance, seeded, small |rho|
+        rs = np.random.RandomState(4)
+        d, s = rs.randn(60), rs.randn(60)
+        cp, cy = 3 + d + s, 3 + d - s
+        rho0 = float(np.corrcoef(cp, cy)[0, 1])
+        assert abs(rho0) < 0.05 and cp.min() > -0.5 and cp.max() < 6.5 and cy.min() > -0.5 and cy.max() < 6.5, rho0
+
+        sp, sc = panel((-1, 7), (-1, 7), (0, 2, 4, 6), (0, 2, 4, 6), "inflation π (%)", "output growth Δy (%)", RC, w=5.0, h=4.4)
+
+        # ---- 1. puzzle ----
+        big = VGroup(T("Theory: in the short run, inflation and output growth rise together", 32),
+                     T("US data: 224 quarters, 1960:1–2015:4, one dot per quarter", 32),
+                     T("High-inflation quarters = high output growth ?", 38, WARM)).arrange(DOWN, buff=0.5).move_to(DOWN * 0.4)
+        self.play(*self.step(1), run_time=0.6)
+        self.until("Theory"); self.play(FadeIn(big[0]), run_time=0.4)
+        self.until("Walsh"); self.play(FadeIn(big[1]), run_time=0.4)
+        self.until("Do"); self.play(FadeIn(big[2]), run_time=0.4)
+        self.hold()
+
+        # ---- 2. the cloud ----
+        self.play(*self.step(2), FadeOut(big), run_time=0.4)
+        note = VGroup(T("simulated cloud, in the style of", 24, SOFT), T("Walsh Fig. 1.5 (slide 10)", 24, SOFT),
+                      T("US 1960:1–2015:4: no slope", 30, WARM)).arrange(DOWN, buff=0.25).move_to(LC)
+        cloud = VGroup(*[Dot(sc(float(a), float(b)), radius=0.06, color=BLUE).set_opacity(0.8) for a, b in zip(cp, cy)])
+        self.until("answer"); self.play(FadeIn(sp), FadeIn(note[:2]), run_time=0.5)
+        self.until("Each"); self.play(FadeIn(cloud, lag_ratio=0.03), run_time=1.6)
+        self.until("slope"); self.play(FadeIn(note[2]), run_time=0.4)
+        flat = Line(sc(-0.6, 3), sc(6.6, 3), color=OK, stroke_width=4)
+        self.play(Create(flat), run_time=0.5); self.point(flat)
+        self.hold()
+
+        # ---- 3. wrong conclusion ----
+        self.unpoint()
+        self.play(*self.step(3), FadeOut(flat), run_time=0.3)
+        wr = VGroup(T("no slope", 32), T("so money does not move output ?", 32, WARM)).arrange(DOWN, buff=0.3).move_to(LC + np.array([0, -0.2, 0]))
+        wr.scale_to_fit_width(5.6)
+        cross = T("✗", 44, BAD).next_to(wr, DOWN, buff=0.3)
+        self.until("tempting"); self.play(FadeOut(note), FadeIn(wr), run_time=0.4)
+        self.until("But"); self.play(FadeIn(cross), wr[1].animate.set_color(SOFT), run_time=0.4)
+        self.hold()
+
+        # ---- 4. two shocks ----
+        self.play(*self.step(4), FadeOut(VGroup(wr, cross)), cloud.animate.set_opacity(0.15), run_time=0.5)
+        e1 = M(r"\pi-3", "=", "d", "+", "s", size=42)
+        e2 = M(r"\Delta y-3", "=", "d", "-", "s", size=42)
+        cd = self.card("each quarter, deviation from average 3", VGroup(e1, e2).arrange(DOWN, buff=0.3, aligned_edge=LEFT), width=6.4)
+        cd.move_to(LC)
+        c0 = Dot(sc(3, 3), radius=0.1, color=INK)
+        a1 = Arrow(sc(3, 3), sc(5, 5), buff=0.08, color=ORANGE, stroke_width=6, max_tip_length_to_length_ratio=0.18)
+        a2 = Arrow(sc(3, 3), sc(5, 1), buff=0.08, color=OK, stroke_width=6, max_tip_length_to_length_ratio=0.18)
+        l1 = T("demand", 24, ORANGE).next_to(a1.get_end(), UL, buff=0.05)
+        l2 = T("supply", 24, OK).next_to(a2.get_end(), DL, buff=0.05)
+        self.until("Two"); self.play(FadeIn(cd), FadeIn(c0), run_time=0.5)
+        self.until("demand"); self.play(GrowArrow(a1), FadeIn(l1), run_time=0.5); self.point(e1[2])
+        self.until("supply"); self.play(GrowArrow(a2), FadeIn(l2), run_time=0.5); self.point(e1[4])
+        self.hold()
+
+        # ---- 5. four quarters ----
+        self.unpoint()
+        rows = [["q", r"\pi", r"\Delta y", r"\pi-3", r"\Delta y-3", r"\text{prod.}"]] + [["", "", "", "", "", ""] for _ in range(5)]
+        tb = Table(rows, widths=[0.6, 0.8, 0.9, 1.0, 1.15, 1.1], row_h=0.55, size=32, head_size=30)
+        tb.shift(UP * (2.0 - tb.cells[0][0].get_y()) + RIGHT * (-3.55 - tb.get_x()))
+        tnote = T("averages π̄ = 3, ḡ = 3; prod. = (π − 3)(Δy − 3)", 20, SOFT).next_to(tb, DOWN, buff=0.95)
+        self.play(*self.step(5), FadeOut(VGroup(cd, a1, a2, l1, l2, c0)), FadeOut(cloud), run_time=0.5)
+        self.play(FadeIn(tb), FadeIn(tnote), run_time=0.4)
+        dots = []
+        for k, (p, y) in enumerate(quarters, start=1):
+            col = ORANGE if k <= 2 else OK
+            r = k
+            q_c = tb.make(r, 0, str(k), SOFT)
+            cells = [tb.make(r, 1, str(p)), tb.make(r, 2, str(y)),
+                     tb.make(r, 3, str(p - 3).replace("-", "-")), tb.make(r, 4, str(y - 3)), tb.make(r, 5, str(prods[k - 1]), WARM)]
+            dt = Dot(sc(p, y), radius=0.12, color=col)
+            lab = T(f"q{k}", 20, col).next_to(dt, UR if (p, y) in ((5, 5), (5, 1)) else UL, buff=0.05)
+            dots.append(dt)
+            self.until("Quarter", k)
+            self.play(FadeIn(q_c), FadeIn(cells[0]), FadeIn(cells[1]), FadeIn(dt, scale=1.5), FadeIn(lab), run_time=0.4)
+            tb.put(r, 0, q_c); tb.put(r, 1, cells[0]); tb.put(r, 2, cells[1])
+            self.point(cells[0], inputs=[cells[1]])
+            self.until("product", k)
+            self.play(FadeIn(cells[2]), FadeIn(cells[3]), FadeIn(cells[4]), run_time=0.4)
+            tb.put(r, 3, cells[2]); tb.put(r, 4, cells[3]); tb.put(r, 5, cells[4])
+            self.point(cells[4], inputs=[cells[2], cells[3]])
+            if k == 2:
+                self.until("demand"); self.unpoint()
+                dem = self.brace([tb.cells[1][5], tb.cells[2][5]], RIGHT, label=T("demand", 22, ORANGE))
+            if k == 4:
+                self.until("supply"); self.unpoint()
+                sup = self.brace([tb.cells[3][5], tb.cells[4][5]], RIGHT, label=T("supply", 22, OK))
+        self.hold()
+
+        # ---- 6. sum is zero ----
+        self.unpoint()
+        self.play(*self.step(6), FadeOut(VGroup(dem, sup)), run_time=0.3)
+        sumlab = tb.make(5, 0, r"\Sigma", SOFT)
+        sumc = tb.make(5, 5, "0", WARM)
+        rho0t = M(r"\rho", "=", "0", size=48, color=WARM).move_to(np.array([-3.55, -2.9, 0]))
+        sq = Polygon(sc(1, 1), sc(5, 1), sc(5, 5), sc(1, 5), color=SOFT, stroke_width=2).set_stroke(opacity=0.7)
+        sq_d = DashedVMobject(sq, num_dashes=28)
+        self.until("add"); self.play(FadeIn(sumlab), FadeIn(sumc), run_time=0.4)
+        tb.put(5, 0, sumlab); tb.put(5, 5, sumc)
+        self.point(sumc, inputs=[tb.cells[r][5] for r in range(1, 5)])
+        self.until("correlation"); self.unpoint(); self.play(FadeIn(rho0t), run_time=0.4); self.point(rho0t)
+        self.until("square"); self.unpoint(); self.play(Create(sq_d), run_time=0.6)
+        self.hold()
+
+        # ---- 7. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(7), run_time=0.3)
+        extra, extra_l = [], []
+        for (p, y), n in (((5, 5), 2), ((1, 1), 2)):
+            for j in range(n):
+                dd = Dot(sc(p, y) + np.array([0.0, 0.0, 0]) + RIGHT * (0.0 if j == 0 else 0.0), radius=0.12 + 0.07 * (j + 1),
+                         color=ORANGE, fill_opacity=0.35, stroke_color=ORANGE, stroke_width=3)
+                extra.append(dd)
+            extra_l.append(T("+2", 22, ORANGE).next_to(sc(p, y), DR if p == 5 else DL, buff=0.22))
+        q = M(r"\rho", "=", "?", size=48, color=WARM).move_to(np.array([-3.55, -2.9, 0]))
+        self.until("Add"); self.play(FadeIn(VGroup(*extra), scale=1.4), FadeIn(VGroup(*extra_l)), run_time=0.5)
+        self.until("Does"); self.play(FadeOut(rho0t), FadeIn(q), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([-3.55, -3.55, 0]))
+
+        # ---- 8. the sums and rho = 0.5 ----
+        self.play(*self.step(8), FadeOut(Group(tb, tnote, q)), run_time=0.5)
+        h1 = M(r"\Sigma d^2", "=", "6", r"\times", "4", "=", "24", size=44, color=ORANGE).move_to(np.array([-3.55, 2.2, 0]))
+        h2 = M(r"\Sigma s^2", "=", "2", r"\times", "4", "=", "8", size=44, color=OK).move_to(np.array([-3.55, 1.3, 0]))
+        f1 = M(r"\rho", "=", r"\frac{\Sigma d^2-\Sigma s^2}{\Sigma d^2+\Sigma s^2}", size=48).move_to(np.array([-3.55, -0.3, 0]))
+        f2 = M(r"\rho", "=", r"\frac{24-8}{24+8}", size=48).move_to(f1)
+        f3 = M(r"\rho", "=", r"\frac{16}{32}", size=48).move_to(f1)
+        f4 = M(r"\rho", "=", "0.5", size=56, color=WARM).move_to(f1)
+        self.until("Demand"); self.play(FadeIn(h1), run_time=0.4); self.point(h1[6], inputs=[h1[2], h1[4]])
+        self.until("Supply"); self.play(FadeIn(h2), run_time=0.4); self.point(h2[6], inputs=[h2[2], h2[4]])
+        self.until("correlation"); self.unpoint(); self.play(FadeIn(f1), run_time=0.5)
+        self.until("minus", 2); self.play(TransformMatchingTex(f1, f2), run_time=0.8)
+        self.until("sixteen"); self.play(TransformMatchingTex(f2, f3), run_time=0.8)
+        self.until("zero"); self.play(TransformMatchingTex(f3, f4), run_time=0.8); self.point(f4)
+        pos = T("slope 0.5", 24, OK).move_to(sc(2.3, 4.1))
+        reg = Line(sc(-0.4, 1.3), sc(6.4, 4.7), color=OK, stroke_width=4)   # OLS line: slope cov/var(π) = 16/32, through (3, 3)
+        self.until("positive", 2); self.play(Create(reg), FadeIn(pos), run_time=0.6)
+        self.hold()
+
+        # ---- 9. the long run ----
+        self.unpoint()
+        self.play(*self.step(9), *self.clear_but(), run_time=0.5)
+        rows9 = [("Kormendi–Meguire, Geweke, …", "no long-run effect of money on output"),
+                 ("Barro", "inflation and growth: negative"),
+                 ("Bullard–Keating", "depends on the inflation level"),
+                 ("Berentsen–Menzio–Wright", "inflation and unemployment: positive")]
+        names = VGroup(*[T(a, 28, ACCENT) for a, _ in rows9]).arrange(DOWN, buff=0.7, aligned_edge=LEFT)
+        finds = VGroup(*[T(b, 28) for _, b in rows9])
+        for n_, f_ in zip(names, finds):
+            f_.move_to(n_).align_to(n_, UP)
+        board = VGroup(names, finds)
+        for i in range(4):
+            finds[i].next_to(names[i], RIGHT, buff=0.5)
+        board.arrange(DOWN, buff=0)   # placeholder to keep a single group; re-lay below
+        names.arrange(DOWN, buff=0.7, aligned_edge=LEFT)
+        for i in range(4):
+            finds[i].next_to(names[i], RIGHT, buff=0.5, aligned_edge=DOWN)
+        grp = VGroup(names, finds)
+        # align finds in one column
+        xcol = max(n_.get_right()[0] for n_ in names) + 0.5
+        for i in range(4):
+            finds[i].move_to([xcol, names[i].get_y(), 0], aligned_edge=LEFT)
+        grp = VGroup(names, finds).move_to(DOWN * 0.7)
+        hdr = T("Long run: does a permanent change in money or inflation change output?", 28, SOFT).next_to(grp, UP, buff=0.6)
+        self.until("Now"); self.play(FadeIn(hdr), run_time=0.4)
+        for i, w in enumerate(("Some", "Barro", "Bullard", "Berentsen")):
+            self.until(w); self.play(FadeIn(names[i]), FadeIn(finds[i]), run_time=0.4); self.point(finds[i])
+        self.hold()
+
+        # ---- 10. menu vs positive; Taylor ----
+        self.unpoint()
+        self.play(*self.step(10), FadeOut(Group(grp, hdr)), run_time=0.5)
+
+        def mini(center, title, down, col):
+            frame = RoundedRectangle(width=4.6, height=3.0, corner_radius=0.12, fill_color=PANEL, fill_opacity=1,
+                                     stroke_color=SOFT, stroke_width=1.5).move_to(center)
+            ax = VGroup(Line(center + np.array([-1.7, -1.0, 0]), center + np.array([1.9, -1.0, 0]), color=SOFT, stroke_width=2),
+                        Line(center + np.array([-1.7, -1.0, 0]), center + np.array([-1.7, 1.0, 0]), color=SOFT, stroke_width=2))
+            a, b = (np.array([-1.2, 0.7, 0]), np.array([1.5, -0.6, 0])) if down else (np.array([-1.2, -0.6, 0]), np.array([1.5, 0.7, 0]))
+            ln = Line(center + a, center + b, color=col, stroke_width=6)
+            tl = T(title, 22, col).move_to(center + np.array([0, 1.2, 0]))
+            xl = T("inflation", 18, SOFT).move_to(center + np.array([0.1, -1.3, 0]))
+            yl = T("unemployment", 18, SOFT).rotate(PI / 2).move_to(center + np.array([-2.0, 0, 0]))
+            return VGroup(frame, ax, ln, tl, xl, yl), ln
+
+        m1, ln1 = mini(np.array([-3.4, 0.6, 0]), "1960s menu: negative", True, ORANGE)
+        m2, ln2 = mini(np.array([3.4, 0.6, 0]), "Berentsen et al.: positive", False, BLUE)
+        tay = T("Taylor (1996): no long-run trade-off between inflation and unemployment", 26, SOFT).move_to(DOWN * 1.9)
+        self.until("menu"); self.play(FadeIn(m1), run_time=0.5); self.point(ln1)
+        self.until("opposite"); self.play(FadeIn(m2), run_time=0.5); self.point(ln2)
+        self.until("Taylor"); self.unpoint(); self.play(FadeIn(tay), run_time=0.5)
+        self.hold()
+
+        # ---- 11. payoff ----
+        self.unpoint()
+        self.play(*self.step(11), *self.clear_but(), run_time=0.5)
+        p1 = VGroup(T("Quarter by quarter:", 30), M(r"\rho", "=", "2w-1", r"\ \ (w:\ \text{share of demand shocks})", size=44)
+                    ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
+        p1b = T("shocks cancel: no slope, yet every demand quarter moves output", 26, SOFT)
+        p2 = VGroup(T("Long run:", 30), T("studies mixed; consensus: no long-run trade-off", 30)).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
+        nxt = T("Next: interest rates and inflation", 28, SOFT)
+        end = VGroup(p1, p1b, p2, nxt).arrange(DOWN, buff=0.5, aligned_edge=LEFT).move_to(DOWN * 0.3)
+        self.until("Quarter"); self.play(FadeIn(VGroup(p1, p1b), shift=UP * 0.1), run_time=0.5)
+        self.until("long"); self.play(FadeIn(p2, shift=UP * 0.1), run_time=0.5)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)
+
+
+class Fisher(Lesson):
+    """C5 (note §6, lab lesson 6 Watch screen, lecture 1.2 clip 5). Illustrative. Mankiw's 8% deposit with 5% inflation: 100 loaves at €1,
+    €108 at €1.05 → 102.86 loaves (+2.86%); exact 1.08 = (1+r)(1.05); i ≈ r + π (π 0, 5, 10 → r ≈ 8, 3, −2; exact 8.00, 2.86, −1.82).
+    μ 5 → 8 with g = 3, r = 2: π 2 → 5, i 4 → 7 (wrong answer 'i stays 4': real rate 4 − 5 = −1). Ex ante: i = 4 expecting π = 2, actual 5 → −1.
+    Clouds are simulated (n = 60, seeded) in the style of Walsh Figs 1.3 and 1.4 (slope 1, intercept 2; then slope 1.5, more noise).
+    Monnet–Weber 0.87 / 0.70 / 0.84 (Walsh pp. 7–8), Mankiw 0.77 / 0.76 (p. 112). Liquidity vs Fisher path 4 → 3 → 7 (invented dip, slide 28).
+    The lab's tasks use other numbers; its Watch question asks i for μ = 9 (g = 3, r = 2 → 8)."""
+    TITLE = "Interest rates and inflation: the Fisher equation"
+    REF = "1.2 c5"
+    STEPS = [
+        "Puzzle: deposit at 8%, prices up 5%. How much richer?",
+        "A loaf story: €108 buys 102.86 loaves, not 108.",
+        "The exact rule: 1 + i = (1 + r)(1 + π).",
+        "Drop the small cross term: i ≈ r + π.",
+        "Pause: money growth rises from 5 to 8. What happens to i?",
+        "Tempting: i stays 4? Then the real rate is −1.",
+        "The rate follows expected inflation, not actual.",
+        "The data: funds rate and inflation, 1960–2015 (simulated).",
+        "After 1985: weaker, and a slope above 1.",
+        "Across countries: money growth and long rates.",
+        "In the short run money lowers i; in the long run it raises it.",
+        "Now you can answer: about 3% real, and i up one-for-one.",
+    ]
+    SAY = [
+        "Here's a puzzle. You deposit your savings at eight percent, and prices rise five percent. How much richer are you, in "
+        "what you can buy? And if the central bank raises money growth by three points, what happens to the interest rate?",
+        "Say you have a hundred euros, and a loaf costs one euro: a hundred loaves. After a year the bank pays eight percent: "
+        "one hundred and eight euros. But a loaf now costs one euro five. One hundred and eight divided by one point oh five "
+        "is one hundred and two point eight six loaves. Two point eight six percent more bread, not eight.",
+        "Here is the rule behind it. One plus the nominal rate equals one plus the real rate, times one plus inflation. Here, "
+        "one point oh eight equals one plus the real rate, times one point oh five. So one plus the real rate is one point oh two "
+        "eight six, and the real rate is two point eight six percent.",
+        "For small rates, multiply out and drop the tiny cross term, real rate times inflation. What is left is the Fisher "
+        "equation: the nominal rate is about the real rate plus inflation. At eight percent: no inflation, real rate eight, "
+        "exactly eight. Inflation five: about three, exactly two point eight six. Inflation ten: about minus two, exactly minus "
+        "one point eight two.",
+        "Now pause and predict. Real growth is three, and the real rate is two. Money growth is five, so inflation is two, and "
+        "the nominal rate is four. Now money growth rises for good to eight. What happens to the nominal rate? Think for three seconds.",
+        "A tempting answer: the nominal rate stays at four, since the real rate has not changed. But then lenders earn four minus "
+        "five: minus one percent. Instead: inflation is mew minus g, eight minus three, five. The nominal rate is two plus five: "
+        "seven. Money growth up three, the nominal rate up three: the Fisher effect.",
+        "One more detail. The lender sets the rate before inflation is known. At four percent she expected inflation of two, so "
+        "the expected real rate was two. If inflation turns out five, the real rate she earned is four minus five: minus one. "
+        "The rate follows expected inflation.",
+        "Does the data show it? Here is a cloud like Walsh's figure one point three: the US federal funds rate against inflation, "
+        "nineteen sixty to twenty fifteen. The dots follow the forty five degree line shifted up by two, the average real rate. "
+        "The fitted line sits on top of it.",
+        "After nineteen eighty five, the picture changes. The correlation is much weaker, and the fitted line is steeper than one. "
+        "The Fed raised the funds rate by more than the rise in inflation. That is policy at work, not just the Fisher effect.",
+        "Across countries: Monnet and Weber, thirty one countries, nineteen sixty one to ninety eight. Money growth and long term "
+        "interest rates correlate at zero point eight seven. Developed countries, zero point seven oh. Developing, zero point "
+        "eight four. Mankiw finds similar numbers, zero point seven seven and zero point seven six.",
+        "One last thing, from slide twenty eight. In the short run, prices fixed, more money lowers the nominal rate: the "
+        "liquidity effect. In the long run, higher money growth raises expected inflation and the rate climbs: the Fisher "
+        "effect. Four, then three, then seven.",
+        "Now you can answer the puzzle. Eight percent with five percent inflation is about three percent real. And three points "
+        "more money growth means three points more nominal interest, the real rate unchanged. Next: the exam link, then timing "
+        "and causality.",
+    ]
+
+    def construct(self):
+        self.begin()
+        RC = np.array([3.3, -0.85, 0])
+        LX = -3.55
+        # numbers (checked)
+        assert round(108 / 1.05, 2) == 102.86 and round((1.08 / 1.05 - 1) * 100, 2) == 2.86
+        assert [round(8 - p) for p in (0, 5, 10)] == [8, 3, -2]
+        assert [round((1.08 / (1 + p / 100) - 1) * 100, 2) for p in (0, 5, 10)] == [8.0, 2.86, -1.82]
+        assert (5 - 3, 8 - 3) == (2, 5) and (2 + 2, 2 + 5) == (4, 7) and 4 - 5 == -1
+
+        # ---- 1. puzzle ----
+        big = VGroup(T("Deposit at 8% a year; prices rise 5%", 34),
+                     T("How much richer, in what you can buy?", 34, WARM),
+                     T("Money growth up 3 points: the interest rate ?", 34, WARM)).arrange(DOWN, buff=0.55).move_to(DOWN * 0.4)
+        self.play(*self.step(1), run_time=0.6)
+        self.until("deposit"); self.play(FadeIn(big[0]), run_time=0.4)
+        self.until("How"); self.play(FadeIn(big[1]), run_time=0.4)
+        self.until("central"); self.play(FadeIn(big[2]), run_time=0.4)
+        self.hold()
+
+        # ---- 2. loaf story ----
+        self.play(*self.step(2), FadeOut(big), run_time=0.4)
+        r1 = VGroup(T("Today", 28, SOFT), T("€100", 30), T("loaf €1", 30), T("= 100 loaves", 30)).arrange(RIGHT, buff=0.4)
+        r2 = VGroup(T("A year on", 28, SOFT), T("€108", 30, ACCENT), T("loaf €1.05", 30, ACCENT)).arrange(RIGHT, buff=0.4)
+        r3 = VGroup(T("€108 ÷ €1.05 =", 30), T("102.86 loaves", 30, WARM)).arrange(RIGHT, buff=0.4)
+        rows = VGroup(r1, r2, r3).arrange(DOWN, buff=0.6, aligned_edge=LEFT).move_to(np.array([LX, 0.9, 0]))
+        verdict = VGroup(T("+2.86% more bread", 34, WARM), T("(not +8%)", 26, SOFT)).arrange(RIGHT, buff=0.3).move_to(np.array([LX, -1.7, 0]))
+        self.until("hundred"); self.play(FadeIn(r1), run_time=0.5)
+        self.until("After"); self.play(FadeIn(r2), run_time=0.5)
+        self.until("divided"); self.play(FadeIn(r3), run_time=0.5); self.point(r3[1], inputs=[r2[1], r2[2]])
+        self.until("Two", 2); self.unpoint(); self.play(FadeIn(verdict), run_time=0.5); self.point(verdict[0])
+        self.hold()
+
+        # ---- 3. exact rule ----
+        self.unpoint()
+        self.play(*self.step(3), *self.clear_but(), run_time=0.5)
+        f1 = M("1+i", "=", r"(1+r)(1+\pi)", size=54).move_to(np.array([LX, 1.2, 0]))
+        f2 = M("1.08", "=", r"(1+r)", r"\times", "1.05", size=54).move_to(f1)
+        f3 = M("1+r", "=", "1.0286", size=54).move_to(f1)
+        f4 = M("r", "=", r"2.86\%", size=60, color=WARM).move_to(f1)
+        self.until("rule"); self.play(FadeIn(f1), run_time=0.5); self.point(f1)
+        self.until("Here"); self.unpoint(); self.play(TransformMatchingTex(f1, f2), run_time=0.8)
+        self.until("So"); self.play(TransformMatchingTex(f2, f3), run_time=0.8)
+        self.until("percent"); self.play(TransformMatchingTex(f3, f4), run_time=0.8); self.point(f4)
+        self.hold()
+
+        # ---- 4. approximate Fisher equation and table ----
+        self.unpoint()
+        self.play(*self.step(4), FadeOut(f3 if False else f4), run_time=0.4)
+        exp_ = M(r"1+i", "=", "1", "+", "r", "+", r"\pi", "+", r"r\pi", size=44).move_to(np.array([LX, 2.0, 0]))
+        self.until("multiply"); self.play(FadeIn(exp_), run_time=0.5)
+        self.until("drop"); self.point(exp_[8])
+        fish = M("i", r"\approx", "r", "+", r"\pi", size=50)
+        cd = self.card("Fisher equation", fish, width=4.6).move_to(np.array([LX, -2.7, 0]))
+        self.until("Fisher"); self.unpoint(); self.play(FadeOut(exp_), FadeIn(cd), run_time=0.5); self.point(fish)
+        rows4 = [[r"\pi", r"r\approx i-\pi", r"r\ \text{exact}"]] + [["", "", ""] for _ in range(3)]
+        tb = Table(rows4, widths=[1.2, 2.3, 2.1], row_h=0.62, size=32, head_size=28)
+        tb.shift(UP * (1.9 - tb.cells[0][0].get_y()) + RIGHT * (LX - tb.get_x()))
+        tn = T("nominal rate i = 8% in every row", 22, SOFT).next_to(tb, DOWN, buff=0.75)
+        self.until("At"); self.unpoint(); self.play(FadeIn(tb), FadeIn(tn), run_time=0.5)
+        data4 = [(r"0\%", r"8\%", r"8.00\%"), (r"5\%", r"3\%", r"2.86\%"), (r"10\%", r"-2\%", r"-1.82\%")]
+        cue4 = [("no", 1), ("five", 1), ("ten", 1)]
+        for k, ((a, b, c), (w, o)) in enumerate(zip(data4, cue4), start=1):
+            ca, cb, cc = tb.make(k, 0, a, SOFT), tb.make(k, 1, b, WARM), tb.make(k, 2, c)
+            self.until(w, o); self.play(FadeIn(ca), FadeIn(cb), run_time=0.4)
+            tb.put(k, 0, ca); tb.put(k, 1, cb)
+            self.point(cb, inputs=[ca])
+            self.until("exactly", k)
+            self.play(FadeIn(cc), run_time=0.4); tb.put(k, 2, cc)
+            self.point(cc)
+        self.hold()
+
+        # ---- 5. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(5), FadeOut(Group(tb, tn)), run_time=0.4)
+        rows5 = [[r"\mu", "g", r"\pi", "r", "i"], ["", "", "", "", ""], ["", "", "", "", ""]]
+        t5 = Table(rows5, widths=[0.95] * 5, row_h=0.7, size=36, head_size=32)
+        t5.shift(UP * (1.7 - t5.cells[0][0].get_y()) + RIGHT * (LX - t5.get_x()))
+        note5 = T("% a year; illustrative", 22, SOFT).next_to(t5, DOWN, buff=0.7)
+        self.play(FadeIn(t5), FadeIn(note5), run_time=0.4)
+        vals1 = ["5", "3", "2", "2", "4"]
+        cells1 = [t5.make(1, c, v, WARM if c == 4 else INK) for c, v in enumerate(vals1)]
+        self.until("Real"); self.play(FadeIn(cells1[1]), FadeIn(cells1[3]), run_time=0.4)
+        self.until("five"); self.play(FadeIn(cells1[0]), run_time=0.4)
+        self.until("inflation", 1); self.play(FadeIn(cells1[2]), run_time=0.4); self.point(cells1[2], inputs=[cells1[0], cells1[1]])
+        self.until("nominal", 2); self.play(FadeIn(cells1[4]), run_time=0.4); self.point(cells1[4], inputs=[cells1[2], cells1[3]])
+        for c in range(5):
+            t5.put(1, c, cells1[c])
+        c8 = t5.make(2, 0, "8")
+        self.until("rises"); self.unpoint(); self.play(FadeIn(c8), run_time=0.4); t5.put(2, 0, c8)
+        qs = [t5.make(2, c, v, WARM) for c, v in ((2, "?"), (4, "?"))]
+        g2, r2c = t5.make(2, 1, "3"), t5.make(2, 3, "2")
+        self.play(FadeIn(g2), FadeIn(r2c), FadeIn(qs[0]), FadeIn(qs[1]), run_time=0.4)
+        t5.put(2, 1, g2); t5.put(2, 3, r2c)
+        self.until("What"); self.point(qs[1])
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([LX, -2.2, 0]))
+
+        # ---- 6. tempting answer, then the Fisher effect ----
+        self.unpoint()
+        self.play(*self.step(6), run_time=0.3)
+        wr = T("i stays 4 ?", 34).move_to(np.array([LX + 0.0, -1.0, 0]))
+        wr2 = M("4", "-", "5", "=", "-1", size=44, color=BAD).next_to(wr, DOWN, buff=0.3)
+        cr = T("✗", 44, BAD).next_to(wr2, RIGHT, buff=0.4)
+        self.until("tempting"); self.play(FadeIn(wr), run_time=0.4)
+        self.until("But"); self.play(FadeIn(wr2), FadeIn(cr), run_time=0.5)
+        pi8 = t5.make(2, 2, "5", WARM)
+        i8 = t5.make(2, 4, "7", WARM)
+        self.until("Instead")
+        self.play(FadeOut(Group(wr, wr2, cr)), FadeOut(qs[0]), FadeOut(qs[1]), run_time=0.4)
+        self.until("inflation", 1); self.play(FadeIn(pi8), run_time=0.4); t5.put(2, 2, pi8)
+        self.point(pi8, inputs=[c8, g2])
+        self.until("seven"); self.play(FadeIn(i8), run_time=0.4); t5.put(2, 4, i8)
+        self.point(i8, inputs=[pi8, r2c])
+        self.until("Fisher"); self.unpoint(); self.point(fish)
+        self.hold()
+
+        # ---- 7. ex ante / ex post ----
+        self.unpoint()
+        self.play(*self.step(7), FadeOut(note5), run_time=0.3)
+        e1 = T("set at i = 4: expected π = 2, expected real rate 2", 24, SOFT).move_to(np.array([LX, -0.6, 0]))
+        e2 = M("4", "-", "5", "=", "-1", size=42, color=WARM)
+        e2t = T("actual π = 5: real rate earned", 24, SOFT)
+        e3 = VGroup(e2t, e2).arrange(RIGHT, buff=0.3).move_to(np.array([LX, -1.4, 0]))
+        e1.scale_to_fit_width(min(e1.width, 6.2))
+        self.until("sets"); self.play(FadeIn(e1), run_time=0.5)
+        self.until("turns"); self.play(FadeIn(e3), run_time=0.5); self.point(e2)
+        self.until("expected", 3); self.unpoint(); self.point(e1)
+        self.hold()
+
+        # ---- 8. US cloud 1960-2015 ----
+        self.unpoint()
+        xs_, ys_ = (-1, 9), (0, 14)
+        sp, sc = panel(xs_, ys_, (0, 2, 4, 6, 8), (0, 4, 8, 12), "inflation π (%)", "funds rate i (%)", RC, w=5.0, h=4.4)
+        rs = np.random.RandomState(11)
+        pi_c = np.clip(3 + 1.9 * rs.randn(60), -0.5, 8.5)
+        i_c = 2 + pi_c + 0.8 * rs.randn(60)
+        b1, a1 = np.polyfit(pi_c, i_c, 1)
+        assert abs(b1 - 1) < 0.12 and abs(a1 - 2) < 0.5 and i_c.min() > 0 and i_c.max() < 13.5, (b1, a1)
+        cloud1 = VGroup(*[Dot(sc(float(a), float(b)), radius=0.06, color=ACCENT).set_opacity(0.8) for a, b in zip(pi_c, i_c)])
+        line45 = DashedVMobject(Line(sc(-0.6, 1.4), sc(8.6, 10.6), color=SOFT, stroke_width=3), num_dashes=22)
+        fit1 = Line(sc(-0.6, a1 - 0.6 * b1), sc(8.6, a1 + 8.6 * b1), color=OK, stroke_width=4)
+        self.play(*self.step(8), FadeOut(Group(e1, e3, t5, note5)), run_time=0.5)
+        n8 = VGroup(T("simulated, in the style of", 24, SOFT), T("Walsh Fig. 1.3 (US 1960:1–2015:4)", 24, SOFT),
+                    T("line: i = 2 + π", 30, WARM)).arrange(DOWN, buff=0.25).move_to(np.array([LX, 0.9, 0]))
+        self.until("Here"); self.play(FadeIn(sp), FadeIn(n8[:2]), run_time=0.5)
+        self.until("dots"); self.play(FadeIn(cloud1, lag_ratio=0.03), run_time=1.5)
+        self.until("forty"); self.play(Create(line45), FadeIn(n8[2]), run_time=0.6); self.point(n8[2])
+        self.until("fitted"); self.unpoint(); self.play(Create(fit1), run_time=0.5)
+        self.hold()
+
+        # ---- 9. after 1985 ----
+        rs2 = np.random.RandomState(5)
+        pi_d = np.clip(2.4 + 0.8 * rs2.randn(60), 0.8, 4.2)
+        i_d = 0.5 + 1.5 * pi_d + 1.1 * rs2.randn(60)
+        b2, a2 = np.polyfit(pi_d, i_d, 1)
+        rho2 = float(np.corrcoef(pi_d, i_d)[0, 1])
+        assert b2 > 1.2 and rho2 < 0.85 and i_d.min() > 0 and i_d.max() < 13.5, (b2, a2, rho2)
+        cloud2 = VGroup(*[Dot(sc(float(a), float(b)), radius=0.06, color=WARM).set_opacity(0.8) for a, b in zip(pi_d, i_d)])
+        x0, x1 = 0.5, 4.6
+        fit2 = Line(sc(x0, a2 + b2 * x0), sc(x1, a2 + b2 * x1), color=OK, stroke_width=4)
+        n9 = VGroup(T("simulated, in the style of", 24, SOFT), T("Walsh Fig. 1.4 (1985:1–2015:4)", 24, SOFT),
+                    T("slope above 1 (here 1.5)", 30, WARM), T("the Fed reacts more than one-for-one", 24, SOFT)
+                    ).arrange(DOWN, buff=0.25).move_to(np.array([LX, 0.9, 0]))
+        self.play(*self.step(9), FadeOut(Group(cloud1, fit1, n8)), run_time=0.5)
+        self.play(FadeIn(n9[:2]), run_time=0.4)
+        self.until("picture"); self.play(FadeIn(cloud2, lag_ratio=0.03), run_time=1.2)
+        self.until("steeper"); self.play(Create(fit2), FadeIn(n9[2]), run_time=0.6); self.point(n9[2])
+        self.until("Fed"); self.unpoint(); self.play(FadeIn(n9[3]), run_time=0.4)
+        self.hold()
+
+        # ---- 10. across countries ----
+        self.unpoint()
+        self.play(*self.step(10), *self.clear_but(cd), run_time=0.5)
+        rows10 = [("Monnet–Weber: 31 countries, 1961–98", "0.87"), ("developed countries", "0.70"), ("developing countries", "0.84"),
+                  ("Mankiw: US over time / 100 countries", "0.77 / 0.76")]
+        nm = VGroup(*[T(a, 28, ACCENT if k == 0 else INK) for k, (a, _) in enumerate(rows10)]).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        vv = VGroup(*[T(b, 30, WARM) for _, b in rows10])
+        for n_, v_ in zip(nm, vv):
+            v_.move_to([nm.get_right()[0] + 2.0, n_.get_y(), 0], aligned_edge=LEFT)
+        grp = VGroup(nm, vv).move_to(UP * 0.05)
+        hdr = T("correlation: money growth (or inflation) and long-term interest rates", 26, SOFT).next_to(grp, UP, buff=0.5)
+        self.until("Across"); self.play(FadeIn(hdr), run_time=0.4)
+        self.until("thirty"); self.play(FadeIn(nm[0]), FadeIn(vv[0]), run_time=0.4); self.point(vv[0])
+        self.until("developed"); self.play(FadeIn(nm[1]), FadeIn(vv[1]), run_time=0.4); self.point(vv[1])
+        self.until("developing"); self.play(FadeIn(nm[2]), FadeIn(vv[2]), run_time=0.4); self.point(vv[2])
+        self.until("Mankiw"); self.play(FadeIn(nm[3]), FadeIn(vv[3]), run_time=0.4); self.point(vv[3])
+        self.hold()
+
+        # ---- 11. liquidity vs Fisher ----
+        self.unpoint()
+        self.play(*self.step(11), *self.clear_but(cd), run_time=0.5)
+        sp3_full, sc3 = panel((0, 4), (0, 8), (), (0, 2, 4, 6), "time", "nominal rate i (%)", RC, w=5.0, h=4.2)
+        sp3 = VGroup(sp3_full[0], sp3_full[1], sp3_full[3], sp3_full[5])
+        cats = VGroup(*[T(w_, 22, SOFT).move_to(sc3(x_, 0) + DOWN * 0.45) for x_, w_ in ((1, "before"), (2, "impact"), (3, "long run"))])
+        pts = [sc3(1, 4), sc3(2, 3), sc3(3, 7)]
+        d3 = [Dot(p_, radius=0.12, color=c_) for p_, c_ in zip(pts, (INK, ACCENT, WARM))]
+        path = VGroup(Line(pts[0], pts[1], color=SOFT, stroke_width=4), Line(pts[1], pts[2], color=SOFT, stroke_width=4))
+        v3 = VGroup(T("4", 26).next_to(pts[0], UP, buff=0.15), T("3", 26, ACCENT).next_to(pts[1], DOWN, buff=0.15),
+                    T("7", 26, WARM).next_to(pts[2], UP, buff=0.15))
+        l1 = T("liquidity effect: prices fixed, i falls", 26, ACCENT)
+        l2 = T("Fisher effect: money growth up for good, i rises", 26, WARM)
+        l3 = T("illustrative path (numbers of the table)", 22, SOFT)
+        txt = VGroup(l1, l2, l3).arrange(DOWN, buff=0.45, aligned_edge=LEFT).move_to(np.array([LX, 0.6, 0]))
+        for t_ in txt:
+            t_.scale_to_fit_width(min(t_.width, 5.6))
+        txt.arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        txt.move_to(np.array([LX - 0.2, 0.6, 0]))
+        for t_ in txt:
+            t_.align_to(np.array([-6.5, 0, 0]), LEFT)
+        self.play(FadeIn(sp3), FadeIn(cats), run_time=0.4)
+        self.until("short"); self.play(FadeIn(d3[0]), FadeIn(v3[0]), run_time=0.4)
+        self.play(FadeIn(l1), FadeIn(d3[1]), FadeIn(v3[1]), Create(path[0]), run_time=0.6); self.point(l1)
+        self.until("long"); self.unpoint(); self.play(FadeIn(l2), FadeIn(d3[2]), FadeIn(v3[2]), Create(path[1]), run_time=0.6); self.point(l2)
+        self.until("four"); self.unpoint(); self.play(FadeIn(l3), run_time=0.4)
+        self.hold()
+
+        # ---- 12. payoff ----
+        self.unpoint()
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        p1 = VGroup(T("8% deposit, 5% inflation:", 30), M(r"r\approx 3\%", r"\ \ (\text{exact } 2.86\%)", size=44)
+                    ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
+        p2 = VGroup(T("Money growth +3 (g, r fixed):", 30), M(r"\pi:\ 2\to 5,\ \ i:\ 4\to 7", size=44)
+                    ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
+        nxt = T("Next: the exam link, then timing and causality", 28, SOFT)
+        end = VGroup(p1, p2, nxt).arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to(DOWN * 0.3)
+        self.until("Eight"); self.play(FadeIn(p1, shift=UP * 0.1), run_time=0.5)
+        self.until("three", 2); self.play(FadeIn(p2, shift=UP * 0.1), run_time=0.5)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.5)
+        self.hold(1.0)

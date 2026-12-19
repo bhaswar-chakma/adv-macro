@@ -184,3 +184,18 @@ tidylearning repo (dates in brackets are from there); add new ones here.
   `part1-01-money-video.mjs` now empties each clip's `src` after testing it. Real pages are fine: `preload="metadata"`.
 - A server left on 4410 by an earlier session makes `serve.mjs 4410` exit with EADDRINUSE; check what it serves (curl a new page) before using it.
 - `quarto render` of the note while preview runs failed once with "readfile … .html NotFound": just render again.
+
+## Added 2026-12-18 (1.2 s3)
+- `checks/part1-lab.mjs` has a `SLIDER` map keyed by gate id (wrong values stay locked, right value unlocks): every new `sliderGate` needs an entry
+  there, or the walker cannot pass that screen.
+- Labels for rising lines in manim: `next_to(point, UP)` puts the label's right end over the line; use `UL` with a point a little right of the label
+  (the line is then below the whole label). Check the lowest-quality frames (`-ql --fps 15`, ~1 min) for overlaps before the 1080p render; cue
+  errors (`word not in line`) also show up there.
+- `quarto render <lab page>` while preview runs failed once with NotFound on `site_libs/quarto-ojs/quarto-ojs.css`: render again.
+
+## Added 2026-12-19 (1.3 s1)
+- The note checkers' "cut" test (`scrollWidth > clientWidth` on `mjx-container[display]`) missed a wide fraction at 390 px that ran past
+  the main column without overflowing its own box. `part1-03-granger-note.mjs` also compares each `mjx-math`'s right edge with `main`'s.
+- Manim `Scene.remove()` (and the remover of `FadeOut`) on a submobject of a `VGroup` that is on screen splits the group
+  (`restructure_mobjects`): later `tb.put(...)` into that group no longer shows. After such a removal, `self.add()` the new cells explicitly.
+- Kokoro clip text: Helvetica Neue has no ₜ or ₖ glyphs (they render as boxes in `Text`); ₀–₉ are fine. Use `MathTex` or words ("m at t − 1").

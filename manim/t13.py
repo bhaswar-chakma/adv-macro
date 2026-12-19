@@ -1,0 +1,653 @@
+"""Clips for topic 1.3 Timing and Granger causality. Kit: manim/kit.py (rules: _manim-rules.md).
+
+Render (repo root):
+  export PATH=$(echo ~/Library/TinyTeX/bin/*):$PATH
+  .venv/bin/manim -r 1920,1080 --fps 30 --media_dir manim/_build manim/t13.py Timing
+  .venv/bin/python checks/lib/narrate.py manim/_build/videos/t13/1080p30/Timing.mp4 \
+      manim/_build/audio/Timing.json manim/_build/t13-timing-narrated.mp4
+  .venv/bin/python checks/lib/remux.py manim/_build/t13-timing-narrated.mp4 site/media/t13-timing.mp4 \
+      site/media/t13-timing-poster.jpg <t>
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from kit import *  # noqa: E402,F401
+from t11 import panel  # noqa: E402
+
+CYC = [0, 1, 2, 1, 0, -1, -2, -1]          # the money cycle, quarters 1..8 (repeats)
+
+
+def mq(t):
+    """Money cycle in quarter t (t can be 0 or negative: the cycle continues)."""
+    return CYC[(t - 1) % 8]
+
+
+class Timing(Lesson):
+    """C1 (note §2.1–2.3, lab lesson 2 Watch screen, lecture 1.3 clip 1). Illustrative. Money cycle m = 0,1,2,1,0,−1,−2,−1
+    (quarters 1–8; m₀ = −1, m₋₁ = −2), output copies it two quarters later, y_t = m_{t−2} = −2,−1,0,1,2,1,0,−1.
+    Σy² = Σm² = 12. Products sum 0, 8, 12, 8, 0 at lags 0–4 → ρ = 0, 0.67, 1, 0.67, 0. Episode B (lag 3) pooled:
+    lags 1–4: 8, 20, 20, 8 over 24 → 0.33, 0.83, 0.83, 0.33. Facts: Mankiw ch. 12 p. 344 (−25%, 3.2 → 25.2), ch. 18 p. 523
+    (ship, outside lag ≈ 6 months); Walsh ch. 1 pp. 9–10 (~100 years, long lead, Fig. 1.7, after 1982, suggestive);
+    slides 11–12. The lab's tasks use another table (lag 1); its Watch question asks the clip's ρ₁ (0.67)."""
+    TITLE = "Who moves first? Money, output and timing"
+    REF = "1.3 c1"
+    STEPS = [
+        "Puzzle: 1929–33, money −25%, unemployment 3.2% → 25.2%. Which caused which?",
+        "Friedman and Schwartz: look at timing. Does money move first?",
+        "Eight quarters (illustrative): money and output cycles, % from trend.",
+        "Tempting: compare the same quarter. The products sum to 0, so ρ₀ = 0.",
+        "A lag: shift money down one quarter (m at t − 1). Sum 8, ρ₁ = 0.67.",
+        "Pause: shift money down two quarters. What is ρ₂?",
+        "ρ₂ = 12/12 = 1: output copies money two quarters later.",
+        "The correlation at each lag peaks at k = 2: money leads by 2 quarters.",
+        "Long and variable lags: add an episode with lag 3. The peak flattens.",
+        "Friedman–Schwartz: money leads; it causes output after long, variable lags.",
+        "US since 1960 (Walsh Fig. 1.7): clear until the early 1980s, not after 1982.",
+        "Now you can measure who moves first. But first is not proof.",
+    ]
+    SAY = [
+        "Here's a puzzle. From nineteen twenty nine to nineteen thirty three, the US money supply fell twenty five percent, "
+        "and unemployment rose from three point two percent to twenty five point two. Did the fall in money cause the "
+        "Depression, or did the Depression shrink money?",
+        "Friedman and Schwartz answered with timing. If money changes first, at time t, and output changes later, at t plus "
+        "one, money looks like the cause. That's slide twelve. So how do you measure who moves first?",
+        "Take eight quarters, with made up numbers. Each series is its cycle: how far it is above its trend, in percent. "
+        "Money peaks in quarter three. Output peaks in quarter five.",
+        "A tempting first try: compare each quarter's output with the same quarter's money. Multiply them, row by row. The "
+        "products add up to zero. Both sums of squares are twelve, so the correlation is zero over twelve: zero. Are money "
+        "and output unrelated?",
+        "No. Shift the money column down one row. Now each quarter's output sits next to last quarter's money: m, t minus "
+        "one. The products now add up to eight. So the correlation is eight over twelve: zero point six seven.",
+        "Now pause and predict. Shift money down two rows, so output meets money from two quarters back. What is the "
+        "correlation? Think for three seconds.",
+        "One. Every product is a square: four, one, zero, one, four, one, zero, one. They add up to twelve, and twelve over "
+        "twelve is one. Output is an exact copy of money, two quarters late. Slide the money line right by two, and it "
+        "lands on output.",
+        "Put the correlations side by side, one bar per lag. Zero at lag zero, point six seven at lag one, one at lag two, "
+        "point six seven at lag three, zero at lag four. The peak is at lag two: money leads output by two quarters.",
+        "Real lags vary. Add a second episode, where output follows money by three quarters. Pool the two episodes. At "
+        "lags one to four the correlations are point three three, point eight three, point eight three, point three three. "
+        "No lag fits perfectly. The peak is lower, and flatter.",
+        "That is Friedman and Schwartz's evidence. Almost a hundred years of US data: money growth leads output, with a long "
+        "lead. Their conclusion, on slide eleven: money causes output, after long and variable lags. Mankiw compares it to "
+        "steering a big ship. Monetary policy takes about six months to reach spending, and the delay is hard to predict.",
+        "Does it still hold? Walsh's figure one point seven plots US money and output since nineteen sixty. Money slowdowns "
+        "lead most downturns until the early nineteen eighties. After nineteen eighty two, the pattern is not so apparent. "
+        "And Walsh calls timing evidence suggestive, not proof. A weather forecast moves before the rain, but it doesn't "
+        "cause it.",
+        "Now you can measure who moves first: correlate output with money from k quarters back, and find the peak. But "
+        "moving first is not causing. Next: could output be causing money?",
+    ]
+
+    def construct(self):
+        self.begin()
+        ORANGE = WARM
+        # ---- numbers (checked) ----
+        ys = [mq(t - 2) for t in range(1, 9)]
+        assert ys == [-2, -1, 0, 1, 2, 1, 0, -1] and sum(v * v for v in ys) == 12 and sum(v * v for v in CYC) == 12
+        sums = {k: sum(ys[t - 1] * mq(t - k) for t in range(1, 9)) for k in range(5)}
+        assert sums == {0: 0, 1: 8, 2: 12, 3: 8, 4: 0}
+        yb = [mq(t - 3) for t in range(1, 9)]
+        pooled = {k: sums[k] + sum(yb[t - 1] * mq(t - k) for t in range(1, 9)) for k in range(1, 5)}
+        assert pooled == {1: 8, 2: 20, 3: 20, 4: 8}
+        rho = {k: sums[k] / 12 for k in sums}
+        prho = {k: pooled[k] / 24 for k in pooled}
+        assert [round(v, 2) for v in prho.values()] == [0.33, 0.83, 0.83, 0.33]
+
+        # ---- 1. puzzle ----
+        big = VGroup(T("United States, 1929 → 1933", 34, SOFT),
+                     VGroup(T("money supply", 34), M(r"-25\%", size=52, color=WARM)).arrange(RIGHT, buff=0.4),
+                     VGroup(T("unemployment", 34), M(r"3.2\%", r"\to", r"25.2\%", size=52, color=WARM)).arrange(RIGHT, buff=0.4),
+                     T("Which caused which?", 40, ACCENT)).arrange(DOWN, buff=0.45).move_to(DOWN * 0.4)
+        src1 = T("Mankiw, ch. 12, p. 344", 20, SOFT).to_corner(DL, buff=0.3)
+        self.play(*self.step(1), run_time=0.6)
+        self.until("nineteen"); self.play(FadeIn(big[0]), FadeIn(src1), run_time=0.4)
+        self.until("money"); self.play(FadeIn(big[1]), run_time=0.4); self.point(big[1][1])
+        self.until("unemployment"); self.play(FadeIn(big[2]), run_time=0.4); self.point(big[2][1:])
+        self.until("Did"); self.unpoint(); self.play(FadeIn(big[3]), run_time=0.4)
+        self.hold()
+
+        # ---- 2. timing: slide 12 ----
+        self.play(*self.step(2), FadeOut(VGroup(big, src1)), run_time=0.4)
+        axis = Line(LEFT * 4.5, RIGHT * 4.5, color=SOFT, stroke_width=3).shift(UP * 0.4)
+        tk1 = Line(UP * 0.25, DOWN * 0.25, color=SOFT, stroke_width=3).move_to(axis.point_from_proportion(0.25))
+        tk2 = tk1.copy().move_to(axis.point_from_proportion(0.75))
+        l1 = M("t", size=44).next_to(tk1, DOWN, buff=0.3)
+        l2 = M("t+1", size=44).next_to(tk2, DOWN, buff=0.3)
+        dm = M(r"\Delta M", size=56, color=ACCENT).next_to(l1, DOWN, buff=0.5)
+        dy = M(r"\Delta Y", size=56, color=ORANGE).next_to(l2, DOWN, buff=0.5)
+        arr = Arrow(dm.get_right(), dy.get_left(), buff=0.3, color=SOFT, stroke_width=5)
+        s12 = T("slide 12: money first, output later", 24, SOFT).next_to(VGroup(dm, dy), DOWN, buff=0.6)
+        self.until("timing"); self.play(Create(axis), FadeIn(VGroup(tk1, tk2, l1, l2)), run_time=0.5)
+        self.until("first"); self.play(FadeIn(dm), run_time=0.4); self.point(dm)
+        self.until("later"); self.play(FadeIn(dy), GrowArrow(arr), run_time=0.5); self.point(dy)
+        self.until("slide"); self.unpoint(); self.play(FadeIn(s12), run_time=0.4)
+        self.hold()
+
+        # ---- 3. the table and the two lines ----
+        self.play(*self.step(3), FadeOut(VGroup(axis, tk1, tk2, l1, l2, dm, dy, arr, s12)), run_time=0.4)
+        rows = [["t", "y_t", "m_t", r"y_t\,m_{t-k}"]] + [[str(t), str(ys[t - 1]), str(mq(t)), ""] for t in range(1, 9)] + [["", "", "", ""]]
+        tb = Table(rows, widths=[0.8, 1.1, 1.5, 1.7], row_h=0.44, size=30, head_size=28)
+        tb.shift(UP * (1.95 - tb.cells[0][0].get_y()) + RIGHT * (-3.7 - tb.get_x()))
+        for r in range(1, 9):
+            tb.cells[r][1].set_color(ORANGE)
+            tb.cells[r][2].set_color(ACCENT)
+        RC = np.array([3.4, 0.55, 0])
+        lp, lc = panel((0.5, 8.5), (-2.5, 2.5), range(1, 9), (-2, 0, 2), "quarter t", "% from trend", RC, w=5.2, h=3.0)
+        mline = VMobject(color=ACCENT, stroke_width=5).set_points_as_corners([lc(t, mq(t)) for t in range(1, 9)])
+        yline = VMobject(color=ORANGE, stroke_width=5).set_points_as_corners([lc(t, ys[t - 1]) for t in range(1, 9)])
+        mlab = M(r"\text{money } m_t", size=30, color=ACCENT).move_to(lc(3, 2) + np.array([0, 0.3, 0]))
+        ylab = M(r"\text{output } y_t", size=30, color=ORANGE).move_to(lc(6.4, 2) + np.array([0, 0.3, 0]))
+        self.until("eight"); self.play(FadeIn(tb), run_time=0.5)
+        self.until("cycle"); self.play(FadeIn(lp), Create(mline), Create(yline), FadeIn(mlab), FadeIn(ylab), run_time=0.8)
+        self.until("Money", 1); self.point(tb.cells[3][2], inputs=[Dot(lc(3, 2), radius=0.08)])
+        self.until("Output", 1); self.point(tb.cells[5][1], inputs=[Dot(lc(5, 2), radius=0.08)])
+        self.hold()
+
+        # helpers for the product column
+        def fill_products(k, word_mul, word_sum):
+            prods = [ys[t - 1] * mq(t - k) for t in range(1, 9)]
+            cells = [tb.make(r, 3, str(prods[r - 1]), INK) for r in range(1, 9)]
+            self.until(word_mul); self.play(LaggedStart(*[FadeIn(c) for c in cells], lag_ratio=0.12), run_time=1.2)
+            for r, c in enumerate(cells, start=1):
+                tb.put(r, 3, c)
+            sl = tb.make(9, 0, r"\Sigma", SOFT)
+            sc_ = tb.make(9, 3, str(sums[k]), WARM)
+            self.until(word_sum); self.play(FadeIn(sl), FadeIn(sc_), run_time=0.4)
+            tb.put(9, 0, sl); tb.put(9, 3, sc_)
+            self.point(sc_, inputs=[tb.column(3, range(1, 9))])
+            return sc_
+
+        def clear_products():
+            gone = [tb.cells[r][3] for r in range(1, 10)] + [tb.cells[9][0]]
+            self.play(FadeOut(VGroup(*gone)), run_time=0.3)
+            for r in range(1, 10):
+                tb.put(r, 3, Dot(radius=0.001, fill_opacity=0).move_to(tb.cells[r][3].get_center()))
+            tb.put(9, 0, Dot(radius=0.001, fill_opacity=0).move_to(tb.cells[9][0].get_center()))
+
+        def shift_money(k_new):
+            """Shift the money column down one row: values move down, the earlier quarter enters at the top."""
+            old = [tb.cells[r][2] for r in range(1, 9)]
+            new = [tb.make(r, 2, str(mq(r - k_new)), ACCENT) for r in range(1, 9)]
+            top = new[0].copy().shift(UP * tb.row_h).set_opacity(0)
+            self.play(*[o.animate.shift(DOWN * tb.row_h) for o in old[:-1]], FadeOut(old[-1], shift=DOWN * tb.row_h),
+                      Transform(top, new[0]), run_time=0.8)
+            self.remove(top, *old[:-1])
+            self.add(*new)
+            for r, c in enumerate(new, start=1):
+                tb.put(r, 2, c)
+            head = tb.make(0, 2, rf"m_{{t-{k_new}}}", SOFT, size=28)
+            self.play(Transform(tb.cells[0][2], head), run_time=0.3)
+
+        rho_pos = np.array([-3.7, -2.7, 0])
+        card_pos = np.array([3.4, -2.55, 0])
+
+        # ---- 4. same quarter ----
+        self.unpoint()
+        self.play(*self.step(4), run_time=0.3)
+        f0 = M(r"\rho_k", "=", r"\frac{\Sigma\, y_t m_{t-k}}{\sqrt{12\times 12}}", "=", r"\frac{\Sigma}{12}", size=38)
+        cd = self.card("sums of squares: Σy² = Σm² = 12", f0).move_to(card_pos)
+        sum0 = fill_products(0, "Multiply", "add")
+        r0 = M(r"\rho_0", "=", r"\tfrac{0}{12}", "=", "0", size=44, color=WARM).move_to(rho_pos)
+        self.until("squares"); self.play(FadeIn(cd), run_time=0.4)
+        self.until("correlation"); self.play(FadeIn(r0), run_time=0.4); self.point(r0[4], inputs=[sum0])
+        unrel = T("unrelated?", 28, BAD).next_to(r0, RIGHT, buff=0.4)
+        self.until("unrelated"); self.play(FadeIn(unrel), run_time=0.3)
+        self.hold()
+
+        # ---- 5. lag 1 ----
+        self.unpoint()
+        self.play(*self.step(5), FadeOut(unrel), run_time=0.3)
+        self.until("Shift"); clear_products(); shift_money(1)
+        self.until("last"); self.point(tb.cells[2][2], inputs=[tb.cells[2][1]])
+        sum1 = fill_products(1, "products", "eight")
+        r1 = M(r"\rho_1", "=", r"\tfrac{8}{12}", "=", "0.67", size=44, color=WARM).move_to(rho_pos)
+        self.until("correlation"); self.play(FadeOut(r0), FadeIn(r1), run_time=0.4); self.point(r1[4], inputs=[sum1])
+        self.hold()
+
+        # ---- 6. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(6), run_time=0.3)
+        q = M(r"\rho_2", "=", "?", size=44, color=WARM).move_to(rho_pos)
+        self.until("Shift"); self.play(FadeOut(r1), FadeIn(q), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([-0.6, -2.7, 0]))
+
+        # ---- 7. lag 2 ----
+        self.play(*self.step(7), run_time=0.3)
+        clear_products(); shift_money(2)
+        sum2 = fill_products(2, "square", "twelve")
+        r2 = M(r"\rho_2", "=", r"\tfrac{12}{12}", "=", "1", size=44, color=WARM).move_to(rho_pos)
+        self.until("one", 6); self.play(FadeOut(q), FadeIn(r2), run_time=0.4); self.point(r2[4], inputs=[sum2])
+        shifted = VMobject(color=ACCENT, stroke_width=5).set_points_as_corners([lc(t + 2, mq(t)) for t in range(1, 7)])
+        self.until("Slide"); self.unpoint()
+        self.play(Transform(mline, shifted), mlab.animate.move_to(lc(5, 2) + np.array([0, 0.3, 0])), ylab.animate.set_opacity(0),
+                  run_time=1.2)
+        same = T("money, 2 quarters later = output", 20, OK).move_to(lc(6.2, -2.15))
+        self.play(FadeIn(same), run_time=0.3)
+        self.hold()
+
+        # ---- 8. bars ----
+        self.play(*self.step(8), FadeOut(VGroup(lp, mline, yline, mlab, ylab, same, cd)), run_time=0.4)
+        bp, bc = panel((-0.5, 4.5), (0, 1), range(0, 5), (0, 0.5, 1), "lag k (quarters)", "correlation", RC, w=5.0, h=3.0)
+        bars, blabs = {}, {}
+        for k in range(5):
+            h = max(rho[k], 0.004)
+            bars[k] = Rectangle(width=0.55, height=bc(k, h)[1] - bc(k, 0)[1], fill_color=ORANGE if k == 2 else ACCENT,
+                                fill_opacity=0.9, stroke_width=0).move_to(bc(k, 0), aligned_edge=DOWN)
+            blabs[k] = MathTex(f"{rho[k]:.2f}".rstrip("0").rstrip(".") if k != 1 and k != 3 else "0.67", font_size=26,
+                               color=INK).next_to(bars[k], UP, buff=0.08)
+        self.until("bar"); self.play(FadeIn(bp), run_time=0.4)
+        for k, w in ((0, "Zero"), (1, "six"), (2, "one"), (3, "three"), (4, "four")):
+            occ = 3 if w == "one" else 1
+            self.until(w, occ); self.play(GrowFromEdge(bars[k], DOWN), FadeIn(blabs[k]), run_time=0.35)
+        self.until("peak"); self.point(VGroup(bars[2], blabs[2]))
+        lead = T("money leads by 2 quarters", 26, OK).move_to(card_pos)
+        self.until("leads"); self.play(FadeIn(lead), run_time=0.3)
+        self.hold()
+
+        # ---- 9. variable lags ----
+        self.unpoint()
+        self.play(*self.step(9), FadeOut(lead), run_time=0.3)
+        ep = VGroup(T("episode A: output 2 quarters behind", 22, SOFT), T("episode B: output 3 quarters behind", 22, SOFT)
+                    ).arrange(DOWN, buff=0.15, aligned_edge=LEFT).move_to(card_pos + np.array([0, 0.15, 0]))
+        self.until("second"); self.play(FadeIn(ep), run_time=0.4)
+        new_b, new_l = {}, {}
+        for k in range(1, 5):
+            new_b[k] = Rectangle(width=0.55, height=bc(k, prho[k])[1] - bc(k, 0)[1], fill_color=ORANGE if k in (2, 3) else ACCENT,
+                                 fill_opacity=0.9, stroke_width=0).move_to(bc(k, 0), aligned_edge=DOWN)
+            new_l[k] = MathTex(f"{prho[k]:.2f}", font_size=26, color=INK).next_to(new_b[k], UP, buff=0.08)
+        self.until("Pool")
+        self.play(FadeOut(VGroup(bars[0], blabs[0])), *[Transform(bars[k], new_b[k]) for k in range(1, 5)],
+                  *[Transform(blabs[k], new_l[k]) for k in range(1, 5)], run_time=1.0)
+        self.until("point", 2); self.point(VGroup(bars[2], bars[3], blabs[2], blabs[3]))
+        flat = T("lower, flatter peak", 24, OK).next_to(ep, DOWN, buff=0.2)
+        self.until("lower"); self.play(FadeIn(flat), run_time=0.3)
+        self.hold()
+
+        # ---- 10. Friedman and Schwartz ----
+        self.unpoint()
+        self.play(*self.step(10), *self.clear_but(), run_time=0.5)
+        fs = VGroup(T("Friedman and Schwartz (1963)", 34, ACCENT),
+                    T("almost 100 years of US data: money growth leads output, \u201cwith a long lead\u201d", 28),
+                    T("slide 11: money causes output, after long and variable lags", 28, WARM)).arrange(DOWN, buff=0.4).move_to(UP * 0.9)
+        ship = VGroup(T("like steering a big ship (Mankiw, ch. 18)", 26, SOFT),
+                      T("monetary policy reaches spending after about six months: the outside lag", 26),
+                      T("and the delay is hard to predict", 26)).arrange(DOWN, buff=0.25).next_to(fs, DOWN, buff=0.6)
+        src = T("Walsh, ch. 1, p. 9; slide 11", 20, SOFT).to_corner(DL, buff=0.3)
+        self.until("Friedman"); self.play(FadeIn(fs[0]), FadeIn(src), run_time=0.4)
+        self.until("Almost"); self.play(FadeIn(fs[1]), run_time=0.4); self.point(fs[1])
+        self.until("conclusion"); self.play(FadeIn(fs[2]), run_time=0.4); self.point(fs[2])
+        self.until("Mankiw"); self.unpoint(); self.play(FadeIn(ship[0]), run_time=0.4)
+        self.until("six"); self.play(FadeIn(ship[1]), run_time=0.4); self.point(ship[1])
+        self.until("delay"); self.play(FadeIn(ship[2]), run_time=0.4)
+        self.hold()
+
+        # ---- 11. Walsh Fig. 1.7 and "not proof" ----
+        self.unpoint()
+        self.play(*self.step(11), *self.clear_but(), run_time=0.5)
+        rows11 = Table([[r"\text{period}", r"\text{detrended money and output (US)}"],
+                        [r"\text{1960 -- early 1980s}", r"\text{money slowdowns lead most downturns}"],
+                        [r"\text{after 1982}", r"\text{pattern not so apparent}"]], widths=[4.2, 7.2], row_h=0.75, size=34, head_size=30)
+        rows11.move_to(UP * 0.7)
+        src11 = T("Walsh, ch. 1, p. 10, Fig. 1.7 (M2 and real GDP, HP-filtered, 1960–2015)", 20, SOFT).to_corner(DL, buff=0.3)
+        rain = VGroup(T("suggestive, not proof:", 28, WARM),
+                      T("a weather forecast moves before the rain, but doesn't cause it", 28)).arrange(DOWN, buff=0.2).move_to(DOWN * 1.9)
+        self.until("figure"); self.play(FadeIn(rows11.row(0)), FadeIn(rows11.rule), FadeIn(src11), run_time=0.4)
+        self.until("Money", 2); self.play(FadeIn(rows11.row(1)), run_time=0.4); self.point(rows11.cells[1][1])
+        self.until("After"); self.play(FadeIn(rows11.row(2)), run_time=0.4); self.point(rows11.cells[2][1])
+        self.until("suggestive"); self.unpoint(); self.play(FadeIn(rain[0]), run_time=0.4)
+        self.until("weather"); self.play(FadeIn(rain[1]), run_time=0.4)
+        self.hold()
+
+        # ---- 12. payoff ----
+        self.play(*self.step(12), *self.clear_but(), run_time=0.5)
+        p1 = VGroup(T("Now you can measure who moves first:", 30),
+                    M(r"\rho_k=\text{corr}(y_t,\ m_{t-k})", r"\quad\text{the lag with the largest } \rho_k", size=40)
+                    ).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
+        p2 = T("But moving first is not causing.", 30, WARM)
+        nxt = T("Next: could output be causing money?", 28, SOFT)
+        end = VGroup(p1, p2, nxt).arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to(DOWN * 0.3)
+        self.until("Now"); self.play(FadeIn(p1, shift=UP * 0.1), run_time=0.5)
+        self.until("moving"); self.play(FadeIn(p2), run_time=0.4)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.4)
+        self.hold(1.0)
+
+
+class Reverse(Lesson):
+    """C2 (note §3.1–3.5, lab lesson 3 Watch screen, lecture 1.3 clip 2). Illustrative unless cited. Firstbank: deposit 1,000, rr = 0.2,
+    reserves 200, loan 800 → money 1,800; chain 1,000, 800, 640, 512 … → 1,000/0.2 = 5,000 (Mankiw ch. 4 pp. 88–90). Outside money
+    (central bank: currency, reserves = base B) vs inside money (bank deposits) (Walsh pp. 10–11); M = (cr+1)/(cr+rr) B (Mankiw p. 93).
+    1929 → 1933: base 7.1 → 8.4 (+18%), money 26.5 → 19.0 (−28%), deposits 22.6 → 13.5 (−40%) (Mankiw ch. 4 p. 97, Table 4-2).
+    Rate target: M = kY, k = 0.5: Y 100, 102, 104 → M 50, 51, 52. Banks lend ahead: m_t = y_{t+2} with clip 1's output cycle →
+    money 0, 1, 2, 1, 0, −1, −2, −1 (clip 1's money): ρ = 0, 0.67, 1. King–Plosser split at lag 2: d = y (Σ 12, ρ 1), b = ±1 (Σ 0, ρ 0),
+    m = b + d (Σ 12, Σm² 20, ρ = 12/√240 = 0.77). Coleman (1996) and "suggestive … cannot be decisive" (Walsh pp. 11–12)."""
+    TITLE = "Could output be causing money?"
+    REF = "1.3 c2"
+    STEPS = [
+        "Puzzle: money leads output by two quarters. Who is causing whom?",
+        "Tempting: money moved first, so it is the cause. Slide 11 disagrees.",
+        "Where money comes from: a bank keeps 20% and lends 800. Money: 1,800.",
+        "The chain: 1,000 + 800 + 640 + … = 1,000 / 0.2 = 5,000.",
+        "Outside money (the central bank's) and inside money (bank deposits).",
+        "1929–33: the base rose 18%, money fell 28%. Inside money fell.",
+        "Channel 1, a rate target: money demand M = kY, so money follows output.",
+        "Channel 2, banks lend ahead: money now = output two quarters on.",
+        "Two stories, one table: ρ = 0, 0.67, 1 either way.",
+        "Pause: if banks drive the link, which money tracks output?",
+        "King–Plosser: inside ρ = 1, outside 0, total 0.77.",
+        "Not settled: Coleman (1996); Walsh: suggestive, not decisive.",
+        "Now you can explain how money can lead output without causing it.",
+    ]
+    SAY = [
+        "Here's where clip one left us. Money leads output by two quarters: the correlation peaks at lag two, at one. Friedman "
+        "and Schwartz read that as money causing output. But could output be causing money?",
+        "The tempting answer: money moved first, so money must be the cause. That's the old trap: after this, therefore because "
+        "of this. Slide eleven says the timing may be reverse causality. Expected output rises, so money rises first.",
+        "To see how, ask where money comes from. A household deposits a thousand dollars at a bank. The bank keeps twenty percent "
+        "as reserves, two hundred, and lends out eight hundred. The depositor still has a thousand, and the borrower has eight "
+        "hundred to spend. Money is now eighteen hundred. Banks create money.",
+        "And it goes on. The eight hundred is deposited at a second bank, which lends six hundred forty, and the next lends five "
+        "hundred twelve. Add it all up, and the thousand turns into five thousand of deposits: a thousand divided by the reserve "
+        "share, point two.",
+        "So money comes in two kinds. Outside money is what the central bank owes: currency, and banks' reserves. Together, that's "
+        "the base. Inside money is what banks owe: your deposits. The central bank sets the base. Banks and households decide how "
+        "much money it becomes.",
+        "The Great Depression shows the difference. From nineteen twenty nine to nineteen thirty three, the central bank's base "
+        "rose eighteen percent. Yet money fell twenty eight percent, because deposits fell forty percent, as thousands of banks "
+        "failed. The fall was inside money.",
+        "Now the first channel. Most central banks set an interest rate, not the money stock. At that rate, people want money "
+        "equal to a share, kay, of output: here, one half. When output goes from a hundred, to a hundred and two, to a hundred and "
+        "four, money must go from fifty, to fifty one, to fifty two. Money follows output, with no change in policy.",
+        "The second channel makes money move first. A firm expects its sales to rise in two quarters. It borrows now, and the loan "
+        "becomes a deposit. So money today equals output two quarters ahead. Take the output cycle from clip one, and read each "
+        "money value two rows down.",
+        "Look at the money column: zero, one, two, one, zero, minus one, minus two, minus one. It's exactly the money of clip one. "
+        "So the correlations are the same: zero, point six seven, one. In the first story, money causes output. In the second, "
+        "output causes money. Same table.",
+        "So how could we tell them apart? Pause and predict. If banks drive the link, which part of money should track output: "
+        "inside money, or outside money? Think for three seconds.",
+        "Inside money. Here is the split, two quarters back. Inside money matches output exactly: its correlation is one. Outside "
+        "money moves for other reasons: its products add up to zero. Total money still correlates point seven seven, but only "
+        "through its inside part. That's King and Plosser's test. In US data, inside money is more correlated with output than "
+        "outside money.",
+        "But it's not settled. Coleman found that a model where banks respond to the economy makes money follow output, while in "
+        "the data, money leads it. And Walsh's verdict: simple correlations are suggestive, but they cannot be decisive.",
+        "Now you can explain how money can move first without being the cause: banks lend ahead of booms. Next: the Granger test. "
+        "Does money's past still help predict output, once output's own past is known?",
+    ]
+
+    def construct(self):
+        self.begin()
+        ORANGE = WARM
+        # ---- numbers (checked) ----
+        ys = [mq(t - 2) for t in range(1, 11)]            # y_1 .. y_10 (the cycle continues)
+        assert ys[:8] == [-2, -1, 0, 1, 2, 1, 0, -1] and ys[8:] == [-2, -1]
+        ms = [ys[t + 1] for t in range(1, 9)]                 # m_t = y_{t+2}
+        assert ms == CYC
+        chain = [1000 * 0.8 ** i for i in range(3)]
+        assert [round(c) for c in chain] == [1000, 800, 640] and round(1000 / 0.2) == 5000 and round(640 * 0.8) == 512
+        assert round(8.4 / 7.1 - 1, 2) == 0.18 and round(19.0 / 26.5 - 1, 2) == -0.28 and round(13.5 / 22.6 - 1, 2) == -0.40
+        d2, b2 = ys[:8], [1, -1] * 4
+        m2 = [a + b for a, b in zip(d2, b2)]
+        y8 = ys[:8]
+        S = lambda x: sum(a * b for a, b in zip(y8, x))
+        Q = lambda x: sum(v * v for v in x)
+        assert (S(d2), S(b2), S(m2), Q(d2), Q(b2), Q(m2)) == (12, 0, 12, 12, 8, 20) and round(12 / np.sqrt(240), 2) == 0.77
+
+        # ---- 1. puzzle (recall from clip 1) ----
+        self.play(*self.step(1), run_time=0.6)
+        rc = self.card("from clip 1: correlation of output with money k quarters earlier",
+                       M(r"k = 0,\ 1,\ 2:\quad \rho_k = 0,\ 0.67,\ 1", size=40)).move_to(UP * 1.0)
+        fwd = M(r"\Delta M_t", r"\;\longrightarrow\;", r"\Delta Y_{t+2}", size=56).move_to(DOWN * 0.9)
+        fwd[0].set_color(ACCENT); fwd[2].set_color(ORANGE)
+        fsl = T("Friedman and Schwartz: money causes output", 26, SOFT).next_to(fwd, DOWN, buff=0.3)
+        rev = M(r"\Delta M_t", r"\;\longleftarrow\;", r"\Delta Y_{t+2}", size=56).move_to(fwd)
+        rev[0].set_color(ACCENT); rev[2].set_color(ORANGE)
+        q = T("output causing money?", 28, WARM).next_to(fwd, DOWN, buff=0.3)
+        self.until("clip"); self.play(FadeIn(rc), run_time=0.5)
+        self.until("lag"); self.point(rc[1][1])
+        self.until("Friedman"); self.unpoint(); self.play(FadeIn(fwd), FadeIn(fsl), run_time=0.5)
+        self.until("causing", 2); self.play(TransformMatchingTex(fwd, rev), FadeOut(fsl), FadeIn(q), run_time=0.8)
+        self.hold()
+
+        # ---- 2. wrong answer first ----
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        wrong = VGroup(T("money moved first", 32), M(r"\Rightarrow", size=48), T("money is the cause", 32)).arrange(RIGHT, buff=0.35)
+        wrong.move_to(UP * 1.0)
+        cross = Line(wrong.get_left() + LEFT * 0.1, wrong.get_right() + RIGHT * 0.1, color=BAD, stroke_width=6)
+        latin = T("after this, therefore because of this", 26, BAD).next_to(wrong, DOWN, buff=0.35)
+        s11 = self.card("slide 11: reverse causality (King and Plosser, 1984)",
+                        M(r"\text{expected } \uparrow Y", r"\;\Rightarrow\;", r"\uparrow M", size=48)).move_to(DOWN * 1.6)
+        self.until("first"); self.play(FadeIn(wrong), run_time=0.5)
+        self.until("trap"); self.play(Create(cross), FadeIn(latin), run_time=0.5)
+        self.until("eleven"); self.play(FadeIn(s11), run_time=0.5)
+        self.until("Expected"); self.point(s11[1][1])
+        self.hold()
+
+        # ---- 3. Firstbank ----
+        self.unpoint()
+        self.play(*self.step(3), *self.clear_but(), run_time=0.4)
+        bs = Table([[r"\text{Firstbank}", r"\text{assets}", r"\text{liabilities}"],
+                    [r"\text{reserves}", "", ""], [r"\text{loans}", "", ""], [r"\text{deposits}", "", ""]],
+                   widths=[3.0, 2.2, 2.6], row_h=0.7, size=40, head_size=32)
+        bs.shift(UP * (1.6 - bs.cells[0][0].get_y()) + RIGHT * (-2.6 - bs.get_x()))
+        dep = bs.make(3, 2, "1000"); res = bs.make(1, 1, "200", OK); loan = bs.make(2, 1, "800", ORANGE)
+        rr_card = self.card("reserve share", M(r"rr = 20\%", size=40)).move_to(np.array([4.4, 1.2, 0]))
+        money = M(r"\text{money}", "=", "1000", "+", "800", "=", "1800", size=50).move_to(DOWN * 1.9)
+        money[2].set_color(INK); money[4].set_color(ORANGE); money[6].set_color(WARM)
+        self.until("deposits"); self.play(FadeIn(bs), FadeIn(dep), run_time=0.5); self.point(dep)
+        self.until("reserves"); self.play(FadeIn(res), FadeIn(rr_card), run_time=0.4); self.point(res, inputs=[rr_card[1][1]])
+        self.until("lends"); self.play(FadeIn(loan), run_time=0.4); self.point(loan)
+        self.until("still"); self.point(dep)
+        self.until("eighteen"); self.play(FadeIn(money), run_time=0.5); self.point(money[6], inputs=[money[2], money[4]])
+        create = T("banks create money", 30, OK).next_to(money, DOWN, buff=0.3)
+        self.until("create"); self.play(FadeIn(create), run_time=0.3)
+        self.hold()
+
+        # ---- 4. the chain ----
+        self.unpoint()
+        self.play(*self.step(4), *self.clear_but(), run_time=0.4)
+        ch = Table([[r"\text{bank}", r"\text{deposit}", r"\text{reserve}", r"\text{loan}"],
+                    [r"\text{1st}", "1000", "200", "800"], [r"\text{2nd}", "", "", ""], [r"\text{3rd}", "", "", ""],
+                    [r"\dots", "", "", ""], [r"\text{all}", "", "", ""]],
+                   widths=[1.8, 2.2, 2.2, 2.0], row_h=0.62, size=38, head_size=30)
+        ch.shift(UP * (1.75 - ch.cells[0][0].get_y()) + RIGHT * (-2.6 - ch.get_x()))
+        ch.cells[1][3].set_color(ORANGE)
+        self.play(FadeIn(ch), run_time=0.5)
+        r2 = [ch.make(2, 1, "800"), ch.make(2, 2, "160"), ch.make(2, 3, "640", ORANGE)]
+        r3 = [ch.make(3, 1, "640"), ch.make(3, 2, "128"), ch.make(3, 3, "512", ORANGE)]
+        r4 = [ch.make(4, c, r"\dots", SOFT) for c in (1, 2, 3)]
+        tot = [ch.make(5, 1, "5000", WARM), ch.make(5, 2, "1000"), ch.make(5, 3, "4000")]
+        arr = CurvedArrow(ch.cells[1][3].get_right() + RIGHT * 0.1, r2[0].get_right() + RIGHT * 0.15 + UP * 0.05, angle=-TAU / 6,
+                          color=SOFT, stroke_width=3)
+        self.until("second"); self.play(FadeIn(VGroup(*r2[:2])), Create(arr), run_time=0.5)
+        self.until("forty"); self.play(FadeIn(r2[2]), run_time=0.3); self.point(r2[2])
+        self.until("twelve"); self.play(FadeIn(VGroup(*r3)), run_time=0.4); self.point(r3[2])
+        self.until("Add"); self.unpoint(); self.play(FadeIn(VGroup(*r4)), FadeIn(VGroup(*tot)), FadeOut(arr), run_time=0.5)
+        geo = M(r"\frac{1000}{rr}", "=", r"\frac{1000}{0.2}", "=", "5000", size=46).move_to(np.array([4.6, -0.2, 0]))
+        geo[4].set_color(WARM)
+        self.until("turns"); self.point(tot[0])
+        self.until("divided"); self.play(FadeIn(geo), run_time=0.5); self.point(geo[4], inputs=[ch.cells[1][1], geo[2]])
+        self.hold()
+
+        # ---- 5. outside and inside money ----
+        self.unpoint()
+        self.play(*self.step(5), *self.clear_but(), run_time=0.4)
+        io = Table([[r"\text{piece}", r"\text{owed by}", r"\text{kind}"],
+                    [r"\text{currency}", r"\text{central bank}", r"\text{outside}"],
+                    [r"\text{reserves}", r"\text{central bank}", r"\text{outside}"],
+                    [r"\text{deposits}", r"\text{banks}", r"\text{inside}"]],
+                   widths=[3.0, 3.8, 2.6], row_h=0.72, size=38, head_size=32)
+        io.shift(UP * (1.6 - io.cells[0][0].get_y()) - RIGHT * io.get_x())
+        for r in (1, 2):
+            io.cells[r][2].set_color(ACCENT)
+        io.cells[3][2].set_color(ORANGE)
+        mult = M(r"M", "=", r"\frac{cr + 1}{cr + rr}", r"\,B", size=48).move_to(DOWN * 1.75 + LEFT * 2.4)
+        who = VGroup(T("B: set by the central bank", 24, ACCENT), T("rr: banks;  cr: households", 24, ORANGE)
+                     ).arrange(DOWN, buff=0.15, aligned_edge=LEFT).next_to(mult, RIGHT, buff=0.7)
+        src5 = T("Walsh, ch. 1, pp. 10–11; Mankiw, ch. 4, pp. 92–93", 20, SOFT).to_corner(DL, buff=0.3)
+        self.play(FadeIn(io.row(0)), FadeIn(io.rule), FadeIn(src5), run_time=0.4)
+        self.until("Outside"); self.play(FadeIn(io.row(1)), FadeIn(io.row(2)), run_time=0.5)
+        self.point(VGroup(io.cells[1][2], io.cells[2][2]))
+        self.until("base"); self.unpoint()
+        br = self.brace([io.row(1), io.row(2)], LEFT, label=M("B", size=40, color=ACCENT))
+        self.until("Inside"); self.play(FadeIn(io.row(3)), run_time=0.4); self.point(io.cells[3][2])
+        self.until("sets"); self.play(FadeIn(mult), FadeIn(who[0]), run_time=0.5); self.point(mult[3])
+        self.until("households"); self.play(FadeIn(who[1]), run_time=0.4); self.point(mult[2])
+        self.hold()
+
+        # ---- 6. 1929–33 ----
+        self.unpoint()
+        self.play(*self.step(6), *self.clear_but(), run_time=0.4)
+        dp = Table([[r"\text{US}", r"\text{Aug 1929}", r"\text{Mar 1933}", r"\text{change}"],
+                    [r"\text{base } B", "7.1", "8.4", r"+18\%"],
+                    [r"\text{money } M", "26.5", "19.0", r"-28\%"],
+                    [r"\text{deposits}", "22.6", "13.5", r"-40\%"]],
+                   widths=[3.2, 2.6, 2.6, 2.2], row_h=0.78, size=40, head_size=32)
+        dp.shift(UP * (1.5 - dp.cells[0][0].get_y()) - RIGHT * dp.get_x())
+        dp.cells[1][3].set_color(OK); dp.cells[2][3].set_color(BAD); dp.cells[3][3].set_color(BAD)
+        src6 = T("billions of dollars; Mankiw, ch. 4, p. 97, Table 4-2 (from Friedman and Schwartz)", 20, SOFT).to_corner(DL, buff=0.3)
+        self.until("Depression"); self.play(FadeIn(dp.row(0)), FadeIn(dp.rule), FadeIn(src6), run_time=0.4)
+        self.until("base"); self.play(FadeIn(dp.row(1)), run_time=0.4)
+        self.until("eighteen"); self.point(dp.cells[1][3], inputs=[dp.cells[1][1], dp.cells[1][2]])
+        self.until("Yet"); self.play(FadeIn(dp.row(2)), run_time=0.4); self.point(dp.cells[2][3], inputs=[dp.cells[2][1], dp.cells[2][2]])
+        self.until("deposits"); self.play(FadeIn(dp.row(3)), run_time=0.4); self.point(dp.cells[3][3], inputs=[dp.cells[3][1], dp.cells[3][2]])
+        insd = T("the fall was inside money: bank deposits", 30, ORANGE).move_to(DOWN * 2.3)
+        self.until("inside"); self.unpoint(); self.play(FadeIn(insd), run_time=0.4)
+        self.hold()
+
+        # ---- 7. channel 1: rate target ----
+        self.play(*self.step(7), *self.clear_but(), run_time=0.4)
+        rt = Table([[r"\text{quarter}", r"\text{output } Y", r"\text{money } M"], ["1", "", ""], ["2", "", ""], ["3", "", ""]],
+                   widths=[2.0, 2.4, 2.4], row_h=0.75, size=42, head_size=32)
+        rt.shift(UP * (1.5 - rt.cells[0][0].get_y()) + RIGHT * (-3.0 - rt.get_x()))
+        kc = self.card("money demand at the target rate", M(r"M = k\,Y,\quad k = 0.5", size=44)).move_to(np.array([4.0, 1.0, 0]))
+        rate = T("interest rate: fixed at its target", 24, SOFT).next_to(kc, DOWN, buff=0.35)
+        Yv, Mv = ["100", "102", "104"], ["50", "51", "52"]
+        yc = [rt.make(r, 1, Yv[r - 1], ORANGE) for r in (1, 2, 3)]
+        mc = [rt.make(r, 2, Mv[r - 1], ACCENT) for r in (1, 2, 3)]
+        self.until("interest"); self.play(FadeIn(rate), run_time=0.4)
+        self.until("share"); self.play(FadeIn(kc), run_time=0.4); self.point(kc[1][1])
+        self.until("hundred"); self.unpoint(); self.play(FadeIn(rt.row(0)), FadeIn(rt.rule), FadeIn(VGroup(*[rt.cells[r][0] for r in (1, 2, 3)])), run_time=0.3)
+        self.play(LaggedStart(*[FadeIn(c) for c in yc], lag_ratio=0.5), run_time=1.2)
+        self.until("fifty"); self.play(LaggedStart(*[FadeIn(c) for c in mc], lag_ratio=0.5), run_time=1.4)
+        self.point(mc[2], inputs=[yc[2]])
+        fol = T("money follows output: no change in policy", 28, OK).move_to(DOWN * 2.2)
+        self.until("follows"); self.unpoint(); self.play(FadeIn(fol), run_time=0.4)
+        self.hold()
+
+        # ---- 8. channel 2: banks lend ahead ----
+        self.play(*self.step(8), *self.clear_but(), run_time=0.4)
+        rows8 = [["t", "y_t", r"m_t = y_{t+2}"]] + [[str(t), str(ys[t - 1]), ""] for t in range(1, 11)]
+        tb = Table(rows8, widths=[0.9, 1.2, 2.4], row_h=0.42, size=30, head_size=28)
+        tb.shift(UP * (1.95 - tb.cells[0][0].get_y()) + RIGHT * (-3.9 - tb.get_x()))
+        for r in range(1, 11):
+            tb.cells[r][1].set_color(ORANGE)
+        for r in (9, 10):
+            tb.cells[r][0].set_color(SOFT); tb.cells[r][1].set_color(SOFT)
+        story = VGroup(T("a firm expects sales to rise in 2 quarters", 24),
+                       T("it borrows now: the loan becomes a deposit", 24),
+                       M(r"m_t = y_{t+2}", size=46, color=ACCENT)).arrange(DOWN, buff=0.3).move_to(np.array([3.3, 0.9, 0]))
+        self.until("expects"); self.play(FadeIn(story[0]), run_time=0.4)
+        self.until("borrows"); self.play(FadeIn(story[1]), run_time=0.4)
+        self.until("equals"); self.play(FadeIn(story[2]), run_time=0.4); self.point(story[2])
+        self.until("Take"); self.unpoint(); self.play(FadeIn(tb), run_time=0.5)
+        mcells = [tb.make(r, 2, str(ms[r - 1]), ACCENT) for r in range(1, 9)]
+        self.until("read")
+        a1 = Arrow(tb.cells[3][1].get_right(), mcells[0].get_left() + DOWN * 0.05, buff=0.12, color=SOFT, stroke_width=4,
+                   max_tip_length_to_length_ratio=0.15)
+        self.play(GrowArrow(a1), FadeIn(mcells[0]), run_time=0.6)
+        self.point(mcells[0], inputs=[tb.cells[3][1]])
+        self.play(FadeOut(a1), LaggedStart(*[FadeIn(c) for c in mcells[1:]], lag_ratio=0.15), run_time=1.4)
+        for r, c in enumerate(mcells, start=1):
+            tb.put(r, 2, c)
+        self.hold()
+
+        # ---- 9. two stories, one table ----
+        self.unpoint()
+        self.play(*self.step(9), FadeOut(story), run_time=0.4)
+        self.until("Look"); self.point(tb.column(2, range(1, 9)))
+        clip1 = self.card("clip 1's money cycle", M(r"0,\ 1,\ 2,\ 1,\ 0,\ -1,\ -2,\ -1", size=36)).move_to(np.array([3.3, 1.5, 0]))
+        self.until("exactly"); self.play(FadeIn(clip1), run_time=0.4)
+        rr9 = M(r"\rho_0,\ \rho_1,\ \rho_2", "=", r"0,\ 0.67,\ 1", size=42).move_to(np.array([3.3, 0.1, 0]))
+        rr9[2].set_color(WARM)
+        self.until("correlations"); self.play(FadeIn(rr9), run_time=0.4); self.point(rr9[2])
+        st = Table([["", r"\text{1st story}", r"\text{2nd story}"],
+                    [r"\text{cause}", r"\text{money}", r"\text{exp. output}"],
+                    [r"\text{first}", r"\text{money}", r"\text{money}"]],
+                   widths=[1.6, 2.4, 2.6], row_h=0.6, size=30, head_size=28).move_to(np.array([3.3, -1.9, 0]))
+        self.until("first"); self.unpoint(); self.play(FadeIn(st.row(0)), FadeIn(st.rule), FadeIn(st.row(1)), FadeIn(st.row(2)), run_time=0.5)
+        self.point(st.cells[1][1])
+        self.until("second"); self.point(st.cells[1][2])
+        self.until("Same"); self.point(rr9[2])
+        self.hold()
+
+        # ---- 10. pause and predict ----
+        self.unpoint()
+        self.play(*self.step(10), *self.clear_but(), run_time=0.4)
+        qq = VGroup(T("If banks drive the link,", 34), T("which money tracks later output?", 34),
+                    VGroup(T("inside (deposits)", 32, ORANGE), T("or", 30, SOFT), T("outside (the base)", 32, ACCENT)).arrange(RIGHT, buff=0.4)
+                    ).arrange(DOWN, buff=0.45).move_to(UP * 0.4)
+        self.until("tell"); self.play(FadeIn(qq[0]), FadeIn(qq[1]), run_time=0.5)
+        self.until("inside"); self.play(FadeIn(qq[2]), run_time=0.4)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([0, -2.3, 0]))
+
+        # ---- 11. King and Plosser ----
+        self.play(*self.step(11), FadeOut(qq), run_time=0.4)
+        rows11 = [["t", "y_t", "d_{t-2}", "b_{t-2}", "m_{t-2}"]] + \
+                 [[str(t), str(y8[t - 1]), str(d2[t - 1]), str(b2[t - 1]), str(m2[t - 1])] for t in range(1, 9)] + \
+                 [[r"\Sigma\,y\times", "", "12", "0", "12"]]
+        kp = Table(rows11, widths=[1.3, 1.0, 1.25, 1.25, 1.35], row_h=0.42, size=30, head_size=28)
+        kp.shift(UP * (1.95 - kp.cells[0][0].get_y()) + RIGHT * (-3.6 - kp.get_x()))
+        for r in range(1, 9):
+            kp.cells[r][1].set_color(INK); kp.cells[r][2].set_color(ORANGE); kp.cells[r][3].set_color(ACCENT); kp.cells[r][4].set_color(OK)
+        for c in (2, 3, 4):
+            kp.cells[9][c].set_color(WARM)
+        lg = VGroup(T("d: inside money", 22, ORANGE), T("b: outside money", 22, ACCENT), T("m = b + d: total", 22, OK)
+                    ).arrange(DOWN, buff=0.12, aligned_edge=LEFT).move_to(np.array([3.6, 1.6, 0]))
+        res = VGroup(M(r"\rho_2^{\,\text{inside}}", "=", r"\tfrac{12}{\sqrt{12\cdot 12}}", "=", "1", size=38),
+                     M(r"\rho_2^{\,\text{outside}}", "=", r"\tfrac{0}{\sqrt{12\cdot 8}}", "=", "0", size=38),
+                     M(r"\rho_2^{\,\text{total}}", "=", r"\tfrac{12}{\sqrt{12\cdot 20}}", "=", "0.77", size=38)
+                     ).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to(np.array([3.6, -0.9, 0]))
+        for r_ in res:
+            r_[4].set_color(WARM)
+        self.until("split"); self.play(FadeIn(kp.row(0)), FadeIn(kp.rule), *[FadeIn(kp.row(r)) for r in range(1, 9)], FadeIn(lg), run_time=0.6)
+        self.until("exactly"); self.play(FadeIn(kp.cells[9][0]), FadeIn(kp.cells[9][2]), FadeIn(res[0]), run_time=0.4)
+        self.point(res[0][4], inputs=[kp.cells[9][2]])
+        self.until("zero"); self.play(FadeIn(kp.cells[9][3]), FadeIn(res[1]), run_time=0.4)
+        self.point(res[1][4], inputs=[kp.cells[9][3]])
+        self.until("Total"); self.play(FadeIn(kp.cells[9][4]), FadeIn(res[2]), run_time=0.4)
+        self.point(res[2][4], inputs=[kp.cells[9][4]])
+        self.until("King"); self.unpoint()
+        kpf = T("US data: inside money more correlated with output", 22, OK).next_to(res, DOWN, buff=0.35)
+        self.until("US"); self.play(FadeIn(kpf), run_time=0.4)
+        self.hold()
+
+        # ---- 12. not settled ----
+        self.play(*self.step(12), *self.clear_but(), run_time=0.4)
+        col = VGroup(T("Coleman (1996): a model where banks respond to the economy", 28),
+                     T("model: money follows output", 28, ACCENT),
+                     T("data: money (M2) leads output", 28, ORANGE)).arrange(DOWN, buff=0.35).move_to(UP * 0.9)
+        wv = VGroup(T("Walsh: simple plots and correlations are", 30),
+                    T("suggestive, but they cannot be decisive", 30, WARM)).arrange(DOWN, buff=0.2).move_to(DOWN * 1.8)
+        src12 = T("Walsh, ch. 1, pp. 11–12", 20, SOFT).to_corner(DL, buff=0.3)
+        self.until("Coleman"); self.play(FadeIn(col[0]), FadeIn(src12), run_time=0.4)
+        self.until("follow"); self.play(FadeIn(col[1]), run_time=0.4); self.point(col[1])
+        self.until("leads"); self.play(FadeIn(col[2]), run_time=0.4); self.point(col[2])
+        self.until("verdict"); self.unpoint(); self.play(FadeIn(wv), run_time=0.5)
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        p1 = VGroup(T("Now you can explain how money can move first", 30),
+                    T("without being the cause: banks lend ahead of booms.", 30)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        p2 = M(r"m_t = y_{t+2}\ \text{ gives the same table as }\ y_t = m_{t-2}", size=40)
+        nxt = T("Next: the Granger test. Does money's past help predict output, given output's own past?", 24, SOFT)
+        end = VGroup(p1, p2, nxt).arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to(DOWN * 0.3)
+        self.until("Now"); self.play(FadeIn(p1, shift=UP * 0.1), run_time=0.5)
+        self.until("banks"); self.play(FadeIn(p2), run_time=0.4)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.4)
+        self.hold(1.0)
