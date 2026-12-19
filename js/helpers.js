@@ -229,3 +229,46 @@ export function shockSim(seed, sdD, sdS, n = 69, lam = 0.5, b = 1, pibar = 4) {
   }
   return out;
 }
+
+// Topic 1.3 §2.2: a smooth money cycle m (AR(2), seeded) and output y that follows money with a lag.
+// Every 16-quarter episode draws its lag from lag − spread … lag + spread (spread 0 = a fixed lag); y = m(t − lag) + noise.
+// Returns {m, y} with the first 12 warm-up quarters dropped.
+export function leadLagSim(seed, lag, spread, n = 160, noise = 0.4) {
+  const u = rng(seed), z = randn(u), N = n + 12 + 16;
+  const m = [0, 0];
+  for (let t = 2; t < N; t++) m.push(1.5 * m[t - 1] - 0.75 * m[t - 2] + z());
+  const ep = [], e = [];
+  for (let t = 0; t < N; t++) e.push(z());
+  for (let k = 0; k * 16 < N; k++) ep.push(lag - spread + Math.floor(u() * (2 * spread + 1)));
+  const y = [];
+  for (let t = 0; t < N; t++) { const L = Math.max(0, ep[Math.floor(t / 16)]); y.push(t - L >= 0 ? m[t - L] + noise * e[t] : 0); }
+  return {m: m.slice(28), y: y.slice(28)};
+}
+
+// Correlation of y_t with m_{t−k} (k > 0: money k quarters earlier; k < 0: money |k| quarters later), over the overlapping quarters.
+export function lagCorr(y, m, k) {
+  const ys = [], ms = [];
+  for (let t = 0; t < y.length; t++) if (t - k >= 0 && t - k < m.length) { ys.push(y[t]); ms.push(m[t - k]); }
+  return corr(ys, ms);
+}
+
+// Reverse causality (note 1.3 §3.5): simulated quarters split money m = b + d into outside money b (central bank) and inside money d
+// (bank deposits). world "money": the central bank's cycle c drives b; deposits move with the base; output follows money lag quarters later.
+// world "output": output y = c is driven by something else; banks lend lag quarters ahead (d_t = y_{t+lag}); b is unrelated policy noise.
+export function reverseSim(seed, world, lag, n = 160, noise = 0.4) {
+  const u = rng(seed), z = randn(u), N = n + 40;
+  const c = [0, 0];
+  for (let t = 2; t < N; t++) c.push(1.5 * c[t - 1] - 0.75 * c[t - 2] + z());
+  const e1 = [], e2 = [], e3 = [];
+  for (let t = 0; t < N; t++) { e1.push(z()); e2.push(z()); e3.push(z()); }
+  let y, b, d;
+  if (world === "money") {
+    b = c.slice(); d = c.map((v, t) => v + noise * e1[t]);
+    const m = b.map((v, t) => v + d[t]);
+    y = c.map((_, t) => (t - lag >= 0 ? 0.5 * m[t - lag] : 0) + noise * e2[t]);
+  } else {
+    y = c.slice(); d = c.map((_, t) => (t + lag < N ? c[t + lag] : 0) + noise * e1[t]); b = e3.map(v => 2 * noise * v);
+  }
+  const m = b.map((v, t) => v + d[t]), s = 20, e = 20 + n;
+  return {y: y.slice(s, e), m: m.slice(s, e), d: d.slice(s, e), b: b.slice(s, e)};
+}

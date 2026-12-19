@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1.3 Timing and Granger causality – Advanced Macro, Step by Step</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../index.html#roadmap" rel="next">
+<link href="../../sergio/01-evidence/02-money-output.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-4c16e6a7dd9201d93b95fe55a277f674.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-50d75e338fd5d51a47faf70395acf37d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Advanced Macro, Step by Step</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../formulas.html"> 
+<span class="menu-text">Formula sheet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../sergio/01-evidence/01-money-inflation.html">Sérgio · Part 1: Empirical evidence</a></li><li class="breadcrumb-item"><a href="../../sergio/01-evidence/03-granger.html">1.3 Timing and Granger causality</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Advanced Macro, Step by Step</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 1: Empirical evidence</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/01-money-inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Money and inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/02-money-output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Money, output and the Phillips curve</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/03-granger.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">1.3 Timing and Granger causality</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 2: New Keynesian model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html#roadmap" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Coming next</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#predict-first" id="toc-predict-first" class="nav-link active" data-scroll-target="#predict-first">1. Predict first</a></li>
+  <li><a href="#timing" id="toc-timing" class="nav-link" data-scroll-target="#timing">2. Who moves first? The timing evidence</a>
+  <ul class="collapse">
+  <li><a href="#notation" id="toc-notation" class="nav-link" data-scroll-target="#notation">2.1 Quarters, lags and leads</a></li>
+  </ul></li>
+  <li><a href="#lead-lag" id="toc-lead-lag" class="nav-link" data-scroll-target="#lead-lag">2.2 Who leads whom: a correlation at each lag</a></li>
+  <li><a href="#variable-lags" id="toc-variable-lags" class="nav-link" data-scroll-target="#variable-lags">2.3 Long and variable lags: a lower, flatter peak</a></li>
+  <li><a href="#friedman-schwartz" id="toc-friedman-schwartz" class="nav-link" data-scroll-target="#friedman-schwartz">2.4 Friedman and Schwartz: money moves first</a></li>
+  <li><a href="#section-2-in-brief" id="toc-section-2-in-brief" class="nav-link" data-scroll-target="#section-2-in-brief">Section 2 in brief</a></li>
+  <li><a href="#reverse" id="toc-reverse" class="nav-link" data-scroll-target="#reverse">3. Could output be causing money? Reverse causality</a>
+  <ul class="collapse">
+  <li><a href="#banks-money" id="toc-banks-money" class="nav-link" data-scroll-target="#banks-money">3.1 Where money comes from: banks create it</a></li>
+  </ul></li>
+  <li><a href="#multiplier" id="toc-multiplier" class="nav-link" data-scroll-target="#multiplier">3.2 The money multiplier: who controls money?</a></li>
+  <li><a href="#inside-outside" id="toc-inside-outside" class="nav-link" data-scroll-target="#inside-outside">3.3 Inside and outside money</a></li>
+  <li><a href="#rate-target" id="toc-rate-target" class="nav-link" data-scroll-target="#rate-target">3.4 A central bank that sets the interest rate</a></li>
+  <li><a href="#lend-ahead" id="toc-lend-ahead" class="nav-link" data-scroll-target="#lend-ahead">3.5 Banks lend ahead of a boom</a></li>
+  <li><a href="#king-plosser" id="toc-king-plosser" class="nav-link" data-scroll-target="#king-plosser">3.6 Inside or outside money? King and Plosser’s test</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../sergio/01-evidence/01-money-inflation.html">Sérgio · Part 1: Empirical evidence</a></li><li class="breadcrumb-item"><a href="../../sergio/01-evidence/03-granger.html">1.3 Timing and Granger causality</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">1.3 Timing and Granger causality</h1>
+<p class="subtitle lead">Part 1 · Empirical evidence on monetary policy</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>🎬🧪 <strong>Study order: lecture, then lab, then this note.</strong> <a href="../../sergio/01-evidence/lecture/03-granger.html">Lecture 1.3 →</a> · <a href="../../sergio/01-evidence/lab/03-granger.html">Lab 1.3 →</a></p>
+</div>
+</div>
+</div>
+<div class="hook">
+<p>From 1929 to 1933 the US money supply fell 25%, and the unemployment rate rose from 3.2% to 25.2% <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;12, p.&nbsp;344)</span>. Milton Friedman and Anna Schwartz blamed the Federal Reserve for letting money fall. But both moved in the same years. <strong>How could anyone tell whether the fall in money caused the Depression, or the Depression caused the fall in money?</strong> Their answer was to look at <strong>which one moves first</strong>.</p>
+</div>
+<p>This page follows the slides “Friedman and Schwartz’s (1963) evidence” and “Granger causality” <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>, slides 11–13)</span> and fills them in from <span class="citation" data-cites="walsh2017">Walsh (<a href="#ref-walsh2017" role="doc-biblioref">2017</a>, ch.&nbsp;1, §1.3, pp.&nbsp;9–15)</span>, with the basics from <span class="citation" data-cites="mankiw2013">Mankiw (<a href="#ref-mankiw2013" role="doc-biblioref">2013</a>, chs.&nbsp;10, 12 and 18)</span> and <span class="citation" data-cites="chugh2015">Chugh (<a href="#ref-chugh2015" role="doc-biblioref">2015</a>, ch.&nbsp;10)</span>, and the time notation from <span class="citation" data-cites="chiang2005">Chiang and Wainwright (<a href="#ref-chiang2005" role="doc-biblioref">2005</a>, ch.&nbsp;17)</span>.</p>
+<p><strong>What you’ll learn:</strong> how to write a time series with subscripts, lags and leads; what a business cycle and a recession are; how to find which of two series moves first by correlating one with the other’s past (a lead–lag table); what Friedman and Schwartz found and what “long and variable lags” means; why a variable that moves first need not be the cause; how banks create money, and why money can follow output (<strong>reverse causality</strong>) and still move first.</p>
+<p><em>Topic 1.3 is being built one section at a time: sections 1–3 so far. Coming next: the Granger regression (section 4).</em></p>
+<section id="predict-first" class="level2 step">
+<h2 class="anchored" data-anchor-id="predict-first">1. Predict first</h2>
+<div class="mcq" data-answer="2" data-kind="Predict">
+<p>Before most US recessions up to the early 1980s, money growth slowed first, and output fell a few quarters later. What does this <strong>timing</strong> show?</p>
+<ul>
+<li>That the slowdown in money caused the recessions: a cause always comes before its effect</li>
+<li>That money moving first is consistent with money causing output, but it is not proof</li>
+<li>Nothing at all: the order in which two series move carries no information</li>
+</ul>
+<div class="explain">
+<p>Timing is <strong>evidence</strong>, and Friedman and Schwartz built their case on it <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;9)</span>. But Walsh calls such evidence “suggestive”: something that moves first is not always the cause <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;10)</span>. Section 2 shows how to measure who moves first; the end of section 2.4 says why that is not proof, and section 3 gives the main alternative explanation.</p>
+</div>
+</div>
+</section>
+<section id="timing" class="level2 step">
+<h2 class="anchored" data-anchor-id="timing">2. Who moves first? The timing evidence</h2>
+<p>Slide 11 says that Friedman and Schwartz’s evidence “is based on patterns of timing”, and that they concluded that changes in money growth rates cause changes in real output “after long and variable lags” <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>, slide 11)</span>. To read that sentence we need three tools: a way to write “last quarter” and “two quarters ago” (2.1), a way to measure which series moves first (2.2), what a delay that changes does to it (2.3), and the evidence itself (2.4).</p>
+<section id="notation" class="level3">
+<h3 class="anchored" data-anchor-id="notation">2.1 Quarters, lags and leads</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Basics: the business cycle and recessions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>US real GDP grows about 3% a year on average, but not smoothly: some years it grows faster, sometimes it falls. These short-run ups and downs in output and employment are called the <strong>business cycle</strong>. A period of <strong>falling output and rising unemployment</strong> is a <strong>recession</strong> <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;10, p.&nbsp;273)</span>. The name “cycle” suggests regular waves, but recessions are as irregular as they are common <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;10, p.&nbsp;273)</span>.</p>
+<p>When is a downturn a recession? An old rule of thumb says <strong>at least two consecutive quarters of falling real GDP</strong>. In the US, the National Bureau of Economic Research (NBER) dates recessions with no fixed rule, looking at many series and using judgement <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;10, p.&nbsp;275)</span>.</p>
+<p>Illustrative example, six quarters:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>quarter</th>
+<th>growth (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.8</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.5</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>−0.3</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>0.2</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>−0.4</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>−0.6</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Growth of real GDP from the quarter before. Rule of thumb: a recession needs two falls in a row.</span></p>
+<p>Quarter 3 is a fall, but quarter 4 grows again, so quarter 3 alone is not a recession by the rule. Quarters 5 and 6 are two falls in a row: by the rule of thumb, a recession starts in quarter 5.</p>
+</div>
+</div>
+<p><strong>Cycle, not level.</strong> Money and output both grow over the decades, so their levels always rise together. To see the short-run timing, the studies take the <strong>cycle</strong> part of each series: how far it is above or below its smooth trend (topic 1.1, <a href="../../sergio/01-evidence/01-money-inflation.html#moving-average">section 8.3</a>, and <span class="citation" data-cites="chugh2015">Chugh (<a href="#ref-chugh2015" role="doc-biblioref">2015</a>, ch.&nbsp;10, pp.&nbsp;162–164)</span>). On this page</p>
+<ul>
+<li><span class="math inline">\(y_t\)</span> is the <strong>output cycle</strong>: how far log real output is above its trend in quarter <span class="math inline">\(t\)</span>, in percent (log points);</li>
+<li><span class="math inline">\(m_t\)</span> is the <strong>money cycle</strong>: the same for the log of the money stock.</li>
+</ul>
+<p><span class="math inline">\(y_t = 2\)</span> means output is 2% above its trend: a boom; <span class="math inline">\(y_t = -2\)</span> is 2% below: a slump. This is what Walsh’s Figure 1.7 plots for the US, using the HP filter of topic 1.1 (<a href="../../sergio/01-evidence/01-money-inflation.html#hp-filter">section 8.4</a>) <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;9)</span>. (When the trend is natural output, <span class="math inline">\(y_t\)</span> is the output gap <span class="math inline">\(x_t\)</span> of <a href="../../sergio/01-evidence/02-money-output.html#gap">topic 1.2</a>.)</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Basics: time subscripts, lags and leads
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In <strong>discrete time</strong>, <span class="math inline">\(t\)</span> counts whole periods (here, quarters): <span class="math inline">\(t = 1\)</span> is period 1, <span class="math inline">\(t = 2\)</span> is period 2 <span class="citation" data-cites="chiang2005">(<a href="#ref-chiang2005" role="doc-biblioref">Chiang and Wainwright 2005</a>, ch.&nbsp;17, p.&nbsp;544)</span>. A subscript says which period a value belongs to: <span class="math inline">\(y_t\)</span> is the value of <span class="math inline">\(y\)</span> in period <span class="math inline">\(t\)</span>, <span class="math inline">\(y_{t+1}\)</span> its value in the period right after, and <span class="math inline">\(y_{t-1}\)</span> its value in the period right before <span class="citation" data-cites="chiang2005">(<a href="#ref-chiang2005" role="doc-biblioref">Chiang and Wainwright 2005</a>, ch.&nbsp;17, p.&nbsp;545)</span>.</p>
+<ul>
+<li><span class="math inline">\(m_{t-1}\)</span>, read “m at t minus 1”, is money <strong>one quarter earlier</strong>: its <strong>first lag</strong>.</li>
+<li><span class="math inline">\(m_{t-k}\)</span> is money <strong><span class="math inline">\(k\)</span> quarters earlier</strong>: its <span class="math inline">\(k\)</span>-th lag.</li>
+<li><span class="math inline">\(m_{t+k}\)</span> is money <strong><span class="math inline">\(k\)</span> quarters later</strong>: its <span class="math inline">\(k\)</span>-th lead.</li>
+</ul>
+<p><strong>In a table, a lag is a column shifted down.</strong> Illustrative money cycle over five quarters:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(m_t\)</span></th>
+<th><span class="math inline">\(m_{t-1}\)</span></th>
+<th><span class="math inline">\(m_{t-2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(m_{t-1}\)</span> in row <span class="math inline">\(t\)</span> is <span class="math inline">\(m_t\)</span> from the row above; <span class="math inline">\(m_{t-2}\)</span> is from two rows above. “–”: before the data start.</span></p>
+<p>In row 4, <span class="math inline">\(m_{t-1} = m_3 = 2\)</span>: the value one row up. Shifting a column down by one row lines up <strong>this</strong> quarter’s output with <strong>last</strong> quarter’s money, which is exactly what we need to ask “does output follow money?”.</p>
+</div>
+</div>
+<div class="numq" data-answer="2" data-tol="0.01">
+<p>In the table above, what is <span class="math inline">\(m_{t-2}\)</span> in row <span class="math inline">\(t = 5\)</span>?</p>
+<div class="explain">
+<p><span class="math inline">\(m_{t-2}\)</span> in row 5 is <span class="math inline">\(m_{5-2} = m_3\)</span>, the money value two rows up: <strong>2</strong>. (A common slip: reading <span class="math inline">\(m_5 - 2 = 0 - 2 = -2\)</span>. The subscript <span class="math inline">\(t - 2\)</span> names a period; it does not subtract 2 from the value.)</p>
+</div>
+</div>
+<p><strong>A leading indicator.</strong> Forecasters watch <strong>leading indicators</strong>: variables that tend to move before the overall economy, such as the average workweek in manufacturing (firms lengthen hours before they hire) <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;10, p.&nbsp;279)</span>. In this language, Friedman and Schwartz’s question was: <strong>is money a leading indicator of output?</strong> If <span class="math inline">\(y_t\)</span> looks like <span class="math inline">\(m_{t-2}\)</span>, then money <strong>leads</strong> output by two quarters, and output <strong>lags</strong> money by two quarters.</p>
+<div class="mcq" data-answer="1">
+<p>Output this quarter, <span class="math inline">\(y_t\)</span>, matches money two quarters earlier, <span class="math inline">\(m_{t-2}\)</span>. Which sentence says the same thing?</p>
+<ul>
+<li>Money leads output by two quarters</li>
+<li>Output leads money by two quarters</li>
+<li>Money and output move in the same quarter</li>
+</ul>
+<div class="explain">
+<p><span class="math inline">\(y_t\)</span> copies <span class="math inline">\(m_{t-2}\)</span>: whatever money does now, output does two quarters later. So money moves <strong>first</strong>: money <strong>leads</strong>, output <strong>lags</strong>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="lead-lag" class="level3 step">
+<h3 class="anchored" data-anchor-id="lead-lag">2.2 Who leads whom: a correlation at each lag</h3>
+<p>Topic 1.1 measured “moving together” with the correlation coefficient <span class="math inline">\(\rho\)</span> (<a href="../../sergio/01-evidence/01-money-inflation.html#rho">section 6.3</a>). To measure moving together <strong>with a delay</strong>, correlate output with money from <span class="math inline">\(k\)</span> quarters earlier:</p>
+<p><span id="eq-lagcorr"><span class="math display">\[
+\rho_k = \text{corr}(y_t,\; m_{t-k})
+\tag{1}\]</span></span></p>
+<p>Read it as: line up each quarter’s output with money <span class="math inline">\(k\)</span> quarters before, then compute the usual correlation. <span class="math inline">\(\rho_0\)</span> compares the same quarter, <span class="math inline">\(\rho_1\)</span> output with last quarter’s money, <span class="math inline">\(\rho_2\)</span> with money two quarters back. The lag <span class="math inline">\(k\)</span> with the <strong>largest</strong> <span class="math inline">\(\rho_k\)</span> says how far money leads. (A negative <span class="math inline">\(k\)</span> would compare output with <strong>later</strong> money, <span class="math inline">\(m_{t+|k|}\)</span>: output leading.)</p>
+<p><strong>Minimal example</strong> (illustrative). Eight quarters of a money cycle that rises and falls once, and output that copies it two quarters later (<span class="math inline">\(y_t = m_{t-2}\)</span>). The rows <span class="math inline">\(t = -1, 0\)</span> are the two quarters before the sample, needed for the lags:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(y_t\)</span></th>
+<th><span class="math inline">\(m_t\)</span></th>
+<th><span class="math inline">\(m_{t-1}\)</span></th>
+<th><span class="math inline">\(m_{t-2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>−1</td>
+<td></td>
+<td>−2</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td></td>
+<td>−1</td>
+<td>−2</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>−2</td>
+<td>0</td>
+<td>−1</td>
+<td>−2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>−1</td>
+<td>1</td>
+<td>0</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>1</td>
+<td>−1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>0</td>
+<td>−2</td>
+<td>−1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>−1</td>
+<td>−1</td>
+<td>−2</td>
+<td>−1</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(y_t\)</span>, <span class="math inline">\(m_t\)</span>: output and money cycles, % from trend; each lag column is <span class="math inline">\(m_t\)</span> shifted down.</span></p>
+<p>Every column over quarters 1–8 averages <strong>0</strong> (a full cycle: the ups and downs cancel), and each has the same sum of squares, <span class="math inline">\(4 + 1 + 0 + 1 + 4 + 1 + 0 + 1 = 12\)</span>. With averages of 0, the deviations are the values themselves, and the correlation shortcut of topic 1.1 becomes</p>
+<p><span id="eq-lagcorr-12"><span class="math display">\[
+\begin{aligned}
+\rho_k &amp;= \frac{\sum y_t\, m_{t-k}}{\sqrt{\sum y_t^2 \sum m_{t-k}^2}} \\
+&amp;= \frac{\sum y_t\, m_{t-k}}{\sqrt{12 \times 12}} \\
+&amp;= \frac{\sum y_t\, m_{t-k}}{12}
+\end{aligned}
+\tag{2}\]</span></span></p>
+<p>So we only need the sum of the products, one column per lag:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(y_t m_t\)</span></th>
+<th><span class="math inline">\(y_t m_{t-1}\)</span></th>
+<th><span class="math inline">\(y_t m_{t-2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>−1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>−1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><strong>sum</strong></td>
+<td><strong>0</strong></td>
+<td><strong>8</strong></td>
+<td><strong>12</strong></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\rho_k\)</span></td>
+<td>0/12 = <strong>0</strong></td>
+<td>8/12 = <strong>0.67</strong></td>
+<td>12/12 = <strong>1</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Product = <span class="math inline">\(y_t \times m_{t-k}\)</span>, e.g.&nbsp;row 1, lag 1: <span class="math inline">\((-2)(-1) = 2\)</span>. <span class="math inline">\(\rho_k\)</span> = sum / 12, <a href="#eq-lagcorr-12" class="quarto-xref">Equation&nbsp;2</a>.</span></p>
+<p>Read the last row from left to right: in the same quarter there is <strong>no</strong> correlation at all; with money one quarter back it is 0.67; with money two quarters back it is <strong>1</strong>, a perfect match. Going on to lag 3 gives 8/12 = 0.67 again, and lag 4 gives 0: the correlation <strong>peaks at lag 2</strong>. Money leads output by two quarters.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Math</th>
+<th>Economics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(m_t\)</span>, <span class="math inline">\(y_t\)</span></td>
+<td>the money and output cycles: % above their trends</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(m_{t-k}\)</span></td>
+<td>money <span class="math inline">\(k\)</span> quarters earlier</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\rho_k\)</span></td>
+<td>how closely output follows money with a delay of <span class="math inline">\(k\)</span> quarters</td>
+</tr>
+<tr class="even">
+<td>lag <span class="math inline">\(k\)</span> with the largest <span class="math inline">\(\rho_k\)</span></td>
+<td>how long money takes to show up in output: the <strong>lead</strong> of money</td>
+</tr>
+</tbody>
+</table>
+<div class="numq" data-answer="0.67" data-tol="0.01">
+<p>Using the product table, what is <span class="math inline">\(\rho_1\)</span>, the correlation of <span class="math inline">\(y_t\)</span> with <span class="math inline">\(m_{t-1}\)</span>? (Two decimals.)</p>
+<div class="explain">
+<p>Sum of the <span class="math inline">\(y_t m_{t-1}\)</span> column: <span class="math inline">\(2 + 0 + 0 + 2 + 2 + 0 + 0 + 2 = 8\)</span>. Both sums of squares are 12, so <span class="math inline">\(\rho_1 = 8/\sqrt{12 \times 12} = 8/12 = 0.67\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake: “<span class="math inline">\(\rho_0 = 0\)</span>, so money and output are unrelated”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the table, output is an exact copy of money, two quarters late, yet the same-quarter correlation is <strong>0</strong>: when money is at its peak (quarter 3), output is only at its average, and when output peaks (quarter 5), money is back at average. Comparing the wrong quarters hides a perfect link. Always look at the whole row of <span class="math inline">\(\rho_k\)</span>, not just <span class="math inline">\(\rho_0\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="variable-lags" class="level3 step">
+<h3 class="anchored" data-anchor-id="variable-lags">2.3 Long and variable lags: a lower, flatter peak</h3>
+<p>In the table of 2.2 the delay was always exactly two quarters. In real data the delay is not always the same. Add a second episode of eight quarters, the same money cycle, but this time output follows money <strong>three</strong> quarters later. By the same steps, its product sums are 0, 8 and 12 at lags 1, 2 and 3 (the pattern of the first episode, moved one lag to the right). Pool the two episodes (16 quarters; each sum of squares is now <span class="math inline">\(12 + 12 = 24\)</span>):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>lag <span class="math inline">\(k\)</span></th>
+<th>A</th>
+<th>B</th>
+<th>A + B</th>
+<th><span class="math inline">\(\rho_k\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>8</td>
+<td>0</td>
+<td>8</td>
+<td>0.33</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>12</td>
+<td>8</td>
+<td>20</td>
+<td>0.83</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>8</td>
+<td>12</td>
+<td>20</td>
+<td>0.83</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>0</td>
+<td>8</td>
+<td>8</td>
+<td>0.33</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">A: episode A (output lags money by 2); B: episode B (lag 3). Each cell is a sum of products <span class="math inline">\(y_t m_{t-k}\)</span>; <span class="math inline">\(\rho_k = (A + B)/\sqrt{24 \times 24} = (A + B)/24\)</span>. Illustrative.</span></p>
+<p>No single lag fits perfectly any more: the peak is <strong>lower</strong> (0.83 instead of 1) and <strong>flatter</strong> (spread over lags 2 and 3). That is what “variable lags” does to a lead–lag table.</p>
+<div class="numq" data-answer="0.83" data-tol="0.01">
+<p>In the pooled table, what is <span class="math inline">\(\rho_3\)</span>? (Two decimals.)</p>
+<div class="explain">
+<p>At lag 3, episode A gives 8 and episode B gives 12: the sum is 20. Each sum of squares is 24, so <span class="math inline">\(\rho_3 = 20/24 = 0.83\)</span>.</p>
+</div>
+</div>
+<p><a href="#fig-lead-lag" class="quarto-xref">Figure&nbsp;1</a> and <a href="#fig-lead-lag-series" class="quarto-xref">Figure&nbsp;2</a> use <strong>simulated</strong> quarters (not real data): a money cycle, and output that follows it with a lag you choose. “Spread” makes the lag vary: every 16 quarters a new lag is drawn between lag − spread and lag + spread.</p>
+<div class="widget">
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="274" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 273;"><span id="cb1-274"><a href="#cb1-274" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {leadLagSim<span class="op">,</span> lagCorr} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
+<span id="cb1-275"><a href="#cb1-275" aria-hidden="true" tabindex="-1"></a>viewof llLag <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">6</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Output's lag behind money (quarters)"</span>})</span>
+<span id="cb1-276"><a href="#cb1-276" aria-hidden="true" tabindex="-1"></a>viewof llSpread <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">2</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Spread of the lag (± quarters)"</span>})</span>
+<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a>llSim <span class="op">=</span> <span class="fu">leadLagSim</span>(<span class="dv">7</span><span class="op">,</span> llLag<span class="op">,</span> llSpread)</span>
+<span id="cb1-278"><a href="#cb1-278" aria-hidden="true" tabindex="-1"></a>llRows <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="op">-</span><span class="dv">4</span><span class="op">,</span> <span class="dv">9</span>)<span class="op">.</span><span class="fu">map</span>(k <span class="kw">=&gt;</span> ({k<span class="op">,</span> <span class="dt">rho</span><span class="op">:</span> <span class="fu">lagCorr</span>(llSim<span class="op">.</span><span class="at">y</span><span class="op">,</span> llSim<span class="op">.</span><span class="at">m</span><span class="op">,</span> k)}))</span>
+<span id="cb1-279"><a href="#cb1-279" aria-hidden="true" tabindex="-1"></a>llPeak <span class="op">=</span> llRows<span class="op">.</span><span class="fu">reduce</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> b<span class="op">.</span><span class="at">rho</span> <span class="op">&gt;</span> a<span class="op">.</span><span class="at">rho</span> <span class="op">?</span> b <span class="op">:</span> a)</span>
+<span id="cb1-280"><a href="#cb1-280" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Peak at lag **k = </span><span class="sc">${</span>llPeak<span class="op">.</span><span class="at">k</span><span class="sc">}</span><span class="vs">** with ρ = **</span><span class="sc">${</span>llPeak<span class="op">.</span><span class="at">rho</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** · same quarter ρ₀ = **</span><span class="sc">${</span>llRows<span class="op">.</span><span class="fu">find</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">k</span> <span class="op">===</span> <span class="dv">0</span>)<span class="op">.</span><span class="at">rho</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** (160 simulated quarters)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-7" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="286" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 285;"><span id="cb2-286"><a href="#cb2-286" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb2-287"><a href="#cb2-287" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">560</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">300</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb2-288"><a href="#cb2-288" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"lag k (quarters) →"</span><span class="op">,</span> <span class="dt">tickFormat</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="bu">String</span>(d)}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ ρₖ"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span>]}<span class="op">,</span></span>
+<span id="cb2-289"><a href="#cb2-289" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb2-290"><a href="#cb2-290" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>])<span class="op">,</span></span>
+<span id="cb2-291"><a href="#cb2-291" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">barY</span>(llRows<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"rho"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">k</span> <span class="op">===</span> llPeak<span class="op">.</span><span class="at">k</span> <span class="op">?</span> <span class="st">"#e8590c"</span> <span class="op">:</span> <span class="st">"#4c6ef5"</span>})</span>
+<span id="cb2-292"><a href="#cb2-292" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb2-293"><a href="#cb2-293" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-lead-lag" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lead-lag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lead-lag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Lead–lag correlations in 160 simulated quarters (not real data). Each bar is ρₖ = corr(yₜ, mₜ₋ₖ): positive k compares output with money k quarters earlier, negative k with money |k| quarters later. The orange bar is the peak: how far money leads. Move the sliders.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="300" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 299;"><span id="cb3-300"><a href="#cb3-300" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-301"><a href="#cb3-301" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">560</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">260</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb3-302"><a href="#cb3-302" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"quarter →"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ % from trend"</span>}<span class="op">,</span></span>
+<span id="cb3-303"><a href="#cb3-303" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb3-304"><a href="#cb3-304" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>])<span class="op">,</span></span>
+<span id="cb3-305"><a href="#cb3-305" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(llSim<span class="op">.</span><span class="at">m</span><span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">48</span>)<span class="op">.</span><span class="fu">map</span>((v<span class="op">,</span> t) <span class="kw">=&gt;</span> ({t<span class="op">,</span> v}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"t"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"v"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#4c6ef5"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})<span class="op">,</span></span>
+<span id="cb3-306"><a href="#cb3-306" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">line</span>(llSim<span class="op">.</span><span class="at">y</span><span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">48</span>)<span class="op">.</span><span class="fu">map</span>((v<span class="op">,</span> t) <span class="kw">=&gt;</span> ({t<span class="op">,</span> v}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"t"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"v"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})</span>
+<span id="cb3-307"><a href="#cb3-307" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-308"><a href="#cb3-308" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-lead-lag-series" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lead-lag-series-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lead-lag-series-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The first 48 of the simulated quarters: the money cycle mₜ (blue) and the output cycle yₜ (orange), both in % from trend. Output’s swings arrive later than money’s; with a spread, the delay changes from one 16-quarter episode to the next.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With a fixed lag of 2 the bars peak at <span class="math inline">\(k = 2\)</span> with <span class="math inline">\(\rho = 0.99\)</span> (the small noise keeps it below 1) and the same-quarter <span class="math inline">\(\rho_0\)</span> is 0.55. With a spread of 2 the peak at <span class="math inline">\(k = 2\)</span> falls to 0.71 and its neighbours are almost as high (0.64 and 0.65): long and variable lags blur the timing. With a lag of 0, the bars are symmetric around <span class="math inline">\(k = 0\)</span>: no one leads.</p>
+</section>
+<section id="friedman-schwartz" class="level3 step">
+<h3 class="anchored" data-anchor-id="friedman-schwartz">2.4 Friedman and Schwartz: money moves first</h3>
+<p><strong>The study.</strong> <span class="citation" data-cites="friedman1963">Friedman and Schwartz (<a href="#ref-friedman1963" role="doc-biblioref">1963</a>)</span> studied almost 100 years of US data, and their evidence “relies heavily on patterns of timing”: systematic evidence that changes in money growth <strong>lead</strong> changes in real activity was taken to support the reading that money causes output fluctuations <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;9)</span>. In their words, money growth conforms to the business cycle “positively with a long lead” <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;9)</span>: faster money growth tends to be followed by output rising above trend, and slower money growth by output falling.</p>
+<p><strong>Their conclusion,</strong> on slide 11: changes in money growth rates <strong>cause</strong>, after long and variable lags, changes in real output <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>, slide 11)</span>. Slide 12 draws it as a time line: money changes at <span class="math inline">\(t\)</span>, output changes at <span class="math inline">\(t + 1\)</span> <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>, slide 12)</span>:</p>
+<p><span id="eq-fs-timing"><span class="math display">\[
+\Delta M_t \;\longrightarrow\; \Delta Y_{t+1}
+\tag{3}\]</span></span></p>
+<p>Read it as: a change in money in one period is followed by a change in output in a <strong>later</strong> period. In the notation of 2.1, output <strong>lags</strong> money; in a lead–lag table, the correlation peaks at a positive lag <span class="math inline">\(k\)</span>.</p>
+<p><strong>The Great Depression</strong> is their most vivid example. The US money supply fell 25% from 1929 to 1933, while unemployment rose from 3.2% to 25.2%. Friedman and Schwartz argue that contractions in the money supply caused most economic downturns, and blame the Federal Reserve for letting money fall so much; this is the <strong>money hypothesis</strong> of the Depression <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;12, p.&nbsp;344)</span>.</p>
+<p><strong>Why “long and variable”.</strong> Mankiw compares policy to steering a large ship rather than a car: the ship turns long after the rudder moves, and keeps turning after it is set back <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;18, p.&nbsp;523)</span>. Economists split the delay in two:</p>
+<ul>
+<li>the <strong>inside lag</strong>: from a shock to the policy response. For monetary policy it is short: a central bank can decide in less than a day;</li>
+<li>the <strong>outside lag</strong>: from the policy action to its effect on the economy. For monetary policy it is long: many firms plan investment far in advance, so a policy change is thought not to affect activity until <strong>about six months</strong> later <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;18, p.&nbsp;523)</span>.</li>
+</ul>
+<p>And “the lengths of the lags are hard to predict” <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;18, p.&nbsp;523)</span>: <strong>variable</strong>. In a lead–lag table, that is the pooled example of <a href="#variable-lags">2.3</a>: a lower, flatter peak.</p>
+<p><strong>The US since 1960.</strong> Walsh’s Figure 1.7 plots the logs of <strong>M2</strong> (a broad measure of money: currency, checking and savings deposits, small time deposits and retail money market funds; topic 1.1, <a href="../../sergio/01-evidence/01-money-inflation.html#measuring">section 2.1</a>) and real GDP, both detrended with the HP filter, quarterly from 1960:1 to 2015:1, with NBER recessions shaded. The figure starts after Friedman and Schwartz’s sample ends <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, pp.&nbsp;9–10)</span>, so (our reading, not Walsh’s words) it checks their claim on data they never saw. What it shows <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;10)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>period</th>
+<th>what the detrended series show</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1960 to early 1980s</td>
+<td>slowdowns in money <strong>lead most</strong> business-cycle downturns</td>
+</tr>
+<tr class="even">
+<td>after 1982</td>
+<td>the pattern is <strong>not so apparent</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Walsh’s reading of his Fig. 1.7 (US, M2 and real GDP, HP-filtered, 1960:1–2015:1).</span></p>
+<p><span class="citation" data-cites="friedman1992">Friedman and Kuttner (<a href="#ref-friedman1992" role="doc-biblioref">1992</a>)</span> documented this breakdown of the link between monetary aggregates and real output, and Walsh notes that it changed how US monetary policy was conducted <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;10)</span>. The debate is not closed: Belongia and Ireland (2016) measured money with a <strong>Divisia</strong> index (a weighted average of the components of money, instead of M2’s plain sum) and found large positive correlations with GDP over 1967–2013, <strong>with money leading output</strong>, consistent with Friedman and Schwartz. But the exact correlations and the lead varied across subsamples, with some evidence that the lead has <strong>lengthened</strong> <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;13)</span>. Long and variable, again.</p>
+<div class="mcq" data-answer="3">
+<p>Walsh’s Figure 1.7 (US, 1960–2015, HP-filtered M2 and real GDP). Which reading matches Walsh’s?</p>
+<ul>
+<li>Money and output are unrelated in every period</li>
+<li>Output leads money throughout: output turns first, money follows</li>
+<li>Money slowdowns lead most downturns until the early 1980s; after 1982 the pattern is not so apparent</li>
+<li>Money leads output by exactly two quarters in every cycle</li>
+</ul>
+<div class="explain">
+<p>Walsh: slowdowns in money lead most downturns through the early 1980s, but the pattern is not so apparent after 1982 <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;10)</span>. “Exactly two quarters” is the textbook table of 2.2, not real data: the real lags are long and <strong>variable</strong>.</p>
+</div>
+</div>
+<p><strong>Timing is not proof.</strong> Walsh’s verdict: “While suggestive”, evidence from timing patterns and simple correlations “may not indicate the true causal role of money” <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;10)</span>. A weather forecast moves before the rain, every time, and does not cause it: it moves first because forecasters see the rain coming.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake: “money moved first, so money is the cause”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“After this, therefore because of this” is a classic error of logic. Money can move first because something else drives both money and output, or because the banks and the central bank <strong>expect</strong> output to change and money responds to that expectation. <a href="#reverse">Section 3</a> takes this second story, <strong>reverse causality</strong>, seriously; it is the second half of slide 11.</p>
+</div>
+</div>
+<p><a href="#fig-t13-timing" class="quarto-xref">Figure&nbsp;3</a> walks through sections 2.1–2.4 step by step.</p>
+<div id="fig-t13-timing" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-t13-timing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<video controls="" playsinline="" preload="metadata" poster="../../media/t13-timing-poster.jpg" src="../../media/t13-timing.mp4">
+Your browser cannot play this video. Narrated clip (3:41), illustrative numbers. Transcript, step by step: (1) Puzzle: from 1929 to 1933 the US money supply fell 25% and unemployment rose from 3.2% to 25.2%. Did the fall in money cause the Depression, or did the Depression shrink money? (2) Friedman and Schwartz answered with timing: if money changes first (ΔM at t) and output later (ΔY at t + 1, slide 12), money looks like the cause. How do you measure who moves first? (3) Eight illustrative quarters of the money cycle mₜ and the output cycle yₜ, each in % from its trend: money 0, 1, 2, 1, 0, −1, −2, −1; output −2, −1, 0, 1, 2, 1, 0, −1. Money peaks in quarter 3, output in quarter 5. (4) Tempting first try: compare the same quarter. The products yₜmₜ (0, −1, 0, 1, 0, −1, 0, 1) add up to 0. Both sums of squares are 12, so ρ₀ = 0/12 = 0. Unrelated? (5) No.&nbsp;Shift the money column down one row (mₜ₋₁, last quarter’s money; m₀ = −1, m₋₁ = −2 continue the cycle). The products (2, 0, 0, 2, 2, 0, 0, 2) add up to 8, so ρ₁ = 8/12 = 0.67. (6) Pause and predict: shift money down two quarters. What is ρ₂? (7) Every product is a square: 4, 1, 0, 1, 4, 1, 0, 1, summing to 12, so ρ₂ = 12/12 = 1. Output is an exact copy of money two quarters late: slide the money line right by two and it lands on output. (8) One bar per lag: ρ = 0, 0.67, 1, 0.67, 0 at lags 0 to 4. The peak is at lag 2: money leads output by two quarters. (9) Long and variable lags: add a second episode in which output follows money by three quarters, and pool the two. At lags 1 to 4 the correlations are 0.33, 0.83, 0.83, 0.33: no lag fits perfectly, the peak is lower and flatter. (10) Friedman and Schwartz: almost 100 years of US data; money growth leads output “with a long lead” (Walsh, p.&nbsp;9). Their conclusion (slide 11): money causes output, after long and variable lags. Mankiw compares policy to steering a big ship: monetary policy reaches spending after about six months (the outside lag), and the delay is hard to predict. (11) Walsh’s Figure 1.7 (US M2 and real GDP, HP-filtered, 1960–2015): money slowdowns lead most downturns until the early 1980s; after 1982 the pattern is not so apparent. Timing is suggestive, not proof: a weather forecast moves before the rain but doesn’t cause it. (12) Now you can measure who moves first: correlate output with money from k quarters back, ρₖ = corr(yₜ, mₜ₋ₖ), and find the peak. But moving first is not causing. Next: could output be causing money?
+</video>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-t13-timing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Who moves first? (narrated, 3:41; illustrative numbers). Also on the <a href="../../sergio/01-evidence/lecture/03-granger.html">Lecture 1.3 page</a>.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="section-2-in-brief" class="level2 step">
+<h2 class="anchored" data-anchor-id="section-2-in-brief">Section 2 in brief</h2>
+<div class="takeaways">
+<ul>
+<li><strong>Notation:</strong> <span class="math inline">\(y_t\)</span> is the value in quarter <span class="math inline">\(t\)</span>; <span class="math inline">\(m_{t-k}\)</span> is money <span class="math inline">\(k\)</span> quarters earlier (its <span class="math inline">\(k\)</span>-th lag), <span class="math inline">\(m_{t+k}\)</span> <span class="math inline">\(k\)</span> quarters later (a lead). In a table, a lag is a column shifted down.</li>
+<li><strong>Business cycle:</strong> short-run ups and downs in output and employment; a recession is a period of falling output and rising unemployment (rule of thumb: two quarters of falling GDP).</li>
+<li><strong>Lead–lag correlations:</strong> <span class="math inline">\(\rho_k = \text{corr}(y_t, m_{t-k})\)</span> (<a href="#eq-lagcorr" class="quarto-xref">Equation&nbsp;1</a>). The lag with the largest <span class="math inline">\(\rho_k\)</span> is how far money leads output; <span class="math inline">\(\rho_0\)</span> alone can be 0 even when output copies money with a delay.</li>
+<li><strong>Friedman and Schwartz:</strong> in almost 100 years of US data, money growth leads output, “with a long lead”; they concluded that money causes output after long and variable lags (slides 11–12). Variable lags make the peak lower and flatter.</li>
+<li><strong>After 1982</strong> the US pattern is not so apparent (Walsh Fig. 1.7); and timing alone is suggestive, not proof.</li>
+</ul>
+</div>
+<p><em>Sources for section 2:</em> <span class="citation" data-cites="lagoa2025">Lagoa (<a href="#ref-lagoa2025" role="doc-biblioref">2025</a>, slides 11–12)</span>; <span class="citation" data-cites="walsh2017">Walsh (<a href="#ref-walsh2017" role="doc-biblioref">2017</a>, ch.&nbsp;1, pp.&nbsp;9–10, 13)</span>; <span class="citation" data-cites="mankiw2013">Mankiw (<a href="#ref-mankiw2013" role="doc-biblioref">2013</a>)</span> [ch.&nbsp;10, pp.&nbsp;273, 275, 279; ch.&nbsp;12, p.&nbsp;344; ch.&nbsp;18, p.&nbsp;523]; <span class="citation" data-cites="chiang2005">Chiang and Wainwright (<a href="#ref-chiang2005" role="doc-biblioref">2005</a>, ch.&nbsp;17, pp.&nbsp;544–545)</span>; <span class="citation" data-cites="chugh2015">Chugh (<a href="#ref-chugh2015" role="doc-biblioref">2015</a>, ch.&nbsp;10, pp.&nbsp;162–164)</span>. Worked numbers computed with NumPy; simulated figures seeded (<code>leadLagSim</code> in <code>js/helpers.js</code>).</p>
+<p><em>Next: <a href="#reverse">section 3</a>, reverse causality: could output be causing money?</em></p>
+</section>
+<section id="reverse" class="level2 step">
+<h2 class="anchored" data-anchor-id="reverse">3. Could output be causing money? Reverse causality</h2>
+<p>Slide 11 has a second half. Friedman and Schwartz’s timing “may actually be due to reverse causality (King and Plosser, 1984): it is output that is causing money” <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>, slide 11)</span>. <strong>Reverse causation</strong> means the arrow runs the other way from the one we assumed: Mankiw’s example is a rich country that saves a lot, where high income may foster saving rather than saving creating the income <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;8, p.&nbsp;217)</span>. Here the claim is that output may drive money, not money output.</p>
+<p>To see how that could happen, we first need to know where money comes from (3.1), how much of it the central bank controls (3.2) and which parts of it the central bank owes (3.3). Then come the two channels of slide 11: an interest-rate target (3.4) and banks lending ahead of a boom (3.5). Last, a test that tries to tell the stories apart (3.6).</p>
+<section id="banks-money" class="level3">
+<h3 class="anchored" data-anchor-id="banks-money">3.1 Where money comes from: banks create it</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Basics: reserves, loans and money creation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Money is currency <strong>plus</strong> deposits: the dollars in your wallet and the balance in your checking account both pay for things (topic 1.1, <a href="../../sergio/01-evidence/01-money-inflation.html#measuring">section 2</a>). Mankiw’s story starts with $1,000 of currency and one bank, Firstbank <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, pp.&nbsp;88–90)</span>.</p>
+<p><strong>Step 1: a bank that only stores money.</strong> Households deposit the $1,000. Deposits the bank keeps and does not lend are its <strong>reserves</strong>. If it keeps all of them (100-percent-reserve banking), the money supply is still $1,000: currency fell by $1,000 and deposits rose by $1,000 <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;88)</span>.</p>
+<p><strong>Step 2: a bank that lends.</strong> Firstbank keeps a fraction <span class="math inline">\(rr\)</span> of deposits in reserve, the <strong>reserve–deposit ratio</strong>, here 20%, and lends the rest <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;89)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Firstbank</th>
+<th>assets</th>
+<th>liabilities</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>reserves</td>
+<td>200</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>loans</td>
+<td>800</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>deposits</td>
+<td></td>
+<td>1,000</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Dollars. Assets are what the bank owns or is owed; liabilities are what it owes (here, to its depositors).</span></p>
+<p>The depositor still has $1,000 in the account, and the borrower now holds $800 to spend. The money supply is <span class="math inline">\(1{,}000 + 800 = 1{,}800\)</span>: <strong>in a system of fractional-reserve banking, banks create money</strong> <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;89)</span>.</p>
+<p><strong>Step 3: the chain.</strong> The borrower pays someone who deposits the $800 in Secondbank, which keeps 20% and lends $640, and so on:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>bank</th>
+<th>deposit</th>
+<th>reserve (20%)</th>
+<th>loan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>First</td>
+<td>1,000</td>
+<td>200</td>
+<td>800</td>
+</tr>
+<tr class="even">
+<td>Second</td>
+<td>800</td>
+<td>160</td>
+<td>640</td>
+</tr>
+<tr class="odd">
+<td>Third</td>
+<td>640</td>
+<td>128</td>
+<td>512</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>all banks</td>
+<td><strong>5,000</strong></td>
+<td><strong>1,000</strong></td>
+<td><strong>4,000</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Each bank’s deposit is the loan of the bank above it: deposit × (1 − rr). Illustrative, after <span class="citation" data-cites="mankiw2013">Mankiw (<a href="#ref-mankiw2013" role="doc-biblioref">2013</a>, ch.&nbsp;4, pp.&nbsp;89–90)</span>.</span></p>
+<p><strong>Step 4: why the total is 5,000.</strong> The deposits are <span class="math inline">\(1{,}000 \times \left[1 + (1-rr) + (1-rr)^2 + \dots\right]\)</span>. Call the bracket <span class="math inline">\(S\)</span> and write <span class="math inline">\(x = 1 - rr = 0.8\)</span>:</p>
+<p><span id="eq-geom"><span class="math display">\[
+\begin{aligned}
+S &amp;= 1 + x + x^2 + x^3 + \dots \\
+xS &amp;= \phantom{1 + {}} x + x^2 + x^3 + \dots \\
+S - xS &amp;= 1 \\
+S &amp;= \frac{1}{1-x} = \frac{1}{rr}
+\end{aligned}
+\tag{4}\]</span></span></p>
+<p>Line 2 is line 1 times <span class="math inline">\(x\)</span>; subtracting it cancels every term except the 1. This works when <span class="math inline">\(0 &lt; x &lt; 1\)</span>, so the terms shrink <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;90, n.&nbsp;3)</span>. With <span class="math inline">\(rr = 0.2\)</span>, <span class="math inline">\(S = 1/0.2 = 5\)</span>: each dollar of reserves supports <strong>$5</strong> of deposits, and the $1,000 becomes $5,000 <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;90)</span>.</p>
+<p>Money is created, but not wealth: the borrower who holds $800 also owes the bank $800. Lending raises the economy’s <strong>liquidity</strong>, not its wealth <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;90)</span>.</p>
+</div>
+</div>
+<div class="numq" data-answer="409.6" data-tol="0.1">
+<p>The chain goes on. The fourth bank receives the third bank’s loan of $512 as a deposit. How much does <strong>it</strong> lend? (Dollars.)</p>
+<div class="explain">
+<p>It keeps 20% in reserve, <span class="math inline">\(0.2 \times 512 = 102.4\)</span>, and lends the rest: <span class="math inline">\(512 - 102.4 = 0.8 \times 512 =\)</span> <strong>409.6</strong>. Each loan is the one before it times <span class="math inline">\(1 - rr = 0.8\)</span>: 800, 640, 512, 409.6, …</p>
+</div>
+</div>
+</section>
+</section>
+<section id="multiplier" class="level3 step">
+<h3 class="anchored" data-anchor-id="multiplier">3.2 The money multiplier: who controls money?</h3>
+<p>3.1 followed one deposit of $1,000 through the banks. Now the whole economy.</p>
+<p><strong>The money supply in three numbers.</strong> Mankiw turns the story into a formula <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, pp.&nbsp;92–93)</span>. Let <span class="math inline">\(C\)</span> be currency held by the public, <span class="math inline">\(D\)</span> deposits and <span class="math inline">\(R\)</span> bank reserves. Two definitions:</p>
+<ul>
+<li>the <strong>money supply</strong> <span class="math inline">\(M = C + D\)</span> (what people can spend);</li>
+<li>the <strong>monetary base</strong> <span class="math inline">\(B = C + R\)</span> (the dollars the central bank has issued: in wallets, or held by banks as reserves).</li>
+</ul>
+<p>Divide the first by the second, then divide top and bottom by <span class="math inline">\(D\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{M}{B} &amp;= \frac{C + D}{C + R} \\
+&amp;= \frac{C/D + 1}{C/D + R/D} \\
+&amp;= \frac{cr + 1}{cr + rr}
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(cr = C/D\)</span> is the <strong>currency–deposit ratio</strong> and <span class="math inline">\(rr = R/D\)</span> the reserve–deposit ratio. Multiply by <span class="math inline">\(B\)</span>:</p>
+<p><span id="eq-multiplier"><span class="math display">\[
+M = \frac{cr + 1}{cr + rr}\; B
+\tag{5}\]</span></span></p>
+<p>The fraction is the <strong>money multiplier</strong>: each dollar of base becomes that many dollars of money. (Mankiw calls it <span class="math inline">\(m\)</span>; we write it out, because <span class="math inline">\(m_t\)</span> on this page is the money cycle.) Mankiw’s example: <span class="math inline">\(cr = 0.8\)</span>, <span class="math inline">\(rr = 0.1\)</span> give <span class="math inline">\((0.8 + 1)/(0.8 + 0.1) = 1.8/0.9 = 2\)</span>, so a base of $800 billion supports $1,600 billion of money <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;93)</span>.</p>
+<p><strong>Who sets each number</strong> <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;92)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>number</th>
+<th>set by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>base <span class="math inline">\(B\)</span></td>
+<td>the central bank, directly</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(rr\)</span></td>
+<td>banks (within the law)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(cr\)</span></td>
+<td>households</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">The three inputs of <a href="#eq-multiplier" class="quarto-xref">Equation&nbsp;5</a>.</span></p>
+<p>So the central bank controls the base, but <strong>banks and households</strong> decide how much money that base becomes. Mankiw: banks’ choices can change the money supply in ways the central bank did not intend <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, pp.&nbsp;96–97)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Math</th>
+<th>Economics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(rr\)</span></td>
+<td>share of deposits a bank keeps as reserves</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(cr\)</span></td>
+<td>currency people hold per dollar of deposits</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(B\)</span></td>
+<td>money the central bank has issued</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(M\)</span></td>
+<td>money people can spend: currency + deposits</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\((cr+1)/(cr+rr)\)</span></td>
+<td>how many dollars of money each dollar of base becomes</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="inside-outside" class="level3 step">
+<h3 class="anchored" data-anchor-id="inside-outside">3.3 Inside and outside money</h3>
+<p>Who <strong>owes</strong> each piece of money? A banknote is a liability of the central bank; a deposit is a liability of your bank (its IOU to you). Walsh uses this to split money in two <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, pp.&nbsp;10–11)</span>:</p>
+<ul>
+<li><strong>outside money</strong>: the liabilities of the central bank (the Federal Reserve in the US): currency and bank reserves, i.e.&nbsp;the base <span class="math inline">\(B\)</span>;</li>
+<li><strong>inside money</strong>: the part of a money aggregate such as M1 that is a liability of the banking sector: deposits <span class="math inline">\(D\)</span>.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>piece</th>
+<th>owed by</th>
+<th>kind</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>currency <span class="math inline">\(C\)</span></td>
+<td>central bank</td>
+<td>outside</td>
+</tr>
+<tr class="even">
+<td>reserves <span class="math inline">\(R\)</span></td>
+<td>central bank</td>
+<td>outside</td>
+</tr>
+<tr class="odd">
+<td>deposits <span class="math inline">\(D\)</span></td>
+<td>banks</td>
+<td>inside</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(B = C + R\)</span> is all outside money; <span class="math inline">\(M = C + D\)</span> mixes the two: currency is outside, deposits inside.</span></p>
+<p>Inside money is the money banks create when they lend (3.1). Its amount depends on what <strong>banks and households</strong> do, not only on the central bank.</p>
+<p><strong>The Great Depression, again.</strong> Mankiw’s Table 4-2 takes its numbers from Friedman and Schwartz <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;97)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>item</th>
+<th>Aug 1929</th>
+<th>Mar 1933</th>
+<th>change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>money <span class="math inline">\(M\)</span></td>
+<td>26.5</td>
+<td>19.0</td>
+<td>−28%</td>
+</tr>
+<tr class="even">
+<td>deposits <span class="math inline">\(D\)</span></td>
+<td>22.6</td>
+<td>13.5</td>
+<td>−40%</td>
+</tr>
+<tr class="odd">
+<td>base <span class="math inline">\(B\)</span></td>
+<td>7.1</td>
+<td>8.4</td>
+<td>+18%</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(rr\)</span></td>
+<td>0.14</td>
+<td>0.21</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(cr\)</span></td>
+<td>0.17</td>
+<td>0.41</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>multiplier</td>
+<td>3.7</td>
+<td>2.3</td>
+<td>−38%</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Billions of dollars; change = new/old − 1. Mankiw, ch.&nbsp;4, p.&nbsp;97, Table 4-2. (The hook’s “25%” compares the years 1929 and 1933 <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;12, p.&nbsp;344)</span>; these are the months August 1929 and March 1933.)</span></p>
+<p>The fall in money <strong>cannot</strong> be blamed on the base: the central bank’s outside money <strong>rose</strong> 18%. Money fell because inside money fell: deposits shrank by 40%. More than 9,000 banks suspended operations in 1930–1933; people moved from deposits to currency (<span class="math inline">\(cr\)</span> up) and banks held more reserves (<span class="math inline">\(rr\)</span> up), so the multiplier fell from 3.7 to 2.3 <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;97)</span>. Friedman and Schwartz still blame the Fed, for not offsetting the fall <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;12, p.&nbsp;344)</span>. But the lesson for this section is plain: <strong>“money” is not a lever the central bank holds directly</strong>; a large part of it is made by banks.</p>
+<div class="numq" data-answer="2.27" data-tol="0.035">
+<p>Check the 1933 multiplier with <a href="#eq-multiplier" class="quarto-xref">Equation&nbsp;5</a>: <span class="math inline">\(cr = 0.41\)</span>, <span class="math inline">\(rr = 0.21\)</span>. (Two decimals.)</p>
+<div class="explain">
+<p><span class="math inline">\((cr + 1)/(cr + rr) = 1.41/0.62 = 2.27\)</span>, which Mankiw’s table rounds to 2.3. (Check: <span class="math inline">\(M/B = 19.0/8.4 = 2.26\)</span>, the same up to rounding.) In 1929: <span class="math inline">\(1.17/0.31 = 3.77\)</span>; the table’s 3.7 is <span class="math inline">\(26.5/7.1 = 3.73\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake: “the central bank prints the money, so money is its choice”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The central bank issues the <strong>base</strong>. Most money is <strong>deposits</strong>, created when banks lend. In 1929–1933 the base rose 18% and money still fell 28%. Whenever the data’s “money” is M1 or M2, it contains inside money that banks and households move.</p>
+</div>
+</div>
+</section>
+<section id="rate-target" class="level3 step">
+<h3 class="anchored" data-anchor-id="rate-target">3.4 A central bank that sets the interest rate</h3>
+<p>Slide 11’s first channel: “If the central bank controls the short-term interest rate, then the evolution of money stock is not controlled directly by it” <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>, slide 11)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Basics: the policy instrument is an interest rate
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the news, central banks “raise” or “cut” rates. The Fed’s short-term <strong>policy instrument</strong> is the <strong>federal funds rate</strong>, the rate banks charge one another for overnight loans. Its committee votes on a target for this rate, and the Fed’s traders then buy or sell bonds (open-market operations, which change the base) until the rate hits the target <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;12, pp.&nbsp;336–337)</span>. Behind every rate decision is a change in money, so setting money and setting the rate are “two sides of the same coin” <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;12, p.&nbsp;337)</span>.</p>
+</div>
+</div>
+<p><strong>Why money then follows output.</strong> Take the money demand of topic 1.1 (<a href="../../sergio/01-evidence/01-money-inflation.html#velocity">section 4.2</a>, <a href="../../sergio/01-evidence/01-money-inflation.html#eq-money-demand">equation</a>): people want to hold real money <span class="math inline">\(M/P = kY\)</span>, where <span class="math inline">\(Y\)</span> is real income. Here <span class="math inline">\(k\)</span> depends on the interest rate (holding money means giving up interest), but with the rate held at its target, <span class="math inline">\(k\)</span> stays put. In the short run prices are sticky (topic 1.2, <a href="../../sergio/01-evidence/02-money-output.html#sticky">section 2.3</a>), so set <span class="math inline">\(P = 1\)</span>:</p>
+<p><span id="eq-rate-target"><span class="math display">\[
+M_t = k\,Y_t
+\tag{6}\]</span></span></p>
+<p>Read it as: at the target rate, the money people want each quarter is a fixed share <span class="math inline">\(k\)</span> of that quarter’s output. When output rises, people need more money for their extra buying. If the central bank kept money fixed, the extra demand would push the interest rate up; to hold the rate at its target, it <strong>must supply the money</strong>. Illustrative, with <span class="math inline">\(k = 0.5\)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>quarter</th>
+<th>output <span class="math inline">\(Y_t\)</span></th>
+<th>money <span class="math inline">\(M_t\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>100</td>
+<td>50</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>102</td>
+<td>51</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>104</td>
+<td>52</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>102</td>
+<td>51</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>100</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(M_t = 0.5\,Y_t\)</span> (<a href="#eq-rate-target" class="quarto-xref">Equation&nbsp;6</a>). Nobody changed policy: the rate target stayed the same all five quarters.</span></p>
+<p>Money rises 2% when output rises 2%, and falls when output falls. The correlation is 1, and yet the arrow runs from output to money: money is <strong>endogenous</strong>, an output of the economy (topic 1.1, <a href="../../sergio/01-evidence/01-money-inflation.html#exogenous">section 10.1</a>). Walsh: the money stock then moves with policy actions <strong>and</strong> with developments in the economy that have nothing to do with policy, and this endogeneity problem is “particularly severe” when the central bank’s instrument is a short-term rate, as it generally has been in the US <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, pp.&nbsp;10–11)</span>.</p>
+<div class="numq" data-answer="53" data-tol="0.01">
+<p>With <span class="math inline">\(k = 0.5\)</span> and the rate at its target, output in quarter 3 is 106 instead of 104. How much money must the central bank supply?</p>
+<div class="explain">
+<p><span class="math inline">\(M_t = k\,Y_t = 0.5 \times 106 = 53\)</span>. Supplying less would push the interest rate above its target.</p>
+</div>
+</div>
+<p>This channel makes money move <strong>with</strong> output, in the same quarter. It does not yet explain why money would move <strong>first</strong>. That is the second channel.</p>
+</section>
+<section id="lend-ahead" class="level3 step">
+<h3 class="anchored" data-anchor-id="lend-ahead">3.5 Banks lend ahead of a boom</h3>
+<p>Slide 11: “Ahead of an economic expansion, banks may increase credit and, thus, money (endogenous money). Therefore, money increases due to increase in output, and not the reverse”, written as expected <span class="math inline">\(\uparrow Y \Rightarrow\; \uparrow M\)</span> <span class="citation" data-cites="lagoa2025">(<a href="#ref-lagoa2025" role="doc-biblioref">Lagoa 2025</a>, slide 11)</span>. Walsh makes the same point: an expansion may lead banks to lend more, raising the money stock <strong>even if the central bank has not changed its policy</strong> <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;10)</span>.</p>
+<p><strong>The story.</strong> A firm expects its sales to rise in two quarters (a new product, a coming order). To be ready, it borrows <strong>now</strong> to buy inputs and hire. The loan lands in its deposit account: by 3.1, inside money rises <strong>now</strong>. Output rises two quarters later, because of the demand the firm saw coming, not because of the money. In the cycle notation of section 2, money today equals output two quarters ahead:</p>
+<p><span id="eq-lend-ahead"><span class="math display">\[
+m_t = y_{t+2}
+\tag{7}\]</span></span></p>
+<p>Take the output cycle of <a href="#lead-lag">2.2</a>, <span class="math inline">\(y_t\)</span> = −2, −1, 0, 1, 2, 1, 0, −1 (quarters 1–8; the cycle continues with <span class="math inline">\(y_9 = -2\)</span>, <span class="math inline">\(y_{10} = -1\)</span>), and let banks lend two quarters ahead:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(y_t\)</span></th>
+<th><span class="math inline">\(m_t = y_{t+2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>−2</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>−1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>1</td>
+<td>−1</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>0</td>
+<td>−2</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>−1</td>
+<td>−1</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Illustrative. <span class="math inline">\(m_t\)</span> in row <span class="math inline">\(t\)</span> is <span class="math inline">\(y\)</span> from two rows <strong>below</strong>: money looks ahead.</span></p>
+<p>The money column is 0, 1, 2, 1, 0, −1, −2, −1: <strong>exactly</strong> the money cycle of 2.2. Rewrite <a href="#eq-lend-ahead" class="quarto-xref">Equation&nbsp;7</a> two quarters earlier and it is <span class="math inline">\(y_t = m_{t-2}\)</span>, the same relation as before. So the lead–lag table is the same, <span class="math inline">\(\rho_0, \rho_1, \rho_2\)</span> = 0, 0.67, 1, with the peak at lag 2: money leads output by two quarters, <strong>although output is the cause</strong>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>story A</th>
+<th>story B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>who</td>
+<td>Friedman–Schwartz</td>
+<td>King–Plosser</td>
+</tr>
+<tr class="even">
+<td>moves first</td>
+<td>money</td>
+<td>money</td>
+</tr>
+<tr class="odd">
+<td>the cause</td>
+<td>money</td>
+<td>expected output</td>
+</tr>
+<tr class="even">
+<td>equation</td>
+<td><span class="math inline">\(y_t = m_{t-2}\)</span></td>
+<td><span class="math inline">\(m_t = y_{t+2}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\rho_0, \rho_1, \rho_2\)</span></td>
+<td>0, 0.67, 1</td>
+<td>0, 0.67, 1</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Two stories, one table: the same eight quarters fit both. Compare topic 1.1, <a href="../../sergio/01-evidence/01-money-inflation.html#two-stories">section 10.2</a>.</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Math</th>
+<th>Economics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(y_{t+2}\)</span></td>
+<td>output two quarters ahead, which firms and banks expect</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(m_t = y_{t+2}\)</span></td>
+<td>banks’ lending today, and so inside money, tracks the expected boom</td>
+</tr>
+<tr class="odd">
+<td>peak of <span class="math inline">\(\rho_k\)</span> at <span class="math inline">\(k = 2\)</span></td>
+<td>money moves two quarters before output, whichever way the causation runs</td>
+</tr>
+</tbody>
+</table>
+<p>The first economist to model this formally was Tobin (1970): the positive money–output correlation that Friedman and Schwartz read as money causing output could reflect the opposite, output causing money <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;10)</span>. His paper’s title asks the question of the common mistake in <a href="#friedman-schwartz">2.4</a>: “Post hoc ergo propter hoc?”, after this, therefore because of this? <span class="citation" data-cites="tobin1970">(<a href="#ref-tobin1970" role="doc-biblioref">Tobin 1970</a>)</span>.</p>
+<div class="mcq" data-answer="3">
+<p>A lead–lag table shows <span class="math inline">\(\rho_k\)</span> peaking at <span class="math inline">\(k = 2\)</span>. Which story does it support?</p>
+<ul>
+<li>Story A: money causes output, because money moves first</li>
+<li>Story B: output causes money, because the peak is not at <span class="math inline">\(k = 0\)</span></li>
+<li>Neither over the other: both stories produce this same table</li>
+</ul>
+<div class="explain">
+<p>In story A money moves first because it is the cause; in story B it moves first because banks see the boom coming. Both give <span class="math inline">\(y_t = m_{t-2}\)</span> and the same <span class="math inline">\(\rho_k\)</span> row. Timing alone cannot tell them apart.</p>
+</div>
+</div>
+</section>
+<section id="king-plosser" class="level3 step">
+<h3 class="anchored" data-anchor-id="king-plosser">3.6 Inside or outside money? King and Plosser’s test</h3>
+<p>If timing cannot tell the stories apart, what can? <span class="citation" data-cites="king1984">King and Plosser (<a href="#ref-king1984" role="doc-biblioref">1984</a>)</span> used the split of 3.3: they compared inside and outside money <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, pp.&nbsp;10–11)</span>. Why the split helps (our reading, not Walsh’s words): in story A the <strong>central bank</strong> moves money, through the base, so outside money should track output. In story B <strong>banks</strong> move money as they lend ahead, so inside money should track output, and outside money need not.</p>
+<div class="mcq" data-answer="2" data-kind="Predict">
+<p>Suppose story B is true: banks lend ahead of booms, and the central bank’s base moves for reasons unrelated to the cycle. Which part of money should be more closely correlated with later output?</p>
+<ul>
+<li>Outside money (the base)</li>
+<li>Inside money (deposits)</li>
+<li>Both equally</li>
+</ul>
+<div class="explain">
+<p><strong>Inside money.</strong> In story B the deposits created by lending are what track the coming boom; the base does not. The table below works it out.</p>
+</div>
+</div>
+<p><strong>Minimal example</strong> (illustrative). Keep story B’s quarters: inside money is <span class="math inline">\(d_t = y_{t+2}\)</span>, so two quarters back it equals output. Outside money <span class="math inline">\(b_t\)</span> moves up and down by 1 each quarter, for reasons unrelated to the cycle. Total money is <span class="math inline">\(m_t = b_t + d_t\)</span>. Each column below is the value <strong>two quarters back</strong> (lag 2), next to this quarter’s output:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(t\)</span></th>
+<th><span class="math inline">\(y_t\)</span></th>
+<th><span class="math inline">\(d_{t-2}\)</span></th>
+<th><span class="math inline">\(b_{t-2}\)</span></th>
+<th><span class="math inline">\(m_{t-2}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>−2</td>
+<td>−2</td>
+<td>1</td>
+<td>−1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>−1</td>
+<td>−1</td>
+<td>−1</td>
+<td>−2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>1</td>
+<td>1</td>
+<td>−1</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>1</td>
+<td>1</td>
+<td>−1</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>−1</td>
+<td>−1</td>
+<td>−1</td>
+<td>−2</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Sigma\, y \times\)</span></td>
+<td></td>
+<td><strong>12</strong></td>
+<td><strong>0</strong></td>
+<td><strong>12</strong></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Sigma\)</span> squares</td>
+<td>12</td>
+<td>12</td>
+<td>8</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(d\)</span>: inside money, <span class="math inline">\(b\)</span>: outside money, <span class="math inline">\(m = b + d\)</span>: total; all cycles in % from trend, lagged 2. Every column averages 0.</span></p>
+<p>With averages of 0, the shortcut of <a href="#lead-lag">2.2</a> applies: <span class="math inline">\(\rho = \Sigma\, y\,x \big/ \sqrt{\Sigma y^2\, \Sigma x^2}\)</span>, for each money column <span class="math inline">\(x\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>money two quarters back</th>
+<th><span class="math inline">\(\rho_2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>inside <span class="math inline">\(d\)</span></td>
+<td><span class="math inline">\(12/\sqrt{12 \times 12} = 1\)</span></td>
+</tr>
+<tr class="even">
+<td>outside <span class="math inline">\(b\)</span></td>
+<td><span class="math inline">\(0/\sqrt{12 \times 8} = 0\)</span></td>
+</tr>
+<tr class="odd">
+<td>total <span class="math inline">\(m\)</span></td>
+<td><span class="math inline">\(12/\sqrt{12 \times 20} = 0.77\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">The total’s sum is the inside sum plus the outside sum: <span class="math inline">\(12 + 0\)</span>.</span></p>
+<p>Total money, the M1 or M2 of the data, correlates with later output (0.77) <strong>only through its inside part</strong>. A researcher who looks only at total money sees money leading output; splitting it shows who did the leading.</p>
+<div class="numq" data-answer="0.77" data-tol="0.01">
+<p>Using the table, compute <span class="math inline">\(\rho_2\)</span> for total money <span class="math inline">\(m\)</span>. (Two decimals.)</p>
+<div class="explain">
+<p>Products <span class="math inline">\(y_t\, m_{t-2}\)</span>: <span class="math inline">\(2, 2, 0, 0, 6, 0, 0, 2\)</span>, sum <span class="math inline">\(12\)</span>. Squares of <span class="math inline">\(m_{t-2}\)</span>: <span class="math inline">\(1, 4, 1, 0, 9, 0, 1, 4\)</span>, sum <span class="math inline">\(20\)</span>. So <span class="math inline">\(\rho_2 = 12/\sqrt{12 \times 20} = 12/15.49 = 0.77\)</span>.</p>
+</div>
+</div>
+<p><strong>What King and Plosser found.</strong> In US data, inside money is <strong>more highly correlated</strong> with output than outside money. They read this as evidence that much of the correlation between broad aggregates such as M1 or M2 and output comes from the <strong>endogenous response of the banking sector</strong> to disturbances that are not policy actions <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, pp.&nbsp;10–11)</span>: story B, at least in part.</p>
+<p><a href="#fig-reverse-sim" class="quarto-xref">Figure&nbsp;4</a> plays both stories with <strong>simulated</strong> quarters (not real data). Pick a story and a lag: the total-money curve looks much the same in both; the split into inside and outside money does not.</p>
+<div class="widget">
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="814" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 813;"><span id="cb4-814"><a href="#cb4-814" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {reverseSim} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
+<span id="cb4-815"><a href="#cb4-815" aria-hidden="true" tabindex="-1"></a>viewof rvWorld <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>(<span class="kw">new</span> <span class="bu">Map</span>([[<span class="st">"A: money drives output"</span><span class="op">,</span> <span class="st">"money"</span>]<span class="op">,</span> [<span class="st">"B: banks lend ahead of output"</span><span class="op">,</span> <span class="st">"output"</span>]])<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="st">"output"</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Story"</span>})</span>
+<span id="cb4-816"><a href="#cb4-816" aria-hidden="true" tabindex="-1"></a>viewof rvLag <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">4</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Lag (quarters)"</span>})</span>
+<span id="cb4-817"><a href="#cb4-817" aria-hidden="true" tabindex="-1"></a>rvSim <span class="op">=</span> <span class="fu">reverseSim</span>(<span class="dv">11</span><span class="op">,</span> rvWorld<span class="op">,</span> rvLag)</span>
+<span id="cb4-818"><a href="#cb4-818" aria-hidden="true" tabindex="-1"></a>rvRows <span class="op">=</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="op">-</span><span class="dv">4</span><span class="op">,</span> <span class="dv">9</span>)<span class="op">.</span><span class="fu">flatMap</span>(k <span class="kw">=&gt;</span> [[<span class="st">"total"</span><span class="op">,</span> rvSim<span class="op">.</span><span class="at">m</span>]<span class="op">,</span> [<span class="st">"inside"</span><span class="op">,</span> rvSim<span class="op">.</span><span class="at">d</span>]<span class="op">,</span> [<span class="st">"outside"</span><span class="op">,</span> rvSim<span class="op">.</span><span class="at">b</span>]]<span class="op">.</span><span class="fu">map</span>(([s<span class="op">,</span> x]) <span class="kw">=&gt;</span> ({k<span class="op">,</span> s<span class="op">,</span> <span class="dt">rho</span><span class="op">:</span> <span class="fu">lagCorr</span>(rvSim<span class="op">.</span><span class="at">y</span><span class="op">,</span> x<span class="op">,</span> k)})))</span>
+<span id="cb4-819"><a href="#cb4-819" aria-hidden="true" tabindex="-1"></a>rvAt <span class="op">=</span> s <span class="kw">=&gt;</span> rvRows<span class="op">.</span><span class="fu">find</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">k</span> <span class="op">===</span> rvLag <span class="op">&amp;&amp;</span> r<span class="op">.</span><span class="at">s</span> <span class="op">===</span> s)<span class="op">.</span><span class="at">rho</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)</span>
+<span id="cb4-820"><a href="#cb4-820" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`At lag **</span><span class="sc">${</span>rvLag<span class="sc">}</span><span class="vs">**: total ρ = **</span><span class="sc">${</span><span class="fu">rvAt</span>(<span class="st">"total"</span>)<span class="sc">}</span><span class="vs">** · inside ρ = **</span><span class="sc">${</span><span class="fu">rvAt</span>(<span class="st">"inside"</span>)<span class="sc">}</span><span class="vs">** · outside ρ = **</span><span class="sc">${</span><span class="fu">rvAt</span>(<span class="st">"outside"</span>)<span class="sc">}</span><span class="vs">** (160 simulated quarters)`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-6" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-7" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="826" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 825;"><span id="cb5-826"><a href="#cb5-826" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb5-827"><a href="#cb5-827" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">560</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">300</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--lab-ink)"</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span>}<span class="op">,</span></span>
+<span id="cb5-828"><a href="#cb5-828" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"lag k (quarters) →"</span><span class="op">,</span> <span class="dt">tickFormat</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="bu">String</span>(d)}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ ρₖ"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span>]}<span class="op">,</span></span>
+<span id="cb5-829"><a href="#cb5-829" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb5-830"><a href="#cb5-830" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>])<span class="op">,</span></span>
+<span id="cb5-831"><a href="#cb5-831" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>[[<span class="st">"total"</span><span class="op">,</span> <span class="st">"#4c6ef5"</span>]<span class="op">,</span> [<span class="st">"inside"</span><span class="op">,</span> <span class="st">"#e8590c"</span>]<span class="op">,</span> [<span class="st">"outside"</span><span class="op">,</span> <span class="st">"#2f9e44"</span>]]<span class="op">.</span><span class="fu">flatMap</span>(([s<span class="op">,</span> c]) <span class="kw">=&gt;</span> [</span>
+<span id="cb5-832"><a href="#cb5-832" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">line</span>(rvRows<span class="op">.</span><span class="fu">filter</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">s</span> <span class="op">===</span> s)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"rho"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> c<span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="fl">2.5</span>})<span class="op">,</span></span>
+<span id="cb5-833"><a href="#cb5-833" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">dot</span>(rvRows<span class="op">.</span><span class="fu">filter</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">s</span> <span class="op">===</span> s)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"rho"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> c<span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">3</span>})<span class="op">,</span></span>
+<span id="cb5-834"><a href="#cb5-834" aria-hidden="true" tabindex="-1"></a>      Plot<span class="op">.</span><span class="fu">text</span>(rvRows<span class="op">.</span><span class="fu">filter</span>(r <span class="kw">=&gt;</span> r<span class="op">.</span><span class="at">s</span> <span class="op">===</span> s <span class="op">&amp;&amp;</span> r<span class="op">.</span><span class="at">k</span> <span class="op">===</span> <span class="dv">8</span>)<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"k"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"rho"</span><span class="op">,</span> <span class="dt">text</span><span class="op">:</span> () <span class="kw">=&gt;</span> s<span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> c<span class="op">,</span> <span class="dt">dx</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">dy</span><span class="op">:</span> s <span class="op">===</span> <span class="st">"inside"</span> <span class="op">?</span> <span class="op">-</span><span class="dv">8</span> <span class="op">:</span> s <span class="op">===</span> <span class="st">"total"</span> <span class="op">?</span> <span class="dv">8</span> <span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">textAnchor</span><span class="op">:</span> <span class="st">"start"</span>})</span>
+<span id="cb5-835"><a href="#cb5-835" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb5-836"><a href="#cb5-836" aria-hidden="true" tabindex="-1"></a>  ]<span class="op">,</span></span>
+<span id="cb5-837"><a href="#cb5-837" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marginRight</span><span class="op">:</span> <span class="dv">60</span></span>
+<span id="cb5-838"><a href="#cb5-838" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-reverse-sim" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-reverse-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="ojs-cell-5" data-nodetype="expression">
+
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-reverse-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Lead–lag correlations ρₖ = corr(yₜ, xₜ₋ₖ) of output with total money (blue), inside money (orange) and outside money (green), in 160 simulated quarters (not real data). Story A: the central bank’s base drives money and output follows. Story B: output is driven by something else and banks lend ahead of it; the base moves for unrelated reasons.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With story B and a lag of 2, total money peaks at lag 2 with <span class="math inline">\(\rho = 0.94\)</span>, inside money reaches 0.99 and outside money only 0.08. Switch to story A: all three curves peak together at 0.98, because the base drives everything. Only the split tells the stories apart.</p>
+<p><strong>Not the last word.</strong> Coleman (1996) built an estimated equilibrium model with endogenous money and found it <strong>cannot match</strong> the lead–lag pattern: in the data M2 <strong>leads</strong> output, but his model implied that money should correlate more with <strong>past</strong> output than with future output <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;11)</span>. Our reading: banks that respond to the economy tend to follow it, so story B needs banks that see booms coming. And Lacker (1988) showed that inside money could lead output for yet another reason: if movements in inside money reflect news about <strong>future monetary policy</strong> <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;11, n.&nbsp;8)</span>. Walsh’s verdict on this whole kind of evidence: “Simple plots and correlations are suggestive, but they cannot be decisive” <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;1, p.&nbsp;12)</span>.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake: “inside money leads, so the central bank doesn’t matter”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>King and Plosser’s result says much of the money–output <strong>correlation</strong> comes from banks. It does not say policy has no effect on output; it says the money <strong>series</strong> is a poor measure of policy when money is endogenous. Measuring policy better, and holding more things fixed, is what the next sections and topics do.</p>
+</div>
+</div>
+<p><a href="#fig-t13-reverse" class="quarto-xref">Figure&nbsp;5</a> walks through sections 3.1–3.6 step by step.</p>
+<div id="fig-t13-reverse" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-t13-reverse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<video controls="" playsinline="" preload="metadata" poster="../../media/t13-reverse-poster.jpg" src="../../media/t13-reverse.mp4">
+Your browser cannot play this video. Narrated clip (4:14), illustrative numbers unless cited. Transcript, step by step: (1) Puzzle: clip 1 found that money leads output by two quarters (ρ₀, ρ₁, ρ₂ = 0, 0.67, 1). Friedman and Schwartz read that as money causing output. Could output be causing money? (2) Tempting: money moved first, so money is the cause. That is the old trap “after this, therefore because of this”. Slide 11: the timing may be reverse causality (King and Plosser, 1984): expected ↑Y ⇒ ↑M. (3) Where money comes from: a household deposits $1,000; the bank keeps 20% as reserves ($200) and lends $800. The depositor still has $1,000 and the borrower $800: money is $1,800. Banks create money. (4) The chain: the $800 is deposited at a second bank, which lends $640; the third lends $512, and so on. All banks together: deposits $5,000 = 1,000/rr = 1,000/0.2. (5) Outside money is what the central bank owes (currency and bank reserves: the base B); inside money is what banks owe (deposits). M = (cr + 1)/(cr + rr) × B: the central bank sets B, banks set rr, households cr. (6) The Great Depression (Mankiw, ch.&nbsp;4, p.&nbsp;97, Table 4-2, billions of dollars): from August 1929 to March 1933 the base rose 18% (7.1 → 8.4), yet money fell 28% (26.5 → 19.0), because deposits fell 40% (22.6 → 13.5) as thousands of banks failed. The fall was inside money. (7) Channel 1: most central banks set an interest rate. At that rate, money demand is M = kY with k = 0.5: output 100, 102, 104 needs money 50, 51, 52. Money follows output with no change in policy. (8) Channel 2: a firm expects its sales to rise in two quarters and borrows now; the loan becomes a deposit. Money today equals output two quarters ahead, mₜ = yₜ₊₂. With clip 1’s output cycle (−2, −1, 0, 1, 2, 1, 0, −1, then −2, −1), each money value is the output two rows down. (9) The money column is 0, 1, 2, 1, 0, −1, −2, −1: exactly clip 1’s money. So the correlations are the same: 0, 0.67, 1. In the first story money causes output; in the second, expected output causes money. Same table. (10) Pause and predict: if banks drive the link, which part of money tracks later output, inside or outside? (11) Inside money. Split money two quarters back into inside d (equal to output) and outside b (1, −1, 1, −1, …): the sums of products with output are 12 and 0, so ρ₂ = 12/√(12·12) = 1 for inside, 0/√(12·8) = 0 for outside, and 12/√(12·20) = 0.77 for total money m = b + d.&nbsp;King and Plosser: in US data inside money is more correlated with output than outside money. (12) Not settled: Coleman (1996) found that a model where banks respond to the economy makes money follow output, while in the data M2 leads output. Walsh: simple plots and correlations are suggestive, but they cannot be decisive. (13) Now you can explain how money can move first without being the cause: banks lend ahead of booms; mₜ = yₜ₊₂ gives the same table as yₜ = mₜ₋₂. Next: the Granger test: does money’s past help predict output, once output’s own past is known?
+</video>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-t13-reverse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Could output be causing money? (narrated, 4:14; illustrative numbers). Also on the <a href="../../sergio/01-evidence/lecture/03-granger.html">Lecture 1.3 page</a>.
+</figcaption>
+</figure>
+</div>
+</section>
+<div class="step">
+<section id="section-3-in-brief" class="level2">
+<h2 class="anchored" data-anchor-id="section-3-in-brief">Section 3 in brief</h2>
+<div class="takeaways">
+<ul>
+<li><strong>Reverse causality</strong> (slide 11, King and Plosser 1984): the money–output link may run from output to money.</li>
+<li><strong>Banks create money:</strong> a bank that keeps a share <span class="math inline">\(rr\)</span> of deposits and lends the rest turns $1 of reserves into <span class="math inline">\(1/rr\)</span> of deposits (<a href="#eq-geom" class="quarto-xref">Equation&nbsp;4</a>); <span class="math inline">\(M = \frac{cr+1}{cr+rr} B\)</span> (<a href="#eq-multiplier" class="quarto-xref">Equation&nbsp;5</a>). The central bank sets the base <span class="math inline">\(B\)</span>; banks and households set <span class="math inline">\(rr\)</span> and <span class="math inline">\(cr\)</span>.</li>
+<li><strong>Outside money</strong> (central bank liabilities: currency, reserves) vs <strong>inside money</strong> (bank deposits). In 1929–1933 the base rose 18% while money fell 28%: the fall was inside money.</li>
+<li><strong>Interest-rate target:</strong> with the rate fixed, money demand <span class="math inline">\(M = kY\)</span> (<a href="#eq-rate-target" class="quarto-xref">Equation&nbsp;6</a>) must be supplied, so money follows output.</li>
+<li><strong>Banks lend ahead:</strong> <span class="math inline">\(m_t = y_{t+2}\)</span> (<a href="#eq-lend-ahead" class="quarto-xref">Equation&nbsp;7</a>) gives the same lead–lag table as <span class="math inline">\(y_t = m_{t-2}\)</span>: money moves first, output is the cause. Timing cannot tell the stories apart.</li>
+<li><strong>King and Plosser:</strong> inside money is more correlated with output than outside money, so much of the correlation comes from banks. But Coleman (1996) finds that endogenous money should follow output, while M2 leads it. Correlations are suggestive, not decisive.</li>
+</ul>
+</div>
+<p><em>Sources for section 3:</em> <span class="citation" data-cites="lagoa2025">Lagoa (<a href="#ref-lagoa2025" role="doc-biblioref">2025</a>, slide 11)</span>; <span class="citation" data-cites="walsh2017">Walsh (<a href="#ref-walsh2017" role="doc-biblioref">2017</a>, ch.&nbsp;1, pp.&nbsp;10–12)</span>; <span class="citation" data-cites="mankiw2013">Mankiw (<a href="#ref-mankiw2013" role="doc-biblioref">2013</a>)</span> [ch.&nbsp;4, pp.&nbsp;88–93, 96–97; ch.&nbsp;8, p.&nbsp;217; ch.&nbsp;12, pp.&nbsp;336–337, 344]; <span class="citation" data-cites="tobin1970">Tobin (<a href="#ref-tobin1970" role="doc-biblioref">1970</a>)</span>; <span class="citation" data-cites="king1984">King and Plosser (<a href="#ref-king1984" role="doc-biblioref">1984</a>)</span>. Worked numbers computed with NumPy; simulated figures seeded (<code>reverseSim</code> in <code>js/helpers.js</code>).</p>
+<p><em>Next: section 4, the Granger regression: does money’s past help predict output once output’s own past is known? (being built).</em></p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-chiang2005" class="csl-entry" role="listitem">
+Chiang, Alpha C., and Kevin Wainwright. 2005. <em>Fundamental Methods of Mathematical Economics</em>. 4th ed. McGraw-Hill/Irwin.
+</div>
+<div id="ref-chugh2015" class="csl-entry" role="listitem">
+Chugh, Sanjay K. 2015. <em>Modern Macroeconomics</em>. MIT Press.
+</div>
+<div id="ref-friedman1992" class="csl-entry" role="listitem">
+Friedman, Benjamin M., and Kenneth N. Kuttner. 1992. <span>“Money, Income, Prices and Interest Rates.”</span> <em>American Economic Review</em> 82 (3): 472–92.
+</div>
+<div id="ref-friedman1963" class="csl-entry" role="listitem">
+Friedman, Milton, and Anna J. Schwartz. 1963. <em>A Monetary History of the United States, 1867–1960</em>. Princeton University Press.
+</div>
+<div id="ref-king1984" class="csl-entry" role="listitem">
+King, Robert G., and Charles I. Plosser. 1984. <span>“Money, Credit, and Prices in a Real Business Cycle.”</span> <em>American Economic Review</em> 74 (3): 363–80.
+</div>
+<div id="ref-lagoa2025" class="csl-entry" role="listitem">
+Lagoa, Sérgio. 2025. <em>Topics in Advanced Macroeconomics: Lectures 1–2, Empirical Evidence on Monetary Policy</em>.
+</div>
+<div id="ref-mankiw2013" class="csl-entry" role="listitem">
+Mankiw, N. Gregory. 2013. <em>Macroeconomics</em>. 8th ed. Worth Publishers.
+</div>
+<div id="ref-tobin1970" class="csl-entry" role="listitem">
+Tobin, James. 1970. <span>“Money and Income: Post Hoc Ergo Propter Hoc?”</span> <em>Quarterly Journal of Economics</em> 84 (2): 301–17.
+</div>
+<div id="ref-walsh2017" class="csl-entry" role="listitem">
+Walsh, Carl E. 2017. <em>Monetary Theory and Policy</em>. 4th ed. MIT Press.
+</div>
+</div>
+</section>
+</div>
+
+
+
+</main> <!-- /main -->
+<script>
+// Same parser as answer-box.js: accepts 0,5 and 0.5, Unicode minus, thousands separators.
+function parseAnswer(v) {
+  let s = String(v).trim().replace(/[−‒–—]/g, "-").replace(/[\s ']/g, "");
+  const commas = (s.match(/,/g) || []).length, dots = (s.match(/\./g) || []).length;
+  if (commas >= 2 && dots <= 1) s = s.replace(/,/g, "");
+  else if (dots >= 2 && commas <= 1) s = s.replace(/\./g, "").replace(",", ".");
+  else if (commas === 1 && dots === 1) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(".", "").replace(",", ".") : s.replace(",", "");
+  else if (commas === 1) s = s.replace(",", ".");
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+// Small interaction layer: multiple-choice (.mcq), numeric answers (.numq), and step-by-step reveal (.step).
+document.addEventListener("DOMContentLoaded", () => {
+  // ---------- Multiple choice ----------
+  document.querySelectorAll(".mcq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Quick check";
+    const ans = parseInt(q.dataset.answer, 10); // 1-based
+    const list = q.querySelector(":scope > ul, :scope > ol");
+    if (!list) return;
+    const ul = document.createElement("ul");
+    ul.className = "mcq-options";
+    [...list.children].forEach(li => ul.appendChild(li));
+    list.replaceWith(ul);
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    if (explain) q.insertBefore(verdict, explain); else q.appendChild(verdict);
+    [...ul.children].forEach((li, i) => {
+      li.addEventListener("click", () => {
+        if (q.classList.contains("answered")) return;
+        q.classList.add("answered");
+        const right = i + 1 === ans;
+        li.classList.add(right ? "correct" : "wrong");
+        ul.children[ans - 1].classList.add("correct");
+        verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. The right answer is highlighted in green.";
+        verdict.classList.add(right ? "ok" : "no");
+      });
+    });
+  });
+
+  // ---------- Numeric answer ----------
+  document.querySelectorAll(".numq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Your turn";
+    const ans = parseFloat(q.dataset.answer);
+    const tol = parseFloat(q.dataset.tol || "0.01");
+    const row = document.createElement("div");
+    row.className = "num-row";
+    row.innerHTML = '<input type="text" placeholder="your answer"><button class="num-btn" style="margin:0">Check</button>';
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    q.insertBefore(row, explain || null);
+    q.insertBefore(verdict, explain || null);
+    const input = row.querySelector("input");
+    const check = () => {
+      const v = parseAnswer(input.value);
+      if (isNaN(v)) { verdict.textContent = "Type a number, e.g. 0.5 or 0,5."; verdict.className = "verdict no"; return; }
+      const right = Math.abs(v - ans) <= tol;
+      verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. Try again, or read the explanation below.";
+      verdict.className = "verdict " + (right ? "ok" : "no");
+      q.classList.add("answered");
+    };
+    row.querySelector("button").addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  });
+
+  // ---------- Step-by-step reveal ----------
+  const steps = [...document.querySelectorAll("main .step")];
+  if (steps.length > 1) {
+    const KEY = "steps:" + location.pathname;
+    let shown = Math.max(1, parseInt(localStorage.getItem(KEY) || "1", 10));
+    if (new URLSearchParams(location.search).has("all")) shown = steps.length;
+    const render = () => {
+      steps.forEach((s, i) => {
+        s.classList.toggle("hidden-step", i >= shown);
+        const b = s.querySelector(":scope > .step-btn");
+        if (b) b.style.display = i === shown - 1 && i < steps.length - 1 ? "" : "none";
+      });
+      localStorage.setItem(KEY, shown);
+      window.dispatchEvent(new Event("resize")); // let OJS plots re-measure
+    };
+    steps.forEach((s, i) => {
+      if (i === steps.length - 1) return;
+      const b = document.createElement("button");
+      b.className = "step-btn";
+      b.textContent = "Continue →";
+      b.addEventListener("click", () => {
+        shown = i + 2; render();
+        steps[i + 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      s.appendChild(b);
+    });
+    const all = document.createElement("span");
+    all.className = "show-all";
+    all.textContent = "show whole page";
+    all.addEventListener("click", () => { shown = steps.length; render(); });
+    const title = document.querySelector("main header, #title-block-header");
+    (title || steps[0]).appendChild(all);
+    // Jumping to a heading (TOC link) reveals everything up to it
+    const reveal = () => {
+      if (!location.hash) return;
+      const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!t) return;
+      const idx = steps.findIndex(s => s.contains(t));
+      if (idx >= shown) { shown = idx + 1; render(); t.scrollIntoView(); }
+    };
+    window.addEventListener("hashchange", reveal);
+    render(); reveal();
+  }
+});
+</script>
+<!-- Show slider values with a dot decimal, whatever the browser's region.
+     Observable's Inputs.range pairs each slider with an <input type=number>,
+     which Chrome displays in the OS region format (e.g. 0,01 in Portugal).
+     We hide that box and show its value (always dot-formatted) as text. -->
+<style>
+  form input[type=number][name=number].sv-hidden { display: none !important; }
+  .sv-value { display: inline-block; min-width: 3.5em; margin-left: .6em;
+              font-variant-numeric: tabular-nums; font-weight: 600; }
+</style>
+<script>
+(() => {
+  const SEL = "input[type=number][name=number]";
+  const fix = (num) => {
+    if (num.dataset.svFixed) return;
+    num.dataset.svFixed = "1";
+    const out = document.createElement("output");
+    out.className = "sv-value";
+    num.classList.add("sv-hidden");
+    num.after(out);
+    const sync = () => { out.textContent = num.value; };
+    sync();
+    (num.form || num.parentElement).addEventListener("input", () => requestAnimationFrame(sync));
+  };
+  const scan = (root) => root.querySelectorAll(SEL).forEach(fix);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches(SEL)) fix(n);
+    scan(n);
+  }))).observe(document.body, {childList: true, subtree: true});
+  scan(document);
+})();
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7bGVhZExhZ1NpbSwgbGFnQ29ycn0gZnJvbSBcIi4uLy4uL2pzL2hlbHBlcnMuanNcIlxudmlld29mIGxsTGFnID0gSW5wdXRzLnJhbmdlKFswLCA2XSwge3ZhbHVlOiAyLCBzdGVwOiAxLCBsYWJlbDogXCJPdXRwdXQncyBsYWcgYmVoaW5kIG1vbmV5IChxdWFydGVycylcIn0pXG52aWV3b2YgbGxTcHJlYWQgPSBJbnB1dHMucmFuZ2UoWzAsIDJdLCB7dmFsdWU6IDAsIHN0ZXA6IDEsIGxhYmVsOiBcIlNwcmVhZCBvZiB0aGUgbGFnICjCsSBxdWFydGVycylcIn0pXG5sbFNpbSA9IGxlYWRMYWdTaW0oNywgbGxMYWcsIGxsU3ByZWFkKVxubGxSb3dzID0gZDMucmFuZ2UoLTQsIDkpLm1hcChrID0+ICh7aywgcmhvOiBsYWdDb3JyKGxsU2ltLnksIGxsU2ltLm0sIGspfSkpXG5sbFBlYWsgPSBsbFJvd3MucmVkdWNlKChhLCBiKSA9PiBiLnJobyA+IGEucmhvID8gYiA6IGEpXG5tZGBQZWFrIGF0IGxhZyAqKmsgPSAke2xsUGVhay5rfSoqIHdpdGggz4EgPSAqKiR7bGxQZWFrLnJoby50b0ZpeGVkKDIpfSoqIMK3IHNhbWUgcXVhcnRlciDPgeKCgCA9ICoqJHtsbFJvd3MuZmluZChyID0+IHIuayA9PT0gMCkucmhvLnRvRml4ZWQoMil9KiogKDE2MCBzaW11bGF0ZWQgcXVhcnRlcnMpYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IDU2MCwgaGVpZ2h0OiAzMDAsIGdyaWQ6IHRydWUsIGNvbG9yOiBcInZhcigtLWxhYi1pbmspXCIsIHN0eWxlOiB7YmFja2dyb3VuZDogXCJ0cmFuc3BhcmVudFwifSxcbiAgeDoge2xhYmVsOiBcImxhZyBrIChxdWFydGVycykg4oaSXCIsIHRpY2tGb3JtYXQ6IGQgPT4gU3RyaW5nKGQpfSwgeToge2xhYmVsOiBcIuKGkSDPgeKCllwiLCBkb21haW46IFstMSwgMV19LFxuICBtYXJrczogW1xuICAgIFBsb3QucnVsZVkoWzBdKSxcbiAgICBQbG90LmJhclkobGxSb3dzLCB7eDogXCJrXCIsIHk6IFwicmhvXCIsIGZpbGw6IGQgPT4gZC5rID09PSBsbFBlYWsuayA/IFwiI2U4NTkwY1wiIDogXCIjNGM2ZWY1XCJ9KVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0zIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiUGxvdC5wbG90KHtcbiAgd2lkdGg6IDU2MCwgaGVpZ2h0OiAyNjAsIGdyaWQ6IHRydWUsIGNvbG9yOiBcInZhcigtLWxhYi1pbmspXCIsIHN0eWxlOiB7YmFja2dyb3VuZDogXCJ0cmFuc3BhcmVudFwifSxcbiAgeDoge2xhYmVsOiBcInF1YXJ0ZXIg4oaSXCJ9LCB5OiB7bGFiZWw6IFwi4oaRICUgZnJvbSB0cmVuZFwifSxcbiAgbWFya3M6IFtcbiAgICBQbG90LnJ1bGVZKFswXSksXG4gICAgUGxvdC5saW5lKGxsU2ltLm0uc2xpY2UoMCwgNDgpLm1hcCgodiwgdCkgPT4gKHt0LCB2fSkpLCB7eDogXCJ0XCIsIHk6IFwidlwiLCBzdHJva2U6IFwiIzRjNmVmNVwiLCBzdHJva2VXaWR0aDogMn0pLFxuICAgIFBsb3QubGluZShsbFNpbS55LnNsaWNlKDAsIDQ4KS5tYXAoKHYsIHQpID0+ICh7dCwgdn0pKSwge3g6IFwidFwiLCB5OiBcInZcIiwgc3Ryb2tlOiBcIiNlODU5MGNcIiwgc3Ryb2tlV2lkdGg6IDJ9KVxuICBdXG59KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC00IiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiaW1wb3J0IHtyZXZlcnNlU2ltfSBmcm9tIFwiLi4vLi4vanMvaGVscGVycy5qc1wiXG52aWV3b2YgcnZXb3JsZCA9IElucHV0cy5yYWRpbyhuZXcgTWFwKFtbXCJBOiBtb25leSBkcml2ZXMgb3V0cHV0XCIsIFwibW9uZXlcIl0sIFtcIkI6IGJhbmtzIGxlbmQgYWhlYWQgb2Ygb3V0cHV0XCIsIFwib3V0cHV0XCJdXSksIHt2YWx1ZTogXCJvdXRwdXRcIiwgbGFiZWw6IFwiU3RvcnlcIn0pXG52aWV3b2YgcnZMYWcgPSBJbnB1dHMucmFuZ2UoWzAsIDRdLCB7dmFsdWU6IDIsIHN0ZXA6IDEsIGxhYmVsOiBcIkxhZyAocXVhcnRlcnMpXCJ9KVxucnZTaW0gPSByZXZlcnNlU2ltKDExLCBydldvcmxkLCBydkxhZylcbnJ2Um93cyA9IGQzLnJhbmdlKC00LCA5KS5mbGF0TWFwKGsgPT4gW1tcInRvdGFsXCIsIHJ2U2ltLm1dLCBbXCJpbnNpZGVcIiwgcnZTaW0uZF0sIFtcIm91dHNpZGVcIiwgcnZTaW0uYl1dLm1hcCgoW3MsIHhdKSA9PiAoe2ssIHMsIHJobzogbGFnQ29ycihydlNpbS55LCB4LCBrKX0pKSlcbnJ2QXQgPSBzID0+IHJ2Um93cy5maW5kKHIgPT4gci5rID09PSBydkxhZyAmJiByLnMgPT09IHMpLnJoby50b0ZpeGVkKDIpXG5tZGBBdCBsYWcgKioke3J2TGFnfSoqOiB0b3RhbCDPgSA9ICoqJHtydkF0KFwidG90YWxcIil9KiogwrcgaW5zaWRlIM+BID0gKioke3J2QXQoXCJpbnNpZGVcIil9Kiogwrcgb3V0c2lkZSDPgSA9ICoqJHtydkF0KFwib3V0c2lkZVwiKX0qKiAoMTYwIHNpbXVsYXRlZCBxdWFydGVycylgXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTUiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogNTYwLCBoZWlnaHQ6IDMwMCwgZ3JpZDogdHJ1ZSwgY29sb3I6IFwidmFyKC0tbGFiLWluaylcIiwgc3R5bGU6IHtiYWNrZ3JvdW5kOiBcInRyYW5zcGFyZW50XCJ9LFxuICB4OiB7bGFiZWw6IFwibGFnIGsgKHF1YXJ0ZXJzKSDihpJcIiwgdGlja0Zvcm1hdDogZCA9PiBTdHJpbmcoZCl9LCB5OiB7bGFiZWw6IFwi4oaRIM+B4oKWXCIsIGRvbWFpbjogWy0xLCAxXX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5ydWxlWShbMF0pLFxuICAgIC4uLltbXCJ0b3RhbFwiLCBcIiM0YzZlZjVcIl0sIFtcImluc2lkZVwiLCBcIiNlODU5MGNcIl0sIFtcIm91dHNpZGVcIiwgXCIjMmY5ZTQ0XCJdXS5mbGF0TWFwKChbcywgY10pID0+IFtcbiAgICAgIFBsb3QubGluZShydlJvd3MuZmlsdGVyKHIgPT4gci5zID09PSBzKSwge3g6IFwia1wiLCB5OiBcInJob1wiLCBzdHJva2U6IGMsIHN0cm9rZVdpZHRoOiAyLjV9KSxcbiAgICAgIFBsb3QuZG90KHJ2Um93cy5maWx0ZXIociA9PiByLnMgPT09IHMpLCB7eDogXCJrXCIsIHk6IFwicmhvXCIsIGZpbGw6IGMsIHI6IDN9KSxcbiAgICAgIFBsb3QudGV4dChydlJvd3MuZmlsdGVyKHIgPT4gci5zID09PSBzICYmIHIuayA9PT0gOCksIHt4OiBcImtcIiwgeTogXCJyaG9cIiwgdGV4dDogKCkgPT4gcywgZmlsbDogYywgZHg6IDYsIGR5OiBzID09PSBcImluc2lkZVwiID8gLTggOiBzID09PSBcInRvdGFsXCIgPyA4IDogMCwgdGV4dEFuY2hvcjogXCJzdGFydFwifSlcbiAgICBdKVxuICBdLFxuICBtYXJnaW5SaWdodDogNjBcbn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2xsTGFnJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2xsU3ByZWFkJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3J2V29ybGQnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgncnZMYWcnKSJ9XX0=
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../sergio/01-evidence";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bhaswar-chakma\.github\.io\/adv-macro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../sergio/01-evidence/02-money-output.html" class="pagination-link" aria-label="1.2 Money, output and the Phillips curve">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">1.2 Money, output and the Phillips curve</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../index.html#roadmap" class="pagination-link" aria-label="Coming next">
+        <span class="nav-page-text">Coming next</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
