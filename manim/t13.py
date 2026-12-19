@@ -651,3 +651,320 @@ class Reverse(Lesson):
         self.until("banks"); self.play(FadeIn(p2), run_time=0.4)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.4)
         self.hold(1.0)
+
+
+class Granger(Lesson):
+    """C3 (note §4.1–4.4, lab lesson 4 Watch screen, lecture 1.3 clip 3). Illustrative. Output cycle y = −2,−1,0,1,2,1,0,−1 (y₀ = −1),
+    y_{t−1} = −1,−2,−1,0,1,2,1,0: Σy² = 12, S_yy = 12, S_y = Σy y₁ = 8 → b̂ = 0.67, SSE_R = 60/9 = 6.67.
+    World A (money drives, y_t = m_{t−2}): m_{t−1} = −1,0,1,2,1,0,−1,−2: S_mm 12, S_ym 0, S_m 8 → b̂ = â = 0.67, SSE_U = 12 − 5.33 − 5.33 = 1.33 (−80%).
+    World B (money follows, m = y + u, u = ±1): m_{t−1} = 0,−3,0,−1,2,1,2,−1: S_mm 20, S_ym 12, S_m 8 → ρ₁ = 8/√240 = 0.52, slope 0.4;
+    normal equations 8 = 12b + 12a, 8 = 12b + 20a → a = 0, b = 0.67, SSE 6.67 → 6.67. Sources: slide 13; Walsh ch. 1 p. 13 (definition, eq. 1.2);
+    Verbeek ch. 2 p. 8 (normal equations)."""
+    TITLE = "Does money's past help predict output?"
+    REF = "1.3 c3"
+    STEPS = [
+        "Puzzle: in two worlds, money last quarter goes with output now.",
+        "Own past first: regress output on output last quarter.",
+        "The forecast misses: sum of squared errors, SSE = 6.67.",
+        "Granger: does money's past help beyond output's own past?",
+        "Two coefficients: both partial derivatives zero → normal equations.",
+        "World A, money drives output: five sums from the table.",
+        "Solve: b₁ = 0.67 and a₁ = 0.67.",
+        "Adding money's past: SSE 6.67 → 1.33, a fall of 80%.",
+        "World B, money follows output: alone, money's slope is 0.4.",
+        "Pause: with output's past held fixed, money's coefficient?",
+        "Subtract the equations: a₁ = 0. SSE stays 6.67.",
+        "Money's past was output's past plus noise: no news.",
+        "Now you can run a Granger regression by hand.",
+    ]
+    SAY = [
+        "Here are two worlds. In both, money last quarter goes with output this quarter: the correlation is point six seven in world "
+        "ay, and point five two in world B. So, does money's past help predict output, in both worlds?",
+        "Start without money. Forecast output from its own last value. Each column averages zero, so the best slope is the sum of "
+        "products, eight, over the sum of squares, twelve. That's point six seven: two thirds of last quarter's gap carries over.",
+        "Now the forecast errors: output minus point six seven times output last quarter. Square them and add them up. The sum of "
+        "squared errors is six point six seven. That's our yardstick.",
+        "Granger's idea, brought into the money debate by Sims: money Granger causes output if money's past helps predict output, "
+        "beyond output's own past. So we compare two equations. The restricted one leaves money out. The unrestricted one adds money "
+        "last quarter, with a coefficient, ay one.",
+        "Now we choose two coefficients at once. The sum of squared errors is a bowl in b one and ay one. At the bottom, both partial "
+        "derivatives are zero. That gives two equations, the normal equations, built from five sums.",
+        "World ay: money drives output, two quarters later. Here's money last quarter. The sums: twelve and twelve for the squares, "
+        "zero for the overlap of the two pasts, and eight and eight for output with each past.",
+        "Put them in. With zero overlap, each equation has one unknown. Eight equals twelve b one, so b one is point six seven. "
+        "And eight equals twelve ay one, so ay one is point six seven too.",
+        "How much better is the forecast? The sum of squared errors is twelve, minus point six seven times eight, minus point six "
+        "seven times eight: one point three three. Down from six point six seven: a fall of eighty percent. Money's past helps.",
+        "World B: money follows output. The central bank sets a rate, so money moves with output, plus some noise. Look at money "
+        "alone: the correlation is point five two, and the slope is point four. Money seems to help. But wait.",
+        "Pause and predict. Put output's past in the equation too. What happens to money's coefficient? Think for three seconds.",
+        "The sums: twelve, twenty, an overlap of twelve, eight and eight. Subtract the first equation from the second. Eight minus "
+        "eight is zero, so zero equals eight ay one: ay one is zero. Then b one is point six seven, and the sum of squared errors "
+        "stays at six point six seven.",
+        "Why? Money last quarter is just output last quarter, plus noise. The forecast already uses output last quarter, and the "
+        "noise predicts nothing. So money brings no news. That's what marginal predictive content means.",
+        "Now you can run a Granger regression by hand: forecast from own past, add money's past, and compare the errors. Next: how "
+        "big must the fall be before we believe it?",
+    ]
+
+    def construct(self):
+        self.begin()
+        ORANGE = WARM
+        # ---- numbers (checked) ----
+        y = [mq(t - 2) for t in range(1, 9)]
+        y1 = [mq(t - 3) for t in range(1, 9)]
+        mA = [mq(t - 1) for t in range(1, 9)]
+        u = [1, -1] * 4
+        mB = [a + b for a, b in zip(y1, u)]
+        dot = lambda a, b: sum(p * q for p, q in zip(a, b))
+        assert y == [-2, -1, 0, 1, 2, 1, 0, -1] and y1 == [-1, -2, -1, 0, 1, 2, 1, 0]
+        assert mA == [-1, 0, 1, 2, 1, 0, -1, -2] and mB == [0, -3, 0, -1, 2, 1, 2, -1]
+        assert (dot(y, y), dot(y1, y1), dot(y, y1)) == (12, 12, 8)
+        assert (dot(mA, mA), dot(y1, mA), dot(y, mA)) == (12, 0, 8)
+        assert (dot(mB, mB), dot(y1, mB), dot(y, mB)) == (20, 12, 8)
+        b = 8 / 12
+        err = [yy - b * z for yy, z in zip(y, y1)]
+        assert round(sum(e * e for e in err), 2) == 6.67 and round(12 - 2 * b * 8, 2) == 1.33
+        assert round(8 / np.sqrt(12 * 12), 2) == 0.67 and round(8 / np.sqrt(12 * 20), 2) == 0.52 and 8 / 20 == 0.4
+        f2 = lambda v: (f"{v:.2f}".rstrip("0").rstrip(".") if abs(v - round(v)) > 1e-9 else str(int(round(v)))).replace("-", "-")
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        wa = self.card("world A", M(r"\text{corr}(y_t,\ m_{t-1}) = 0.67", size=40)).move_to(np.array([-3.3, 0.9, 0]))
+        wb = self.card("world B", M(r"\text{corr}(y_t,\ m_{t-1}) = 0.52", size=40)).move_to(np.array([3.3, 0.9, 0]))
+        qq = T("Does money's past help predict output in both?", 32, WARM).move_to(DOWN * 1.4)
+        self.until("correlation"); self.play(FadeIn(wa), run_time=0.4); self.point(wa[1][1])
+        self.until("B"); self.play(FadeIn(wb), run_time=0.4); self.point(wb[1][1])
+        self.until("help"); self.unpoint(); self.play(FadeIn(qq), run_time=0.4)
+        self.hold()
+
+        # ---- 2. own past: b1 ----
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        rows = [["t", "y_t", "y_{t-1}", "y_t\\,y_{t-1}", "y_{t-1}^2"]] + \
+               [[str(t), str(y[t - 1]), str(y1[t - 1]), "", ""] for t in range(1, 9)] + [[r"\Sigma", "", "", "", ""]]
+        tb = Table(rows, widths=[0.9, 1.1, 1.4, 1.8, 1.5], row_h=0.42, size=30, head_size=28)
+        tb.shift(UP * (1.95 - tb.cells[0][0].get_y()) + RIGHT * (-3.4 - tb.get_x()))
+        for r in range(1, 9):
+            tb.cells[r][1].set_color(ORANGE)
+        ar1 = self.card("own past only", M(r"y_t = b_1\, y_{t-1} + e_t", size=40)).move_to(np.array([3.6, 1.4, 0]))
+        prod = [tb.make(r, 3, str(y[r - 1] * y1[r - 1])) for r in range(1, 9)]
+        sq = [tb.make(r, 4, str(y1[r - 1] ** 2)) for r in range(1, 9)]
+        s3, s4 = tb.make(9, 3, "8", WARM), tb.make(9, 4, "12", WARM)
+        bh = M(r"\hat b_1", "=", r"\frac{8}{12}", "=", "0.67", size=48).move_to(np.array([3.6, -0.9, 0]))
+        bh[4].set_color(WARM)
+        self.until("Forecast"); self.play(FadeIn(ar1), FadeIn(tb), run_time=0.5)
+        self.until("products"); self.play(LaggedStart(*[FadeIn(c) for c in prod], lag_ratio=0.1), FadeIn(s3), run_time=0.8)
+        self.point(s3, inputs=[VGroup(*prod)])
+        self.until("squares"); self.play(LaggedStart(*[FadeIn(c) for c in sq], lag_ratio=0.1), FadeIn(s4), run_time=0.8)
+        self.point(s4, inputs=[VGroup(*sq)])
+        self.until("That's"); self.play(FadeIn(bh), run_time=0.4); self.point(bh[4], buff=0.05, inputs=[s3, s4])
+        self.hold()
+
+        # ---- 3. errors, SSE ----
+        self.unpoint()
+        self.play(*self.step(3), *self.clear_but(ar1, bh), run_time=0.4)
+        rows3 = [["t", "y_t", "y_{t-1}", r"0.67\,y_{t-1}", "e_t", "e_t^2"]] + \
+                [[str(t), str(y[t - 1]), str(y1[t - 1]), "", "", ""] for t in range(1, 9)] + [[r"\text{SSE}", "", "", "", "", ""]]
+        t3 = Table(rows3, widths=[1.3, 0.9, 1.2, 1.7, 1.3, 1.2], row_h=0.42, size=30, head_size=28)
+        t3.shift(UP * (1.95 - t3.cells[0][0].get_y()) + RIGHT * (-3.2 - t3.get_x()))
+        for r in range(1, 9):
+            t3.cells[r][1].set_color(ORANGE)
+        fc = [t3.make(r, 3, f"{b * y1[r - 1]:.2f}".replace("-0.00", "0.00").replace(".00", "")) for r in range(1, 9)]
+        ec = [t3.make(r, 4, f"{err[r - 1]:.2f}".replace(".00", "")) for r in range(1, 9)]
+        e2 = [t3.make(r, 5, f"{err[r - 1] ** 2:.2f}".replace(".00", "")) for r in range(1, 9)]
+        sse = t3.make(9, 5, "6.67", WARM)
+        self.play(ar1.animate.move_to(np.array([4.9, 1.4, 0])).scale(0.8), bh.animate.scale(0.7).move_to(np.array([4.9, 0.2, 0])), run_time=0.5)
+        self.play(FadeIn(t3), run_time=0.4)
+        self.until("errors"); self.play(LaggedStart(*[FadeIn(c) for c in fc], lag_ratio=0.08), run_time=0.7)
+        self.play(LaggedStart(*[FadeIn(c) for c in ec], lag_ratio=0.08), run_time=0.7)
+        self.point(VGroup(*ec))
+        self.until("Square"); self.play(LaggedStart(*[FadeIn(c) for c in e2], lag_ratio=0.08), run_time=0.7)
+        self.until("six"); self.play(FadeIn(sse), run_time=0.3); self.point(sse, inputs=[VGroup(*e2)])
+        yard = self.card("yardstick", M(r"\text{SSE}_R = 6.67", size=40)).move_to(np.array([4.9, -1.4, 0]))
+        self.until("yardstick"); self.play(FadeIn(yard), run_time=0.4)
+        self.hold()
+
+        # ---- 4. Granger's idea ----
+        self.unpoint()
+        self.play(*self.step(4), *self.clear_but(), run_time=0.4)
+        dfn = VGroup(T("Sims (1972), slide 13: money Granger-causes output", 28),
+                     T("if money's past helps predict output, beyond output's own past", 28, ORANGE)
+                     ).arrange(DOWN, buff=0.2).move_to(UP * 1.5)
+        rlab = T("restricted", 26, SOFT); ulab = T("unrestricted", 26, SOFT)
+        req = M(r"y_t", "=", r"b_1\, y_{t-1}", r"+\, e_t", size=50)
+        ueq = M(r"y_t", "=", r"b_1\, y_{t-1}", r"+\, a_1\, m_{t-1}", r"+\, e_t", size=50)
+        ueq[3].set_color(ACCENT)
+        req.move_to(np.array([0.6, -0.4, 0])); rlab.next_to(req, LEFT, buff=0.5)
+        ueq.move_to(np.array([0.9, -1.8, 0])); ulab.next_to(ueq, LEFT, buff=0.5)
+        src4 = T("Walsh, ch. 1, p. 13, eq. 1.2 (with one lag of each)", 20, SOFT).to_corner(DL, buff=0.3)
+        self.until("Granger"); self.play(FadeIn(dfn[0]), FadeIn(src4), run_time=0.5)
+        self.until("beyond"); self.play(FadeIn(dfn[1]), run_time=0.4); self.point(dfn[1])
+        self.until("restricted"); self.unpoint(); self.play(FadeIn(rlab), FadeIn(req), run_time=0.4)
+        self.until("unrestricted"); self.play(FadeIn(ulab), TransformMatchingTex(req.copy(), ueq), run_time=0.9)
+        self.until("coefficient"); self.point(ueq[3])
+        self.hold()
+
+        # ---- 5. normal equations ----
+        self.unpoint()
+        self.play(*self.step(5), *self.clear_but(), run_time=0.4)
+        sfun = M(r"S(b_1, a_1)", "=", r"\textstyle\sum", r"\big(y_t - b_1 y_{t-1} - a_1 m_{t-1}\big)^2", size=46).move_to(UP * 1.4)
+        foc = M(r"\frac{\partial S}{\partial b_1} = 0", r"\quad\text{and}\quad", r"\frac{\partial S}{\partial a_1} = 0", size=46).move_to(UP * 0.0)
+        ne = M(r"S_y", "=", r"b_1 S_{yy}", "+", r"a_1 S_{ym}", r"\\", r"S_m", "=", r"b_1 S_{ym}", "+", r"a_1 S_{mm}", size=46).move_to(DOWN * 1.7)
+        names = VGroup(M(r"S_{yy} = \textstyle\sum y_{t-1}^2,\ \ S_{mm} = \sum m_{t-1}^2,\ \ S_{ym} = \sum y_{t-1}m_{t-1}", size=30),
+                       M(r"S_y = \textstyle\sum y_t\,y_{t-1},\ \ S_m = \sum y_t\,m_{t-1}", size=30)
+                       ).arrange(DOWN, buff=0.12).to_edge(DOWN, buff=0.35).set_color(SOFT)
+        self.until("bowl"); self.play(FadeIn(sfun), run_time=0.5); self.point(sfun[3])
+        self.until("partial"); self.unpoint(); self.play(FadeIn(foc), run_time=0.5)
+        self.until("normal"); self.play(TransformMatchingShapes(foc.copy(), ne), run_time=0.9); self.point(ne)
+        self.until("five"); self.play(FadeIn(names), run_time=0.4)
+        self.hold()
+
+        # rule card kept on screen from here on
+        necard = self.card("normal equations (Verbeek, ch. 2, p. 8)",
+                           M(r"S_y = b_1 S_{yy} + a_1 S_{ym}", r"\\", r"S_m = b_1 S_{ym} + a_1 S_{mm}", size=32))
+        necard.to_corner(DR, buff=0.45).shift(UP * 0.1)
+
+        # ---- 6. world A table ----
+        self.unpoint()
+        self.play(*self.step(6), *self.clear_but(), run_time=0.4)
+        rows6 = [["t", "y_t", "y_{t-1}", "m_{t-1}", r"y_{t-1}m_{t-1}", r"y_t\,m_{t-1}"]] + \
+                [[str(t), str(y[t - 1]), str(y1[t - 1]), "", "", ""] for t in range(1, 9)] + [[r"\Sigma", "", "", "", "", ""]]
+        t6 = Table(rows6, widths=[0.8, 1.0, 1.3, 1.4, 2.0, 1.7], row_h=0.42, size=30, head_size=26)
+        t6.shift(UP * (1.95 - t6.cells[0][0].get_y()) + RIGHT * (-2.9 - t6.get_x()))
+        for r in range(1, 9):
+            t6.cells[r][1].set_color(ORANGE)
+        mcol = [t6.make(r, 3, str(mA[r - 1]), ACCENT) for r in range(1, 9)]
+        pc = [t6.make(r, 4, str(y1[r - 1] * mA[r - 1])) for r in range(1, 9)]
+        qc = [t6.make(r, 5, str(y[r - 1] * mA[r - 1])) for r in range(1, 9)]
+        sumA = VGroup(M(r"S_{yy} = 12,\ \ S_{mm} = 12", size=34), M(r"S_{ym} = 0", size=34, color=WARM),
+                      M(r"S_y = 8,\ \ S_m = 8", size=34)).arrange(DOWN, buff=0.18, aligned_edge=LEFT).move_to(np.array([4.6, 0.5, 0]))
+        cA = T("world A: money drives output", 24, ACCENT).next_to(sumA, UP, buff=0.3)
+        self.until("drives"); self.play(FadeIn(t6), FadeIn(cA), FadeIn(necard), run_time=0.5)
+        self.until("Here's"); self.play(LaggedStart(*[FadeIn(c) for c in mcol], lag_ratio=0.1), run_time=0.8)
+        self.point(VGroup(*mcol))
+        self.until("twelve"); self.play(FadeIn(sumA[0]), run_time=0.4); self.point(sumA[0])
+        self.until("zero"); self.play(LaggedStart(*[FadeIn(c) for c in pc], lag_ratio=0.08), FadeIn(t6.make(9, 4, "0", WARM)), FadeIn(sumA[1]), run_time=0.7)
+        self.point(sumA[1], inputs=[VGroup(*pc)])
+        self.until("eight"); self.play(LaggedStart(*[FadeIn(c) for c in qc], lag_ratio=0.08), FadeIn(t6.make(9, 5, "8", WARM)), FadeIn(sumA[2]), run_time=0.7)
+        self.point(sumA[2], inputs=[VGroup(*qc)])
+        self.hold()
+
+        # ---- 7. solve A ----
+        self.unpoint()
+        self.play(*self.step(7), *self.clear_but(necard), run_time=0.4)
+        eA = M(r"8", "=", r"12\, b_1", "+", r"0\, a_1", r"\\", r"8", "=", r"0\, b_1", "+", r"12\, a_1", size=56).move_to(np.array([-2.4, 0.6, 0]))
+        solA = VGroup(M(r"b_1 = \tfrac{8}{12} = 0.67", size=50), M(r"a_1 = \tfrac{8}{12} = 0.67", size=50, color=ACCENT)
+                      ).arrange(DOWN, buff=0.4).move_to(np.array([-2.4, -1.9, 0]))
+        rec = M(r"\text{from the table: } S_{yy} = S_{mm} = 12,\ S_{ym} = 0,\ S_y = S_m = 8", size=32, color=SOFT).move_to(UP * 2.0 + LEFT * 1.6)
+        self.until("Put"); self.play(FadeIn(rec), FadeIn(eA), run_time=0.5); self.point(necard[1][1])
+        self.until("overlap"); self.point(VGroup(eA[4], eA[8]))
+        self.until("b", 2); self.unpoint(); self.play(FadeIn(solA[0]), run_time=0.4); self.point(solA[0], inputs=[eA[0], eA[2]])
+        self.until("And"); self.play(FadeIn(solA[1]), run_time=0.4); self.point(solA[1], inputs=[eA[6], eA[10]])
+        self.hold()
+
+        # ---- 8. SSE falls ----
+        self.unpoint()
+        self.play(*self.step(8), *self.clear_but(), run_time=0.4)
+        sseU = M(r"\text{SSE}_U", "=", "12", "-", r"0.67 \times 8", "-", r"0.67 \times 8", "=", "1.33", size=48).move_to(UP * 1.5)
+        sseU[8].set_color(WARM)
+        rule8 = M(r"\text{shortcut: SSE} = \textstyle\sum y_t^2 - \hat b_1 S_y - \hat a_1 S_m", size=32, color=SOFT).next_to(sseU, UP, buff=0.3)
+        scale = 0.9
+        base = DOWN * 2.6 + LEFT * 2.0
+        barR = Rectangle(width=1.4, height=6.67 * 0.3, fill_color="#4c6ef5", fill_opacity=1, stroke_width=0)
+        barU = Rectangle(width=1.4, height=1.33 * 0.3, fill_color=ORANGE, fill_opacity=1, stroke_width=0)
+        barR.move_to(base + RIGHT * 0, aligned_edge=DOWN); barU.move_to(base + RIGHT * 3.0, aligned_edge=DOWN)
+        lR = VGroup(T("own past only", 22, SOFT), M("6.67", size=36)).arrange(DOWN, buff=0.08).next_to(barR, UP, buff=0.12)
+        lU = VGroup(T("+ money's past", 22, SOFT), M("1.33", size=36, color=WARM)).arrange(DOWN, buff=0.08).next_to(barU, UP, buff=0.12)
+        axis = Line(base + LEFT * 1.2, base + RIGHT * 4.2, color=SOFT, stroke_width=2)
+        pct = M(r"\frac{6.67 - 1.33}{6.67} = 80\%", size=44).move_to(np.array([4.3, -1.3, 0]))
+        self.until("twelve"); self.play(FadeIn(rule8), FadeIn(sseU), run_time=0.5)
+        self.until("one"); self.point(sseU[8], inputs=[sseU[2], sseU[4], sseU[6]])
+        self.until("Down"); self.unpoint(); self.play(FadeIn(axis), GrowFromEdge(barR, DOWN), FadeIn(lR), run_time=0.6)
+        self.play(GrowFromEdge(barU, DOWN), FadeIn(lU), run_time=0.5)
+        self.until("eighty"); self.play(FadeIn(pct), run_time=0.4); self.point(pct, inputs=[lR[1], lU[1]])
+        helps = T("money's past helps", 28, OK).next_to(pct, DOWN, buff=0.35)
+        self.until("helps"); self.play(FadeIn(helps), run_time=0.3)
+        self.hold()
+
+        # ---- 9. world B: money alone ----
+        self.unpoint()
+        self.play(*self.step(9), *self.clear_but(), run_time=0.4)
+        rows9 = [["t", "y_t", "y_{t-1}", "u_{t-1}", "m_{t-1}"]] + \
+                [[str(t), str(y[t - 1]), str(y1[t - 1]), str(u[t - 1]), str(mB[t - 1])] for t in range(1, 9)]
+        t9 = Table(rows9, widths=[0.8, 1.0, 1.3, 1.3, 1.4], row_h=0.42, size=30, head_size=26)
+        t9.shift(UP * (1.95 - t9.cells[0][0].get_y()) + RIGHT * (-3.6 - t9.get_x()))
+        for r in range(1, 9):
+            t9.cells[r][1].set_color(ORANGE); t9.cells[r][3].set_color(SOFT); t9.cells[r][4].set_color(ACCENT)
+        storyB = VGroup(T("world B: the central bank sets a rate,", 24), T("so money follows output", 24),
+                        M(r"m_t = y_t + u_t,\quad u = +1, -1, \dots", size=36, color=ACCENT)
+                        ).arrange(DOWN, buff=0.15).move_to(np.array([3.5, 1.4, 0]))
+        alone = VGroup(M(r"\rho_1 = \tfrac{8}{\sqrt{12 \cdot 20}} = 0.52", size=40),
+                       M(r"\text{slope} = \tfrac{8}{20} = 0.4", size=40)).arrange(DOWN, buff=0.3).move_to(np.array([3.5, -0.9, 0]))
+        alone[0][0][-4:].set_color(WARM); alone[1][0][-3:].set_color(WARM)
+        seems = T("money seems to help?", 28, WARM).next_to(alone, DOWN, buff=0.35)
+        self.until("follows"); self.play(FadeIn(storyB[0]), FadeIn(storyB[1]), run_time=0.4)
+        self.until("noise"); self.play(FadeIn(storyB[2]), FadeIn(t9), run_time=0.5); self.point(t9.column(4, range(1, 9)))
+        self.until("correlation"); self.unpoint(); self.play(FadeIn(alone[0]), run_time=0.4); self.point(alone[0])
+        self.until("slope"); self.play(FadeIn(alone[1]), run_time=0.4); self.point(alone[1])
+        self.until("seems"); self.unpoint(); self.play(FadeIn(seems), run_time=0.3)
+        self.hold()
+
+        # ---- 10. pause ----
+        self.play(*self.step(10), *self.clear_but(t9), run_time=0.4)
+        q10 = VGroup(T("Put output's past in the equation too.", 30), T("Money's coefficient a₁: still 0.4?", 30, WARM)
+                     ).arrange(DOWN, buff=0.3).move_to(np.array([3.4, 0.6, 0]))
+        self.until("Put"); self.play(FadeIn(q10), run_time=0.5)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([3.4, -1.6, 0]))
+
+        # ---- 11. solve B ----
+        self.play(*self.step(11), *self.clear_but(), run_time=0.4)
+        sumB = M(r"S_{yy} = 12,\ \ S_{mm} = 20,\ \ S_{ym} = 12,\ \ S_y = 8,\ \ S_m = 8", size=36).move_to(UP * 2.0)
+        eB = M(r"8", "=", r"12\, b_1", "+", r"12\, a_1", r"\\", r"8", "=", r"12\, b_1", "+", r"20\, a_1", size=56).move_to(np.array([-2.6, 0.4, 0]))
+        sub = M(r"0", "=", r"0\, b_1", "+", r"8\, a_1", size=56).move_to(np.array([-2.6, -1.4, 0]))
+        minus = T("second − first", 24, SOFT).next_to(sub, LEFT, buff=0.4)
+        resB = VGroup(M(r"a_1 = 0", size=52, color=ACCENT), M(r"b_1 = \tfrac{8}{12} = 0.67", size=46),
+                      M(r"\text{SSE}_U = 12 - 0.67 \times 8 - 0 = 6.67", size=40)).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        resB.move_to(np.array([3.6, -0.15, 0]))
+        self.until("sums"); self.play(FadeIn(sumB), FadeIn(necard), run_time=0.4)
+        self.until("Subtract"); self.play(FadeIn(eB), run_time=0.4); self.point(eB)
+        self.until("minus"); self.play(TransformMatchingTex(eB.copy(), sub), FadeIn(minus), run_time=0.9)
+        self.point(sub[0], inputs=[eB[0], eB[6]])
+        self.until("ay", 2); self.play(FadeIn(resB[0]), run_time=0.4); self.point(resB[0], inputs=[sub[4]])
+        self.until("Then"); self.play(FadeIn(resB[1]), run_time=0.4); self.point(resB[1])
+        self.until("stays"); self.play(FadeIn(resB[2]), run_time=0.4); self.point(resB[2])
+        self.hold()
+
+        # ---- 12. why: no news ----
+        self.unpoint()
+        self.play(*self.step(12), *self.clear_but(), run_time=0.4)
+        why = M(r"m_{t-1}", "=", r"y_{t-1}", "+", r"u_{t-1}", size=60).move_to(UP * 1.3)
+        why[0].set_color(ACCENT); why[2].set_color(ORANGE); why[4].set_color(SOFT)
+        n1 = T("output last quarter: already in the forecast", 24, ORANGE)
+        n2 = T("noise u: predicts nothing", 24, SOFT)
+        VGroup(n1, n2).arrange(DOWN, buff=0.15).next_to(why, DOWN, buff=0.35)
+        summ = Table([["", r"\text{world A}", r"\text{world B}"],
+                      [r"\text{money alone: corr}", "0.67", "0.52"],
+                      [r"a_1\ \text{(own past fixed)}", "0.67", "0"],
+                      [r"\text{SSE}", r"6.67 \to 1.33", r"6.67 \to 6.67"]],
+                     widths=[3.8, 2.8, 2.8], row_h=0.6, size=34, head_size=30).move_to(DOWN * 1.9)
+        self.until("Money"); self.play(FadeIn(why), run_time=0.5)
+        self.until("output"); self.point(why[2])
+        self.until("forecast"); self.play(FadeIn(n1), run_time=0.3)
+        self.until("noise", 2); self.point(why[4]); self.play(FadeIn(n2), run_time=0.3)
+        self.until("news"); self.unpoint(); self.play(FadeIn(summ), run_time=0.5); self.point(summ.cells[2][2])
+        self.until("marginal"); self.point(summ.row(2))
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.unpoint()
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        p1 = VGroup(T("Now you can run a Granger regression by hand:", 30),
+                    T("forecast from own past, add money's past, compare the errors.", 30)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        p2 = T("World A: money's past helps (SSE −80%).  World B: no news (a₁ = 0).", 28, OK)
+        nxt = T("Next: how big must the fall in the SSE be before we believe it?", 24, SOFT)
+        end = VGroup(p1, p2, nxt).arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to(DOWN * 0.3)
+        self.until("Now"); self.play(FadeIn(p1, shift=UP * 0.1), run_time=0.5)
+        self.until("compare"); self.play(FadeIn(p2), run_time=0.4)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.4)
+        self.hold(1.0)

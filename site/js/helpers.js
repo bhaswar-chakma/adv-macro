@@ -272,3 +272,26 @@ export function reverseSim(seed, world, lag, n = 160, noise = 0.4) {
   const m = b.map((v, t) => v + d[t]), s = 20, e = 20 + n;
   return {y: y.slice(s, e), m: m.slice(s, e), d: d.slice(s, e), b: b.slice(s, e)};
 }
+
+// Note/Lab 1.3 §4: the Granger regression in three simulated worlds (simulated data), with one lag of each.
+//   "drives":    m_t = 0.7 m_{t−1} + z;  y_t = 0.6 y_{t−1} + 0.5 m_{t−1} + z
+//   "follows":   y_t = 1.5 y_{t−1} − 0.75 y_{t−2} + z (a cycle);  m_t = y_t + 0.7 z (rate target: money follows output)
+//   "unrelated": y as in "follows";  m_t = 0.7 m_{t−1} + z
+// Returns money alone (aS slope, rho1), restricted (bR, sseR: y on y_{t−1}) and unrestricted (bU, aU, sseU: y on y_{t−1}, m_{t−1}).
+export function grangerFit(seed, world, n = 160) {
+  const z = randn(rng(seed)), N = n + 41;
+  const y = [0, 0], m = [0, 0];
+  for (let t = 2; t < N; t++) {
+    if (world === "drives") {
+      m.push(0.7 * m[t - 1] + z());
+      y.push(0.6 * y[t - 1] + 0.5 * m[t - 1] + z());
+    } else {
+      y.push(1.5 * y[t - 1] - 0.75 * y[t - 2] + z());
+      m.push(world === "follows" ? y[t] + 0.7 * z() : 0.7 * m[t - 1] + z());
+    }
+  }
+  const Y = [], Y1 = [], M1 = [];
+  for (let t = N - n; t < N; t++) { Y.push(y[t]); Y1.push(y[t - 1]); M1.push(m[t - 1]); }
+  const R = olsFull(Y, Y1.map(v => [v])), U = olsFull(Y, Y1.map((v, i) => [v, M1[i]])), S = olsFull(Y, M1.map(v => [v]));
+  return {bR: R.b[1], sseR: R.ssr, bU: U.b[1], aU: U.b[2], sseU: U.ssr, aS: S.b[1], rho1: corr(Y, M1)};
+}

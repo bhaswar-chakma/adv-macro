@@ -771,6 +771,404 @@ recap(["Banks create money: a bank keeping a share rr of deposits turns $1 of re
 ```
 ::::
 
+:::: {.screen lesson="4" ltitle="The Granger regression" gate="g4-predict"}
+### Predict first
+
+Lesson 2's quarters, in a new world: output this quarter is correlated with money **last** quarter, ρ₁ = 0.62. Output this quarter is
+also correlated with output last quarter.
+
+[Does money's past help predict output?]{.task}
+
+```{ojs}
+choice("g4-predict", [
+  {label: "Yes: ρ₁ = 0.62 shows money last quarter carries information about output", msg: "It carries information, but maybe nothing new. Keep this in mind: this lesson builds exactly such a case."},
+  {label: "Not necessarily: money's past may only repeat what output's own past already tells us", ok: true, msg: "That's the Granger question. This lesson shows how to check it."},
+  {label: "No: 0.62 is too small to help", msg: "Size alone doesn't decide it. What matters is whether money adds anything beyond output's own past."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-forecast"}
+### A forecast from the past
+
+A **forecast** of output $y_t$ uses only what was known before quarter $t$. The simplest uses output's own last value:
+
+$$y_t = b_1\, y_{t-1} + e_t$$
+
+$b_1 y_{t-1}$ is the forecast, $e_t$ the **forecast error** (what it missed). A series explained by its own past is **autoregressive**
+[@verbeek2017, ch. 8, p. 289]. Say $b_1 = 0.5$: half of last quarter's gap is expected to remain.
+
+[Output last quarter was 4% above trend (yₜ₋₁ = 4). With b₁ = 0.5, what is the forecast for this quarter?]{.task}
+
+```{ojs}
+numberBox("g4-forecast", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "4 is last quarter's value. Multiply it by b₁ = 0.5."],
+          [(x) => Math.abs(x - 4.5) < 0.01, "Multiply, don't add: b₁ × yₜ₋₁ = 0.5 × 4."],
+          [(x) => Math.abs(x - 8) < 0.01, "Multiply by 0.5, not divide: 0.5 × 4."]],
+  hint: "Forecast = b₁ × yₜ₋₁ = 0.5 × 4.",
+  explain: "0.5 × 4 = <b>2</b>.",
+  ok: "0.5 × 4 = 2: half of the boom is expected to remain."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-b1"}
+### Estimate b₁ from the table
+
+Lesson 2's output cycle $y_t$ (% from trend) next to its first lag. Both columns average 0, so the least-squares slope is
+$\hat b_1 = \Sigma\, y_t y_{t-1} \big/ \Sigma\, y_{t-1}^2$ (topic 1.1's slope formula, with deviations = values).
+
+```{ojs}
+dataTable(["t", "yₜ", "yₜ₋₁", "yₜ × yₜ₋₁", "yₜ₋₁²"], [[1, -2, -4, 8, 16], [2, 0, -2, 0, 4], [3, 2, 0, 0, 0], [4, 4, 2, 8, 4], [5, 2, 4, 8, 16], [6, 0, 2, 0, 4], [7, -2, 0, 0, 0], [8, -4, -2, 8, 4], ["sum", 0, 0, 32, 48]])
+```
+
+[What is b₁-hat? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g4-b1", 0.67, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "That's 48/32, upside down. The squares of the regressor yₜ₋₁ go in the denominator: 32/48."],
+          [(x) => Math.abs(x - 32) < 0.01, "32 is the sum of products. Divide it by the sum of squares, 48."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "Use the table's sums: 32/48, not a guess."]],
+  hint: "b₁-hat = 32/48.",
+  explain: "32/48 = <b>0.67</b>.",
+  ok: "32/48 = 0.67: two thirds of last quarter's gap carries over."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-error"}
+### The forecast error
+
+With $\hat b_1 = 0.67$ (last screen: 32/48), the forecast is $0.67\, y_{t-1}$ and the error is $e_t = y_t - 0.67\, y_{t-1}$. Quarter 4:
+
+```{ojs}
+dataTable(["t", "yₜ", "yₜ₋₁"], [[4, 4, 2]])
+```
+
+Squaring each quarter's error and adding them gives the **sum of squared errors**, SSE. For these eight quarters it is **26.67**: the
+yardstick for the rest of the lesson.
+
+[What is the forecast error in quarter 4, e₄? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g4-error", 2.67, 0.015, {
+  hints: [[(x) => Math.abs(x - 1.33) < 0.015, "1.33 is the forecast, 0.67 × 2. The error is actual minus forecast: 4 − 1.33."],
+          [(x) => Math.abs(x + 2.67) < 0.015, "Sign: error = actual − forecast = 4 − 1.33, positive."],
+          [(x) => Math.abs(x - 2) < 0.015, "Use b₁-hat = 0.67, not 1: forecast 0.67 × 2 = 1.33."]],
+  hint: "e₄ = y₄ − 0.67 × y₃ = 4 − 0.67 × 2.",
+  explain: "4 − 1.33 = <b>2.67</b>.",
+  ok: "4 − 1.33 = 2.67: output's own past under-forecast the peak."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-def"}
+### Granger causality
+
+Sims (1972) brought the idea into the money debate (slide 13). Walsh: $X$ **Granger-causes** $Y$ if and only if lagged values of $X$ have
+**marginal predictive content** in a forecasting equation for $Y$ [@walsh2017, ch. 1, p. 13]. Verbeek: past values of $X$ help predict $Y$
+**beyond** the information in $Y$'s own past [@verbeek2017, ch. 9, p. 363].
+
+[Money Granger-causes output if money's past…]{.task}
+
+```{ojs}
+choice("g4-def", [
+  {label: "is correlated with output", msg: "A correlation isn't enough: money's past must add to what output's own past already predicts."},
+  {label: "helps predict output beyond what output's own past predicts", ok: true, msg: "Yes: \"marginal\" means in addition to output's own past."},
+  {label: "comes before output in time", msg: "That's timing (lesson 2). Granger asks more: does money's past improve the forecast?"}
+], {explain: "<b>Beyond output's own past</b>: marginal predictive content."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-terms"}
+### Equation (1.2), term by term
+
+Slide 13 and Walsh write the Granger regression as [@walsh2017, ch. 1, eq. 1.2, p. 13]
+
+$$
+\begin{aligned}
+y_t = y_0 &+ \textstyle\sum_{i} a_i\, m_{t-i} + \textstyle\sum_{i} b_i\, y_{t-i}\\
+&+ \textstyle\sum_{i} c_i\, z_{t-i} + e_t
+\end{aligned}
+$$
+
+$y_0$: a constant; $a_i$: weights on money's past; $b_i$: weights on output's own past; $c_i$: weights on other variables' past ($z$, e.g.
+prices or an interest rate); $e_t$: the forecast error. The sums run over lags $i = 1, 2, \dots$
+
+[Which coefficients must be different from zero for money to Granger-cause output?]{.task}
+
+```{ojs}
+choice("g4-terms", [
+  {label: "the bᵢ (output's own past)", msg: "bᵢ ≠ 0 only says output is persistent. Money is in the aᵢ terms."},
+  {label: "the aᵢ (money's past)", ok: true, msg: "Yes: slide 13, \"aᵢ have to be different from zero\"."},
+  {label: "the cᵢ (other variables)", msg: "The cᵢ belong to the controls z. Money's weights are the aᵢ."}
+], {explain: "<b>The aᵢ</b>: the weights on money's past."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-restrict"}
+### Restricted and unrestricted
+
+With one lag of each and cycles that average 0 ($y_0 = 0$):
+
+- **restricted:** $y_t = b_1 y_{t-1} + e_t$ (money left out);
+- **unrestricted:** $y_t = b_1 y_{t-1} + a_1 m_{t-1} + e_t$.
+
+Fit both and compare their sums of squared errors (SSE). Earlier screen: the restricted SSE with lesson 2's output is 26.67.
+
+[Which equation imposes a₁ = 0?]{.task}
+
+```{ojs}
+choice("g4-restrict", [
+  {label: "The restricted one", ok: true, msg: "Yes: leaving mₜ₋₁ out is the same as forcing a₁ = 0."},
+  {label: "The unrestricted one", msg: "The unrestricted one lets the data choose a₁. The restricted one leaves money out."},
+  {label: "Neither", msg: "Leaving a regressor out is the same as setting its coefficient to 0."}
+], {explain: "<b>The restricted one</b>: no money term means a₁ = 0."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-choices"}
+### Choices that matter
+
+Walsh's key issues in running equation (1.2): how to treat the **trends** in output and money, how many **lags** to include, and which
+**other variables** $z$ to add [@walsh2017, ch. 1, p. 14]. Slide 13 on trends: some works use **log levels**, others **log first
+differences** (growth rates, $\Delta \ln Y_t$).
+
+[A study regresses output growth Δln Yₜ on past money growth Δln Mₜ₋ᵢ. Which kind of specification is it?]{.task}
+
+```{ojs}
+choice("g4-choices", [
+  {label: "Log levels", msg: "Levels would be ln Yₜ itself. Δ means the change from last quarter: a growth rate."},
+  {label: "Log first differences", ok: true, msg: "Yes: Δln is the first difference of the log, the growth rate (topic 1.1)."},
+  {label: "It has no lags", msg: "Mₜ₋ᵢ are lags. The question is levels or differences: Δ marks a difference."}
+], {explain: "<b>Log first differences</b>: Δln Y is a growth rate."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-partial"}
+### Two unknowns: partial derivatives
+
+The unrestricted equation has two coefficients to choose, $b_1$ and $a_1$. For a function of two numbers, the **partial derivative**
+$\partial f/\partial a$ is the ordinary derivative with respect to $a$ while $b$ is **held constant** [@chiang2005, ch. 7, pp. 165–166].
+Example: $f(b, a) = 3b^2 + ab + 4a^2$. Holding $b$ fixed, $3b^2$ is a constant (derivative 0), $ab$ gives $b$, $4a^2$ gives $8a$:
+$\partial f/\partial a = b + 8a$.
+
+[What is ∂f/∂a at b = 1, a = 1?]{.task}
+
+```{ojs}
+numberBox("g4-partial", 9, 0.01, {
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "7 = 6b + a is ∂f/∂b. You need ∂f/∂a = b + 8a."],
+          [(x) => Math.abs(x - 8) < 0.01, "8 is either 8a alone (the b from the ab term dropped) or f(1, 1) = 3 + 1 + 4 itself. Use the derivative b + 8a = 1 + 8."],
+          [(x) => Math.abs(x - 12) < 0.01, "Holding b fixed, 3b² is a constant: its derivative is 0. ∂f/∂a = b + 8a."]],
+  hint: "∂f/∂a = b + 8a = 1 + 8 × 1.",
+  explain: "1 + 8 = <b>9</b>.",
+  ok: "b + 8a = 1 + 8 = 9."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-normal"}
+### The normal equations
+
+The SSE $S(b_1, a_1) = \Sigma\,(y_t - b_1 y_{t-1} - a_1 m_{t-1})^2$ is a bowl. At its bottom both partial derivatives are 0
+[@chiang2005, ch. 11, pp. 294–295], which gives the **normal equations** [@verbeek2017, ch. 2, p. 8]:
+
+$$
+\begin{aligned}
+S_y &= b_1 S_{yy} + a_1 S_{ym}\\
+S_m &= b_1 S_{ym} + a_1 S_{mm}
+\end{aligned}
+$$
+
+with $S_{yy} = \Sigma y_{t-1}^2$, $S_{mm} = \Sigma m_{t-1}^2$, $S_{ym} = \Sigma y_{t-1}m_{t-1}$, $S_y = \Sigma y_t y_{t-1}$,
+$S_m = \Sigma y_t m_{t-1}$. **World 1** (money drives output, as in lesson 2): output copies money one quarter later, so $m_{t-1} = y_t$:
+
+```{ojs}
+dataTable(["t", "yₜ", "yₜ₋₁", "mₜ₋₁", "yₜ₋₁ × mₜ₋₁"], [[1, -2, -4, -2, 8], [2, 0, -2, 0, 0], [3, 2, 0, 2, 0], [4, 4, 2, 4, 8], [5, 2, 4, 2, 8], [6, 0, 2, 0, 0], [7, -2, 0, -2, 0], [8, -4, -2, -4, 8]])
+```
+
+[What is S_ym, the sum of the last column?]{.task}
+
+```{ojs}
+numberBox("g4-normal", 32, 0.01, {
+  hints: [[(x) => Math.abs(x - 48) < 0.01, "48 is a sum of squares (Σmₜ₋₁² or Σyₜ₋₁²). Add the last column: 8 + 0 + 0 + 8 + 8 + 0 + 0 + 8."],
+          [(x) => Math.abs(x - 0) < 0.01, "Not 0: every product is 8 or 0. Add them."],
+          [(x) => Math.abs(x - 24) < 0.01, "Count again: four rows have 8."]],
+  hint: "8 + 0 + 0 + 8 + 8 + 0 + 0 + 8.",
+  explain: "Four eights: <b>32</b>. The other sums: S_yy = 48, S_mm = 48, S_y = 32, S_m = 48.",
+  ok: "S_ym = 32. With S_yy = 48, S_mm = 48, S_y = 32, S_m = 48, the normal equations are 32 = 48b₁ + 32a₁ and 48 = 32b₁ + 48a₁."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-solve"}
+### Solve the two equations
+
+World 1's normal equations (last screen's sums: $S_{yy} = 48$, $S_{mm} = 48$, $S_{ym} = 32$, $S_y = 32$, $S_m = 48$):
+
+$$
+\begin{aligned}
+32 &= 48\, b_1 + 32\, a_1\\
+48 &= 32\, b_1 + 48\, a_1
+\end{aligned}
+$$
+
+[Try b₁ = 0. Which a₁ solves the first equation? (Then check that it solves the second too.)]{.task}
+
+```{ojs}
+numberBox("g4-solve", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.67) < 0.01, "0.67 is the restricted b₁-hat. Here: with b₁ = 0, 32 = 32a₁."],
+          [(x) => Math.abs(x - 32) < 0.01, "32 = 32 × a₁: divide both sides by 32."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "1.5 solves the second equation with b₁ = 0? 48 × 1.5 = 72, no. Use the first: 32 = 32a₁."]],
+  hint: "With b₁ = 0: 32 = 32 × a₁.",
+  explain: "a₁ = <b>1</b>; check: 32 × 0 + 48 × 1 = 48 ✓.",
+  ok: "a₁-hat = 1, b₁-hat = 0; second equation: 0 + 48 = 48 ✓. Output's own past adds nothing once money's past is in: yₜ = mₜ₋₁ exactly."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-sseu"}
+### How much better is the forecast?
+
+At the best coefficients the errors are uncorrelated with both regressors, which gives a shortcut [@verbeek2017, ch. 2, p. 9]:
+
+$$\text{SSE} = \Sigma y_t^2 - \hat b_1 S_y - \hat a_1 S_m$$
+
+World 1: $\Sigma y_t^2 = 48$, $S_y = 32$, $S_m = 48$. Restricted (money out, $\hat b_1 = 0.67$, $\hat a_1 = 0$): $48 - 0.67 \times 32 = 26.67$.
+Unrestricted: $\hat b_1 = 0$, $\hat a_1 = 1$ (last screen).
+
+[What is the unrestricted SSE?]{.task}
+
+```{ojs}
+numberBox("g4-sseu", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 26.67) < 0.02, "26.67 is the restricted SSE. Use b₁-hat = 0, a₁-hat = 1: 48 − 0 × 32 − 1 × 48."],
+          [(x) => Math.abs(x - 48) < 0.01, "Subtract a₁-hat × S_m = 1 × 48 as well."],
+          [(x) => Math.abs(x - 16) < 0.01, "With b₁-hat = 0 the S_y term is 0 × 32 = 0. So 48 − 0 − 48."]],
+  hint: "48 − 0 × 32 − 1 × 48.",
+  explain: "48 − 0 − 48 = <b>0</b>.",
+  ok: "SSE falls from 26.67 to 0: money's past forecasts output perfectly here. Money Granger-causes output in world 1."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-w2"}
+### World 2: money follows output
+
+Same output cycle, but now a central bank with a rate target supplies the money people want: money moves **with** output in the same quarter,
+$m_t = y_t + u_t$, where $u_t$ = +1, −1, +1, … is unrelated noise. Money does **not** drive output. Money last quarter is
+$m_{t-1} = y_{t-1} + u_{t-1}$:
+
+```{ojs}
+dataTable(["t", "yₜ", "yₜ₋₁", "uₜ₋₁", "mₜ₋₁"], [[1, -2, -4, 1, -3], [2, 0, -2, -1, -3], [3, 2, 0, 1, 1], [4, 4, 2, -1, 1], [5, 2, 4, 1, 5], [6, 0, 2, -1, 1], [7, -2, 0, 1, 1], [8, -4, -2, -1, -3]])
+```
+
+Money alone: $\Sigma\, y_t m_{t-1} = 32$, $\Sigma\, m_{t-1}^2 = 56$, so $\rho_1 = 32/\sqrt{48 \times 56} = 0.62$ (the Predict screen) and the
+simple slope of $y_t$ on $m_{t-1}$ is $32/56 = 0.57$.
+
+[Predict: in the Granger regression, with output's past included, what happens to money's coefficient?]{.task}
+
+```{ojs}
+choice("g4-w2", [
+  {label: "It stays about 0.57", msg: "Let's see on the next screen: money last quarter is output last quarter plus noise."},
+  {label: "It falls to 0", ok: true, msg: "Let's check it on the next screen."},
+  {label: "It rises above 1", msg: "Let's see on the next screen: money last quarter is output last quarter plus noise."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-w2solve"}
+### Hold output's past fixed
+
+World 2 (last screen: $m_{t-1} = y_{t-1} + u_{t-1}$). Its sums: $S_{yy} = 48$, $S_{mm} = 56$, $S_{ym} = 48$, $S_y = 32$, $S_m = 32$.
+The normal equations:
+
+$$
+\begin{aligned}
+32 &= 48\, b_1 + 48\, a_1\\
+32 &= 48\, b_1 + 56\, a_1
+\end{aligned}
+$$
+
+[Subtract the first equation from the second. What is a₁-hat?]{.task}
+
+```{ojs}
+numberBox("g4-w2solve", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.57) < 0.01, "0.57 is money alone (32/56). Subtract: 32 − 32 = (56 − 48) a₁."],
+          [(x) => Math.abs(x - 0.67) < 0.01, "0.67 is b₁-hat (then 32 = 48b₁). Money's coefficient: 0 = 8a₁."],
+          [(x) => Math.abs(x - 8) < 0.01, "8 is 56 − 48, the factor in front of a₁. The left side is 32 − 32 = 0."]],
+  hint: "32 − 32 = (48 − 48) b₁ + (56 − 48) a₁, so 0 = 8a₁.",
+  explain: "0 = 8a₁, so a₁-hat = <b>0</b>; then b₁-hat = 32/48 = 0.67, and the SSE is 48 − 0.67 × 32 − 0 = 26.67, unchanged.",
+  ok: "a₁-hat = 0 and the SSE stays at 26.67: money's past adds nothing beyond output's own past. No Granger causality, although ρ₁ = 0.62."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-ceteris"}
+### Holding fixed
+
+In a regression with several regressors, each coefficient is the effect of its regressor **with the others held fixed**, the **ceteris
+paribus** condition; the other regressors act as **controls** [@verbeek2017, ch. 3, p. 61]. Recap: world 2's money alone had slope 0.57; in
+the Granger regression, with output's past held fixed, its coefficient was 0.
+
+[What does a₁-hat = 0 say in world 2?]{.task}
+
+```{ojs}
+choice("g4-ceteris", [
+  {label: "Money and output are unrelated", msg: "They are related: money follows output (ρ₁ = 0.62). a₁-hat is about money's extra help, with output's past fixed."},
+  {label: "Of two quarters with the same output last quarter, the one with more money last quarter has no more output now", ok: true, msg: "Yes: once output's past is fixed, money's past brings no news."},
+  {label: "Money lowers output", msg: "A negative a₁-hat would say that. Here it is exactly 0."}
+], {explain: "<b>Same output last quarter → money last quarter adds nothing.</b>"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-mistake"}
+### The trap
+
+Two worlds, lesson 2's output cycle (earlier screens). World 1: money drives output. World 2: money follows output. SSE R: own past only;
+SSE U: own past plus money's past.
+
+```{ojs}
+dataTable(["", "world 1", "world 2"], [["ρ₁", 1, 0.62], ["a₁-hat", 1, 0], ["SSE R", 26.67, 26.67], ["SSE U", 0, 26.67]])
+```
+
+[A paper reports that money last quarter is correlated 0.6 with output this quarter and concludes: "money Granger-causes output". What's wrong?]{.task}
+
+```{ojs}
+choice("g4-mistake", [
+  {label: "Nothing: a correlation with money's past is Granger causality", msg: "World 2 has ρ₁ = 0.62 and a₁-hat = 0. The correlation can come entirely through output's own past."},
+  {label: "It never put output's own past in the regression", ok: true, msg: "Yes: Granger causality needs money to help beyond output's past (restricted vs unrestricted)."},
+  {label: "0.6 is too low; it needs ρ₁ = 1", msg: "No threshold on ρ₁ settles it. The comparison that matters is restricted vs unrestricted SSE."}
+], {explain: "<b>Output's own past was left out.</b>"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-watch"}
+### Watch: does money's past help predict output?
+
+A narrated clip (3:37) tells the same story with the note's numbers (output −2, −1, 0, 1, 2, 1, 0, −1): own past first, two worlds, the normal equations solved by hand.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t13-granger-poster.jpg" src="../../../media/t13-granger.mp4">
+Your browser cannot play this video. Narrated clip (3:37), illustrative numbers. Transcript, step by step: (1) Puzzle: in two illustrative worlds, money last quarter goes with output this quarter: corr(yₜ, mₜ₋₁) = 0.67 in world A and 0.52 in world B. Does money's past help predict output in both? (2) Own past first: the output cycle yₜ = −2, −1, 0, 1, 2, 1, 0, −1 next to its lag yₜ₋₁ = −1, −2, −1, 0, 1, 2, 1, 0. Every column averages 0, so b₁-hat = Σyₜyₜ₋₁ / Σyₜ₋₁² = 8/12 = 0.67. (3) Forecast errors eₜ = yₜ − 0.67yₜ₋₁: −1.33, 0.33, 0.67, 1, 1.33, −0.33, −0.67, −1. The sum of squared errors is SSE = 6.67: the yardstick. (4) Granger's idea, brought into the money debate by Sims (1972) (slide 13; Walsh, ch. 1, p. 13): money Granger-causes output if money's past helps predict output beyond output's own past. Restricted: yₜ = b₁yₜ₋₁ + eₜ. Unrestricted: yₜ = b₁yₜ₋₁ + a₁mₜ₋₁ + eₜ. (5) Two coefficients: the SSE, S(b₁, a₁) = Σ(yₜ − b₁yₜ₋₁ − a₁mₜ₋₁)², is a bowl; at its bottom both partial derivatives are zero, which gives the normal equations S_y = b₁S_yy + a₁S_ym and S_m = b₁S_ym + a₁S_mm (Verbeek, ch. 2, p. 8). (6) World A, money drives output two quarters later: money last quarter is −1, 0, 1, 2, 1, 0, −1, −2. The sums: S_yy = 12, S_mm = 12, S_ym = 0, S_y = 8, S_m = 8. (7) With zero overlap each equation has one unknown: 8 = 12b₁ and 8 = 12a₁, so b₁ = 0.67 and a₁ = 0.67. (8) SSE = 12 − 0.67 × 8 − 0.67 × 8 = 1.33, down from 6.67: a fall of 80%. Money's past helps. (9) World B, money follows output: the central bank sets a rate, so mₜ = yₜ + uₜ with noise u = +1, −1, +1, …; money last quarter is 0, −3, 0, −1, 2, 1, 2, −1. Alone, ρ₁ = 8/√(12 × 20) = 0.52 and the slope is 8/20 = 0.4: money seems to help. (10) Pause and predict: with output's past in the equation too, what is money's coefficient? (11) The sums are 12, 20, 12, 8, 8: 8 = 12b₁ + 12a₁ and 8 = 12b₁ + 20a₁. Subtracting the first from the second gives 0 = 8a₁, so a₁ = 0, then b₁ = 0.67, and the SSE stays at 12 − 0.67 × 8 = 6.67. (12) Why: mₜ₋₁ = yₜ₋₁ + uₜ₋₁. Output last quarter is already in the forecast and the noise predicts nothing, so money brings no news: that is what marginal predictive content means. World A: correlation 0.67, a₁ = 0.67, SSE 6.67 → 1.33. World B: correlation 0.52, a₁ = 0, SSE 6.67 → 6.67. (13) Now you can run a Granger regression by hand: forecast from own past, add money's past, compare the errors. Next: how big must the fall in the SSE be before we believe it?
+</video>
+
+[After the clip: in the clip's world where money drives output, what is the SSE once money's past is added? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g4-watch", 1.33, 0.015, {
+  hints: [[(x) => Math.abs(x - 6.67) < 0.02, "6.67 is the SSE with output's own past only. Add money: 12 − 0.67 × 8 − 0.67 × 8."],
+          [(x) => Math.abs(x - 0) < 0.015, "0 is this lab's world 1. In the clip one lag of money doesn't fit perfectly: 12 − 5.33 − 5.33."],
+          [(x) => Math.abs(x - 26.67) < 0.02, "26.67 is this lab's restricted SSE. The clip's: 12 − 0.67 × 8 − 0.67 × 8."]],
+  hint: "In the clip: Σy² = 12, b₁-hat = a₁-hat = 0.67, S_y = S_m = 8.",
+  explain: "12 − 5.33 − 5.33 = <b>1.33</b>.",
+  ok: "1.33: the SSE falls from 6.67 to 1.33, by 80%."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4
+
+```{ojs}
+recap(["Forecast from own past: yₜ = b₁yₜ₋₁ + eₜ; with columns averaging 0, b₁-hat = Σyₜyₜ₋₁/Σyₜ₋₁² (32/48 = 0.67).",
+  "Granger causality (Sims 1972, slide 13): money's past has marginal predictive content: some aᵢ ≠ 0 in equation (1.2).",
+  "Restricted (money out, a₁ = 0) vs unrestricted (money in): compare their sums of squared errors (SSE).",
+  "Two regressors: both partial derivatives of the SSE are 0 → two normal equations in b₁ and a₁. SSE = Σyₜ² − b₁-hat S_y − a₁-hat S_m.",
+  "World 1 (money drives output): a₁-hat = 1, SSE 26.67 → 0. World 2 (money follows output): ρ₁ = 0.62 but a₁-hat = 0, SSE unchanged.",
+  "Choices matter: trends (log levels or first differences), lag length, other variables z."])
+```
+::::
+
 :::::::::
 
 ## References

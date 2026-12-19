@@ -21,9 +21,10 @@ time notation from @chiang2005 [ch. 17].
 **What you'll learn:** how to write a time series with subscripts, lags and leads; what a business cycle and a recession are; how to find
 which of two series moves first by correlating one with the other's past (a lead–lag table); what Friedman and Schwartz found and what
 "long and variable lags" means; why a variable that moves first need not be the cause; how banks create money, and why money can follow
-output (**reverse causality**) and still move first.
+output (**reverse causality**) and still move first; how the Granger regression asks whether money's past helps predict output beyond
+output's own past, and how to fit it by least squares with two regressors.
 
-*Topic 1.3 is being built one section at a time: sections 1–3 so far. Coming next: the Granger regression (section 4).*
+*Topic 1.3 is being built one section at a time: sections 1–4 so far. Coming next: testing (section 5).*
 
 ::::: {.step}
 ## 1. Predict first
@@ -889,7 +890,537 @@ Could output be causing money? (narrated, 4:14; illustrative numbers). Also on t
 ch. 12, pp. 336–337, 344]; @tobin1970; @king1984. Worked numbers computed with NumPy; simulated figures seeded (`reverseSim` in
 `js/helpers.js`).
 
-*Next: section 4, the Granger regression: does money's past help predict output once output's own past is known? (being built).*
+*Next: [section 4](#granger), the Granger regression: does money's past help predict output once output's own past is known?*
+:::::
+
+::::: {.step}
+## 4. Does money's past help predict output? The Granger regression {#granger}
+
+Sections 2 and 3 compared money with output **one lag at a time**. Slide 13 asks a sharper question. "Sims (1972) introduced the concept of
+Granger causality in the debate", and money "Granger causes" output "if it helps to predict it" [@lagoa2025, slide 13]. The question is
+not whether money's past is **correlated** with output, but whether it helps to **predict** output once we already use everything else we
+know, above all output's own past.
+
+::: {.mcq answer="2" data-kind="Predict"}
+In some quarterly data, output this quarter is correlated with money **last** quarter: $\rho_1 = 0.52$. Output this quarter is also
+correlated with output last quarter. Does money's past help predict output?
+
+- Yes: $\rho_1 = 0.52$ shows that money last quarter carries information about output this quarter
+- Not necessarily: money's past may only repeat what output's own past already tells us
+- No: a correlation of 0.52 is too small to help predict anything
+
+::: {.explain}
+**Not necessarily.** If money last quarter simply mirrored output last quarter, it would carry no news that output's own past doesn't
+already carry. Section 4.4 builds exactly such a table: $\rho_1 = 0.52$, and yet money's past adds **nothing** to the forecast. The tool that
+tells the cases apart is the Granger regression (4.2–4.3).
+:::
+:::
+
+We build it in four steps: forecast output from its own past (4.1), write down the Granger regression (4.2), fit it by least squares with
+two regressors (4.3), and see why output's own past has to be in it (4.4). Whether a fall in the forecast errors is big enough to count is a
+question for statistics: section 5.
+
+### 4.1 Predicting output from its own past {#own-past}
+
+::: {.callout-note}
+## Basics: a forecast, and a regression on the past
+
+A **forecast** of $y_t$ is a guess made with information available before quarter $t$. The simplest uses only the series' own last value:
+
+$$
+y_t = b_1\, y_{t-1} + e_t
+$$ {#eq-ar1}
+
+Read it as: output this quarter is a share $b_1$ of output last quarter, plus a part $e_t$ that last quarter could not foresee. If the output
+cycle is 2% above trend and $b_1 = 0.5$, the forecast for next quarter is $0.5 \times 2 = 1$%: half of the boom is expected to remain. A
+series explained by its own past is called **autoregressive**; @eq-ar1 is an AR(1), with "1" for one lag. Verbeek writes it
+$Y_t = \delta + \theta Y_{t-1} + \varepsilon_t$, with a constant $\delta$ [@verbeek2017, ch. 8, eq. 8.1, p. 289]; for a cycle measured
+from its trend the constant is 0, as below.
+
+| term | meaning |
+|---|---|
+| $b_1 y_{t-1}$ | the forecast: what last quarter predicts |
+| $e_t$ | the forecast error: what it missed |
+| $b_1$ | how much of last quarter's gap survives |
+
+[$e_t$ is also called the **residual** once $b_1$ is estimated.]{.small}
+
+To estimate $b_1$, regress $y_t$ on $y_{t-1}$: the least-squares line of topic 1.1 ([section 9.1](01-money-inflation.qmd#slope)), with
+$y_{t-1}$ along the bottom. Topic 1.1's slope formula ([equation](01-money-inflation.qmd#eq-slope)) is the sum of products of deviations
+over the sum of squared deviations of the regressor. When every column averages 0, the deviations are the values themselves, the intercept
+is 0 (topic 1.1, [equation](01-money-inflation.qmd#eq-ols-intercept)), and
+
+$$
+\hat b_1 = \frac{\sum y_t\, y_{t-1}}{\sum y_{t-1}^2}
+$$ {#eq-ar1-slope}
+:::
+
+**Minimal example** (illustrative). The output cycle of section 2.2, $y_t$ = −2, −1, 0, 1, 2, 1, 0, −1 (quarters 1–8, with $y_0 = -1$ from
+the cycle), next to its first lag:
+
+| $t$ | $y_t$ | $y_{t-1}$ | $y_t y_{t-1}$ | $y_{t-1}^2$ |
+|---|---|---|---|---|
+| 1 | −2 | −1 | 2 | 1 |
+| 2 | −1 | −2 | 2 | 4 |
+| 3 | 0 | −1 | 0 | 1 |
+| 4 | 1 | 0 | 0 | 0 |
+| 5 | 2 | 1 | 2 | 1 |
+| 6 | 1 | 2 | 2 | 4 |
+| 7 | 0 | 1 | 0 | 1 |
+| 8 | −1 | 0 | 0 | 0 |
+| **sum** | 0 | 0 | **8** | **12** |
+
+[Output cycle, % from trend. Both columns average 0, so @eq-ar1-slope applies.]{.small}
+
+So $\hat b_1 = 8/12 = 0.67$: two thirds of last quarter's gap carries over. (It equals $\rho_1$ of the output cycle with itself, 0.67,
+because both columns have the same sum of squares, 12.) Now the forecast errors, $e_t = y_t - 0.67\, y_{t-1}$:
+
+| $t$ | $y_t$ | forecast $0.67\,y_{t-1}$ | error $e_t$ | $e_t^2$ |
+|---|---|---|---|---|
+| 1 | −2 | −0.67 | −1.33 | 1.78 |
+| 2 | −1 | −1.33 | 0.33 | 0.11 |
+| 3 | 0 | −0.67 | 0.67 | 0.44 |
+| 4 | 1 | 0 | 1 | 1 |
+| 5 | 2 | 0.67 | 1.33 | 1.78 |
+| 6 | 1 | 1.33 | −0.33 | 0.11 |
+| 7 | 0 | 0.67 | −0.67 | 0.44 |
+| 8 | −1 | 0 | −1 | 1 |
+| **SSE** | | | | **6.67** |
+
+[Exact values in thirds: forecasts $\tfrac23 y_{t-1}$, errors $y_t - \tfrac23 y_{t-1}$; SSE $= 60/9 = 6.67$. Shown to two decimals.]{.small}
+
+The **sum of squared errors**, SSE, is 6.67. It is the yardstick for the rest of the section: the forecast that uses only output's own past
+misses by this much.
+
+::: {.numq answer="-0.67" tol="0.01"}
+Output in quarter 8 is $y_8 = -1$. Using $\hat b_1 = 0.67$, what is the forecast of output in quarter 9? (Two decimals.)
+
+::: {.explain}
+Forecast $= \hat b_1\, y_8 = 0.67 \times (-1) = $ **−0.67**: output is expected to stay below trend, but a third closer to it. (The cycle
+actually goes to $y_9 = -2$: own past alone misses the turn.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 The Granger regression, term by term {#granger-eq}
+
+**The definition.** Walsh: a variable $X$ is said to **Granger-cause** $Y$ if and only if lagged values of $X$ have **marginal predictive
+content** in a forecasting equation for $Y$ [@walsh2017, ch. 1, p. 13]. "Marginal" is the key word: $X$'s past must help **in addition to**
+what is already in the equation, above all $Y$'s own past. Verbeek puts it the same way: past values of $X$ help predict $Y$ "beyond
+information contained in past values" of $Y$ alone [@verbeek2017, ch. 9, p. 363].
+
+**The equation.** Testing whether money Granger-causes output involves testing whether the $a_i$ coefficients are zero in a regression of
+the form [@walsh2017, ch. 1, eq. 1.2, p. 13; @lagoa2025, slide 13]
+
+$$
+\begin{aligned}
+y_t = y_0 &+ \textstyle\sum_{i} a_i\, m_{t-i} \\
+&+ \textstyle\sum_{i} b_i\, y_{t-i} \\
+&+ \textstyle\sum_{i} c_i\, z_{t-i} + e_t
+\end{aligned}
+$$ {#eq-granger}
+
+Each term (the sums run over the lags $i = 1, \dots, p$; slide 13 and Walsh leave the upper limit open, $p$ is our name for it):
+
+| term | what it is | what it does |
+|---|---|---|
+| $y_t$ | real output in quarter $t$ | what we forecast |
+| $y_0$ | a constant | the average level |
+| $a_i\, m_{t-i}$ | money $i$ quarters back | money's extra help |
+| $b_i\, y_{t-i}$ | output $i$ quarters back | output's own past (4.1) |
+| $c_i\, z_{t-i}$ | other variables' past | e.g. prices, a rate |
+| $e_t$ | the forecast error | what no past value foresees |
+
+[@eq-granger. Only **past** values ($t - 1$, $t - 2$, …) appear on the right: it is a forecasting equation.]{.small}
+
+**Why the signs are open.** Nothing in @eq-granger says $a_i$ must be positive: money could predict a fall in output. The test asks only
+whether the $a_i$ are **different from zero** [@lagoa2025, slide 13]: "m Granger causes y if it helps to predict it ($a_i$ have to be
+different from zero)".
+
+**Two versions of the equation.** With one lag of each ($p = 1$), no $z$, and cycles that average 0 (so $y_0 = 0$, as in 4.1):
+
+$$
+\begin{aligned}
+\text{R:}\ \ y_t &= b_1\, y_{t-1} + e_t \\
+\text{U:}\ \ y_t &= b_1\, y_{t-1} \\
+&\quad + a_1\, m_{t-1} + e_t
+\end{aligned}
+$$ {#eq-granger-1}
+
+R is the **restricted** equation, U the **unrestricted** one. The restricted equation imposes $a_1 = 0$: money is left out. The **unrestricted** one lets the data choose $a_1$. Money Granger-causes
+output if the unrestricted equation forecasts clearly better: $\hat a_1$ is far from 0 and the SSE falls. Section 4.3 fits both.
+
+| Math | Economics |
+|---|---|
+| $a_i \neq 0$ | money's past helps forecast output |
+| all $a_i = 0$ | money's past adds nothing: no Granger causality |
+| $b_i$ | output's persistence: booms and slumps last |
+| $z$ | other things that might explain both |
+| SSE restricted vs unrestricted | how much better the forecast gets with money |
+
+**Choices that matter.** Walsh lists the key issues in running @eq-granger: how to treat the **trends** in output and money, how many
+**lags** $p$ to use, and which **other variables** $z$ to include [@walsh2017, ch. 1, p. 14]. On trends, slide 13: "Some works use log
+levels and other use log first differences" [@lagoa2025, slide 13]: $y_t$ can be the log of output itself (a level, often with a time
+trend) or its growth rate $\Delta \ln Y_t$ (topic 1.1, [section 3.2](01-money-inflation.qmd#log-change)). Section 7 shows that the answer
+depends on these choices.
+
+**Like Friedman and Schwartz, but stricter.** Slide 13: "This analysis is similar to Friedman and Schwartz (1963)" [@lagoa2025, slide 13].
+Both ask whether money's past goes with output's future. The lead–lag table of 2.2 asks it for one lag of money at a time and nothing else.
+The Granger regression asks it with **output's own past held fixed**.
+
+::: {.mcq answer="2"}
+In @eq-granger-1 (unrestricted), which coefficient must be different from zero for money to Granger-cause output?
+
+- $b_1$, the coefficient on output last quarter
+- $a_1$, the coefficient on money last quarter
+- Both $a_1$ and $b_1$
+
+::: {.explain}
+**$a_1$.** $b_1 \neq 0$ only says output is persistent, which says nothing about money. Money Granger-causes output if money's past adds
+to the forecast: $a_1 \neq 0$ (with more lags: at least one $a_i \neq 0$).
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.3 Least squares with two regressors, by hand {#two-regressors}
+
+Topic 1.1 found the best slope for **one** regressor. The unrestricted equation has **two**, $y_{t-1}$ and $m_{t-1}$, and we choose two
+numbers at once.
+
+::: {.callout-note}
+## Basics: partial derivatives and the lowest point of a bowl
+
+For a function of two numbers, $S(b, a)$, the **partial derivative** $\partial S/\partial b$ is the ordinary derivative with respect to $b$
+while $a$ is **held constant**; $\partial S/\partial a$ holds $b$ constant [@chiang2005, ch. 7, §7.4, pp. 165–166]. Chiang's example:
+for $y = 3x_1^2 + x_1 x_2 + 4x_2^2$, treating $x_2$ as a constant gives $\partial y/\partial x_1 = 6x_1 + x_2$, and treating $x_1$ as a
+constant gives $\partial y/\partial x_2 = x_1 + 8x_2$ [@chiang2005, ch. 7, p. 166].
+
+A sum of squares as a function of $(b, a)$ is shaped like a **bowl**. At the bottom of the bowl, moving $b$ alone or $a$ alone cannot lower
+it, so **both partial derivatives are zero** at once: the first-order condition for an extremum of a function of two variables
+[@chiang2005, ch. 11, §11.2, pp. 294–295].
+:::
+
+**Step 1, the SSE as a function of the two coefficients** [@verbeek2017, ch. 2, eq. 2.4, p. 7]:
+
+$$
+\begin{aligned}
+S(b_1, a_1) &= \textstyle\sum_t e_t^2 \\
+e_t &= y_t - b_1\, y_{t-1} \\
+&\quad - a_1\, m_{t-1}
+\end{aligned}
+$$ {#eq-sse2}
+
+For each quarter: the forecast error $e_t$ (actual output minus the forecast), squared; then add over the quarters.
+
+**Step 2, differentiate.** Take $\partial S/\partial b_1$ with $a_1$ held constant. By the chain rule, each squared term
+$(\,\cdot\,)^2$ gives $2(\,\cdot\,)$ times the derivative of the inside with respect to $b_1$, which is $-y_{t-1}$. Do the same for $a_1$
+(inside derivative $-m_{t-1}$). Set both to zero ($e_t$ as in @eq-sse2):
+
+$$
+\begin{aligned}
+\frac{\partial S}{\partial b_1} &= -2 \textstyle\sum_t y_{t-1}\, e_t = 0 \\
+\frac{\partial S}{\partial a_1} &= -2 \textstyle\sum_t m_{t-1}\, e_t = 0
+\end{aligned}
+$$
+
+**Step 3, the normal equations.** Divide each line by $-2$ and put $e_t$ back in. The first line becomes
+
+$$
+\begin{aligned}
+\textstyle\sum y_{t-1}\, y_t &- b_1 \textstyle\sum y_{t-1}^2 \\
+&- a_1 \textstyle\sum y_{t-1} m_{t-1} = 0
+\end{aligned}
+$$
+
+and the second the same with $m_{t-1}$ in front. Every sum is a number you get from the table. Give the five sums short names:
+
+| name | sum | what it measures |
+|---|---|---|
+| $S_{yy}$ | $\sum y_{t-1}^2$ | spread of output's past |
+| $S_{mm}$ | $\sum m_{t-1}^2$ | spread of money's past |
+| $S_{ym}$ | $\sum y_{t-1} m_{t-1}$ | overlap of the two pasts |
+| $S_{y}$ | $\sum y_t\, y_{t-1}$ | output with its past |
+| $S_{m}$ | $\sum y_t\, m_{t-1}$ | output with money's past |
+
+[The inputs of @eq-normal. All five are sums of products, like the correlations of section 2.]{.small}
+
+Move the terms with $b_1$ and $a_1$ to the right:
+
+$$
+\begin{aligned}
+S_y &= b_1 S_{yy} + a_1 S_{ym} \\
+S_m &= b_1 S_{ym} + a_1 S_{mm}
+\end{aligned}
+$$ {#eq-normal}
+
+These are Verbeek's **normal equations** for two regressors [@verbeek2017, ch. 2, eqs. 2.5–2.6, p. 8]: two linear equations in the two
+unknowns $b_1$ and $a_1$.
+
+**Step 4, solve.** Multiply the first line of @eq-normal by $S_{ym}$ and the second by $S_{yy}$, and subtract the first from the second: $b_1$ drops out,
+$S_m S_{yy} - S_y S_{ym} = a_1 (S_{mm} S_{yy} - S_{ym}^2)$. Do the same with the roles swapped for $b_1$:
+
+$$
+\begin{aligned}
+\hat a_1 &= \frac{S_m S_{yy} - S_y S_{ym}}{S_{yy} S_{mm} - S_{ym}^2} \\[4pt]
+\hat b_1 &= \frac{S_y S_{mm} - S_m S_{ym}}{S_{yy} S_{mm} - S_{ym}^2}
+\end{aligned}
+$$ {#eq-ab-hat}
+
+Two things to read off. (1) If the two pasts do not overlap, $S_{ym} = 0$, each coefficient is just its own simple slope:
+$\hat b_1 = S_y/S_{yy}$ and $\hat a_1 = S_m/S_{mm}$. (2) If they overlap completely (money's past an exact multiple of output's past), the
+denominator is 0 and no unique answer exists: the data cannot say which past did the work. Verbeek calls this case **multicollinearity**
+[@verbeek2017, ch. 2, p. 8].
+
+**The SSE at the best coefficients.** Write the errors as $e_t = y_t - \hat b_1 y_{t-1} - \hat a_1 m_{t-1}$. The normal equations say
+$\sum e_t\, y_{t-1} = 0$ and $\sum e_t\, m_{t-1} = 0$ (that is what the two lines of Step 2 set to zero) [@verbeek2017, ch. 2, eq. 2.10,
+p. 9]. So
+
+$$
+\begin{aligned}
+\text{SSE} &= \textstyle\sum e_t\, e_t \\
+&= \textstyle\sum e_t\, y_t \\
+&\ \ - \hat b_1 \textstyle\sum e_t\, y_{t-1} \\
+&\ \ - \hat a_1 \textstyle\sum e_t\, m_{t-1} \\
+&= \textstyle\sum e_t\, y_t
+\end{aligned}
+$$
+
+(Second line: replace the second $e_t$ by $y_t - \hat b_1 y_{t-1} - \hat a_1 m_{t-1}$; the last two sums are 0 by the normal equations.)
+Replace $e_t$ in $\sum e_t y_t$ the same way once more:
+
+$$
+\begin{aligned}
+\text{SSE} &= \textstyle\sum y_t^2 \\
+&\quad - \hat b_1 S_y - \hat a_1 S_m
+\end{aligned}
+$$ {#eq-sse-short}
+
+Check with 4.1, the restricted case
+($\hat a_1 = 0$): $12 - 0.67 \times 8 = 12 - 5.33 = 6.67$, the SSE of the error table.
+
+**Example 1: money drives output** (illustrative). The quarters of section 2.2, where output copies money two quarters later,
+$y_t = m_{t-2}$. Money last quarter is the cycle continued, $m_{t-1}$ = −1, 0, 1, 2, 1, 0, −1, −2:
+
+| $t$ | $y_t$ | $y_{t-1}$ | $m_{t-1}$ |
+|---|---|---|---|
+| 1 | −2 | −1 | −1 |
+| 2 | −1 | −2 | 0 |
+| 3 | 0 | −1 | 1 |
+| 4 | 1 | 0 | 2 |
+| 5 | 2 | 1 | 1 |
+| 6 | 1 | 2 | 0 |
+| 7 | 0 | 1 | −1 |
+| 8 | −1 | 0 | −2 |
+| **sum** | 0 | 0 | 0 |
+
+[Illustrative. Output, output last quarter, money last quarter (% from trend).]{.small}
+
+The two new sums of products, one row per quarter:
+
+| $t$ | $y_{t-1} m_{t-1}$ | $y_t m_{t-1}$ |
+|---|---|---|
+| 1 | 1 | 2 |
+| 2 | 0 | 0 |
+| 3 | −1 | 0 |
+| 4 | 0 | 2 |
+| 5 | 1 | 2 |
+| 6 | 0 | 0 |
+| 7 | −1 | 0 |
+| 8 | 0 | 2 |
+| **sum** | **0** = $S_{ym}$ | **8** = $S_m$ |
+
+[With 4.1's sums: $S_{yy} = 12$, $S_y = 8$; and $S_{mm} = 1 + 0 + 1 + 4 + 1 + 0 + 1 + 4 = 12$.]{.small}
+
+The five sums are $S_{yy} = 12$, $S_{mm} = 12$, $S_{ym} = 0$, $S_y = 8$, $S_m = 8$. The overlap is 0, so each coefficient is its own simple
+slope: $\hat b_1 = 8/12 = 0.67$ and $\hat a_1 = 8/12 = 0.67$. With @eq-ab-hat: $\hat a_1 = (8 \cdot 12 - 8 \cdot 0)/(12 \cdot 12 - 0) =
+96/144 = 0.67$. And by @eq-sse-short,
+
+$$
+\begin{aligned}
+\text{SSE}_U &= 12 - 0.67 \times 8 - 0.67 \times 8 \\
+&= 12 - 5.33 - 5.33 = 1.33
+\end{aligned}
+$$
+
+| equation | $\hat b_1$ | $\hat a_1$ | SSE |
+|---|---|---|---|
+| restricted | 0.67 | 0 (imposed) | 6.67 |
+| unrestricted | 0.67 | 0.67 | 1.33 |
+
+[SSE exactly 20/3 and 4/3. Illustrative.]{.small}
+
+Adding money's past cuts the sum of squared errors from 6.67 to 1.33, by 80%: here money's past **helps predict output** beyond output's own
+past. (With a second lag of money, $m_{t-2}$, the fit would be perfect, since $y_t = m_{t-2}$: the number of lags $p$ matters.)
+
+::: {.numq answer="80" tol="0.6"}
+By what percentage does the SSE fall when money's past is added (from 6.67 to 1.33)?
+
+::: {.explain}
+$(6.67 - 1.33)/6.67 = 5.33/6.67 = 0.80$: a fall of **80%**. (Exactly: $(20/3 - 4/3)/(20/3) = 16/20$.)
+:::
+:::
+
+| Math | Economics |
+|---|---|
+| $S(b_1, a_1)$ | total squared forecast miss for a pair of coefficients |
+| normal equations | no small change in $b_1$ or $a_1$ can improve the forecast |
+| $S_{ym}$ | how much money's past and output's past say the same thing |
+| $\hat a_1 = 0.67$ | 1 point more money last quarter, output's past held fixed: 0.67 points more output now |
+:::::
+
+::::: {.step}
+### 4.4 Holding output's past fixed: why own past comes first {#holding-fixed}
+
+**Example 2: money follows output** (illustrative). Now the opposite world, a central bank with a rate target (section 3.4): money moves
+with output in the same quarter, $m_t = y_t + u_t$, where $u_t$ = +1, −1, +1, −1, … are changes in money unrelated to output (like the
+outside money of 3.6). Output is the same cycle as before, and money does **not** drive it. Money last quarter is
+$m_{t-1} = y_{t-1} + u_{t-1}$:
+
+| $t$ | $y_t$ | $y_{t-1}$ | $u_{t-1}$ | $m_{t-1}$ |
+|---|---|---|---|---|
+| 1 | −2 | −1 | 1 | 0 |
+| 2 | −1 | −2 | −1 | −3 |
+| 3 | 0 | −1 | 1 | 0 |
+| 4 | 1 | 0 | −1 | −1 |
+| 5 | 2 | 1 | 1 | 2 |
+| 6 | 1 | 2 | −1 | 1 |
+| 7 | 0 | 1 | 1 | 2 |
+| 8 | −1 | 0 | −1 | −1 |
+| **sum** | 0 | 0 | 0 | 0 |
+
+[Illustrative. $m_{t-1} = y_{t-1} + u_{t-1}$.]{.small}
+
+The sums of products:
+
+| $t$ | $y_t m_{t-1}$ | $y_{t-1} m_{t-1}$ |
+|---|---|---|
+| 1 | 0 | 0 |
+| 2 | 3 | 6 |
+| 3 | 0 | 0 |
+| 4 | −1 | 0 |
+| 5 | 4 | 2 |
+| 6 | 1 | 2 |
+| 7 | 0 | 2 |
+| 8 | 1 | 0 |
+| **sum** | **8** = $S_m$ | **12** = $S_{ym}$ |
+
+[$S_{mm} = 0 + 9 + 0 + 1 + 4 + 1 + 4 + 1 = 20$.]{.small}
+
+**The wrong answer first.** Look at money alone. The lead correlation is $\rho_1 = S_m/\sqrt{\sum y_t^2\, S_{mm}} = 8/\sqrt{12 \times 20}
+= 8/15.49 = 0.52$, and the simple slope of $y_t$ on $m_{t-1}$ is $8/20 = 0.4$. Money last quarter "predicts" output this quarter: the
+correlation of the Predict question.
+
+**Now hold output's past fixed.** The five sums are $S_{yy} = 12$, $S_{mm} = 20$, $S_{ym} = 12$, $S_y = 8$, $S_m = 8$. The normal equations
+@eq-normal:
+
+$$
+\begin{aligned}
+8 &= 12\, b_1 + 12\, a_1 \\
+8 &= 12\, b_1 + 20\, a_1
+\end{aligned}
+$$
+
+Subtract the first from the second: $0 = 8\, a_1$, so $\hat a_1 = 0$, and then $8 = 12\, b_1$ gives $\hat b_1 = 0.67$. (@eq-ab-hat:
+$\hat a_1 = (8 \cdot 12 - 8 \cdot 12)/(12 \cdot 20 - 144) = 0/96 = 0$.) The SSE, @eq-sse-short: $12 - 0.67 \times 8 - 0 = 6.67$, exactly the
+restricted SSE of 4.1.
+
+| | money alone | Granger regression |
+|---|---|---|
+| coefficient on $m_{t-1}$ | 0.4 | 0 |
+| SSE | | 6.67 → 6.67 |
+| money helps predict? | seems so | no |
+
+[Example 2, illustrative. "Money alone": $y_t$ on $m_{t-1}$. Granger: $y_t$ on $y_{t-1}$ and $m_{t-1}$, SSE restricted → unrestricted.]{.small}
+
+**Why.** Money last quarter is output last quarter plus noise. Its correlation with output now comes **only** through output last quarter,
+which the forecast already uses. Once $y_{t-1}$ is in the equation, $m_{t-1}$ brings no news: money does **not** Granger-cause output. That
+is why output's own past comes first, and why the definition says **marginal** predictive content.
+
+::: {.callout-note}
+## Basics: "holding fixed" (ceteris paribus)
+
+In a regression with several regressors, each coefficient measures the change in $y$ when its own regressor changes by one unit **while the
+other regressors do not change**: the **ceteris paribus** condition. So a single coefficient cannot be read without knowing what else is in the
+regression; the other variables act as **controls** [@verbeek2017, ch. 3, p. 61]. Here $\hat a_1$ answers: two quarters with the **same**
+output last quarter but different money last quarter, do they differ in output now? In example 2, no ($\hat a_1 = 0$); in example 1, yes
+($\hat a_1 = 0.67$).
+:::
+
+::: {.callout-warning}
+## Common mistake: "money's past is correlated with output, so money Granger-causes output"
+
+Example 2 has $\rho_1 = 0.52$ and a simple slope of 0.4, yet $\hat a_1 = 0$. A correlation with money's past is not Granger causality:
+the question is what money's past adds to output's own past. Always compare the restricted and unrestricted equations, never money alone.
+:::
+
+@fig-granger-fit runs both worlds with **simulated** quarters (not real data): pick a world and a sample.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {grangerFit} from "../../js/helpers.js"
+viewof gfWorld = Inputs.radio(new Map([["1: money drives output", "drives"], ["2: money follows output (rate target)", "follows"], ["3: money unrelated to output", "unrelated"]]), {value: "follows", label: "World"})
+viewof gfSeed = Inputs.range([1, 10], {value: 1, step: 1, label: "Sample (seed)"})
+gf = grangerFit(gfSeed, gfWorld)
+md`Money alone: slope **${gf.aS.toFixed(2)}**, ρ₁ = **${gf.rho1.toFixed(2)}** · Granger regression: money's coefficient **${gf.aU.toFixed(2)}**, output's own **${gf.bU.toFixed(2)}** · SSE falls by **${(100 * (1 - gf.sseU / gf.sseR)).toFixed(1)}%** (160 simulated quarters)`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-granger-fit
+//| fig-cap: "Sum of squared forecast errors (SSE) in 160 simulated quarters (not real data): forecasting output from its own past (restricted) and from its own past plus money's past (unrestricted). World 1: output responds to money last quarter. World 2: money follows output (mₜ = yₜ + noise). World 3: money moves on its own."
+Plot.plot({
+  width: 560, height: 200, marginLeft: 150, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+  x: {label: "SSE →", domain: [0, Math.max(gf.sseR, gf.sseU) * 1.1]}, y: {label: null},
+  marks: [
+    Plot.barX([{k: "own past only", v: gf.sseR}, {k: "own past + money", v: gf.sseU}], {y: "k", x: "v", fill: d => d.k === "own past only" ? "#4c6ef5" : "#e8590c"}),
+    Plot.text([{k: "own past only", v: gf.sseR}, {k: "own past + money", v: gf.sseU}], {y: "k", x: "v", text: d => d.v.toFixed(0), dx: 6, textAnchor: "start"}),
+    Plot.ruleX([0])
+  ]
+})
+```
+:::
+
+Across the ten samples: in world 1, money's coefficient in the Granger regression is between 0.34 and 0.60 (the true value is 0.5) and the
+SSE falls by 16% to 36%. In world 2, money **alone** has a slope of about 0.8 and $\rho_1$ about 0.8, but in the Granger regression its
+coefficient stays between −0.17 and 0.25 and the SSE falls by at most 1.2%: example 2 again. In world 3 money's past correlates little with
+output, and the SSE falls by at most 1.6%. In
+simulated data $\hat a_1$ is never **exactly** 0 and the SSE always falls a little: adding a regressor can never raise the SSE, because
+setting its coefficient to 0 is still allowed. How large a fall is more than luck is the subject of section 5.
+
+@fig-t13-granger walks through sections 4.1–4.4 step by step.
+
+::: {#fig-t13-granger}
+<video controls playsinline preload="metadata" poster="../../media/t13-granger-poster.jpg" src="../../media/t13-granger.mp4">
+Your browser cannot play this video. Narrated clip (3:37), illustrative numbers. Transcript, step by step: (1) Puzzle: in two illustrative worlds, money last quarter goes with output this quarter: corr(yₜ, mₜ₋₁) = 0.67 in world A and 0.52 in world B. Does money's past help predict output in both? (2) Own past first: the output cycle yₜ = −2, −1, 0, 1, 2, 1, 0, −1 next to its lag yₜ₋₁ = −1, −2, −1, 0, 1, 2, 1, 0. Every column averages 0, so b₁-hat = Σyₜyₜ₋₁ / Σyₜ₋₁² = 8/12 = 0.67. (3) Forecast errors eₜ = yₜ − 0.67yₜ₋₁: −1.33, 0.33, 0.67, 1, 1.33, −0.33, −0.67, −1. The sum of squared errors is SSE = 6.67: the yardstick. (4) Granger's idea, brought into the money debate by Sims (1972) (slide 13; Walsh, ch. 1, p. 13): money Granger-causes output if money's past helps predict output beyond output's own past. Restricted: yₜ = b₁yₜ₋₁ + eₜ. Unrestricted: yₜ = b₁yₜ₋₁ + a₁mₜ₋₁ + eₜ. (5) Two coefficients: the SSE, S(b₁, a₁) = Σ(yₜ − b₁yₜ₋₁ − a₁mₜ₋₁)², is a bowl; at its bottom both partial derivatives are zero, which gives the normal equations S_y = b₁S_yy + a₁S_ym and S_m = b₁S_ym + a₁S_mm (Verbeek, ch. 2, p. 8). (6) World A, money drives output two quarters later: money last quarter is −1, 0, 1, 2, 1, 0, −1, −2. The sums: S_yy = 12, S_mm = 12, S_ym = 0, S_y = 8, S_m = 8. (7) With zero overlap each equation has one unknown: 8 = 12b₁ and 8 = 12a₁, so b₁ = 0.67 and a₁ = 0.67. (8) SSE = 12 − 0.67 × 8 − 0.67 × 8 = 1.33, down from 6.67: a fall of 80%. Money's past helps. (9) World B, money follows output: the central bank sets a rate, so mₜ = yₜ + uₜ with noise u = +1, −1, +1, …; money last quarter is 0, −3, 0, −1, 2, 1, 2, −1. Alone, ρ₁ = 8/√(12 × 20) = 0.52 and the slope is 8/20 = 0.4: money seems to help. (10) Pause and predict: with output's past in the equation too, what is money's coefficient? (11) The sums are 12, 20, 12, 8, 8: 8 = 12b₁ + 12a₁ and 8 = 12b₁ + 20a₁. Subtracting the first from the second gives 0 = 8a₁, so a₁ = 0, then b₁ = 0.67, and the SSE stays at 12 − 0.67 × 8 = 6.67. (12) Why: mₜ₋₁ = yₜ₋₁ + uₜ₋₁. Output last quarter is already in the forecast and the noise predicts nothing, so money brings no news: that is what marginal predictive content means. World A: correlation 0.67, a₁ = 0.67, SSE 6.67 → 1.33. World B: correlation 0.52, a₁ = 0, SSE 6.67 → 6.67. (13) Now you can run a Granger regression by hand: forecast from own past, add money's past, compare the errors. Next: how big must the fall in the SSE be before we believe it?
+</video>
+
+Does money's past help predict output? (narrated, 3:37; illustrative numbers). Also on the [Lecture 1.3 page](lecture/03-granger.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 4 in brief
+
+::: {.takeaways}
+- **Forecast from own past:** $y_t = b_1 y_{t-1} + e_t$ (@eq-ar1); with cycles that average 0, $\hat b_1 = \sum y_t y_{t-1}/\sum y_{t-1}^2$.
+  The sum of squared errors (SSE) is the yardstick.
+- **Granger causality** (Sims 1972, slide 13): money Granger-causes output if lagged money has **marginal** predictive content: some
+  $a_i \neq 0$ in $y_t = y_0 + \sum a_i m_{t-i} + \sum b_i y_{t-i} + \sum c_i z_{t-i} + e_t$ (@eq-granger).
+- **Restricted vs unrestricted:** leave money out ($a_i = 0$) or let the data choose; compare their SSEs.
+- **Two regressors:** set both partial derivatives of the SSE to zero: the normal equations (@eq-normal), solved in @eq-ab-hat;
+  $\text{SSE} = \sum y_t^2 - \hat b_1 S_y - \hat a_1 S_m$ (@eq-sse-short).
+- **Own past first:** when money only mirrors output's past (example 2: $\rho_1 = 0.52$, simple slope 0.4), $\hat a_1 = 0$ and the SSE does
+  not fall. When money drives output (example 1), $\hat a_1 = 0.67$ and the SSE falls 80%.
+:::
+
+*Sources for section 4:* @lagoa2025 [slide 13]; @walsh2017 [ch. 1, pp. 13–14]; @verbeek2017 [ch. 2, pp. 7–9; ch. 3, p. 61; ch. 8, p. 289;
+ch. 9, p. 363]; @chiang2005 [ch. 7, pp. 165–166; ch. 11, pp. 294–295]. Worked numbers computed with NumPy; simulated figure seeded
+(`grangerFit` in `js/helpers.js`).
+
+*Next: section 5, testing: how big must the fall in the SSE be before we say money Granger-causes output? (being built).*
 
 ## References
 
