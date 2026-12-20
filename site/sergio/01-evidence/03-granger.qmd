@@ -1451,8 +1451,9 @@ is not exactly 0 and the SSE falls a bit. Section 5.1 shows it on a table: so a 
 :::
 :::
 
-We go in five steps: a fall that is pure luck (5.1), how far an estimate wanders from sample to sample, its **standard error** (5.2), the
-**t-test** (5.3), the **p-value** (5.4), and the **F-test**, which tests all lags of money at once (5.5).
+We go in six steps: a fall that is pure luck (5.1), how far an estimate wanders from sample to sample, its **standard error** (5.2), the
+**t-test** (5.3), the **p-value** (5.4), and the **F-test**, which tests all lags of money at once (5.5), and how often a test is fooled or misses a real effect: its
+**size** and **power** (5.6).
 
 ### 5.1 Luck: a useless regressor still lowers the SSE {#luck}
 
@@ -1566,7 +1567,9 @@ Plot.plot({
 :::
 
 With $n = 8$ quarters the estimates are spread widely around the true value 0: a value as far from 0 as example 3's 0.33 is common. With
-160 quarters they bunch tightly around 0, and 0.33 almost never happens by luck. **The same estimate means more in a long sample.** Section
+160 quarters they bunch tightly around 0, and 0.33 almost never happens by luck. **The same estimate means more in a long sample.** The simulated economy is not example 3:
+it has its own noise, and its regression also fits a constant, so with $n = 8$ it has one degree of freedom fewer (5) than our hand
+example (6). Read the figure for the pattern, how the spread shrinks as $n$ grows, not for example 3's exact numbers. Section
 5.2 measures the spread from a single sample.
 
 ::: {.numq answer="20" tol="0.6"}
@@ -1855,7 +1858,33 @@ $1.22^2 = 1.5$, and the critical values match too, $2.45^2 = 5.99$.
 help; the reverse can happen too [@verbeek2017, ch. 2, p. 27]. Granger causality is about money's past **as a whole**, so the F-test of all
 $a_i$ is the Granger test [@verbeek2017, ch. 9, p. 363].
 
-**Size and power.** A 5% test wrongly rejects a true $H_0$ in 5% of samples: its **size**. The chance that it rejects when money really
+**In practice.** Slide 46's exercise tests whether money Granger-causes output in Mozambique's quarterly data "in first dif[f]erences, and
+4 lags" [@lagoa2025, slide 46]: then $J = 4$, and $H_0$ is $a_1 = a_2 = a_3 = a_4 = 0$. Some programs report a **chi-squared** version of
+the test instead of $F$ (a Wald test); in large samples it is about $J \times F$ [@verbeek2017, ch. 2, pp. 29–30]. The 5% critical value of
+$F(4, \infty)$ is 2.37 and that of $\chi^2$ with 4 degrees of freedom is $9.49 = 4 \times 2.37$: the same decision. Read the result
+through its p-value: below 0.05, money's lags help predict output.
+
+| Math | Economics |
+|---|---|
+| $J$ | number of money lags tested |
+| $F$ large, $p < 0.05$ | money's past as a whole helps forecast output: money Granger-causes output |
+
+::: {.numq answer="3.75" tol="0.02"}
+A Granger regression with **two** lags of money on $n = 8$ quarters has $K = 3$ coefficients ($b_1$, $a_1$, $a_2$), so $n - K = 5$.
+$\text{SSE}_R = 6.67$ and $\text{SSE}_U = 2.67$. What is $F$? (Two decimals.)
+
+::: {.explain}
+Numerator: $(6.67 - 2.67)/2 = 4/2 = 2$. Denominator: $2.67/5 = 0.533$. $F = 2/0.533 =$ **3.75**. The 5% critical value of $F(2, 5)$ is
+5.79, so even a 60% fall in the SSE is not significant with five degrees of freedom.
+:::
+:::
+
+:::::
+
+::::: {.step}
+### 5.6 Size and power: how often the test is fooled or misses {#size-power}
+
+A 5% test wrongly rejects a true $H_0$ in 5% of samples: its **size**. The chance that it rejects when money really
 matters is its **power**, which grows with the size of the effect and the number of quarters [@verbeek2017, ch. 2, p. 30]. @fig-f-sim runs
 the F-test on 300 simulated histories; with the true effect at 0, the share rejected should be near 5%.
 
@@ -1891,28 +1920,10 @@ With $a = 0$ most F values are small (they average about 1), and between 2% and 
 depending on $n$ and $p$: false alarms, close to the 5% the test promises. Raise $a$ to 0.2 with one lag: with 40 quarters the test catches
 the effect in 37% of the histories, with 160 in 92%. A short sample can easily miss a real effect. Testing four lags when only the first matters costs power too: 72% with 160 quarters.
 
-**In practice.** Slide 46's exercise tests whether money Granger-causes output in Mozambique's quarterly data "in first dif[f]erences, and
-4 lags" [@lagoa2025, slide 46]: then $J = 4$, and $H_0$ is $a_1 = a_2 = a_3 = a_4 = 0$. Some programs report a **chi-squared** version of
-the test instead of $F$ (a Wald test); in large samples it is about $J \times F$ [@verbeek2017, ch. 2, pp. 29–30]. The 5% critical value of
-$F(4, \infty)$ is 2.37 and that of $\chi^2$ with 4 degrees of freedom is $9.49 = 4 \times 2.37$: the same decision. Read the result
-through its p-value: below 0.05, money's lags help predict output.
-
 | Math | Economics |
 |---|---|
-| $J$ | number of money lags tested |
-| $F$ large, $p < 0.05$ | money's past as a whole helps forecast output: money Granger-causes output |
 | size 5% | in 5 of 100 economies where money doesn't help, we would wrongly say it does |
 | power | the chance of detecting money's help when it is real |
-
-::: {.numq answer="3.75" tol="0.02"}
-A Granger regression with **two** lags of money on $n = 8$ quarters has $K = 3$ coefficients ($b_1$, $a_1$, $a_2$), so $n - K = 5$.
-$\text{SSE}_R = 6.67$ and $\text{SSE}_U = 2.67$. What is $F$? (Two decimals.)
-
-::: {.explain}
-Numerator: $(6.67 - 2.67)/2 = 4/2 = 2$. Denominator: $2.67/5 = 0.533$. $F = 2/0.533 =$ **3.75**. The 5% critical value of $F(2, 5)$ is
-5.79, so even a 60% fall in the SSE is not significant with five degrees of freedom.
-:::
-:::
 
 @fig-t13-ftest walks through sections 5.1–5.5 step by step. It calls example 1 **world A** (as clip 3 did) and example 3 **world C**.
 
@@ -1938,6 +1949,8 @@ Is the fall more than luck? (narrated, 3:55; illustrative numbers). Also on the 
   $H_0$ is true.
 - **F-test** of all money lags: $F = [(\text{SSE}_R - \text{SSE}_U)/J]/[\text{SSE}_U/(n - K)]$ (@eq-f); this is the Granger test.
   Example 1: $F = 24 > 5.99$; example 3: $F = 1.5$. With one lag $F = t^2$.
+- **Size and power:** a 5% test gives false alarms in about 5% of histories where money doesn't matter (its size); its chance of
+  catching a real effect (its power) grows with the effect and the number of quarters.
 :::
 
 *Sources for section 5:* @verbeek2017 [ch. 2, pp. 14, 18–19, 23–27, 29–31; ch. 9, p. 363; App. B.2, p. 459; App. B.6, p. 463];
