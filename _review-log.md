@@ -456,50 +456,50 @@ Entry format (newest at the bottom):
 - Suggested fix: split after "Why test jointly?" into 5.5 (F-test, F = t², joint) and 5.6 "Size and power" (widget, slide 46 in practice, numq, clip); update roadmap sentence, lecture links and checker STEPS.
 - Tier 2 (Opus 5.5): fixed as suggested, except the slide 46 / chi-squared paragraph and the numq stay in 5.5 (they are about the F-test); 5.6 Size and power {#size-power} holds the size/power text, widget fig-f-sim, its Math/Economics rows and the clip. Roadmap (six steps), Section 5 in brief (size/power bullet), lecture link, glossary anchor, checker STEPS 26 updated.
 
-### R56 · 2026-12-20 · 1.3 lab lesson 6, screen g6-same · status: open
+### R56 · 2026-12-20 · 1.3 lab lesson 6, screen g6-same · status: fixed (1ef685f)
 - Where: site/sergio/01-evidence/lab/03-granger.qmd, screen `g6-same` ("The same F")
 - Suspicion: the screen does not stand on its own and gives its answer away. It shows no table or equation (it points to "last screen" and "lesson 4"), and its text states "this table gave b̂₁ = 0, â₁ = 1 and SSE 26.67 → 0" before asking "what is money's coefficient â₁?" (answer 1), so the task is a copy of the sentence above it (`_lab-rules.md`: show the inputs on the screen; no screen gives away its own answer).
 - Evidence: reading the screen against `_lab-rules.md`; the hint "Same table, same regression: lesson 4's â₁" is the only thing the answer needs. Numbers themselves are right (world 1: S_m = 48, S_mm = 48 → â₁ = 1).
 - Confidence: medium
 - Suggested fix: show the 8-row table of story A/B again on this screen, drop "â₁ = 1 and SSE 26.67 → 0" from the intro (keep "lesson 4 fitted this table") and ask for â₁ (or for the F-test verdict) so the learner has to carry the result across.
-- Tier 2: 
+- Tier 2: Opus 5.5, 2026-12-20: agreed. g6-same now shows the 8-row table and lesson 4's normal equations (32 = 48b₁ + 32a₁, 48 = 32b₁ + 48a₁), no longer states â₁ = 1; the task asks for â₁ with the hint to try b₁ = 0, hints and Show me rewritten on the screen's numbers. Lab walk 706/702 checks, 0 failed.
 
-### R57 · 2026-12-20 · 1.3 note §6.1 second mcq · status: open
+### R57 · 2026-12-20 · 1.3 note §6.1 second mcq · status: fixed (fe64a2a)
 - Where: site/sergio/01-evidence/03-granger.qmd, 6.1, mcq after the Math/Economics table ("what would happen to F ... if the economists knew the story?")
 - Suspicion: the question is not a prediction: the table right above it already lists story B's F = 24 (and SSE 6.67 → 1.33), so the answer is on the screen. The real predict-first moment for this idea is only in the clip (step 4) and the section's opening mcq.
 - Evidence: the table "story A | story B" gives F = 24 for both; the mcq key (2) is the same number. Checklist: every predict question sits above the answer it reveals.
 - Confidence: medium
 - Suggested fix: move the mcq above the story A/B table (reveal the table after it), or turn it into a "what does this tell you" question that is not answered by a number in the table.
-- Tier 2: 
+- Tier 2: Opus 5.5, 2026-12-20: agreed. The story B F question is now a Predict mcq placed before the sentence 'The Granger regression only sees the numbers' and the story A/B table; the old mcq at the end of 6.1 is removed (mcq key order unchanged).
 
-### R58 · 2026-12-20 · 1.3 note §6.3 vs Walsh p. 13 · status: open
+### R58 · 2026-12-20 · 1.3 note §6.3 vs Walsh p. 13 · status: fixed (baaa031)
 - Where: site/sergio/01-evidence/03-granger.qmd, 6.3 first paragraph and Example 5; lab screen g6-thermo; glossary "Thermostat problem"; clip step 11
 - Suspicion: Walsh's thermostat example (ch. 1, p. 13) is about **nominal income** yⁿ in the St. Louis equation (1.1), not about real output and the Granger regression (1.2). The note says "a regression of output on money would not reveal ..." and cites p. 13 without saying so. The mechanism (policy responds to the error term, so m and u correlate) is Walsh's; the use with (1.2) is the builder's extension.
 - Evidence: pdftotext Walsh PDF 39 (printed p. 13): "y^n would simply reflect the random control errors ... m and y^n might be completely uncorrelated, and a regression of y^n on m would not reveal that money actually played an important role"; the paragraph is about equation (1.1).
 - Confidence: medium
 - Suggested fix: add "Walsh makes the point for nominal income in the St. Louis equation (1.1); it applies equally to (1.2)" (one sentence, note and glossary), and keep the cite.
-- Tier 2: 
+- Tier 2: Opus 5.5, 2026-12-20: confirmed in Walsh PDF p. 39 (printed p. 13): the example concerns nominal income in eq. (1.1). Added one sentence to note 6.4 (nominal income = price level × real output, his eq. 1.1; same argument for @eq-granger), a clause on lab g6-thermo and the glossary entry. Cite kept. Note: commit baaa031 also picked up the R60 step opening and the R59 transcript lines (shared keyword); revert R58–R60 together if ever needed.
 
-### R59 · 2026-12-20 · 1.3 clip C5 step 3 · status: open
+### R59 · 2026-12-20 · 1.3 clip C5 step 3 · status: fixed (13bd329, transcripts in baaa031)
 - Where: manim/t13.py scene Caution, step 3 (frame at about 41 s, 1.3 c5.3), caption under the cards "shift time by 2: t → t + 2"
 - Suspicion: story B is m_t = y_{t+2}; to see it as y_t = m_{t-2} one replaces t by t − 2 (the lab and note say "replace t by t − 1"). "t → t + 2" reads as the opposite direction. During the morph, the story B card also shows "y_t = m_{t−2}" under the title "output is the cause", and a tall highlight box spans both cards and overlaps the story B title text.
 - Evidence: frames at 41 s and 43.5 s of site/media/t13-caution.mp4 (box edge crosses "King–Plosser"); algebra: m_{t-2} = y_{(t-2)+2} = y_t.
 - Confidence: low (the arrow may be read as "move the label by 2"; the box overlap is cosmetic)
 - Suggested fix: caption "replace t by t − 2" and keep the box on the equation only; both need a re-render (Tier 2 decides if worth it).
-- Tier 2: 
+- Tier 2: Opus 5.5, 2026-12-20: agreed, 't → t + 2' is the wrong direction for getting y_t = m_{t−2} from m_t = y_{t+2}. Caption now 'replace t by t − 2: m_{t−2} = y_t'; the pointer boxes only the morphed equation (no box across both cards or the King–Plosser title). Narration unchanged ('shift time by two' as speech is fine), so audio reused; re-rendered, narrated, remuxed, poster at 56 s; 3:21. Transcripts in note, lab and lecture updated. Frames at 38–43.5 s viewed; video check 0 failed.
 
-### R60 · 2026-12-20 · 1.3 note step 6.2 load · status: open
+### R60 · 2026-12-20 · 1.3 note step 6.2 load · status: fixed (39cea34, step opening in baaa031)
 - Where: site/sergio/01-evidence/03-granger.qmd, step 6.2 {#third-variable}
 - Suspicion: one "Continue" holds the Sims paragraph, the Basics on money demand, the model and its 8-row table, own-past drop-out, the no-rate test, the two-regressor formula and sums, "hold the rate fixed", the omitted-variable Basics, a Math/Economics table, a numq, the widget with a long caption and an mcq (about 150 source lines against about 60 for 6.1 and 6.3). Same pattern as R53/R55.
 - Evidence: reading end to end; line counts of the three sub-steps.
 - Confidence: low
 - Suggested fix: split after the "Step 1" test into 6.2 (model and the false alarm) and 6.3 "Adding the rate" (step 2, omitted variable, widget), renumbering the thermostat 6.4 and updating roadmap, lecture links, glossary anchors and the checker's STEPS.
-- Tier 2: 
+- Tier 2: Opus 5.5, 2026-12-20: agreed (same pattern as R53/R55). 6.2 keeps Sims, Basics money demand, example 4, the table, own-past drop-out, Step 1 (F = 12) and the ρ numq; new 6.3 'Adding the rate: money's coefficient falls to 0' {#adding-rate} opens with a recap of example 4 and holds Step 2, hold-fixed, omitted-variable Basics, Math/Economics table, widget and its mcq; thermostat becomes 6.4. Updated intro roadmap, Predict explain, common mistake, two-errors table, clip caption range, §7 references, Mermaid nodes, exam link, practice solution, lecture links, t13.py docstring, checker STEPS 32 → 33.
 
-### R61 · 2026-12-20 · 1.3 note fig-caution-sim mcq explanation · status: open
+### R61 · 2026-12-20 · 1.3 note fig-caution-sim mcq explanation · status: fixed (60d3201)
 - Where: site/sergio/01-evidence/03-granger.qmd, mcq after @fig-caution-sim, explanation "in A and B the share stays the same"
 - Suspicion: "stays the same" is slightly too strong: in the widget with the default seed and n = 40, world A is 95% without the rate and 93% with it, B 100% and 100%.
 - Evidence: `cautionSim(11, n, 200)` run in node: n = 20: A 66.5 → 64.0, B 93.0 → 91.0; n = 40: A 95 → 93, B 100 → 100; n = 80, 160: 100 → 100.
 - Confidence: low
 - Suggested fix: "stays about the same".
-- Tier 2: 
+- Tier 2: Opus 5.5, 2026-12-20: confirmed with cautionSim(11, n, 200): A 66.5 → 64.0 (n 20), 95 → 93 (n 40); B 93 → 91, 100 → 100. Now 'stays about the same (at most 2–3 points lower)'.
