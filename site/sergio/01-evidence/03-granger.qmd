@@ -2106,6 +2106,21 @@ $$
 $F = 12 > 5.99$ (p-value 0.013): **money Granger-causes output**, although money has no effect in @eq-rate-world. Money's past is a
 noisy mirror of the rate's past ($m_{t-1} = -r_{t-1} + u_{t-1}$), and the rate's past is what moves output.
 
+::: {.numq answer="0.82" tol="0.01"}
+In example 4, what is the correlation between output and money last quarter, $\rho_1 = S_m/\sqrt{\sum y_t^2 \cdot S_{mm}}$? (Two decimals.)
+
+::: {.explain}
+$8/\sqrt{8 \times 12} = 8/\sqrt{96} = 8/9.80 =$ **0.82**. A strong correlation, and a significant Granger test, from a variable with no effect.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.3 Adding the rate: money's coefficient falls to 0 {#adding-rate}
+
+Slide 13 says money's effect "is reduced when nominal interest rate is included". In example 4 (@eq-rate-world: $y_t = -r_{t-1}$,
+$m_t = -r_t + u_t$, the eight quarters in 6.2), money's past alone gave $\hat a_1 = 8/12 = 0.67$ and $F = 12$. Now include the rate.
+
 **Step 2: add the rate to $z$.** Now the regressors are $m_{t-1}$ and $r_{t-1}$. @eq-ab-hat works with any two regressors: put $r_{t-1}$
 where $y_{t-1}$ was, so $S_{yy}$ becomes $S_{rr} = \sum r_{t-1}^2$, $S_{ym}$ becomes $S_{rm} = \sum r_{t-1} m_{t-1}$, and $S_y$ becomes
 $S_r = \sum y_t\, r_{t-1}$:
@@ -2218,8 +2233,9 @@ stays the same.
 
 The test can also err the other way. Walsh's extreme example: suppose the central bank can move money to offset almost perfectly the shocks
 that would otherwise move output. Then output only reflects the bank's random control errors, money and output might be **completely
-uncorrelated**, and a regression of output on money would not reveal that money plays an important role [@walsh2017, ch. 1, p. 13]. A
-thermostat is the picture: a good one keeps the room at 20°C whatever the weather, so the heating and the room temperature look unrelated,
+uncorrelated**, and a regression of output on money would not reveal that money plays an important role [@walsh2017, ch. 1, p. 13].
+(Walsh makes the point for **nominal** income, price level times real output, in a regression of income on money, his equation 1.1;
+the argument is the same for real output in @eq-granger.) A thermostat is the picture: a good one keeps the room at 20°C whatever the weather, so the heating and the room temperature look unrelated,
 although the heating is what keeps the room warm.
 
 **Example 5: a central bank that offsets shocks** (illustrative). Demand shocks $d_t$ hit output; money last quarter **does** raise output
@@ -2287,7 +2303,7 @@ $8/40 =$ **0.2**, a fifth of the true effect, 1. The offsetting policy has hidde
 
 ::: {#fig-t13-caution}
 <video controls playsinline preload="metadata" poster="../../media/t13-caution-poster.jpg" src="../../media/t13-caution.mp4">
-Your browser cannot play this video. Narrated clip (3:21), illustrative numbers. Transcript, step by step: (1) Puzzle: from clip 4, in world A adding money's past cut the sum of squared errors (SSE) from 6.67 to 1.33 and F = 24 > 5.99: money Granger-causes output. Does money cause output? (2) World A's eight quarters: output yₜ = −2, −1, 0, 1, 2, 1, 0, −1 and money last quarter mₜ₋₁ = −1, 0, 1, 2, 1, 0, −1, −2. Story A (Friedman–Schwartz): money moves output two quarters later, yₜ = mₜ₋₂. (3) Story B (King–Plosser, slide 11): banks see a boom coming and lend two quarters ahead, mₜ = yₜ₊₂. Shift time by two: the same equation and the same table. (4) Pause and predict: in story B output is the cause; what F does the Granger test give? (5) F = 24 again: the test only sees the numbers. "F = 24, so money causes output" is wrong; Granger-causes only means helps predict (Verbeek, ch. 9, p. 363: "Granger causality does not imply causality"). (6) A third variable: the central bank's rate. A higher rate last quarter lowers output, yₜ = −rₜ₋₁; people hold less money when the rate is high, mₜ = −rₜ + uₜ (money demand (M/P)ᵈ = L(i, Y), Mankiw ch. 5, p. 114). Money is not in the output equation. (7) Table: rₜ₋₁ = 1, 1, −1, −1, 1, 1, −1, −1; uₜ₋₁ = 1, 0, −1, 0, −1, 0, 1, 0; mₜ₋₁ = 0, −1, 0, 1, −2, −1, 2, 1; yₜ = −1, −1, 1, 1, −1, −1, 1, 1. Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 12, a₁-hat = 8/12 = 0.67, SSE 8 → 2.67, F = 12 > 5.99: money Granger-causes output, yet it does nothing. (8) Pause and predict: add the rate's past; what happens to money's coefficient? (9) Sums S_rr = 8, S_mm = 12, S_rm = −8, S_r = −8, S_m = 8. a₁-hat = (8·8 − 64)/(96 − 64) = 0/32 = 0; the rate's coefficient = (−96 + 64)/32 = −1, the true value. Holding the rate fixed, money's only news is the noise u (Σy·u = 0). (10) Slide 13: "money helps to predict output, but the effect is reduced when nominal interest rate is included"; Sims (1980, in Walsh ch. 1, p. 14): money's share greatly reduced with a rate in z; the rate may measure policy better. (11) The thermostat (Walsh, ch. 1, p. 13): yₜ = mₜ₋₁ + dₜ (money's effect is 1), and the bank sets mₜ₋₁ = −dₜ + vₜ to cancel the shock d, missing by v; substitute: yₜ = vₜ. (12) dₜ = 2, −2, …; vₜ = 1, 1, −1, −1, …; mₜ₋₁ = −1, 3, −3, 1, −1, 3, −3, 1; Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 40, a₁-hat = 8/40 = 0.2 against a true effect of 1, F = 1.5 < 5.99: money works, but the test says it doesn't. (13) Summary: story B (no effect) F = 24, causes; the rate drives both (no effect) F = 12, causes; thermostat (effect 1) F = 1.5, doesn't. Now you can read a Granger test: it measures help in predicting, not cause. Next (topic 1.4): can a regression like this guide policy?
+Your browser cannot play this video. Narrated clip (3:21), illustrative numbers. Transcript, step by step: (1) Puzzle: from clip 4, in world A adding money's past cut the sum of squared errors (SSE) from 6.67 to 1.33 and F = 24 > 5.99: money Granger-causes output. Does money cause output? (2) World A's eight quarters: output yₜ = −2, −1, 0, 1, 2, 1, 0, −1 and money last quarter mₜ₋₁ = −1, 0, 1, 2, 1, 0, −1, −2. Story A (Friedman–Schwartz): money moves output two quarters later, yₜ = mₜ₋₂. (3) Story B (King–Plosser, slide 11): banks see a boom coming and lend two quarters ahead, mₜ = yₜ₊₂. Replace t by t − 2 (mₜ₋₂ = yₜ): the same equation and the same table. (4) Pause and predict: in story B output is the cause; what F does the Granger test give? (5) F = 24 again: the test only sees the numbers. "F = 24, so money causes output" is wrong; Granger-causes only means helps predict (Verbeek, ch. 9, p. 363: "Granger causality does not imply causality"). (6) A third variable: the central bank's rate. A higher rate last quarter lowers output, yₜ = −rₜ₋₁; people hold less money when the rate is high, mₜ = −rₜ + uₜ (money demand (M/P)ᵈ = L(i, Y), Mankiw ch. 5, p. 114). Money is not in the output equation. (7) Table: rₜ₋₁ = 1, 1, −1, −1, 1, 1, −1, −1; uₜ₋₁ = 1, 0, −1, 0, −1, 0, 1, 0; mₜ₋₁ = 0, −1, 0, 1, −2, −1, 2, 1; yₜ = −1, −1, 1, 1, −1, −1, 1, 1. Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 12, a₁-hat = 8/12 = 0.67, SSE 8 → 2.67, F = 12 > 5.99: money Granger-causes output, yet it does nothing. (8) Pause and predict: add the rate's past; what happens to money's coefficient? (9) Sums S_rr = 8, S_mm = 12, S_rm = −8, S_r = −8, S_m = 8. a₁-hat = (8·8 − 64)/(96 − 64) = 0/32 = 0; the rate's coefficient = (−96 + 64)/32 = −1, the true value. Holding the rate fixed, money's only news is the noise u (Σy·u = 0). (10) Slide 13: "money helps to predict output, but the effect is reduced when nominal interest rate is included"; Sims (1980, in Walsh ch. 1, p. 14): money's share greatly reduced with a rate in z; the rate may measure policy better. (11) The thermostat (Walsh, ch. 1, p. 13): yₜ = mₜ₋₁ + dₜ (money's effect is 1), and the bank sets mₜ₋₁ = −dₜ + vₜ to cancel the shock d, missing by v; substitute: yₜ = vₜ. (12) dₜ = 2, −2, …; vₜ = 1, 1, −1, −1, …; mₜ₋₁ = −1, 3, −3, 1, −1, 3, −3, 1; Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 40, a₁-hat = 8/40 = 0.2 against a true effect of 1, F = 1.5 < 5.99: money works, but the test says it doesn't. (13) Summary: story B (no effect) F = 24, causes; the rate drives both (no effect) F = 12, causes; thermostat (effect 1) F = 1.5, doesn't. Now you can read a Granger test: it measures help in predicting, not cause. Next (topic 1.4): can a regression like this guide policy?
 </video>
 
 Granger-causes is not causes (narrated, 3:21; illustrative numbers). Also on the [Lecture 1.3 page](lecture/03-granger.qmd).
