@@ -272,3 +272,147 @@ export function reverseSim(seed, world, lag, n = 160, noise = 0.4) {
   const m = b.map((v, t) => v + d[t]), s = 20, e = 20 + n;
   return {y: y.slice(s, e), m: m.slice(s, e), d: d.slice(s, e), b: b.slice(s, e)};
 }
+
+// Note/Lab 1.3 §4: the Granger regression in three simulated worlds (simulated data), with one lag of each.
+//   "drives":    m_t = 0.7 m_{t−1} + z;  y_t = 0.6 y_{t−1} + 0.5 m_{t−1} + z
+//   "follows":   y_t = 1.5 y_{t−1} − 0.75 y_{t−2} + z (a cycle);  m_t = y_t + 0.7 z (rate target: money follows output)
+//   "unrelated": y as in "follows";  m_t = 0.7 m_{t−1} + z
+// Returns money alone (aS slope, rho1), restricted (bR, sseR: y on y_{t−1}) and unrestricted (bU, aU, sseU: y on y_{t−1}, m_{t−1}).
+export function grangerFit(seed, world, n = 160) {
+  const z = randn(rng(seed)), N = n + 41;
+  const y = [0, 0], m = [0, 0];
+  for (let t = 2; t < N; t++) {
+    if (world === "drives") {
+      m.push(0.7 * m[t - 1] + z());
+      y.push(0.6 * y[t - 1] + 0.5 * m[t - 1] + z());
+    } else {
+      y.push(1.5 * y[t - 1] - 0.75 * y[t - 2] + z());
+      m.push(world === "follows" ? y[t] + 0.7 * z() : 0.7 * m[t - 1] + z());
+    }
+  }
+  const Y = [], Y1 = [], M1 = [];
+  for (let t = N - n; t < N; t++) { Y.push(y[t]); Y1.push(y[t - 1]); M1.push(m[t - 1]); }
+  const R = olsFull(Y, Y1.map(v => [v])), U = olsFull(Y, Y1.map((v, i) => [v, M1[i]])), S = olsFull(Y, M1.map(v => [v]));
+  return {bR: R.b[1], sseR: R.ssr, bU: U.b[1], aU: U.b[2], sseU: U.ssr, aS: S.b[1], rho1: corr(Y, M1)};
+}
+
+// Note/Lab 1.3 §5: testing (simulated data). Densities and critical values for the t and F distributions.
+export function tpdf(x, df) {
+  return Math.exp(gammaln((df + 1) / 2) - gammaln(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log(1 + x * x / df));
+}
+export function fpdf(x, d1, d2) {
+  if (x <= 0) return 0;
+  return Math.exp(gammaln((d1 + d2) / 2) - gammaln(d1 / 2) - gammaln(d2 / 2) + (d1 / 2) * Math.log(d1 / d2)
+    + (d1 / 2 - 1) * Math.log(x) - ((d1 + d2) / 2) * Math.log(1 + d1 * x / d2));
+}
+// Critical values by bisection: P(|t| > c) = alpha, P(F > c) = alpha
+export function tcrit(df, alpha = 0.05) { let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const c = (lo + hi) / 2; tpval(c, df) > alpha ? lo = c : hi = c; } return (lo + hi) / 2; }
+export function fcrit(d1, d2, alpha = 0.05) { let lo = 0, hi = 1000; for (let i = 0; i < 80; i++) { const c = (lo + hi) / 2; fpval(c, d1, d2) > alpha ? lo = c : hi = c; } return (lo + hi) / 2; }
+
+// Repeated samples of a simulated economy (not real data):
+//   m_t = 0.7 m_{t-1} + w_t,  y_t = 0.6 y_{t-1} + a m_{t-1} + e_t   (w, e standard normal)
+// For each of `reps` samples of n quarters: regress y_t on a constant, p lags of y and p lags of m (unrestricted) and on a
+// constant and p lags of y (restricted). Returns per sample: aHat (first money lag), se, t (of aHat), F (all p money lags).
+export function testSim(seed, a, n, p, reps = 300) {
+  const z = randn(rng(seed)), out = [];
+  const K = 1 + 2 * p, df = n - K;
+  for (let r = 0; r < reps; r++) {
+    const N = n + p + 40, y = [0], m = [0];
+    for (let t = 1; t < N; t++) { m.push(0.7 * m[t - 1] + z()); y.push(0.6 * y[t - 1] + a * m[t - 1] + z()); }
+    const Y = [], XU = [], XR = [];
+    for (let t = N - n; t < N; t++) {
+      const ly = [], lm = [];
+      for (let i = 1; i <= p; i++) { ly.push(y[t - i]); lm.push(m[t - i]); }
+      Y.push(y[t]); XR.push([1, ...ly]); XU.push([1, ...ly, ...lm]);
+    }
+    const fit = (X) => {
+      const k = X[0].length, A = Array.from({length: k}, () => Array(k).fill(0)), c = Array(k).fill(0);
+      for (let i = 0; i < Y.length; i++) for (let u = 0; u < k; u++) { c[u] += X[i][u] * Y[i]; for (let v = 0; v < k; v++) A[u][v] += X[i][u] * X[i][v]; }
+      const b = solve(A, c);
+      let sse = 0; for (let i = 0; i < Y.length; i++) { let f = 0; for (let u = 0; u < k; u++) f += X[i][u] * b[u]; sse += (Y[i] - f) ** 2; }
+      return {A, b, sse};
+    };
+    const U = fit(XU), R = fit(XR);
+    const j = 1 + p, e = Array(K).fill(0); e[j] = 1;
+    const se = Math.sqrt(U.sse / df * solve(U.A, e)[j]);
+    out.push({aHat: U.b[j], se, t: U.b[j] / se, F: ((R.sse - U.sse) / p) / (U.sse / df), sseR: R.sse, sseU: U.sse});
+  }
+  return {samples: out, df, K, tc: tcrit(df), fc: fcrit(p, df)};
+}
+
+// Note/Lab 1.3 §6: three simulated worlds (simulated data) for "Granger-causes is not causes".
+//   A money drives output: m_t = 0.7m_{t-1} + w_t; y_t = 0.5y_{t-1} + 0.5m_{t-1} + e_t; r_t = 0.7r_{t-1} + s_t (unrelated)
+//   B banks lend ahead:   y_t = 0.5y_{t-1} + e_t; m_t = 0.5y_t + e_{t+1} + w_t (banks see next quarter's shock); r_t as in A
+//   C the rate drives both: r_t = 0.7r_{t-1} + s_t; y_t = 0.5y_{t-1} - 0.5r_{t-1} + e_t; m_t = -r_t + 0.5w_t (money demand)
+// For each world and z (without / with r_{t-1}): share of `reps` histories of n quarters whose one-lag Granger F-test rejects at 5%.
+export function cautionSim(seed, n = 80, reps = 200) {
+  const z = randn(rng(seed)), worlds = ["A", "B", "C"], out = [];
+  const fit = (Y, X) => {
+    const k = X[0].length, A = Array.from({length: k}, () => Array(k).fill(0)), c = Array(k).fill(0);
+    for (let i = 0; i < Y.length; i++) for (let u = 0; u < k; u++) { c[u] += X[i][u] * Y[i]; for (let v = 0; v < k; v++) A[u][v] += X[i][u] * X[i][v]; }
+    const b = solve(A, c);
+    let sse = 0; for (let i = 0; i < Y.length; i++) { let f = 0; for (let u = 0; u < k; u++) f += X[i][u] * b[u]; sse += (Y[i] - f) ** 2; }
+    return {b, sse, k};
+  };
+  for (const w of worlds) for (const withRate of [false, true]) {
+    let rej = 0, aSum = 0;
+    const df = n - (withRate ? 4 : 3), fc = fcrit(1, df);
+    for (let rep = 0; rep < reps; rep++) {
+      const N = n + 41, e = Array.from({length: N + 1}, z), wv = Array.from({length: N + 1}, z), s = Array.from({length: N + 1}, z);
+      const y = [0], m = [0], r = [0];
+      for (let t = 1; t < N; t++) {
+        r[t] = 0.7 * r[t - 1] + s[t];
+        if (w === "A") { m[t] = 0.7 * m[t - 1] + wv[t]; y[t] = 0.5 * y[t - 1] + 0.5 * m[t - 1] + e[t]; }
+        if (w === "B") { y[t] = 0.5 * y[t - 1] + e[t]; m[t] = 0.5 * y[t] + e[t + 1] + wv[t]; }
+        if (w === "C") { y[t] = 0.5 * y[t - 1] - 0.5 * r[t - 1] + e[t]; m[t] = -r[t] + 0.5 * wv[t]; }
+      }
+      const Y = [], XR = [], XU = [];
+      for (let t = N - n; t < N; t++) {
+        const base = withRate ? [1, y[t - 1], r[t - 1]] : [1, y[t - 1]];
+        Y.push(y[t]); XR.push(base); XU.push([...base, m[t - 1]]);
+      }
+      const U = fit(Y, XU), R = fit(Y, XR);
+      const F = (R.sse - U.sse) / (U.sse / df);
+      if (F > fc) rej++;
+      aSum += U.b[U.k - 1];
+    }
+    out.push({world: w, withRate, share: rej / reps, aMean: aSum / reps, fc, df});
+  }
+  return out;
+}
+
+// Note/lab 1.4 §3: output under a feedback rule. Regression (Walsh eq. 1.3) y − y0 = a0 m + a1 m₋₁ + c1 z + c2 z₋₁ + u with
+// a0 = 2, a1 = −1, c1 = 1, c2 = 2; rule m = p1 m₋₁ + p2 z₋₁ + v. Shocks z ~ N(0,1), u ~ N(0,0.25), v ~ N(0,0.0625), the same for every rule.
+// The recipe p1 = 0.5, p2 = −1 gives y − y0 = z + u + 2v (theoretical variance 1.5). Returns {y, msd, n}. Simulated data.
+export function ruleSim(seed, p1, p2, n = 400, a0 = 2, a1 = -1, c1 = 1, c2 = 2) {
+  const g = randn(rng(seed)), burn = 50;
+  let m = 0, zPrev = 0; const y = [];
+  for (let t = 0; t < n + burn; t++) {
+    const z = g(), u = 0.5 * g(), v = 0.25 * g();
+    const mNew = p1 * m + p2 * zPrev + v;
+    const yy = a0 * mNew + a1 * m + c1 * z + c2 * zPrev + u;
+    if (t >= burn) y.push(yy);
+    m = mNew; zPrev = z;
+  }
+  return {y, msd: y.reduce((s, x) => s + x * x, 0) / n, n};
+}
+
+// Note/lab 1.4 §4: Sargent's observational equivalence. World L (Walsh eq. 1.5): y = d0 v + d1 z + d2 z₋₁ + u, with the rule
+// m = p1 m₋₁ + p2 z₋₁ + v. World K (eq. 1.3) with the mapped coefficients a0 = d0, a1 = −d0 p1, c1 = d1, c2 = d2 − d0 p2.
+// Same shocks → identical y in both worlds. Returns both series, the map and OLS estimates of y on m, m₋₁, z, z₋₁.
+export function equivSim(seed, d0, p1, p2, d1 = 1, d2 = 0, n = 200) {
+  const g = randn(rng(seed)), burn = 50;
+  const a = {a0: d0, a1: -d0 * p1, c1: d1, c2: d2 - d0 * p2};
+  let m = 0, zPrev = 0; const yL = [], yK = [], X = [];
+  for (let t = 0; t < n + burn; t++) {
+    const z = g(), u = 0.5 * g(), v = 0.5 * g();
+    const mNew = p1 * m + p2 * zPrev + v;
+    const l = d0 * v + d1 * z + d2 * zPrev + u;
+    const k = a.a0 * mNew + a.a1 * m + a.c1 * z + a.c2 * zPrev + u;
+    if (t >= burn) { yL.push(l); yK.push(k); X.push([mNew, m, z, zPrev]); }
+    m = mNew; zPrev = z;
+  }
+  const fit = olsFull(yL, X);
+  const gap = Math.max(...yL.map((y, i) => Math.abs(y - yK[i])));
+  return {yL, yK, map: a, est: fit.b.slice(1), t: fit.t.slice(1), gap, n};
+}
