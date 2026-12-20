@@ -504,18 +504,18 @@ Entry format (newest at the bottom):
 - Suggested fix: "stays about the same".
 - Tier 2: Opus 5.5, 2026-12-20: confirmed with cautionSim(11, n, 200): A 66.5 → 64.0 (n 20), 95 → 93 (n 40); B 93 → 91, 100 → 100. Now 'stays about the same (at most 2–3 points lower)'.
 
-### R62 · 2026-12-20 · 1.4 note step 2.2 load · status: open
+### R62 · 2026-12-20 · 1.4 note step 2.2 load · status: fixed
 - Where: site/sergio/01-evidence/04-lucas.qmd, step 2.2 {#rule}
 - Suspicion: one "Continue" holds the rule equation, a notation warning, the term table, the anticipated/surprise split, the Basics Taylor rule, the 5-row table with its walk-through, a numq, an mcq and the Math/Economics table (about 110 source lines against about 60 for 2.1 and 2.3's first half). Same pattern as R48/R53/R55/R60.
 - Evidence: reading end to end; line counts of the four sub-steps.
 - Confidence: low
 - Suggested fix: split after @eq-surprise (2.2 the rule and the split) and move the Taylor rule Basics and the table to 2.3 "A small table"; renumber 2.3/2.4 and update roadmap, lecture links, glossary anchors and the checker's STEPS.
-- Tier 2:
+- Tier 2: fixed (068e7d6). Agreed: one Continue held two jobs (define the rule, then compute with it). Split as suggested: 2.2 rule + split + Math/Economics table; new 2.3 "A small table: computing the split" {#rule-table} with the Taylor Basics, table, numq, mcq; old 2.3/2.4 → 2.4/2.5 (anchors #wages, #lucas kept). Updated §1 explain, §2 intro, "section 2.3" refs, clip caption 2.1–2.5, lecture links, glossary Taylor anchor, checker STEPS 7. Note check 0 failed, links 0 bad.
 
-### R63 · 2026-12-20 · 1.4 clip C1 steps 6 and 11 (frames at 100 s and 190 s) · status: open
+### R63 · 2026-12-20 · 1.4 clip C1 steps 6 and 11 (frames at 100 s and 190 s) · status: fixed
 - Where: manim/t14.py scene Surprise, step 6 ("rules" panel) and step 11 (Lucas supply equation)
 - Suspicion: the orange highlight box overlaps the text it should frame. Step 6: the box around "MPL = W/P" sits flush on the next line, and its lower edge touches the superscript e of "W = 10 × Pe". Step 11: the box around "(P − EP)" cuts through the α next to it.
 - Evidence: frames at 100 s (1.4 c1.6) and 190 s (1.4 c1.11) of site/media/t14-surprise.mp4.
 - Confidence: low (cosmetic; every symbol is still legible)
 - Suggested fix: more padding and a small gap between the two lines of the rules panel; start the step 11 box after α. Needs a re-render (Tier 2 decides if worth it).
-- Tier 2:
+- Tier 2: fixed (a471d59). Both overlaps confirmed on frames (box covered the W and Pᵉ; box cut α). Rules card line gap 0.15 → 0.4, thin space after α, pointer buff 0.08 on both; re-rendered, narrated, remuxed (poster 135 s, 3:54 unchanged); new frames at 100 s and 190 s clear; video check 0 failed.
