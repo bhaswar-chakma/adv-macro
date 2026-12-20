@@ -1,0 +1,407 @@
+---
+title: "Lab 1.4: Anticipated policy and the Lucas critique"
+subtitle: "A hands-on version of note 1.4, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.4](../lecture/04-lucas.qmd) (the narrated clips), then this lab, then the full written note, [1.4 Anticipated policy and the Lucas critique](../04-lucas.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Anticipated or surprise?" gate="g1-predict"}
+### Predict first
+
+A central bank adds money **every time** it sees a slump coming, and everyone knows this habit.
+
+[When it adds the money, what happens to output in Lucas's view?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "It rises: in the short run, more money always raises output", msg: "That is the view Lucas challenged. Keep it in mind: this lesson shows when it fails."},
+  {label: "Nothing: wages and prices were set expecting the extra money, so they rise with it", ok: true, msg: "That's Lucas's view (slide 14): anticipated policy changes expectations, W and P rise, and output stays put."},
+  {label: "It falls: people panic when they see the central bank act", msg: "Panic is not part of the story. The question is whether people expected the money. This lesson shows why it matters."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-ev"}
+### The expected value
+
+The **expected value** of a random number is the average of its possible outcomes, each weighted by its probability:
+E[Y] = Σ yⱼ × f(yⱼ), where f(yⱼ) is the probability of outcome yⱼ [@verbeek2017, app. B, p. 458]. Illustrative: money growth next quarter.
+
+```{ojs}
+dataTable(["growth yⱼ (%)", "1", "3", "5"], [["probability f(yⱼ)", 0.25, 0.5, 0.25]])
+```
+
+[Type the expected money growth, in %.]{.task}
+
+```{ojs}
+numberBox("g1-ev", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 9) < 0.01, "9 is the plain sum of the outcomes. Multiply each outcome by its probability first: 1 × 0.25, 3 × 0.5, 5 × 0.25."],
+          [(x) => Math.abs(x - 1) < 0.01, "1 is the sum of the probabilities (they always add up to 1). Weight each outcome by its probability and add."]],
+  hint: "E[Y] = 1 × 0.25 + 3 × 0.5 + 5 × 0.25.",
+  explain: "0.25 + 1.5 + 1.25 = <b>3</b>.",
+  ok: "E[Y] = 0.25 + 1.5 + 1.25 = 3%: the best one-number forecast."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-cond"}
+### Forecasting with what you know
+
+$E_{t-1}m_t$ ("the expectation at t − 1 of mₜ") is the forecast of this quarter's money made at the **end of last quarter**, using
+everything known by then, **including how the central bank behaves**. That is **rational expectations**: people use all available
+information, including current policies, to forecast [@mankiw2013, ch. 14, p. 415].
+
+[You know the central bank's rule and last quarter's data. Which forecast is Eₜ₋₁mₜ?]{.task}
+
+```{ojs}
+choice("g1-cond", [
+  {label: "Last quarter's money, mₜ₋₁", msg: "That copies last quarter and ignores the rule: closer to adaptive expectations (topic 1.2). Eₜ₋₁ uses all you know."},
+  {label: "What the rule implies for this quarter, given last quarter's numbers", ok: true, msg: "Yes: the rule plus last quarter's data give the forecast."},
+  {label: "The average of money over the past ten years", msg: "That throws away the rule and the latest data. Eₜ₋₁ uses everything known at the end of quarter t − 1."}
+], {explain: "<b>The rule's value</b>, computed from last quarter's numbers."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-pi"}
+### A rule, and a warning
+
+Slide 14's policy rule [@walsh2017, ch. 1, eq. 1.4, p. 15]:
+
+$$m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t$$
+
+mₜ is money this quarter (% from trend); zₜ₋₁ is news the bank saw last quarter (z < 0: weak demand ahead); vₜ is what the rule did not say.
+
+[In this rule, what are π₁ and π₂?]{.task}
+
+```{ojs}
+choice("g1-pi", [
+  {label: "Inflation in periods 1 and 2", msg: "Elsewhere in the course π is inflation, but not here. In slide 14's rule, π₁ and π₂ are the coefficients of the rule."},
+  {label: "The coefficients of the rule: how the bank reacts to last quarter's money and news", ok: true, msg: "Yes. Watch out: in this topic π with subscript 1 or 2 is a rule coefficient, not inflation."},
+  {label: "Probabilities", msg: "They are not probabilities: they can be negative (π₂ < 0 means more money after bad news). They are the rule's coefficients."}
+], {explain: "<b>Rule coefficients</b>, not inflation."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-rule"}
+### The anticipated part
+
+Nobody can forecast vₜ (if they could, it would be part of the rule), so its forecast is 0 and
+
+$$E_{t-1}m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1}$$
+
+This is **anticipated** policy. Illustrative rule: π₁ = 0.5, π₂ = −2. Last quarter: mₜ₋₁ = 4 and zₜ₋₁ = −1 (weak demand news).
+
+[Type the anticipated part Eₜ₋₁mₜ.]{.task}
+
+```{ojs}
+numberBox("g1-rule", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 0) < 0.01, "0.5 × 4 = 2, and −2 × (−1) = +2, not −2. Minus times minus is plus."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is only the carry-over, 0.5 × 4. Add the response to the news, π₂zₜ₋₁ = −2 × (−1)."],
+          [(x) => Math.abs(x - 1) < 0.01, "Check the second term: π₂zₜ₋₁ = −2 × (−1) = +2."]],
+  hint: "Eₜ₋₁mₜ = 0.5 × 4 + (−2) × (−1).",
+  explain: "0.5 × 4 + (−2)(−1) = 2 + 2 = <b>4</b>.",
+  ok: "2 + 2 = 4: weak news brings extra money, and anyone who knows the rule saw it coming."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-surp"}
+### The surprise
+
+The **surprise** is actual money minus the forecast: $v_t = m_t - E_{t-1}m_t$. This is **unanticipated** policy. Same rule as before
+(π₁ = 0.5, π₂ = −2), same last quarter (mₜ₋₁ = 4, zₜ₋₁ = −1), so the anticipated part is 4. Money actually comes in at mₜ = 5.
+
+[Type the surprise vₜ.]{.task}
+
+```{ojs}
+numberBox("g1-surp", 1, 0.01, {
+  hints: [[(x) => Math.abs(x + 1) < 0.01, "That's forecast minus actual. The surprise is actual minus forecast: 5 − 4."],
+          [(x) => Math.abs(x - 5) < 0.01, "5 is all of mₜ. Subtract what was anticipated, 4."]],
+  hint: "vₜ = mₜ − Eₜ₋₁mₜ = 5 − 4.",
+  explain: "5 − 4 = <b>1</b>.",
+  ok: "vₜ = 1: one point more money than the rule said."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-taylor"}
+### The Taylor rule
+
+Slide 14 says the anticipated part is "similar to a Taylor rule". Most central banks set an interest rate; Taylor's rule for it
+[@mankiw2013, ch. 15, p. 435]:
+
+$$i = \pi + 2 + 0.5(\pi - 2) + 0.5\,\text{gap}$$
+
+Here π **is** inflation, and the gap is how far GDP is above its natural level, in %. Inflation is 4% and the gap is +1%.
+
+[Type the rate the rule gives, in %.]{.task}
+
+```{ojs}
+numberBox("g1-taylor", 7.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 6.5) < 0.01, "Check 0.5(π − 2) = 0.5 × (4 − 2) = 1, and 0.5 × gap = 0.5 × 1 = 0.5. Add all four terms."],
+          [(x) => Math.abs(x - 7) < 0.01, "You have 4 + 2 + 1: add the gap term too, 0.5 × 1 = 0.5."],
+          [(x) => Math.abs(x - 6) < 0.01, "You have π + 2. Add 0.5(π − 2) = 1 and 0.5 × gap = 0.5."]],
+  hint: "i = 4 + 2 + 0.5 × (4 − 2) + 0.5 × 1.",
+  explain: "4 + 2 + 1 + 0.5 = <b>7.5</b>%.",
+  ok: "7.5%: anyone with the inflation and gap data can compute it."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-tsurp"}
+### Rule part and surprise, with a rate
+
+Earlier: Taylor's rule gives **7.5%** (inflation 4%, gap +1%). The central bank actually sets the rate at **7%**.
+
+[Which part of the 7% is the surprise?]{.task}
+
+```{ojs}
+choice("g1-tsurp", [
+  {label: "All of it: nobody knew the decision before the meeting", msg: "People could compute the rule's 7.5% from published data: that part was anticipated. Only the gap from the rule is a surprise."},
+  {label: "−0.5 point: the rate minus what the rule said", ok: true, msg: "Yes: 7 − 7.5 = −0.5, like vₜ = mₜ − Eₜ₋₁mₜ."},
+  {label: "7.5%: the rule's value", msg: "The rule's value is the anticipated part. The surprise is what differs from it: 7 − 7.5."}
+], {explain: "<b>7 − 7.5 = −0.5</b>: the surprise is the departure from the rule."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-real"}
+### The real wage
+
+Slide 14's channel: $\uparrow M \Rightarrow \uparrow P \Rightarrow \downarrow W/P \Rightarrow \uparrow L^D \Rightarrow \uparrow Y$. The **real wage** W/P is the nominal wage W measured in goods
+[@mankiw2013, ch. 3, p. 55]. Illustrative bakery: bread costs P = $3 a loaf and the wage is W = $24 an hour.
+
+[Type the real wage, in loaves per hour.]{.task}
+
+```{ojs}
+numberBox("g1-real", 8, 0.01, {
+  hints: [[(x) => Math.abs(x - 72) < 0.01, "72 is W × P. The real wage divides: W/P = 24/3."],
+          [(x) => Math.abs(x - 0.125) < 0.01, "That's P/W. The real wage is W/P = 24/3."]],
+  hint: "W/P = 24/3.",
+  explain: "24/3 = <b>8</b> loaves.",
+  ok: "8 loaves an hour: what the wage buys in bread."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-hire"}
+### How many hours does the bakery hire?
+
+A firm hires until the **marginal product of labour** (MPL, the extra output of one more unit of labour) equals the real wage:
+MPL = W/P [@mankiw2013, ch. 3, p. 55]. Illustrative: output Y = 20L − L², so MPL = dY/dL = 20 − 2L (L in hundreds of hours).
+Earlier: the real wage is **8** loaves.
+
+[Type the labour L the bakery hires.]{.task}
+
+```{ojs}
+numberBox("g1-hire", 6, 0.01, {
+  hints: [[(x) => Math.abs(x - 12) < 0.01, "12 is the MPL at L = 4. Solve 20 − 2L = 8: 2L = 12, so L = 12/2."],
+          [(x) => Math.abs(x - 14) < 0.01, "Solve 20 − 2L = 8 step by step: 2L = 20 − 8 = 12, then L = 6."]],
+  hint: "Set 20 − 2L = 8 and solve for L.",
+  explain: "20 − 2L = 8 → 2L = 12 → L = <b>6</b>. Output Y = 120 − 36 = 84 loaves.",
+  ok: "L = 6, and output is 20 × 6 − 36 = 84 loaves."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-surpw"}
+### A surprise: prices rise, the wage doesn't
+
+The wage was set at the start of the quarter as 8 loaves × the expected price: W = 8 × $3 = $24. Then money rises 20% **unexpectedly**
+and bread rises in step, from $3 to **$3.60**. The wage stays at $24.
+
+[Type the new real wage W/P, in loaves (two decimals).]{.task}
+
+```{ojs}
+numberBox("g1-surpw", 6.67, 0.02, {
+  hints: [[(x) => Math.abs(x - 8) < 0.02, "8 is the old real wage. The price is now $3.60: 24/3.6."],
+          [(x) => Math.abs(x - 6.4) < 0.02, "That's 8 × 0.8. Divide the wage by the new price: 24/3.6."]],
+  hint: "W/P = 24/3.6.",
+  explain: "24/3.6 = <b>6.67</b> loaves.",
+  ok: "6.67 loaves: the surprise cut the real wage."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-hire2"}
+### More hours
+
+Earlier: MPL = 20 − 2L, and the bakery hires where MPL = W/P. The surprise cut the real wage from 8 to **6.67** loaves.
+
+[Type the new labour L (two decimals).]{.task}
+
+```{ojs}
+numberBox("g1-hire2", 6.67, 0.02, {
+  hints: [[(x) => Math.abs(x - 6) < 0.02, "6 was the labour at a real wage of 8. Solve 20 − 2L = 6.67."],
+          [(x) => Math.abs(x - 13.33) < 0.02, "13.33 is 2L. Divide by 2."]],
+  hint: "20 − 2L = 6.67 → 2L = 13.33 → L = ?",
+  explain: "2L = 20 − 6.67 = 13.33, so L = <b>6.67</b>. Output 20 × 6.67 − 6.67² ≈ 88.9 loaves, up from 84.",
+  ok: "L ≈ 6.67: hiring rises from 6, output from 84 to about 88.9."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-antic"}
+### The same money, anticipated
+
+Same 20% more money, but now **everyone expected it**: the wage was set as 8 × $3.60 = $28.80. Bread rises to $3.60.
+Earlier: MPL = 20 − 2L; before the rise, L = 6 and Y = 84.
+
+[What happens to hiring and output?]{.task}
+
+```{ojs}
+choice("g1-antic", [
+  {label: "They rise as in the surprise case: L ≈ 6.67", msg: "Compute the real wage first: 28.80/3.60. Is it below 8?"},
+  {label: "Nothing changes: W/P = 28.80/3.60 = 8, so L = 6 and Y = 84", ok: true, msg: "Yes: W and P rise together, the real wage stays at 8. The same money moves output only as a surprise."},
+  {label: "They fall: the wage went up", msg: "The wage rose, but so did the price, by the same 20%. The real wage is 28.80/3.60."}
+], {explain: "<b>No change</b>: W/P = 28.80/3.60 = 8, as planned."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-share"}
+### Half expected
+
+Same bakery (MPL = 20 − 2L, planned real wage 8, bread $3 → $3.60). If people expected a **share** of the rise, they expected a price
+between $3 and $3.60 and set W = 8 × (expected price).
+
+```{ojs}
+sliderGate("g1-share", {label: "Share expected (%)", min: 0, max: 100, step: 25, value: 0, digits: 0,
+  readout: (s) => { const pe = 3 * (1 + s / 100 * 0.2), w = 8 * pe / 3.6, L = (20 - w) / 2;
+    return `expected price $${pe.toFixed(2)} · wage $${(8 * pe).toFixed(2)} · W/P = ${w.toFixed(2)} · labour L = <b>${L.toFixed(2)}</b>`; },
+  plot: (s) => { const pe = 3 * (1 + s / 100 * 0.2), w = 8 * pe / 3.6, L = (20 - w) / 2;
+    return Plot.plot({width: 380, height: 220, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "labour L", domain: [0, 10]}, y: {label: "loaves", domain: [0, 20]},
+      marks: [Plot.line([[0, 20], [10, 0]], {stroke: "#4c6ef5", strokeWidth: 2.5}),
+              Plot.ruleY([8], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+              Plot.ruleY([w], {stroke: "#e8590c", strokeWidth: 2}),
+              Plot.dot([[L, w]], {fill: "#e8590c", r: 6})]}); },
+  test: (s) => Math.abs(s - 50) < 1e-9,
+  hint: (s) => ((20 - 8 * 3 * (1 + s / 100 * 0.2) / 3.6) / 2 > 6.34 ? "Labour is above 6.33: people expected too little. Raise the share." : "Labour is below 6.33: lower the share."),
+  ok: "50%: expected price $3.30, wage $26.40, W/P = 7.33, L = 6.33. Only the unexpected half lowers the real wage."})
+```
+<small>Blue: labour demand, MPL = 20 − 2L. Dashed: the planned real wage, 8. Orange: the real wage after the rise.</small>
+
+[Move the slider until labour L is 6.33.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-sras"}
+### The same idea in topic 1.2's model
+
+Topic 1.2's sticky-price model, in log points: demand p + x = m and supply p = Ep + λx, with λ = 2/3 (p prices, x output gap, Ep the
+price level firms expected). Here money rises by m = 6, and firms expected no change, **Ep = 0**.
+
+[Type the output gap x.]{.task}
+
+```{ojs}
+numberBox("g1-sras", 3.6, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "That gives output everything. Supply puts p = (2/3)x into demand: (2/3)x + x = 6."],
+          [(x) => Math.abs(x - 2.4) < 0.01, "2.4 is p, the price part. The question asks for x."],
+          [(x) => Math.abs(x - 4) < 0.01, "6 × (2/3) = 4 is not it. Solve (5/3)x = 6: x = 6 × 3/5."]],
+  hint: "(2/3)x + x = 6, so (5/3)x = 6 and x = 6 × 3/5.",
+  explain: "x = 18/5 = <b>3.6</b>, p = 2.4.",
+  ok: "x = 3.6, p = 2.4: as a surprise the money splits between output and prices."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sras2"}
+### Now anticipated
+
+Same model: p + x = 6 and p = Ep + (2/3)x. Earlier, with Ep = 0, the gap was 3.6. Now firms **expected** the rise: **Ep = 6**.
+
+[Type the output gap x.]{.task}
+
+```{ojs}
+numberBox("g1-sras2", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 3.6) < 0.01, "3.6 was the surprise case. With Ep = 6: 6 + (2/3)x + x = 6."],
+          [(x) => Math.abs(x - 6) < 0.01, "6 is p, the price level. Solve 6 + (5/3)x = 6 for x."]],
+  hint: "6 + (5/3)x = 6, so (5/3)x = 0.",
+  explain: "(5/3)x = 0, so x = <b>0</b> and p = 6.",
+  ok: "x = 0, p = 6: expected, the same money is all inflation."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-farmer"}
+### Lucas: mistaking prices
+
+Lucas reached the same result with all prices free, from imperfect information. A farmer sees the price of her own crop but not all other
+prices. When her price rises she must guess: is her crop dearer than other goods, or are all prices rising
+[@mankiw2013, ch. 14, pp. 401–402]? The result: Y = Ȳ + α(P − EP), α > 0.
+
+[Why does she produce more after an unexpected rise in all prices?]{.task}
+
+```{ojs}
+choice("g1-farmer", [
+  {label: "She reads part of it as a rise in her crop's relative price, so working harder seems worth it", ok: true, msg: "Yes: everyone makes the same mistake at once, so output rises until people see that all prices went up."},
+  {label: "Her real wage fell because her wage was fixed", msg: "That's the bakery story. In Lucas's version prices are free; the mistake is about relative prices."},
+  {label: "She expected it and planned for it", msg: "If she had expected it, she would read it as a general rise and produce no more. It works only as a surprise."}
+], {explain: "<b>Mistaken relative price</b>: only the unexpected part of P, P − EP, moves output."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-banks"}
+### Two central banks, same surprises
+
+In a Lucas world, the output gap depends only on the surprise: here, illustratively, xₜ = vₜ. Bank A leans against bad news
+(π₂ = −1); bank B ignores the news (π₂ = 0). Both face the same surprises:
+
+```{ojs}
+dataTable(["quarter", "1", "2", "3", "4"], [["surprise vₜ", 2, 0, -1, 1], ["money, bank A", 3, 2, -2, 0], ["money, bank B", 3, 1.5, -0.25, 0.88]])
+```
+<small>Illustrative. Both start at m₀ = 2 with π₁ = 0.5; bank A's news zₜ₋₁ = 0, −0.5, 2, 0. The money paths differ only through the rules (the anticipated part).</small>
+
+[Which bank's economy has the more stable output gap?]{.task}
+
+```{ojs}
+choice("g1-banks", [
+  {label: "Bank A: it reacts to bad news", msg: "Bank A's reactions are in its rule, so people anticipate them. The gap is xₜ = vₜ = 2, 0, −1, 1 in both economies."},
+  {label: "Bank B: its money moves less", msg: "Money moving less does not matter here: only the surprise does. The gap is 2, 0, −1, 1 in both economies."},
+  {label: "Neither: the gap is 2, 0, −1, 1 in both", ok: true, msg: "Yes: different rules, same surprises, same output. A known rule cannot stabilise output: slide 14's 'policy is ineffective'."}
+], {explain: "<b>Same gap in both</b>: xₜ = vₜ = 2, 0, −1, 1."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: anticipated or surprise?
+
+A narrated clip (3:54) works through the same ideas with the note's numbers: a rule with π₁ = 0.5 and π₂ = −1, and a bakery with
+MPL = 16 − 2L and a planned real wage of 10 loaves.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t14-surprise-poster.jpg" src="../../../media/t14-surprise.mp4">
+Your browser cannot play this video. Narrated clip (3:54), illustrative numbers. Transcript, step by step: (1) Puzzle: two bakeries, the same 25% more money. In world A (nobody expected it) output rises from 39 to 48 loaves; in world B (everyone expected it) it stays at 39. Why should expecting it matter? (2) Slide 14's rule (Walsh eq. 1.4): mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ: carry-over of last quarter's money, a response to last quarter's news z, and a surprise v. Careful: π₁ and π₂ are the rule's coefficients, not inflation. (3) Anyone who knows the rule and last quarter's numbers can compute the first two terms: the anticipated part, Eₜ₋₁mₜ = π₁mₜ₋₁ + π₂zₜ₋₁. What is left is the surprise, vₜ = mₜ − Eₜ₋₁mₜ. (4) Take π₁ = 0.5 and π₂ = −1 (bad news brings more money). In quarter 2, last quarter's money was 2 and the news −2, so the rule says 0.5 × 2 − (−2) = 1 + 2 = 3. The anticipated column: 1, 3, 2, 1, −2. (5) Money actually came in at 2, so the surprise is 2 − 3 = −1. Row by row the surprises are 1, −1, 2, −1, 0 (money 2, 2, 4, 0, −2). (6) A bakery: bread costs $2 and the wage is $20 an hour, so the real wage is W/P = 10 loaves. The bakery hires until the marginal product of labour equals the real wage: MPL = 16 − 2L = 10, so L = 3 and output Y = 16L − L² = 39 loaves. (7) The wage was set at the start of the quarter for the expected price, $2 (W = 10 × Pᵉ). Money rises 25% by surprise and bread goes to $2.50. The wage is stuck at $20, so the real wage falls to 20/2.5 = 8 loaves. (8) Pause and predict: at a real wage of 8 loaves, how much labour does the bakery hire? (9) 16 − 2L = 8 gives L = 4, and output 48. Slide 14's chain: ↑M ⇒ ↑P ⇒ ↓W/P ⇒ ↑L ⇒ ↑Y. (10) Tempting: more money always raises output? Suppose everyone expected it: the wage is set at 10 × $2.50 = $25, and 25/2.5 = 10 loaves, as planned. The bakery hires 3, and output stays at 39. (11) Lucas got the same result with free prices: a farmer who did not expect prices to rise mistakes the general rise for a better price for her crop and produces more. Output moves only with the price surprise: Y = Ȳ + α(P − EP) (Mankiw ch. 14, p. 402). In topic 1.2's model (p + x = 5, p = Ep + (2/3)x), 5% more money gave a gap of 3 as a surprise (Ep = 0) and 0 when expected (Ep = 5). (12) Two rules: bank A leans against bad news (π₂ = −1), bank B ignores it (π₂ = 0). Their money differs (A: 2, 2, 4, 0, −2; B: 2, 0, 2, 0, 0), but with the same surprises and xₜ = vₜ the output gap is the same: 1, −1, 2, −1, 0. In a Lucas world a known rule cannot stabilise output (slide 14). (13) Now you can split money into the anticipated part and the surprise, and say why, in Lucas's world, only the surprise moves output. Next: can a central bank design its rule from a regression?
+</video>
+
+[After the clip: with the surprise (bread $2 → $2.50, wage stuck at $20), how many units of labour does the clip's bakery hire?]{.task}
+
+```{ojs}
+numberBox("g1-watch", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "3 is the labour before the rise (real wage 10). With the surprise, W/P = 20/2.5 = 8: solve 16 − 2L = 8."],
+          [(x) => Math.abs(x - 8) < 0.01, "8 is the real wage. Labour solves 16 − 2L = 8."],
+          [(x) => Math.abs(x - 48) < 0.01, "48 is the output. The question asks for labour L."],
+          [(x) => Math.abs(x - 6.67) < 0.02, "6.67 is this lab's bakery. The clip's bakery has MPL = 16 − 2L."]],
+  hint: "In the clip: W/P = 20/2.5 = 8 and MPL = 16 − 2L.",
+  explain: "16 − 2L = 8 → L = <b>4</b>; output 64 − 16 = 48, up from 39.",
+  ok: "L = 4 and output 48 (from 39); anticipated, it stays at 3 and 39."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Expected value: E[Y] = Σ yⱼ f(yⱼ), a probability-weighted average (1, 3, 5 with 0.25, 0.5, 0.25 → 3). Eₜ₋₁mₜ: the forecast at the end of t − 1 with all information, the rule included.",
+  "The rule mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ (π₁, π₂ are coefficients, not inflation): anticipated part Eₜ₋₁mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ (4), surprise vₜ = mₜ − Eₜ₋₁mₜ (5 − 4 = 1). A Taylor rule is the interest-rate version.",
+  "Wages set in advance: a surprise price rise lowers W/P (8 → 6.67), firms hire until MPL = W/P (6 → 6.67). Anticipated, W and P rise together: nothing changes.",
+  "Lucas: suppliers mistake a general price rise for a relative one; Y = Ȳ + α(P − EP). In 1.2's model, m = 6: gap 3.6 as a surprise, 0 when expected.",
+  "In a Lucas world a known rule does not stabilise output: two rules with the same surprises give the same output gap."])
+```
+::::
+
+:::::::::
