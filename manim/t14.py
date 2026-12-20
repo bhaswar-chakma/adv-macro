@@ -225,7 +225,7 @@ class Surprise(Lesson):
             ct.cells[r][0].scale(0.9).align_to(ct.cells[0][0].get_center() + LEFT * 1.1, LEFT)
         for r in (2, 3):
             ct.cells[r][0].set_opacity(0)
-        rulec = self.card("rules", VGroup(M(r"\text{MPL} = W/P", size=34), M(r"W = 10 \times P^e", size=34)).arrange(DOWN, buff=0.15, aligned_edge=LEFT))
+        rulec = self.card("rules", VGroup(M(r"\text{MPL} = W/P", size=34), M(r"W = 10 \times P^e", size=34)).arrange(DOWN, buff=0.4, aligned_edge=LEFT))
         rulec.move_to(np.array([3.4, -2.35, 0]))
 
         def fill(r, c, tex, color=INK):
@@ -240,7 +240,7 @@ class Surprise(Lesson):
         self.until("costs"); fill(1, 1, "2"); p0 = fill(1, 2, "2"); self.point(p0)
         self.until("twenty", 1); w0 = fill(1, 3, "20"); self.point(w0)
         self.until("ten", 1); r0 = fill(1, 4, "10", OK); self.point(r0, inputs=(w0, p0))
-        self.until("marginal"); self.play(FadeIn(rulec), run_time=0.4); self.point(rulec[1][1][0])
+        self.until("marginal"); self.play(FadeIn(rulec), run_time=0.4); self.point(rulec[1][1][0], buff=0.08)
         wline = DashedLine(ax.c2p(0, 10), ax.c2p(8, 10), color=SOFT, stroke_width=3)
         dot = Dot(ax.c2p(3, 10), radius=0.11, color=WARM)
         self.until("Sixteen"); self.unpoint(); self.play(Create(wline), run_time=0.5); self.play(FadeIn(dot), run_time=0.3)
@@ -302,7 +302,7 @@ class Surprise(Lesson):
         # ---- 11. Lucas ----
         self.unpoint()
         self.play(*self.step(11), *self.clear_but(), run_time=0.5)
-        lucas = M("Y", "=", r"\bar Y", "+", r"\alpha", "(P - EP)", size=60).move_to(UP * 1.55)
+        lucas = M("Y", "=", r"\bar Y", "+", r"\alpha \,", "(P - EP)", size=60).move_to(UP * 1.55)
         lsrc = T("imperfect information: Lucas (Mankiw ch. 14, p. 402)", 22, SOFT).next_to(lucas, DOWN, buff=0.25)
         farmer = T("A farmer mistakes a general price rise for a better price for her crop.", 28).next_to(lsrc, DOWN, buff=0.4)
         rec = self.card("from topic 1.2: p + x = 5,  p = Ep + (2/3)x",
@@ -310,7 +310,7 @@ class Surprise(Lesson):
         rec.move_to(DOWN * 2.15)
         self.until("Lucas"); self.play(Write(lucas), FadeIn(lsrc), run_time=0.9)
         self.until("farmer"); self.play(FadeIn(farmer), run_time=0.4)
-        self.until("surprise"); self.point(lucas[5])
+        self.until("surprise"); self.point(lucas[5], buff=0.08)
         self.until("model"); self.unpoint(); self.play(FadeIn(rec), run_time=0.4)
         self.until("three"); self.point(rec[1][1][0])
         self.until("zero"); self.point(rec[1][1][1])
