@@ -1674,17 +1674,24 @@ choice("g6-lend", [
 :::: {.screen lesson="6" gate="g6-same"}
 ### The same F
 
-Stories A and B give the **same table** (last screen: $m_{t-1} = y_t$ in both). In lesson 4, this table gave $\hat b_1 = 0$, $\hat a_1 = 1$
-and SSE 26.67 → 0: money's past forecasts output perfectly.
+Story B written one quarter earlier is $m_{t-1} = y_t$ (last screen), so it gives **this same table** as story A:
 
-[In story B, where output is the cause, what is money's coefficient a₁-hat?]{.task}
+```{ojs}
+dataTable(["t", "yₜ", "mₜ₋₁"], [[1, -2, -2], [2, 0, 0], [3, 2, 2], [4, 4, 4], [5, 2, 2], [6, 0, 0], [7, -2, -2], [8, -4, -4]])
+```
+
+Lesson 4 fitted $y_t = b_1 y_{t-1} + a_1 m_{t-1}$ to this table. Its sums gave the normal equations
+
+$$\begin{aligned} 32 &= 48\, b_1 + 32\, a_1\\ 48 &= 32\, b_1 + 48\, a_1 \end{aligned}$$
+
+[In story B, where output is the cause, what is money's coefficient a₁-hat? (Try b₁ = 0 in the first equation.)]{.task}
 
 ```{ojs}
 numberBox("g6-same", 1, 0.01, {
-  hints: [[(x) => Math.abs(x - 0) < 0.01, "The regression only sees the numbers, and they are the same as story A's: a₁-hat = 1."],
-          [(x) => Math.abs(x - 0.67) < 0.01, "0.67 is the restricted b₁-hat. With money in, lesson 4 found a₁-hat = 1."]],
-  hint: "Same table, same regression: lesson 4's a₁-hat.",
-  explain: "<b>1</b>, as in story A.",
+  hints: [[(x) => Math.abs(x - 0) < 0.01, "0 would mean money's past is useless. The regression only sees the numbers: with b₁ = 0, 32 = 32a₁."],
+          [(x) => Math.abs(x - 0.67) < 0.01, "0.67 is the restricted b₁-hat (money left out). With money in, b₁ = 0 gives 32 = 32a₁."]],
+  hint: "With b₁ = 0: 32 = 32 × a₁; check the second: 32 × 0 + 48 × 1 = 48.",
+  explain: "32 = 32a₁, so a₁-hat = <b>1</b> (and 48 = 48 ✓), as in story A.",
   ok: "a₁-hat = 1 and the SSE falls to 0, as in story A: money Granger-causes output although output is the cause. Banks' lending carries news about the future."})
 ```
 ::::
