@@ -520,26 +520,26 @@ Entry format (newest at the bottom):
 - Suggested fix: more padding and a small gap between the two lines of the rules panel; start the step 11 box after α. Needs a re-render (Tier 2 decides if worth it).
 - Tier 2: fixed (a471d59). Both overlaps confirmed on frames (box covered the W and Pᵉ; box cut α). Rules card line gap 0.15 → 0.4, thin space after α, pointer buff 0.08 on both; re-rendered, narrated, remuxed (poster 135 s, 3:54 unchanged); new frames at 100 s and 190 s clear; video check 0 failed.
 
-### R64 · 2026-12-20 · 1.4 note step 3.3 load · status: open
+### R64 · 2026-12-20 · 1.4 note step 3.3 load · status: fixed
 - Where: site/sergio/01-evidence/04-lucas.qmd, step 3.3 "Output under the rule" (about lines 708-812)
 - Suspicion: one reveal step carries too much: the substitution derivation (8 aligned lines), the 5-row rule table with a long-way check, the no-rule comparison table, a numq on variances and the simulation widget with its follow-up paragraph.
 - Evidence: counted on the page; every number in it recomputes correctly (34/5 = 6.8, 82/5 = 16.4, floor 10/5 = 2, numq 2), so this is load, not correctness. Compare R62 (step 2.2 split for the same reason).
 - Confidence: medium
 - Suggested fix: split into 3.3 output under the rule (derivation + rule table) and 3.4 compare and try other rules (no-rule table, numq, widget); renumber 3.4 to 3.5 and update the lecture-page links, checker STEPS, roadmap and in-brief pointers.
-- Tier 2: 
+- Tier 2: fixed (05bab92). Agreed, same pattern as R62: one Continue did two jobs (derive output under the rule, then compare rules). Split as suggested: 3.3 derivation + rule table + 6.8; new 3.4 "Compare: no rule, the floor, other rules" {#compare-rules} restates the estimates, news and 6.8, then the held-money table, floor, numq, widget; 3.4 → 3.5 (#no-theory kept). Updated §3 roadmap, Predict explain (3.1–3.4 / 3.5), clip caption 3.1–3.5, lecture links, checker STEPS 13. No glossary anchor pointed at #output-rule. Note 0 failed, links 0 bad.
 
-### R65 · 2026-12-20 · 1.4 note step 3.1 sentence about E[e²] · status: open
+### R65 · 2026-12-20 · 1.4 note step 3.1 sentence about E[e²] · status: fixed
 - Where: site/sergio/01-evidence/04-lucas.qmd, after @eq-aim-zero ("... the bottom row of the "average" column minus k²")
 - Suspicion: the phrase is hard to follow. The table's first row is k = 0 (average 1 = E[e²] directly); "bottom row minus k²" works only as 5 − 4 = 1 for k = 2 and sends the beginner to the wrong row.
 - Evidence: recomputed: k = 0 gives 1; k = 1 gives 2 − 1 = 1; k = 2 gives 5 − 4 = 1.
 - Confidence: medium
 - Suggested fix: "with e = ±1 it is 1: each row's average minus its k² gives 1 (top row: 1 − 0; bottom row: 5 − 4)".
-- Tier 2: 
+- Tier 2: fixed (05bab92). Confirmed: pointing at the bottom row only is misleading. Now "with e = ±1 it is 1, and every row of the table agrees (its average minus its k²: 1 − 0, 2 − 1, 5 − 4)".
 
-### R66 · 2026-12-20 · 1.4 lab g2-watch · status: open
+### R66 · 2026-12-20 · 1.4 lab g2-watch · status: fixed
 - Where: site/sergio/01-evidence/lab/04-lucas.qmd, screen g2-watch
 - Suspicion: the task (average squared miss of money held at 2) can be answered by reading the number 16.4 off the clip's own caption and step 11, so it tests attention, not understanding; the lab rules ask that a screen stand on its own and a clip screen's task is recall only.
 - Evidence: clip step 11 caption "Money held at 2 scores 16.4"; the note computes it in 3.3. The hints already walk through 0, −3, 1, 6, 6.
 - Confidence: low
 - Suggested fix: ask for a variation not shown in the clip, e.g. money held at 1 (misses z + 2z₋₁ + 0: recompute) or the floor with c₁ = 2; or accept as a recall check.
-- Tier 2: 
+- Tier 2: fixed (86dc72b). Confirmed, and worse than a readback: no earlier lesson-2 screen shows the held-money formula, so the screen did not stand on its own. Now the screen states the clip's 2 + zₜ + 2zₜ₋₁ → 16.4 and asks for money held at 1: 1 + zₜ + 2zₜ₋₁ = −1, −4, 0, 5, 5 → 67/5 = 13.4 (note the constant is 2 × 1 − 1 = 1, not 0 as the suggestion had). Hints for 16.4, 67, 12.4 (constant left out), 6.8. Lab 1280 full dot 271, 390 showme comma 267 checks 0 failed.
