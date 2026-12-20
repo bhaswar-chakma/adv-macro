@@ -673,3 +673,324 @@ class Rule(Lesson):
         self.until("assumes"); self.play(FadeIn(pay[2]), run_time=0.4)
         self.until("Next"); self.play(FadeIn(pay[3]), run_time=0.4)
         self.hold(0.8)
+
+
+class Equivalence(Lesson):
+    """C3 (note §4.1–4.5, lab lesson 3 Watch screen, lecture 1.4 clip 3). Illustrative.
+    World L (Walsh eq. 1.5): y = y0 + d0 v + d1 z + d2 z₋₁ + u with d0 = 2, d1 = 1, d2 = 0. Rule π₁ = 0.5, π₂ = −1:
+    v = m − π₁m₋₁ − π₂z₋₁ → eq. 1.6 y = y0 + d0 m − d0π₁ m₋₁ + d1 z + (d2 − d0π₂) z₋₁ + u; map a0 = 2, a1 = −1, c1 = 1, c2 = 2
+    (clip 2's estimates). Five quarters (m₋₁ 2,2,2,4,0; m 2,2,4,0,−2; z₋₁ 0,−2,−1,1,2; z −2,−1,1,2,0; v 1,−1,2,−1,0): K = L =
+    0, −3, 5, 0, 0. Rule 6.8 in both; money held at 2: K 16.4, L 2. Exam: A 1,1,−1,−1; v 1,−1,1,−1; m 2,0,0,−2; y 2,−2,2,−2
+    → Σmy 8, Σm² 8, slope 1. Sources: Walsh ch. 1 pp. 15–16; slide 15; 2018 exam Q1(c)."""
+    TITLE = "Two worlds, one regression"
+    REF = "1.4 c3"
+    STEPS = [
+        "Puzzle: could a world where the rule does nothing give the same regression?",
+        "World L (Walsh eq. 1.5): only the money surprise moves output.",
+        "The data show money, not surprises: v = m − π₁m₋₁ − π₂z₋₁.",
+        "Substitute the surprise into world L.",
+        "Multiply out and collect: Walsh's eq. 1.6. Money is back in.",
+        "Same form as eq. 1.3: read off each coefficient.",
+        "Pause: d₀ = 2, d₂ = 0, π₂ = −1. What c₂ will the regression find?",
+        "c₂ = 0 − 2 × (−1) = 2. All four match clip 2's estimates.",
+        "Five quarters: world K and world L give the same output, row by row.",
+        "Tempting: money is significant, so the rule works? Not so fast.",
+        "Same past, opposite advice: money held at 2 scores 16.4 in K, 2 in L.",
+        "Exam 2018 Q1(c): a significant m is no proof. Slope 8/8 = 1.",
+        "Now you can show why the data can't tell the two worlds apart.",
+    ]
+    SAY = [
+        "In the last clip, a regression found ay zero two, ay one minus one, see one one, and see two two. And the recipe said: "
+        "follow the rule. Here's the puzzle. Could a world where the rule does nothing at all give exactly the same regression?",
+        "Meet world L, Lucas's world: Walsh's equation one point five. Output depends on the money surprise, vee, on news this "
+        "quarter and last quarter, and on the shock. There's no money term at all, only the surprise. Say dee zero is two, "
+        "dee one is one, and dee two is zero.",
+        "But an econometrician can't see surprises. She sees money. The rule from clip one says what the surprise is: money, "
+        "minus the rule's part. That's pie one times last quarter's money, and pie two times last quarter's news.",
+        "So substitute. Wherever world L has vee, put money minus the rule's part.",
+        "Multiply out the bracket: dee zero times each term. Then collect the two terms in last quarter's news. That's Walsh's "
+        "equation one point six. Money is back in, this quarter and last quarter, even though only surprises matter.",
+        "Put it next to the regression from clip two. Same variables, same shock. So read off each coefficient. Ay zero is "
+        "dee zero. Ay one is minus dee zero pie one. See one is dee one. And see two is dee two, minus dee zero pie two.",
+        "Pause and predict. Dee zero is two, dee two is zero, and the rule's pie two is minus one. What see two will the "
+        "regression find? Three seconds.",
+        "See two is zero, minus two times minus one: two. And the rest: ay zero is two, ay one is minus two times a half, "
+        "minus one, and see one is one. Exactly the estimates from clip two.",
+        "Check it on the five quarters from clips one and two. World K computes output from money: two m, minus last m, plus "
+        "z, plus two times last z. World L uses only the surprise: two vee, plus z. Zero, minus three, five, zero, zero, in "
+        "both columns. Quarter three: eight minus two plus one minus two is five; two times two plus one is five.",
+        "Tempting conclusion: money's coefficients are clearly not zero, so systematic policy works. But world L produced "
+        "exactly those coefficients, with the same shock, you. Both equations fit the data equally well. Walsh calls them "
+        "observationally equivalent.",
+        "Does it matter which world is true? Yes. With the rule, both worlds score six point eight. Now hold money at two, "
+        "and everyone knows it. In world K the score jumps to sixteen point four. In world L every surprise is zero, so only "
+        "the news is left: two. The rule helps in world K, and hurts in world L.",
+        "The twenty eighteen exam asks: if money is significant, does anticipated policy matter? Write the surprise as money "
+        "minus its anticipated part, A. Money shows up with coefficient dee zero. Four quarters: the products add to eight, "
+        "the squares to eight, so the slope is one. Yet quarters one and three have opposite A, and the same output.",
+        "Now you can show why the data can't tell systematic policy from surprises: under one rule, both worlds give the same "
+        "numbers. And notice: in world L, ay one and see two contain the rule's pie one and pie two. Change the rule, and "
+        "they change. That's the Lucas critique: next.",
+    ]
+
+    def construct(self):
+        self.begin()
+        # ---- numbers (checked) ----
+        d0, d1, d2, p1, p2 = 2, 1, 0, 0.5, -1
+        a0, a1, c1, c2 = d0, -d0 * p1, d1, d2 - d0 * p2
+        assert (a0, a1, c1, c2) == (2, -1, 1, 2)
+        zs = [0, -2, -1, 1, 2, 0]
+        ms = [2, 2, 2, 4, 0, -2]
+        vs = [1, -1, 2, -1, 0]
+        yK = [a0 * ms[t] + a1 * ms[t - 1] + c1 * zs[t] + c2 * zs[t - 1] for t in range(1, 6)]
+        yL = [d0 * vs[t - 1] + d1 * zs[t] + d2 * zs[t - 1] for t in range(1, 6)]
+        assert yK == yL == [0, -3, 5, 0, 0]
+        for t in range(1, 6):
+            assert ms[t] == p1 * ms[t - 1] + p2 * zs[t - 1] + vs[t - 1]
+        assert sum(x * x for x in yK) / 5 == 6.8
+        assert sum((2 + zs[t] + 2 * zs[t - 1]) ** 2 for t in range(1, 6)) / 5 == 16.4
+        assert sum(zs[t] ** 2 for t in range(1, 6)) / 5 == 2
+        A, V = [1, 1, -1, -1], [1, -1, 1, -1]
+        mm = [a + b for a, b in zip(A, V)]
+        yy = [2 * b for b in V]
+        assert sum(a * b for a, b in zip(mm, yy)) == 8 and sum(a * a for a in mm) == 8
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        rec = self.card("from clip 2: the regression found",
+                        M(r"a_0 = 2,\ \ a_1 = -1,\ \ c_1 = 1,\ \ c_2 = 2", size=42, color=ACCENT)).move_to(UP * 1.3)
+        fol = M(r"\Rightarrow\ \text{follow the rule } \pi_1 = 0.5,\ \pi_2 = -1", size=40).move_to(DOWN * 0.3)
+        q1 = T("Could a world where the rule does nothing give the same regression?", 30, WARM).move_to(DOWN * 2.2)
+        self.until("regression"); self.play(FadeIn(rec), run_time=0.4); self.point(rec[1][1])
+        self.until("follow"); self.unpoint(); self.play(FadeIn(fol), run_time=0.4)
+        self.until("puzzle"); self.play(FadeIn(q1), run_time=0.4)
+        self.until("nothing"); self.point(q1)
+        self.hold()
+
+        # ---- 2. world L ----
+        self.unpoint()
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        WL = ["y_t", "=", "y_0", "+", "d_0 v_t", "+", "d_1 z_t", "+", "d_2 z_{t-1}", "+", "u_t"]
+        wl = M(*WL, size=56).move_to(UP * 1.0)
+        wsrc = T("world L: Walsh eq. 1.5 (slide 15)", 24, SOFT).next_to(wl, UP, buff=0.4)
+        nom = M(r"\text{no } m_t,\ \text{no } m_{t-1}\text{: only the surprise}", size=40, color=WARM).move_to(DOWN * 0.6)
+        dv = M(r"d_0 = 2,\quad d_1 = 1,\quad d_2 = 0", size=46, color=ACCENT).move_to(DOWN * 1.9)
+        dtag = T("illustrative", 22, SOFT).next_to(dv, DOWN, buff=0.25)
+        self.until("world"); self.play(Write(wl), FadeIn(wsrc), run_time=1.0)
+        self.until("surprise"); self.point(wl[4])
+        self.until("news"); self.point(wl[6])
+        self.until("last"); self.point(wl[8])
+        self.until("shock"); self.point(wl[10])
+        self.until("only"); self.play(FadeIn(nom), run_time=0.3); self.point(wl[4])
+        self.until("Say"); self.unpoint(); self.play(FadeIn(dv), FadeIn(dtag), run_time=0.5)
+        self.hold()
+
+        # ---- 3. the surprise in money terms ----
+        self.play(*self.step(3), FadeOut(nom), FadeOut(wsrc), FadeOut(dtag), run_time=0.4)
+        self.play(wl.animate.move_to(UP * 1.9), dv.animate.scale(0.8).move_to(np.array([0, -3.0, 0])), run_time=0.5)
+        rule = self.card("the rule (clip 1)", M(r"m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t", size=40)).move_to(np.array([-3.3, 0.1, 0]))
+        VV = ["v_t", "=", "m_t", "-", r"\pi_1 m_{t-1}", "-", r"\pi_2 z_{t-1}"]
+        vv = M(*VV, size=52).move_to(np.array([0, -1.8, 0]))
+        sees = T("the data: m, z, y", 28, SOFT).move_to(np.array([3.4, 0.1, 0]))
+        self.until("sees"); self.play(FadeIn(sees), run_time=0.3)
+        self.until("rule"); self.play(FadeIn(rule), run_time=0.4); self.point(rule[1][1])
+        self.until("minus"); self.unpoint(); self.play(Write(vv), run_time=0.9)
+        self.until("pie"); self.point(vv[4])
+        self.until("news"); self.point(vv[6])
+        self.hold()
+
+        # ---- 4. substitute ----
+        self.unpoint()
+        self.play(*self.step(4), FadeOut(rule), FadeOut(sees), run_time=0.4)
+        S1 = ["y_t", "=", "y_0", "+", "d_0", r"\big[", "m_t", "-", r"\pi_1 m_{t-1}", "-", r"\pi_2 z_{t-1}", r"\big]",
+              "+", "d_1 z_t", "+", "d_2 z_{t-1}", "+", "u_t"]
+        s1 = M(*S1, size=46).move_to(UP * 0.4)
+        if s1.width > 12.8:
+            s1.scale_to_fit_width(12.8)
+        self.until("substitute")
+        self.play(wl.animate.move_to(UP * 0.4), run_time=0.4)
+        brk = VGroup(*vv[2:7]).copy()
+        self.play(TransformMatchingTex(wl, s1), ReplacementTransform(brk, VGroup(*s1[6:11])), run_time=1.2)
+        self.until("money"); self.point(VGroup(*s1[5:12]), inputs=(VGroup(*vv[2:7]),))
+        self.hold()
+
+        # ---- 5. multiply out, collect ----
+        self.unpoint()
+        self.play(*self.step(5), FadeOut(vv), run_time=0.4)
+        S2 = ["y_t", "=", "y_0", "+", "d_0 m_t", "-", r"d_0\pi_1 m_{t-1}", "-", r"d_0\pi_2 z_{t-1}", "+", "d_1 z_t", "+",
+              "d_2 z_{t-1}", "+", "u_t"]
+        s2 = M(*S2, size=46).move_to(UP * 0.4)
+        if s2.width > 12.8:
+            s2.scale_to_fit_width(12.8)
+        S3 = ["y_t", "=", "y_0", "+", "d_0 m_t", "-", r"d_0\pi_1 m_{t-1}", "+", "d_1 z_t", "+", r"(d_2 - d_0\pi_2)\, z_{t-1}",
+              "+", "u_t"]
+        s3 = M(*S3, size=46).move_to(UP * 0.4)
+        if s3.width > 12.8:
+            s3.scale_to_fit_width(12.8)
+        self.until("Multiply"); self.play(TransformMatchingTex(s1, s2), run_time=1.2)
+        self.until("collect"); self.point(VGroup(s2[8], s2[12]))
+        self.unpoint(); self.play(TransformMatchingTex(s2, s3), run_time=1.2)
+        w16 = T("Walsh eq. 1.6", 24, SOFT).next_to(s3, DOWN, buff=0.4)
+        self.until("six"); self.play(FadeIn(w16), run_time=0.3); self.point(s3)
+        self.until("Money"); self.point(VGroup(s3[4], s3[6]))
+        self.hold()
+
+        # ---- 6. same form: the map ----
+        self.unpoint()
+        self.play(*self.step(6), FadeOut(w16), FadeOut(dv), run_time=0.4)
+        self.play(s3.animate.scale(0.9).move_to(UP * 2.0), run_time=0.5)
+        R13 = ["y_t", "=", "y_0", "+", "a_0 m_t", "+", "a_1 m_{t-1}", "+", "c_1 z_t", "+", "c_2 z_{t-1}", "+", "u_t"]
+        r13 = M(*R13, size=42).move_to(UP * 0.95)
+        r13.align_to(s3, LEFT)
+        rlab = T("clip 2 (eq. 1.3)", 20, SOFT).next_to(r13, RIGHT, buff=0.3)
+        mt = Table([[r"\text{eq. 1.3}", r"\text{world L gives}", r"\text{numbers}"],
+                    ["a_0", "", ""], ["a_1", "", ""], ["c_1", "", ""], ["c_2", "", ""]],
+                   widths=[1.8, 3.4, 3.6], row_h=0.62, size=38, head_size=30)
+        mt.shift(UP * (-0.1 - mt.cells[0][0].get_y()) + RIGHT * (0 - mt.get_x()))
+        for r in range(1, 5):
+            mt.cells[r][0].set_opacity(0)
+        self.until("Put"); self.play(FadeIn(r13), FadeIn(rlab), run_time=0.5)
+        self.until("variables"); self.point(VGroup(r13, s3))
+        self.until("shock"); self.point(VGroup(r13[12], s3[11]))
+        self.until("read"); self.unpoint(); self.play(FadeIn(mt), run_time=0.4)
+        gives = ["d_0", r"-d_0\pi_1", "d_1", r"d_2 - d_0\pi_2"]
+        src = [s3[4], s3[6], s3[8], s3[10]]
+        cues = [("Ay", 1), ("Ay", 2), ("See", 1), ("See", 2)]
+        for r in range(1, 5):
+            w, k = cues[r - 1]
+            self.until(w, k)
+            self.play(mt.cells[r][0].animate.set_opacity(1), run_time=0.2)
+            c = mt.make(r, 1, gives[r - 1], color=ACCENT)
+            self.play(FadeIn(c), run_time=0.3); mt.put(r, 1, c); self.add(c)
+            self.point(c, inputs=(src[r - 1],))
+        self.hold()
+
+        # ---- 7. pause ----
+        self.unpoint()
+        self.play(*self.step(7), FadeOut(r13), FadeOut(rlab), run_time=0.4)
+        vals = self.card("world L and the rule", M(r"d_0 = 2,\ d_1 = 1,\ d_2 = 0;\ \ \pi_1 = 0.5,\ \pi_2 = -1", size=34))
+        vals.move_to(np.array([-2.3, 0.95, 0]))
+        ask = M(r"c_2 = \ ?", size=40, color=WARM).move_to(mt.cells[4][2].get_center())
+        self.play(FadeIn(vals), run_time=0.4)
+        self.until("Dee"); self.point(vals[1][1])
+        self.until("What"); self.unpoint(); self.play(FadeIn(ask), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([6.0, -2.6, 0]))
+
+        # ---- 8. answer: the map's numbers ----
+        self.play(*self.step(8), FadeOut(ask), run_time=0.4)
+        nums = ["2", r"-2 \times 0.5 = -1", "1", r"0 - 2 \times (-1) = 2"]
+        cells = {}
+        for r, cue in ((4, ("See", 1)), (1, ("rest", 1)), (2, ("half", 1)), (3, ("See", 2))):
+            self.until(*cue)
+            c = mt.make(r, 2, nums[r - 1], color=WARM, size=34); self.play(FadeIn(c), run_time=0.3)
+            mt.put(r, 2, c); self.add(c); cells[r] = c
+            self.point(c, inputs=(mt.cells[r][1], vals[1][1]))
+        est = self.card("clip 2's estimates", M(r"2,\ -1,\ 1,\ 2", size=40, color=OK)).move_to(np.array([4.6, 0.95, 0]))
+        self.until("Exactly"); self.unpoint()
+        self.play(FadeIn(est), run_time=0.5)
+        self.point(mt.column(2, range(1, 5)), inputs=(est[1][1],))
+        self.hold()
+
+        # ---- 9. five quarters ----
+        self.unpoint()
+        self.play(*self.step(9), *self.clear_but(), run_time=0.4)
+        hdr = [["t", "m_{t-1}", "m_t", "z_{t-1}", "z_t", "v_t", r"\text{K}", r"\text{L}"]]
+        body = [[str(t), fmt(ms[t - 1]), fmt(ms[t]), fmt(zs[t - 1]), fmt(zs[t]), fmt(vs[t - 1]), "", ""] for t in range(1, 6)]
+        qt = Table(hdr + body, widths=[0.7, 1.3, 1.1, 1.3, 1.1, 1.1, 1.2, 1.2], row_h=0.6, size=34, head_size=30)
+        qt.shift(UP * (1.75 - qt.cells[0][0].get_y()) + RIGHT * (-1.2 - qt.get_x()))
+        fK = M(r"\text{K: } 2m_t - m_{t-1} + z_t + 2z_{t-1}", size=34, color=ACCENT).move_to(np.array([0, -2.0, 0]))
+        fL = M(r"\text{L: } 2v_t + z_t", size=34, color=WARM).move_to(np.array([0, -2.0, 0]))
+        VGroup(fK, fL).arrange(RIGHT, buff=0.8).move_to(np.array([-1.2, -2.0, 0]))
+        self.until("Check"); self.play(FadeIn(qt), run_time=0.5)
+        self.until("money"); self.play(FadeIn(fK), run_time=0.3); self.point(fK)
+        anims = []
+        for r in range(1, 6):
+            c = qt.make(r, 6, fmt(yK[r - 1]), color=ACCENT); anims.append(FadeIn(c)); qt.put(r, 6, c); self.add(c)
+        self.play(*anims, run_time=0.5)
+        self.until("surprise"); self.play(FadeIn(fL), run_time=0.3); self.point(fL)
+        anims = []
+        for r in range(1, 6):
+            c = qt.make(r, 7, fmt(yL[r - 1]), color=WARM); anims.append(FadeIn(c)); qt.put(r, 7, c); self.add(c)
+        self.play(*anims, run_time=0.5)
+        self.until("Zero"); self.point(VGroup(qt.column(6, range(1, 6)), qt.column(7, range(1, 6))))
+        r3 = M(r"t = 3:\quad 8 - 2 + 1 - 2 = 5, \qquad 2 \times 2 + 1 = 5", size=34).move_to(np.array([-1.2, -2.8, 0]))
+        self.until("three", 2); self.play(FadeIn(r3), run_time=0.4)
+        self.point(VGroup(qt.cells[3][6], qt.cells[3][7]), inputs=(qt.row(3),))
+        self.hold()
+
+        # ---- 10. tempting conclusion ----
+        self.unpoint()
+        self.play(*self.step(10), *self.clear_but(), run_time=0.4)
+        wrong = T("a₀, a₁ clearly not zero  ⇒  systematic policy works", 32).move_to(UP * 1.5)
+        x = Line(wrong.get_left(), wrong.get_right(), color=BAD, stroke_width=6)
+        why = M(r"\text{world L: } a_0 = d_0,\quad a_1 = -d_0\pi_1", size=42, color=ACCENT).move_to(UP * 0.2)
+        oe = self.card("observationally equivalent (Walsh p. 15)",
+                       M(r"\text{same variables, same error } u_t\text{: both fit the data equally well}", size=38)).move_to(DOWN * 1.7)
+        self.until("Tempting"); self.play(FadeIn(wrong), run_time=0.4)
+        self.until("But"); self.play(Create(x), run_time=0.4); self.play(FadeIn(why), run_time=0.4); self.point(why)
+        self.until("shock"); self.unpoint()
+        self.until("Both"); self.play(FadeIn(oe), run_time=0.4)
+        self.until("observationally"); self.point(oe)
+        self.hold()
+
+        # ---- 11. opposite advice ----
+        self.unpoint()
+        self.play(*self.step(11), *self.clear_but(), run_time=0.4)
+        at = Table([[r"\text{policy}", r"\text{world K}", r"\text{world L}"],
+                    [r"\text{the rule}", "", ""], [r"\text{money held at 2}", "", ""]],
+                   widths=[4.6, 2.6, 2.6], row_h=0.9, size=44, head_size=34)
+        at.shift(UP * (1.6 - at.cells[0][0].get_y()) + RIGHT * (0 - at.get_x()))
+        held = M(r"\text{L: } v_t = 2 - 2 = 0 \ \Rightarrow\ y_t - y_0 = z_t:\ -2, -1, 1, 2, 0", size=34, color=SOFT)
+        held.move_to(DOWN * 1.6)
+        self.play(FadeIn(at), run_time=0.4)
+        self.until("rule")
+        c1_ = at.make(1, 1, "6.8", color=INK); c2_ = at.make(1, 2, "6.8", color=INK)
+        self.play(FadeIn(c1_), FadeIn(c2_), run_time=0.3); at.put(1, 1, c1_); at.put(1, 2, c2_); self.add(c1_, c2_)
+        self.point(at.row(1))
+        self.until("hold"); self.point(at.cells[2][0])
+        self.until("K")
+        k_ = at.make(2, 1, "16.4", color=BAD); self.play(FadeIn(k_), run_time=0.3); at.put(2, 1, k_); self.add(k_); self.point(k_)
+        self.until("surprise"); self.unpoint(); self.play(FadeIn(held), run_time=0.4)
+        self.until("news")
+        l_ = at.make(2, 2, "2", color=OK); self.play(FadeIn(l_), run_time=0.3); at.put(2, 2, l_); self.add(l_)
+        self.point(l_, inputs=(held,))
+        self.until("helps"); self.point(VGroup(at.cells[1][1], at.cells[2][1]))
+        self.until("hurts"); self.point(VGroup(at.cells[1][2], at.cells[2][2]))
+        self.hold()
+
+        # ---- 12. exam ----
+        self.unpoint()
+        self.play(*self.step(12), *self.clear_but(), run_time=0.4)
+        P1 = M("y_t", "=", "y_0", "+", "d_0", "v_t", "+", "u_t", size=42).move_to(np.array([-3.2, 1.7, 0]))
+        P2 = M("y_t", "=", "y_0", "+", "d_0", "(m_t - A_t)", "+", "u_t", size=42).move_to(np.array([-3.2, 1.7, 0]))
+        P3 = M("y_t", "=", "y_0", "+", "d_0", "m_t", "-", "d_0 A_t", "+", "u_t", size=42).move_to(np.array([-3.2, 1.7, 0]))
+        Atag = M(r"A_t = E_{t-1} m_t", size=32, color=SOFT).next_to(P1, DOWN, buff=0.35)
+        et = Table([["t", "A_t", "v_t", "m_t", "y_t - y_0"]] + [[str(i + 1), fmt(A[i]), fmt(V[i]), fmt(mm[i]), fmt(yy[i])] for i in range(4)],
+                   widths=[0.6, 1.0, 1.0, 1.0, 1.7], row_h=0.58, size=32, head_size=28)
+        et.shift(UP * (1.9 - et.cells[0][0].get_y()) + RIGHT * (3.4 - et.get_x()))
+        sl = M(r"\text{slope} = \frac{\sum m_t (y_t - y_0)}{\sum m_t^2} = \frac{8}{8} = 1", size=38).move_to(np.array([-3.0, -1.4, 0]))
+        q = M(r"\text{exam 2018 Q1(c): } m_t \text{ significant} \Rightarrow \text{anticipated policy matters?}", size=32, color=SOFT).move_to(DOWN * 3.0)
+        self.play(FadeIn(q), FadeIn(P1), run_time=0.4)
+        self.until("anticipated", 2)
+        self.play(TransformMatchingTex(P1, P2), FadeIn(Atag), run_time=1.0)
+        self.until("coefficient"); self.play(TransformMatchingTex(P2, P3), run_time=1.0); self.point(VGroup(P3[4], P3[5]))
+        self.until("Four"); self.unpoint(); self.play(FadeIn(et), run_time=0.5)
+        self.until("products"); self.play(Write(sl), run_time=0.9)
+        self.until("one", 2); self.point(sl, inputs=(et.column(3, range(1, 5)), et.column(4, range(1, 5))))
+        self.until("opposite"); self.point(et.row(1), inputs=(et.row(3),))
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.unpoint()
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        pay = VGroup(
+            T("Now you can:", 32, SOFT),
+            T("show that a surprises-only world can give the same regression", 30),
+            M(r"a_1 = -d_0\pi_1,\qquad c_2 = d_2 - d_0\pi_2", size=46, color=WARM),
+            T("Next: change the rule and these change. The Lucas critique.", 30, ACCENT)).arrange(DOWN, buff=0.45)
+        pay.move_to(DOWN * 0.4)
+        self.play(FadeIn(pay[0]), FadeIn(pay[1]), run_time=0.6)
+        self.until("notice"); self.play(FadeIn(pay[2]), run_time=0.4); self.point(pay[2])
+        self.until("Lucas"); self.unpoint(); self.play(FadeIn(pay[3]), run_time=0.4)
+        self.hold(0.8)

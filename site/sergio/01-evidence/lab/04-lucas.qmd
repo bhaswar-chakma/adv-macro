@@ -14,7 +14,7 @@ Study order: [Lecture 1.4](../lecture/04-lucas.qmd) (the narrated clips), then t
 ```{ojs}
 import {initLab, choice, numberBox, unlock, dataTable} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
-import {ruleSim} from "../../../js/helpers.js"
+import {ruleSim, equivSim} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -733,6 +733,402 @@ recap(["Goal: a small average squared miss, E[(yₜ − y₀)²] (3, −1, 1, �
   "Recipe (Walsh eqs 1.3 → 1.4): set the foreseeable part a₀mₜ + a₁mₜ₋₁ + c₂zₜ₋₁ to zero: π₁ = −a₁/a₀, π₂ = −c₂/a₀ (a₀ = 4, a₁ = −2, c₂ = 2 → 0.5, −0.5; mₜ₋₁ = 3, zₜ₋₁ = −2 → mₜ = 2.5).",
   "Under the rule yₜ = y₀ + c₁zₜ + uₜ + a₀vₜ: history is offset; news, shock and control error remain (variance 1 + 0.5 + 16 × 0.125 = 3.5).",
   "No theory needed? Only if a₀, a₁, c₁, c₂ stay the same when the rule changes, which a Lucas world gives reason to doubt (section 4)."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Two worlds, one regression" gate="g3-predict"}
+### Predict first
+
+An economist estimates yₜ = y₀ + a₀mₜ + a₁mₜ₋₁ + c₁zₜ + c₂zₜ₋₁ + uₜ (Walsh eq. 1.3) and finds a₀ = 2 and a₁ = −1, both clearly
+different from zero: money this quarter and last quarter both seem to move output.
+
+[Does that prove that anticipated money, the rule's part, moves output?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "Yes: money's coefficients are significant, so all of money matters", msg: "That is the natural reading. This lesson builds a world where only surprises matter and the regression looks exactly the same."},
+  {label: "No: a world where only surprises move output can give the same coefficients", ok: true, msg: "That is Sargent's point (slide 15). This lesson shows how, step by step."},
+  {label: "No: money's coefficients can never be significant if only surprises matter", msg: "They can: this quarter's money contains this quarter's surprise. This lesson shows the coefficients a surprises-only world produces."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-worldL"}
+### World L: only surprises matter
+
+In a Lucas world, output "depends only on unpredicted movements in the money supply" [@walsh2017, ch. 1, p. 15]. Walsh's eq. 1.5
+(slide 15):
+
+$$
+\begin{aligned}
+y_t - y_0 &= d_0 v_t + d_1 z_t\\
+&\quad + d_2 z_{t-1} + u_t
+\end{aligned}
+$$
+
+vₜ is the money surprise (money minus what the rule said), zₜ the news, uₜ a shock. This lesson's illustrative world: d₀ = 3, d₁ = 1,
+d₂ = 1. One quarter: money came in at mₜ = 4, but the rule said 2.5; news zₜ = 1, last quarter's news zₜ₋₁ = −1; uₜ = 0.
+
+[Type yₜ − y₀.]{.task}
+
+```{ojs}
+numberBox("g3-worldL", 4.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 12) < 0.01, "12 uses all of money, 3 × 4. In world L only the surprise counts: vₜ = 4 − 2.5 = 1.5."],
+          [(x) => Math.abs(x - 5.5) < 0.01, "5.5 leaves out last quarter's news: d₂zₜ₋₁ = 1 × (−1) = −1."],
+          [(x) => Math.abs(x - 7.5) < 0.01, "7.5 uses the rule's part, 3 × 2.5. That part was anticipated: it moves prices, not output. Use the surprise, 1.5."]],
+  hint: "Surprise vₜ = 4 − 2.5 = 1.5. Then 3 × 1.5 + 1 × 1 + 1 × (−1).",
+  explain: "vₜ = 1.5; 3 × 1.5 + 1 − 1 = <b>4.5</b>.",
+  ok: "3 × 1.5 + 1 − 1 = 4.5. The anticipated 2.5 of money went into prices."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-missing"}
+### What world L leaves out
+
+Side by side:
+
+$$
+\begin{aligned}
+\text{K: } y_t - y_0 &= a_0 m_t + a_1 m_{t-1}\\
+&\quad + c_1 z_t + c_2 z_{t-1} + u_t\\
+\text{L: } y_t - y_0 &= d_0 v_t + d_1 z_t\\
+&\quad + d_2 z_{t-1} + u_t
+\end{aligned}
+$$
+
+World K is section 3's world: eq. 1.3 is the true structure, so money moves output whether or not it was expected.
+
+[Which terms does world L not have?]{.task}
+
+```{ojs}
+choice("g3-missing", [
+  {label: "mₜ and mₜ₋₁: money enters only through the surprise vₜ", ok: true, msg: "Yes. No money term at all, only the surprise. Yet the next screens show that a regression on money still finds a₀ and a₁."},
+  {label: "zₜ and zₜ₋₁: news plays no role", msg: "Both worlds have this quarter's and last quarter's news (d₁zₜ, d₂zₜ₋₁ in world L)."},
+  {label: "uₜ: world L has no shock", msg: "Both worlds have the same shock uₜ. That is what will make them fit equally well."}
+], {explain: "<b>mₜ and mₜ₋₁</b>."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-surprise"}
+### The surprise in money terms
+
+An econometrician sees money, not surprises. The rule mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ (Walsh eq. 1.4) says what the surprise is:
+
+$$
+v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}
+$$
+
+This lesson's rule: π₁ = 0.5, π₂ = −0.5 (rule coefficients, not inflation). Last quarter mₜ₋₁ = 2 and zₜ₋₁ = −2; this quarter mₜ = 3.
+
+[Type the surprise vₜ.]{.task}
+
+```{ojs}
+numberBox("g3-surprise", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "2 is the rule's part, 0.5 × 2 − 0.5 × (−2) = 1 + 1. The surprise is money minus that: 3 − 2."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 takes the rule's part as 1 − 1 = 0, dropping a sign: π₂zₜ₋₁ = (−0.5) × (−2) = +1. Rule's part 1 + 1 = 2, surprise 3 − 2."]],
+  hint: "Rule's part: 0.5 × 2 + (−0.5) × (−2) = 1 + 1 = 2. Surprise: 3 − 2.",
+  explain: "Rule's part 1 + 1 = 2; vₜ = 3 − 2 = <b>1</b>.",
+  ok: "vₜ = 3 − 2 = 1: the rule said 2 (weak news, so more money), money came in one point higher."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-expand"}
+### Substitute
+
+Put vₜ = mₜ − π₁mₜ₋₁ − π₂zₜ₋₁ into world L [@walsh2017, ch. 1, p. 15]:
+
+$$
+\begin{aligned}
+y_t - y_0 &= d_0\big[m_t\\
+&\qquad - \pi_1 m_{t-1}\\
+&\qquad - \pi_2 z_{t-1}\big]\\
+&\quad + d_1 z_t + d_2 z_{t-1}\\
+&\quad + u_t
+\end{aligned}
+$$
+
+[Multiply out the bracket. Which line is right?]{.task}
+
+```{ojs}
+choice("g3-expand", [
+  {label: "d₀mₜ − π₁mₜ₋₁ − π₂zₜ₋₁ + …", msg: "d₀ multiplies every term in the bracket, not just the first: −d₀π₁mₜ₋₁ − d₀π₂zₜ₋₁."},
+  {label: "d₀mₜ − d₀π₁mₜ₋₁ − d₀π₂zₜ₋₁ + d₁zₜ + d₂zₜ₋₁ + uₜ", ok: true, msg: "Yes: d₀ times each of the three terms. Now money appears, mₜ and mₜ₋₁, even though only surprises matter."},
+  {label: "d₀mₜ + d₀π₁mₜ₋₁ + d₀π₂zₜ₋₁ + …", msg: "The minus signs stay: the rule's part is subtracted from money to leave the surprise."}
+], {explain: "<b>d₀mₜ − d₀π₁mₜ₋₁ − d₀π₂zₜ₋₁ + d₁zₜ + d₂zₜ₋₁ + uₜ</b>."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-collect"}
+### Collect the news terms
+
+After multiplying out:
+
+$$
+\begin{aligned}
+y_t - y_0 &= d_0 m_t - d_0\pi_1 m_{t-1}\\
+&\quad - d_0\pi_2 z_{t-1} + d_1 z_t\\
+&\quad + d_2 z_{t-1} + u_t
+\end{aligned}
+$$
+
+Two terms contain last quarter's news zₜ₋₁.
+
+[What is the combined coefficient on zₜ₋₁?]{.task}
+
+```{ojs}
+choice("g3-collect", [
+  {label: "d₂ − d₀π₂", ok: true, msg: "Yes: −d₀π₂zₜ₋₁ + d₂zₜ₋₁ = (d₂ − d₀π₂)zₜ₋₁. That is Walsh's eq. 1.6, the same form as eq. 1.3."},
+  {label: "d₂ + d₀π₂", msg: "The term from the bracket is −d₀π₂zₜ₋₁: keep its minus sign. d₂ − d₀π₂."},
+  {label: "d₂ only", msg: "The bracket also gave −d₀π₂zₜ₋₁. Both terms multiply zₜ₋₁: d₂ − d₀π₂."}
+], {explain: "<b>d₂ − d₀π₂</b>."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-a1"}
+### The map, coefficient by coefficient
+
+World L, rewritten in money (Walsh eq. 1.6): yₜ − y₀ = d₀mₜ − d₀π₁mₜ₋₁ + d₁zₜ + (d₂ − d₀π₂)zₜ₋₁ + uₜ. It has exactly the form of
+eq. 1.3, so a regression would find a₀ = d₀, **a₁ = −d₀π₁**, c₁ = d₁, c₂ = d₂ − d₀π₂. This lesson: d₀ = 3, π₁ = 0.5.
+
+[Type the a₁ a regression would find in world L.]{.task}
+
+```{ojs}
+numberBox("g3-a1", -1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "+1.5 drops the minus sign: a₁ = −d₀π₁ = −3 × 0.5."],
+          [(x) => Math.abs(x + 0.5) < 0.01, "−0.5 is −π₁ alone. d₀ multiplies it: −3 × 0.5."]],
+  hint: "a₁ = −d₀π₁ = −3 × 0.5.",
+  explain: "−3 × 0.5 = <b>−1.5</b>.",
+  ok: "a₁ = −1.5: not an effect of last quarter's money, but the rule's carry-over subtracted to leave the surprise."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-c2"}
+### The coefficient on last quarter's news
+
+Same map: **c₂ = d₂ − d₀π₂** (and a₁ = −1.5, last screen). This lesson: d₀ = 3, d₂ = 1, rule π₂ = −0.5.
+
+[Type the c₂ a regression would find in world L.]{.task}
+
+```{ojs}
+numberBox("g3-c2", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x + 0.5) < 0.01, "−0.5 adds d₀π₂ instead of subtracting it: 1 − 3 × (−0.5) = 1 + 1.5."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "1.5 is −d₀π₂ alone. Add world L's own effect of last quarter's news, d₂ = 1."],
+          [(x) => Math.abs(x - 1) < 0.01, "1 is d₂ alone. The rule adds a piece: −d₀π₂ = −3 × (−0.5) = 1.5."]],
+  hint: "c₂ = 1 − 3 × (−0.5) = 1 + 1.5.",
+  explain: "1 + 1.5 = <b>2.5</b>.",
+  ok: "c₂ = 2.5: 1 from news itself, 1.5 from the rule (weak news brought anticipated money, which is taken out again)."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-equiv"}
+### Observationally equivalent
+
+World K (eq. 1.3) and world L rewritten (eq. 1.6) have the same variables and the same shock uₜ. With this lesson's numbers both read
+yₜ − y₀ = 3mₜ − 1.5mₜ₋₁ + zₜ + 2.5zₜ₋₁ + uₜ. Two models that imply the same pattern in the data are **observationally equivalent**: no
+amount of data from that period can tell them apart [@walsh2017, ch. 1, p. 15].
+
+[Why do the two fit the data exactly equally well?]{.task}
+
+```{ojs}
+choice("g3-equiv", [
+  {label: "Both have the same variables and the same error uₜ", ok: true, msg: "Walsh: \"the error term in both (1.3) and (1.6) is just uₜ; both equations fit the data equally well\" (ch. 1, p. 15)."},
+  {label: "World L has fewer variables, so it always fits worse", msg: "Rewritten in money, world L has the same four variables as world K, and the same error uₜ."},
+  {label: "By luck, in this sample", msg: "It is algebra, not luck: eq. 1.6 is world L written in money, so it holds in every quarter of every sample."}
+], {explain: "<b>Same variables, same error uₜ.</b>"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-same"}
+### One quarter, both worlds
+
+World K: yₜ − y₀ = 3mₜ − 1.5mₜ₋₁ + zₜ + 2.5zₜ₋₁ + uₜ. World L: yₜ − y₀ = 3vₜ + zₜ + zₜ₋₁ + uₜ. The quarter of the surprise screen:
+mₜ₋₁ = 2, zₜ₋₁ = −2, mₜ = 3, so vₜ = 1; news zₜ = 1; uₜ = 0.
+
+```{ojs}
+dataTable(["mₜ₋₁", "mₜ", "zₜ₋₁", "zₜ", "vₜ"], [[2, 3, -2, 1, 1]])
+```
+
+[Type world K's yₜ − y₀.]{.task}
+
+```{ojs}
+numberBox("g3-same", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 12) < 0.01, "12 makes 2.5 × (−2) positive. 9 − 3 + 1 − 5 = 2."],
+          [(x) => Math.abs(x - 5) < 0.01, "5 leaves out −1.5 × 2 = −3: 9 − 3 + 1 − 5."]],
+  hint: "3 × 3 − 1.5 × 2 + 1 × 1 + 2.5 × (−2) = 9 − 3 + 1 − 5.",
+  explain: "9 − 3 + 1 − 5 = <b>2</b>.",
+  ok: "World K: 2. World L: 3 × 1 + 1 + (−2) = 2. The same output, from two different stories."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-which"}
+### Which world made the data?
+
+Both worlds produce the same output in every quarter (last screen: 2 and 2). An econometrician regresses yₜ on mₜ, mₜ₋₁, zₜ and zₜ₋₁
+over many such quarters and finds 3, −1.5, 1 and 2.5.
+
+[Which world produced the data?]{.task}
+
+```{ojs}
+choice("g3-which", [
+  {label: "World K: the money coefficients are not zero", msg: "World L gives non-zero money coefficients too: a₀ = d₀ = 3, a₁ = −d₀π₁ = −1.5."},
+  {label: "She cannot tell: both worlds produce exactly these data", ok: true, msg: "Yes: observational equivalence. Data from one rule cannot separate them."},
+  {label: "World L: 2.5 on zₜ₋₁ is too big for news alone", msg: "World K could have c₂ = 2.5 as its own structure. Nothing in the data says which."}
+], {explain: "<b>She cannot tell.</b>"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-equivd0"}
+### When money does nothing at all
+
+Simulated world L, 200 quarters: yₜ − y₀ = d₀vₜ + zₜ + uₜ, with the note's rule π₁ = 0.5, π₂ = −1. The map says the regression on
+money finds a₀ = d₀ and a₁ = −d₀π₁ = −0.5d₀. Grey dots: world K with those coefficients; orange line: world L. Same shocks.
+
+```{ojs}
+sliderGate("g3-equivd0", {label: "d₀", min: 0, max: 3, step: 0.5, value: 2, digits: 1,
+  plot: (d) => { const s = equivSim(8, d, 0.5, -1); return Plot.plot({width: 520, height: 200, grid: true, style: {background: "transparent"},
+    x: {label: "quarter →"}, y: {label: "↑ y − y₀ (%)", domain: [-8, 8]},
+    marks: [Plot.ruleY([0]), Plot.line(s.yL.slice(0, 40).map((v, i) => [i + 1, v]), {stroke: "#e8590c", strokeWidth: 2}),
+            Plot.dot(s.yK.slice(0, 40).map((v, i) => [i + 1, v]), {fill: "#868e96", r: 2.5})]}); },
+  readout: (d) => { const s = equivSim(8, d, 0.5, -1), f = (x) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace("-", "−");
+    return `d₀ = ${d}: regression finds a₀ = <b>${f(s.est[0])}</b> (map ${f(s.map.a0)}), a₁ = <b>${f(s.est[1])}</b> (map ${f(s.map.a1)})`; },
+  test: (v) => Math.abs(v) < 0.01,
+  hint: (d) => "Money's coefficients are still clearly non-zero: surprises still move output. Lower d₀.",
+  ok: "At d₀ = 0 surprises do nothing, and the money coefficients fall to about 0. Any d₀ above 0 gives significant money coefficients, even though anticipated money never matters. Simulated data."})
+```
+
+[Move d₀ to the value at which the regression's money coefficients vanish.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-advice"}
+### Same past, opposite advice
+
+Now the bank stops its rule and holds money at **3** every quarter, and everyone knows it. World L: yₜ − y₀ = 3vₜ + zₜ + zₜ₋₁ + uₜ, with
+uₜ = 0. Money is exactly what people expected, so every surprise vₜ is 3 − 3 = 0. News over four quarters (illustrative), with z₀ = 0:
+
+```{ojs}
+dataTable(["quarter", "1", "2", "3", "4"], [["zₜ", 1, 2, -1, 0]])
+```
+
+[Type world L's average squared distance (yₜ − y₀)² over the four quarters.]{.task}
+
+```{ojs}
+numberBox("g3-advice", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 46.875) < 0.2, "46.875 is world K's answer: there money held at 3 adds 3 × 3 − 1.5 × 3 = 4.5 every quarter. In world L money matters only through vₜ = 0."],
+          [(x) => Math.abs(x - 12) < 0.01, "12 is the sum of the squares. Divide by the 4 quarters."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "1.5 uses zₜ alone. World L also has last quarter's news, d₂zₜ₋₁ = zₜ₋₁: 1 + 0, 2 + 1, −1 + 2, 0 − 1."]],
+  hint: "With vₜ = 0: yₜ − y₀ = zₜ + zₜ₋₁ = 1, 3, 1, −1. Square, add, divide by 4.",
+  explain: "1, 3, 1, −1 → squares 1, 9, 1, 1 → 12/4 = <b>3</b>.",
+  ok: "3, the news alone. In world K the same policy scores about 47 (it leaves 4.5 + zₜ + 2.5zₜ₋₁ in output). Same past data, opposite advice."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-helps"}
+### Does the rule help?
+
+The note's five quarters (rule π₁ = 0.5, π₂ = −1, with control errors): the rule scores 6.8 in **both** worlds, since they produce the
+same data. Money held at 2 (known) scores 16.4 in world K but 2 in world L [@lagoa2025, slide 15].
+
+```{ojs}
+dataTable(["policy", "world K", "world L"], [["the rule", 6.8, 6.8], ["money held at 2", 16.4, 2]])
+```
+
+[In which world does the rule improve on holding money steady?]{.task}
+
+```{ojs}
+choice("g3-helps", [
+  {label: "Only in world K: 6.8 against 16.4", ok: true, msg: "Yes. In world L the rule only adds its own control errors (6.8 against 2). Slide 15: the estimation may give \"the false impression\" that systematic policy is important."},
+  {label: "Only in world L: 6.8 against 2", msg: "In world L the rule scores 6.8 and holding money scores 2: the rule is worse there."},
+  {label: "In both: it scores 6.8 in both worlds", msg: "Same score with the rule, but compare with holding money: 16.4 in world K, 2 in world L."}
+], {explain: "<b>Only in world K.</b>"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-exam"}
+### The exam proof
+
+2018 exam, Q1(c), in short: if we estimate yₜ = y₀ + d₀mₜ + uₜ and mₜ comes out statistically significant, does that show that
+anticipated monetary policy affects output? Suppose the truth is yₜ = y₀ + d₀vₜ + uₜ (only surprises). Money is its anticipated part plus the
+surprise, mₜ = Eₜ₋₁mₜ + vₜ, so:
+
+$$
+\begin{aligned}
+y_t &= y_0 + d_0(m_t - E_{t-1}m_t)\\
+&\quad + u_t\\
+&= y_0 + d_0 m_t\\
+&\quad - d_0 E_{t-1}m_t + u_t
+\end{aligned}
+$$
+
+[Why does mₜ come out significant in this world?]{.task}
+
+```{ojs}
+choice("g3-exam", [
+  {label: "Because mₜ contains the surprise vₜ, which moves output", ok: true, msg: "Yes. The anticipated part inside d₀mₜ is cancelled by −d₀Eₜ₋₁mₜ. Significance cannot tell anticipated from unanticipated policy."},
+  {label: "Because anticipated money moves output after all", msg: "In this world it does not: +d₀Eₜ₋₁mₜ (inside d₀mₜ) and −d₀Eₜ₋₁mₜ cancel."},
+  {label: "It cannot: in this world the coefficient on mₜ is 0", msg: "mₜ = Eₜ₋₁mₜ + vₜ moves with vₜ, so a regression on mₜ picks up the surprise's effect."}
+], {explain: "<b>mₜ contains the surprise.</b>"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-slope"}
+### How big the slope is
+
+If the anticipated part A = Eₜ₋₁mₜ and the surprise v are unrelated, the regression of yₜ on mₜ alone finds the slope
+[@verbeek2017, app. B, pp. 461–462]
+
+$$
+\hat d_0 = \frac{d_0\, V\{v\}}{V\{A\} + V\{v\}}
+$$
+
+This lesson: d₀ = 3; the rule moves money a lot, V{A} = 2; surprises V{v} = 1 (illustrative).
+
+[Type the slope.]{.task}
+
+```{ojs}
+numberBox("g3-slope", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "1.5 leaves V{v} out of the denominator. All of money's spread counts: V{A} + V{v} = 2 + 1 = 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 is d₀, the slope if money were all surprise. Here only a third of money's spread is surprise: 3 × 1/3."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 puts V{A} in the numerator. The covariance of money with output comes only from v: d₀V{v} = 3."]],
+  hint: "3 × 1/(2 + 1).",
+  explain: "3 × 1/3 = <b>1</b>.",
+  ok: "Slope 1: clearly non-zero, yet anticipated money has no effect at all. Significance says surprises matter."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: two worlds, one regression
+
+A narrated clip (4:02) builds world L with the note's numbers, d₀ = 2, d₁ = 1, d₂ = 0, under the rule π₁ = 0.5, π₂ = −1, and finds that
+the regression returns a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2: section 3's estimates.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t14-equivalence-poster.jpg" src="../../../media/t14-equivalence.mp4">
+Your browser cannot play this video. Narrated clip (4:02), illustrative numbers. Transcript, step by step: (1) Puzzle: in clip 2 the regression found a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2, and the recipe said: follow the rule π₁ = 0.5, π₂ = −1. Could a world where the rule does nothing at all give exactly the same regression? (2) World L, Lucas's world (Walsh eq. 1.5, slide 15): yₜ = y₀ + d₀vₜ + d₁zₜ + d₂zₜ₋₁ + uₜ. Output depends on the money surprise v, on news this quarter and last quarter, and on the shock; no mₜ, no mₜ₋₁, only the surprise. Illustrative: d₀ = 2, d₁ = 1, d₂ = 0. (3) An econometrician sees money, not surprises. The rule of clip 1, mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ, says what the surprise is: vₜ = mₜ − π₁mₜ₋₁ − π₂zₜ₋₁. (4) Substitute: wherever world L has vₜ, put money minus the rule's part: yₜ = y₀ + d₀[mₜ − π₁mₜ₋₁ − π₂zₜ₋₁] + d₁zₜ + d₂zₜ₋₁ + uₜ. (5) Multiply out (d₀ times each term) and collect the two terms in zₜ₋₁: yₜ = y₀ + d₀mₜ − d₀π₁mₜ₋₁ + d₁zₜ + (d₂ − d₀π₂)zₜ₋₁ + uₜ, Walsh eq. 1.6. Money is back in, this quarter and last, even though only surprises matter. (6) Next to the regression of clip 2 (eq. 1.3, yₜ = y₀ + a₀mₜ + a₁mₜ₋₁ + c₁zₜ + c₂zₜ₋₁ + uₜ): same variables, same shock. Read off each coefficient: a₀ = d₀, a₁ = −d₀π₁, c₁ = d₁, c₂ = d₂ − d₀π₂. (7) Pause and predict: d₀ = 2, d₂ = 0, π₂ = −1. What c₂ will the regression find? (8) c₂ = 0 − 2 × (−1) = 2; a₀ = 2; a₁ = −2 × 0.5 = −1; c₁ = 1. Exactly clip 2's estimates: 2, −1, 1, 2. (9) The five quarters of clips 1 and 2 (mₜ₋₁ = 2, 2, 2, 4, 0; mₜ = 2, 2, 4, 0, −2; zₜ₋₁ = 0, −2, −1, 1, 2; zₜ = −2, −1, 1, 2, 0; vₜ = 1, −1, 2, −1, 0). World K computes output from money, 2mₜ − mₜ₋₁ + zₜ + 2zₜ₋₁; world L from the surprise, 2vₜ + zₜ. Both columns: 0, −3, 5, 0, 0. Quarter 3: 8 − 2 + 1 − 2 = 5 and 2 × 2 + 1 = 5. (10) Tempting: a₀ and a₁ are clearly not zero, so systematic policy works? No: world L produced exactly those coefficients (a₀ = d₀, a₁ = −d₀π₁), with the same shock uₜ. Both equations fit the data equally well: observationally equivalent (Walsh p. 15). (11) Same past, opposite advice. With the rule both worlds score 6.8 (average squared distance from y₀). Money held at 2, known to all: world K 16.4; in world L every surprise is vₜ = 2 − 2 = 0, so yₜ − y₀ = zₜ = −2, −1, 1, 2, 0 and the score is 2. The rule helps in world K and hurts in world L. (12) The 2018 exam, Q1(c): if mₜ is significant, does anticipated policy matter? With Aₜ = Eₜ₋₁mₜ, yₜ = y₀ + d₀vₜ + uₜ becomes yₜ = y₀ + d₀mₜ − d₀Aₜ + uₜ: money shows up with coefficient d₀. Four quarters (A = 1, 1, −1, −1; v = 1, −1, 1, −1; m = 2, 0, 0, −2; y − y₀ = 2, −2, 2, −2): the products add to 8, the squares to 8, slope 8/8 = 1. Yet quarters 1 and 3 have opposite A and the same output, 2. (13) Now you can show why the data cannot tell systematic policy from surprises: under one rule both worlds give the same numbers. In world L, a₁ = −d₀π₁ and c₂ = d₂ − d₀π₂ contain the rule's π₁ and π₂: change the rule and they change. Next: the Lucas critique.
+</video>
+
+In the clip a₁ = −d₀π₁ = −2 × 0.5 = −1. Suppose the clip's bank had carried over more money, π₁ = 0.8 (everything else the same).
+
+[What a₁ would the regression find in the clip's world L?]{.task}
+
+```{ojs}
+numberBox("g3-watch", -1.6, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.6) < 0.01, "+1.6 drops the minus sign: a₁ = −d₀π₁ = −2 × 0.8."],
+          [(x) => Math.abs(x + 1) < 0.01, "−1 is the clip's value with π₁ = 0.5. With π₁ = 0.8: −2 × 0.8."],
+          [(x) => Math.abs(x + 0.8) < 0.01, "−0.8 leaves out d₀ = 2: a₁ = −2 × 0.8."]],
+  hint: "a₁ = −d₀π₁ = −2 × 0.8.",
+  explain: "−2 × 0.8 = <b>−1.6</b>.",
+  ok: "a₁ = −1.6. World L itself did not change (d₀ = 2), but the regression coefficient moved with the rule: section 5, the Lucas critique."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["World L (Walsh eq. 1.5): yₜ − y₀ = d₀vₜ + d₁zₜ + d₂zₜ₋₁ + uₜ: only the surprise moves output (d₀ = 3, v = 1.5, z = 1, z₋₁ = −1 → 4.5).",
+  "Substitute vₜ = mₜ − π₁mₜ₋₁ − π₂zₜ₋₁: yₜ − y₀ = d₀mₜ − d₀π₁mₜ₋₁ + d₁zₜ + (d₂ − d₀π₂)zₜ₋₁ + uₜ (eq. 1.6), the form of eq. 1.3 with the same error: observationally equivalent.",
+  "The map: a₀ = d₀, a₁ = −d₀π₁, c₁ = d₁, c₂ = d₂ − d₀π₂ (3, −1.5, 1, 2.5 here). One quarter gives 2 in both worlds.",
+  "Opposite advice: holding money steady at 3 scores 3 in world L here (only news: 1, 3, 1, −1), about 47 in world K. The rule helps only in world K.",
+  "Exam Q1(c): yₜ = y₀ + d₀mₜ − d₀Eₜ₋₁mₜ + uₜ, so mₜ is significant because it contains the surprise; slope d₀V{v}/(V{A} + V{v}) = 3/3 = 1."])
 ```
 ::::
 

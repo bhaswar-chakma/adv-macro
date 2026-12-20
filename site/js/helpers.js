@@ -396,3 +396,23 @@ export function ruleSim(seed, p1, p2, n = 400, a0 = 2, a1 = -1, c1 = 1, c2 = 2) 
   }
   return {y, msd: y.reduce((s, x) => s + x * x, 0) / n, n};
 }
+
+// Note/lab 1.4 §4: Sargent's observational equivalence. World L (Walsh eq. 1.5): y = d0 v + d1 z + d2 z₋₁ + u, with the rule
+// m = p1 m₋₁ + p2 z₋₁ + v. World K (eq. 1.3) with the mapped coefficients a0 = d0, a1 = −d0 p1, c1 = d1, c2 = d2 − d0 p2.
+// Same shocks → identical y in both worlds. Returns both series, the map and OLS estimates of y on m, m₋₁, z, z₋₁.
+export function equivSim(seed, d0, p1, p2, d1 = 1, d2 = 0, n = 200) {
+  const g = randn(rng(seed)), burn = 50;
+  const a = {a0: d0, a1: -d0 * p1, c1: d1, c2: d2 - d0 * p2};
+  let m = 0, zPrev = 0; const yL = [], yK = [], X = [];
+  for (let t = 0; t < n + burn; t++) {
+    const z = g(), u = 0.5 * g(), v = 0.5 * g();
+    const mNew = p1 * m + p2 * zPrev + v;
+    const l = d0 * v + d1 * z + d2 * zPrev + u;
+    const k = a.a0 * mNew + a.a1 * m + a.c1 * z + a.c2 * zPrev + u;
+    if (t >= burn) { yL.push(l); yK.push(k); X.push([mNew, m, z, zPrev]); }
+    m = mNew; zPrev = z;
+  }
+  const fit = olsFull(yL, X);
+  const gap = Math.max(...yL.map((y, i) => Math.abs(y - yK[i])));
+  return {yL, yK, map: a, est: fit.b.slice(1), t: fit.t.slice(1), gap, n};
+}

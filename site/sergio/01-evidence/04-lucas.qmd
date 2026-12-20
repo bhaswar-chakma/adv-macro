@@ -21,7 +21,7 @@ in from @walsh2017 [ch. 1, §1.3.3, pp. 14–17], with the basics from @mankiw20
 **What you'll learn:** what an expected value is and what $E_{t-1}$ means; how a policy rule splits money into an **anticipated** part
 (what people could forecast) and a **surprise**; why, if wages and prices are set on expectations, only the surprise moves output; and how
 Lucas's version of the argument works; and how a central bank could read a rule off a regression like topic 1.3's (section 3), and what
-that recipe quietly assumes. *Coming in the next sessions of this topic:* why a regression cannot tell the two views apart (section 4), the
+that recipe quietly assumes; and why a regression cannot tell the two views apart (section 4). *Coming in the next sessions of this topic:* the
 Lucas critique (section 5), the history and the evidence (section 6), and the 2018 exam question on all of this.
 
 ::::: {.step}
@@ -884,7 +884,420 @@ A rule from a regression (narrated, 3:51; illustrative numbers). Also on the [Le
 *Sources for section 3:* @walsh2017 [ch. 1, §1.3.3, pp. 14–15]; @lagoa2025 [slide 15]; @verbeek2017 [app. B, p. 460]. All tables are
 illustrative numbers, computed by hand and checked with Python; the widget uses simulated data.
 
-*Next: section 4 (being built): Sargent's observational equivalence, the same regression from a world where the rule does nothing.*
+*Next: section 4, Sargent's observational equivalence: the same regression from a world where the rule does nothing.*
+:::::
+
+::::: {.step}
+## 4. Two worlds, one regression {#equivalence}
+
+Section 3 read a rule off the regression @eq-walsh13 and assumed that its coefficients stay put when the rule changes. Sargent (1976)
+showed why that is risky: a world in which the rule does **nothing** can produce exactly the same regression [@walsh2017, ch. 1, p. 15;
+@lagoa2025, slide 15]. This section builds that world (4.1), rewrites it in terms of money (4.2), checks it on the five quarters of
+sections 2 and 3 (4.3), shows that the two worlds give opposite advice (4.4), and uses the idea for the 2018 exam question (4.5).
+
+::: {.mcq answer="3" data-kind="Predict"}
+An economist estimates @eq-walsh13 and finds $a_0 = 2$ and $a_1 = -1$, both clearly different from zero: this quarter's and last
+quarter's money both seem to move output. Does that prove that **anticipated** money (the rule's part) moves output?
+
+- Yes: money's coefficients are significant, so all of money matters
+- Yes, but only last quarter's money, $m_{t-1}$, because people knew it
+- No: a world where only surprises move output can give the same coefficients
+- No: money's coefficients can never be significant in a Lucas world
+
+::: {.explain}
+Sargent's point, as slide 15 concludes: even if only unsystematic policy matters, an estimation "may give the false impression" that
+**systematic** policy is important [@lagoa2025, slide 15]. Section 4.2 shows how a surprises-only world produces significant coefficients on $m_t$ and
+$m_{t-1}$, so option 4 is wrong too.
+:::
+:::
+
+### 4.1 Two worlds {#two-worlds}
+
+Call the world of section 3 **world K** (a Keynesian world, where money moves output whether or not people expected it): @eq-walsh13 is
+the true structure, and its coefficients would stay the same under any rule. That is the "key assumption" of section 3.5.
+
+**World L** (a Lucas world) is the one of section 2.5: output "depends only on unpredicted movements in the money supply; only surprises
+matter, with predicted changes in money simply being reflected in price-level movements with no impact on output" [@walsh2017, ch. 1,
+p. 15]. Walsh's footnote names the model: Lucas (1972) has this implication [@walsh2017, ch. 1, p. 15, n. 12]. Its output equation is
+[@walsh2017, ch. 1, eq. 1.5, p. 15; @lagoa2025, slide 15]
+
+$$
+\begin{aligned}
+y_t = y_0 &+ d_0\, v_t + d_1\, z_t\\
+&+ d_2\, z_{t-1} + u_t
+\end{aligned}
+$$ {#eq-walsh15}
+
+Term by term:
+
+| term | meaning |
+|---|---|
+| $d_0 v_t$ | effect of the money surprise |
+| $d_1 z_t$ | this quarter's news |
+| $d_2 z_{t-1}$ | last quarter's news, still working |
+| $u_t$ | the same shock as in @eq-walsh13 |
+
+[$v_t = m_t - E_{t-1}m_t$, the surprise of @eq-surprise. The letters $d_0, d_1, d_2$ are Walsh's and the slide's: they mark world L's
+coefficients, to tell them apart from the $a$'s and $c$'s of world K.]{.small}
+
+What is missing matters most: there is **no** $m_t$ and **no** $m_{t-1}$. Money enters only through the surprise $v_t$. Section 2.5's two
+banks were the simplest case, $d_0 = 1$ and $d_1 = d_2 = 0$, so that the output gap was $x_t = v_t$. From now on take the illustrative
+values
+
+$$
+d_0 = 2, \quad d_1 = 1, \quad d_2 = 0
+$$
+
+so in world L $y_t - y_0 = 2v_t + z_t + u_t$: each point of surprise money adds 2 points to output, news adds one for one, and last
+quarter's news has no effect of its own.
+
+::: {.numq answer="3" tol="0.01"}
+World L with $d_0 = 2$, $d_1 = 1$, $d_2 = 0$ and $u_t = 0$. This quarter money came in at $m_t = 3$, but the rule said 1, so the
+surprise is $v_t = 2$. The news is $z_t = -1$. What is $y_t - y_0$?
+
+::: {.explain}
+$y_t - y_0 = 2v_t + z_t = 2 \times 2 + (-1) = 4 - 1 =$ **3**. (A common slip: $2 \times 3 - 1 = 5$, using all of money, $m_t = 3$,
+instead of the surprise. In world L the 1 that the rule said was anticipated and moves only prices.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 Write world L in terms of money {#substitute}
+
+An econometrician does not observe surprises: she observes money $m_t$, news $z_t$ and output $y_t$. So write world L in those terms. The
+rule of section 2.2, @eq-rule, says what the surprise is: actual money minus the rule's part, @eq-anticipated,
+
+$$
+v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}
+$$
+
+Substitute it into @eq-walsh15 [@walsh2017, ch. 1, p. 15; @lagoa2025, slide 15]:
+
+$$
+\begin{aligned}
+y_t &= y_0 + d_0\big[m_t\\
+&\qquad - \pi_1 m_{t-1}\\
+&\qquad - \pi_2 z_{t-1}\big]\\
+&\quad + d_1 z_t + d_2 z_{t-1}\\
+&\quad + u_t\\
+&= y_0 + d_0 m_t\\
+&\quad - d_0\pi_1 m_{t-1}\\
+&\quad - d_0\pi_2 z_{t-1}\\
+&\quad + d_1 z_t + d_2 z_{t-1}\\
+&\quad + u_t\\
+&= y_0 + d_0 m_t\\
+&\quad - d_0\pi_1 m_{t-1}\\
+&\quad + d_1 z_t\\
+&\quad + (d_2 - d_0\pi_2) z_{t-1}\\
+&\quad + u_t
+\end{aligned}
+$$ {#eq-walsh16}
+
+Line by line: (1–5) replace $v_t$ by actual money minus the rule's part; (6–10) multiply out the bracket: $d_0$ times each of the three
+terms; (11–15) collect the two terms in $z_{t-1}$, $-d_0\pi_2 z_{t-1} + d_2 z_{t-1} = (d_2 - d_0\pi_2) z_{t-1}$. This is Walsh's eq. 1.6
+[@walsh2017, ch. 1, p. 15].
+
+Now put @eq-walsh16 next to @eq-walsh13, $y_t = y_0 + a_0 m_t + a_1 m_{t-1} + c_1 z_t + c_2 z_{t-1} + u_t$. Same variables, same shock
+$u_t$, term for term: "exactly the same form as (1.3)" [@walsh2017, ch. 1, p. 15]. Reading off each coefficient:
+
+| in eq. 1.3 | world L gives | numbers |
+|---|---|---|
+| $a_0$ | $d_0$ | 2 |
+| $a_1$ | $-d_0\pi_1$ | $-2 \times 0.5 = -1$ |
+| $c_1$ | $d_1$ | 1 |
+| $c_2$ | $d_2 - d_0\pi_2$ | $0 - 2 \times (-1) = 2$ |
+
+[World L with $d_0 = 2$, $d_1 = 1$, $d_2 = 0$, under section 2's rule $\pi_1 = 0.5$, $\pi_2 = -1$. Illustrative numbers.]{.small}
+
+**These are section 3's estimates**: $a_0 = 2$, $a_1 = -1$, $c_1 = 1$, $c_2 = 2$. A central bank that ran the regression in world L would
+find exactly the numbers that, in section 3, told it to follow the rule $\pi_1 = 0.5$, $\pi_2 = -1$.
+
+**Why each coefficient looks the way it does.**
+
+- $a_0 = d_0$: this quarter's money contains this quarter's surprise one for one, so it picks up the surprise's effect.
+- $a_1 = -d_0\pi_1$: not an effect of last quarter's money at all. It is the rule's carry-over, $\pi_1 m_{t-1}$, **subtracted** to turn
+  money back into a surprise. The more money carries over ($\pi_1$ bigger), the more negative $a_1$.
+- $c_2 = d_2 - d_0\pi_2$: last quarter's news has its own effect $d_2$ (here 0), **plus** a piece that comes from the rule: news that
+  the rule answered with money was anticipated, so that money must be taken out again. With $\pi_2 = -1$, bad news brought more
+  anticipated money, and taking it out makes $c_2$ positive.
+
+::: {.callout-note}
+## Definition: observationally equivalent
+
+Two models are **observationally equivalent** when they imply the same relationship among the data we can observe, so no amount of data
+from that period can tell them apart. Eqs. 1.3 and 1.6 are: "both equations fit the data equally well", because "the error term in both
+(1.3) and (1.6) is just $u_t$" [@walsh2017, ch. 1, p. 15].
+:::
+
+::: {.numq answer="3" tol="0.01"}
+Change world L: last quarter's news now has its own effect, $d_2 = 1$ (still $d_0 = 2$ and the rule's $\pi_2 = -1$). What coefficient
+$c_2$ on $z_{t-1}$ would the regression find?
+
+::: {.explain}
+$c_2 = d_2 - d_0\pi_2 = 1 - 2 \times (-1) = 1 + 2 =$ **3**. (A common slip: $1 + 2 \times (-1) = -1$, adding $d_0\pi_2$ instead of
+subtracting it. The rule's part is subtracted to leave the surprise.)
+:::
+:::
+
+| Math | Economics |
+|---|---|
+| $d_0, d_1, d_2$ | world L's structure: how output responds to surprises and news |
+| $\pi_1, \pi_2$ | the central bank's rule, which people know |
+| $a_0, a_1, c_1, c_2$ | what a regression on $m$ and $z$ finds |
+| $a_1 = -d_0\pi_1$, $c_2 = d_2 - d_0\pi_2$ | the rule, hidden inside the regression's coefficients |
+:::::
+
+::::: {.step}
+### 4.3 The same numbers, quarter by quarter {#same-table}
+
+@eq-walsh16 is algebra, so it must hold in every quarter. Check it on the five quarters used in sections 2.3 and 3.3: the money path of
+section 2.3 (rule $\pi_1 = 0.5$, $\pi_2 = -1$, surprises $v_t$) and the news of section 3.3, with $u_t = 0$:
+
+| $t$ | $m_{t-1}$ | $m_t$ | $z_{t-1}$ | $z_t$ | $v_t$ |
+|---|---|---|---|---|---|
+| 1 | 2 | 2 | 0 | −2 | 1 |
+| 2 | 2 | 2 | −2 | −1 | −1 |
+| 3 | 2 | 4 | −1 | 1 | 2 |
+| 4 | 4 | 0 | 1 | 2 | −1 |
+| 5 | 0 | −2 | 2 | 0 | 0 |
+
+[Inputs: $m_t = 0.5\,m_{t-1} - z_{t-1} + v_t$ (@eq-rule), as in section 2.3. Illustrative numbers.]{.small}
+
+World K computes output from money (@eq-walsh13 with section 3's estimates); world L from the surprise (@eq-walsh15 with $d_0 = 2$,
+$d_1 = 1$, $d_2 = 0$):
+
+| $t$ | world K | world L |
+|---|---|---|
+| 1 | 0 | 0 |
+| 2 | −3 | −3 |
+| 3 | 5 | 5 |
+| 4 | 0 | 0 |
+| 5 | 0 | 0 |
+
+[$y_t - y_0$. World K: $2m_t - m_{t-1} + z_t + 2z_{t-1}$. World L: $2v_t + z_t$. Both with $u_t = 0$.]{.small}
+
+Row 3 both ways. World K: $2 \times 4 - 2 + 1 + 2 \times (-1) = 8 - 2 + 1 - 2 = 5$. World L: $2 \times 2 + 1 = 4 + 1 = 5$. The same 5, with
+two different stories. In world K, the 4 points of money (2 anticipated by the rule plus a surprise of 2) all push output, and last
+quarter's money and news pull it back. In world L only the surprise of 2 counts, and the anticipated 2 went into prices.
+
+::: {.mcq answer="3"}
+An econometrician gets these five quarters, plus many more like them, and regresses $y_t$ on $m_t$, $m_{t-1}$, $z_t$ and $z_{t-1}$. She
+finds 2, −1, 1 and 2, with a perfect fit. Which world produced the data?
+
+- World K: the coefficients on $m_t$ and $m_{t-1}$ are not zero
+- World L: the fit is too good for a world where money matters
+- She cannot tell: both worlds produce exactly these data
+- World K, because the coefficients match section 3's estimates
+
+::: {.explain}
+Both columns of the table are identical, row by row, and @eq-walsh16 shows this is no accident: under the rule, world L **is** a regression
+of the form @eq-walsh13 with the same error $u_t$. Non-zero money coefficients (option 1) are exactly what world L produces too, via
+$a_0 = d_0$ and $a_1 = -d_0\pi_1$.
+:::
+:::
+
+Try it with other numbers in @fig-equiv-sim: choose world L's $d_0$ and the rule, simulate 200 quarters, and run the regression.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof eqD0 = Inputs.range([0, 3], {value: 2, step: 0.5, label: "d₀ (effect of a surprise)"})
+viewof eqP1 = Inputs.range([0, 0.9], {value: 0.5, step: 0.1, label: "π₁ (rule: carry-over)"})
+viewof eqP2 = Inputs.range([-2, 0.5], {value: -1, step: 0.25, label: "π₂ (rule: response to news)"})
+eqSim = equivSim(8, eqD0, eqP1, eqP2)
+eqFmt = (x) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace("-", "−")
+html`<table>
+<thead><tr><th>coefficient</th><th>map from world L</th><th>regression estimate</th></tr></thead>
+<tbody>
+<tr><td>a₀ on mₜ</td><td>d₀ = ${eqFmt(eqSim.map.a0)}</td><td>${eqFmt(eqSim.est[0])}</td></tr>
+<tr><td>a₁ on mₜ₋₁</td><td>−d₀π₁ = ${eqFmt(eqSim.map.a1)}</td><td>${eqFmt(eqSim.est[1])}</td></tr>
+<tr><td>c₁ on zₜ</td><td>d₁ = ${eqFmt(eqSim.map.c1)}</td><td>${eqFmt(eqSim.est[2])}</td></tr>
+<tr><td>c₂ on zₜ₋₁</td><td>d₂ − d₀π₂ = ${eqFmt(eqSim.map.c2)}</td><td>${eqFmt(eqSim.est[3])}</td></tr>
+</tbody></table>`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-equiv-sim
+//| fig-cap: "Simulated output, y − y₀, over the first 60 of 200 quarters. Orange line: world L, y = y₀ + d₀v + z + u (only surprises matter; d₁ = 1, d₂ = 0). Grey dots: world K, y = y₀ + a₀m + a₁m₋₁ + c₁z + c₂z₋₁ + u with the coefficients from the map in the table. Same rule and same shocks in both (z with variance 1, u and v with variance 0.25). The dots sit on the line in every quarter, and the regression on 200 quarters finds the map's coefficients, up to sampling noise. Simulated data."
+Plot.plot({
+  width: 600, height: 260, grid: true, style: {background: "transparent"},
+  x: {label: "quarter →"}, y: {label: "↑ y − y₀ (%)", domain: [-8, 8]},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.line(eqSim.yL.slice(0, 60).map((v, i) => [i + 1, v]), {stroke: "#e8590c", strokeWidth: 2}),
+    Plot.dot(eqSim.yK.slice(0, 60).map((v, i) => [i + 1, v]), {fill: "#868e96", r: 2.5})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+import {equivSim} from "../../js/helpers.js"
+```
+:::
+
+With the starting values ($d_0 = 2$, $\pi_1 = 0.5$, $\pi_2 = -1$) the regression finds about 2.00, −0.97, 0.98 and 1.99: section 3's
+estimates, up to sampling noise. Set $d_0 = 0$ (money does nothing at all) and the money coefficients drop to about 0. Move $\pi_1$ or
+$\pi_2$ and $a_1$ and $c_2$ move with them, while world L's own structure ($d_0$, $d_1$, $d_2$) has not changed: keep that in mind for
+section 5.
+:::::
+
+::::: {.step}
+### 4.4 Same past, opposite advice {#advice}
+
+If the two worlds fit the past equally well, does it matter which one is true? Yes: they disagree about what a **different** rule would
+do. Take the two policies of section 3.4, with the same news $z_1, \dots, z_5 = -2, -1, 1, 2, 0$ and $u_t = 0$:
+
+- **The rule** ($\pi_1 = 0.5$, $\pi_2 = -1$, surprises 1, −1, 2, −1, 0). Both worlds give 0, −3, 5, 0, 0 (section 4.3): average squared
+  distance **6.8**.
+- **Money held at 2**, every quarter, and everyone knows it. World K (section 3.4): $y_t - y_0 = 2 + z_t + 2z_{t-1}$, average **16.4**.
+  World L: money is exactly what people expected, so every surprise is $v_t = 2 - 2 = 0$ and $y_t - y_0 = z_t$: $-2, -1, 1, 2, 0$, average
+  $(4 + 1 + 1 + 4 + 0)/5 =$ **2**.
+
+| policy | world K | world L |
+|---|---|---|
+| the rule | 6.8 | 6.8 |
+| money held at 2 | 16.4 | 2 |
+
+[Average squared distance $E[(y_t - y_0)^2]$ over the five quarters. Illustrative numbers.]{.small}
+
+In world K the rule cuts the score from 16.4 to 6.8: follow it. In world L the rule makes things **worse**: all it adds to output is its
+own control errors, $2v_t$, and holding money steady scores 2, the floor of section 3.4. The past data cannot say which advice is right.
+That is slide 15's conclusion: "even if only unsystematic policy matters, an estimation may give the false impression" that systematic
+policy is important [@lagoa2025, slide 15].
+
+::: {.numq answer="2" tol="0.01"}
+World L ($y_t - y_0 = 2v_t + z_t$, $u_t = 0$, same news $-2, -1, 1, 2, 0$). The bank holds money at **1** every quarter, and everyone
+knows it. What is the average squared distance from $y_0$?
+
+::: {.explain}
+Money is exactly what people expected, so $v_t = 1 - 1 = 0$ every quarter and $y_t - y_0 = z_t$: $(4 + 1 + 1 + 4 + 0)/5 =$ **2**, the
+same as at 2. In world L the level of money does not matter, only surprises. (A common slip: 13.4, the score in world K, where money held
+at 1 still leaves $1 + z_t + 2z_{t-1}$ in output.)
+:::
+:::
+
+**The rule hides in the regression.** The map of section 4.2 has one more lesson, which Walsh draws on the next page: in world L the
+regression's coefficients $a_1 = -d_0\pi_1$ and $c_2 = d_2 - d_0\pi_2$ are "functions of the parameters in the policy rule", so a change of
+rule changes them [@walsh2017, ch. 1, p. 16]. Section 3's recipe assumed exactly the opposite. That is the Lucas critique, section 5.
+Sargent also stressed the reverse case: if world K is the truth, it is world L's equation that would shift with the rule
+[@walsh2017, ch. 1, p. 16]; showing it takes the lag operator of topic 1.5.
+
+::: {.callout-warning}
+## Common mistake: "the regression shows that systematic policy works"
+
+A significant coefficient on $m_t$ or $m_{t-1}$ shows that money and output **moved together** under the rule in force. In world L they move
+together too, because this quarter's money contains this quarter's surprise and the rule's part is subtracted through $m_{t-1}$ and $z_{t-1}$.
+Telling the worlds apart needs a theory, or data from more than one rule: "information from several policy regimes might succeed"
+[@walsh2017, ch. 1, p. 16].
+:::
+:::::
+
+::::: {.step}
+### 4.5 The exam question: is a significant $m_t$ proof? {#exam-proof}
+
+The 2018 exam (course material, Question 1(c)) asked: "Suppose we estimate $y_t = y_0 + d_0 m_t + u_t$, and $m_t$ comes out statistically
+significant. Does this means that anticipated monetary policy affects output? Make a short mathematical proof." The answer is **no**,
+and the proof is section 4.2 in miniature.
+
+**The proof.** Suppose the truth is the simplest world L, $y_t = y_0 + d_0 v_t + u_t$: only surprises matter. Whatever the rule, money is
+its anticipated part plus the surprise, $m_t = E_{t-1}m_t + v_t$, so $v_t = m_t - E_{t-1}m_t$. Substitute:
+
+$$
+\begin{aligned}
+y_t &= y_0 + d_0\big(m_t\\
+&\qquad - E_{t-1}m_t\big) + u_t\\
+&= y_0 + d_0 m_t\\
+&\quad - d_0 E_{t-1}m_t + u_t
+\end{aligned}
+$$ {#eq-exam-proof}
+
+Money $m_t$ appears with coefficient $d_0$ even though anticipated money has no effect: its $+d_0 E_{t-1}m_t$ inside $d_0 m_t$ is cancelled
+by the $-d_0 E_{t-1}m_t$ term. A regression of $y_t$ on $m_t$ alone leaves that second term out, yet still finds a non-zero slope.
+
+**A small table.** Four quarters (illustrative), $d_0 = 2$, $u_t = 0$. The anticipated part $A_t = E_{t-1}m_t$ and the surprise $v_t$ are
+chosen so they are unrelated (every pairing of +1 and −1 occurs once):
+
+| $t$ | $A_t$ | $v_t$ | $m_t$ | $y_t - y_0$ |
+|---|---|---|---|---|
+| 1 | 1 | 1 | 2 | 2 |
+| 2 | 1 | −1 | 0 | −2 |
+| 3 | −1 | 1 | 0 | 2 |
+| 4 | −1 | −1 | −2 | −2 |
+
+[$m_t = A_t + v_t$; $y_t - y_0 = 2v_t$ (world L). Illustrative numbers.]{.small}
+
+Both $m_t$ and $y_t - y_0$ average 0, so the slope of the regression line (topic 1.1, [section 9.2](01-money-inflation.qmd#slope-formula))
+is the sum of products over the sum of squares: $\sum m_t(y_t - y_0) = 4 + 0 + 0 + 4 = 8$ and $\sum m_t^2 = 4 + 0 + 0 + 4 = 8$, so the
+slope is $8/8 =$ **1**. Money "matters" in the regression. Yet compare quarters 1 and 3: the same surprise (+1), opposite anticipated parts
+(+1 and −1), and the same output, 2. The anticipated part does nothing.
+
+**In general.** With $A_t$ and $v_t$ unrelated, the slope is
+
+$$
+\begin{aligned}
+\hat d_0 &= \frac{\text{cov}(m, y)}{\text{var}(m)}\\
+&= \frac{d_0\, V\{v\}}{V\{A\} + V\{v\}}
+\end{aligned}
+$$ {#eq-exam-slope}
+
+The numerator: $\text{cov}(A + v,\; d_0 v) = d_0\,\text{cov}(A, v) + d_0 V\{v\} = d_0 V\{v\}$, since $\text{cov}(A, v) = 0$
+[@verbeek2017, app. B, p. 461]. The denominator: $V\{A + v\} = V\{A\} + V\{v\}$ when the two are unrelated [@verbeek2017, app. B, p. 462].
+In the table $V\{A\} = V\{v\} = 1$, so $2 \times 1/(1 + 1) = 1$. The slope is non-zero whenever $d_0 \neq 0$: a significant $m_t$ says
+that **surprises** matter, not that anticipated money does.
+
+::: {.numq answer="0.5" tol="0.01"}
+Same world L ($d_0 = 2$), but the rule now moves money a lot: $V\{A\} = 3$, $V\{v\} = 1$. What slope does the regression of $y_t$ on
+$m_t$ find?
+
+::: {.explain}
+$d_0 V\{v\}/(V\{A\} + V\{v\}) = 2 \times 1/(3 + 1) = 2/4 =$ **0.5**. A more active rule adds anticipated money that does nothing, so the
+slope shrinks; but it stays positive. (A common slip: $2 \times 1/3 = 0.67$, leaving $V\{v\}$ out of the denominator: all of money's
+spread counts there.)
+:::
+:::
+
+::: {.callout-tip}
+## Exam tip
+
+For Q1(c): (1) write the true model with surprises only, $y_t = y_0 + d_0 v_t + u_t$; (2) substitute $v_t = m_t - E_{t-1}m_t$ to get
+@eq-exam-proof; (3) conclude that $m_t$ is significant because it **contains** the surprise, so significance cannot distinguish anticipated
+from unanticipated policy (Sargent's observational equivalence, slide 15). Section 7 of this topic, coming later, writes out the full
+answer to Q1(a)–(c).
+:::
+
+@fig-t14-equivalence walks through sections 4.1–4.5 step by step.
+
+::: {#fig-t14-equivalence}
+<video controls playsinline preload="metadata" poster="../../media/t14-equivalence-poster.jpg" src="../../media/t14-equivalence.mp4">
+Your browser cannot play this video. Narrated clip (4:02), illustrative numbers. Transcript, step by step: (1) Puzzle: in clip 2 the regression found a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2, and the recipe said: follow the rule π₁ = 0.5, π₂ = −1. Could a world where the rule does nothing at all give exactly the same regression? (2) World L, Lucas's world (Walsh eq. 1.5, slide 15): yₜ = y₀ + d₀vₜ + d₁zₜ + d₂zₜ₋₁ + uₜ. Output depends on the money surprise v, on news this quarter and last quarter, and on the shock; no mₜ, no mₜ₋₁, only the surprise. Illustrative: d₀ = 2, d₁ = 1, d₂ = 0. (3) An econometrician sees money, not surprises. The rule of clip 1, mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ, says what the surprise is: vₜ = mₜ − π₁mₜ₋₁ − π₂zₜ₋₁. (4) Substitute: wherever world L has vₜ, put money minus the rule's part: yₜ = y₀ + d₀[mₜ − π₁mₜ₋₁ − π₂zₜ₋₁] + d₁zₜ + d₂zₜ₋₁ + uₜ. (5) Multiply out (d₀ times each term) and collect the two terms in zₜ₋₁: yₜ = y₀ + d₀mₜ − d₀π₁mₜ₋₁ + d₁zₜ + (d₂ − d₀π₂)zₜ₋₁ + uₜ, Walsh eq. 1.6. Money is back in, this quarter and last, even though only surprises matter. (6) Next to the regression of clip 2 (eq. 1.3, yₜ = y₀ + a₀mₜ + a₁mₜ₋₁ + c₁zₜ + c₂zₜ₋₁ + uₜ): same variables, same shock. Read off each coefficient: a₀ = d₀, a₁ = −d₀π₁, c₁ = d₁, c₂ = d₂ − d₀π₂. (7) Pause and predict: d₀ = 2, d₂ = 0, π₂ = −1. What c₂ will the regression find? (8) c₂ = 0 − 2 × (−1) = 2; a₀ = 2; a₁ = −2 × 0.5 = −1; c₁ = 1. Exactly clip 2's estimates: 2, −1, 1, 2. (9) The five quarters of clips 1 and 2 (mₜ₋₁ = 2, 2, 2, 4, 0; mₜ = 2, 2, 4, 0, −2; zₜ₋₁ = 0, −2, −1, 1, 2; zₜ = −2, −1, 1, 2, 0; vₜ = 1, −1, 2, −1, 0). World K computes output from money, 2mₜ − mₜ₋₁ + zₜ + 2zₜ₋₁; world L from the surprise, 2vₜ + zₜ. Both columns: 0, −3, 5, 0, 0. Quarter 3: 8 − 2 + 1 − 2 = 5 and 2 × 2 + 1 = 5. (10) Tempting: a₀ and a₁ are clearly not zero, so systematic policy works? No: world L produced exactly those coefficients (a₀ = d₀, a₁ = −d₀π₁), with the same shock uₜ. Both equations fit the data equally well: observationally equivalent (Walsh p. 15). (11) Same past, opposite advice. With the rule both worlds score 6.8 (average squared distance from y₀). Money held at 2, known to all: world K 16.4; in world L every surprise is vₜ = 2 − 2 = 0, so yₜ − y₀ = zₜ = −2, −1, 1, 2, 0 and the score is 2. The rule helps in world K and hurts in world L. (12) The 2018 exam, Q1(c): if mₜ is significant, does anticipated policy matter? With Aₜ = Eₜ₋₁mₜ, yₜ = y₀ + d₀vₜ + uₜ becomes yₜ = y₀ + d₀mₜ − d₀Aₜ + uₜ: money shows up with coefficient d₀. Four quarters (A = 1, 1, −1, −1; v = 1, −1, 1, −1; m = 2, 0, 0, −2; y − y₀ = 2, −2, 2, −2): the products add to 8, the squares to 8, slope 8/8 = 1. Yet quarters 1 and 3 have opposite A and the same output, 2. (13) Now you can show why the data cannot tell systematic policy from surprises: under one rule both worlds give the same numbers. In world L, a₁ = −d₀π₁ and c₂ = d₂ − d₀π₂ contain the rule's π₁ and π₂: change the rule and they change. Next: the Lucas critique.
+</video>
+
+Two worlds, one regression (narrated, 4:02; illustrative numbers). Also on the [Lecture 1.4 page](lecture/04-lucas.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 4 in brief
+
+::: {.takeaways}
+- **World L** (Walsh eq. 1.5): $y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t$: only the money surprise moves output.
+- **Substitute** $v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}$: $y_t = y_0 + d_0 m_t - d_0\pi_1 m_{t-1} + d_1 z_t + (d_2 - d_0\pi_2) z_{t-1} + u_t$
+  (eq. 1.6), the same form as eq. 1.3 with the same error $u_t$: **observationally equivalent**.
+- **The map:** $a_0 = d_0$, $a_1 = -d_0\pi_1$, $c_1 = d_1$, $c_2 = d_2 - d_0\pi_2$. With $d_0 = 2$, $d_1 = 1$, $d_2 = 0$ and the rule 0.5, −1:
+  2, −1, 1, 2, section 3's estimates. Both worlds give 0, −3, 5, 0, 0 on the five quarters.
+- **Opposite advice:** the rule scores 6.8 in both worlds; money held at 2 scores 16.4 in world K but 2 in world L. Past data under one
+  rule cannot tell which is right.
+- **Exam 2018 Q1(c):** a significant $m_t$ is no proof that anticipated policy matters: $y_t = y_0 + d_0 m_t - d_0 E_{t-1}m_t + u_t$, and
+  the slope on $m_t$ alone is $d_0 V\{v\}/(V\{A\} + V\{v\})$ (table: 1).
+:::
+
+*Sources for section 4:* @walsh2017 [ch. 1, §1.3.3, pp. 15–16]; @lagoa2025 [slide 15]; the 2018 exam, Q1(c) (course material, not a book); @verbeek2017 [app. B,
+pp. 461–462]. All tables are illustrative numbers, computed by hand and checked with Python; the widget uses simulated data.
+
+*Next: section 5 (being built): the Lucas critique, why the regression's coefficients change when the rule changes.*
 
 ## References
 
