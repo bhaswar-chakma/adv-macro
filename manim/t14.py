@@ -676,7 +676,7 @@ class Rule(Lesson):
 
 
 class Equivalence(Lesson):
-    """C3 (note §4.1–4.5, lab lesson 3 Watch screen, lecture 1.4 clip 3). Illustrative.
+    """C3 (note §4.1–4.7, lab lesson 3 Watch screen, lecture 1.4 clip 3). Illustrative.
     World L (Walsh eq. 1.5): y = y0 + d0 v + d1 z + d2 z₋₁ + u with d0 = 2, d1 = 1, d2 = 0. Rule π₁ = 0.5, π₂ = −1:
     v = m − π₁m₋₁ − π₂z₋₁ → eq. 1.6 y = y0 + d0 m − d0π₁ m₋₁ + d1 z + (d2 − d0π₂) z₋₁ + u; map a0 = 2, a1 = −1, c1 = 1, c2 = 2
     (clip 2's estimates). Five quarters (m₋₁ 2,2,2,4,0; m 2,2,4,0,−2; z₋₁ 0,−2,−1,1,2; z −2,−1,1,2,0; v 1,−1,2,−1,0): K = L =
