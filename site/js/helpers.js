@@ -380,3 +380,19 @@ export function cautionSim(seed, n = 80, reps = 200) {
   }
   return out;
 }
+
+// Note/lab 1.4 §3: output under a feedback rule. Regression (Walsh eq. 1.3) y − y0 = a0 m + a1 m₋₁ + c1 z + c2 z₋₁ + u with
+// a0 = 2, a1 = −1, c1 = 1, c2 = 2; rule m = p1 m₋₁ + p2 z₋₁ + v. Shocks z ~ N(0,1), u ~ N(0,0.25), v ~ N(0,0.0625), the same for every rule.
+// The recipe p1 = 0.5, p2 = −1 gives y − y0 = z + u + 2v (theoretical variance 1.5). Returns {y, msd, n}. Simulated data.
+export function ruleSim(seed, p1, p2, n = 400, a0 = 2, a1 = -1, c1 = 1, c2 = 2) {
+  const g = randn(rng(seed)), burn = 50;
+  let m = 0, zPrev = 0; const y = [];
+  for (let t = 0; t < n + burn; t++) {
+    const z = g(), u = 0.5 * g(), v = 0.25 * g();
+    const mNew = p1 * m + p2 * zPrev + v;
+    const yy = a0 * mNew + a1 * m + c1 * z + c2 * zPrev + u;
+    if (t >= burn) y.push(yy);
+    m = mNew; zPrev = z;
+  }
+  return {y, msd: y.reduce((s, x) => s + x * x, 0) / n, n};
+}

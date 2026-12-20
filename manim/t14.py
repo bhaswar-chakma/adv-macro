@@ -346,3 +346,330 @@ class Surprise(Lesson):
         self.until("only"); self.play(FadeIn(pay[2]), run_time=0.4)
         self.until("Next"); self.play(FadeIn(pay[3]), run_time=0.4)
         self.hold(0.8)
+
+
+class Rule(Lesson):
+    """C2 (note §3.1–3.4, lab lesson 2 Watch screen, lecture 1.4 clip 2). Illustrative.
+    Regression (Walsh eq. 1.3) y = y0 + a0 m + a1 m₋₁ + c1 z + c2 z₋₁ + u with a0 = 2, a1 = −1, c1 = 1, c2 = 2.
+    Goal E[(k + e)²] = k² + E[e²], e = ±1: k = 2 → 5, 1 → 2, 0 → 1. Rule π₁ = −a1/a0 = 0.5, π₂ = −c2/a0 = −1 (eq. 1.4).
+    Quarter 2: m1 = 2, z1 = −2 → 2m − 6 = 0 → m = 3. Under the rule y − y0 = c1 z + u + a0 v; with z = −2, −1, 1, 2, 0,
+    v = 1, −1, 2, −1, 0, u = 0: 0, −3, 5, 0, 0 → 34/5 = 6.8; money held at 2: 0, −3, 1, 6, 6 → 82/5 = 16.4; floor (v = 0) 10/5 = 2.
+    Sources: Walsh ch. 1 §1.3.3 pp. 14–15; slide 15; Verbeek app. B p. 460."""
+    TITLE = "A rule from a regression"
+    REF = "1.4 c2"
+    STEPS = [
+        "Puzzle: can a bank read its best money rule off a regression, with no theory?",
+        "The estimated regression (Walsh eq. 1.3), with illustrative estimates.",
+        "Goal: a small average squared miss. Aim the part you control at zero.",
+        "Split the miss: what the bank can foresee (k) and what it can't (e).",
+        "Set the foreseeable part to zero and solve for money: a feedback rule.",
+        "Our estimates give π₁ = 0.5 and π₂ = −1: the rule of clip 1.",
+        "Pause: money was 2 and the news −2 last quarter. What money now?",
+        "Foreseeable part 2m − 6 = 0 gives m = 3; the rule says 3 too.",
+        "Put the rule into the regression: all the history cancels.",
+        "Five quarters: miss = news + 2 × control error. Average square 6.8.",
+        "Money held at 2 scores 16.4. With perfect control the floor is 2.",
+        "No theory needed? Only if the four estimates stay put when the rule changes.",
+        "Now you can read a rule off a regression. Next: Sargent's twist.",
+    ]
+    SAY = [
+        "In topic one point three, money helped predict output. So here's a tempting shortcut. Estimate how output responds "
+        "to money, and read off the best money rule. No theory of wages, prices or expectations. Can that work?",
+        "Here's the estimated regression, Walsh's equation one point three. Output depends on money this quarter, money last "
+        "quarter, news this quarter, news last quarter, and a shock, you. Say the estimates are: ay zero is two, ay one is "
+        "minus one, see one is one, and see two is two.",
+        "The goal: keep output close to normal. Measure the miss by its average square: the variance around why zero. Say the "
+        "miss is k, which the bank picks, plus a shock of plus or minus one. Aim at k equals two: the squares are nine and one, "
+        "average five. Aim at one: four and zero, average two. Aim at zero: one and one, average one. Best: aim the part you "
+        "control at zero, and live with the shock.",
+        "The bank sets money at the start of the quarter. Reorder the terms. Last quarter's money and news are known by then, so "
+        "together with this quarter's money, this part can be foreseen. That's the bank's k. This quarter's news and the shock "
+        "are not known yet. They're the shock part.",
+        "So set the foreseeable part to zero. Move the history terms to the right. Divide by ay zero. That's a feedback rule: "
+        "pie one is minus ay one over ay zero, and pie two is minus see two over ay zero. Add the control error, vee, and it's "
+        "Walsh's equation one point four.",
+        "With our estimates, pie one is minus, minus one over two: one half. Pie two is minus two over two: minus one. That's "
+        "exactly the rule from the first clip. It leans against bad news.",
+        "Pause and predict. Last quarter, money was two, and the news was minus two. What money should the bank set now? "
+        "Three seconds.",
+        "The foreseeable part is two m, minus two, minus four. That's zero when m is three. And the rule says one plus two: "
+        "three. The same answer.",
+        "Now put the rule into the regression. Last quarter's money cancels. Last quarter's news cancels. What's left: this "
+        "quarter's news, the shock, and the bank's own control error, times ay zero.",
+        "Try five quarters, with the shock you set to zero, and the surprises from the first clip. The miss is the news plus two "
+        "times the control error: zero, minus three, five, zero, zero. The average square: thirty four over five, six point eight.",
+        "Is that good? A bank that just held money at two would miss by zero, minus three, one, six and six: an average square "
+        "of sixteen point four. And with no control errors at all, the floor is two: the news nobody sees coming.",
+        "Notice what the recipe used: a goal and four estimated numbers. No theory of how money works. The catch: it assumes "
+        "these four numbers stay put when the rule changes. In a Lucas world only surprises matter, and what counts as a "
+        "surprise depends on the rule. So that assumption is far from safe.",
+        "Now you can read a feedback rule off a regression, and say what it quietly assumes. Next: Sargent's twist. A world "
+        "where the rule does nothing can produce exactly the same regression.",
+    ]
+
+    def construct(self):
+        self.begin()
+        # ---- numbers (checked) ----
+        a0, a1, c1, c2 = 2, -1, 1, 2
+        p1, p2 = -a1 / a0, -c2 / a0
+        assert (p1, p2) == (0.5, -1)
+        assert [((k + 1) ** 2 + (k - 1) ** 2) / 2 for k in (2, 1, 0)] == [5, 2, 1]
+        zs = [0, -2, -1, 1, 2, 0]                                   # z0..z5
+        ms = [2, 2, 2, 4, 0, -2]                                    # m0..m5 (clip 1)
+        vs = [1, -1, 2, -1, 0]
+        yr = [a0 * ms[t] + a1 * ms[t - 1] + c1 * zs[t] + c2 * zs[t - 1] for t in range(1, 6)]
+        assert yr == [0, -3, 5, 0, 0] and yr == [c1 * zs[t] + a0 * vs[t - 1] for t in range(1, 6)]
+        yc = [a0 * 2 + a1 * 2 + c1 * zs[t] + c2 * zs[t - 1] for t in range(1, 6)]
+        assert yc == [0, -3, 1, 6, 6]
+        assert sum(x * x for x in yr) / 5 == 6.8 and sum(x * x for x in yc) / 5 == 16.4
+        assert sum(zs[t] ** 2 for t in range(1, 6)) / 5 == 2
+        assert p1 * 2 + p2 * (-2) == 3 and (2 + 4) / 2 == 3
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        rec = self.card("from topic 1.3", T("Money's past helps predict output.", 30))
+        rec.move_to(UP * 1.2)
+        short = VGroup(T("estimate how output responds to money", 30), M(r"\Downarrow", size=48, color=SOFT),
+                       T("read off the best money rule", 30, ACCENT)).arrange(DOWN, buff=0.25).move_to(DOWN * 0.8)
+        q1 = T("No theory of wages, prices or expectations. Can that work?", 32, WARM).move_to(DOWN * 2.9)
+        self.until("money"); self.play(FadeIn(rec), run_time=0.4); self.point(rec)
+        self.until("shortcut"); self.unpoint(); self.play(FadeIn(short[0]), run_time=0.4)
+        self.until("rule"); self.play(FadeIn(short[1]), FadeIn(short[2]), run_time=0.4); self.point(short[2])
+        self.until("theory"); self.unpoint(); self.play(FadeIn(q1), run_time=0.4)
+        self.hold()
+
+        # ---- 2. the regression ----
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        REG = ["y_t", "=", "y_0", "+", "a_0 m_t", "+", "a_1 m_{t-1}", "+", "c_1 z_t", "+", "c_2 z_{t-1}", "+", "u_t"]
+        reg = M(*REG, size=54).move_to(UP * 1.0)
+        rsrc = T("Walsh eq. 1.3 (slide 15 writes a₂, a₃ for c₁, c₂)", 22, SOFT).next_to(reg, UP, buff=0.35)
+        est = M(r"a_0 = 2", r",\quad", r"a_1 = -1", r",\quad", r"c_1 = 1", r",\quad", r"c_2 = 2", size=46, color=ACCENT)
+        est.move_to(DOWN * 1.2)
+        etag = T("illustrative estimates", 24, SOFT).next_to(est, DOWN, buff=0.3)
+        self.until("regression"); self.play(Write(reg), FadeIn(rsrc), run_time=1.0)
+        self.until("money"); self.point(reg[4])
+        self.until("last"); self.point(reg[6])
+        self.until("news"); self.point(reg[8])
+        self.until("news", 2); self.point(reg[10])
+        self.until("shock"); self.point(reg[12])
+        self.until("estimates"); self.unpoint(); self.play(FadeIn(est), FadeIn(etag), run_time=0.5)
+        self.hold()
+
+        # ---- 3. the goal ----
+        self.play(*self.step(3), *self.clear_but(), run_time=0.4)
+        goal = M(r"\text{goal: small }", r"E\big[(y_t - y_0)^2\big]", size=46).move_to(UP * 1.75)
+        miss = M(r"y_t - y_0 = k + e,\quad e = \pm 1", size=40).move_to(np.array([3.6, 0.5, 0]))
+        tb = Table([["k", "(k+1)^2", "(k-1)^2", r"\text{avg}"], ["2", "", "", ""], ["1", "", "", ""], ["0", "", "", ""]],
+                   widths=[0.9, 1.7, 1.7, 1.2], row_h=0.75, size=40, head_size=34)
+        tb.shift(UP * (0.75 - tb.cells[0][0].get_y()) + RIGHT * (-3.2 - tb.get_x()))
+        for r in (1, 2, 3):
+            tb.cells[r][0].set_opacity(0)
+        law = M(r"E\big[(k+e)^2\big]", "=", "k^2", r"\quad+\quad", r"E[e^2]", size=44).move_to(np.array([3.4, -1.6, 0]))
+        lawlab = VGroup(T("you control", 22, ACCENT).next_to(law[2], DOWN, buff=0.3),
+                        T("shock: stays", 22, SOFT).next_to(law[4], DOWN, buff=0.3))
+        self.play(FadeIn(goal), run_time=0.4)
+        self.until("square"); self.point(goal[1])
+        self.until("miss", 2); self.unpoint(); self.play(FadeIn(miss), FadeIn(tb), run_time=0.5)
+
+        def put(t, r, c, tex, color=INK):
+            cell = t.make(r, c, tex, color=color)
+            self.play(FadeIn(cell), run_time=0.25)
+            t.put(r, c, cell); self.add(cell)
+            return cell
+
+        self.until("Aim"); self.play(tb.cells[1][0].animate.set_opacity(1), run_time=0.25)
+        n9 = put(tb, 1, 1, "9"); n1 = put(tb, 1, 2, "1")
+        self.until("five"); f5 = put(tb, 1, 3, "5", WARM); self.point(f5, inputs=(n9, n1))
+        self.until("Aim", 2); self.unpoint(); self.play(tb.cells[2][0].animate.set_opacity(1), run_time=0.25)
+        n4 = put(tb, 2, 1, "4"); n0 = put(tb, 2, 2, "0")
+        self.until("average", 3); f2 = put(tb, 2, 3, "2", WARM); self.point(f2, inputs=(n4, n0))
+        self.until("Aim", 3); self.unpoint(); self.play(tb.cells[3][0].animate.set_opacity(1), run_time=0.25)
+        o1 = put(tb, 3, 1, "1"); o2 = put(tb, 3, 2, "1")
+        self.until("average", 4); f1 = put(tb, 3, 3, "1", OK); self.point(f1, inputs=(o1, o2))
+        self.until("Best"); self.point(tb.row(3))
+        self.play(FadeIn(law), run_time=0.5)
+        self.until("control", 1); self.play(FadeIn(lawlab[0]), run_time=0.3); self.point(law[2])
+        self.until("live"); self.play(FadeIn(lawlab[1]), run_time=0.3); self.point(law[4])
+        self.hold()
+
+        # ---- 4. split the miss ----
+        self.unpoint()
+        self.play(*self.step(4), *self.clear_but(), run_time=0.4)
+        reg = M(*REG, size=50).move_to(UP * 1.2)
+        self.play(FadeIn(reg), run_time=0.4)
+        SPLIT = ["y_t", "-", "y_0", "=", "a_0 m_t", "+", "a_1 m_{t-1}", "+", "c_2 z_{t-1}", "+", "c_1 z_t", "+", "u_t"]
+        spl = M(*SPLIT, size=50).move_to(UP * 1.2)
+        self.until("Reorder"); self.play(TransformMatchingTex(reg, spl), run_time=1.2)
+        self.until("known"); self.point(VGroup(spl[6], spl[8]))
+        self.until("foreseen")
+        bk = self.brace(VGroup(*spl[4:9]), DOWN, color=ACCENT, label=T("foreseeable: the bank's k", 26, ACCENT))
+        self.until("not"); self.unpoint()
+        be = self.brace(VGroup(*spl[10:13]), DOWN, color=SOFT, label=T("e", 30, SOFT))
+        self.point(VGroup(*spl[10:13]))
+        self.hold()
+
+        # ---- 5. solve for money ----
+        self.unpoint()
+        self.play(*self.step(5), FadeOut(be), run_time=0.4)
+        L1 = M("a_0 m_t", "+", "a_1 m_{t-1}", "+", "c_2 z_{t-1}", "=", "0", size=50).move_to(DOWN * 1.3)
+        L2 = M("a_0 m_t", "=", "-", "a_1 m_{t-1}", "-", "c_2 z_{t-1}", size=50).move_to(DOWN * 1.3)
+        L3 = M("m_t", "=", "-", r"\frac{a_1}{a_0}", "m_{t-1}", "-", r"\frac{c_2}{a_0}", "z_{t-1}", size=50).move_to(DOWN * 1.3)
+        L4 = M("m_t", "=", r"\pi_1", "m_{t-1}", "+", r"\pi_2", "z_{t-1}", "+", "v_t", size=50).move_to(DOWN * 1.3)
+        defs = M(r"\pi_1 = -\frac{a_1}{a_0}", r",\qquad", r"\pi_2 = -\frac{c_2}{a_0}", size=46, color=ACCENT).move_to(DOWN * 2.95)
+        self.until("Set")
+        src = VGroup(*spl[4:9]).copy()
+        self.play(FadeOut(bk), TransformMatchingShapes(src, L1), run_time=1.0)
+        self.until("Move"); self.play(TransformMatchingTex(L1, L2), run_time=1.0)
+        self.until("Divide"); self.play(TransformMatchingTex(L2, L3), run_time=1.0)
+        self.until("feedback"); self.point(L3)
+        self.until("one", 2); self.play(FadeIn(defs[0]), run_time=0.4); self.point(defs[0])
+        self.until("two", 1); self.play(FadeIn(defs[1]), FadeIn(defs[2]), run_time=0.4); self.point(defs[2])
+        self.until("Add"); self.unpoint(); self.play(TransformMatchingTex(L3, L4), run_time=1.0)
+        w14 = T("Walsh eq. 1.4", 22, SOFT).next_to(L4, RIGHT, buff=0.4)
+        self.play(FadeIn(w14), run_time=0.3); self.point(L4[8])
+        self.hold()
+
+        # ---- 6. numbers ----
+        self.unpoint()
+        self.play(*self.step(6), *self.clear_but(L4, defs, w14), run_time=0.4)
+        self.play(VGroup(L4, w14).animate.move_to(UP * 1.6), defs.animate.move_to(UP * 0.4), run_time=0.6)
+        estc = self.card("estimates", M(r"a_0 = 2,\ \ a_1 = -1,\ \ c_2 = 2", size=38, color=ACCENT)).move_to(np.array([-3.4, -1.3, 0]))
+        n1 = M(r"\pi_1 = -\frac{-1}{2} = 0.5", size=46).move_to(np.array([2.9, -0.9, 0]))
+        n2 = M(r"\pi_2 = -\frac{2}{2} = -1", size=46).move_to(np.array([2.9, -2.4, 0]))
+        clip1 = self.card("clip 1's rule", M(r"\pi_1 = 0.5,\ \ \pi_2 = -1", size=38, color=OK)).move_to(np.array([-3.4, -2.9, 0]))
+        self.play(FadeIn(estc), run_time=0.4)
+        self.until("half"); self.play(Write(n1), run_time=0.8); self.point(n1, inputs=(estc[1][1],))
+        self.until("Pie", 2); self.play(Write(n2), run_time=0.8); self.point(n2, inputs=(estc[1][1],))
+        self.until("exactly"); self.unpoint(); self.play(FadeIn(clip1), run_time=0.4); self.point(clip1)
+        self.hold()
+
+        # ---- 7. pause ----
+        self.unpoint()
+        self.play(*self.step(7), *self.clear_but(), run_time=0.4)
+        regn = M(r"y_t - y_0 = 2m_t - m_{t-1} + z_t + 2z_{t-1} + u_t", size=44).move_to(UP * 1.6)
+        last = self.card("last quarter", M(r"m_{t-1} = 2,\quad z_{t-1} = -2", size=40)).move_to(np.array([-3.3, 0.1, 0]))
+        ask = M(r"m_t = \ ?", size=56, color=WARM).move_to(np.array([3.3, 0.1, 0]))
+        self.play(FadeIn(regn), run_time=0.4)
+        self.until("Last"); self.play(FadeIn(last), run_time=0.4); self.point(last[1][1])
+        self.until("What"); self.unpoint(); self.play(FadeIn(ask), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([6.0, -2.6, 0]))
+
+        # ---- 8. answer ----
+        self.play(*self.step(8), FadeOut(ask), run_time=0.4)
+        A1 = M("2m_t", "-", "2", "-", "4", "=", "0", size=48).move_to(np.array([0, -1.1, 0]))
+        A2 = M("m_t", "=", "3", size=48, color=OK).move_to(np.array([0, -1.1, 0]))
+        rr = M(r"\text{rule: } 0.5 \times 2 - (-2) = 1 + 2 = 3", size=44).move_to(np.array([0, -2.4, 0]))
+        self.until("foreseeable"); self.play(Write(A1), run_time=0.9); self.point(A1, inputs=(last[1][1],))
+        self.until("three"); self.unpoint(); self.play(TransformMatchingTex(A1, A2), run_time=0.8); self.point(A2)
+        self.until("rule"); self.play(Write(rr), run_time=0.9); self.point(rr, inputs=(last[1][1],))
+        self.until("same"); self.point(VGroup(A2, rr))
+        self.hold()
+
+        # ---- 9. substitute ----
+        self.unpoint()
+        self.play(*self.step(9), *self.clear_but(), run_time=0.4)
+        rc = self.card("the rule, times a₀", M(r"a_0 m_t = -a_1 m_{t-1} - c_2 z_{t-1} + a_0 v_t", size=40)).move_to(UP * 1.55)
+        S1 = M("y_t", "=", "y_0", "+", "a_0 m_t", "+a_1 m_{t-1}", "+c_1 z_t", "+c_2 z_{t-1}", "+u_t", size=46).move_to(DOWN * 0.4)
+        S2 = M("y_t", "=", "y_0", "-a_1 m_{t-1}", "-c_2 z_{t-1}", "+a_0 v_t", "+a_1 m_{t-1}", "+c_1 z_t", "+c_2 z_{t-1}", "+u_t",
+               size=46).move_to(DOWN * 0.4)
+        if S2.width > 12.6:
+            S2.scale_to_fit_width(12.6)
+        S3 = M("y_t", "=", "y_0", "+c_1 z_t", "+u_t", "+a_0 v_t", size=54, color=INK).move_to(DOWN * 0.4)
+        self.play(FadeIn(rc), FadeIn(S1), run_time=0.5)
+        self.until("put"); self.point(S1[4], inputs=(rc[1][1],))
+        self.unpoint(); self.play(TransformMatchingTex(S1, S2), run_time=1.1)
+        cutA = VGroup(*[Line(S2[i].get_corner(DL), S2[i].get_corner(UR), color=BAD, stroke_width=5) for i in (3, 6)])
+        cutB = VGroup(*[Line(S2[i].get_corner(DL), S2[i].get_corner(UR), color=BAD, stroke_width=5) for i in (4, 8)])
+        self.until("money"); self.play(Create(cutA), run_time=0.5)
+        self.until("news"); self.play(Create(cutB), run_time=0.5)
+        self.until("left")
+        self.play(FadeOut(cutA), FadeOut(cutB), TransformMatchingTex(S2, S3), run_time=1.1)
+        wl = T("Walsh p. 15", 22, SOFT).next_to(S3, DOWN, buff=0.35)
+        self.play(FadeIn(wl), run_time=0.3)
+        self.until("news", 2); self.point(S3[3])
+        self.until("shock"); self.point(S3[4])
+        self.until("control"); self.point(S3[5])
+        self.hold()
+
+        # ---- 10. five quarters ----
+        self.unpoint()
+        self.play(*self.step(10), *self.clear_but(), run_time=0.4)
+        top = M(r"y_t - y_0 = z_t + 2v_t \quad (u_t = 0)", size=40).move_to(np.array([3.4, 1.6, 0]))
+        hdr = [["t", "z_t", "v_t", "2v_t", "y_t - y_0"]]
+        body = [[str(t), fmt(zs[t]), fmt(vs[t - 1]), "", ""] for t in range(1, 6)]
+        qt = Table(hdr + body, widths=[0.7, 1.1, 1.1, 1.1, 1.7], row_h=0.62, size=36, head_size=32)
+        qt.shift(UP * (1.6 - qt.cells[0][0].get_y()) + RIGHT * (-3.3 - qt.get_x()))
+        vsrc = T("surprises from clip 1", 22, SOFT).next_to(qt.cells[0][2], UP, buff=0.3)
+        self.until("Try"); self.play(FadeIn(top), FadeIn(qt), run_time=0.5)
+        self.until("surprises"); self.play(FadeIn(vsrc), run_time=0.3); self.point(qt.column(2, range(1, 6)))
+        self.until("plus"); self.point(top)
+        anims = []
+        for r in range(1, 6):
+            c = qt.make(r, 3, fmt(2 * vs[r - 1]), color=ACCENT); anims.append(FadeIn(c)); qt.put(r, 3, c); self.add(c)
+        self.play(*anims, run_time=0.5)
+        self.until("zero", 2)
+        anims = []
+        for r in range(1, 6):
+            c = qt.make(r, 4, fmt(yr[r - 1]), color=WARM); anims.append(FadeIn(c)); qt.put(r, 4, c); self.add(c)
+        self.play(*anims, run_time=0.5)
+        self.point(qt.column(4, range(1, 6)), inputs=(qt.column(1, range(1, 6)), qt.column(3, range(1, 6))))
+        ms_r = M(r"\frac{0 + 9 + 25 + 0 + 0}{5} = \frac{34}{5} = 6.8", size=42).move_to(np.array([3.4, -0.5, 0]))
+        self.until("thirty"); self.play(Write(ms_r), run_time=0.9); self.point(ms_r, inputs=(qt.column(4, range(1, 6)),))
+        self.hold()
+
+        # ---- 11. compare ----
+        self.unpoint()
+        self.play(*self.step(11), *self.clear_but(), run_time=0.4)
+        ax0 = np.array([-3.4, -2.6, 0])
+        scale = 0.32
+        bars, labs = VGroup(), VGroup()
+        items = [("money held at 2", 16.4, BAD), ("the rule", 6.8, WARM), ("perfect control (v = 0)", 2.0, OK)]
+        for i, (name, val, col) in enumerate(items):
+            b = Rectangle(width=val * scale, height=0.6, fill_color=col, fill_opacity=0.85, stroke_width=0)
+            b.move_to(ax0 + np.array([val * scale / 2, 3.2 - i * 1.45, 0]))
+            l1 = T(name, 26, SOFT).next_to(b, UP, buff=0.12).align_to(b, LEFT)
+            l2 = M(fmt(val), size=40, color=col).next_to(b, RIGHT, buff=0.2)
+            bars.add(b); labs.add(VGroup(l1, l2))
+        held = M(r"y_t - y_0:\ 0, -3, 1, 6, 6", size=34, color=SOFT).move_to(np.array([3.6, 1.0, 0]))
+        held.next_to(labs[0][1], RIGHT, buff=0.6)
+        ruleb = VGroup(bars[1], labs[1])
+        self.add(ruleb)
+        self.play(FadeIn(ruleb), run_time=0.3)
+        self.until("held"); self.play(GrowFromEdge(bars[0], LEFT), FadeIn(labs[0]), run_time=0.7)
+        self.until("zero"); self.play(FadeIn(held), run_time=0.3); self.point(held)
+        self.until("sixteen"); self.point(labs[0][1], inputs=(held,))
+        self.until("floor"); self.unpoint(); self.play(GrowFromEdge(bars[2], LEFT), FadeIn(labs[2]), run_time=0.7)
+        self.point(labs[2][1])
+        self.until("nobody"); self.point(labs[2][0])
+        self.hold()
+
+        # ---- 12. no theory needed? ----
+        self.unpoint()
+        self.play(*self.step(12), *self.clear_but(), run_time=0.4)
+        used = VGroup(T("The recipe used:", 30, SOFT), M(r"\text{a goal} \ +\ a_0, a_1, c_1, c_2", size=46)).arrange(DOWN, buff=0.25)
+        used.move_to(UP * 1.5)
+        nothe = T("No theory of how money affects the economy (Walsh p. 15).", 28).next_to(used, DOWN, buff=0.35)
+        catch = self.card("the key assumption (Walsh p. 15)",
+                          T("a₀, a₁, c₁, c₂ stay the same when the rule changes", 30, WARM)).move_to(DOWN * 1.0)
+        lucasc = T("Lucas world: only surprises matter, and a surprise depends on the rule.", 28, ACCENT).move_to(DOWN * 2.7)
+        self.until("used"); self.play(FadeIn(used), run_time=0.5); self.point(used[1])
+        self.until("theory"); self.unpoint(); self.play(FadeIn(nothe), run_time=0.4)
+        self.until("catch"); self.play(FadeIn(catch), run_time=0.4); self.point(catch[1][1])
+        self.until("Lucas"); self.unpoint(); self.play(FadeIn(lucasc), run_time=0.4)
+        self.until("safe"); self.point(catch)
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.unpoint()
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        pay = VGroup(
+            T("Now you can:", 32, SOFT),
+            M(r"\pi_1 = -\frac{a_1}{a_0},\quad \pi_2 = -\frac{c_2}{a_0}\quad \Rightarrow\quad y_t = y_0 + c_1 z_t + u_t + a_0 v_t", size=46),
+            T("...if the estimates survive a change of rule.", 30, WARM),
+            T("Next: Sargent. A rule that does nothing, the same regression.", 30, ACCENT)).arrange(DOWN, buff=0.45)
+        pay.move_to(DOWN * 0.5)
+        self.play(FadeIn(pay[0]), FadeIn(pay[1]), run_time=0.6)
+        self.until("assumes"); self.play(FadeIn(pay[2]), run_time=0.4)
+        self.until("Next"); self.play(FadeIn(pay[3]), run_time=0.4)
+        self.hold(0.8)

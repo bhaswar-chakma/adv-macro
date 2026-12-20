@@ -20,9 +20,9 @@ in from @walsh2017 [ch. 1, §1.3.3, pp. 14–17], with the basics from @mankiw20
 
 **What you'll learn:** what an expected value is and what $E_{t-1}$ means; how a policy rule splits money into an **anticipated** part
 (what people could forecast) and a **surprise**; why, if wages and prices are set on expectations, only the surprise moves output; and how
-Lucas's version of the argument works. *Coming in the next sessions of this topic:* whether a central bank can design its rule from a
-regression (section 3), why a regression cannot tell the two views apart (section 4), the Lucas critique (section 5), the history and the
-evidence (section 6), and the 2018 exam question on all of this.
+Lucas's version of the argument works; and how a central bank could read a rule off a regression like topic 1.3's (section 3), and what
+that recipe quietly assumes. *Coming in the next sessions of this topic:* why a regression cannot tell the two views apart (section 4), the
+Lucas critique (section 5), the history and the evidence (section 6), and the 2018 exam question on all of this.
 
 ::::: {.step}
 ## 1. Predict first
@@ -502,7 +502,383 @@ Anticipated or surprise? (narrated, 3:54; illustrative numbers). Also on the [Le
 pp. 401–402, 415; ch. 15, p. 435]; @verbeek2017 [app. B, pp. 458–459, 463]. All tables are illustrative numbers, computed by hand and
 checked with Python.
 
-*Next: section 3 (being built): can a central bank design its rule from a regression like topic 1.3's?*
+*Next: section 3, can a central bank design its rule from a regression like topic 1.3's?*
+:::::
+
+::::: {.step}
+## 3. A rule from a regression {#regression-rule}
+
+Topic 1.3 ran regressions of output on past money and found that money helps to predict output. Walsh asks the obvious next question: can a regression of this kind be used to **design a policy rule**, a recipe for setting the
+central bank's instrument [@walsh2017, ch. 1, p. 14]? If it can, he adds, the theory that fills the rest of his book would be unnecessary for running monetary policy. This section
+builds the rule step by step: what "stabilise output" means in numbers (3.1), the recipe (3.2), what output does under the rule (3.3),
+and what the recipe quietly assumes (3.4).
+
+::: {.mcq answer="2" data-kind="Predict"}
+A central bank has estimated how output responds to money, last quarter's money and some news. It wants output to stay as close as
+possible to its normal level. What does it need to write down its best money rule?
+
+- A full theory of how money affects the economy: wages, prices, expectations
+- Only the estimated coefficients and its goal
+- Nothing: the best rule is always to keep money constant
+
+::: {.explain}
+Walsh's point is that the recipe needs **only** the goal and the estimated coefficients: "No theory of how monetary policy actually
+affects the economy was required" [@walsh2017, ch. 1, p. 15]. Sections 3.1–3.3 build that recipe; section 3.4 shows the catch, and
+section 4 shows why the catch matters.
+:::
+:::
+
+### 3.1 The goal: keep output close to normal {#variance-goal}
+
+Walsh reads "reduce fluctuations in real output" as: choose money "to minimize the variance of $y_t$ around $y_0$" [@walsh2017, ch. 1,
+p. 15]. Here $y_t$ is the log of output and $y_0$ its normal level, so $y_t - y_0$ is how far output is from normal, in % (an output gap,
+as in topic 1.2).
+
+::: {.callout-note}
+## Basics: the variance, an average squared distance
+
+The **variance** of a random variable measures how spread out it is: the expected squared distance from its mean $\mu$,
+
+$$
+\begin{aligned}
+V\{Y\} &= E\big[(Y - \mu)^2\big]\\
+&= \sum_j (y_j - \mu)^2 f(y_j)
+\end{aligned}
+$$ {#eq-variance}
+
+"the expected quadratic deviation from the mean" [@verbeek2017, app. B, p. 460]. Squaring does two jobs: a miss of −3 counts as much as
+a miss of +3 (no cancelling), and big misses count much more than small ones ($3^2 = 9$, $1^2 = 1$). You met the sample version, with
+$N - 1$, in topic 1.1 ([section 6.3](01-money-inflation.qmd#rho)).
+
+Here the distance is measured from $y_0$, the level the central bank aims at, so the goal is the **average squared distance from $y_0$**,
+$E[(y_t - y_0)^2]$. Illustrative: five quarters with $y_t - y_0 = 2, -1, 0, 1, -2$ give
+
+| $y_t - y_0$ | 2 | −1 | 0 | 1 | −2 |
+|---|---|---|---|---|---|
+| $(y_t - y_0)^2$ | 4 | 1 | 0 | 1 | 4 |
+
+[Average of the second row: $(4 + 1 + 0 + 1 + 4)/5 = 2$.]{.small}
+
+so the average squared distance is 2. A central bank that kept output at $y_0$ every quarter would score 0.
+:::
+
+**Aim at zero, then accept what you cannot see.** Suppose output's distance from normal is $k + e$: a part $k$ the central bank can
+choose, plus a shock $e$ it cannot see in advance, with $E[e] = 0$. Illustrative: $e = +1$ or $-1$, each with probability one half.
+
+| $k$ | $(k + 1)^2$ | $(k - 1)^2$ | average |
+|---|---|---|---|
+| 0 | 1 | 1 | **1** |
+| 1 | 4 | 0 | 2 |
+| 2 | 9 | 1 | 5 |
+
+[Each row: the two possible squared distances and their average, $E[(k + e)^2]$. Illustrative numbers.]{.small}
+
+The best choice is $k = 0$, and even then the score is 1, not 0: the shock is still there. In general, expand the square and use the fact
+that the expectation of a sum is the sum of the expectations [@verbeek2017, app. B, p. 460]:
+
+$$
+\begin{aligned}
+&E\big[(k + e)^2\big]\\
+&\quad = E\big[k^2 + 2ke + e^2\big]\\
+&\quad = k^2 + 2k\,E[e] + E[e^2]\\
+&\quad = k^2 + E[e^2]
+\end{aligned}
+$$ {#eq-aim-zero}
+
+Line by line: (1) the expected squared miss; (2) expand $(k + e)^2$; (3) $k$ is a fixed number, so it comes out of the expectation; (4) $E[e] = 0$ kills the middle
+term. The first term, $k^2$, is the part the central bank controls; it is smallest, zero, at $k = 0$. The second, $E[e^2]$, is the shock's
+variance, which no choice of $k$ can touch (with $e = \pm 1$ it is 1, the bottom row of the "average" column minus $k^2$). So: **set the
+predictable part of the distance to zero, and live with the rest.** That one idea is the whole recipe.
+
+::: {.numq answer="5" tol="0.01"}
+The shock is now $e = +2$ or $-2$, each with probability one half, and the central bank picks $k = 1$. What is $E[(k + e)^2]$?
+
+::: {.explain}
+$\big((1 + 2)^2 + (1 - 2)^2\big)/2 = (9 + 1)/2 =$ **5**. Check with @eq-aim-zero: $k^2 + E[e^2] = 1 + 4 = 5$. With $k = 0$ it would be 4,
+the shock's variance alone. (A common slip: $(1 + 2 + 1 - 2)/2 = 1$, averaging before squaring.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 The recipe: cancel what you can foresee {#recipe}
+
+Suppose the estimated relationship between output and money is [@walsh2017, ch. 1, eq. 1.3, p. 15]
+
+$$
+\begin{aligned}
+y_t = y_0 &+ a_0\, m_t\\
+&+ a_1\, m_{t-1} + c_1\, z_t\\
+&+ c_2\, z_{t-1} + u_t
+\end{aligned}
+$$ {#eq-walsh13}
+
+It looks like topic 1.3's Granger regression (Walsh eq. 1.2, [note 1.3](03-granger.qmd#eq-granger)) but with **this quarter's** money $m_t$ on the right
+too, and no lagged output. Term by term:
+
+| term | meaning |
+|---|---|
+| $a_0 m_t$ | effect of this quarter's money |
+| $a_1 m_{t-1}$ | effect of last quarter's money |
+| $c_1 z_t$ | this quarter's news (demand, say) |
+| $c_2 z_{t-1}$ | last quarter's news, still working |
+| $u_t$ | everything else: a shock with mean 0 |
+
+[$m$, $z$ and $y$ in logs, % from trend, as in section 2. Slide 15 writes the same regression with $a_2, a_3$ for $c_1, c_2$
+[@lagoa2025, slide 15].]{.small}
+
+According to @eq-walsh13, money moves output, so a central bank can use money to offset what is coming [@walsh2017, ch. 1, p. 15].
+
+**What the central bank knows when it sets $m_t$.** It sets money at the start of quarter $t$. It knows last quarter's money $m_{t-1}$ and
+news $z_{t-1}$. It does **not** know this quarter's news $z_t$ or the shock $u_t$; Walsh assumes, for simplicity, that its forecast of $z_t$
+is zero [@walsh2017, ch. 1, p. 15], and $u_t$ has mean zero. So split the distance from normal, $y_t - y_0$, into what the bank can foresee
+and what it cannot:
+
+$$
+\begin{aligned}
+y_t - y_0 &= k + e\\
+k &= a_0 m_t + a_1 m_{t-1}\\
+&\quad + c_2 z_{t-1}\\
+e &= c_1 z_t + u_t
+\end{aligned}
+$$ {#eq-split-y}
+
+This is exactly the $k + e$ of section 3.1: $k$ is the **foreseeable** part (this quarter's money, which the bank chooses, plus
+history it already knows), $e$ the **unforeseeable** part (this quarter's news and the shock, both with forecast 0). By @eq-aim-zero the best the bank can do is set the foreseeable part to zero:
+
+$$
+\begin{aligned}
+&a_0 m_t + a_1 m_{t-1}\\
+&\qquad + c_2 z_{t-1} = 0\\
+&a_0 m_t = -a_1 m_{t-1}\\
+&\qquad - c_2 z_{t-1}\\
+&m_t = -\frac{a_1}{a_0}\, m_{t-1}\\
+&\qquad - \frac{c_2}{a_0}\, z_{t-1}
+\end{aligned}
+$$ {#eq-solve-m}
+
+Line by line: (1–2) set the foreseeable part to zero; (3–4) move the two terms the bank cannot change (they are history) to the right;
+(5–6) divide by $a_0$, the effect of this quarter's money (it must not be zero, or money could not help). The bank cannot hit this exactly:
+it ends up with a **control error** $v_t$ [@walsh2017, ch. 1, p. 15]. Adding it gives Walsh's eq. 1.4, the rule of section 2,
+$m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t$ (@eq-rule), with the two fractions as its coefficients:
+
+$$
+\pi_1 = -\frac{a_1}{a_0}, \quad \pi_2 = -\frac{c_2}{a_0}
+$$ {#eq-rule-from-reg}
+
+Walsh calls it a **feedback rule**: money responds ("feeds back") to what has happened, and its coefficients are "themselves determined
+by the estimated coefficients in the equation for $y$" [@walsh2017, ch. 1, p. 15].
+
+**Why each sign.** $\pi_1 = -a_1/a_0$: if last quarter's money still pushes output up ($a_1 > 0$), the bank should hold money **down**
+now to offset it; if last quarter's boost reverses ($a_1 < 0$), it tops money up. $\pi_2 = -c_2/a_0$: if last quarter's news feeds into
+output now ($c_2 > 0$), bad news ($z_{t-1} < 0$) calls for **more** money. Both are divided by $a_0$: the stronger money's effect, the less
+money it takes.
+
+**Numbers.** Illustrative estimates: $a_0 = 2$, $a_1 = -1$, $c_1 = 1$, $c_2 = 2$. Then
+
+$$
+\begin{aligned}
+\pi_1 &= -\frac{-1}{2} = 0.5\\
+\pi_2 &= -\frac{2}{2} = -1
+\end{aligned}
+$$
+
+exactly the rule of section 2.3. Check quarter 2 of that table: $m_1 = 2$ and $z_1 = -2$, so the foreseeable part is
+$2m_2 - 1 \times 2 + 2 \times (-2) = 2m_2 - 6$, which is zero at $m_2 = 3$; the rule gives $0.5 \times 2 - (-2) = 3$. Same answer.
+
+::: {.numq answer="-0.5" tol="0.01"}
+Different estimates: $a_0 = 4$, $a_1 = -1$, $c_2 = 2$. What is $\pi_2$, the rule's response to last quarter's news?
+
+::: {.explain}
+$\pi_2 = -c_2/a_0 = -2/4 =$ **−0.5** (and $\pi_1 = -(-1)/4 = 0.25$). Money is stronger here ($a_0 = 4$ against 2), so the bank needs half
+as much money per point of bad news. (A common slip: $+0.5$, dropping the minus sign; bad news must bring **more** money, so $\pi_2 < 0$.)
+:::
+:::
+
+| Math | Economics |
+|---|---|
+| $a_0, a_1, c_1, c_2$ | how output responds to money and news, estimated from data |
+| $y_t - y_0$ | output's distance from normal, the thing to keep small |
+| $a_0 m_t + a_1 m_{t-1} + c_2 z_{t-1}$ | the part of that distance the bank can foresee and offset |
+| $c_1 z_t + u_t$ | the part nobody can foresee |
+| $\pi_1, \pi_2$ | the feedback rule, read off the estimates |
+:::::
+
+::::: {.step}
+### 3.3 Output under the rule {#output-rule}
+
+What does output look like once the bank follows @eq-rule-from-reg? Put the rule into @eq-walsh13. Walsh gives the result in one line;
+here are the steps. Write the rule as "what cancels the foreseeable part, plus the error": $a_0 m_t = -a_1 m_{t-1} - c_2 z_{t-1} + a_0 v_t$
+(@eq-solve-m multiplied by $a_0$, plus $a_0 v_t$). Then
+
+$$
+\begin{aligned}
+y_t &= y_0 + a_0 m_t\\
+&\quad + a_1 m_{t-1} + c_1 z_t\\
+&\quad + c_2 z_{t-1} + u_t\\
+&= y_0 + \big(-a_1 m_{t-1}\\
+&\quad - c_2 z_{t-1} + a_0 v_t\big)\\
+&\quad + a_1 m_{t-1} + c_1 z_t\\
+&\quad + c_2 z_{t-1} + u_t\\
+&= y_0 + c_1 z_t + u_t + a_0 v_t
+\end{aligned}
+$$ {#eq-output-rule}
+
+Line by line: (1–3) the regression, @eq-walsh13; (4–7) replace $a_0 m_t$ by the rule (the bracket); (8) $-a_1 m_{t-1}$ cancels $+a_1 m_{t-1}$ and
+$-c_2 z_{t-1}$ cancels $+c_2 z_{t-1}$. This is Walsh's "$y_t = y_0 + c_1 z_t + u_t + a_0 v_t$" [@walsh2017, ch. 1, p. 15]. Every lagged
+term is gone: the rule has offset all of history. What is left is this quarter's news, the shock, and the bank's own control error
+(times $a_0$, because a wrong dose of money moves output by $a_0$ per point).
+
+**A small table.** Same estimates ($a_0 = 2$, $a_1 = -1$, $c_1 = 1$, $c_2 = 2$), the money path of section 2.3, this quarter's news
+$z_1, \dots, z_5 = -2, -1, 1, 2, 0$ (the news column of section 2.3 moved up one quarter, plus $z_5 = 0$), and $u_t = 0$ to keep it simple:
+
+| $t$ | $z_t$ | $v_t$ | $a_0 v_t$ | $y_t - y_0$ |
+|---|---|---|---|---|
+| 1 | −2 | 1 | 2 | 0 |
+| 2 | −1 | −1 | −2 | −3 |
+| 3 | 1 | 2 | 4 | 5 |
+| 4 | 2 | −1 | −2 | 0 |
+| 5 | 0 | 0 | 0 | 0 |
+
+[$y_t - y_0 = c_1 z_t + a_0 v_t$ (@eq-output-rule with $u_t = 0$, $c_1 = 1$, $a_0 = 2$). Illustrative numbers.]{.small}
+
+Check row 3 the long way, with @eq-walsh13 and section 2.3's numbers ($m_3 = 4$, $m_2 = 2$, $z_2 = -1$, $z_3 = 1$):
+$2 \times 4 - 1 \times 2 + 1 \times 1 + 2 \times (-1) = 8 - 2 + 1 - 2 = 5$. Same as $1 + 4$ from the short form. The average squared
+distance is $(0 + 9 + 25 + 0 + 0)/5 = 34/5 =$ **6.8**.
+
+**Compare: a bank with no rule.** Suppose instead the bank keeps money at 2 every quarter ($m_t = m_{t-1} = 2$). Then
+$y_t - y_0 = 2 \times 2 - 2 + z_t + 2 z_{t-1} = 2 + z_t + 2z_{t-1}$:
+
+| $t$ | $z_{t-1}$ | $z_t$ | $y_t - y_0$ |
+|---|---|---|---|
+| 1 | 0 | −2 | 0 |
+| 2 | −2 | −1 | −3 |
+| 3 | −1 | 1 | 1 |
+| 4 | 1 | 2 | 6 |
+| 5 | 2 | 0 | 6 |
+
+[$y_t - y_0 = 2 + c_1 z_t + c_2 z_{t-1}$ with money held at 2. Illustrative numbers.]{.small}
+
+Average squared distance: $(0 + 9 + 1 + 36 + 36)/5 = 82/5 =$ **16.4**. The rule cuts it to 6.8. And the floor, if the bank had no control
+errors ($v_t = 0$), would be the news alone: $(4 + 1 + 1 + 4 + 0)/5 = 2$. No rule can go below that, because nobody sees $z_t$ coming.
+
+::: {.numq answer="2" tol="0.01"}
+In general the three leftover pieces are unrelated, so the variance of output under the rule is $c_1^2 V\{z\} + V\{u\} + a_0^2 V\{v\}$
+(using $V\{aY\} = a^2 V\{Y\}$, [@verbeek2017, app. B, p. 460]). With $c_1 = 1$, $a_0 = 2$, $V\{z\} = 1$, $V\{u\} = 0.5$ and
+$V\{v\} = 0.125$, what is it?
+
+::: {.explain}
+$1^2 \times 1 + 0.5 + 2^2 \times 0.125 = 1 + 0.5 + 0.5 =$ **2**. The control error counts four times its own variance because money
+moves output by $a_0 = 2$ per point. (A common slip: $1 + 0.5 + 2 \times 0.125 = 1.75$, forgetting to square $a_0$.)
+:::
+:::
+
+Try other rules in @fig-rule-sim: move $\pi_1$ and $\pi_2$ away from 0.5 and −1 and watch the average squared distance rise.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rsP1 = Inputs.range([0, 0.9], {value: 0.5, step: 0.1, label: "π₁ (carry-over)"})
+viewof rsP2 = Inputs.range([-2, 0.5], {value: -1, step: 0.25, label: "π₂ (response to news)"})
+rsSim = ruleSim(7, rsP1, rsP2)
+rsBest = ruleSim(7, 0.5, -1)
+md`Average squared distance from y₀ over ${rsSim.n} simulated quarters: **${rsSim.msd.toFixed(2)}** with your rule; **${rsBest.msd.toFixed(2)}** with π₁ = 0.5, π₂ = −1 (the recipe). Floor with these shocks: 1 + 0.25 + 4 × 0.0625 = **1.5** in theory.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-rule-sim
+//| fig-cap: "Simulated output, y − y₀, over 80 quarters under the regression y = y₀ + 2m − m₋₁ + z + 2z₋₁ + u (a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2). Orange: your rule; grey: the recipe's rule π₁ = 0.5, π₂ = −1. Same shocks in both (z with variance 1, u 0.25, control errors v 0.0625). Any other rule leaves a foreseeable part in output, and the swings grow. Simulated data."
+Plot.plot({
+  width: 600, height: 280, grid: true, style: {background: "transparent"},
+  x: {label: "quarter →"}, y: {label: "↑ y − y₀ (%)", domain: [-12, 12]},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.line(rsBest.y.slice(0, 80).map((v, i) => [i + 1, v]), {stroke: "#868e96", strokeWidth: 1.5}),
+    Plot.line(rsSim.y.slice(0, 80).map((v, i) => [i + 1, v]), {stroke: "#e8590c", strokeWidth: 2})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+import {ruleSim} from "../../js/helpers.js"
+```
+:::
+
+In the simulation the recipe's rule scores about 1.6 (close to the floor of 1.5; a finite sample never hits it exactly); π₂ = 0 (ignore
+the news) scores about 5.9, and π₁ = 0 (forget last quarter's money) about 2.7. Any rule other than the recipe leaves a foreseeable part in output.
+:::::
+
+::::: {.step}
+### 3.4 No theory needed? {#no-theory}
+
+Look at what the recipe used: the goal (keep the average squared distance small) and four estimated numbers. As Walsh puts it, "No theory
+of how monetary policy actually affects the economy was required" [@walsh2017, ch. 1, p. 15]. No wages, no prices, no expectations.
+
+**The hidden assumption.** Walsh calls it "a key assumption": the coefficients of eq. 1.3 do not depend on which rule the
+central bank follows [@walsh2017, ch. 1, p. 15]. The recipe estimates $a_0, a_1, c_1, c_2$ from the past, designs a new rule, and assumes those
+four numbers stay put once the new rule is running.
+
+Section 2 gives a reason to doubt it. In a Lucas world only the surprise $v_t$ moves output, and the surprise is defined **relative to the
+rule** people know. Change the rule and you change what counts as a surprise, so the relation between output and money could change too.
+Sargent (1976) showed that using @eq-walsh13 to design a rule "may be inappropriate" [@walsh2017, ch. 1, p. 15]: section 4 shows that
+a world where the rule does nothing can produce exactly the same regression.
+
+::: {.mcq answer="3"}
+A central bank estimates @eq-walsh13 on 20 years of data, under an old rule, and switches to the recipe's rule. What must be true for
+the new rule to deliver $y_t = y_0 + c_1 z_t + u_t + a_0 v_t$?
+
+- The regression must fit the past data well
+- $a_0$ must be larger than 1
+- The coefficients $a_0, a_1, c_1, c_2$ must stay the same under the new rule
+- Nobody may know the new rule
+
+::: {.explain}
+@eq-output-rule cancels the lagged terms using the **estimated** $a_1$ and $c_2$. If the switch changes those coefficients, the
+cancelling fails. A good fit (option 1) says nothing about whether they would survive a new rule; $a_0$ only has to be non-zero
+(option 2); and the recipe never needed secrecy (option 4), though section 2 suggests that what people know matters a lot.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "the regression fits well, so it is a safe guide to policy"
+
+A regression describes how output and money moved together **under the rule in force while the data were collected**. A good fit says
+the description is accurate for that period. It does not say the coefficients would stay the same under a different rule; that takes a
+theory of why they are what they are. Section 5 (the Lucas critique) makes this general.
+:::
+
+@fig-t14-rule walks through sections 3.1–3.4 step by step.
+
+::: {#fig-t14-rule}
+<video controls playsinline preload="metadata" poster="../../media/t14-rule-poster.jpg" src="../../media/t14-rule.mp4">
+Your browser cannot play this video. Narrated clip (3:51), illustrative numbers. Transcript, step by step: (1) Puzzle: in topic 1.3 money helped predict output. Tempting shortcut: estimate how output responds to money and read off the best money rule, with no theory of wages, prices or expectations. Can that work? (2) The estimated regression (Walsh eq. 1.3): yₜ = y₀ + a₀mₜ + a₁mₜ₋₁ + c₁zₜ + c₂zₜ₋₁ + uₜ: money this quarter and last, news this quarter and last, and a shock u. Illustrative estimates: a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2. (3) The goal: keep output close to normal, measured by the average squared miss E[(yₜ − y₀)²], the variance around y₀. If the miss is k (chosen by the bank) plus a shock of ±1: k = 2 gives squares 9 and 1, average 5; k = 1 gives 4 and 0, average 2; k = 0 gives 1 and 1, average 1. E[(k + e)²] = k² + E[e²]: aim the part you control at zero and live with the shock. (4) The bank sets money at the start of the quarter. Reordered: yₜ − y₀ = (a₀mₜ + a₁mₜ₋₁ + c₂zₜ₋₁) + (c₁zₜ + uₜ). The first bracket can be foreseen (the bank's k); this quarter's news and the shock cannot (the e). (5) Set the foreseeable part to zero: a₀mₜ + a₁mₜ₋₁ + c₂zₜ₋₁ = 0; move the history terms right; divide by a₀: mₜ = −(a₁/a₀)mₜ₋₁ − (c₂/a₀)zₜ₋₁. A feedback rule with π₁ = −a₁/a₀ and π₂ = −c₂/a₀; adding the control error vₜ gives Walsh eq. 1.4, mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ. (6) With the estimates: π₁ = −(−1)/2 = 0.5 and π₂ = −2/2 = −1, exactly the rule of clip 1: it leans against bad news. (7) Pause and predict: last quarter money was 2 and the news −2. What money should the bank set now? (8) The foreseeable part is 2mₜ − 2 − 4 = 0, so mₜ = 3. The rule says 0.5 × 2 − (−2) = 1 + 2 = 3: the same answer. (9) Put the rule (times a₀: a₀mₜ = −a₁mₜ₋₁ − c₂zₜ₋₁ + a₀vₜ) into the regression: last quarter's money cancels, last quarter's news cancels, leaving yₜ = y₀ + c₁zₜ + uₜ + a₀vₜ (Walsh p. 15): this quarter's news, the shock and the bank's own control error times a₀. (10) Five quarters with uₜ = 0 and the surprises of clip 1 (v = 1, −1, 2, −1, 0; news z = −2, −1, 1, 2, 0): yₜ − y₀ = zₜ + 2vₜ = 0, −3, 5, 0, 0. Average square (0 + 9 + 25 + 0 + 0)/5 = 34/5 = 6.8. (11) A bank that held money at 2 would miss by 0, −3, 1, 6, 6: average square 82/5 = 16.4. With no control errors the floor is 2: the news nobody sees coming. (12) The recipe used a goal and four estimated numbers, no theory of how money affects the economy (Walsh p. 15). The key assumption: a₀, a₁, c₁, c₂ stay the same when the rule changes. In a Lucas world only surprises matter, and what counts as a surprise depends on the rule, so the assumption is far from safe. (13) Now you can read a feedback rule off a regression and say what it quietly assumes. Next: Sargent's twist: a world where the rule does nothing can produce exactly the same regression.
+</video>
+
+A rule from a regression (narrated, 3:51; illustrative numbers). Also on the [Lecture 1.4 page](lecture/04-lucas.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 3 in brief
+
+::: {.takeaways}
+- **The goal:** "stabilise output" = make the average squared distance $E[(y_t - y_0)^2]$ small. With $y_t - y_0 = k + e$,
+  $E[(k + e)^2] = k^2 + E[e^2]$: set the foreseeable part $k$ to zero and accept the rest.
+- **The recipe:** from $y_t = y_0 + a_0 m_t + a_1 m_{t-1} + c_1 z_t + c_2 z_{t-1} + u_t$ (Walsh eq. 1.3), set
+  $a_0 m_t + a_1 m_{t-1} + c_2 z_{t-1} = 0$: $\pi_1 = -a_1/a_0$, $\pi_2 = -c_2/a_0$ (eq. 1.4). With $a_0 = 2$, $a_1 = -1$, $c_2 = 2$:
+  0.5 and −1, section 2's rule.
+- **Under the rule** $y_t = y_0 + c_1 z_t + u_t + a_0 v_t$: history is offset; news, shocks and control errors remain. In the table: 6.8
+  against 16.4 with money held constant; the floor with perfect control is 2.
+- **No theory needed?** Only if $a_0, a_1, c_1, c_2$ do not change when the rule changes. In a Lucas world they need not stay put
+  (sections 4 and 5).
+:::
+
+*Sources for section 3:* @walsh2017 [ch. 1, §1.3.3, pp. 14–15]; @lagoa2025 [slide 15]; @verbeek2017 [app. B, p. 460]. All tables are
+illustrative numbers, computed by hand and checked with Python; the widget uses simulated data.
+
+*Next: section 4 (being built): Sargent's observational equivalence, the same regression from a world where the rule does nothing.*
 
 ## References
 

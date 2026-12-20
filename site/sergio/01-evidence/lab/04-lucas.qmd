@@ -14,6 +14,7 @@ Study order: [Lecture 1.4](../lecture/04-lucas.qmd) (the narrated clips), then t
 ```{ojs}
 import {initLab, choice, numberBox, unlock, dataTable} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
+import {ruleSim} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -401,6 +402,332 @@ recap(["Expected value: E[Y] = Σ yⱼ f(yⱼ), a probability-weighted average (
   "Wages set in advance: a surprise price rise lowers W/P (8 → 6.67), firms hire until MPL = W/P (6 → 6.67). Anticipated, W and P rise together: nothing changes.",
   "Lucas: suppliers mistake a general price rise for a relative one; Y = Ȳ + α(P − EP). In 1.2's model, m = 6: gap 3.6 as a surprise, 0 when expected.",
   "In a Lucas world a known rule does not stabilise output: two rules with the same surprises give the same output gap."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="A rule from a regression" gate="g2-predict"}
+### Predict first
+
+Topic 1.3's regressions showed that money helps predict output. A central bank estimates how output responds to money and to news,
+and wants output to stay as close as possible to normal.
+
+[What does it need to write down its best money rule?]{.task}
+
+```{ojs}
+choice("g2-predict", [
+  {label: "A full theory of how money works: wages, prices, expectations", msg: "That is what you'd expect. Walsh's surprise: the recipe needs only the goal and the estimates. This lesson builds it, then shows the catch."},
+  {label: "Only its goal and the estimated coefficients", ok: true, msg: "That is Walsh's point: \"No theory of how monetary policy actually affects the economy was required\" (ch. 1, p. 15). The catch comes at the end of the lesson."},
+  {label: "Nothing: keeping money constant is always best", msg: "This lesson shows that a rule built from the regression beats constant money by a wide margin."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-var"}
+### The goal: a small average squared miss
+
+Keeping output "close to normal" means making the **variance around y₀** small: the average of (yₜ − y₀)², where yₜ − y₀ is how far
+output is from its normal level y₀, in % [@walsh2017, ch. 1, p. 15]. Squaring stops +3 and −3 from cancelling, and makes big misses count
+more [@verbeek2017, app. B, p. 460]. Illustrative: four quarters.
+
+```{ojs}
+dataTable(["quarter", "1", "2", "3", "4"], [["miss yₜ − y₀", 3, -1, 1, -3]])
+```
+
+[Type the average squared miss.]{.task}
+
+```{ojs}
+numberBox("g2-var", 5, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "0 is the average miss: +3 and −3 cancel. Square each miss first: 9, 1, 1, 9."],
+          [(x) => Math.abs(x - 20) < 0.01, "20 is the sum of the squares. Divide by the 4 quarters."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is the average absolute miss (3 + 1 + 1 + 3)/4. Square each miss before averaging."]],
+  hint: "Square each miss (9, 1, 1, 9), add, divide by 4.",
+  explain: "(9 + 1 + 1 + 9)/4 = 20/4 = <b>5</b>.",
+  ok: "(9 + 1 + 1 + 9)/4 = 5. A bank that kept output at y₀ every quarter would score 0."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-aim"}
+### Aim, then live with the shock
+
+Say output's miss is **k + e**: a part k the central bank chooses, plus a shock e it cannot see coming. Here e = +2 or −2, each with
+probability one half (illustrative). The expected squared miss is the average of the two cases: E[(k + e)²] = ((k + 2)² + (k − 2)²)/2.
+
+[The bank picks k = 1. Type E[(k + e)²].]{.task}
+
+```{ojs}
+numberBox("g2-aim", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "1 comes from averaging before squaring. Square each case first: (1 + 2)² = 9 and (1 − 2)² = 1."],
+          [(x) => Math.abs(x - 9) < 0.01, "9 is only the case e = +2. Average it with the case e = −2: (1 − 2)² = 1."],
+          [(x) => Math.abs(x - 4) < 0.01, "4 is the score for k = 0. Here k = 1: (9 + 1)/2."]],
+  hint: "((1 + 2)² + (1 − 2)²)/2 = (9 + 1)/2.",
+  explain: "(9 + 1)/2 = <b>5</b>.",
+  ok: "(9 + 1)/2 = 5. In general E[(k + e)²] = k² + E[e²] = 1 + 4."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-best"}
+### Which aim is best?
+
+Expanding the square and using E[e] = 0 [@verbeek2017, app. B, p. 460]:
+
+$$
+\begin{aligned}
+&E[(k + e)^2]\\
+&\quad = k^2 + 2k\,E[e] + E[e^2]\\
+&\quad = k^2 + E[e^2]
+\end{aligned}
+$$
+
+With e = ±2, E[e²] = 4. So k = 1 scores 1 + 4 = 5 (last screen) and k = 2 scores 4 + 4 = 8.
+
+[Which k gives the smallest expected squared miss, and what is it?]{.task}
+
+```{ojs}
+choice("g2-best", [
+  {label: "k = 0, score 4: the shock's part stays whatever the bank does", ok: true, msg: "Yes: set the part you control to zero and live with E[e²] = 4. That is the whole recipe."},
+  {label: "k = 0, score 0: aiming at zero removes the miss", msg: "Aiming at zero removes k², not the shock: E[e²] = 4 stays."},
+  {label: "k = −2, score 0: cancel the shock", msg: "The bank cannot see the shock in advance: e is +2 or −2 at random. k = −2 scores (0 + 16)/2 = 8."}
+], {explain: "<b>k = 0</b>: score k² + E[e²] = 0 + 4 = 4."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-know"}
+### What the bank can foresee
+
+Walsh's estimated regression [@walsh2017, ch. 1, eq. 1.3, p. 15], with this lesson's illustrative estimates:
+
+$$
+\begin{aligned}
+y_t - y_0 &= 4m_t - 2m_{t-1}\\
+&\quad + z_t + 2z_{t-1} + u_t
+\end{aligned}
+$$
+
+mₜ is money this quarter, mₜ₋₁ last quarter's; zₜ is news (z < 0: weak demand ahead), uₜ a shock with mean 0. The bank sets mₜ at the
+**start** of quarter t: it knows mₜ₋₁ and zₜ₋₁ but not zₜ or uₜ (its forecast of both is 0).
+
+[Which terms are the part the bank cannot foresee, the "e"?]{.task}
+
+```{ojs}
+choice("g2-know", [
+  {label: "zₜ + uₜ: this quarter's news and the shock", ok: true, msg: "Yes. The rest, 4mₜ − 2mₜ₋₁ + 2zₜ₋₁, the bank can foresee and steer: its \"k\"."},
+  {label: "4mₜ: this quarter's money", msg: "The bank chooses mₜ itself: that's the part it controls."},
+  {label: "−2mₜ₋₁ + 2zₜ₋₁: last quarter's terms", msg: "Last quarter's money and news are already known at the start of quarter t: they are foreseeable."}
+], {explain: "<b>zₜ + uₜ</b>: unknown when mₜ is set."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-solve"}
+### Cancel what you can foresee
+
+Same regression: yₜ − y₀ = 4mₜ − 2mₜ₋₁ + zₜ + 2zₜ₋₁ + uₜ. The foreseeable part is **4mₜ − 2mₜ₋₁ + 2zₜ₋₁**; the best the bank can do is
+set it to zero. Last quarter: mₜ₋₁ = 3 and zₜ₋₁ = −2 (weak demand news).
+
+[Type the money mₜ that makes the foreseeable part zero.]{.task}
+
+```{ojs}
+numberBox("g2-solve", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "0.5 treats 2zₜ₋₁ as +4. With zₜ₋₁ = −2 it is 2 × (−2) = −4: 4mₜ − 6 − 4 = 0."],
+          [(x) => Math.abs(x - 10) < 0.01, "10 solves 4mₜ = 10 but stops there: divide by 4."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "1.5 leaves out the news term. 4mₜ − 2 × 3 + 2 × (−2) = 0."]],
+  hint: "4mₜ − 2 × 3 + 2 × (−2) = 4mₜ − 10 = 0.",
+  explain: "4mₜ − 6 − 4 = 0 → 4mₜ = 10 → mₜ = <b>2.5</b>.",
+  ok: "4mₜ = 10, so mₜ = 2.5: the bank adds money because demand news was weak."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-pi1"}
+### The recipe in general
+
+Set the foreseeable part of Walsh's eq. 1.3 to zero and solve:
+
+$$
+\begin{aligned}
+&a_0 m_t + a_1 m_{t-1}\\
+&\qquad + c_2 z_{t-1} = 0\\
+&\Rightarrow m_t = -\frac{a_1}{a_0}\, m_{t-1}\\
+&\qquad\qquad - \frac{c_2}{a_0}\, z_{t-1}
+\end{aligned}
+$$
+
+So π₁ = −a₁/a₀ and π₂ = −c₂/a₀, the coefficients of the rule mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ (Walsh eq. 1.4; vₜ is the control error). This
+lesson's estimates: a₀ = 4, a₁ = −2, c₂ = 2.
+
+[Type π₁.]{.task}
+
+```{ojs}
+numberBox("g2-pi1", 0.5, 0.01, {
+  hints: [[(x) => Math.abs(x + 0.5) < 0.01, "−0.5 drops the minus sign: π₁ = −a₁/a₀ = −(−2)/4."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is a₀/a₁ upside down (and sign-flipped). π₁ = −a₁/a₀ = −(−2)/4."]],
+  hint: "π₁ = −a₁/a₀ = −(−2)/4.",
+  explain: "−(−2)/4 = 2/4 = <b>0.5</b>.",
+  ok: "π₁ = 0.5: half of last quarter's money carries over into this quarter's."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-pi2"}
+### The response to news
+
+Recipe: π₂ = −c₂/a₀ (and π₁ = −a₁/a₀ = 0.5, last screen). Estimates: a₀ = 4, c₂ = 2. Last quarter's news feeds output now (c₂ > 0), so
+weak news (z < 0) should bring more money.
+
+[Type π₂.]{.task}
+
+```{ojs}
+numberBox("g2-pi2", -0.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "+0.5 drops the minus sign. With π₂ > 0, bad news would bring less money. π₂ = −2/4."],
+          [(x) => Math.abs(x + 2) < 0.01, "−2 is −a₀/c₂, upside down. π₂ = −c₂/a₀ = −2/4."]],
+  hint: "π₂ = −c₂/a₀ = −2/4.",
+  explain: "−2/4 = <b>−0.5</b>.",
+  ok: "π₂ = −0.5. Check against the last-but-one screen: 0.5 × 3 + (−0.5) × (−2) = 1.5 + 1 = 2.5, the same mₜ."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-sign"}
+### Why the minus signs
+
+π₁ = −a₁/a₀ and π₂ = −c₂/a₀. a₁ is the effect of **last quarter's** money on output now; a₀ (> 0) the effect of this quarter's money.
+
+[Suppose instead a₁ = +2: last quarter's money still pushes output **up**. What should this quarter's money do?]{.task}
+
+```{ojs}
+choice("g2-sign", [
+  {label: "Lean the other way: π₁ = −2/4 = −0.5, so high money last quarter means less money now", ok: true, msg: "Yes: the rule offsets the boost still coming from last quarter's money."},
+  {label: "Follow it: π₁ = +0.5, more money after more money", msg: "That would add to the boost already coming. With a₁ = +2, π₁ = −a₁/a₀ = −0.5."},
+  {label: "Ignore it: π₁ = 0", msg: "Then the foreseeable push from mₜ₋₁ stays in output. The recipe cancels it: π₁ = −0.5."}
+], {explain: "<b>π₁ = −0.5</b>: offset what is already coming."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-sub"}
+### Output under the rule
+
+Put the rule into the regression. The rule, times a₀: a₀mₜ = −a₁mₜ₋₁ − c₂zₜ₋₁ + a₀vₜ. Then
+
+$$
+\begin{aligned}
+y_t &= y_0 + (-a_1 m_{t-1}\\
+&\quad - c_2 z_{t-1} + a_0 v_t)\\
+&\quad + a_1 m_{t-1} + c_1 z_t\\
+&\quad + c_2 z_{t-1} + u_t
+\end{aligned}
+$$
+
+[After the cancelling, what is left in yₜ − y₀?]{.task}
+
+```{ojs}
+choice("g2-sub", [
+  {label: "c₁zₜ + uₜ + a₀vₜ: this quarter's news, the shock, the control error", ok: true, msg: "Yes: Walsh's yₜ = y₀ + c₁zₜ + uₜ + a₀vₜ (ch. 1, p. 15). All of history is offset."},
+  {label: "Nothing: the rule removes every miss", msg: "The rule cancels only the foreseeable part (mₜ₋₁ and zₜ₋₁ terms). zₜ, uₜ and the control error vₜ remain."},
+  {label: "a₁mₜ₋₁ + c₂zₜ₋₁ + uₜ", msg: "−a₁mₜ₋₁ cancels +a₁mₜ₋₁, and −c₂zₜ₋₁ cancels +c₂zₜ₋₁. What's left has no lagged terms."}
+], {explain: "<b>c₁zₜ + uₜ + a₀vₜ</b>."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-row"}
+### One quarter under the rule
+
+Under the rule, yₜ − y₀ = c₁zₜ + uₜ + a₀vₜ. This lesson's estimates: c₁ = 1, a₀ = 4. One quarter (illustrative): news zₜ = 1, shock
+uₜ = 0, and the bank's money came in half a point below the rule, vₜ = −0.5.
+
+[Type yₜ − y₀.]{.task}
+
+```{ojs}
+numberBox("g2-row", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "0.5 forgets to multiply the control error by a₀ = 4: 1 + 4 × (−0.5)."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 adds +2 for the control error. vₜ = −0.5, so a₀vₜ = 4 × (−0.5) = −2."]],
+  hint: "1 × 1 + 0 + 4 × (−0.5).",
+  explain: "1 + 0 − 2 = <b>−1</b>.",
+  ok: "1 − 2 = −1: the news pushed output up, the short dose of money pulled it down twice as hard."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-varrule"}
+### How much is left
+
+The three leftover pieces are unrelated, so the variance under the rule is c₁²V{z} + V{u} + a₀²V{v}, using V{aY} = a²V{Y}
+[@verbeek2017, app. B, p. 460]. This lesson's estimates: c₁ = 1, a₀ = 4. Illustrative variances: V{z} = 1, V{u} = 0.5, V{v} = 0.125.
+
+[Type the variance of output around y₀ under the rule.]{.task}
+
+```{ojs}
+numberBox("g2-varrule", 3.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "2 multiplies V{v} by a₀ = 4 instead of a₀² = 16: 16 × 0.125 = 2."],
+          [(x) => Math.abs(x - 1.625) < 0.01, "1.625 leaves out a₀² on the control error. It moves output by a₀ = 4 per point, so it counts 16 × 0.125."]],
+  hint: "1² × 1 + 0.5 + 4² × 0.125.",
+  explain: "1 + 0.5 + 16 × 0.125 = 1 + 0.5 + 2 = <b>3.5</b>.",
+  ok: "1 + 0.5 + 2 = 3.5. The control error counts 16 times its variance: a strong money effect magnifies mistakes."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-rulepi2"}
+### Try other rules
+
+Simulated economy, the note's illustrative regression: yₜ − y₀ = 2mₜ − mₜ₋₁ + zₜ + 2zₜ₋₁ + uₜ (a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2). The
+rule is mₜ = 0.5mₜ₋₁ + π₂zₜ₋₁ + vₜ, with π₁ = 0.5 fixed; same shocks for every rule. The recipe says π₂ = −c₂/a₀.
+
+```{ojs}
+sliderGate("g2-rulepi2", {label: "π₂", min: -2, max: 0.5, step: 0.25, value: 0, digits: 2,
+  plot: (p) => { const s = ruleSim(7, 0.5, p); return Plot.plot({width: 520, height: 220, grid: true, style: {background: "transparent"},
+    x: {label: "quarter →"}, y: {label: "↑ y − y₀ (%)", domain: [-12, 12]},
+    marks: [Plot.ruleY([0]), Plot.line(s.y.slice(0, 60).map((v, i) => [i + 1, v]), {stroke: "#e8590c", strokeWidth: 2})]}); },
+  readout: (p) => `π₂ = ${p.toFixed(2).replace("-", "−")}: average squared miss over 400 simulated quarters = <b>${ruleSim(7, 0.5, p).msd.toFixed(2)}</b>`,
+  test: (v) => Math.abs(v + 1) < 0.01,
+  hint: (p) => p > -1 ? "Still a foreseeable part from last quarter's news. Try a stronger response (more negative π₂)." : "Now the bank over-reacts to news. Try a weaker response.",
+  ok: "At π₂ = −1 = −c₂/a₀ the average squared miss is lowest, about 1.6 (π₂ = 0 gives about 5.9). Simulated data."})
+```
+
+[Move π₂ to the value with the smallest average squared miss.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-assume"}
+### No theory needed?
+
+The recipe used only the goal and four estimates, a₀, a₁, c₁, c₂: "No theory of how monetary policy actually affects the economy was
+required" [@walsh2017, ch. 1, p. 15]. A bank estimates them on 20 years of data under its old rule, then switches to the recipe's rule.
+
+[What must be true for the new rule to deliver yₜ = y₀ + c₁zₜ + uₜ + a₀vₜ?]{.task}
+
+```{ojs}
+choice("g2-assume", [
+  {label: "The regression must fit the old data well", msg: "A good fit describes the old period accurately. It says nothing about whether the coefficients survive a new rule."},
+  {label: "a₀, a₁, c₁, c₂ must stay the same under the new rule", ok: true, msg: "Yes: Walsh calls it \"a key assumption\". In a Lucas world, where a surprise is measured against the rule people know, there is reason to doubt it (section 4)."},
+  {label: "Nobody may know the new rule", msg: "The recipe never needs secrecy. But what people know matters in a Lucas world: that is why the coefficients might move."}
+], {explain: "<b>The coefficients must not depend on the rule.</b>"})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: a rule from a regression
+
+A narrated clip (3:51) builds the rule with the note's numbers: a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2, so π₁ = 0.5 and π₂ = −1, and tries it on
+five quarters.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t14-rule-poster.jpg" src="../../../media/t14-rule.mp4">
+Your browser cannot play this video. Narrated clip (3:51), illustrative numbers. Transcript, step by step: (1) Puzzle: in topic 1.3 money helped predict output. Tempting shortcut: estimate how output responds to money and read off the best money rule, with no theory of wages, prices or expectations. Can that work? (2) The estimated regression (Walsh eq. 1.3): yₜ = y₀ + a₀mₜ + a₁mₜ₋₁ + c₁zₜ + c₂zₜ₋₁ + uₜ: money this quarter and last, news this quarter and last, and a shock u. Illustrative estimates: a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2. (3) The goal: keep output close to normal, measured by the average squared miss E[(yₜ − y₀)²], the variance around y₀. If the miss is k (chosen by the bank) plus a shock of ±1: k = 2 gives squares 9 and 1, average 5; k = 1 gives 4 and 0, average 2; k = 0 gives 1 and 1, average 1. E[(k + e)²] = k² + E[e²]: aim the part you control at zero and live with the shock. (4) The bank sets money at the start of the quarter. Reordered: yₜ − y₀ = (a₀mₜ + a₁mₜ₋₁ + c₂zₜ₋₁) + (c₁zₜ + uₜ). The first bracket can be foreseen (the bank's k); this quarter's news and the shock cannot (the e). (5) Set the foreseeable part to zero: a₀mₜ + a₁mₜ₋₁ + c₂zₜ₋₁ = 0; move the history terms right; divide by a₀: mₜ = −(a₁/a₀)mₜ₋₁ − (c₂/a₀)zₜ₋₁. A feedback rule with π₁ = −a₁/a₀ and π₂ = −c₂/a₀; adding the control error vₜ gives Walsh eq. 1.4, mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ. (6) With the estimates: π₁ = −(−1)/2 = 0.5 and π₂ = −2/2 = −1, exactly the rule of clip 1: it leans against bad news. (7) Pause and predict: last quarter money was 2 and the news −2. What money should the bank set now? (8) The foreseeable part is 2mₜ − 2 − 4 = 0, so mₜ = 3. The rule says 0.5 × 2 − (−2) = 1 + 2 = 3: the same answer. (9) Put the rule (times a₀: a₀mₜ = −a₁mₜ₋₁ − c₂zₜ₋₁ + a₀vₜ) into the regression: last quarter's money cancels, last quarter's news cancels, leaving yₜ = y₀ + c₁zₜ + uₜ + a₀vₜ (Walsh p. 15): this quarter's news, the shock and the bank's own control error times a₀. (10) Five quarters with uₜ = 0 and the surprises of clip 1 (v = 1, −1, 2, −1, 0; news z = −2, −1, 1, 2, 0): yₜ − y₀ = zₜ + 2vₜ = 0, −3, 5, 0, 0. Average square (0 + 9 + 25 + 0 + 0)/5 = 34/5 = 6.8. (11) A bank that held money at 2 would miss by 0, −3, 1, 6, 6: average square 82/5 = 16.4. With no control errors the floor is 2: the news nobody sees coming. (12) The recipe used a goal and four estimated numbers, no theory of how money affects the economy (Walsh p. 15). The key assumption: a₀, a₁, c₁, c₂ stay the same when the rule changes. In a Lucas world only surprises matter, and what counts as a surprise depends on the rule, so the assumption is far from safe. (13) Now you can read a feedback rule off a regression and say what it quietly assumes. Next: Sargent's twist: a world where the rule does nothing can produce exactly the same regression.
+</video>
+
+[After the clip: what average squared miss does a bank that holds money at 2 get over the clip's five quarters?]{.task}
+
+```{ojs}
+numberBox("g2-watch", 16.4, 0.01, {
+  hints: [[(x) => Math.abs(x - 6.8) < 0.01, "6.8 is the rule's score. The question asks about the bank that holds money at 2: misses 0, −3, 1, 6, 6."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is the floor with perfect control. Money held at 2 misses by 0, −3, 1, 6, 6."],
+          [(x) => Math.abs(x - 82) < 0.01, "82 is the sum of the squares. Divide by the 5 quarters."]],
+  hint: "Misses 0, −3, 1, 6, 6: square, add, divide by 5.",
+  explain: "(0 + 9 + 1 + 36 + 36)/5 = 82/5 = <b>16.4</b>.",
+  ok: "16.4, against 6.8 with the rule and a floor of 2."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Goal: a small average squared miss, E[(yₜ − y₀)²] (3, −1, 1, −3 → 5). With a miss k + e: E[(k + e)²] = k² + E[e²], so aim k at zero and live with the shock (e = ±2, k = 1 → 5; k = 0 → 4).",
+  "Recipe (Walsh eqs 1.3 → 1.4): set the foreseeable part a₀mₜ + a₁mₜ₋₁ + c₂zₜ₋₁ to zero: π₁ = −a₁/a₀, π₂ = −c₂/a₀ (a₀ = 4, a₁ = −2, c₂ = 2 → 0.5, −0.5; mₜ₋₁ = 3, zₜ₋₁ = −2 → mₜ = 2.5).",
+  "Under the rule yₜ = y₀ + c₁zₜ + uₜ + a₀vₜ: history is offset; news, shock and control error remain (variance 1 + 0.5 + 16 × 0.125 = 3.5).",
+  "No theory needed? Only if a₀, a₁, c₁, c₂ stay the same when the rule changes, which a Lucas world gives reason to doubt (section 4)."])
 ```
 ::::
 
