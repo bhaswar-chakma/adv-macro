@@ -1,6 +1,6 @@
 ---
 title: "Lab 1.3: Timing and Granger causality"
-subtitle: "A hands-on version of note 1.3, in short lessons (more lessons come as the note grows)."
+subtitle: "A hands-on version of note 1.3, in short lessons."
 toc: false
 code-copy: false
 css: ../../../lab.css
@@ -1612,6 +1612,355 @@ recap(["Adding a regressor never raises the SSE (a₁ = 0 is allowed): coin-flip
   "p-value: the chance, if H₀ is true, of a statistic this extreme (world 3: 0.092, world 4: 0.024). Not the chance that H₀ is true.",
   "F = [(SSE_R − SSE_U)/J]/[SSE_U/(n − K)] tests all J money lags at once: the Granger test. One lag: F = t² (4 and 9; critical 5.99).",
   "Size: 5% false alarms. Power grows with the effect and the number of quarters."])
+```
+::::
+
+:::: {.screen lesson="6" ltitle="Granger-causes is not causes" gate="g6-predict"}
+### Predict first
+
+Lesson 5's world 4: adding money's past cut the SSE from 26.67 to 10.67, and $F = 9 > 5.99$ (p-value 0.024). Money Granger-causes output.
+
+[What does this result show?]{.task}
+
+```{ojs}
+choice("g6-predict", [
+  {label: "That money causes output", msg: "Keep that thought: this lesson builds worlds where the test says yes and money does nothing."},
+  {label: "That money's past helps predict output; why is still open", ok: true, msg: "That's all the test measures. This lesson shows why the \"why\" stays open."},
+  {label: "Nothing: F = 9 is too small", msg: "F = 9 is above the critical value 5.99: the fall is more than luck. The question is what it means."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-def"}
+### What the name means
+
+Verbeek: "Granger causality does not imply causality in the more common sense of the term" [@verbeek2017, ch. 9, p. 363]. Slide 13 ends
+its Granger slide with "interpret causality with caution" [@lagoa2025, slide 13].
+
+[When money Granger-causes output, what has been established?]{.task}
+
+```{ojs}
+choice("g6-def", [
+  {label: "Money's past helps predict output beyond output's own past", ok: true, msg: "Yes: forecasting help, nothing more."},
+  {label: "Changing money would change output", msg: "That's causality in the common sense, which the test doesn't establish (Verbeek, p. 363)."},
+  {label: "Output does not cause money", msg: "The test says nothing about that. Both can Granger-cause each other (Verbeek, p. 363)."}
+], {explain: "<b>Forecasting help</b>: money's past improves the forecast of output."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-lend"}
+### Story B: banks lend ahead
+
+Lesson 4's world 1: output copies money one quarter later, $y_t = m_{t-1}$ (**story A**, money is the cause):
+
+```{ojs}
+dataTable(["t", "yₜ", "mₜ₋₁"], [[1, -2, -2], [2, 0, 0], [3, 2, 2], [4, 4, 4], [5, 2, 2], [6, 0, 0], [7, -2, -2], [8, -4, -4]])
+```
+
+**Story B** (slide 11, King–Plosser): banks see a boom coming and lend one quarter ahead, so money today equals output next quarter,
+$m_t = y_{t+1}$. Here output is the cause [@lagoa2025, slide 11].
+
+[Write story B one quarter earlier (replace t by t − 1). What is mₜ₋₁?]{.task}
+
+```{ojs}
+choice("g6-lend", [
+  {label: "mₜ₋₁ = yₜ₋₁", msg: "Replace t by t − 1 on both sides: t + 1 becomes (t − 1) + 1 = t."},
+  {label: "mₜ₋₁ = yₜ", ok: true, msg: "Yes: (t − 1) + 1 = t. That is story A's equation, yₜ = mₜ₋₁, read the other way."},
+  {label: "mₜ₋₁ = yₜ₊₁", msg: "Only the left side was shifted. Shift both: (t − 1) + 1 = t."}
+], {explain: "<b>mₜ₋₁ = yₜ</b>: the same equation, so the same table."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-same"}
+### The same F
+
+Stories A and B give the **same table** (last screen: $m_{t-1} = y_t$ in both). In lesson 4, this table gave $\hat b_1 = 0$, $\hat a_1 = 1$
+and SSE 26.67 → 0: money's past forecasts output perfectly.
+
+[In story B, where output is the cause, what is money's coefficient a₁-hat?]{.task}
+
+```{ojs}
+numberBox("g6-same", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0) < 0.01, "The regression only sees the numbers, and they are the same as story A's: a₁-hat = 1."],
+          [(x) => Math.abs(x - 0.67) < 0.01, "0.67 is the restricted b₁-hat. With money in, lesson 4 found a₁-hat = 1."]],
+  hint: "Same table, same regression: lesson 4's a₁-hat.",
+  explain: "<b>1</b>, as in story A.",
+  ok: "a₁-hat = 1 and the SSE falls to 0, as in story A: money Granger-causes output although output is the cause. Banks' lending carries news about the future."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-demand"}
+### Basics: money demand and the rate
+
+Money pays (almost) no interest; bonds pay the nominal rate $i$. So $i$ is the **opportunity cost** of holding money. Mankiw:
+$(M/P)^d = L(i, Y)$; the higher $i$, the lower the demand for real money balances [@mankiw2013, ch. 5, p. 114]. A central bank that sets
+the rate supplies whatever money is demanded at that rate.
+
+[The central bank raises its rate from 2% to 4%. What happens to the quantity of money?]{.task}
+
+```{ojs}
+choice("g6-demand", [
+  {label: "It rises: the bank prints more to push the rate up", msg: "A higher rate makes holding money more costly, so people want less of it, and the bank supplies less."},
+  {label: "It falls: people hold less money when it costs more to hold", ok: true, msg: "Yes: L falls as i rises, and the bank supplies what is demanded."},
+  {label: "Nothing: money and interest rates are unrelated", msg: "Money demand depends on i: L(i, Y) falls as i rises (Mankiw, p. 114)."}
+], {explain: "<b>It falls</b>: money demand falls as the rate rises."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-rworld"}
+### World 5: the rate drives both
+
+The bank's rate $r_t$ (points from normal) moves output a quarter later, and money demand in the same quarter:
+
+$$\begin{aligned} y_t &= -r_{t-1}\\ m_t &= -r_t + u_t \end{aligned}$$
+
+$u_t$ is money-demand noise unrelated to the rate and output. **Money is not in the output equation.** Money last quarter is
+$m_{t-1} = -r_{t-1} + u_{t-1}$:
+
+```{ojs}
+dataTable(["t", "rₜ₋₁", "uₜ₋₁", "mₜ₋₁", "yₜ"], [[1, 2, 0, -2, -2], [2, 2, 1, -1, -2], [3, -2, 1, "?", 2], [4, -2, 0, 2, 2], [5, 2, 0, -2, -2], [6, 2, -1, -3, -2], [7, -2, -1, 1, 2], [8, -2, 0, 2, 2]])
+```
+
+[What is money last quarter in quarter 3?]{.task}
+
+```{ojs}
+numberBox("g6-rworld", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - (-1)) < 0.01, "That's r + u = −2 + 1. Money is minus the rate: −(−2) + 1."],
+          [(x) => Math.abs(x - 1) < 0.01, "That's −(−2) − 1. Add the noise: 2 + 1."],
+          [(x) => Math.abs(x - 2) < 0.01, "That's −r alone. Add the noise u = 1."]],
+  hint: "mₜ₋₁ = −rₜ₋₁ + uₜ₋₁ = −(−2) + 1.",
+  explain: "2 + 1 = <b>3</b>.",
+  ok: "2 + 1 = 3: the rate was cut, so people held more money."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-ra"}
+### Money's past, without the rate
+
+World 5's columns and products (own past drops out here: $\Sigma\, y_t y_{t-1} = 0$ and output's past overlaps neither money's nor the rate's):
+
+```{ojs}
+dataTable(["t", "yₜ", "mₜ₋₁", "yₜ × mₜ₋₁", "mₜ₋₁²"], [[1, -2, -2, 4, 4], [2, -2, -1, 2, 1], [3, 2, 3, 6, 9], [4, 2, 2, 4, 4], [5, -2, -2, 4, 4], [6, -2, -3, 6, 9], [7, 2, 1, 2, 1], [8, 2, 2, 4, 4], ["sum", 0, 0, 32, 36]])
+```
+
+The slope on money's past is $\hat a_1 = \Sigma\, y_t m_{t-1} / \Sigma\, m_{t-1}^2$.
+
+[What is a₁-hat? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g6-ra", 0.89, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.125) < 0.01, "That's 36/32, upside down. The squares of the regressor go in the denominator: 32/36."],
+          [(x) => Math.abs(x - 32) < 0.01, "32 is the sum of products. Divide by the sum of squares, 36."],
+          [(x) => Math.abs(x - 1) < 0.01, "Not quite 1: the noise u adds to Σm² (36, not 32). 32/36."]],
+  hint: "32/36.",
+  explain: "32/36 = <b>0.89</b>.",
+  ok: "a₁-hat = 0.89, although money does nothing in world 5."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-rf"}
+### And the F-test says…
+
+World 5 without the rate: $\text{SSE}_R = \Sigma y_t^2 = 32$; with money's past (last screen: $\hat a_1 = 0.89$, $S_m = 32$),
+$\text{SSE}_U = 32 - 0.89 \times 32 = 3.56$. One money lag ($J = 1$), $n - K = 6$:
+
+$$F = \frac{(\text{SSE}_R - \text{SSE}_U)/J}{\text{SSE}_U/(n - K)}$$
+
+[What is F? (Nearest whole number.)]{.task}
+
+```{ojs}
+numberBox("g6-rf", 48, 0.6, {
+  hints: [[(x) => Math.abs(x - 8) < 0.6, "That's 28.44/3.56: you forgot to divide SSE_U by n − K = 6."],
+          [(x) => Math.abs(x - 28.44) < 0.6, "28.44 is the numerator. Divide by s² = 3.56/6 = 0.593."],
+          [(x) => Math.abs(x - 0.89) < 0.02, "0.89 is a₁-hat. F = (32 − 3.56)/(3.56/6)."]],
+  hint: "(32 − 3.56)/(3.56/6) = 28.44/0.593.",
+  explain: "28.44/0.593 = <b>48</b>.",
+  ok: "F = 48 > 5.99 (p-value 0.0004): \"money Granger-causes output\", in a world where money has no effect."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-rpred"}
+### Predict: add the rate
+
+Now put the rate's past, $r_{t-1}$, into the controls $z$ of equation (1.2), next to money's past. In world 5, $m_{t-1} = -r_{t-1} + u_{t-1}$
+and $y_t = -r_{t-1}$.
+
+[What will happen to money's coefficient (0.89 without the rate)?]{.task}
+
+```{ojs}
+choice("g6-rpred", [
+  {label: "It stays near 0.89", msg: "Let's see: the next screen computes it."},
+  {label: "It falls to about 0", ok: true, msg: "Let's check it by hand on the next screen."},
+  {label: "It becomes negative and large", msg: "Let's see: the next screen computes it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-rzero"}
+### With the rate: money's coefficient
+
+Two regressors, money's past and the rate's past. Lesson 4's formula with $r_{t-1}$ in place of $y_{t-1}$:
+
+$$\hat a_1 = \frac{S_m S_{rr} - S_r S_{rm}}{S_{rr} S_{mm} - S_{rm}^2}$$
+
+World 5's sums: $S_m = \Sigma y_t m_{t-1} = 32$, $S_{mm} = 36$, $S_{rr} = \Sigma r_{t-1}^2 = 32$, $S_{rm} = \Sigma r_{t-1} m_{t-1} = -32$,
+$S_r = \Sigma y_t r_{t-1} = -32$.
+
+[What is the numerator, S_m·S_rr − S_r·S_rm?]{.task}
+
+```{ojs}
+numberBox("g6-rzero", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 2048) < 1, "Sign: S_r·S_rm = (−32)(−32) = +1024, and you subtract it: 1024 − 1024."],
+          [(x) => Math.abs(x - 1024) < 1, "1024 is S_m·S_rr = 32 × 32. Subtract S_r·S_rm = (−32)(−32) = 1024."]],
+  hint: "32 × 32 − (−32)(−32) = 1024 − 1024.",
+  explain: "1024 − 1024 = <b>0</b>, so a₁-hat = 0/128 = 0.",
+  ok: "Numerator 0, so a₁-hat = 0 (denominator 32 × 36 − 1024 = 128). The rate's coefficient is (−32 × 36 + 32 × 32)/128 = −1, the true value. Holding the rate fixed, money's only news is u, and Σ yₜuₜ₋₁ = 0."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-omit"}
+### An omitted variable
+
+If the true equation has $x$ and $z$, and we regress $y$ on $x$ alone, the slope on $x$ picks up part of $z$'s effect whenever $x$ and $z$
+move together: **omitted variable bias** [@verbeek2017, ch. 3, pp. 65–66]. World 5: money's coefficient was 0.89 without the rate and 0
+with it.
+
+[Why did money look useful without the rate?]{.task}
+
+```{ojs}
+choice("g6-omit", [
+  {label: "Money's past mirrored the rate's past, which is what moves output", ok: true, msg: "Yes: the rate is the omitted variable, and money overlaps with it (S_rm = −32)."},
+  {label: "Money has a small effect that the rate hides", msg: "In world 5 money has no effect at all: it isn't in the output equation."},
+  {label: "The test had too few quarters", msg: "F = 48 is not a small-sample fluke: money's past really predicts output, through the rate."}
+], {explain: "<b>It mirrored the rate</b>, the omitted variable."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-sims"}
+### Slide 13 and Sims (1980)
+
+Slide 13: "Generally, money helps to predict output, but the effect is reduced when nominal interest rate is included in the regressions"
+[@lagoa2025, slide 13]. Sims (1980) found money's share of output's movements greatly reduced once an interest rate was added; one reading is
+that in the US a short-term rate, not money, measures monetary policy [@walsh2017, ch. 1, p. 14].
+
+[Which world in this lesson matches Sims's (1980) finding?]{.task}
+
+```{ojs}
+choice("g6-sims", [
+  {label: "Story B, banks lending ahead", msg: "Adding the rate changes nothing there: the banks' foresight isn't about the rate."},
+  {label: "World 5, the rate drives output and money", ok: true, msg: "Yes: money helps predict until the rate enters, then its coefficient drops (0.89 → 0)."},
+  {label: "Story A, money drives output", msg: "There money's own past moves output; adding an unrelated rate takes nothing away."}
+], {explain: "<b>World 5</b>: 0.89 → 0 once the rate is in."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-thermo"}
+### The thermostat
+
+The test can also miss. Money raises output one for one, but the central bank sees each demand shock $d_t$ coming and sets money to cancel
+it, missing by a small error $v_t$ [@walsh2017, ch. 1, p. 13]:
+
+$$\begin{aligned} y_t &= m_{t-1} + d_t\\ m_{t-1} &= -d_t + v_t \end{aligned}$$
+
+[Substitute the second equation into the first. What is output yₜ?]{.task}
+
+```{ojs}
+choice("g6-thermo", [
+  {label: "yₜ = vₜ, the bank's small error", ok: true, msg: "Yes: −dₜ + vₜ + dₜ = vₜ. The shocks cancel; only the error is left."},
+  {label: "yₜ = dₜ, the shock", msg: "The bank cancels the shock: −dₜ + vₜ + dₜ. The d terms drop out."},
+  {label: "yₜ = mₜ₋₁", msg: "Substitute mₜ₋₁ = −dₜ + vₜ: yₜ = −dₜ + vₜ + dₜ."}
+], {explain: "<b>yₜ = vₜ</b>: output only shows the control errors."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-thermoa"}
+### Money works, the test misses it
+
+World 6: shocks $d_t$ = 3, −3, 3, −3, …; errors $v_t$ = 1, 1, −1, −1, …; so $m_{t-1} = -d_t + v_t$ and $y_t = v_t$
+(last screen). The true effect of money is **1**.
+
+```{ojs}
+dataTable(["t", "mₜ₋₁", "yₜ", "yₜ × mₜ₋₁", "mₜ₋₁²"], [[1, -2, 1, -2, 4], [2, 4, 1, 4, 16], [3, -4, -1, 4, 16], [4, 2, -1, -2, 4], [5, -2, 1, -2, 4], [6, 4, 1, 4, 16], [7, -4, -1, 4, 16], [8, 2, -1, -2, 4], ["sum", 0, 0, 8, 80]])
+```
+
+[What is a₁-hat = Σ yₜmₜ₋₁ / Σ mₜ₋₁²?]{.task}
+
+```{ojs}
+numberBox("g6-thermoa", 0.1, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "1 is the true effect. The regression only sees the table: 8/80."],
+          [(x) => Math.abs(x - 10) < 0.01, "That's 80/8, upside down: 8/80."]],
+  hint: "8/80.",
+  explain: "8/80 = <b>0.1</b>.",
+  ok: "a₁-hat = 0.1, a tenth of the truth; SSE 8 → 7.2, F = 0.8/(7.2/6) = 0.67 < 5.99: \"money doesn't Granger-cause output\", although it works one for one."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-lit"}
+### What the studies found
+
+Walsh's survey [@walsh2017, ch. 1, p. 14]: Sims (1972), log levels: money Granger-causes nominal GNP. Sims (1980): much weaker with an interest
+rate in $z$. Eichenbaum–Singleton (1986): weaker in first differences. Stock–Watson (1989): money still helps, even with prices and a rate.
+B. Friedman–Kuttner (1992): unstable, weaker in the 1990s. Bernanke–Blinder (1992): the federal funds rate "dominates" money in forecasting.
+
+[Which three choices in equation (1.2) changed these answers? (Walsh, p. 14)]{.task}
+
+```{ojs}
+choice("g6-lit", [
+  {label: "The variables in z, levels or first differences, and the sample period", ok: true, msg: "Yes: the rate in z (Sims 1980), trends (Eichenbaum–Singleton, Stock–Watson), samples (Friedman–Kuttner)."},
+  {label: "The software, the country's size and the currency", msg: "Look at what differs between the studies: what's in z, levels vs differences, the years covered."},
+  {label: "Only the number of observations", msg: "Sample length matters for power, but these studies differ in z, trend treatment and period."}
+], {explain: "<b>z, trends, sample</b>."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-exam"}
+### The course exercise
+
+Slide 46: "Test if money Granger Causes output … in first dif[f]erences, and 4 lags" [@lagoa2025, slide 46]. Say the test reports
+$\chi^2 = 11.2$ with 4 degrees of freedom, p-value 0.024 (illustrative numbers, not the exercise's results). The 5% critical value is 9.49.
+
+[What do you conclude?]{.task}
+
+```{ojs}
+choice("g6-exam", [
+  {label: "Money causes output growth", msg: "Rejecting says money's past growth helps predict output growth. Causality needs more (stories B and world 5)."},
+  {label: "Reject H₀ (a₁ = … = a₄ = 0): money's past helps predict output, which is not proof of causation", ok: true, msg: "Yes: 11.2 > 9.49 and p < 0.05. Then add the caveats: foresight and omitted variables such as the rate."},
+  {label: "Don't reject: 11.2 is far from 0", msg: "Compare with the critical value: 11.2 > 9.49 (p = 0.024 < 0.05), so reject."}
+], {explain: "<b>Reject</b>: money Granger-causes output at 5%, with the caveats of this lesson."})
+```
+::::
+
+:::: {.screen lesson="6" gate="g6-watch"}
+### Watch: Granger-causes is not causes
+
+A narrated clip (3:21) with the note's numbers: the same F = 24 from story B, a rate world (rate ±1) and a thermostat (shocks ±2).
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t13-caution-poster.jpg" src="../../../media/t13-caution.mp4">
+Your browser cannot play this video. Narrated clip (3:21), illustrative numbers. Transcript, step by step: (1) Puzzle: from clip 4, in world A adding money's past cut the sum of squared errors (SSE) from 6.67 to 1.33 and F = 24 > 5.99: money Granger-causes output. Does money cause output? (2) World A's eight quarters: output yₜ = −2, −1, 0, 1, 2, 1, 0, −1 and money last quarter mₜ₋₁ = −1, 0, 1, 2, 1, 0, −1, −2. Story A (Friedman–Schwartz): money moves output two quarters later, yₜ = mₜ₋₂. (3) Story B (King–Plosser, slide 11): banks see a boom coming and lend two quarters ahead, mₜ = yₜ₊₂. Shift time by two: the same equation and the same table. (4) Pause and predict: in story B output is the cause; what F does the Granger test give? (5) F = 24 again: the test only sees the numbers. "F = 24, so money causes output" is wrong; Granger-causes only means helps predict (Verbeek, ch. 9, p. 363: "Granger causality does not imply causality"). (6) A third variable: the central bank's rate. A higher rate last quarter lowers output, yₜ = −rₜ₋₁; people hold less money when the rate is high, mₜ = −rₜ + uₜ (money demand (M/P)ᵈ = L(i, Y), Mankiw ch. 5, p. 114). Money is not in the output equation. (7) Table: rₜ₋₁ = 1, 1, −1, −1, 1, 1, −1, −1; uₜ₋₁ = 1, 0, −1, 0, −1, 0, 1, 0; mₜ₋₁ = 0, −1, 0, 1, −2, −1, 2, 1; yₜ = −1, −1, 1, 1, −1, −1, 1, 1. Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 12, a₁-hat = 8/12 = 0.67, SSE 8 → 2.67, F = 12 > 5.99: money Granger-causes output, yet it does nothing. (8) Pause and predict: add the rate's past; what happens to money's coefficient? (9) Sums S_rr = 8, S_mm = 12, S_rm = −8, S_r = −8, S_m = 8. a₁-hat = (8·8 − 64)/(96 − 64) = 0/32 = 0; the rate's coefficient = (−96 + 64)/32 = −1, the true value. Holding the rate fixed, money's only news is the noise u (Σy·u = 0). (10) Slide 13: "money helps to predict output, but the effect is reduced when nominal interest rate is included"; Sims (1980, in Walsh ch. 1, p. 14): money's share greatly reduced with a rate in z; the rate may measure policy better. (11) The thermostat (Walsh, ch. 1, p. 13): yₜ = mₜ₋₁ + dₜ (money's effect is 1), and the bank sets mₜ₋₁ = −dₜ + vₜ to cancel the shock d, missing by v; substitute: yₜ = vₜ. (12) dₜ = 2, −2, …; vₜ = 1, 1, −1, −1, …; mₜ₋₁ = −1, 3, −3, 1, −1, 3, −3, 1; Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 40, a₁-hat = 8/40 = 0.2 against a true effect of 1, F = 1.5 < 5.99: money works, but the test says it doesn't. (13) Summary: story B (no effect) F = 24, causes; the rate drives both (no effect) F = 12, causes; thermostat (effect 1) F = 1.5, doesn't. Now you can read a Granger test: it measures help in predicting, not cause. Next (topic 1.4): can a regression like this guide policy?
+</video>
+
+[After the clip: in the clip's rate world, what is money's coefficient a₁-hat **without** the rate? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g6-watch", 0.67, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.89) < 0.01, "0.89 is this lab's world 5. In the clip: 8/12."],
+          [(x) => Math.abs(x - 0) < 0.01, "0 is with the rate. Without it: 8/12."],
+          [(x) => Math.abs(x - 0.2) < 0.01, "0.2 is the clip's thermostat. The rate world: 8/12."]],
+  hint: "In the clip: Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 12.",
+  explain: "8/12 = <b>0.67</b>.",
+  ok: "0.67, and F = 12 without the rate; with the rate, 0."})
+```
+::::
+
+:::: {.screen lesson="6"}
+### Recap: lesson 6
+
+```{ojs}
+recap(["\"Granger-causes\" means \"helps predict\": money's past improves the forecast of output. It does not imply causality (Verbeek, p. 363).",
+  "Foresight: banks lending ahead (mₜ = yₜ₊₁) give the same table as money driving output (yₜ = mₜ₋₁), so the same a₁-hat = 1 and the same test.",
+  "A third variable: when the rate drives output and money demand, money's past predicts output (a₁-hat 0.89, F = 48) until the rate is added (a₁-hat 0). This is slide 13 and Sims (1980).",
+  "The thermostat: a central bank that offsets shocks hides money's power (true effect 1, a₁-hat 0.1, F = 0.67).",
+  "The studies: money helps predict output, less so with an interest rate in z; answers change with z, trends and the sample."])
 ```
 ::::
 

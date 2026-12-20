@@ -1279,3 +1279,293 @@ class FTest(Lesson):
         self.until("standard"); self.play(FadeIn(p2), run_time=0.4)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.4)
         self.hold(1.0)
+
+
+class Caution(Lesson):
+    """C5 (note §6.1–6.3, lab lesson 6 Watch screen, lecture 1.3 clip 5). Illustrative.
+    World A / story B (§6.1): y_t = m_{t−2} ≡ m_t = y_{t+2}; y = −2,−1,0,1,2,1,0,−1, m_{t−1} = −1,0,1,2,1,0,−1,−2: â 0.67, SSE 6.67 → 1.33, F = 24.
+    Example 4 (§6.2): r_{t−1} = 1,1,−1,−1,1,1,−1,−1, u_{t−1} = 1,0,−1,0,−1,0,1,0, m_{t−1} = −r + u, y_t = −r_{t−1}:
+    S_m 8, S_mm 12 → â 0.67, SSE 8 → 2.67, F = 12; with the rate S_rr 8, S_rm −8, S_r −8: â = 0, ĉ = −1.
+    Example 5 (§6.3): d = 2,−2,…, v = 1,1,−1,−1,…, m_{t−1} = −d + v, y = v: Σym 8, Σm² 40 → â 0.2, SSE 8 → 6.4, F = 1.5.
+    Sources: slides 11, 13; Walsh ch. 1 pp. 13–14; Verbeek ch. 9 p. 363; Mankiw ch. 5 p. 114."""
+    TITLE = "Granger-causes is not causes"
+    REF = "1.3 c5"
+    STEPS = [
+        "Puzzle: F = 24, money Granger-causes output. Does money cause output?",
+        "Story A: money drives output, two quarters later.",
+        "Story B: banks lend ahead of the boom they expect.",
+        "Pause: in story B output is the cause. What F does the test give?",
+        "Same numbers, same F = 24: the test only sees the table.",
+        "A third variable: the central bank's interest rate.",
+        "Without the rate: a₁ = 8/12 = 0.67 and F = 12 > 5.99.",
+        "Pause: add the rate's past to z. What happens to money's a₁?",
+        "With the rate: money's a₁ = 0, the rate's coefficient = −1.",
+        "Slide 13 and Sims (1980): money's role shrinks once a rate is in.",
+        "The thermostat: the central bank offsets shocks it sees coming.",
+        "True effect 1, but a₁ = 8/40 = 0.2 and F = 1.5 < 5.99.",
+        "Now you can read a Granger test: help in predicting, not cause.",
+    ]
+    SAY = [
+        "From the last clip: in world ay, adding money's past cut the sum of squared errors from six point six seven to one point "
+        "three three, and F was twenty four. Money Granger causes output. So does money cause output?",
+        "Here are world ay's eight quarters: output, and money last quarter. Story ay: money moves output two quarters later. "
+        "Output today is money two quarters ago.",
+        "Now a second story. Banks see a boom coming, and lend two quarters ahead. So money today is output two quarters ahead. "
+        "Shift time by two, and it's the same equation, and the same table.",
+        "In story B, output is the cause, and money is the effect. Pause and predict: what F does the Granger test give for story "
+        "B? Think for three seconds.",
+        "Twenty four again. The test only sees the numbers, and they're identical. So F of twenty four can't mean money causes "
+        "output. Granger causes only means: helps predict.",
+        "A second trap. The central bank sets an interest rate. A higher rate last quarter lowers output now. And people hold less "
+        "money when the rate is high, because money pays no interest. Money is not in the output equation at all.",
+        "Here's a table. Money last quarter is minus the rate, plus noise. Output is minus the rate. Output times money adds to "
+        "eight, money squared to twelve, so ay one is point six seven. And F is twelve: money Granger causes output, yet it does "
+        "nothing.",
+        "Now add the rate's past to the regression. What happens to money's coefficient? Think for three seconds.",
+        "It drops to zero. Put the rate where output's past was in the two regressor formula. Eight times eight, minus sixty four, "
+        "is zero. The rate gets minus one, the true value. Holding the rate fixed, money's only news is noise.",
+        "That's slide thirteen's warning: money helps predict output, but the effect shrinks once an interest rate is included. "
+        "Sims found it in nineteen eighty. The rate may measure policy better than money does.",
+        "The test can also miss. Money really does raise output, one for one. But the central bank sees each shock coming, and "
+        "sets money to cancel it, missing by a small error. Substitute, and output is just the error.",
+        "Output times money adds to eight, money squared to forty. So ay one is point two, a fifth of the truth. And F is one "
+        "point five, below five point nine nine. Like a good thermostat, a good central bank hides its own power.",
+        "Now you can read a Granger test. It tells you whether money's past helps predict output. Foresight, a third variable, or "
+        "a policy that offsets shocks can all fool it. Next: can a regression like this guide policy?",
+    ]
+
+    def construct(self):
+        from scipy import stats
+        self.begin()
+        dot = lambda a, b: sum(p * q for p, q in zip(a, b))
+        # ---- numbers (checked) ----
+        y = [mq(t - 2) for t in range(1, 9)]
+        m1 = [mq(t - 1) for t in range(1, 9)]
+        assert y == [-2, -1, 0, 1, 2, 1, 0, -1] and m1 == [-1, 0, 1, 2, 1, 0, -1, -2]
+        assert [mq(t) for t in range(1, 9)] == [mq(t + 2 - 2) for t in range(1, 9)]   # story B: m_t = y_{t+2}
+        assert all(mq(t) == mq(t + 2 - 2) for t in range(1, 9))
+        assert all(y[t - 1] == mq(t - 2) for t in range(1, 9)) and all(mq(t) == mq((t + 2) - 2) for t in range(1, 9))
+        r = [1, 1, -1, -1, 1, 1, -1, -1]; u = [1, 0, -1, 0, -1, 0, 1, 0]
+        m4 = [-a + b for a, b in zip(r, u)]; y4 = [-a for a in r]
+        assert m4 == [0, -1, 0, 1, -2, -1, 2, 1]
+        Sm, Smm, Srr, Srm, Sr = dot(y4, m4), dot(m4, m4), dot(r, r), dot(r, m4), dot(y4, r)
+        assert (Sm, Smm, Srr, Srm, Sr) == (8, 12, 8, -8, -8)
+        a4 = Sm / Smm; sseU4 = 8 - a4 * Sm; F4 = (8 - sseU4) / (sseU4 / 6)
+        assert round(a4, 2) == 0.67 and round(sseU4, 2) == 2.67 and abs(F4 - 12) < 1e-9
+        assert (Sm * Srr - Sr * Srm) == 0 and (Sr * Smm - Sm * Srm) / (Srr * Smm - Srm ** 2) == -1
+        assert dot(y4, u) == 0
+        d = [2, -2] * 4; v = [1, 1, -1, -1] * 2
+        m5 = [-a + b for a, b in zip(d, v)]; y5 = [a + b for a, b in zip(m5, d)]
+        assert y5 == v and dot(y5, m5) == 8 and dot(m5, m5) == 40
+        sseU5 = 8 - 0.2 * 8; F5 = (8 - sseU5) / (sseU5 / 6)
+        assert abs(F5 - 1.5) < 1e-9 and round(stats.f.ppf(0.95, 1, 6), 2) == 5.99 and round(stats.f.sf(12, 1, 6), 3) == 0.013
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        rec = self.card("from clip 4: world A", VGroup(M(r"\text{SSE}: 6.67 \to 1.33", size=42), M(r"F = 24 > 5.99", size=42)).arrange(DOWN, buff=0.2)).move_to(UP * 0.7)
+        verdict = T("money Granger-causes output", 30, OK).next_to(rec, DOWN, buff=0.4)
+        q1 = T("So does money cause output?", 36, WARM).next_to(verdict, DOWN, buff=0.5)
+        self.until("last"); self.play(FadeIn(rec), run_time=0.4)
+        self.until("six"); self.point(rec[1][1][0])
+        self.until("twenty"); self.point(rec[1][1][1])
+        self.until("Granger"); self.unpoint(); self.play(FadeIn(verdict), run_time=0.3)
+        self.until("does"); self.play(FadeIn(q1), run_time=0.4)
+        self.hold()
+
+        # ---- 2. story A table ----
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        rows = [["t", "y_t", "m_{t-1}"]] + [[str(t), str(y[t - 1]), str(m1[t - 1])] for t in range(1, 9)]
+        tb = Table(rows, widths=[0.8, 1.3, 1.6], row_h=0.5, size=32, head_size=30)
+        tb.shift(UP * (1.9 - tb.cells[0][0].get_y()) + RIGHT * (-4.6 - tb.get_x()))
+        ycol, mcol = tb.column(1, range(1, 9)), tb.column(2, range(1, 9))
+        ycol.set_color(WARM); mcol.set_color(ACCENT)
+        eqA = M("y_t", "=", "m_{t-2}", size=56)
+        cardA = self.card("story A (Friedman–Schwartz): money is the cause", eqA).move_to(np.array([2.6, 1.1, 0]))
+        self.until("eight"); self.play(FadeIn(tb), run_time=0.5)
+        self.until("output", 1); self.point(ycol)
+        self.until("money", 1); self.point(mcol)
+        self.until("Story"); self.unpoint(); self.play(FadeIn(cardA), run_time=0.4)
+        self.until("Output", 3); self.point(eqA)
+        self.hold()
+
+        # ---- 3. story B: same equation ----
+        self.unpoint()
+        self.play(*self.step(3), run_time=0.4)
+        eqB0 = M("y_t", "=", "m_{t-2}", size=56)
+        eqB = M("m_t", "=", "y_{t+2}", size=56)
+        cardB = self.card("story B (King–Plosser, slide 11): output is the cause", eqB).move_to(np.array([2.6, -1.4, 0]))
+        eqB0.move_to(eqB)
+        bgB = cardB[0]; headB = cardB[1][0]
+        shift = M(r"\text{shift time by 2:}\ \ t \to t + 2", size=34, color=SOFT).next_to(cardB, DOWN, buff=0.3)
+        self.until("Banks"); self.play(FadeIn(bgB), FadeIn(headB), run_time=0.4)
+        self.until("money", 1); self.play(FadeIn(eqB), run_time=0.4); self.point(eqB)
+        self.until("Shift"); self.unpoint(); self.play(FadeIn(shift), run_time=0.3)
+        self.play(TransformMatchingShapes(eqB, eqB0), run_time=1.0)
+        self.until("same", 1); self.point(VGroup(eqA, eqB0))
+        self.until("table"); self.point(VGroup(ycol, mcol))
+        eqB = M("m_t", "=", "y_{t+2}", size=56).move_to(eqB0)
+        self.play(TransformMatchingShapes(eqB0, eqB), run_time=0.8)
+        self.hold()
+
+        # ---- 4. pause ----
+        self.unpoint()
+        self.play(*self.step(4), FadeOut(shift), run_time=0.4)
+        qF = M(r"F_B = \ ?", size=56, color=WARM).move_to(np.array([2.6, -3.15, 0]))
+        self.until("cause"); self.point(headB)
+        self.until("predict"); self.unpoint(); self.play(FadeIn(qF), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([5.6, -3.15, 0]))
+
+        # ---- 5. same F; wrong reading crossed out ----
+        self.play(*self.step(5), run_time=0.4)
+        aF = M(r"F_B = 24", size=56, color=WARM).move_to(qF)
+        self.play(TransformMatchingTex(qF, aF), run_time=0.5)
+        self.until("only"); self.point(VGroup(ycol, mcol), inputs=[aF])
+        self.until("mean"); self.unpoint()
+        self.play(*self.clear_but(), run_time=0.4)
+        wrong = M(r"F = 24", r"\ \Rightarrow\ ", r"\text{money causes output}", size=48).move_to(UP * 1.2)
+        cross = Cross(wrong, stroke_color=BAD, stroke_width=6)
+        right = M(r"F = 24", r"\ \Rightarrow\ ", r"\text{money's past helps predict output}", size=48, color=OK).move_to(DOWN * 0.3)
+        verb = self.card("Verbeek, ch. 9, p. 363", T("\"Granger causality does not imply causality\"", 28)).move_to(DOWN * 2.3)
+        self.play(FadeIn(wrong), run_time=0.3); self.play(Create(cross), run_time=0.4)
+        self.until("Granger"); self.play(FadeIn(right), run_time=0.4)
+        self.until("predict"); self.play(FadeIn(verb), run_time=0.4); self.point(right[2])
+        self.hold()
+
+        # ---- 6. the rate ----
+        self.unpoint()
+        self.play(*self.step(6), *self.clear_but(), run_time=0.4)
+        eqY = M("y_t", "=", "-", "r_{t-1}", size=56).move_to(np.array([-3.2, 1.0, 0]))
+        eqM = M("m_t", "=", "-", "r_t", "+", "u_t", size=56).move_to(np.array([3.2, 1.0, 0]))
+        lY = T("a higher rate lowers output next quarter", 24, SOFT).next_to(eqY, DOWN, buff=0.3)
+        lM = T("less money is held when the rate is high", 24, SOFT).next_to(eqM, DOWN, buff=0.3)
+        dem = self.card("money demand (Mankiw, ch. 5, p. 114)", M(r"(M/P)^d = L(i, Y):\ \ i \uparrow\ \Rightarrow\ \text{less money}", size=36)).move_to(DOWN * 1.6)
+        nom = T("money is not in the output equation", 28, WARM).move_to(DOWN * 3.15)
+        self.until("lowers"); self.play(FadeIn(eqY), FadeIn(lY), run_time=0.4); self.point(eqY[3])
+        self.until("people"); self.play(FadeIn(eqM), FadeIn(lM), run_time=0.4); self.point(eqM[2:4])
+        self.until("because"); self.play(FadeIn(dem), run_time=0.4); self.point(dem[1][1])
+        self.until("not"); self.unpoint(); self.play(FadeIn(nom), run_time=0.3); self.point(eqY)
+        self.hold()
+
+        # ---- 7. without the rate ----
+        self.unpoint()
+        self.play(*self.step(7), *self.clear_but(), run_time=0.4)
+        rows7 = [["t", "r_{t-1}", "u_{t-1}", "m_{t-1}", "y_t", r"y_t m_{t-1}", r"m_{t-1}^2"]] + \
+                [[str(t), str(r[t - 1]), str(u[t - 1]), str(m4[t - 1]), str(y4[t - 1]), str(y4[t - 1] * m4[t - 1]), str(m4[t - 1] ** 2)] for t in range(1, 9)] + \
+                [[r"\Sigma", "0", "0", "0", "0", "8", "12"]]
+        t7 = Table(rows7, widths=[0.6, 1.1, 1.1, 1.2, 0.9, 1.6, 1.3], row_h=0.44, size=30, head_size=26)
+        t7.shift(UP * (1.95 - t7.cells[0][0].get_y()) + RIGHT * (-2.7 - t7.get_x()))
+        mc7, yc7 = t7.column(3, range(1, 9)), t7.column(4, range(1, 9))
+        pc7, sc7 = t7.column(5, range(1, 9)), t7.column(6, range(1, 9))
+        for c in (5, 6):
+            t7.cells[9][c].set_color(WARM)
+        a7 = M(r"\hat a_1", "=", r"\frac{8}{12}", "=", "0.67", size=42).move_to(np.array([4.6, 1.0, 0]))
+        a7[4].set_color(WARM)
+        f7 = M(r"\text{SSE}: 8 \to 2.67", size=34).move_to(np.array([4.6, -0.3, 0]))
+        F7 = M(r"F = 12 > 5.99", size=42, color=WARM).move_to(np.array([4.6, -1.3, 0]))
+        v7 = VGroup(T("\"Granger-causes\",", 26, OK), T("yet money does nothing", 26, BAD)).arrange(DOWN, buff=0.1).move_to(np.array([4.6, -2.6, 0]))
+        self.play(FadeIn(t7), run_time=0.5)
+        self.until("minus", 1); self.point(mc7, inputs=[t7.column(1, range(1, 9)), t7.column(2, range(1, 9))])
+        self.until("Output", 1); self.point(yc7, inputs=[t7.column(1, range(1, 9))])
+        self.until("eight"); self.point(t7.cells[9][5], inputs=[pc7])
+        self.until("twelve"); self.point(t7.cells[9][6], inputs=[sc7])
+        self.until("so"); self.play(FadeIn(a7), run_time=0.3); self.point(a7[4], inputs=[t7.cells[9][5], t7.cells[9][6]])
+        self.until("F"); self.play(FadeIn(f7), FadeIn(F7), run_time=0.4); self.point(F7, inputs=[f7])
+        self.until("yet"); self.unpoint(); self.play(FadeIn(v7), run_time=0.3)
+        self.hold()
+
+        # ---- 8. pause ----
+        self.play(*self.step(8), FadeOut(v7), FadeOut(f7), FadeOut(F7), run_time=0.4)
+        q8 = M(r"\text{with } r_{t-1}:\ \hat a_1 = \ ?", size=42, color=WARM).move_to(np.array([4.6, -1.0, 0]))
+        self.until("coefficient"); self.play(FadeIn(q8), run_time=0.3)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([4.6, -2.6, 0]))
+
+        # ---- 9. with the rate ----
+        self.play(*self.step(9), *self.clear_but(), run_time=0.4)
+        sums = self.card("sums from the table", M(r"S_{rr} = 8,\ \ S_{mm} = 12,\ \ S_{rm} = -8,\ \ S_r = -8,\ \ S_m = 8", size=34)).move_to(UP * 1.7)
+        fa0 = M(r"\hat a_1", "=", r"\frac{S_m S_{rr} - S_r S_{rm}}{S_{rr} S_{mm} - S_{rm}^2}", size=46).move_to(np.array([0, 0.0, 0]))
+        fa1 = M(r"\hat a_1", "=", r"\frac{8 \cdot 8 - 64}{96 - 64}", "=", r"\frac{0}{32}", "=", "0", size=46).move_to(fa0)
+        fa1[6].set_color(WARM)
+        fc = M(r"\hat c_1 = \frac{-96 + 64}{32} = -1", size=40).move_to(np.array([0, -1.6, 0]))
+        hold9 = T("holding the rate fixed, money's only news is the noise u: Σ y·u = 0", 24, SOFT).move_to(DOWN * 2.9)
+        self.until("zero"); self.play(FadeIn(sums), FadeIn(fa0), run_time=0.5)
+        self.until("formula"); self.point(fa0[2])
+        self.until("Eight"); self.unpoint(); self.play(TransformMatchingTex(fa0, fa1), run_time=0.9)
+        self.until("zero", 2); self.point(fa1[6], inputs=[fa1[2]])
+        self.until("minus", 2); self.play(FadeIn(fc), run_time=0.4); self.point(fc)
+        self.until("Holding"); self.unpoint(); self.play(FadeIn(hold9), run_time=0.4)
+        self.hold()
+
+        # ---- 10. slide 13, Sims ----
+        self.play(*self.step(10), *self.clear_but(), run_time=0.4)
+        s13 = self.card("slide 13", VGroup(T("\"Generally, money helps to predict output, but the effect", 28),
+                                            T("is reduced when nominal interest rate is included\"", 28)).arrange(DOWN, buff=0.1, aligned_edge=LEFT)).move_to(UP * 1.0)
+        sims = self.card("Sims (1980), in Walsh ch. 1, p. 14", T("money's share of output's movements greatly reduced with a rate in z", 26)).move_to(DOWN * 1.2)
+        meas = T("the rate may measure policy better than money", 28, WARM).move_to(DOWN * 2.8)
+        self.play(FadeIn(s13), run_time=0.4); self.point(s13[1][1])
+        self.until("Sims"); self.play(FadeIn(sims), run_time=0.4); self.point(sims[1][1])
+        self.until("measure"); self.unpoint(); self.play(FadeIn(meas), run_time=0.3)
+        self.hold()
+
+        # ---- 11. thermostat ----
+        self.play(*self.step(11), *self.clear_but(), run_time=0.4)
+        e1 = M("y_t", "=", "m_{t-1}", "+", "d_t", size=52).move_to(np.array([-3.4, 1.3, 0]))
+        e2 = M("m_{t-1}", "=", "-d_t", "+", "v_t", size=52).move_to(np.array([3.4, 1.3, 0]))
+        l1 = T("d: demand shock; money's effect is 1", 22, SOFT).next_to(e1, DOWN, buff=0.25)
+        l2 = T("v: the bank's small error", 22, SOFT).next_to(e2, DOWN, buff=0.25)
+        s0 = M("y_t", "=", "m_{t-1}", "+", "d_t", size=52).move_to(DOWN * 1.2)
+        s1 = M("y_t", "=", "-d_t", "+", "v_t", "+", "d_t", size=52).move_to(DOWN * 1.2)
+        s2 = M("y_t", "=", "v_t", size=52).move_to(DOWN * 1.2)
+        s2[2].set_color(WARM)
+        thermo = T("like a thermostat: the heating works, the room temperature barely moves", 22, SOFT).move_to(DOWN * 2.6)
+        self.until("raise"); self.play(FadeIn(e1), FadeIn(l1), run_time=0.4); self.point(e1[2])
+        self.until("cancel"); self.play(FadeIn(e2), FadeIn(l2), run_time=0.4); self.point(e2[2])
+        self.until("error"); self.point(e2[4])
+        self.until("Substitute"); self.unpoint(); self.play(FadeIn(s0), run_time=0.3)
+        self.play(TransformMatchingTex(s0, s1), run_time=0.8)
+        self.play(TransformMatchingTex(s1, s2), run_time=0.8)
+        self.until("error", 2); self.point(s2[2]); self.play(FadeIn(thermo), run_time=0.3)
+        self.hold()
+
+        # ---- 12. thermostat table ----
+        self.unpoint()
+        self.play(*self.step(12), *self.clear_but(), run_time=0.4)
+        rows12 = [["t", "d_t", "v_t", "m_{t-1}", "y_t", r"y_t m_{t-1}", r"m_{t-1}^2"]] + \
+                 [[str(t), str(d[t - 1]), str(v[t - 1]), str(m5[t - 1]), str(y5[t - 1]), str(y5[t - 1] * m5[t - 1]), str(m5[t - 1] ** 2)] for t in range(1, 9)] + \
+                 [[r"\Sigma", "0", "0", "0", "0", "8", "40"]]
+        t12 = Table(rows12, widths=[0.6, 1.0, 1.0, 1.2, 0.9, 1.6, 1.3], row_h=0.44, size=30, head_size=26)
+        t12.shift(UP * (1.95 - t12.cells[0][0].get_y()) + RIGHT * (-2.7 - t12.get_x()))
+        for c in (5, 6):
+            t12.cells[9][c].set_color(WARM)
+        a12 = M(r"\hat a_1", "=", r"\frac{8}{40}", "=", "0.2", size=42).move_to(np.array([4.5, 1.2, 0]))
+        a12[4].set_color(WARM)
+        tru = T("true effect: 1", 26, OK).move_to(np.array([4.5, 0.2, 0]))
+        F12 = M(r"F = 1.5 < 5.99", size=42, color=BAD).move_to(np.array([4.5, -0.8, 0]))
+        nog = VGroup(T("\"doesn't Granger-cause\",", 26, BAD), T("yet money works", 26, OK)).arrange(DOWN, buff=0.1).move_to(np.array([4.5, -2.1, 0]))
+        self.play(FadeIn(t12), run_time=0.5)
+        self.until("eight"); self.point(t12.cells[9][5], inputs=[t12.column(5, range(1, 9))])
+        self.until("forty"); self.point(t12.cells[9][6], inputs=[t12.column(6, range(1, 9))])
+        self.until("So"); self.play(FadeIn(a12), run_time=0.3); self.point(a12[4], inputs=[t12.cells[9][5], t12.cells[9][6]])
+        self.until("fifth"); self.play(FadeIn(tru), run_time=0.3)
+        self.until("F"); self.play(FadeIn(F12), run_time=0.3); self.point(F12)
+        self.until("thermostat"); self.unpoint(); self.play(FadeIn(nog), run_time=0.3)
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        rows13 = [[r"\text{case}", r"\text{money's true effect}", r"\text{Granger test}"],
+                  [r"\text{story B: banks lend ahead}", r"\text{none}", r"F = 24,\ \text{causes}"],
+                  [r"\text{the rate drives both}", r"\text{none}", r"F = 12,\ \text{causes}"],
+                  [r"\text{thermostat}", "1", r"F = 1.5,\ \text{doesn't}"]]
+        t13 = Table(rows13, widths=[4.6, 3.6, 3.8], row_h=0.62, size=32, head_size=30)
+        t13.shift(UP * (1.5 - t13.cells[0][0].get_y()) - RIGHT * t13.get_x())
+        p1 = T("Now you can read a Granger test: it measures help in predicting, not cause.", 28, OK)
+        nxt = T("Next (topic 1.4): can a regression like this guide policy?", 24, SOFT)
+        end = VGroup(p1, nxt).arrange(DOWN, buff=0.35).move_to(DOWN * 2.3)
+        self.until("Now"); self.play(FadeIn(t13), FadeIn(p1), run_time=0.5)
+        self.until("Foresight"); self.point(t13.row(1))
+        self.until("third"); self.point(t13.row(2))
+        self.until("offsets"); self.point(t13.row(3))
+        self.until("Next"); self.unpoint(); self.play(FadeIn(nxt), run_time=0.4)
+        self.hold(1.0)

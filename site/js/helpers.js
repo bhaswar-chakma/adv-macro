@@ -339,3 +339,44 @@ export function testSim(seed, a, n, p, reps = 300) {
   }
   return {samples: out, df, K, tc: tcrit(df), fc: fcrit(p, df)};
 }
+
+// Note/Lab 1.3 §6: three simulated worlds (simulated data) for "Granger-causes is not causes".
+//   A money drives output: m_t = 0.7m_{t-1} + w_t; y_t = 0.5y_{t-1} + 0.5m_{t-1} + e_t; r_t = 0.7r_{t-1} + s_t (unrelated)
+//   B banks lend ahead:   y_t = 0.5y_{t-1} + e_t; m_t = 0.5y_t + e_{t+1} + w_t (banks see next quarter's shock); r_t as in A
+//   C the rate drives both: r_t = 0.7r_{t-1} + s_t; y_t = 0.5y_{t-1} - 0.5r_{t-1} + e_t; m_t = -r_t + 0.5w_t (money demand)
+// For each world and z (without / with r_{t-1}): share of `reps` histories of n quarters whose one-lag Granger F-test rejects at 5%.
+export function cautionSim(seed, n = 80, reps = 200) {
+  const z = randn(rng(seed)), worlds = ["A", "B", "C"], out = [];
+  const fit = (Y, X) => {
+    const k = X[0].length, A = Array.from({length: k}, () => Array(k).fill(0)), c = Array(k).fill(0);
+    for (let i = 0; i < Y.length; i++) for (let u = 0; u < k; u++) { c[u] += X[i][u] * Y[i]; for (let v = 0; v < k; v++) A[u][v] += X[i][u] * X[i][v]; }
+    const b = solve(A, c);
+    let sse = 0; for (let i = 0; i < Y.length; i++) { let f = 0; for (let u = 0; u < k; u++) f += X[i][u] * b[u]; sse += (Y[i] - f) ** 2; }
+    return {b, sse, k};
+  };
+  for (const w of worlds) for (const withRate of [false, true]) {
+    let rej = 0, aSum = 0;
+    const df = n - (withRate ? 4 : 3), fc = fcrit(1, df);
+    for (let rep = 0; rep < reps; rep++) {
+      const N = n + 41, e = Array.from({length: N + 1}, z), wv = Array.from({length: N + 1}, z), s = Array.from({length: N + 1}, z);
+      const y = [0], m = [0], r = [0];
+      for (let t = 1; t < N; t++) {
+        r[t] = 0.7 * r[t - 1] + s[t];
+        if (w === "A") { m[t] = 0.7 * m[t - 1] + wv[t]; y[t] = 0.5 * y[t - 1] + 0.5 * m[t - 1] + e[t]; }
+        if (w === "B") { y[t] = 0.5 * y[t - 1] + e[t]; m[t] = 0.5 * y[t] + e[t + 1] + wv[t]; }
+        if (w === "C") { y[t] = 0.5 * y[t - 1] - 0.5 * r[t - 1] + e[t]; m[t] = -r[t] + 0.5 * wv[t]; }
+      }
+      const Y = [], XR = [], XU = [];
+      for (let t = N - n; t < N; t++) {
+        const base = withRate ? [1, y[t - 1], r[t - 1]] : [1, y[t - 1]];
+        Y.push(y[t]); XR.push(base); XU.push([...base, m[t - 1]]);
+      }
+      const U = fit(Y, XU), R = fit(Y, XR);
+      const F = (R.sse - U.sse) / (U.sse / df);
+      if (F > fc) rej++;
+      aSum += U.b[U.k - 1];
+    }
+    out.push({world: w, withRate, share: rej / reps, aMean: aSum / reps, fc, df});
+  }
+  return out;
+}

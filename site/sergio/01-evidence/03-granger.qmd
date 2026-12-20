@@ -23,9 +23,7 @@ which of two series moves first by correlating one with the other's past (a lead
 "long and variable lags" means; why a variable that moves first need not be the cause; how banks create money, and why money can follow
 output (**reverse causality**) and still move first; how the Granger regression asks whether money's past helps predict output beyond
 output's own past, and how to fit it by least squares with two regressors; and how to test whether the improvement is more than
-luck: standard errors, the t-test, p-values and the F-test.
-
-*Topic 1.3 is being built one section at a time: sections 1–5 so far. Coming next: why "Granger-causes" is not "causes" (section 6).*
+luck: standard errors, the t-test, p-values and the F-test; and why "money Granger-causes output" does not mean money causes output (foresight, a third variable such as the interest rate, and a central bank that offsets shocks), what the studies found, and how this maps to the course exercise.
 
 ::::: {.step}
 ## 1. Predict first
@@ -1957,7 +1955,483 @@ Is the fall more than luck? (narrated, 3:55; illustrative numbers). Also on the 
 @lagoa2025 [slide 46]. Worked numbers, critical values and p-values computed with NumPy/SciPy; simulated figures seeded (`testSim` in
 `js/helpers.js`).
 
-*Next: section 6, why "Granger-causes" is not "causes" (being built).*
+*Next: section 6, why "Granger-causes" is not "causes".*
+:::::
+
+::::: {.step}
+## 6. "Granger-causes" is not "causes" {#caution}
+
+Section 5 gave a test: in example 1, adding money's past cut the SSE by 80% and $F = 24$, far beyond the 5% critical value 5.99. Money
+Granger-causes output there. Slide 13 ends its summary of the evidence with a warning: "Generally, money helps to predict output, but the
+effect is reduced when nominal interest rate is included in the regressions. Once, more interpret causality with caution" [@lagoa2025,
+slide 13]. This section shows three ways the test and the real cause can part company.
+
+::: {.mcq answer="3" data-kind="Predict"}
+A Granger test on quarterly data gives $F = 24$ with a p-value of 0.003: money's past helps predict output. What has been shown?
+
+- That money causes output: the test is called a causality test
+- That output causes money: money only moves because banks see output coming
+- That money's past carries information about future output; why it does is still open
+
+::: {.explain}
+The test measures **forecasting help**, nothing more. Money's past might carry that information because money drives output (section
+4.4), because banks lend ahead of a boom they see coming (3.5), or because both follow a third variable. Sections 6.1–6.2 build each case
+with the same test and show it gives the same verdict.
+:::
+:::
+
+We look at three cases: the same $F = 24$ from a world where output is the cause (6.1), a third variable, the interest rate, that makes
+money look useful until it is added (6.2), and a central bank so good at its job that money looks useless although it works (6.3).
+
+### 6.1 Same data, opposite causes: banks lending ahead {#same-f}
+
+Verbeek states it plainly: "Granger causality does not imply causality in the more common sense of the term" [@verbeek2017, ch. 9,
+p. 363]. The name only says that money's past **helps predict** output.
+
+Go back to the eight quarters of example 1 (section 4.4): output $y_t$ = −2, −1, 0, 1, 2, 1, 0, −1 and money last quarter $m_{t-1}$ = −1, 0,
+1, 2, 1, 0, −1, −2. We called it "money drives output", the story $y_t = m_{t-2}$. Section 3.5 told a second story about **the same
+numbers**: banks lend two quarters ahead of a boom they see coming, $m_t = y_{t+2}$, and the money column came out exactly the same.
+The Granger regression only sees the numbers, so it gives the same answer for both stories:
+
+| | story A | story B |
+|---|---|---|
+| the cause | money | expected output |
+| equation | $y_t = m_{t-2}$ | $m_t = y_{t+2}$ |
+| $\hat a_1$ | 0.67 | 0.67 |
+| SSE: R → U | 6.67 → 1.33 | 6.67 → 1.33 |
+| $F$ | 24 | 24 |
+| verdict | Granger-causes | Granger-causes |
+
+[Illustrative. Story A is example 1 (4.4, 5.5); story B is the lend-ahead table of 3.5. R = restricted (output's past only), U = unrestricted (plus money's past).]{.small}
+
+In story B, output is the cause and money is the effect, yet money Granger-causes output with $F = 24$: banks' lending carries **news about
+the future** (the boom they expect), and the forecast uses that news. Slide 11 wrote this channel as expected $\uparrow Y \Rightarrow\; \uparrow M$
+[@lagoa2025, slide 11].
+
+**Prediction runs both ways.** Verbeek adds that $Y_1$ can Granger-cause $Y_2$ while $Y_2$ also Granger-causes $Y_1$ [@verbeek2017, ch. 9,
+p. 363]: the test is not a vote on a single direction. Testing "output Granger-causes money" as well does not settle the matter either, since
+story B's money already contains output's future.
+
+::: {.callout-warning}
+## Common mistake: "money passed the Granger test, so money causes output"
+A significant $F$ says money's past improves the **forecast** of output. Anything that makes money move before output does that: money
+driving output, banks or firms acting on what they expect (story B), or a third variable driving both (6.2). The test cannot tell these
+apart; that takes theory and identification (later topics on VARs).
+:::
+
+| Math | Economics |
+|---|---|
+| $\hat a_1 \neq 0$, $F$ large | money's past contains news about output's future |
+| story A, $y_t = m_{t-2}$ | the news is money's own effect, still to come |
+| story B, $m_t = y_{t+2}$ | the news is what banks already expect |
+
+::: {.mcq answer="2"}
+In story B (banks lend ahead), what would happen to $F$ if the economists ran the test on the same eight quarters, but **knew** the story?
+
+- $F$ would fall to about 1, because money does not cause output in story B
+- $F$ would still be 24: the test uses only the numbers, and they are the same
+- $F$ would rise, because two quarters of foresight help even more
+
+::: {.explain}
+The F-statistic is computed from the table alone: the same $y_t$, $y_{t-1}$, $m_{t-1}$ give the same SSEs, 6.67 and 1.33, and **24**. Knowing
+the story changes how we **read** the result, not the number.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.2 A third variable: the interest rate {#third-variable}
+
+Slide 13's evidence: money helps predict output, "but the effect is reduced when nominal interest rate is included in the regressions"
+[@lagoa2025, slide 13]. This is Sims (1980): using industrial production, the share of output's movements explained by money was greatly
+reduced once a nominal interest rate was added to $z$ in @eq-granger [@walsh2017, ch. 1, p. 14]. One reading: at least in the US, the
+short-term interest rate, not the money supply, is the better measure of what monetary policy does [@walsh2017, ch. 1, p. 14]. To see how
+an added variable can take money's place, we need one link between the rate and money.
+
+::: {.callout-note}
+## Basics: money demand falls when the interest rate rises
+
+Money in your wallet or current account pays (almost) no interest; a bond or savings account pays the nominal rate $i$. So $i$ is the
+**opportunity cost of holding money**: what you give up by holding money rather than bonds. Mankiw writes the demand for real money
+balances as $(M/P)^d = L(i, Y)$: higher income raises it, a higher nominal rate lowers it [@mankiw2013, ch. 5, p. 114].
+
+A central bank that sets the interest rate (section 3.4) supplies whatever money is demanded at that rate. So when it raises the rate,
+the quantity of money falls, not because it chose a money number, but because people want to hold less money at the higher rate.
+:::
+
+**Example 4: the rate drives both** (illustrative). The central bank moves its rate $r_t$ (percentage points from normal) up for two
+quarters and down for two. A higher rate last quarter lowers output this quarter, and money demand falls in the quarter the rate rises:
+
+$$
+\begin{aligned}
+y_t &= -r_{t-1}\\
+m_t &= -r_t + u_t
+\end{aligned}
+$$ {#eq-rate-world}
+
+$u_t$ is a change in money demand unrelated to the rate or output. Money **does not appear** in the equation for output: it has no effect
+at all. Money last quarter is $m_{t-1} = -r_{t-1} + u_{t-1}$:
+
+| $t$ | $r_{t-1}$ | $u_{t-1}$ | $m_{t-1}$ | $y_t$ |
+|---|---|---|---|---|
+| 1 | 1 | 1 | 0 | −1 |
+| 2 | 1 | 0 | −1 | −1 |
+| 3 | −1 | −1 | 0 | 1 |
+| 4 | −1 | 0 | 1 | 1 |
+| 5 | 1 | −1 | −2 | −1 |
+| 6 | 1 | 0 | −1 | −1 |
+| 7 | −1 | 1 | 2 | 1 |
+| 8 | −1 | 0 | 1 | 1 |
+| **sum** | 0 | 0 | 0 | 0 |
+
+[Illustrative. $m_{t-1} = -r_{t-1} + u_{t-1}$ and $y_t = -r_{t-1}$ (@eq-rate-world). The rate in quarter −1 is −1, so output's own past is $y_{t-1}$ = 1, −1, −1, 1, 1, −1, −1, 1.]{.small}
+
+**Output's own past drops out.** $\sum y_t\, y_{t-1} = 0$, and $y_{t-1}$ has zero overlap with $m_{t-1}$ and with $r_{t-1}$ (each sum of
+products is 0). By point (1) after @eq-ab-hat, its coefficient is $\hat b_1 = 0$ in every regression below and it leaves the others unchanged,
+so we leave its column out. The restricted SSE (output's past only) is $\sum y_t^2 = 8$.
+
+**Step 1: the Granger test without the rate.** The sums: $S_m = \sum y_t m_{t-1} = 0 + 1 + 0 + 1 + 2 + 1 + 2 + 1 = 8$ and
+$S_{mm} = \sum m_{t-1}^2 = 0 + 1 + 0 + 1 + 4 + 1 + 4 + 1 = 12$. So
+
+$$
+\begin{aligned}
+\hat a_1 &= 8/12 = 0.67\\
+\text{SSE}_U &= 8 - 0.67 \times 8 = 2.67\\
+F &= \frac{(8 - 2.67)/1}{2.67/6} = 12
+\end{aligned}
+$$
+
+$F = 12 > 5.99$ (p-value 0.013): **money Granger-causes output**, although money has no effect in @eq-rate-world. Money's past is a
+noisy mirror of the rate's past ($m_{t-1} = -r_{t-1} + u_{t-1}$), and the rate's past is what moves output.
+
+**Step 2: add the rate to $z$.** Now the regressors are $m_{t-1}$ and $r_{t-1}$. @eq-ab-hat works with any two regressors: put $r_{t-1}$
+where $y_{t-1}$ was, so $S_{yy}$ becomes $S_{rr} = \sum r_{t-1}^2$, $S_{ym}$ becomes $S_{rm} = \sum r_{t-1} m_{t-1}$, and $S_y$ becomes
+$S_r = \sum y_t\, r_{t-1}$:
+
+| sum | value |
+|---|---|
+| $S_{rr}$ | 8 |
+| $S_{mm}$ | 12 |
+| $S_{rm}$ | −8 |
+| $S_r$ | −8 |
+| $S_m$ | 8 |
+
+[$S_{rm} = \sum r_{t-1}(-r_{t-1} + u_{t-1}) = -8 + 0$; $S_r = \sum (-r_{t-1}) r_{t-1} = -8$. The overlap $S_{rm}$ is large: money's past and the rate's past say much the same thing.]{.small}
+
+$$
+\begin{aligned}
+\hat a_1 &= \frac{S_m S_{rr} - S_r S_{rm}}{S_{rr} S_{mm} - S_{rm}^2}\\[4pt]
+&= \frac{8 \cdot 8 - (-8)(-8)}{8 \cdot 12 - 64} = \frac{0}{32} = 0\\[4pt]
+\hat c_1 &= \frac{S_r S_{mm} - S_m S_{rm}}{S_{rr} S_{mm} - S_{rm}^2}\\[4pt]
+&= \frac{-96 + 64}{32} = -1
+\end{aligned}
+$$
+
+Once the rate is in, money's coefficient is **0** and the rate's is −1, exactly @eq-rate-world. The SSE falls to 0 here (in this toy world
+the rate explains output exactly), and adding money to a regression that already has the rate lowers it by nothing: money's past no longer
+helps.
+
+**Why: hold the rate fixed.** As in 4.5, $\hat a_1$ measures money's effect **holding the other regressors fixed**. Holding $r_{t-1}$ fixed,
+the only thing left in $m_{t-1}$ is $u_{t-1}$, and $\sum y_t\, u_{t-1} = -1 + 0 - 1 + 0 + 1 + 0 + 1 + 0 = 0$: money's own news says nothing
+about output.
+
+::: {.callout-note}
+## Basics: an omitted variable
+
+If the true equation has two regressors, $x$ and $z$, and we regress $y$ on $x$ alone, the slope on $x$ picks up part of $z$'s effect whenever
+$x$ and $z$ move together. This is **omitted variable bias** [@verbeek2017, ch. 3, pp. 65–66]. There is no bias only if $z$ has no effect or
+$x$ and $z$ do not overlap (they are **orthogonal**, their sum of products is 0). In example 4, $z$ is the rate: it moves output and
+overlaps with money ($S_{rm} = -8$), so leaving it out gives money a slope of 0.67 that belongs to the rate.
+:::
+
+| Math | Economics |
+|---|---|
+| $r_{t-1}$ | last quarter's policy rate: the real policy variable |
+| $m_t = -r_t + u_t$ | money demand falls when the rate rises; the bank supplies it |
+| $\hat a_1$: 0.67 → 0 | money's apparent help was the rate's, borrowed through money demand |
+
+::: {.numq answer="0.82" tol="0.01"}
+In example 4, what is the correlation between output and money last quarter, $\rho_1 = S_m/\sqrt{\sum y_t^2 \cdot S_{mm}}$? (Two decimals.)
+
+::: {.explain}
+$8/\sqrt{8 \times 12} = 8/\sqrt{96} = 8/9.80 =$ **0.82**. A strong correlation, and a significant Granger test, from a variable with no effect.
+:::
+:::
+
+@fig-caution-sim runs the one-lag Granger test on 200 simulated histories in three worlds: money drives output (A), banks lend ahead (B), the
+rate drives both (C). Each world is tested twice: with output's past only in the restricted equation, and with the rate's past added to $z$.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {cautionSim} from "../../js/helpers.js"
+viewof csN = Inputs.radio([20, 40, 80, 160], {value: 40, label: "Quarters (n)"})
+cs = cautionSim(11, csN, 200)
+csC = cs.find(d => d.world === "C" && !d.withRate)
+csCr = cs.find(d => d.world === "C" && d.withRate)
+md`World C (the rate drives both, money has no effect): "money Granger-causes output" in **${(100 * csC.share).toFixed(0)}%** of histories without the rate, **${(100 * csCr.share).toFixed(0)}%** with it.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-caution-sim
+//| fig-cap: "Share of 200 simulated histories (not real data) in which the one-lag Granger F-test rejects at 5%, so that money Granger-causes output. World A: money drives output (yₜ = 0.5yₜ₋₁ + 0.5mₜ₋₁ + eₜ). World B: output does not depend on money, but banks lend ahead of next quarter's shock (mₜ = 0.5yₜ + eₜ₊₁ + wₜ). World C: the rate drives output (yₜ = 0.5yₜ₋₁ − 0.5rₜ₋₁ + eₜ) and money demand (mₜ = −rₜ + 0.5wₜ). Dashed line: 5%, the false-alarm rate of a test whose H₀ is true."
+Plot.plot({
+  width: 560, height: 240, grid: true, style: {background: "transparent"}, marginLeft: 50,
+  fx: {label: null, tickFormat: w => ({A: "A money drives", B: "B lend ahead", C: "C rate drives"})[w]},
+  x: {axis: null, domain: ["output's past only", "plus the rate's past"]},
+  y: {label: "↑ % of histories: money Granger-causes", domain: [0, 100]},
+  color: {domain: ["output's past only", "plus the rate's past"], range: ["#4c6ef5", "#e8590c"], legend: true},
+  marks: [
+    Plot.barY(cs.map(d => ({world: d.world, z: d.withRate ? "plus the rate's past" : "output's past only", pct: 100 * d.share})), {fx: "world", x: "z", y: "pct", fill: "z"}),
+    Plot.text(cs.map(d => ({world: d.world, z: d.withRate ? "plus the rate's past" : "output's past only", pct: 100 * d.share})), {fx: "world", x: "z", y: "pct", text: d => d.pct.toFixed(0) + "%", dy: -7, fill: "currentColor"}),
+    Plot.ruleY([5], {stroke: "currentColor", strokeDasharray: "4,3"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+
+Without the rate, the test says "Granger-causes" in most histories of **all three** worlds, though money has an effect only in A. Adding the
+rate's past clears world C (about 5% left, the false alarms of a 5% test) but not world B: the rate is unrelated to the banks' foresight there,
+so no choice of $z$ fixes story B. With 20 quarters the test also misses world A in a third of the histories: the power problem of 5.6.
+
+::: {.mcq answer="1"}
+In @fig-caution-sim, why does adding the rate's past remove money's help in world C but not in world A?
+
+- In C money's past only mirrors the rate's past, which is what moves output; in A money's past moves output itself
+- In C the rate has a larger coefficient than money
+- Adding any variable to $z$ lowers the F-statistic
+
+::: {.explain}
+In C, $m_{t-1} = -r_{t-1} + 0.5w_{t-1}$: holding $r_{t-1}$ fixed leaves only $w_{t-1}$, which has nothing to do with output. In A, money's
+own past is the cause, and the rate (unrelated there) takes nothing away. Adding variables does not lower $F$ by itself: in A and B the share
+stays the same.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.3 The thermostat: money matters but fails the test {#thermostat}
+
+The test can also err the other way. Walsh's extreme example: suppose the central bank can move money to offset almost perfectly the shocks
+that would otherwise move output. Then output only reflects the bank's random control errors, money and output might be **completely
+uncorrelated**, and a regression of output on money would not reveal that money plays an important role [@walsh2017, ch. 1, p. 13]. A
+thermostat is the picture: a good one keeps the room at 20°C whatever the weather, so the heating and the room temperature look unrelated,
+although the heating is what keeps the room warm.
+
+**Example 5: a central bank that offsets shocks** (illustrative). Demand shocks $d_t$ hit output; money last quarter **does** raise output
+one for one; and the bank, seeing each shock coming, sets money to cancel it, missing by a small control error $v_t$:
+
+$$
+\begin{aligned}
+y_t &= m_{t-1} + d_t\\
+m_{t-1} &= -d_t + v_t
+\end{aligned}
+$$ {#eq-thermostat}
+
+Put the second into the first: $y_t = -d_t + v_t + d_t = v_t$. Output is only the control errors.
+
+| $t$ | $d_t$ | $v_t$ | $m_{t-1}$ | $y_t$ | $y_t m_{t-1}$ |
+|---|---|---|---|---|---|
+| 1 | 2 | 1 | −1 | 1 | −1 |
+| 2 | −2 | 1 | 3 | 1 | 3 |
+| 3 | 2 | −1 | −3 | −1 | 3 |
+| 4 | −2 | −1 | 1 | −1 | −1 |
+| 5 | 2 | 1 | −1 | 1 | −1 |
+| 6 | −2 | 1 | 3 | 1 | 3 |
+| 7 | 2 | −1 | −3 | −1 | 3 |
+| 8 | −2 | −1 | 1 | −1 | −1 |
+| **sum** | 0 | 0 | 0 | 0 | **8** |
+
+[Illustrative. $m_{t-1} = -d_t + v_t$, $y_t = m_{t-1} + d_t = v_t$. $\sum m_{t-1}^2 = 40$, $\sum y_t^2 = 8$. Output's own past drops out again: $\sum y_t y_{t-1} = 0$ and $\sum y_{t-1} m_{t-1} = 0$ (with $v_0 = -1$).]{.small}
+
+The true effect of money is **1**. The regression's slope is
+
+$$
+\hat a_1 = \frac{\sum y_t m_{t-1}}{\sum m_{t-1}^2} = \frac{8}{40} = 0.2
+$$
+
+and the Granger test gives $\text{SSE}_U = 8 - 0.2 \times 8 = 6.4$ and $F = (8 - 6.4)/(6.4/6) = 1.5$, below 5.99: **money does not
+Granger-cause output**, although it is the bank's main tool and works one for one. The better the bank offsets the shocks (smaller $v_t$), the
+less output moves and the less the data reveal. Worse, the estimate depends on how the bank sets money: a bank that offset less would give a
+different slope from the same economy [@walsh2017, ch. 1, p. 13]. Topic 1.4 returns to this point (the Lucas critique).
+
+| Math | Economics |
+|---|---|
+| coefficient 1 in @eq-thermostat | money's true effect on output |
+| $m_{t-1} = -d_t + v_t$ | policy leans against the shocks it sees coming |
+| $\hat a_1 = 0.2$, $F = 1.5$ | the data hide money's power because policy used it well |
+
+::: {.numq answer="0.2" tol="0.005"}
+In example 5, the regression slope is $\hat a_1 = \sum y_t m_{t-1} / \sum m_{t-1}^2$. With the table's sums, what is it?
+
+::: {.explain}
+$8/40 =$ **0.2**, a fifth of the true effect, 1. The offsetting policy has hidden most of money's power.
+:::
+:::
+
+**The two errors side by side.**
+
+| case | money's true effect | Granger test |
+|---|---|---|
+| story B (6.1) | none | Granger-causes, $F = 24$ |
+| example 4 (6.2) | none | Granger-causes, $F = 12$ |
+| example 5 (6.3) | 1 | doesn't, $F = 1.5$ |
+
+[All illustrative, one lag, $n - K = 6$, 5% critical value 5.99.]{.small}
+
+@fig-t13-caution walks through sections 6.1–6.3 step by step.
+
+::: {#fig-t13-caution}
+<video controls playsinline preload="metadata" poster="../../media/t13-caution-poster.jpg" src="../../media/t13-caution.mp4">
+Your browser cannot play this video. Narrated clip (3:21), illustrative numbers. Transcript, step by step: (1) Puzzle: from clip 4, in world A adding money's past cut the sum of squared errors (SSE) from 6.67 to 1.33 and F = 24 > 5.99: money Granger-causes output. Does money cause output? (2) World A's eight quarters: output yₜ = −2, −1, 0, 1, 2, 1, 0, −1 and money last quarter mₜ₋₁ = −1, 0, 1, 2, 1, 0, −1, −2. Story A (Friedman–Schwartz): money moves output two quarters later, yₜ = mₜ₋₂. (3) Story B (King–Plosser, slide 11): banks see a boom coming and lend two quarters ahead, mₜ = yₜ₊₂. Shift time by two: the same equation and the same table. (4) Pause and predict: in story B output is the cause; what F does the Granger test give? (5) F = 24 again: the test only sees the numbers. "F = 24, so money causes output" is wrong; Granger-causes only means helps predict (Verbeek, ch. 9, p. 363: "Granger causality does not imply causality"). (6) A third variable: the central bank's rate. A higher rate last quarter lowers output, yₜ = −rₜ₋₁; people hold less money when the rate is high, mₜ = −rₜ + uₜ (money demand (M/P)ᵈ = L(i, Y), Mankiw ch. 5, p. 114). Money is not in the output equation. (7) Table: rₜ₋₁ = 1, 1, −1, −1, 1, 1, −1, −1; uₜ₋₁ = 1, 0, −1, 0, −1, 0, 1, 0; mₜ₋₁ = 0, −1, 0, 1, −2, −1, 2, 1; yₜ = −1, −1, 1, 1, −1, −1, 1, 1. Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 12, a₁-hat = 8/12 = 0.67, SSE 8 → 2.67, F = 12 > 5.99: money Granger-causes output, yet it does nothing. (8) Pause and predict: add the rate's past; what happens to money's coefficient? (9) Sums S_rr = 8, S_mm = 12, S_rm = −8, S_r = −8, S_m = 8. a₁-hat = (8·8 − 64)/(96 − 64) = 0/32 = 0; the rate's coefficient = (−96 + 64)/32 = −1, the true value. Holding the rate fixed, money's only news is the noise u (Σy·u = 0). (10) Slide 13: "money helps to predict output, but the effect is reduced when nominal interest rate is included"; Sims (1980, in Walsh ch. 1, p. 14): money's share greatly reduced with a rate in z; the rate may measure policy better. (11) The thermostat (Walsh, ch. 1, p. 13): yₜ = mₜ₋₁ + dₜ (money's effect is 1), and the bank sets mₜ₋₁ = −dₜ + vₜ to cancel the shock d, missing by v; substitute: yₜ = vₜ. (12) dₜ = 2, −2, …; vₜ = 1, 1, −1, −1, …; mₜ₋₁ = −1, 3, −3, 1, −1, 3, −3, 1; Σyₜmₜ₋₁ = 8, Σmₜ₋₁² = 40, a₁-hat = 8/40 = 0.2 against a true effect of 1, F = 1.5 < 5.99: money works, but the test says it doesn't. (13) Summary: story B (no effect) F = 24, causes; the rate drives both (no effect) F = 12, causes; thermostat (effect 1) F = 1.5, doesn't. Now you can read a Granger test: it measures help in predicting, not cause. Next (topic 1.4): can a regression like this guide policy?
+</video>
+
+Granger-causes is not causes (narrated, 3:21; illustrative numbers). Also on the [Lecture 1.3 page](lecture/03-granger.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 6 in brief
+
+::: {.takeaways}
+- **"Granger-causes" means "helps predict":** money's past improves the forecast of output beyond output's own past. It does not imply
+  causality in the usual sense [@verbeek2017, ch. 9, p. 363].
+- **Foresight:** if banks lend ahead of a boom they expect ($m_t = y_{t+2}$, story B), money Granger-causes output ($F = 24$, the same
+  table as example 1) although output is the cause.
+- **A third variable:** if the rate drives output and money demand ($y_t = -r_{t-1}$, $m_t = -r_t + u_t$), money Granger-causes output
+  ($\hat a_1 = 0.67$, $F = 12$) until the rate is added to $z$ ($\hat a_1 = 0$). This is slide 13's "effect reduced" and Sims (1980).
+- **The thermostat:** a central bank that offsets shocks hides money's power: true effect 1, estimate 0.2, $F = 1.5$ (Walsh, p. 13).
+- So a Granger test is evidence about **forecasting**; whether money **causes** output needs a theory of how money and policy work.
+:::
+
+*Sources for section 6:* @lagoa2025 [slides 11, 13]; @walsh2017 [ch. 1, pp. 13–14]; @verbeek2017 [ch. 3, pp. 65–66; ch. 9, p. 363];
+@mankiw2013 [ch. 5, p. 114]. Worked numbers computed by hand and checked with NumPy/SciPy; simulated figure seeded (`cautionSim` in
+`js/helpers.js`).
+:::::
+
+::::: {.step}
+## 7. What the studies found {#literature}
+
+Slide 13 summarises a large literature in two lines: "Generally, money helps to predict output, but the effect is reduced when nominal
+interest rate is included" [@lagoa2025, slide 13]. Walsh lists the studies behind it and the choices that changed their answers: the
+variables in $z$, the treatment of trends (levels or first differences, 4.2) and the sample period [@walsh2017, ch. 1, p. 14].
+
+| study | finding |
+|---|---|
+| Sims 1972 | money Granger-causes nominal GNP (log levels) |
+| Sims 1980 | much weaker with prices and a rate in $z$ |
+| Eichenbaum–Singleton 1986 | weaker in first differences |
+| Stock–Watson 1989 | helps even with prices and a rate |
+| B. Friedman–Kuttner 1992 | unstable; weaker in the 1990s |
+| Bernanke–Blinder 1992 | funds rate "dominates" money |
+
+[All from @walsh2017 [ch. 1, p. 14]. Sims 1972 used US nominal GNP with M1 and the monetary base; Sims 1980 used industrial production
+with $z$ = the log price level and an interest rate; Eichenbaum–Singleton compared first differences with levels and a time trend; Stock–Watson
+treated the trends systematically; Friedman–Kuttner tried other money measures and samples. The quote is Bernanke and Blinder's: the funds
+rate "dominates both money and the bill and bond rates in forecasting real variables", as quoted there. Papers: @sims1972, @sims1980, @eichenbaum1986, @stock1989,
+@friedman1992, @bernanke1992.]{.small}
+
+Read down the table and the three choices of section 4.2 reappear. **Which $z$:** adding an interest rate (Sims 1980) is what section 6.2
+modelled; Bernanke and Blinder's reading is that the funds rate, not money, measures US monetary policy. **Trends:** levels or first
+differences changed the answer (Eichenbaum–Singleton), until Stock and Watson treated trends carefully and found money still helps.
+**Sample:** the relation moved over time (Friedman–Kuttner), as the variable lags of section 2.3 and the policy changes of topic 1.1 would lead
+us to expect.
+
+::: {.mcq answer="2"}
+Two studies use the same US data. Study 1 has $z$ = prices; study 2 has $z$ = prices and the federal funds rate. Study 1 finds that money
+Granger-causes output; study 2 finds a much smaller role. Which reading fits section 6.2?
+
+- Study 2 is wrong: adding variables always weakens the test
+- Money's past helped mostly because it carried information about the rate's past; with the rate in, little is left
+- Money cannot affect output
+
+::: {.explain}
+That is example 4 and Sims (1980): money's apparent help was borrowed from the rate. It does not prove money has no effect (the thermostat,
+6.3, warns that a weak result can hide a real effect); it says money's past adds little **beyond** the rate's.
+:::
+:::
+
+**How to read a Granger test.** @fig-granger-read puts sections 4–7 in order.
+
+```{mermaid}
+%%| label: fig-granger-read
+%%| fig-cap: "Reading a Granger test of money on output, step by step (sections 4–7)."
+flowchart TD
+  A["1. Regress output on its own past<br/>(restricted, SSE_R)"] --> B["2. Add money's past<br/>(unrestricted, SSE_U)"]
+  B --> C{"3. F-test of all money lags:<br/>F above the critical value<br/>(p below 0.05)?"}
+  C -- no --> D["4a. No evidence that money helps predict.<br/>Not proof money is powerless:<br/>low power or a thermostat (6.3)"]
+  C -- yes --> E["4b. Money helps predict output"]
+  E --> F{"5. Still there with an interest<br/>rate and prices in z,<br/>other trends and samples?"}
+  F -- no --> G["6a. Money's help came from<br/>the third variable (6.2)"]
+  F -- yes --> H["6b. Robust predictor. Still not<br/>proof of cause: foresight (6.1);<br/>needs theory and identification"]
+```
+
+*Sources for section 7:* @lagoa2025 [slide 13]; @walsh2017 [ch. 1, p. 14].
+:::::
+
+::::: {.step}
+## 8. Exam link and summary of topic 1.3 {#exam}
+
+::: {.examlink}
+**Slide 46 exercise:** "Test if money Granger Causes output or inflation. Use the variables in first diferences, and 4 lags" (Mozambique,
+quarterly data, Stata's `vargranger`) [@lagoa2025, slide 46]. This page covers the theory you need to set up and **interpret** that test; the
+software is your own work. The 2018 exam's Question 1 (anticipated versus unanticipated policy, the Lucas critique) builds on sections 6.3
+and 7 and is covered in topic 1.4.
+:::
+
+**Practice (exam-style, written for this page).** (a) Write the equation you would estimate to test whether money Granger-causes output
+with 4 lags of each variable in first differences, and state $H_0$. (b) The test gives $\chi^2 = 11.2$ with 4 degrees of freedom, p-value 0.024
+(illustrative numbers, not the exercise's results). What do you conclude at 5%? (c) Does this show that money causes output? Give two
+reasons why not.
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** With $\Delta y_t$ the growth rate of output (first difference of log output) and $\Delta m_t$ that of money (section 2.1, topic 1.1):
+
+$$
+\Delta y_t = y_0 + \sum_{i=1}^{4} a_i\, \Delta m_{t-i} + \sum_{i=1}^{4} b_i\, \Delta y_{t-i} + e_t
+$$
+
+This is @eq-granger with $p = 4$ lags, in first differences, with no $z$.
+$H_0$: money does not Granger-cause output, $a_1 = a_2 = a_3 = a_4 = 0$: $J = 4$ restrictions (section 5.5).
+
+**(b)** The 5% critical value of $\chi^2$ with 4 degrees of freedom is 9.49. $11.2 > 9.49$, equivalently $p = 0.024 < 0.05$: **reject $H_0$**.
+Money's past growth helps predict output growth beyond output's own past: money Granger-causes output at 5% (not at 1%, since
+$p > 0.01$). The F version is about $11.2/4 = 2.8$, above the $F(4, \infty)$ critical value 2.37 (section 5.5).
+
+**(c)** No. Granger causality is forecasting help, not causality [@verbeek2017, ch. 9, p. 363]. Two reasons:
+
+1. **Reverse causality with foresight:** banks lend, and so create money, ahead of the output growth they expect (slide 11; section 6.1).
+   Money then moves first and predicts output although output is the cause: the same table can give the same $F$ under both stories.
+2. **Omitted variables:** with no interest rate in $z$, money may only stand in for the policy rate, which moves both output and money
+   demand (section 6.2; Sims 1980). Adding the rate can make money's role vanish.
+
+A third point for a full answer: a **failed** test would not prove the opposite either, since a policy that offsets shocks hides money's
+effect (section 6.3), and 4 lags on a short sample give the test little power (section 5.6).
+:::
+
+**Topic 1.3 in one view.**
+
+::: {.takeaways}
+- **Timing:** lags and leads ($m_{t-k}$, $y_{t+k}$); the lead–lag table $\rho_k = \text{corr}(y_t, m_{t-k})$ peaks at the lag by which money
+  leads (0, 0.67, 1 in 2.2). Friedman and Schwartz: money moves first, with long and variable lags. Timing is suggestive, not decisive.
+- **Reverse causality:** banks create inside money ($1/rr$, $(cr + 1)/(cr + rr)$); with a rate target money follows output, and banks lend
+  ahead of booms, so money can move first although output is the cause (King–Plosser, slide 11).
+- **Granger regression (1.2):** does money's past help predict output beyond output's own past? Fit restricted and unrestricted equations
+  by least squares (normal equations); example 1: SSE 6.67 → 1.33.
+- **Testing:** $s^2$, standard error, $t = \hat a_1/\text{se}$, p-value, and the F-test of all money lags,
+  $F = [(\text{SSE}_R - \text{SSE}_U)/J]/[\text{SSE}_U/(n - K)]$; example 1: $F = 24 > 5.99$.
+- **Caution:** Granger-causes is not causes: foresight (story B, $F = 24$), a third variable (the rate: $\hat a_1$ 0.67 → 0), and the
+  thermostat (true effect 1, estimate 0.2). The literature: money helps predict output, less so once an interest rate is included.
+:::
+
+*Sources for section 8:* @lagoa2025 [slides 11–13, 46]; @verbeek2017 [ch. 2, pp. 26–30; ch. 9, p. 363]; the 2018 exam (course
+material, not a book). The practice numbers in (b) are illustrative; critical values computed with SciPy.
+
+*Next: topic 1.4 (being planned): can a regression like (1.2) guide policy? Anticipated and unanticipated money, and the Lucas critique.*
 
 ## References
 
