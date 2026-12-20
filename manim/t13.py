@@ -1282,11 +1282,11 @@ class FTest(Lesson):
 
 
 class Caution(Lesson):
-    """C5 (note §6.1–6.3, lab lesson 6 Watch screen, lecture 1.3 clip 5). Illustrative.
+    """C5 (note §6.1–6.4, lab lesson 6 Watch screen, lecture 1.3 clip 5). Illustrative.
     World A / story B (§6.1): y_t = m_{t−2} ≡ m_t = y_{t+2}; y = −2,−1,0,1,2,1,0,−1, m_{t−1} = −1,0,1,2,1,0,−1,−2: â 0.67, SSE 6.67 → 1.33, F = 24.
-    Example 4 (§6.2): r_{t−1} = 1,1,−1,−1,1,1,−1,−1, u_{t−1} = 1,0,−1,0,−1,0,1,0, m_{t−1} = −r + u, y_t = −r_{t−1}:
+    Example 4 (§6.2–6.3): r_{t−1} = 1,1,−1,−1,1,1,−1,−1, u_{t−1} = 1,0,−1,0,−1,0,1,0, m_{t−1} = −r + u, y_t = −r_{t−1}:
     S_m 8, S_mm 12 → â 0.67, SSE 8 → 2.67, F = 12; with the rate S_rr 8, S_rm −8, S_r −8: â = 0, ĉ = −1.
-    Example 5 (§6.3): d = 2,−2,…, v = 1,1,−1,−1,…, m_{t−1} = −d + v, y = v: Σym 8, Σm² 40 → â 0.2, SSE 8 → 6.4, F = 1.5.
+    Example 5 (§6.4): d = 2,−2,…, v = 1,1,−1,−1,…, m_{t−1} = −d + v, y = v: Σym 8, Σm² 40 → â 0.2, SSE 8 → 6.4, F = 1.5.
     Sources: slides 11, 13; Walsh ch. 1 pp. 13–14; Verbeek ch. 9 p. 363; Mankiw ch. 5 p. 114."""
     TITLE = "Granger-causes is not causes"
     REF = "1.3 c5"
