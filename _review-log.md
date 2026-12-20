@@ -439,3 +439,17 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: split into 4.3 (derivation) and a new step for Example 1, renumbering 4.4 and the lecture/lab pointers.
 - Tier 2: Opus 5.5, 2026-12-19: agreed, two ideas in one Continue (the method; then a worked world). Split after the SSE shortcut check: 4.3 keeps Basics, steps 1–4 and the SSE shortcut, ending with a one-line recipe; new step 4.4 "Example 1: when money drives output" (#money-drives) holds the tables, numq and Math/Economics table; holding-fixed becomes 4.5 (anchor kept). Intro roadmap (five steps), Predict explain (4.5), "Sections 4.3–4.4 fit both", clip caption range 4.1–4.5, lecture links, t13.py docstring and checker STEPS 18 → 19 updated. Lab has no section numbers; clip unchanged. Commit f75b065.
+
+### R54 · 2026-12-20 · 1.3 note §5.1 widget fig-a-hat-dist vs text · status: open
+- Where: site/sergio/01-evidence/03-granger.qmd, §5.1 widget (`testSim(3, 0, adN, 1, 400)`) and fig-a-hat-dist caption
+- Suspicion: the widget's regression includes a constant (K = 1 + 2p = 3, so n − K = 5 at n = 8), while the text and tables of §5.1–5.3 use K = 2 (no constant, n − K = 6) and the t-tails figure uses 6 degrees of freedom. The caption does say "regression of output on a constant, ...", but a reader may expect the widget's n = 8 case to be example 3's regression.
+- Evidence: helpers.js `testSim` (`const K = 1 + 2 * p`); recomputed spreads at n = 8, 20, 40, 160: 0.56, 0.22, 0.13, 0.06 (seed 3), all match the claims in the text (0.33 "common" at n = 8: 53% of histories; almost never at 160: 0%).
+- Confidence: low
+- Suggested fix: add half a sentence after the widget ("the simulation also fits a constant, so it has one degree of freedom fewer than our hand example"), or leave as is.
+
+### R55 · 2026-12-20 · 1.3 note step 5.5 load · status: open
+- Where: site/sergio/01-evidence/03-granger.qmd, step 5.5 "The F-test" (lines about 1816-1926)
+- Suspicion: one "Continue" holds the F formula and term table, the worked table, F = t², why test jointly, size and power with a three-control widget, the slide 46 / chi-squared paragraph, a Math/Economics table, a numq and the clip; heavy next to 5.1–5.4.
+- Evidence: reading end to end (about 110 source lines against about 50 for 5.4).
+- Confidence: low
+- Suggested fix: split after "Why test jointly?" into 5.5 (F-test, F = t², joint) and 5.6 "Size and power" (widget, slide 46 in practice, numq, clip); update roadmap sentence, lecture links and checker STEPS.
