@@ -544,23 +544,26 @@ Entry format (newest at the bottom):
 - Suggested fix: ask for a variation not shown in the clip, e.g. money held at 1 (misses z + 2z₋₁ + 0: recompute) or the floor with c₁ = 2; or accept as a recall check.
 - Tier 2: fixed (86dc72b). Confirmed, and worse than a readback: no earlier lesson-2 screen shows the held-money formula, so the screen did not stand on its own. Now the screen states the clip's 2 + zₜ + 2zₜ₋₁ → 16.4 and asks for money held at 1: 1 + zₜ + 2zₜ₋₁ = −1, −4, 0, 5, 5 → 67/5 = 13.4 (note the constant is 2 × 1 − 1 = 1, not 0 as the suggestion had). Hints for 16.4, 67, 12.4 (constant left out), 6.8. Lab 1280 full dot 271, 390 showme comma 267 checks 0 failed.
 
-### R67 · 2026-12-20 · 1.4 note step 4.2 load · status: open
+### R67 · 2026-12-20 · 1.4 note step 4.2 load · status: fixed
 - Where: site/sergio/01-evidence/04-lucas.qmd, step 4.2 "Write world L in terms of money" (#substitute)
 - Suspicion: one reveal step carries too much: the 15-line aligned substitution (eq. 1.6) with its line-by-line gloss, the coefficient map table, the "why each coefficient looks the way it does" list, the observational-equivalence definition callout, a numq (c₂ = 3) and the Math | Economics table. Same pattern as R62 and R64.
 - Evidence: counted on the page; every number recomputes (c₂ = 0 − 2 × (−1) = 2, a₁ = −1, numq 1 + 2 = 3). Load, not correctness.
 - Confidence: medium
 - Suggested fix: split after the map table: 4.2 substitute and read off the map; new step "Why the coefficients look like that" with the list, the definition, the numq and the table. Renumber 4.3-4.5, update the lecture-page links, the checker STEPS, roadmap and in-brief pointers.
+- Tier 2: fixed (ebabf2e). Agreed, same pattern as R62/R64: one Continue did two jobs (derive and read off the map, then explain it). The definition stays in 4.2, right after "exactly the same form" (and the glossary anchor #substitute still lands on it); new 4.3 "Why the coefficients look like that" {#why-map} restates the map and numbers, then the reasons list, numq c₂ 3 and Math | Economics. Old 4.3–4.5 → 4.4–4.6 (anchors kept); §4 roadmap, "(section 4.4)" in 4.5, lecture links, checker STEPS 19 → 21.
 
-### R68 · 2026-12-20 · 1.4 note step 4.5 load · status: open
+### R68 · 2026-12-20 · 1.4 note step 4.5 load · status: fixed
 - Where: site/sergio/01-evidence/04-lucas.qmd, step 4.5 "The exam question" (#exam-proof)
 - Suspicion: one step holds the proof (eq. exam-proof), the four-quarter table with the slope by hand, the general slope formula with its covariance and variance justification, a numq, the exam tip and the clip with its transcript.
 - Evidence: counted on the page; the numbers recompute (sum m·y = 8, sum m² = 8, slope 1; 2 × 1/(3 + 1) = 0.5; cov(A, v) = 0 in the table, sum A·v = 1 − 1 − 1 + 1 = 0).
 - Confidence: low
 - Suggested fix: optional split into 4.5 the proof and table, and 4.6 the general slope formula, numq and exam tip (clip stays at the end).
+- Tier 2: fixed (ebabf2e). Agreed: the proof with its table and the general slope formula are two steps of reasoning. 4.6 keeps the proof and the four-quarter table (slope 8/8 = 1); new 4.7 "How big is the slope?" {#slope-general} opens with why the slope is 1 and not d₀ = 2, then eq-exam-slope, numq 0.5, exam tip and the clip (caption now 4.1–4.7). Note 0 failed (21 steps), links 0 bad.
 
-### R69 · 2026-12-20 · 1.4 lab g3-watch repeats g3-a1 · status: open
+### R69 · 2026-12-20 · 1.4 lab g3-watch repeats g3-a1 · status: fixed
 - Where: site/sergio/01-evidence/lab/04-lucas.qmd, screen g3-watch (and g3-a1)
 - Suspicion: the watch task (a₁ = −d₀π₁ with π₁ = 0.8, d₀ = 2) is the same one-step computation as g3-a1 (a₁ = −d₀π₁, d₀ = 3, π₁ = 0.5), only with other numbers, so it tests recall of a formula the learner just practised, not the clip's content (the pause question c₂ is in the clip at step 7).
 - Evidence: compared the two screens; both recompute (−3 × 0.5 = −1.5, −2 × 0.8 = −1.6).
 - Confidence: low
 - Suggested fix: ask for the clip's own idea instead, e.g. what the regression's c₂ becomes if the rule's π₂ changes from −1 to −2 (c₂ = 0 − 2 × (−2) = 4), or accept as a light check.
+- Tier 2: fixed (b29d90e). Agreed: a₁ = −d₀π₁ was already practised on g3-a1. Rather than the suggested c₂ variant (which would repeat g3-c2 the same way), the screen now uses the clip's own exam table (step 12), restated on screen (A, v, m; d₀ = 2 → 8/8 = 1), and asks for the slope by hand with the lesson's d₀ = 3: y − y₀ = 3, −3, 3, −3, products 12, squares 8 → 1.5 (= 3 × 1/(1 + 1)). Hints for 1 (clip's d₀), 12 (no division), 3 (d₀). Lab 1280 full dot 402 and 390 showme comma 398 checks 0 failed; clipped 54 0.
