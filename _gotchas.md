@@ -199,3 +199,11 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - Manim `Scene.remove()` (and the remover of `FadeOut`) on a submobject of a `VGroup` that is on screen splits the group
   (`restructure_mobjects`): later `tb.put(...)` into that group no longer shows. After such a removal, `self.add()` the new cells explicitly.
 - Kokoro clip text: Helvetica Neue has no ₜ or ₖ glyphs (they render as boxes in `Text`); ₀–₉ are fine. Use `MathTex` or words ("m at t − 1").
+
+## Added 2026-12-20 (1.3 s4)
+- zsh does not word-split unquoted variables: `for cfg in "1280 full dot" …; do set -- $cfg` passes one argument, and the lab walker dies with
+  "width: null". Write the four walker calls out (or use `${=cfg}`).
+- Two check runs writing the same `checks/out-*.txt` (a background job still running plus a new one) interleave and give a false "3 FAILED"
+  or a truncated log. Check `pgrep -fl part1-` before rerunning.
+- Wide tables (5+ columns with formulas in headers) are cut at 390 px. Keep headers short (`ex.`, `fall`, `s²`) and put the formulas in the
+  small note under the table; split a 7-column worked table into values + products.

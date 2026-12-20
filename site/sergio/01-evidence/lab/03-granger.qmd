@@ -14,6 +14,7 @@ Study order: [Lecture 1.3](../lecture/03-granger.qmd) (the narrated clips), then
 ```{ojs}
 import {initLab, choice, numberBox, unlock, dataTable} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
+import {testSim, tpdf, tpval} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -1166,6 +1167,451 @@ recap(["Forecast from own past: yₜ = b₁yₜ₋₁ + eₜ; with columns avera
   "Two regressors: both partial derivatives of the SSE are 0 → two normal equations in b₁ and a₁. SSE = Σyₜ² − b₁-hat S_y − a₁-hat S_m.",
   "World 1 (money drives output): a₁-hat = 1, SSE 26.67 → 0. World 2 (money follows output): ρ₁ = 0.62 but a₁-hat = 0, SSE unchanged.",
   "Choices matter: trends (log levels or first differences), lag length, other variables z."])
+```
+::::
+
+:::: {.screen lesson="5" ltitle="Luck or help? Testing" gate="g5-predict"}
+### Predict first
+
+Lesson 4 compared two forecasts of output: own past only (restricted) and own past plus money's past (unrestricted), by their sums of
+squared errors (SSE).
+
+[You add a column of pure coin flips as a second regressor. What happens to the SSE?]{.task}
+
+```{ojs}
+choice("g5-predict", [
+  {label: "It rises: a useless regressor makes the forecast worse", msg: "Least squares could set the coin flips' coefficient to 0 and get the old SSE back. Can the best fit be worse than that?"},
+  {label: "It stays exactly the same", msg: "Only if the coin flips line up with the errors exactly zero. In a finite sample they almost never do."},
+  {label: "It falls a little, almost always", ok: true, msg: "Yes. Least squares can always set the coefficient to 0, so the SSE can't rise, and chance makes it fall a bit. The next screens show it on a table."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-a3"}
+### World 3: money moves on its own
+
+Lesson 2's output cycle again, and lesson 4's forecast from own past: $\hat b_1 = 32/48 = 0.67$, $\text{SSE}_R = 26.67$. In **world 3**,
+money is set by coin flips and has nothing to do with output. Money last quarter:
+
+```{ojs}
+dataTable(["t", "yₜ", "yₜ₋₁", "mₜ₋₁", "yₜ₋₁mₜ₋₁", "yₜmₜ₋₁", "mₜ₋₁²"], [[1, -2, -4, -2, 8, 4, 4], [2, 0, -2, 2, -4, 0, 4], [3, 2, 0, 2, 0, 4, 4], [4, 4, 2, 2, 4, 8, 4], [5, 2, 4, -2, -8, -4, 4], [6, 0, 2, 0, 0, 0, 0], [7, -2, 0, -2, 0, 4, 4], [8, -4, -2, 0, 0, 0, 0], ["Σ", 0, 0, 0, 0, 16, 24]])
+```
+
+The overlap of the two pasts is $S_{ym} = \Sigma\, y_{t-1}m_{t-1} = 0$, so (lesson 4) each coefficient is its own simple slope:
+$\hat a_1 = S_m/S_{mm}$ with $S_m = \Sigma\, y_t m_{t-1}$ and $S_{mm} = \Sigma\, m_{t-1}^2$.
+
+[What is â₁? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-a3", 0.67, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "That's 24/16, upside down. â₁ = S_m/S_mm = 16/24."],
+          [(x) => Math.abs(x - 0) < 0.01, "0 is the overlap S_ym. Money's coefficient is S_m/S_mm = 16/24."],
+          [(x) => Math.abs(x - 16) < 0.01, "16 is S_m. Divide by S_mm = 24."]],
+  hint: "â₁ = S_m/S_mm: the Σ of the yₜmₜ₋₁ column over the Σ of the mₜ₋₁² column.",
+  explain: "â₁ = 16/24 = <b>0.67</b>.",
+  ok: "â₁ = 0.67, although money here is coin flips."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-sse3"}
+### The SSE falls anyway
+
+World 3 (last screen): $\hat b_1 = 0.67$, $\hat a_1 = 0.67$, $S_y = \Sigma\, y_t y_{t-1} = 32$, $S_m = 16$, $\Sigma y_t^2 = 48$. Lesson 4's
+shortcut:
+
+$$\text{SSE}_U = \Sigma y_t^2 - \hat b_1 S_y - \hat a_1 S_m$$
+
+[What is the unrestricted SSE?]{.task}
+
+```{ojs}
+numberBox("g5-sse3", 16, 0.05, {
+  hints: [[(x) => Math.abs(x - 26.67) < 0.05, "26.67 is the restricted SSE. Also subtract â₁ × S_m = 0.67 × 16."],
+          [(x) => Math.abs(x - 10.67) < 0.05, "10.67 is 0.67 × 16, the part money removes. Subtract it from 26.67."],
+          [(x) => Math.abs(x - 37.33) < 0.05, "You added â₁S_m. It is subtracted: 48 − 21.33 − 10.67."]],
+  hint: "48 − 0.67 × 32 − 0.67 × 16.",
+  explain: "48 − 21.33 − 10.67 = <b>16</b>.",
+  ok: "SSE 26.67 → 16: a fall of 40%, from coin flips. A fall alone proves nothing."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-never"}
+### Why it can't rise
+
+World 3: restricted SSE 26.67 (money out), unrestricted SSE 16 (money in, $\hat a_1 = 0.67$). Least squares picks the $a_1$ with the
+**smallest** SSE.
+
+[Why can adding a regressor never raise the SSE?]{.task}
+
+```{ojs}
+choice("g5-never", [
+  {label: "Because money always carries some information about output", msg: "World 3's money is coin flips and carries none. The reason is in how least squares chooses."},
+  {label: "Because a₁ = 0 is one of the choices, and it gives back the restricted SSE", ok: true, msg: "Yes: the best a₁ is at least as good as a₁ = 0, so the SSE can only fall or stay."},
+  {label: "Because the SSE is divided by more coefficients", msg: "No division yet: the SSE is just the sum of squared errors."}
+], {explain: "<b>a₁ = 0 is allowed</b>, and it gives back the restricted SSE."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-sampling"}
+### Rerun history
+
+The true coefficient $a_1$ is a fixed number we don't know; $\hat a_1$ is an **estimate** from one sample. Rerun history with new shocks
+and the same rule gives a different estimate: $\hat a_1$ is a **random variable**, and the spread of its values across histories is its
+**sampling distribution** [@verbeek2017, ch. 2, p. 14]. @fig-lab-sampling: 400 simulated histories (not real data) where money does
+**not** matter (true $a_1 = 0$).
+
+```{ojs}
+//| label: fig-lab-sampling
+//| fig-cap: "â₁ in 400 simulated histories of n quarters where money does not affect output (not real data)."
+sliderGate("g5-sampling", {label: "quarters n", min: 8, max: 160, step: 8, value: 8, digits: 0,
+  plot: (n) => { const s = testSim(5, 0, n, 1, 400).samples; return Plot.plot({width: 520, height: 200, grid: true, style: {background: "transparent"},
+    x: {label: "â₁ →", domain: [-1.6, 1.6]}, y: {label: "↑ histories"},
+    marks: [Plot.rectY(s.filter(d => Math.abs(d.aHat) < 1.6), Plot.binX({y: "count"}, {x: "aHat", thresholds: d3.range(-1.6, 1.61, 0.1), fill: "#4c6ef5"})), Plot.ruleX([0]), Plot.ruleY([0])]}); },
+  readout: (n) => { const s = testSim(5, 0, n, 1, 400).samples; const sd = Math.sqrt(s.reduce((a, d) => a + d.aHat ** 2, 0) / s.length); return `n = ${n}: spread (standard deviation) of â₁ = <b>${sd.toFixed(2)}</b>`; },
+  test: (v) => v >= 160,
+  hint: (n) => `With ${n} quarters the estimates still spread widely. Give history more quarters.`,
+  ok: "With 160 quarters the estimates hug the truth, 0: the spread falls from about 0.5 to about 0.06."})
+```
+
+[Move the slider to 160 quarters and watch the spread of â₁ shrink.]{.task}
+::::
+
+:::: {.screen lesson="5" gate="g5-normal"}
+### The bell
+
+Many sampling distributions are a **normal distribution**, a symmetric bell. Its centre is the mean and its width the standard deviation
+(topic 1.1: the typical size of a deviation). For a normal variable, 95% of the area lies within **1.96 standard deviations** of the
+mean [@verbeek2017, ch. 2, p. 24; App. B.6, p. 463].
+
+[An estimate is normal with mean 0 and standard deviation 0.1. How far from 0 must it be to lie in the outer 5%? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-normal", 0.196, 0.002, {
+  hints: [[(x) => Math.abs(x - 1.96) < 0.01, "1.96 is in standard deviations. Each standard deviation is 0.1 here: 1.96 × 0.1."],
+          [(x) => Math.abs(x - 0.1) < 0.002, "0.1 is one standard deviation; 1 sd still leaves far more than 5% outside. Use 1.96 of them."],
+          [(x) => Math.abs(x - 0.05) < 0.002, "5% is the area, not the distance. The distance is 1.96 standard deviations."]],
+  hint: "1.96 standard deviations × 0.1.",
+  explain: "1.96 × 0.1 = <b>0.196</b>.",
+  ok: "Beyond ±0.196 lies only 5% of the bell."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-s2"}
+### How noisy is output?
+
+To measure the spread from **one** sample, first estimate the noise in output [@verbeek2017, ch. 2, eq. 2.35, p. 18]:
+
+$$s^2 = \frac{\text{SSE}_U}{n - K}$$
+
+$n$ = quarters (8), $K$ = coefficients estimated ($b_1$ and $a_1$: 2), $n - K$ = the **degrees of freedom**. We divide by fewer than $n$
+because the $K$ coefficients were picked to make the errors small. World 3: $\text{SSE}_U = 16$.
+
+[What is s² in world 3? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-s2", 2.67, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "16/8 divides by n. Divide by n − K = 8 − 2 = 6."],
+          [(x) => Math.abs(x - 4.44) < 0.01, "That's the restricted SSE 26.67/6. Use the unrestricted SSE, 16."],
+          [(x) => Math.abs(x - 1.63) < 0.01, "1.63 is s, the square root. The task asks for s²."]],
+  hint: "16/(8 − 2).",
+  explain: "16/6 = <b>2.67</b>; so s = √2.67 = 1.63.",
+  ok: "s² = 2.67 and s = 1.63: a typical forecast error is about 1.6 points."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-se"}
+### The standard error
+
+The **standard error** of $\hat a_1$ estimates its spread across histories [@verbeek2017, ch. 2, eq. 2.37, p. 18]:
+
+$$\text{se}(\hat a_1) = \frac{s}{\sqrt{(1 - r^2)\, S_{mm}}}$$
+
+$r$ = correlation between the two regressors (the overlap of output's and money's past). World 3: $s = 1.633$ (last screen), $r = 0$
+($S_{ym} = 0$), $S_{mm} = 24$, $\sqrt{24} = 4.90$.
+
+[What is se(â₁)? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-se", 0.33, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.11) < 0.006, "2.67/24 uses s². Use s = 1.633 over √24."],
+          [(x) => Math.abs(x - 0.07) < 0.006, "1.633/24 forgot the square root: divide by √24 = 4.90."],
+          [(x) => Math.abs(x - 2) < 0.01, "2 is â₁/se, the next screen's t. Here: 1.633/4.90."]],
+  hint: "1.633/4.90.",
+  explain: "1.633/4.90 = <b>0.33</b>.",
+  ok: "se = 0.33: across histories, â₁ typically wanders about a third of a point."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-pieces"}
+### What makes an estimate precise?
+
+$$\text{se}(\hat a_1) = \frac{s}{\sqrt{(1 - r^2)\, S_{mm}}}$$
+
+$s$: noise in output. $S_{mm}$: how much money moved (grows with more quarters). $r$: overlap of money's past with output's past.
+
+[Which change makes the standard error **smaller**?]{.task}
+
+```{ojs}
+choice("g5-pieces", [
+  {label: "Money's past moves almost exactly with output's past (r near 1)", msg: "Then 1 − r² is near 0 and the denominator shrinks: se grows. Overlap makes it hard to tell who did the work."},
+  {label: "Twice as many quarters, so S_mm doubles", ok: true, msg: "Yes: a bigger S_mm in the denominator, a smaller se. Longer samples give sharper estimates."},
+  {label: "Noisier output (larger s)", msg: "s is in the numerator: more noise, larger se."}
+], {explain: "<b>More quarters</b>: S_mm grows, se falls."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-t3"}
+### Measure it in standard errors
+
+The question "does money's past help?" becomes the **null hypothesis** $H_0: a_1 = 0$. The **t statistic** counts how many standard
+errors the estimate is from 0 [@verbeek2017, ch. 2, eq. 2.49, p. 23]:
+
+$$t = \frac{\hat a_1 - 0}{\text{se}(\hat a_1)}$$
+
+World 3: $\hat a_1 = 0.667$, $\text{se} = 0.333$.
+
+[What is t? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-t3", 2, 0.02, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.02, "That's se/â₁, upside down. t = â₁/se = 0.667/0.333."],
+          [(x) => Math.abs(x - 0.22) < 0.01, "That's â₁ × se. Divide instead."]],
+  hint: "0.667/0.333.",
+  explain: "0.667/0.333 = <b>2.00</b>.",
+  ok: "t = 2: the estimate is two standard errors from 0. Is that far enough? Next screen."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-crit"}
+### The critical value
+
+If $H_0$ is true, $t$ follows the **t distribution** with $n - K$ degrees of freedom: a bell with fatter tails than the normal when
+$n - K$ is small [@verbeek2017, ch. 2, p. 23]. At the 5% **significance level**, reject $H_0$ if $|t|$ exceeds the **critical value**:
+
+```{ojs}
+dataTable(["n − K", "6", "10", "30", "60", "large"], [["critical value", 2.45, 2.23, 2.04, "2.00", 1.96]])
+```
+
+World 3: $t = 2.00$, $n - K = 6$.
+
+[At the 5% level, what do you conclude for world 3?]{.task}
+
+```{ojs}
+choice("g5-crit", [
+  {label: "Reject H₀: t = 2 is above the rule of thumb 1.96", msg: "1.96 is for large samples. With 6 degrees of freedom the critical value is 2.45."},
+  {label: "Don't reject H₀: 2.00 is below 2.45", ok: true, msg: "Right: with 8 quarters, two standard errors can still be luck. The test gets world 3 (coin flips) right."},
+  {label: "Reject H₀: the SSE fell by 40%", msg: "The fall alone proves nothing (coin flips cut it 40%). The test compares â₁ with its standard error."}
+], {explain: "<b>Don't reject:</b> |t| = 2.00 < 2.45."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-t4"}
+### World 4
+
+Another world, same output cycle, money last quarter $m_{t-1}$ = −1, 1, 2, 2, −2, 0, −1, −1. Its sums: $S_{ym} = 0$, $S_m = 16$,
+$S_{mm} = 16$, so $\hat a_1 = 16/16 = 1$ and $\text{SSE}_U = 48 - 21.33 - 16 = 10.67$. Then $s^2 = 10.67/6 = 1.78$, $s = 1.333$, and
+$\text{se} = 1.333/\sqrt{16} = 0.333$.
+
+[What is t in world 4? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-t4", 3, 0.02, {
+  hints: [[(x) => Math.abs(x - 2) < 0.02, "2 is world 3's t. World 4: â₁ = 1, se = 0.333."],
+          [(x) => Math.abs(x - 0.33) < 0.01, "That's se/â₁. t = â₁/se = 1/0.333."]],
+  hint: "1/0.333.",
+  explain: "1/0.333 = <b>3.00</b>.",
+  ok: "t = 3.00 > 2.45: reject H₀. In world 4 money's coefficient is statistically significant."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-ci"}
+### A confidence interval
+
+All values of $a_1$ that the t-test would not reject form the **95% confidence interval** [@verbeek2017, ch. 2, eq. 2.52, p. 25, with
+the t critical value]:
+
+$$\hat a_1 \pm (\text{critical value}) \times \text{se}$$
+
+World 4: $\hat a_1 = 1$, $\text{se} = 0.333$, critical value 2.45.
+
+[What is the lower end of the interval? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-ci", 0.18, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.33) < 0.01, "0.33 uses 2 × se. The 6-degrees-of-freedom critical value is 2.45: 1 − 2.45 × 0.333."],
+          [(x) => Math.abs(x - 1.82) < 0.01, "That's the upper end. The lower end subtracts: 1 − 0.82."],
+          [(x) => Math.abs(x - 0.35) < 0.01, "That's 1 − 1.96 × 0.333, the large-sample value. With 6 degrees of freedom use 2.45."]],
+  hint: "1 − 2.45 × 0.333.",
+  explain: "1 − 0.82 = <b>0.18</b>; the interval is [0.18, 1.82].",
+  ok: "[0.18, 1.82] excludes 0 (so the test rejects), but it is wide: eight quarters can't say whether the effect is small or large."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-pval"}
+### The p-value
+
+The **p-value** is the probability, **if $H_0$ is true**, of a statistic at least as extreme as the one you got [@verbeek2017, ch. 2,
+p. 31]: for $t$, the area in both tails beyond $\pm|t|$. @fig-lab-tails: the t distribution with 6 degrees of freedom.
+
+```{ojs}
+//| label: fig-lab-tails
+//| fig-cap: "t distribution with 6 degrees of freedom; the shaded tails beyond ±t are the p-value."
+sliderGate("g5-pval", {label: "t", min: 0, max: 5, step: 0.05, value: 0.5, digits: 2,
+  plot: (t) => { const g = d3.range(-5, 5.001, 0.02).map(x => ({x, f: tpdf(x, 6)})); return Plot.plot({width: 520, height: 190, style: {background: "transparent"},
+    x: {label: "t →", domain: [-5, 5]}, y: {label: null, domain: [0, 0.42], ticks: 0},
+    marks: [Plot.areaY(g.filter(d => d.x <= -t), {x: "x", y: "f", fill: "#e8590c", fillOpacity: 0.6}), Plot.areaY(g.filter(d => d.x >= t), {x: "x", y: "f", fill: "#e8590c", fillOpacity: 0.6}),
+            Plot.line(g, {x: "x", y: "f", stroke: "#4c6ef5", strokeWidth: 2}), Plot.ruleY([0])]}); },
+  readout: (t) => `t = ${t.toFixed(2)}: p = <b>${tpval(t, 6).toFixed(3)}</b>`,
+  test: (v) => Math.abs(v - 2) < 0.001,
+  hint: (t) => t < 2 ? "Larger: world 3's t is 2.00." : "Smaller: world 3's t is 2.00.",
+  ok: "At t = 2.00 (world 3), p = 0.092: about 9% of histories would look like this if money didn't matter."})
+```
+
+[Set the slider to world 3's t, 2.00, and read its p-value.]{.task}
+::::
+
+:::: {.screen lesson="5" gate="g5-pread"}
+### Reading a p-value
+
+Reject $H_0$ at level $\alpha$ if $p < \alpha$ [@verbeek2017, ch. 2, p. 31]. World 3 (last screen): $t = 2.00$, $p = 0.092$.
+World 4: $t = 3.00$, $p = 0.024$.
+
+[Which statement is right?]{.task}
+
+```{ojs}
+choice("g5-pread", [
+  {label: "World 3 rejects at 10% but not at 5%; world 4 rejects at 5%", ok: true, msg: "Yes: 0.092 is below 0.10 but above 0.05; 0.024 is below 0.05."},
+  {label: "Both reject at 5%", msg: "World 3's p = 0.092 is above 0.05."},
+  {label: "Neither rejects at 10%", msg: "Both p-values are below 0.10."}
+], {explain: "<b>World 3:</b> 0.05 < 0.092 < 0.10. <b>World 4:</b> 0.024 < 0.05."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-pmean"}
+### What a p-value is not
+
+World 4: $p = 0.024$. A friend says: "So there's a 2.4% chance that money doesn't matter."
+
+[What's wrong?]{.task}
+
+```{ojs}
+choice("g5-pmean", [
+  {label: "Nothing: that's what a p-value is", msg: "The p-value assumes H₀ is true. It can't also be the probability that H₀ is true."},
+  {label: "The p-value is computed as if money didn't matter: it is the chance of data this extreme under H₀, not the chance that H₀ is true", ok: true, msg: "Yes. Verbeek calls the other reading 'a common mistake' (ch. 2, p. 31)."},
+  {label: "It should be 97.6%", msg: "1 − p isn't the probability of H₁ either. The p-value is about the data, computed under H₀."}
+], {explain: "<b>p is computed under H₀:</b> the chance of data this extreme if money didn't matter."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-f"}
+### The F-test
+
+With several lags of money, test them all at once, $H_0$: $a_1 = \dots = a_J = 0$, with the **F-test** [@verbeek2017, ch. 2, eq. 2.58, p. 26]:
+
+$$F = \frac{(\text{SSE}_R - \text{SSE}_U)/J}{\text{SSE}_U/(n - K)}$$
+
+The fall in the SSE per money lag, measured in units of noise ($s^2$). World 3 (one lag, $J = 1$): $\text{SSE}_R = 26.67$,
+$\text{SSE}_U = 16$, $n - K = 6$.
+
+[What is F in world 3? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-f", 4, 0.02, {
+  hints: [[(x) => Math.abs(x - 10.67) < 0.02, "10.67 is the numerator. Divide by s² = 16/6 = 2.67."],
+          [(x) => Math.abs(x - 0.4) < 0.01, "That's the fall as a share of SSE_R (40%). F divides by s² = 16/6."],
+          [(x) => Math.abs(x - 0.67) < 0.01, "10.67/16 forgot the degrees of freedom: divide by 16/6 = 2.67."]],
+  hint: "(26.67 − 16)/1 ÷ (16/6) = 10.67/2.67.",
+  explain: "10.67/2.67 = <b>4.00</b>.",
+  ok: "F = 4.00 = t² (2.00²). The F(1, 6) critical value is 5.99 = 2.45²: same verdict, don't reject."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-ft"}
+### One lag: F = t²
+
+With one restriction ($J = 1$) the F-test and the t-test are the same test: $F = t^2$ [@verbeek2017, ch. 2, p. 30]. World 3: $t = 2.00$,
+$F = 4.00$. World 4: $t = 3.00$.
+
+[What is F in world 4?]{.task}
+
+```{ojs}
+numberBox("g5-ft", 9, 0.02, {
+  hints: [[(x) => Math.abs(x - 6) < 0.02, "That's 2 × 3. F = t² = 3 × 3."],
+          [(x) => Math.abs(x - 4) < 0.02, "4 is world 3's F. World 4's t is 3."]],
+  hint: "3².",
+  explain: "3² = <b>9</b>; check: (26.67 − 10.67)/(10.67/6) = 16/1.78 = 9.",
+  ok: "F = 9 > 5.99: reject. Money Granger-causes output in world 4."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-joint"}
+### All lags at once
+
+Slide 46's exercise: Mozambique, quarterly data, "first dif[f]erences, and 4 lags" [@lagoa2025, slide 46]. Granger causality is tested by an
+F-test on all the lagged money coefficients in the output equation [@verbeek2017, ch. 9, p. 363]. Some programs report a chi-squared version
+instead, about $J \times F$ in large samples [@verbeek2017, ch. 2, pp. 29–30].
+
+[With 4 lags of money, what is the null hypothesis "money does not Granger-cause output"?]{.task}
+
+```{ojs}
+choice("g5-joint", [
+  {label: "a₁ = 0 only", msg: "That tests the first lag alone. Granger causality is about money's past as a whole: all four."},
+  {label: "a₁ = a₂ = a₃ = a₄ = 0, tested jointly with J = 4", ok: true, msg: "Yes: one F-test of four restrictions. Lags can each look insignificant yet help together (Verbeek, ch. 2, p. 27)."},
+  {label: "a₁ + a₂ + a₃ + a₄ = 1", msg: "That's a different restriction. No Granger causality means every money lag is zero."}
+], {explain: "<b>All four zero</b>: J = 4."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-size"}
+### False alarms
+
+A 5% test wrongly rejects a true $H_0$ in 5% of samples: its **size**. The chance that it rejects when money really does help is its
+**power**; it grows with the effect and the number of quarters [@verbeek2017, ch. 2, p. 30].
+
+[Researchers in 100 economies where money's past truly adds nothing each run a 5% Granger test. About how many find "money Granger-causes output"?]{.task}
+
+```{ojs}
+numberBox("g5-size", 5, 0.5, {
+  hints: [[(x) => Math.abs(x - 0) < 0.5, "Luck still produces big F values sometimes: the size of the test is 5%."],
+          [(x) => Math.abs(x - 95) < 0.5, "95 is how many correctly don't reject."]],
+  hint: "The size: 5% of 100.",
+  explain: "About <b>5</b>: the false alarms a 5% test allows.",
+  ok: "About 5 of 100: a single significant test can be a false alarm."})
+```
+::::
+
+:::: {.screen lesson="5" gate="g5-watch"}
+### Watch: is the fall more than luck?
+
+A narrated clip (3:55) with the note's numbers (output −2, −1, 0, 1, 2, 1, 0, −1): world A from the last clip and a coin-flip
+world C, then the standard error, t, the bell, p-values and the F-test.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t13-ftest-poster.jpg" src="../../../media/t13-ftest.mp4">
+Your browser cannot play this video. Narrated clip (3:55), illustrative numbers unless marked simulated. Transcript, step by step: (1) Puzzle: from clip 3, in world A (money drives output) adding money's past cut the sum of squared errors (SSE) from 6.67 to 1.33 (−80%); in world C it falls from 6.67 to 5.33 (−20%). Both fell: which fall is real? (2) World C: money is set by coin flips and has nothing to do with output. Money last quarter is −1, 1, 1, −2, 2, 0, 0, −1. The sums: overlap with output's past S_ym = 0, S_m = Σyₜmₜ₋₁ = 4, S_mm = Σmₜ₋₁² = 12, so a₁-hat = 4/12 = 0.33. (3) SSE_U = 12 − 0.67 × 8 − 0.33 × 4 = 5.33, a fall of 20% from coin flips. Setting a₁ = 0 is always allowed, so the SSE can never rise: a fall alone proves nothing. (4) Rerun history with new coin flips: a₁-hat from 40 simulated histories of 8 quarters where money does not matter scatters around the truth, 0; 45% of the dots are at least 0.33 from 0, so 0.33 is nothing unusual. (5) Noise in output: s² = SSE_U/(n − K), with n − K = 8 − 2 = 6 (Verbeek, ch. 2, eq. 2.35). World C: 5.33/6 = 0.889; world A: 1.33/6 = 0.222. (6) Standard error se(a₁-hat) = s/√((1 − r²)S_mm) (Verbeek, ch. 2, eq. 2.37), here r = 0 and √12 = 3.46. World C: 0.943/3.46 = 0.272; world A: 0.471/3.46 = 0.136. (7) t = a₁-hat/se (Verbeek, ch. 2, eq. 2.49): world C 0.333/0.272 = 1.22; world A 0.667/0.136 = 4.90. (8) If money didn't matter, t follows the t distribution with 6 degrees of freedom; beyond ±2.45 lies only 5% of the area: the critical value. (9) Pause and predict: which world's t lands beyond 2.45? (10) World A's 4.90 is far in the tail: reject, money Granger-causes output. World C's 1.22 sits in the middle: can't reject. The test spots the coin flips. (11) The p-value is the area beyond ±t if money didn't matter: world C 0.27, world A 0.003. It is not the chance that money doesn't matter. (12) F-test of all money lags (Verbeek, ch. 2, eq. 2.58): F = [(SSE_R − SSE_U)/J]/[SSE_U/(n − K)], J = number of money lags (slide 46: 4 lags, J = 4; here J = 1). World A: 5.33/0.222 = 24; world C: 1.33/0.889 = 1.5. With one lag F = t²: 4.90² = 24, 1.22² = 1.5, critical value 2.45² = 5.99. (13) Now you can tell a real fall from luck: standard error, t, p-value and the F-test of all money's lags. World A: F = 24, reject; world C: F = 1.5, can't reject. Next: even a significant test doesn't prove that money causes output.
+</video>
+
+[After the clip: what is t in the clip's coin-flip world C? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g5-watch", 1.22, 0.015, {
+  hints: [[(x) => Math.abs(x - 2) < 0.02, "2.00 is this lab's world 3. In the clip: 0.333/0.272."],
+          [(x) => Math.abs(x - 4.9) < 0.02, "4.90 is world A, where money drives output. World C: 0.333/0.272."],
+          [(x) => Math.abs(x - 1.5) < 0.02, "1.5 is world C's F, which is t². t = √1.5."]],
+  hint: "In the clip: â₁ = 0.333, se = 0.272.",
+  explain: "0.333/0.272 = <b>1.22</b>.",
+  ok: "t = 1.22 < 2.45: world C's 20% fall is consistent with luck."})
+```
+::::
+
+:::: {.screen lesson="5"}
+### Recap: lesson 5
+
+```{ojs}
+recap(["Adding a regressor never raises the SSE (a₁ = 0 is allowed): coin-flip money cut it 40% in world 3.",
+  "â₁ is a random variable; its spread across histories is estimated by the standard error, se = s/√((1 − r²)S_mm), with s² = SSE_U/(n − K).",
+  "t = â₁/se; reject H₀: a₁ = 0 at 5% if |t| > critical value (2.45 with 6 degrees of freedom, 1.96 in large samples). World 3: t = 2.00, don't; world 4: t = 3.00, reject.",
+  "p-value: the chance, if H₀ is true, of a statistic this extreme (world 3: 0.092, world 4: 0.024). Not the chance that H₀ is true.",
+  "F = [(SSE_R − SSE_U)/J]/[SSE_U/(n − K)] tests all J money lags at once: the Granger test. One lag: F = t² (4 and 9; critical 5.99).",
+  "Size: 5% false alarms. Power grows with the effect and the number of quarters."])
 ```
 ::::
 

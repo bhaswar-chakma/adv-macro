@@ -295,3 +295,47 @@ export function grangerFit(seed, world, n = 160) {
   const R = olsFull(Y, Y1.map(v => [v])), U = olsFull(Y, Y1.map((v, i) => [v, M1[i]])), S = olsFull(Y, M1.map(v => [v]));
   return {bR: R.b[1], sseR: R.ssr, bU: U.b[1], aU: U.b[2], sseU: U.ssr, aS: S.b[1], rho1: corr(Y, M1)};
 }
+
+// Note/Lab 1.3 §5: testing (simulated data). Densities and critical values for the t and F distributions.
+export function tpdf(x, df) {
+  return Math.exp(gammaln((df + 1) / 2) - gammaln(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log(1 + x * x / df));
+}
+export function fpdf(x, d1, d2) {
+  if (x <= 0) return 0;
+  return Math.exp(gammaln((d1 + d2) / 2) - gammaln(d1 / 2) - gammaln(d2 / 2) + (d1 / 2) * Math.log(d1 / d2)
+    + (d1 / 2 - 1) * Math.log(x) - ((d1 + d2) / 2) * Math.log(1 + d1 * x / d2));
+}
+// Critical values by bisection: P(|t| > c) = alpha, P(F > c) = alpha
+export function tcrit(df, alpha = 0.05) { let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const c = (lo + hi) / 2; tpval(c, df) > alpha ? lo = c : hi = c; } return (lo + hi) / 2; }
+export function fcrit(d1, d2, alpha = 0.05) { let lo = 0, hi = 1000; for (let i = 0; i < 80; i++) { const c = (lo + hi) / 2; fpval(c, d1, d2) > alpha ? lo = c : hi = c; } return (lo + hi) / 2; }
+
+// Repeated samples of a simulated economy (not real data):
+//   m_t = 0.7 m_{t-1} + w_t,  y_t = 0.6 y_{t-1} + a m_{t-1} + e_t   (w, e standard normal)
+// For each of `reps` samples of n quarters: regress y_t on a constant, p lags of y and p lags of m (unrestricted) and on a
+// constant and p lags of y (restricted). Returns per sample: aHat (first money lag), se, t (of aHat), F (all p money lags).
+export function testSim(seed, a, n, p, reps = 300) {
+  const z = randn(rng(seed)), out = [];
+  const K = 1 + 2 * p, df = n - K;
+  for (let r = 0; r < reps; r++) {
+    const N = n + p + 40, y = [0], m = [0];
+    for (let t = 1; t < N; t++) { m.push(0.7 * m[t - 1] + z()); y.push(0.6 * y[t - 1] + a * m[t - 1] + z()); }
+    const Y = [], XU = [], XR = [];
+    for (let t = N - n; t < N; t++) {
+      const ly = [], lm = [];
+      for (let i = 1; i <= p; i++) { ly.push(y[t - i]); lm.push(m[t - i]); }
+      Y.push(y[t]); XR.push([1, ...ly]); XU.push([1, ...ly, ...lm]);
+    }
+    const fit = (X) => {
+      const k = X[0].length, A = Array.from({length: k}, () => Array(k).fill(0)), c = Array(k).fill(0);
+      for (let i = 0; i < Y.length; i++) for (let u = 0; u < k; u++) { c[u] += X[i][u] * Y[i]; for (let v = 0; v < k; v++) A[u][v] += X[i][u] * X[i][v]; }
+      const b = solve(A, c);
+      let sse = 0; for (let i = 0; i < Y.length; i++) { let f = 0; for (let u = 0; u < k; u++) f += X[i][u] * b[u]; sse += (Y[i] - f) ** 2; }
+      return {A, b, sse};
+    };
+    const U = fit(XU), R = fit(XR);
+    const j = 1 + p, e = Array(K).fill(0); e[j] = 1;
+    const se = Math.sqrt(U.sse / df * solve(U.A, e)[j]);
+    out.push({aHat: U.b[j], se, t: U.b[j] / se, F: ((R.sse - U.sse) / p) / (U.sse / df), sseR: R.sse, sseU: U.sse});
+  }
+  return {samples: out, df, K, tc: tcrit(df), fc: fcrit(p, df)};
+}

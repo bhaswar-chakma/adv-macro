@@ -22,9 +22,10 @@ time notation from @chiang2005 [ch. 17].
 which of two series moves first by correlating one with the other's past (a lead–lag table); what Friedman and Schwartz found and what
 "long and variable lags" means; why a variable that moves first need not be the cause; how banks create money, and why money can follow
 output (**reverse causality**) and still move first; how the Granger regression asks whether money's past helps predict output beyond
-output's own past, and how to fit it by least squares with two regressors.
+output's own past, and how to fit it by least squares with two regressors; and how to test whether the improvement is more than
+luck: standard errors, the t-test, p-values and the F-test.
 
-*Topic 1.3 is being built one section at a time: sections 1–4 so far. Coming next: testing (section 5).*
+*Topic 1.3 is being built one section at a time: sections 1–5 so far. Coming next: why "Granger-causes" is not "causes" (section 6).*
 
 ::::: {.step}
 ## 1. Predict first
@@ -918,7 +919,7 @@ tells the cases apart is the Granger regression (4.2–4.3).
 
 We build it in five steps: forecast output from its own past (4.1), write down the Granger regression (4.2), fit it by least squares with
 two regressors (4.3), try it on a world where money drives output (4.4), and see why output's own past has to be in it (4.5). Whether a fall in the forecast errors is big enough to count is a
-question for statistics: section 5.
+question for statistics: [section 5](#testing).
 
 ### 4.1 Predicting output from its own past {#own-past}
 
@@ -1395,7 +1396,7 @@ SSE falls by 16% to 36%. In world 2, money **alone** has a slope of about 0.8 an
 coefficient stays between −0.17 and 0.25 and the SSE falls by at most 1.2%: example 2 again. In world 3 money's past correlates little with
 output, and the SSE falls by at most 1.6%. In
 simulated data $\hat a_1$ is never **exactly** 0 and the SSE always falls a little: adding a regressor can never raise the SSE, because
-setting its coefficient to 0 is still allowed. How large a fall is more than luck is the subject of section 5.
+setting its coefficient to 0 is still allowed. How large a fall is more than luck is the subject of [section 5](#testing).
 
 @fig-t13-granger walks through sections 4.1–4.5 step by step.
 
@@ -1426,8 +1427,524 @@ Does money's past help predict output? (narrated, 3:37; illustrative numbers). A
 *Sources for section 4:* @lagoa2025 [slide 13]; @walsh2017 [ch. 1, pp. 13–14]; @verbeek2017 [ch. 2, pp. 7–9; ch. 3, p. 61; ch. 8, p. 289;
 ch. 9, p. 363]; @chiang2005 [ch. 7, pp. 165–166; ch. 11, pp. 294–295]. Worked numbers computed with NumPy; simulated figure seeded
 (`grangerFit` in `js/helpers.js`).
+:::::
 
-*Next: section 5, testing: how big must the fall in the SSE be before we say money Granger-causes output? (being built).*
+::::: {.step}
+## 5. Is the fall more than luck? Testing {#testing}
+
+Section 4 compared two sums of squared errors: in example 1 the SSE fell from 6.67 to 1.33 when money's past was added. Verbeek says money
+Granger-causes output if its lagged values are **statistically significant** in the equation for output, and that this can be tested with
+an **F-test** [@verbeek2017, ch. 9, p. 363]. This section builds that test from scratch.
+
+::: {.mcq answer="3" data-kind="Predict"}
+You add a regressor that is **pure noise**, say a column of coin flips, to the forecasting equation for output. What happens to the sum of
+squared errors?
+
+- It rises: a useless regressor makes the forecast worse
+- It stays exactly the same: noise can't help
+- It falls a little, almost always
+
+::: {.explain}
+**It falls a little, almost always.** Least squares is allowed to set the noise's coefficient to 0, which gives back the old SSE, so the
+SSE can never rise. And in any finite sample the coin flips happen to line up a little with the forecast errors, so the best coefficient
+is not exactly 0 and the SSE falls a bit. Section 5.1 shows it on a table: so a fall in the SSE alone proves nothing.
+:::
+:::
+
+We go in five steps: a fall that is pure luck (5.1), how far an estimate wanders from sample to sample, its **standard error** (5.2), the
+**t-test** (5.3), the **p-value** (5.4), and the **F-test**, which tests all lags of money at once (5.5).
+
+### 5.1 Luck: a useless regressor still lowers the SSE {#luck}
+
+**Example 3: money that moves on its own** (illustrative). The same output cycle as in section 4, but now money is set by coin flips and has
+nothing to do with output. Money last quarter happens to be $m_{t-1}$ = −1, 1, 1, −2, 2, 0, 0, −1:
+
+| $t$ | $y_t$ | $y_{t-1}$ | $m_{t-1}$ |
+|---|---|---|---|
+| 1 | −2 | −1 | −1 |
+| 2 | −1 | −2 | 1 |
+| 3 | 0 | −1 | 1 |
+| 4 | 1 | 0 | −2 |
+| 5 | 2 | 1 | 2 |
+| 6 | 1 | 2 | 0 |
+| 7 | 0 | 1 | 0 |
+| 8 | −1 | 0 | −1 |
+| **sum** | 0 | 0 | 0 |
+
+[Illustrative. Output, output last quarter, money last quarter (% from trend).]{.small}
+
+The three sums that involve money, one row per quarter:
+
+| $t$ | $y_{t-1} m_{t-1}$ | $y_t m_{t-1}$ | $m_{t-1}^2$ |
+|---|---|---|---|
+| 1 | 1 | 2 | 1 |
+| 2 | −2 | −1 | 1 |
+| 3 | −1 | 0 | 1 |
+| 4 | 0 | −2 | 4 |
+| 5 | 2 | 4 | 4 |
+| 6 | 0 | 0 | 0 |
+| 7 | 0 | 0 | 0 |
+| 8 | 0 | 1 | 1 |
+| **sum** | **0** = $S_{ym}$ | **4** = $S_m$ | **12** = $S_{mm}$ |
+
+[Products of the columns of the table above.]{.small}
+
+With section 4's sums $S_{yy} = 12$ and $S_y = 8$, the overlap is again 0, so each coefficient is its own simple slope (section 4.3):
+$\hat b_1 = 8/12 = 0.67$ and $\hat a_1 = S_m/S_{mm} = 4/12 = 0.33$. By @eq-sse-short,
+
+$$
+\begin{aligned}
+\text{SSE}_U &= 12 - 0.67 \times 8 - 0.33 \times 4 \\
+&= 12 - 5.33 - 1.33 = 5.33
+\end{aligned}
+$$
+
+[Exactly $12 - 16/3 - 4/3 = 16/3$.]{.small}
+
+The SSE falls from 6.67 to 5.33, by 20%, although money here is coin flips. The three examples side by side:
+
+| example | money | $\hat a_1$ | SSE R → U | fall |
+|---|---|---|---|---|
+| 1 | drives output | 0.67 | 6.67 → 1.33 | 80% |
+| 2 | follows output | 0 | 6.67 → 6.67 | 0% |
+| 3 | coin flips | 0.33 | 6.67 → 5.33 | 20% |
+
+[Illustrative. R: own past only; U: own past plus money's past. Fall $= (\text{SSE}_R - \text{SSE}_U)/\text{SSE}_R$.]{.small}
+
+If you saw only the data of example 3, you would not know that money was coin flips. Is a 20% fall in eight quarters a sign that money
+helps, or the kind of fall that luck produces? To answer, we need to know how much $\hat a_1$ wanders when the truth is "money doesn't
+matter".
+
+::: {.callout-note}
+## Basics: estimate, estimator and sampling distribution
+
+The **true** coefficient $a_1$ is a fixed but unknown number: how much money last quarter really moves output in the economy. The number
+we compute, $\hat a_1 = 0.33$, is an **estimate**; the rule that turns data into it (least squares) is the **estimator** [@verbeek2017,
+ch. 2, p. 14]. With time series, think of our eight quarters as one of the many histories that could have happened: different shocks, and
+the same rule gives a different estimate [@verbeek2017, ch. 2, p. 14]. Run the coin flips again and $\hat a_1$ might be −0.2, or 0.5.
+
+So $\hat a_1$ is a **random variable**: a number whose value depends on chance. The pattern of values it takes across all those possible
+histories is its **sampling distribution** [@verbeek2017, ch. 2, p. 14]. A **distribution** of a continuous random variable is described
+by a **density** curve: the probability that the variable falls between two values is the **area** under the curve between them, and the
+whole area is 1 [@verbeek2017, App. B.2, p. 459].
+
+| Math | Economics |
+|---|---|
+| $a_1$ (true) | how much money really moves output |
+| $\hat a_1$ (estimate) | what our 8 quarters say |
+| sampling distribution | the estimates other histories would give |
+:::
+
+@fig-a-hat-dist shows a sampling distribution. It simulates many histories of an economy in which money does **not** affect output (the
+true $a_1$ is 0), runs the Granger regression on each, and stacks up the estimates $\hat a_1$.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {testSim, tpdf, tpval, tcrit, fcrit, fpval} from "../../js/helpers.js"
+viewof adN = Inputs.radio([8, 20, 40, 160], {value: 8, label: "Quarters per history (n)"})
+ad = testSim(3, 0, adN, 1, 400)
+adSd = Math.sqrt(ad.samples.reduce((s, d) => s + d.aHat ** 2, 0) / ad.samples.length)
+adOut = ad.samples.filter(d => Math.abs(d.aHat) >= 0.33).length / ad.samples.length
+md`Spread of the 400 estimates (standard deviation): **${adSd.toFixed(2)}** · share with |â₁| ≥ 0.33: **${(100 * adOut).toFixed(0)}%**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-a-hat-dist
+//| fig-cap: "Sampling distribution of money's coefficient â₁ in 400 simulated histories (not real data) of an economy where money does not affect output (true a₁ = 0). Each history: n quarters; regression of output on a constant, output last quarter and money last quarter. The dashed lines mark ±0.33, example 3's estimate."
+Plot.plot({
+  width: 560, height: 230, grid: true, style: {background: "transparent"},
+  x: {label: "estimate â₁ →", domain: [-1.6, 1.6]}, y: {label: "↑ histories"},
+  marks: [
+    Plot.rectY(ad.samples.filter(d => Math.abs(d.aHat) < 1.6), Plot.binX({y: "count"}, {x: "aHat", thresholds: d3.range(-1.6, 1.61, 0.1), fill: "#4c6ef5", fillOpacity: 0.8})),
+    Plot.ruleX([-0.33, 0.33], {stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "5,3"}),
+    Plot.ruleX([0], {strokeOpacity: 0.6}), Plot.ruleY([0])
+  ]
+})
+```
+:::
+
+With $n = 8$ quarters the estimates are spread widely around the true value 0: a value as far from 0 as example 3's 0.33 is common. With
+160 quarters they bunch tightly around 0, and 0.33 almost never happens by luck. **The same estimate means more in a long sample.** Section
+5.2 measures the spread from a single sample.
+
+::: {.numq answer="20" tol="0.6"}
+Example 3: by what percentage does the SSE fall when money's past is added (from 6.67 to 5.33)?
+
+::: {.explain}
+$(6.67 - 5.33)/6.67 = 1.33/6.67 = 0.20$: a fall of **20%**, although money is coin flips. (Exactly: $(20/3 - 16/3)/(20/3) = 4/20$.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.2 The standard error: how far an estimate wanders {#std-error}
+
+In real data we see one history, not 400. The **standard error** estimates the spread of the sampling distribution from that one sample.
+
+::: {.callout-note}
+## Basics: the normal distribution
+
+Topic 1.1 defined the **standard deviation**: the typical size of a deviation from the average ([section 6.3](01-money-inflation.qmd#rho)).
+Many sampling distributions have the shape of a symmetric **bell**, the **normal distribution**, written $N(\mu, \sigma^2)$ with mean
+$\mu$ (the centre) and variance $\sigma^2$ (so $\sigma$ is the standard deviation, the width) [@verbeek2017, App. B.6, p. 463]. Subtracting
+the mean and dividing by $\sigma$ gives the **standard normal**, $N(0, 1)$. For it, 95% of the area lies between −1.96 and +1.96
+[@verbeek2017, ch. 2, p. 24]: a normal variable is more than 1.96 standard deviations from its mean only 5% of the time.
+
+If the forecast errors are random draws from a normal distribution (with the textbook assumptions), the least-squares estimate is normal
+too, centred on the true coefficient [@verbeek2017, ch. 2, eq. 2.39, p. 19].
+:::
+
+**Step 1, how noisy is output? The error variance.** The errors $e_t$ have some variance $\sigma^2$; we estimate it from the residuals
+[@verbeek2017, ch. 2, eq. 2.35, p. 18]:
+
+$$
+s^2 = \frac{\text{SSE}_U}{n - K}
+$$ {#eq-s2}
+
+| term | meaning |
+|---|---|
+| $\text{SSE}_U$ | sum of squared errors of the unrestricted equation |
+| $n$ | number of quarters (8 here) |
+| $K$ | number of coefficients estimated ($b_1$ and $a_1$: 2) |
+| $n - K$ | the **degrees of freedom** (6 here) |
+| $s$ | the typical size of a forecast error |
+
+Why divide by $n - K$ and not $n$? The $K$ coefficients were chosen to make the errors as small as possible, so the residuals are a little
+smaller than the true errors. Dividing by fewer than $n$ corrects for that [@verbeek2017, ch. 2, p. 18].
+
+**Step 2, the standard error of $\hat a_1$.** Verbeek gives the variance of one coefficient in a regression with two regressors
+[@verbeek2017, ch. 2, eq. 2.37, p. 18]. Without a constant (our cycles average 0) and with $s^2$ in place of $\sigma^2$, its square root
+is
+
+$$
+\text{se}(\hat a_1) = \frac{s}{\sqrt{(1 - r^2)\, S_{mm}}}
+$$ {#eq-se}
+
+where $r = S_{ym}/\sqrt{S_{yy} S_{mm}}$ is the correlation between the two regressors, $y_{t-1}$ and $m_{t-1}$. Each piece says when the
+estimate is precise:
+
+| piece | bigger means | why |
+|---|---|---|
+| $s$ | larger se | noisier output hides money's effect |
+| $S_{mm}$ | smaller se | more movement in money to learn from; grows with more quarters |
+| $r^2$ | larger se | the two pasts overlap: hard to tell who did the work (section 4.3) |
+
+[@eq-se: Verbeek's eq. 2.37 written with our sums. Verbeek's $\sum (x_{i2} - \bar x_2)^2$ is our $S_{mm}$, his $r_{23}$ our $r$.]{.small}
+
+**Minimal example.** In examples 1 and 3 the overlap is 0 ($S_{ym} = 0$, so $r = 0$) and $S_{mm} = 12$, so $\text{se}(\hat a_1) =
+s/\sqrt{12} = s/3.46$:
+
+| ex. | $\text{SSE}_U$ | $s^2$ | $s$ | se |
+|---|---|---|---|---|
+| 1 | 1.33 | 0.222 | 0.471 | 0.136 |
+| 3 | 5.33 | 0.889 | 0.943 | 0.272 |
+
+[Illustrative. $s^2 = \text{SSE}_U/(n - K)$ with $n - K = 8 - 2 = 6$; $\text{se} = s/\sqrt{(1 - r^2) S_{mm}}$ with $r = 0$, $S_{mm} = 12$.]{.small}
+
+In example 1 the forecast errors are small, so $\hat a_1$ is pinned down to within about 0.14; in example 3 they are twice as large and so
+is the standard error. (Example 2 shows the overlap at work: $S_{ym} = 12$, $S_{mm} = 20$, so $r^2 = 144/240 = 0.6$; with $s = \sqrt{6.67/6}
+= 1.054$, $\text{se} = 1.054/\sqrt{0.4 \times 20} = 1.054/2.83 = 0.373$.)
+
+::: {.numq answer="0.27" tol="0.006"}
+Example 3: $\text{SSE}_U = 5.33$, $n = 8$, $K = 2$, $r = 0$, $S_{mm} = 12$. What is $\text{se}(\hat a_1)$? (Two decimals.)
+
+::: {.explain}
+$s^2 = 5.33/6 = 0.889$, $s = \sqrt{0.889} = 0.943$, $\text{se} = 0.943/\sqrt{12} = 0.943/3.46 =$ **0.27**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.3 The t-test {#t-test}
+
+**The question as a hypothesis.** "Money does not Granger-cause output" becomes the **null hypothesis** $H_0: a_1 = 0$; the **alternative**
+is $H_1: a_1 \neq 0$ [@verbeek2017, ch. 2, p. 23]. We keep $H_0$ unless the data make it hard to believe.
+
+**The test statistic.** Measure the estimate in standard errors [@verbeek2017, ch. 2, eq. 2.49, p. 23]:
+
+$$
+t = \frac{\hat a_1 - 0}{\text{se}(\hat a_1)}
+$$ {#eq-t}
+
+Read it as: how many standard errors is the estimate away from the value the null hypothesis claims? If $H_0$ is true, $\hat a_1$ wanders
+around 0 with spread se, so $t$ is usually small.
+
+**How small is small?** If $H_0$ is true (and the textbook assumptions hold), $t$ follows **Student's t distribution** with $n - K$ degrees of
+freedom: a bell like the standard normal, but with fatter tails when $n - K$ is small, because $s$ is itself estimated [@verbeek2017, ch. 2,
+p. 23]. Pick a **significance level** $\alpha$, usually 5%, and find the **critical value**: the number that $|t|$ exceeds with probability
+5% when $H_0$ is true [@verbeek2017, ch. 2, p. 24]. Reject $H_0$ if $|t|$ is larger.
+
+| $n - K$ | critical value |
+|---|---|
+| 6 | 2.45 |
+| 10 | 2.23 |
+| 30 | 2.04 |
+| 60 | 2.00 |
+| large | 1.96 |
+
+[Two-sided 5% critical values of the t distribution, $P(|t| > c) = 0.05$, computed with SciPy. For large samples it is the normal's 1.96.]{.small}
+
+**Our examples** ($n - K = 6$, critical value 2.45):
+
+| example | $\hat a_1$ | se | $t$ | reject $H_0$? |
+|---|---|---|---|---|
+| 1 | 0.667 | 0.136 | 4.90 | yes: 4.90 > 2.45 |
+| 3 | 0.333 | 0.272 | 1.22 | no: 1.22 < 2.45 |
+| 2 | 0 | 0.373 | 0 | no |
+
+[Illustrative. $t = \hat a_1/\text{se}(\hat a_1)$; exactly $\sqrt{24} = 4.90$ and $\sqrt{1.5} = 1.22$.]{.small}
+
+Example 1's estimate is almost five standard errors from 0: luck rarely does that, so we reject $H_0$ and say money's coefficient is
+**statistically significant** [@verbeek2017, ch. 2, p. 24]. Example 3's is 1.2 standard errors from 0: well within what coin flips
+produce. The test gets example 3 right without knowing it was coin flips.
+
+**Confidence interval.** Turn the test around: all values of $a_1$ that the t-test would not reject form a **95% confidence interval**,
+$\hat a_1 \pm (\text{critical value}) \times \text{se}$ [@verbeek2017, ch. 2, eq. 2.52, p. 25, with the t critical value in place of 1.96]:
+
+| example | interval | contains 0? |
+|---|---|---|
+| 1 | $0.67 \pm 2.45 \times 0.136 = [0.33,\ 1.00]$ | no |
+| 3 | $0.33 \pm 2.45 \times 0.272 = [-0.33,\ 1.00]$ | yes |
+
+[Illustrative. $2.45 \times 0.136 = 0.33$ and $2.45 \times 0.272 = 0.67$.]{.small}
+
+Example 3's interval runs from a negative effect to a large one: eight quarters can't tell. **Not rejecting is not proving** $a_1 = 0$:
+the data are consistent with 0, but also with 0.5 [@verbeek2017, ch. 2, p. 31].
+
+| Math | Economics |
+|---|---|
+| $H_0: a_1 = 0$ | money's past adds nothing: no Granger causality |
+| $\lvert t \rvert >$ critical value | money's past helps, beyond luck |
+| wide confidence interval | the sample is too short to say how much |
+
+::: {.callout-warning}
+## Common mistake: "significant" means "large"
+
+Statistically significant means **precisely different from 0**, not **important**. With very many quarters a tiny effect can be
+significant; with few quarters a large one may not be [@verbeek2017, ch. 2, p. 24]. Always look at the size of $\hat a_1$ and its interval
+too.
+:::
+
+::: {.mcq answer="2"}
+A Granger regression on 70 quarters gives $\hat a_1 = 0.30$ with $\text{se} = 0.20$. At the 5% level (critical value about 2.00), what do
+you conclude?
+
+- Money Granger-causes output: 0.30 is far from 0
+- Can't reject $H_0$: $t = 1.5$ is below 2.00, so the data are consistent with no effect, though not proof of none
+- Money has no effect on output: $H_0$ is proved
+
+::: {.explain}
+$t = 0.30/0.20 = 1.5 < 2.00$: **don't reject**. The 95% interval, $0.30 \pm 2 \times 0.20 = [-0.10, 0.70]$, contains 0 but also sizeable
+effects, so "no effect" is not proved either.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.4 The p-value {#p-value}
+
+Software reports a **p-value** next to each test. Verbeek's definition: the probability, **if the null hypothesis is true**, of getting
+the test statistic you got **or a more extreme one** [@verbeek2017, ch. 2, p. 31]. For the t-test, "more extreme" means $|t|$ at least as
+large: the area in **both tails** of the t distribution beyond $\pm |t|$.
+
+The rule: reject $H_0$ at the 5% level if $p < 0.05$, the same decision as $|t| >$ critical value. The p-value also tells how close the
+call is: Verbeek's example, $p = 0.08$, rejects at the 10% level but not at 5% [@verbeek2017, ch. 2, p. 31].
+
+| example | $t$ | p-value | at 5% |
+|---|---|---|---|
+| 1 | 4.90 | 0.003 | reject |
+| 3 | 1.22 | 0.27 | don't reject |
+| 2 | 0 | 1 | don't reject |
+
+[Illustrative; t distribution with 6 degrees of freedom, p-values computed with SciPy.]{.small}
+
+Read example 3's line as: if money really didn't matter, an estimate at least 1.22 standard errors from 0 would turn up in 27% of
+histories. That is common, so it is no evidence against $H_0$. Example 1's would turn up in 0.3% of histories. Move the slider in
+@fig-t-tails to see the area shrink as $|t|$ grows.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof tVal = Inputs.range([0, 6], {value: 1.22, step: 0.01, label: "t statistic"})
+tPv = tpval(tVal, 6)
+md`Two tails beyond ±${tVal.toFixed(2)}: p = **${tPv < 0.001 ? tPv.toFixed(4) : tPv.toFixed(3)}** · ${tPv < 0.05 ? "reject H₀ at 5%" : "don't reject H₀ at 5%"} (critical value 2.45)`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-t-tails
+//| fig-cap: "The t distribution with 6 degrees of freedom (n − K = 8 − 2). The shaded tails beyond ±t are the p-value; the dashed lines at ±2.45 cut off 5% in total. Example 1: t = 4.90, p = 0.003; example 3: t = 1.22, p = 0.27."
+tGrid = d3.range(-6, 6.001, 0.02).map(x => ({x, f: tpdf(x, 6)}))
+Plot.plot({
+  width: 560, height: 220, style: {background: "transparent"},
+  x: {label: "t →", domain: [-6, 6]}, y: {label: "↑ density", domain: [0, 0.42]},
+  marks: [
+    Plot.areaY(tGrid.filter(d => d.x <= -tVal), {x: "x", y: "f", fill: "#e8590c", fillOpacity: 0.6}),
+    Plot.areaY(tGrid.filter(d => d.x >= tVal), {x: "x", y: "f", fill: "#e8590c", fillOpacity: 0.6}),
+    Plot.line(tGrid, {x: "x", y: "f", stroke: "#4c6ef5", strokeWidth: 2}),
+    Plot.ruleX([-2.447, 2.447], {strokeDasharray: "5,3", strokeOpacity: 0.7}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+
+::: {.callout-warning}
+## Common mistake: "p = 0.27 means a 27% chance that money doesn't matter"
+
+The p-value is computed **assuming** $H_0$ is true; it is the probability of data like ours **if** money doesn't matter, not the
+probability that money doesn't matter given our data. Verbeek calls reading it as the probability that the null is true "a common mistake"
+[@verbeek2017, ch. 2, p. 31].
+:::
+
+::: {.mcq answer="1"}
+A Granger regression reports $p = 0.03$ for money's coefficient. Which statement is right?
+
+- If money's past added nothing, an estimate this far from 0 would turn up in only 3% of samples, so we reject $H_0$ at 5%
+- There is a 3% chance that money Granger-causes output
+- There is a 97% chance that money Granger-causes output
+
+::: {.explain}
+**The first.** The p-value is a probability about the data, computed as if $H_0$ were true. It is not the probability that $H_0$ (or
+$H_1$) is true.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.5 The F-test: all lags of money at once {#f-test}
+
+With $p$ lags of money in @eq-granger, "money does not Granger-cause output" says **all** of them are zero:
+$H_0: a_1 = a_2 = \dots = a_p = 0$. That is $J = p$ restrictions at once. The t-test checks one coefficient; the **F-test** checks them
+jointly by comparing the two sums of squared errors [@verbeek2017, ch. 2, eq. 2.58, p. 26]:
+
+$$
+F = \frac{(\text{SSE}_R - \text{SSE}_U)/J}{\text{SSE}_U/(n - K)}
+$$ {#eq-f}
+
+| piece | meaning |
+|---|---|
+| $\text{SSE}_R - \text{SSE}_U$ | how much the forecast improves when money's past is added |
+| $/J$ | improvement per money lag added |
+| $\text{SSE}_U/(n - K)$ | $s^2$ (@eq-s2): the noise in output, what luck alone would give per lag |
+| $F$ | improvement per lag, measured in units of noise |
+
+[Verbeek writes $S_0$ for $\text{SSE}_R$ and $S_1$ for $\text{SSE}_U$. $K$ counts all coefficients of the unrestricted equation.]{.small}
+
+If $H_0$ is true, each added lag lowers the SSE by about one unit of noise, so $F$ is near 1. A large $F$ means the fall is too big for luck.
+Under $H_0$ (and the textbook assumptions), $F$ follows the **F distribution** with $J$ and $n - K$ degrees of freedom; only **large**
+values reject, so the 5% critical value cuts off the upper tail [@verbeek2017, ch. 2, p. 27].
+
+**Our examples** (one lag, so $J = 1$; $n - K = 6$; the 5% critical value of $F(1, 6)$ is 5.99):
+
+| ex. | fall | $s^2$ | $F$ | reject? |
+|---|---|---|---|---|
+| 1 | 5.33 | 0.222 | 24 | yes |
+| 3 | 1.33 | 0.889 | 1.5 | no |
+| 2 | 0 | 1.111 | 0 | no |
+
+[Illustrative. Fall $= \text{SSE}_R - \text{SSE}_U$ (6.67 − 1.33, 6.67 − 5.33, 6.67 − 6.67); $s^2 = \text{SSE}_U/6$; $F = (\text{fall}/J)/s^2$ with $J = 1$:
+exactly $(16/3)/(2/9) = 24$ and $(4/3)/(8/9) = 1.5$.]{.small}
+
+**One restriction: $F = t^2$.** With $J = 1$ the F-test and the t-test are the same test [@verbeek2017, ch. 2, p. 30]: $4.90^2 = 24$,
+$1.22^2 = 1.5$, and the critical values match too, $2.45^2 = 5.99$.
+
+**Why test jointly?** With several lags, money's lags often overlap, so each lag alone may look insignificant while together they clearly
+help; the reverse can happen too [@verbeek2017, ch. 2, p. 27]. Granger causality is about money's past **as a whole**, so the F-test of all
+$a_i$ is the Granger test [@verbeek2017, ch. 9, p. 363].
+
+**Size and power.** A 5% test wrongly rejects a true $H_0$ in 5% of samples: its **size**. The chance that it rejects when money really
+matters is its **power**, which grows with the size of the effect and the number of quarters [@verbeek2017, ch. 2, p. 30]. @fig-f-sim runs
+the F-test on 300 simulated histories; with the true effect at 0, the share rejected should be near 5%.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof fsA = Inputs.range([0, 0.5], {value: 0, step: 0.05, label: "True effect of money (a)"})
+viewof fsN = Inputs.radio([20, 40, 80, 160], {value: 40, label: "Quarters (n)"})
+viewof fsP = Inputs.radio([1, 4], {value: 1, label: "Lags (p)"})
+fs = testSim(7, fsA, fsN, fsP, 300)
+fsRej = fs.samples.filter(d => d.F > fs.fc).length / fs.samples.length
+md`Critical value of F(${fsP}, ${fs.df}): **${fs.fc.toFixed(2)}** · share of the 300 histories that reject H₀ at 5%: **${(100 * fsRej).toFixed(0)}%** ${fsA === 0 ? "(H₀ true: these are false alarms, the size)" : "(money matters: this is the power)"}`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-f-sim
+//| fig-cap: "Granger F-statistics in 300 simulated histories (not real data): mₜ = 0.7mₜ₋₁ + wₜ, yₜ = 0.6yₜ₋₁ + a·mₜ₋₁ + eₜ. Each history: the regression of output on a constant and p lags of output, with and without p lags of money. Bars to the right of the dashed critical value reject H₀ (values above 15 are shown at 15)."
+Plot.plot({
+  width: 560, height: 230, grid: true, style: {background: "transparent"},
+  x: {label: "F →", domain: [0, 15.5]}, y: {label: "↑ histories"},
+  marks: [
+    Plot.rectY(fs.samples.map(d => ({F: Math.min(d.F, 15), rej: d.F > fs.fc})), Plot.binX({y: "count"}, {x: "F", fill: d => d.rej ? "reject" : "keep", thresholds: d3.range(0, 15.51, 0.5)})),
+    Plot.ruleX([fs.fc], {stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "5,3"}),
+    Plot.ruleY([0])
+  ],
+  color: {domain: ["keep", "reject"], range: ["#4c6ef5", "#e8590c"], legend: true}
+})
+```
+:::
+
+With $a = 0$ most F values are small (they average about 1), and between 2% and 7% of the histories land beyond the critical value,
+depending on $n$ and $p$: false alarms, close to the 5% the test promises. Raise $a$ to 0.2 with one lag: with 40 quarters the test catches
+the effect in 37% of the histories, with 160 in 92%. A short sample can easily miss a real effect. Testing four lags when only the first matters costs power too: 72% with 160 quarters.
+
+**In practice.** Slide 46's exercise tests whether money Granger-causes output in Mozambique's quarterly data "in first dif[f]erences, and
+4 lags" [@lagoa2025, slide 46]: then $J = 4$, and $H_0$ is $a_1 = a_2 = a_3 = a_4 = 0$. Some programs report a **chi-squared** version of
+the test instead of $F$ (a Wald test); in large samples it is about $J \times F$ [@verbeek2017, ch. 2, pp. 29–30]. The 5% critical value of
+$F(4, \infty)$ is 2.37 and that of $\chi^2$ with 4 degrees of freedom is $9.49 = 4 \times 2.37$: the same decision. Read the result
+through its p-value: below 0.05, money's lags help predict output.
+
+| Math | Economics |
+|---|---|
+| $J$ | number of money lags tested |
+| $F$ large, $p < 0.05$ | money's past as a whole helps forecast output: money Granger-causes output |
+| size 5% | in 5 of 100 economies where money doesn't help, we would wrongly say it does |
+| power | the chance of detecting money's help when it is real |
+
+::: {.numq answer="3.75" tol="0.02"}
+A Granger regression with **two** lags of money on $n = 8$ quarters has $K = 3$ coefficients ($b_1$, $a_1$, $a_2$), so $n - K = 5$.
+$\text{SSE}_R = 6.67$ and $\text{SSE}_U = 2.67$. What is $F$? (Two decimals.)
+
+::: {.explain}
+Numerator: $(6.67 - 2.67)/2 = 4/2 = 2$. Denominator: $2.67/5 = 0.533$. $F = 2/0.533 =$ **3.75**. The 5% critical value of $F(2, 5)$ is
+5.79, so even a 60% fall in the SSE is not significant with five degrees of freedom.
+:::
+:::
+
+@fig-t13-ftest walks through sections 5.1–5.5 step by step. It calls example 1 **world A** (as clip 3 did) and example 3 **world C**.
+
+::: {#fig-t13-ftest}
+<video controls playsinline preload="metadata" poster="../../media/t13-ftest-poster.jpg" src="../../media/t13-ftest.mp4">
+Your browser cannot play this video. Narrated clip (3:55), illustrative numbers unless marked simulated. Transcript, step by step: (1) Puzzle: from clip 3, in world A (money drives output) adding money's past cut the sum of squared errors (SSE) from 6.67 to 1.33 (−80%); in world C it falls from 6.67 to 5.33 (−20%). Both fell: which fall is real? (2) World C: money is set by coin flips and has nothing to do with output. Money last quarter is −1, 1, 1, −2, 2, 0, 0, −1. The sums: overlap with output's past S_ym = 0, S_m = Σyₜmₜ₋₁ = 4, S_mm = Σmₜ₋₁² = 12, so a₁-hat = 4/12 = 0.33. (3) SSE_U = 12 − 0.67 × 8 − 0.33 × 4 = 5.33, a fall of 20% from coin flips. Setting a₁ = 0 is always allowed, so the SSE can never rise: a fall alone proves nothing. (4) Rerun history with new coin flips: a₁-hat from 40 simulated histories of 8 quarters where money does not matter scatters around the truth, 0; 45% of the dots are at least 0.33 from 0, so 0.33 is nothing unusual. (5) Noise in output: s² = SSE_U/(n − K), with n − K = 8 − 2 = 6 (Verbeek, ch. 2, eq. 2.35). World C: 5.33/6 = 0.889; world A: 1.33/6 = 0.222. (6) Standard error se(a₁-hat) = s/√((1 − r²)S_mm) (Verbeek, ch. 2, eq. 2.37), here r = 0 and √12 = 3.46. World C: 0.943/3.46 = 0.272; world A: 0.471/3.46 = 0.136. (7) t = a₁-hat/se (Verbeek, ch. 2, eq. 2.49): world C 0.333/0.272 = 1.22; world A 0.667/0.136 = 4.90. (8) If money didn't matter, t follows the t distribution with 6 degrees of freedom; beyond ±2.45 lies only 5% of the area: the critical value. (9) Pause and predict: which world's t lands beyond 2.45? (10) World A's 4.90 is far in the tail: reject, money Granger-causes output. World C's 1.22 sits in the middle: can't reject. The test spots the coin flips. (11) The p-value is the area beyond ±t if money didn't matter: world C 0.27, world A 0.003. It is not the chance that money doesn't matter. (12) F-test of all money lags (Verbeek, ch. 2, eq. 2.58): F = [(SSE_R − SSE_U)/J]/[SSE_U/(n − K)], J = number of money lags (slide 46: 4 lags, J = 4; here J = 1). World A: 5.33/0.222 = 24; world C: 1.33/0.889 = 1.5. With one lag F = t²: 4.90² = 24, 1.22² = 1.5, critical value 2.45² = 5.99. (13) Now you can tell a real fall from luck: standard error, t, p-value and the F-test of all money's lags. World A: F = 24, reject; world C: F = 1.5, can't reject. Next: even a significant test doesn't prove that money causes output.
+</video>
+
+Is the fall more than luck? (narrated, 3:55; illustrative numbers). Also on the [Lecture 1.3 page](lecture/03-granger.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 5 in brief
+
+::: {.takeaways}
+- **Adding a regressor never raises the SSE**, so a fall alone proves nothing: coin-flip money (example 3) still cuts it 20%.
+- **Standard error:** $s^2 = \text{SSE}_U/(n - K)$ (@eq-s2); $\text{se}(\hat a_1) = s/\sqrt{(1 - r^2) S_{mm}}$ (@eq-se): larger with noisy output
+  and overlapping regressors, smaller with more movement in money and more quarters.
+- **t-test** of $H_0: a_1 = 0$: $t = \hat a_1/\text{se}$ (@eq-t); reject at 5% if $|t|$ exceeds the critical value (2.45 with 6 degrees
+  of freedom, 1.96 in large samples). Example 1: $t = 4.90$, reject; example 3: $t = 1.22$, don't.
+- **p-value:** the probability, if $H_0$ is true, of a statistic at least this extreme; reject if $p < 0.05$. Not the probability that
+  $H_0$ is true.
+- **F-test** of all money lags: $F = [(\text{SSE}_R - \text{SSE}_U)/J]/[\text{SSE}_U/(n - K)]$ (@eq-f); this is the Granger test.
+  Example 1: $F = 24 > 5.99$; example 3: $F = 1.5$. With one lag $F = t^2$.
+:::
+
+*Sources for section 5:* @verbeek2017 [ch. 2, pp. 14, 18–19, 23–27, 29–31; ch. 9, p. 363; App. B.2, p. 459; App. B.6, p. 463];
+@lagoa2025 [slide 46]. Worked numbers, critical values and p-values computed with NumPy/SciPy; simulated figures seeded (`testSim` in
+`js/helpers.js`).
+
+*Next: section 6, why "Granger-causes" is not "causes" (being built).*
 
 ## References
 

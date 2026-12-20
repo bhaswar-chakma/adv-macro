@@ -968,3 +968,314 @@ class Granger(Lesson):
         self.until("compare"); self.play(FadeIn(p2), run_time=0.4)
         self.until("Next"); self.play(FadeIn(nxt), run_time=0.4)
         self.hold(1.0)
+
+
+class FTest(Lesson):
+    """C4 (note §5.1–5.5, lab lesson 5 Watch screen, lecture 1.3 clip 4). Illustrative. Output cycle as in C3: Σy² = 12, S_yy = 12,
+    S_y = 8, SSE_R = 20/3 = 6.67, n = 8, K = 2 (b₁, a₁), n − K = 6.
+    World A (money drives, from C3): â = 0.67, SSE_U = 4/3 = 1.33; s² = 2/9 = 0.222, s = 0.471, se = s/√12 = 0.136, t = 4.90 = √24, F = 24.
+    World C (coin flips): m_{t−1} = −1,1,1,−2,2,0,0,−1: S_ym 0, S_m 4, S_mm 12 → â = 0.33, SSE_U = 16/3 = 5.33 (−20%); s² = 8/9 = 0.889,
+    s = 0.943, se = 0.272, t = 1.22 = √1.5, F = 1.5. t(6) 5% two-sided critical 2.447; F(1, 6) critical 5.99 = 2.447²; p-values 0.0027 and
+    0.267. Simulated dots: 40 histories of 8 quarters where money does not matter (seeded). Sources: Verbeek ch. 2 pp. 14, 18, 23–24, 26,
+    30–31; ch. 9 p. 363; slide 46 (4 lags)."""
+    TITLE = "Is the fall more than luck?"
+    REF = "1.3 c4"
+    STEPS = [
+        "Puzzle: adding money's past cut the SSE in two worlds. Which fall is real?",
+        "World C: money is coin flips. Its sums give a₁ = 4/12 = 0.33.",
+        "SSE 6.67 → 5.33: a useless regressor still lowers the SSE.",
+        "Rerun the coin flips: a₁ wanders (simulated, 8 quarters each).",
+        "Noise in output: s² = SSE_U / (n − K), with n − K = 8 − 2 = 6.",
+        "Standard error: se(a₁) = s / √(Σm²), here with no overlap (r = 0).",
+        "t = a₁ / se: how many standard errors from zero?",
+        "If money didn't matter, t follows this bell: beyond ±2.45 only 5%.",
+        "Pause: which world's t lands beyond 2.45?",
+        "A: t = 4.90, reject. C: t = 1.22, can't reject.",
+        "p-value: the tail area if money didn't matter. A 0.003, C 0.27.",
+        "F-test: the fall per lag, in units of noise. F = t² = 24 and 1.5.",
+        "Now you can tell a real fall from luck.",
+    ]
+    SAY = [
+        "From the last clip: in world ay, adding money's past cut the sum of squared errors from six point six seven to one point "
+        "three three. Here's world C, where it falls to five point three three. Both fell. Which fall is real?",
+        "In world C, money is set by coin flips. It has nothing to do with output. Here's money last quarter. The overlap with "
+        "output's past is zero, the sum with output is four, and the squares add to twelve. So ay one is four over twelve: point "
+        "three three.",
+        "The sum of squared errors: twelve, minus point six seven times eight, minus point three three times four. That's five point "
+        "three three, a fall of twenty percent. From coin flips! Setting ay one to zero is always allowed, so the errors can never "
+        "grow. A fall alone proves nothing.",
+        "Imagine rerunning history, with new coin flips each time. Each dot is ay one from one simulated history of eight quarters. "
+        "They scatter around zero, the truth, and point three three is nothing unusual. How far ay one wanders is what we need.",
+        "First, how noisy is output? Take the unrestricted sum of squared errors, and divide by the quarters minus the coefficients, "
+        "eight minus two, six. World C: five point three three over six, point eight eight nine. World ay: one point three three "
+        "over six, point two two two.",
+        "The standard error of ay one is s, the square root of that, over the square root of the sum of money squared, twelve. "
+        "World C: point nine four three over three point four six, point two seven two. World ay: half that, point one three six.",
+        "Now measure the estimate in standard errors. World C: point three three three over point two seven two, one point two two. "
+        "World ay: point six six seven over point one three six, four point nine zero.",
+        "If money truly didn't matter, t would follow this bell: the t distribution with six degrees of freedom. Beyond plus or minus "
+        "two point four five, there's only five percent of the area. That's the critical value.",
+        "Pause and predict. World ay's t is four point nine zero. World C's is one point two two. Which one lands beyond two point "
+        "four five? Think for three seconds.",
+        "World ay's four point nine zero is far out in the tail: luck rarely does that, so we reject. Money Granger causes output. "
+        "World C's one point two two sits in the middle: we can't reject. The test spots the coin flips.",
+        "The p-value is the area beyond the t you got, if money didn't matter. World C: point two seven, so about a quarter of "
+        "histories look like this by luck. World ay: point zero zero three. It's not the chance that money doesn't matter.",
+        "With several lags of money, test them all at once. F is the fall in the sum of squared errors per lag, over the noise. "
+        "World ay: five point three three over point two two two, twenty four. World C: one point three three over point eight "
+        "eight nine, one point five. With one lag, F is t squared, and the critical value is five point nine nine.",
+        "Now you can tell a real fall from luck: standard error, t, p-value, and the F-test of all money's lags. Next: even a "
+        "significant test doesn't prove that money causes output.",
+    ]
+
+    def construct(self):
+        from scipy import stats
+        self.begin()
+        # ---- numbers (checked) ----
+        y = [mq(t - 2) for t in range(1, 9)]
+        y1 = [mq(t - 3) for t in range(1, 9)]
+        mC = [-1, 1, 1, -2, 2, 0, 0, -1]
+        dot = lambda a, b: sum(p * q for p, q in zip(a, b))
+        assert (dot(y, y), dot(y1, y1), dot(y, y1)) == (12, 12, 8)
+        assert (dot(mC, mC), dot(y1, mC), dot(y, mC)) == (12, 0, 4) and sum(mC) == 0
+        sseR, sseA, sseC = 20 / 3, 4 / 3, 16 / 3
+        assert abs(12 - (2 / 3) * 8 - (1 / 3) * 4 - sseC) < 1e-12
+        sA, sC = np.sqrt(sseA / 6), np.sqrt(sseC / 6)
+        seA, seC = sA / np.sqrt(12), sC / np.sqrt(12)
+        tA, tC = (2 / 3) / seA, (1 / 3) / seC
+        assert (round(sseC / 6, 3), round(sC, 3), round(seC, 3), round(tC, 2)) == (0.889, 0.943, 0.272, 1.22)
+        assert (round(sseA / 6, 3), round(sA, 3), round(seA, 3), round(tA, 2)) == (0.222, 0.471, 0.136, 4.90)
+        tc = stats.t.ppf(0.975, 6)
+        assert round(tc, 2) == 2.45 and round(stats.f.ppf(0.95, 1, 6), 2) == 5.99
+        assert round(2 * stats.t.sf(tA, 6), 3) == 0.003 and round(2 * stats.t.sf(tC, 6), 2) == 0.27
+        assert abs((sseR - sseA) / (sseA / 6) - 24) < 1e-9 and abs((sseR - sseC) / (sseC / 6) - 1.5) < 1e-9
+        # simulated histories (money does not matter): m AR(0.7), y = 0.6 y + e; regress y on y_{t-1}, m_{t-1}
+        rs = np.random.default_rng(13)
+        sims = []
+        for _ in range(40):
+            N = 48
+            m = np.zeros(N); yy = np.zeros(N)
+            for t in range(1, N):
+                m[t] = 0.7 * m[t - 1] + rs.standard_normal()
+                yy[t] = 0.6 * yy[t - 1] + rs.standard_normal()
+            Y, X = yy[-8:], np.c_[yy[-9:-1], m[-9:-1]]
+            sims.append(np.linalg.lstsq(X, Y, rcond=None)[0][1])
+        sims = np.clip(np.array(sims), -1.45, 1.45)
+        share = float(np.mean(np.abs(sims) >= 1 / 3))
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        fromA = self.card("from clip 3: world A, money drives output", M(r"\text{SSE}: 6.67 \to 1.33\ \ (-80\%)", size=40)).move_to(np.array([-3.3, 0.9, 0]))
+        wC = self.card("world C", M(r"\text{SSE}: 6.67 \to 5.33\ \ (-20\%)", size=40)).move_to(np.array([3.3, 0.9, 0]))
+        qq = T("Both fell. Which fall is real?", 34, WARM).move_to(DOWN * 1.4)
+        self.until("last"); self.play(FadeIn(fromA), run_time=0.4)
+        self.until("one"); self.point(fromA[1][1])
+        self.until("C"); self.play(FadeIn(wC), run_time=0.4); self.point(wC[1][1])
+        self.until("Both"); self.unpoint(); self.play(FadeIn(qq), run_time=0.4)
+        self.hold()
+
+        # ---- 2. world C table ----
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        rows = [["t", "y_t", "y_{t-1}", "m_{t-1}", r"y_{t-1}m_{t-1}", r"y_t\,m_{t-1}", r"m_{t-1}^2"]] + \
+               [[str(t), str(y[t - 1]), str(y1[t - 1]), "", "", "", ""] for t in range(1, 9)] + [[r"\Sigma", "", "", "", "", "", ""]]
+        tb = Table(rows, widths=[0.7, 0.9, 1.2, 1.3, 2.0, 1.7, 1.4], row_h=0.42, size=30, head_size=26)
+        tb.shift(UP * (1.95 - tb.cells[0][0].get_y()) + RIGHT * (-2.3 - tb.get_x()))
+        for r in range(1, 9):
+            tb.cells[r][1].set_color(WARM)
+        mcol = [tb.make(r, 3, str(mC[r - 1]), ACCENT) for r in range(1, 9)]
+        pc = [tb.make(r, 4, str(y1[r - 1] * mC[r - 1])) for r in range(1, 9)]
+        qc = [tb.make(r, 5, str(y[r - 1] * mC[r - 1])) for r in range(1, 9)]
+        sc = [tb.make(r, 6, str(mC[r - 1] ** 2)) for r in range(1, 9)]
+        s4, s5, s6 = tb.make(9, 4, "0", WARM), tb.make(9, 5, "4", WARM), tb.make(9, 6, "12", WARM)
+        coin = T("world C: money = coin flips", 22, ACCENT).move_to(np.array([5.0, 0.6, 0]))
+        aC = M(r"\hat a_1", "=", r"\frac{4}{12}", "=", "0.33", size=46).move_to(np.array([5.3, -1.0, 0]))
+        aC[4].set_color(WARM)
+        self.until("coin"); self.play(FadeIn(tb), FadeIn(coin), run_time=0.5)
+        self.until("Here's"); self.play(LaggedStart(*[FadeIn(c) for c in mcol], lag_ratio=0.1), run_time=0.8); self.point(VGroup(*mcol))
+        self.until("overlap"); self.play(LaggedStart(*[FadeIn(c) for c in pc], lag_ratio=0.06), FadeIn(s4), run_time=0.6); self.point(s4, inputs=[VGroup(*pc)])
+        self.until("four"); self.play(LaggedStart(*[FadeIn(c) for c in qc], lag_ratio=0.06), FadeIn(s5), run_time=0.6); self.point(s5, inputs=[VGroup(*qc)])
+        self.until("squares"); self.play(LaggedStart(*[FadeIn(c) for c in sc], lag_ratio=0.06), FadeIn(s6), run_time=0.6); self.point(s6, inputs=[VGroup(*sc)])
+        self.until("So"); self.play(FadeIn(aC), run_time=0.4); self.point(aC[4], buff=0.05, inputs=[s5, s6])
+        self.hold()
+
+        # ---- 3. SSE falls anyway ----
+        self.unpoint()
+        self.play(*self.step(3), *self.clear_but(), run_time=0.4)
+        rule3 = M(r"\text{SSE} = \textstyle\sum y_t^2 - \hat b_1 S_y - \hat a_1 S_m", size=32, color=SOFT).move_to(UP * 2.0)
+        sseC_m = M(r"\text{SSE}_U", "=", "12", "-", r"0.67 \times 8", "-", r"0.33 \times 4", "=", "5.33", size=48).move_to(UP * 1.1)
+        sseC_m[8].set_color(WARM)
+        base = DOWN * 2.7 + LEFT * 3.6
+        barR = Rectangle(width=1.4, height=sseR * 0.3, fill_color="#4c6ef5", fill_opacity=1, stroke_width=0).move_to(base, aligned_edge=DOWN)
+        barU = Rectangle(width=1.4, height=sseC * 0.3, fill_color=WARM, fill_opacity=1, stroke_width=0).move_to(base + RIGHT * 2.6, aligned_edge=DOWN)
+        lR = VGroup(T("own past only", 22, SOFT), M("6.67", size=34)).arrange(DOWN, buff=0.08).next_to(barR, UP, buff=0.12)
+        lU = VGroup(T("+ coin-flip money", 22, SOFT), M("5.33", size=34, color=WARM)).arrange(DOWN, buff=0.08).next_to(barU, UP, buff=0.12)
+        axis = Line(base + LEFT * 1.2, base + RIGHT * 3.8, color=SOFT, stroke_width=2)
+        pct = M(r"\frac{6.67 - 5.33}{6.67} = 20\%", size=42).move_to(np.array([3.6, -0.6, 0]))
+        never = VGroup(T("a₁ = 0 is always allowed,", 26), T("so the SSE can never rise", 26)).arrange(DOWN, buff=0.1).move_to(np.array([3.6, -2.2, 0]))
+        self.until("twelve"); self.play(FadeIn(rule3), FadeIn(sseC_m), run_time=0.5)
+        self.until("That's"); self.point(sseC_m[8], inputs=[sseC_m[4], sseC_m[6]])
+        self.until("fall"); self.unpoint(); self.play(FadeIn(axis), GrowFromEdge(barR, DOWN), FadeIn(lR), GrowFromEdge(barU, DOWN), FadeIn(lU), run_time=0.7)
+        self.until("twenty"); self.play(FadeIn(pct), run_time=0.4); self.point(pct, inputs=[lR[1], lU[1]])
+        self.until("Setting"); self.unpoint(); self.play(FadeIn(never), run_time=0.4)
+        self.hold()
+
+        # ---- 4. sampling: a1 wanders ----
+        self.play(*self.step(4), *self.clear_but(), run_time=0.4)
+        ax = NumberLine(x_range=[-1.5, 1.5, 0.5], length=11, color=SOFT, include_numbers=True, font_size=28,
+                        decimal_number_config={"num_decimal_places": 1}).move_to(DOWN * 2.2)
+        lab4 = T("â₁ in 40 simulated histories (money does not matter, 8 quarters each)", 22, SOFT).next_to(ax, DOWN, buff=0.45)
+        cnt = {}
+        dots = VGroup()
+        for v in sims:
+            k = int(np.floor(v / 0.1))
+            h = cnt.get(k, 0); cnt[k] = h + 1
+            dots.add(Dot(ax.n2p((k + 0.5) * 0.1) + UP * (0.22 + 0.24 * h), radius=0.09, color=ACCENT))
+        zero = DashedLine(ax.n2p(0) + DOWN * 0.1, ax.n2p(0) + UP * 3.4, color=INK, stroke_width=2)
+        zl = T("truth: 0", 22).next_to(zero.get_top(), LEFT, buff=0.12)
+        mk = DashedLine(ax.n2p(1 / 3) + DOWN * 0.1, ax.n2p(1 / 3) + UP * 3.4, color=WARM, stroke_width=3)
+        ml = T("world C: 0.33", 22, WARM).next_to(mk.get_top(), RIGHT, buff=0.12)
+        self.until("Each"); self.play(FadeIn(ax), FadeIn(lab4), run_time=0.4)
+        self.play(LaggedStart(*[FadeIn(d, scale=0.5) for d in dots], lag_ratio=0.05), run_time=1.6)
+        self.until("zero"); self.play(Create(zero), FadeIn(zl), run_time=0.4); self.point(zl)
+        self.until("point"); self.play(Create(mk), FadeIn(ml), run_time=0.4); self.point(ml)
+        far = VGroup(T(f"{round(100 * share)}% of the dots are", 24, WARM), T("at least 0.33 from 0", 24, WARM)).arrange(DOWN, buff=0.08).move_to(np.array([4.6, 0.2, 0]))
+        self.until("unusual"); self.play(FadeIn(far), run_time=0.4)
+        self.until("wanders"); self.unpoint()
+        self.hold()
+
+        # ---- 5–7. the build-up table: s², s, se, t for A and C ----
+        self.play(*self.step(5), *self.clear_but(), run_time=0.4)
+        rows5 = [["", r"\text{world A}", r"\text{world C}"],
+                 [r"\hat a_1", "0.667", "0.333"],
+                 [r"\text{SSE}_U", "1.33", "5.33"],
+                 [r"s^2 = \text{SSE}_U/6", "", ""],
+                 [r"s = \sqrt{s^2}", "", ""],
+                 [r"\text{se} = s/\sqrt{12}", "", ""],
+                 [r"t = \hat a_1/\text{se}", "", ""]]
+        tt = Table(rows5, widths=[3.8, 2.3, 2.3], row_h=0.62, size=36, head_size=32)
+        tt.shift(UP * (1.7 - tt.cells[0][0].get_y()) + RIGHT * (-3.0 - tt.get_x()))
+        for c in (1, 2):
+            for r in (1, 2):
+                tt.cells[r][c].set_color(SOFT)
+        rule5 = self.card("noise in output (Verbeek, ch. 2, eq. 2.35)", M(r"s^2 = \frac{\text{SSE}_U}{n - K}", r"= \frac{\text{SSE}_U}{8 - 2}", size=40))
+        rule5.move_to(np.array([4.5, 0.6, 0]))
+        cs2C, cs2A = tt.make(3, 2, "0.889", WARM), tt.make(3, 1, "0.222", WARM)
+        self.until("noisy"); self.play(FadeIn(tt), run_time=0.5)
+        self.until("divide"); self.play(FadeIn(rule5), run_time=0.4); self.point(rule5[1][1])
+        self.until("six", 1); self.point(rule5[1][1][1])
+        self.until("C"); self.play(FadeIn(cs2C), run_time=0.3); self.point(cs2C, inputs=[tt.cells[2][2]]); tt.put(3, 2, cs2C)
+        self.until("ay"); self.play(FadeIn(cs2A), run_time=0.3); self.point(cs2A, inputs=[tt.cells[2][1]]); tt.put(3, 1, cs2A)
+        self.hold()
+
+        self.unpoint()
+        self.play(*self.step(6), FadeOut(rule5), run_time=0.4)
+        rule6 = self.card("standard error (Verbeek, eq. 2.37)", M(r"\text{se}(\hat a_1) = \frac{s}{\sqrt{(1 - r^2)\,S_{mm}}}", size=36))
+        rule6.move_to(np.array([4.4, 0.9, 0]))
+        r0 = M(r"r = 0,\ \ S_{mm} = 12,\ \ \sqrt{12} = 3.46", size=32, color=SOFT).next_to(rule6, DOWN, buff=0.3)
+        csC, csA = tt.make(4, 2, "0.943"), tt.make(4, 1, "0.471")
+        ceC, ceA = tt.make(5, 2, "0.272", WARM), tt.make(5, 1, "0.136", WARM)
+        self.until("standard"); self.play(FadeIn(rule6), FadeIn(r0), run_time=0.4)
+        self.until("s"); self.play(FadeIn(csC), FadeIn(csA), run_time=0.4); tt.put(4, 2, csC); tt.put(4, 1, csA)
+        self.until("twelve"); self.point(r0)
+        self.until("C"); self.play(FadeIn(ceC), run_time=0.3); self.point(ceC, inputs=[csC, r0]); tt.put(5, 2, ceC)
+        self.until("half"); self.play(FadeIn(ceA), run_time=0.3); self.point(ceA, inputs=[csA]); tt.put(5, 1, ceA)
+        self.hold()
+
+        self.unpoint()
+        self.play(*self.step(7), FadeOut(rule6), FadeOut(r0), run_time=0.4)
+        rule7 = self.card("t statistic (Verbeek, ch. 2, eq. 2.49)", M(r"t = \frac{\hat a_1 - 0}{\text{se}(\hat a_1)}", size=40))
+        rule7.move_to(np.array([4.5, 0.9, 0]))
+        ctC, ctA = tt.make(6, 2, "1.22", WARM), tt.make(6, 1, "4.90", WARM)
+        self.until("measure"); self.play(FadeIn(rule7), run_time=0.4); self.point(rule7[1][1])
+        self.until("C"); self.play(FadeIn(ctC), run_time=0.3); self.point(ctC, inputs=[tt.cells[1][2], ceC]); tt.put(6, 2, ctC)
+        self.until("ay", 1); self.play(FadeIn(ctA), run_time=0.3); self.point(ctA, inputs=[tt.cells[1][1], ceA]); tt.put(6, 1, ctA)
+        self.hold()
+
+        # ---- 8. the bell ----
+        self.unpoint()
+        self.play(*self.step(8), *self.clear_but(), run_time=0.4)
+        axes = Axes(x_range=[-6, 6, 1], y_range=[0, 0.42, 0.1], x_length=11, y_length=3.6, tips=False,
+                    axis_config={"color": SOFT, "stroke_width": 2}, x_axis_config={"include_numbers": True, "font_size": 26},
+                    y_axis_config={"include_ticks": False}).move_to(DOWN * 1.0)
+        axes.y_axis.set_opacity(0)
+        f = lambda x: stats.t.pdf(x, 6)
+        curve = axes.plot(f, x_range=[-6, 6], color="#4c6ef5", stroke_width=4)
+        tailL = axes.get_area(axes.plot(f, x_range=[-6, -tc]), x_range=[-6, -tc], color=BAD, opacity=0.6)
+        tailR = axes.get_area(axes.plot(f, x_range=[tc, 6]), x_range=[tc, 6], color=BAD, opacity=0.6)
+        cl = DashedLine(axes.c2p(-tc, 0), axes.c2p(-tc, 0.3), color=BAD); cr = DashedLine(axes.c2p(tc, 0), axes.c2p(tc, 0.3), color=BAD)
+        cll = M("-2.45", size=32, color=BAD).next_to(cl, UP, buff=0.08); crl = M("2.45", size=32, color=BAD).next_to(cr, UP, buff=0.08)
+        pct5 = T("2.5% + 2.5% = 5%", 24, BAD).move_to(axes.c2p(4.4, 0.2))
+        cap8 = T("t distribution, 6 degrees of freedom: if money didn't matter", 22, SOFT).move_to(DOWN * 3.4)
+        self.until("bell"); self.play(Create(axes), Create(curve), FadeIn(cap8), run_time=0.8)
+        self.until("Beyond"); self.play(FadeIn(tailL), FadeIn(tailR), Create(cl), Create(cr), run_time=0.5)
+        self.until("two"); self.play(FadeIn(cll), FadeIn(crl), run_time=0.3); self.point(VGroup(cll, crl))
+        self.until("five", 2); self.play(FadeIn(pct5), run_time=0.3); self.point(pct5)
+        self.until("critical"); self.point(crl)
+        self.hold()
+
+        # ---- 9. pause ----
+        self.unpoint()
+        self.play(*self.step(9), run_time=0.4)
+        rec9 = self.card("from the table", M(r"t_A = 4.90,\quad t_C = 1.22", size=36)).move_to(np.array([-4.4, 1.95, 0]))
+        self.until("ay's"); self.play(FadeIn(rec9), run_time=0.4); self.point(rec9[1][1])
+        self.until("Which"); self.unpoint()
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([5.6, 1.95, 0]))
+
+        # ---- 10. verdicts ----
+        self.play(*self.step(10), run_time=0.4)
+        dA = Dot(axes.c2p(tA, 0), radius=0.13, color=WARM); dC = Dot(axes.c2p(tC, 0), radius=0.13, color=ACCENT)
+        lA = VGroup(T("A", 26, WARM), M("4.90", size=32, color=WARM)).arrange(DOWN, buff=0.05).next_to(dA, UP, buff=0.5)
+        lC = VGroup(T("C", 26, ACCENT), M("1.22", size=32, color=ACCENT)).arrange(DOWN, buff=0.05).next_to(axes.c2p(tC, f(tC)), UR, buff=0.12)
+        vA = T("reject: money Granger-causes output", 24, OK).move_to(np.array([3.9, 0.85, 0]))
+        vC = T("can't reject: consistent with luck", 24, ACCENT).move_to(np.array([-4.0, 0.85, 0]))
+        self.until("far"); self.play(FadeIn(dA, scale=0.5), FadeIn(lA), run_time=0.4); self.point(lA)
+        self.until("reject"); self.play(FadeIn(vA), run_time=0.3)
+        self.until("sits"); self.play(FadeIn(dC, scale=0.5), FadeIn(lC), run_time=0.4); self.point(lC)
+        self.until("middle"); self.play(FadeIn(vC), run_time=0.3)
+        self.until("spots"); self.unpoint()
+        self.hold()
+
+        # ---- 11. p-values ----
+        self.play(*self.step(11), FadeOut(vA), FadeOut(vC), FadeOut(rec9), FadeOut(tailL), FadeOut(tailR), FadeOut(pct5), run_time=0.4)
+        pL = axes.get_area(axes.plot(f, x_range=[-6, -tC]), x_range=[-6, -tC], color=ACCENT, opacity=0.45)
+        pR = axes.get_area(axes.plot(f, x_range=[tC, 6]), x_range=[tC, 6], color=ACCENT, opacity=0.45)
+        pC = M(r"p_C = 0.27", size=40, color=ACCENT).move_to(np.array([-4.8, 1.6, 0]))
+        pA = M(r"p_A = 0.003", size=40, color=WARM).move_to(np.array([4.8, 1.6, 0]))
+        notp = T("not the chance that money doesn't matter", 24, BAD).move_to(UP * 1.6)
+        self.until("area"); self.play(FadeIn(pL), FadeIn(pR), run_time=0.5)
+        self.until("C"); self.play(FadeIn(pC), run_time=0.3); self.point(pC, inputs=[lC])
+        self.until("ay"); self.unpoint(); self.play(FadeIn(pA), run_time=0.3); self.point(pA, inputs=[lA])
+        self.until("not"); self.unpoint(); self.play(FadeIn(notp), run_time=0.3)
+        self.hold()
+
+        # ---- 12. F-test ----
+        self.play(*self.step(12), *self.clear_but(), run_time=0.4)
+        rule12 = self.card("F-test (Verbeek, ch. 2, eq. 2.58)", M(r"F = \frac{(\text{SSE}_R - \text{SSE}_U)/J}{\text{SSE}_U/(n - K)}", size=40)).move_to(UP * 1.2)
+        jline = T("J = number of money lags (slide 46: 4 lags → J = 4); here J = 1", 22, SOFT).next_to(rule12, DOWN, buff=0.25)
+        fA = M(r"\text{A}:\ \frac{6.67 - 1.33}{1.33/6}", "=", r"\frac{5.33}{0.222}", "=", "24", size=40).move_to(np.array([-3.3, -1.5, 0]))
+        fC = M(r"\text{C}:\ \frac{6.67 - 5.33}{5.33/6}", "=", r"\frac{1.33}{0.889}", "=", "1.5", size=40).move_to(np.array([3.3, -1.5, 0]))
+        fA[4].set_color(WARM); fC[4].set_color(ACCENT)
+        crit = M(r"F = t^2:\ \ 4.90^2 = 24,\ \ 1.22^2 = 1.5,\ \ \text{critical } 2.45^2 = 5.99", size=34, color=SOFT).move_to(DOWN * 3.0)
+        self.until("once"); self.play(FadeIn(rule12), FadeIn(jline), run_time=0.5)
+        self.until("fall"); self.point(rule12[1][1])
+        self.until("ay"); self.play(FadeIn(fA), run_time=0.4)
+        self.until("twenty"); self.point(fA[4], inputs=[fA[2]])
+        self.until("C"); self.play(FadeIn(fC), run_time=0.4)
+        self.until("one", 2); self.point(fC[4], inputs=[fC[2]])
+        self.until("squared"); self.unpoint(); self.play(FadeIn(crit), run_time=0.4)
+        self.until("nine", 2); self.point(crit)
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.unpoint()
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        p1 = VGroup(T("Now you can tell a real fall in the SSE from luck:", 30),
+                    T("standard error, t, p-value, and the F-test of all money's lags.", 30)).arrange(DOWN, buff=0.15, aligned_edge=LEFT)
+        p2 = T("World A: F = 24, reject.  World C (coin flips): F = 1.5, can't reject.", 28, OK)
+        nxt = T("Next: even a significant test doesn't prove that money causes output.", 24, SOFT)
+        end = VGroup(p1, p2, nxt).arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to(DOWN * 0.3)
+        self.until("Now"); self.play(FadeIn(p1, shift=UP * 0.1), run_time=0.5)
+        self.until("standard"); self.play(FadeIn(p2), run_time=0.4)
+        self.until("Next"); self.play(FadeIn(nxt), run_time=0.4)
+        self.hold(1.0)
