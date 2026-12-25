@@ -416,3 +416,127 @@ export function equivSim(seed, d0, p1, p2, d1 = 1, d2 = 0, n = 200) {
   const gap = Math.max(...yL.map((y, i) => Math.abs(y - yK[i])));
   return {yL, yK, map: a, est: fit.b.slice(1), t: fit.t.slice(1), gap, n};
 }
+
+// 1.4 §5.4 Phillips curve in two policy regimes: π = πᵉ + λx + εˢ, πᵉ = piA in regime A, piB in regime B (n quarters each).
+// Returns the points, the pooled fixed-core fit [π̄, λ], each regime's own fit, the Chow F (K = 2) with 5% critical value and p,
+// and λ from the expectations-explicit regression of π − πᵉ on x through the origin.
+export function pcRegimeSim(seed, piA, piB, lam, n = 40) {
+  const g = randn(rng(seed)), pts = [];
+  for (const [r, pe] of [["A", piA], ["B", piB]])
+    for (let t = 0; t < n; t++) { const x = 1.5 * g(), e = 0.5 * g(); pts.push({regime: r, x, pe, pi: pe + lam * x + e}); }
+  const fit = (P) => olsFull(P.map(d => d.pi), P.map(d => [d.x]));
+  const all = fit(pts), A = fit(pts.filter(d => d.regime === "A")), B = fit(pts.filter(d => d.regime === "B"));
+  const K = 2, N = pts.length, sseU = A.ssr + B.ssr;
+  const F = ((all.ssr - sseU) / K) / (sseU / (N - 2 * K));
+  const sxy = pts.reduce((s, d) => s + d.x * (d.pi - d.pe), 0), sxx = pts.reduce((s, d) => s + d.x * d.x, 0);
+  return {pts, pooled: all.b, fitA: A.b, fitB: B.b, sseR: all.ssr, sseU, F, crit: fcrit(K, N - 2 * K), p: fpval(F, K, N - 2 * K), lamExp: sxy / sxx};
+}
+
+// 1.4 §6.1: US unemployment u and inflation pi (GDP deflator), % a year. Real data, read off the plotted points of
+// Mankiw (2013), ch. 14, fig. 14-3, p. 410 (digitised from the PDF page; accurate to about 0.1).
+export const usPhillips = [
+  [1960, 5.6, 1.4], [1961, 6.7, 1.1], [1962, 5.6, 1.4], [1963, 5.6, 1.1], [1964, 5.2, 1.6], [1965, 4.5, 1.8], [1966, 3.8, 2.9],
+  [1967, 3.8, 3.1], [1968, 3.6, 4.3], [1969, 3.5, 5.0], [1970, 5.0, 5.3], [1971, 5.9, 5.0], [1972, 5.6, 4.3], [1973, 4.9, 5.6],
+  [1974, 5.6, 9.1], [1975, 8.5, 9.5], [1976, 7.7, 5.8], [1977, 7.0, 6.4], [1978, 6.1, 7.0], [1979, 5.8, 8.3], [1980, 7.2, 9.2],
+  [1981, 7.6, 9.4], [1982, 9.7, 6.1], [1983, 9.6, 4.0], [1984, 7.5, 3.8], [1985, 7.2, 3.0]].map(([year, u, pi]) => ({year, u, pi}));
+
+// 1.4 §6.5: disinflation from piStart to piEnd in n equal yearly steps, delivered as announced. Expected inflation is
+// c × announced + (1 − c) × last year's; gap x = (pi − pe)/lam. Returns the rows (t = 0..n), yearly gap, total loss, sacrifice ratio.
+export function disinflation(c, n, piStart = 8, piEnd = 2, lam = 2 / 3) {
+  const step = (piEnd - piStart) / n, rows = [{t: 0, pi: piStart, pe: piStart, x: 0}];
+  for (let t = 1; t <= n; t++) {
+    const last = rows[t - 1].pi, pi = piStart + step * t, pe = c * pi + (1 - c) * last;
+    rows.push({t, pi, pe, x: (pi - pe) / lam});
+  }
+  const loss = -rows.reduce((s, d) => s + d.x, 0);
+  return {rows, x: rows[1].x, loss, ratio: loss / (piStart - piEnd)};
+}
+
+// 1.5 §2.7 two-variable VAR(1), simulated: y = 0.5 y₋₁ − 0.5 x₋₁ + u_y, x = b1 y₋₁ + 0.8 x₋₁ + u_x, independent surprises N(0, 0.25).
+// OLS equation by equation (with a constant). Returns the last quarters, the estimates and the Granger F both ways (J = 1, df n − 3).
+export function varSim(seed, b1, n) {
+  const g = randn(rng(seed)), burn = 50;
+  let y = 0, x = 0; const Z = [], Y = [], X = [], rows = [];
+  for (let t = 0; t < n + burn; t++) {
+    const yN = 0.5 * y - 0.5 * x + 0.5 * g(), xN = b1 * y + 0.8 * x + 0.5 * g();
+    if (t >= burn) { Z.push([y, x]); Y.push(yN); X.push(xN); rows.push({t: t - burn + 1, y: yN, x: xN}); }
+    y = yN; x = xN;
+  }
+  const fy = olsFull(Y, Z), fx = olsFull(X, Z);
+  return {rows, a: fy.b, b: fx.b, Fxy: fy.t[2] ** 2, Fyx: fx.t[1] ** 2, crit: fcrit(1, n - 3)};
+}
+
+// 1.5 §3.9: a two-variable VAR with two lags (true p = 2), and the output equation refitted with p = 1..6 lags.
+// All fits use the same quarters (from t = 7 on), so they can be compared. AIC, BIC: Verbeek eqs 8.68-8.69 with K = 1 + 2p coefficients.
+export function lagSim(seed, n, pmax = 6) {
+  const g = randn(rng(seed)), y = [0, 0], x = [0, 0], burn = 50;
+  for (let t = 2; t < n + burn + pmax; t++) {
+    y.push(0.5 * y[t - 1] - 0.5 * x[t - 1] + 0.2 * y[t - 2] - 0.2 * x[t - 2] + 0.5 * g());
+    x.push(0.8 * x[t - 1] + 0.1 * y[t - 2] + 0.5 * g());
+  }
+  const Y = y.slice(burn), X = x.slice(burn), T = n, out = [];
+  for (let p = 1; p <= pmax; p++) {
+    const ys = [], R = [];
+    for (let t = pmax; t < n + pmax; t++) {
+      ys.push(Y[t]);
+      const r = [];
+      for (let j = 1; j <= p; j++) r.push(Y[t - j], X[t - j]);
+      R.push(r);
+    }
+    const b = ols(ys, R), sse = ys.reduce((s, v, i) => s + (v - b[0] - R[i].reduce((q, z, j) => q + z * b[j + 1], 0)) ** 2, 0), K = 1 + 2 * p;
+    out.push({p, K, s2: sse / T, fit: Math.log(sse / T), aic: Math.log(sse / T) + 2 * K / T, bic: Math.log(sse / T) + K * Math.log(T) / T});
+  }
+  const best = k => out.reduce((a, o) => (o[k] < a[k] ? o : a)).p;
+  return {rows: out, aic: best("aic"), bic: best("bic")};
+}
+
+// 1.5 §4: impulse responses of y = a1 y₋₁ + a2 x₋₁, x = b1 y₋₁ + b2 x₋₁ to a surprise of 1 in quarter 0 (shock 0: in y, 1: in x).
+// root: largest characteristic root in absolute value, from r² − (a1 + b2) r + (a1 b2 − a2 b1) = 0 (complex roots: √(a1 b2 − a2 b1)).
+export function varIrf(a1, a2, b1, b2, shock = 1, H = 24) {
+  const rows = irf2([[a1, a2], [b1, b2]], [[1, 0], [0, 1]], shock, H), tr = a1 + b2, det = a1 * b2 - a2 * b1, D = tr * tr - 4 * det;
+  const root = D < -1e-12 ? Math.sqrt(det) : (Math.abs(tr) + Math.sqrt(Math.max(0, D))) / 2;
+  return {rows, root, low: rows.reduce((a, r) => (r.y < a.y - 1e-9 ? r : a))};
+}
+
+// 1.5 §5.6: the eight quarters of §2.4 split into past surprises. y_t = start + output's own surprises + the rate's surprises, with
+// weights a1^h (own) and the impulse response psi_h (rate). parts: one row per surprise quarter s = 1..t (own and rate contribution).
+export function varDecomp(t) {
+  const Y = [-2, 0, 0, 1, 1, 0, -1, -1, -2], X = [-2, -1, -2, -1, 1, 1, 2, 2, 2], W = varIrf(0.5, -0.5, 0, 0.8, 1, 8).rows.map(r => r.y);
+  const parts = [];
+  for (let s = 1; s <= t; s++) parts.push({s, own: 0.5 ** (t - s) * (Y[s] - 0.5 * Y[s - 1] + 0.5 * X[s - 1]), rate: W[t - s] * (X[s] - 0.8 * X[s - 1])});
+  const sum = k => parts.reduce((a, p) => a + p[k], 0);
+  return {y: Y[t], parts, own: sum("own"), rate: sum("rate"), start: 0.5 ** t * Y[0] + W[t] * X[0]};
+}
+
+// 1.6 §2.7: structural shocks e (independent, sd about 1) mixed into VAR surprises u_y = e_y + theta e_x, u_x = phi e_y + e_x (slide 21).
+// The same e's are used for every phi and theta. rhoE, rhoU: correlations of the e's and of the u's.
+export function mixSim(seed, phi, theta, n = 120) {
+  const g = randn(rng(seed)), rows = [];
+  for (let i = 0; i < n; i++) {
+    const ey = g(), ex = g();
+    rows.push({ey, ex, uy: ey + theta * ex, ux: phi * ey + ex});
+  }
+  const c = k => rows.map(r => r[k]);
+  return {rows, rhoE: corr(c("ey"), c("ex")), rhoU: corr(c("uy"), c("ux"))};
+}
+
+// 1.6 §3.8: every story (phi, theta, V{e_y}, V{e_x}) that reproduces the surprises' variances vy, vx and covariance c exactly.
+// Uncorrelated shocks require (c − phi vy) = theta (vx − phi c). back: the three numbers recomputed from the story. rows: output after e_x = 1.
+export function storyFit(phi, vy = 4, c = 2, vx = 4, H = 12) {
+  const theta = (c - phi * vy) / (vx - phi * c), d2 = (1 - theta * phi) ** 2;
+  const vey = (vy - 2 * theta * c + theta ** 2 * vx) / d2, vex = (vx - 2 * phi * c + phi ** 2 * vy) / d2;
+  const back = [vey + theta ** 2 * vex, phi * vey + theta * vex, phi ** 2 * vey + vex];
+  return {phi, theta, vey, vex, back, rows: irf2([[0.5, -0.5], [0, 0.8]], [[1, theta], [phi, 1]], 1, H)};
+}
+
+// 1.6 §4.8: forecast error variance of output h = 1..H quarters ahead, split into output's own shocks and policy shocks
+// (slide 21; Hansen §15.22). Each shock adds its variance times the squared response of output, one term per quarter.
+export function fevd(phi, theta, vey, vex, H = 12, A = [[0.5, -0.5], [0, 0.8]]) {
+  const B = [[1, theta], [phi, 1]], p = irf2(A, B, 0, H).map(r => r.y), q = irf2(A, B, 1, H).map(r => r.y), rows = [];
+  let own = 0, pol = 0;
+  for (let h = 1; h <= H; h++) {
+    own += vey * p[h - 1] ** 2; pol += vex * q[h - 1] ** 2;
+    rows.push({h, own, pol, total: own + pol, share: 100 * pol / (own + pol)});
+  }
+  return rows;
+}

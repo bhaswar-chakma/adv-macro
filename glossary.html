@@ -366,6 +366,18 @@ window.Quarto = {
  <span class="menu-text">1.4 Anticipated policy and the Lucas critique</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sergio/01-evidence/05-var.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.5 The vector autoregression (VAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sergio/01-evidence/06-identification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Identification</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -416,6 +428,13 @@ window.Quarto = {
 </header>
 
 
+<style>
+/* phones: wide tables and long equations scroll inside their own box, not the whole page */
+@media (max-width: 575px) {
+  main table { display: block; overflow-x: auto; }
+  main mjx-container[display="true"], main .math.display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+}
+</style>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -456,39 +475,59 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/04-lucas.html#rule">1.4</a></td>
 </tr>
 <tr class="odd">
+<td><strong>Barro’s test (anticipated and unanticipated money)</strong></td>
+<td>Step 1: estimate the policy rule and split money into the anticipated part <span class="math inline">\(A_t\)</span> and the surprise <span class="math inline">\(v_t\)</span>. Step 2: regress output on both, <span class="math inline">\(y_t - y_0 = \beta_A A_t + \beta_v v_t + u_t\)</span>. Policy irrelevance says <span class="math inline">\(\beta_A = 0\)</span></td>
+<td><a href="./sergio/01-evidence/04-lucas.html#barro-test">1.4</a></td>
+</tr>
+<tr class="even">
 <td><strong>Autoregressive (AR(1))</strong></td>
 <td>A series explained by its own past: <span class="math inline">\(y_t = b_1 y_{t-1} + e_t\)</span> (Verbeek ch.&nbsp;8 writes <span class="math inline">\(Y_t = \delta + \theta Y_{t-1} + \varepsilon_t\)</span>); <span class="math inline">\(b_1\)</span> is how much of last period’s gap survives</td>
 <td><a href="./sergio/01-evidence/03-granger.html#own-past">1.3</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Average growth rate</strong></td>
 <td>Over <span class="math inline">\(T\)</span> periods, <span class="math inline">\(100\,(\ln X_T - \ln X_0)/T\)</span>: the yearly log changes add up to the change from first to last, so only the ends matter</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#mw-data">1.1</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Business cycle</strong></td>
 <td>The short-run ups and downs of output and employment around their long-run path (US real GDP: about 3% a year on average); irregular, not a regular wave</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#us-quarterly">1.1</a>, <a href="./sergio/01-evidence/03-granger.html#notation">1.3</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Central bank, monetary policy</strong></td>
 <td>Monetary policy: control of the money supply, run by a central bank (US: the Fed). Today it sets a short-term interest rate and supplies the money people want at that rate</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#sargent-surico">1.1</a></td>
 </tr>
+<tr class="even">
+<td><strong>Characteristic roots (eigenvalues)</strong> <span class="math inline">\(r\)</span></td>
+<td>The numbers by which a system’s paths are multiplied each period: for a two-variable VAR they solve <span class="math inline">\((r - a_1)(r - b_2) = a_2b_1\)</span> (Chiang ch.&nbsp;19, p.&nbsp;595). Without feedback they are <span class="math inline">\(a_1\)</span> and <span class="math inline">\(b_2\)</span></td>
+<td><a href="./sergio/01-evidence/05-var.html#stability-feedback">1.5</a></td>
+</tr>
 <tr class="odd">
+<td><strong>Chow test, structural break</strong></td>
+<td>A structural break is a change in a regression’s coefficients between two parts of a sample, e.g.&nbsp;before and after a change of policy regime (Verbeek ch.&nbsp;3, p.&nbsp;75). Chow test: <span class="math inline">\(F = [(\text{SSE}_R - \text{SSE}_U)/K]/[\text{SSE}_U/(n - 2K)]\)</span>, one line for all (<span class="math inline">\(R\)</span>) against a line per regime (<span class="math inline">\(U\)</span>), <span class="math inline">\(K\)</span> coefficients per line; the break date must be known. Eight quarters in 1.4: <span class="math inline">\((36 - 4)/2 \div 4/4 = 16 &gt; 6.94\)</span></td>
+<td><a href="./sergio/01-evidence/04-lucas.html#structural-break">1.4</a></td>
+</tr>
+<tr class="even">
 <td><strong>Ceteris paribus (holding fixed, controls)</strong></td>
 <td>In a regression with several regressors, each coefficient is the effect of its regressor with the others held fixed; the others act as controls, so a coefficient can’t be read without knowing what else is in the regression (Verbeek ch.&nbsp;3)</td>
 <td><a href="./sergio/01-evidence/03-granger.html#holding-fixed">1.3</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Confidence interval</strong></td>
 <td>The values of a coefficient that a t-test would not reject: <span class="math inline">\(\hat a_1 \pm (\text{critical value}) \times \text{se}\)</span>. Example: <span class="math inline">\(0.67 \pm 2.45 \times 0.136 = [0.33, 1.00]\)</span></td>
 <td><a href="./sergio/01-evidence/03-granger.html#t-test">1.3</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Control error</strong> <span class="math inline">\(v_t\)</span></td>
 <td>The part of money the central bank did not mean to set: it aims at its rule but misses by <span class="math inline">\(v_t\)</span> (Walsh ch.&nbsp;1, p.&nbsp;15). Under a rule built from a regression it moves output by <span class="math inline">\(a_0 v_t\)</span></td>
 <td><a href="./sergio/01-evidence/04-lucas.html#recipe">1.4</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Credibility, painless disinflation</strong></td>
+<td>Credibility: how far people believe the central bank’s announced target (in 1.4 a share <span class="math inline">\(c\)</span> from 0 to 1). If everyone believes it before wages and prices are set, expected inflation falls at once and inflation can fall without a slump</td>
+<td><a href="./sergio/01-evidence/04-lucas.html#credibility">1.4</a></td>
 </tr>
 <tr class="even">
 <td><strong>Correlation coefficient</strong> <span class="math inline">\(\rho\)</span></td>
@@ -546,19 +585,29 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/01-money-inflation.html#scatter">1.1</a></td>
 </tr>
 <tr class="odd">
+<td><strong>Diagonal matrix</strong></td>
+<td>A matrix with zeros everywhere off the diagonal (Chiang ch.&nbsp;4, p.&nbsp;69). <span class="math inline">\(\Sigma_e\)</span> is diagonal because the structural shocks are uncorrelated</td>
+<td><a href="./sergio/01-evidence/06-identification.html#sigma-e">1.6</a></td>
+</tr>
+<tr class="even">
 <td><strong>Difference equation</strong></td>
 <td>A rule giving this period’s value from last period’s, e.g.&nbsp;<span class="math inline">\(\pi_t = \pi_{t-1} + 2\)</span>; solved by iteration from a starting value: <span class="math inline">\(y_t = y_0 + 2t\)</span> (Chiang ch.&nbsp;17)</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#adaptive">1.2</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Endogenous / exogenous</strong></td>
 <td>Determined inside the model, its output (responds to other variables) / set from outside, its input. Money growth and inflation are both endogenous (Walsh)</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#exogenous">1.1</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Estimate, estimator, sampling distribution</strong></td>
 <td>The estimator is the rule (least squares); the estimate its result in one sample (<span class="math inline">\(\hat a_1\)</span>). Across possible histories the estimate varies: its spread is the sampling distribution</td>
 <td><a href="./sergio/01-evidence/03-granger.html#luck">1.3</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Exclusion restriction</strong></td>
+<td>An effect set to zero because of an argument from outside the data, e.g.&nbsp;<span class="math inline">\(\phi = 0\)</span> or <span class="math inline">\(\theta = 0\)</span> in <span class="math inline">\(B\)</span> (slide 23)</td>
+<td><a href="./sergio/01-evidence/06-identification.html#two-restrictions">1.6</a></td>
 </tr>
 <tr class="even">
 <td><strong>Expected inflation</strong> <span class="math inline">\(\pi^e\)</span></td>
@@ -571,14 +620,24 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/04-lucas.html#expectations">1.4</a></td>
 </tr>
 <tr class="even">
+<td><strong>Feedback</strong></td>
+<td>Each variable moves the other: the rate lowers output, and the bank (<span class="math inline">\(b_1 &gt; 0\)</span>) lowers the rate when output is low</td>
+<td><a href="./sergio/01-evidence/05-var.html#feedback">1.5</a></td>
+</tr>
+<tr class="odd">
 <td><strong>Filter (moving average, HP)</strong></td>
 <td>A rule that estimates a series’ trend from the data alone, removing short-run fluctuations. Centred moving average: <span class="math inline">\(\tilde\mu_t = (\mu_{t-1}+\mu_t+\mu_{t+1})/3\)</span>. HP filter: a trend that stays close to the data but bends little; a larger smoothing weight (Walsh: 16,000) removes more</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#moving-average">1.1</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Fisher equation, Fisher effect</strong></td>
 <td><span class="math inline">\(1 + i = (1+r)(1+\pi)\)</span>, so <span class="math inline">\(i \approx r + \pi\)</span>: the nominal rate equals the real rate plus (expected) inflation, <span class="math inline">\(i = r + \pi^e\)</span>. Fisher effect: permanent money growth raises inflation and so the nominal rate one-for-one, <span class="math inline">\(\Delta i = \Delta\mu\)</span> (with <span class="math inline">\(g\)</span> and <span class="math inline">\(r\)</span> fixed)</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#fisher-eq">1.2</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Forecast error variance decomposition</strong></td>
+<td>The share of the variance of a forecast error that comes from each structural shock: <span class="math inline">\(P_H = (\psi_0^2 + \dots + \psi_{H-1}^2)V\{e_x\}\)</span> over the total (Hansen ch.&nbsp;15, pp.&nbsp;529–531; slide 21). Counts policy <em>shocks</em> only, not the bank’s usual reaction</td>
+<td><a href="./sergio/01-evidence/06-identification.html#variance-decomposition">1.6</a></td>
 </tr>
 <tr class="even">
 <td><strong>Forecast, forecast error</strong></td>
@@ -601,19 +660,29 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/01-money-inflation.html#measuring">1.1</a></td>
 </tr>
 <tr class="even">
+<td><strong>Geometric series</strong></td>
+<td>A sum in which each term is the same number <span class="math inline">\(\theta\)</span> times the one before: <span class="math inline">\(1 + \theta + \theta^2 + \dots = 1/(1 - \theta)\)</span> if <span class="math inline">\(\lvert\theta\rvert &lt; 1\)</span>; no finite total otherwise (Mankiw ch.&nbsp;4, p.&nbsp;90, n.&nbsp;3)</td>
+<td><a href="./sergio/01-evidence/05-var.html#geometric">1.5</a></td>
+</tr>
+<tr class="odd">
 <td><strong>Granger causality</strong></td>
 <td><span class="math inline">\(X\)</span> Granger-causes <span class="math inline">\(Y\)</span> if lagged <span class="math inline">\(X\)</span> has marginal predictive content for <span class="math inline">\(Y\)</span>: it helps predict <span class="math inline">\(Y\)</span> beyond <span class="math inline">\(Y\)</span>’s own past (Walsh ch.&nbsp;1; Sims 1972). Test: some <span class="math inline">\(a_i \neq 0\)</span> in <span class="math inline">\(y_t = y_0 + \sum a_i m_{t-i} + \sum b_i y_{t-i} + \sum c_i z_{t-i} + e_t\)</span>. Not the same as causing: foresight, a third variable (an interest rate) or offsetting policy can mislead it (Verbeek ch.&nbsp;9)</td>
 <td><a href="./sergio/01-evidence/03-granger.html#granger-eq">1.3</a>, <a href="./sergio/01-evidence/03-granger.html#caution">1.3 §6</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Great Moderation</strong></td>
 <td>Roughly 1985–2007 in the US: much smaller ups and downs in output and inflation than before; the money–inflation link vanished (Walsh: ρ = −0.15 raw, −0.05 filtered)</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#sargent-surico">1.1</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Growth rate</strong></td>
 <td><span class="math inline">\((X_t - X_{t-1})/X_{t-1}\)</span> ≈ <span class="math inline">\(\Delta\ln X_t\)</span>; inflation <span class="math inline">\(\pi\)</span> (of <span class="math inline">\(P\)</span>), money growth <span class="math inline">\(\mu\)</span> (of <span class="math inline">\(M\)</span>), real growth <span class="math inline">\(g\)</span> (of <span class="math inline">\(Y\)</span>)</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html">1.1</a></td>
+</tr>
+<tr class="even">
+<td><strong>Identification</strong></td>
+<td>Finding the structural shocks (above all the policy shock) behind the surprises of a VAR. The data give the surprises <span class="math inline">\(\mathbf u = B\mathbf e\)</span>, not <span class="math inline">\(B\)</span>; an assumption from outside is needed (slides 21–23)</td>
+<td><a href="./sergio/01-evidence/06-identification.html#b-matrix">1.6</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Identity</strong></td>
@@ -626,19 +695,59 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/04-lucas.html#lucas">1.4</a></td>
 </tr>
 <tr class="odd">
+<td><strong>Impulse response function (IRF)</strong></td>
+<td>The path of a variable after one surprise, compared with the same economy without it: <span class="math inline">\(\partial y_{t+h}/\partial u_{xt}\)</span> for <span class="math inline">\(h = 0, 1, 2, \dots\)</span> (Verbeek ch.&nbsp;9, p.&nbsp;363). In a VAR with one lag: the entries of <span class="math inline">\(A_0^h\)</span></td>
+<td><a href="./sergio/01-evidence/05-var.html#one-surprise">1.5</a></td>
+</tr>
+<tr class="even">
+<td><strong>Innovation (VAR error)</strong> <span class="math inline">\(u_{yt}, u_{xt}\)</span></td>
+<td>The one-quarter-ahead forecast error of a VAR equation, <span class="math inline">\(u_{xt} = x_t - E_{t-1}x_t\)</span> (Walsh ch.&nbsp;1, p.&nbsp;17): a surprise, serially independent (slide 19). It can mix several causes, so it is not yet “the policy shock” (topic 1.6)</td>
+<td><a href="./sergio/01-evidence/05-var.html#surprises">1.5</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Identity matrix</strong> <span class="math inline">\(I\)</span></td>
+<td>Ones on the diagonal, zeros elsewhere: it plays the role of the number 1, <span class="math inline">\(I\mathbf z = \mathbf z\)</span> (Chiang ch.&nbsp;4, p.&nbsp;70)</td>
+<td><a href="./sergio/01-evidence/05-var.html#two-conventions">1.5</a></td>
+</tr>
+<tr class="even">
+<td><strong>Information criteria (AIC, BIC)</strong></td>
+<td>Misfit plus a price per coefficient: <span class="math inline">\(\ln\hat\sigma^2 + 2K/T\)</span> (AIC), <span class="math inline">\(\ln\hat\sigma^2 + K\ln T/T\)</span> (BIC, also SIC). Choose the lag length with the smallest value; BIC charges more (Verbeek ch.&nbsp;8, p.&nbsp;320)</td>
+<td><a href="./sergio/01-evidence/05-var.html#lag-length">1.5</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Inside lag, outside lag</strong></td>
+<td>Time from a shock to the policy action that answers it (noticing it, then deciding) / from the action to its influence on the economy (Mankiw ch.&nbsp;18, p.&nbsp;523). For monetary policy short / about six months: an argument for <span class="math inline">\(\theta = 0\)</span> rather than <span class="math inline">\(\phi = 0\)</span></td>
+<td><a href="./sergio/01-evidence/06-identification.html#believe">1.6</a></td>
+</tr>
+<tr class="even">
 <td><strong>Inside money, outside money</strong></td>
 <td>Outside money: liabilities of the central bank (currency, bank reserves: the base). Inside money: liabilities of the banking sector (deposits). King and Plosser: inside money is more correlated with US output (Walsh ch.&nbsp;1)</td>
 <td><a href="./sergio/01-evidence/03-granger.html#inside-outside">1.3</a></td>
 </tr>
+<tr class="odd">
+<td><strong>Inverse matrix</strong> <span class="math inline">\(B^{-1}\)</span></td>
+<td>The matrix that undoes <span class="math inline">\(B\)</span>: <span class="math inline">\(B^{-1}B = I\)</span> (Chiang ch.&nbsp;4, p.&nbsp;75), so <span class="math inline">\(\mathbf u = B\mathbf e\)</span> gives <span class="math inline">\(\mathbf e = B^{-1}\mathbf u\)</span></td>
+<td><a href="./sergio/01-evidence/06-identification.html#undo">1.6</a></td>
+</tr>
 <tr class="even">
+<td><strong>Inverse of a lag polynomial</strong> <span class="math inline">\((1 - \theta L)^{-1}\)</span></td>
+<td>What undoes <span class="math inline">\(1 - \theta L\)</span>: <span class="math inline">\(1 + \theta L + \theta^2L^2 + \dots\)</span>, allowed if <span class="math inline">\(\lvert\theta\rvert &lt; 1\)</span> (Verbeek ch.&nbsp;8, p.&nbsp;295)</td>
+<td><a href="./sergio/01-evidence/05-var.html#invert">1.5</a></td>
+</tr>
+<tr class="odd">
 <td><strong>Labour force, unemployment rate</strong> <span class="math inline">\(u\)</span></td>
 <td>Labour force = employed + unemployed (without a job and looking for one); <span class="math inline">\(u\)</span> = unemployed / labour force × 100</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#okun">1.2</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Lag, lead</strong> <span class="math inline">\(m_{t-k}\)</span>, <span class="math inline">\(m_{t+k}\)</span></td>
 <td>Time subscripts: <span class="math inline">\(m_t\)</span> is the value in period <span class="math inline">\(t\)</span>; <span class="math inline">\(m_{t-k}\)</span> the value <span class="math inline">\(k\)</span> periods earlier (its <span class="math inline">\(k\)</span>-th lag: in a table, the column shifted down <span class="math inline">\(k\)</span> rows), <span class="math inline">\(m_{t+k}\)</span> <span class="math inline">\(k\)</span> periods later (a lead) (Chiang ch.&nbsp;17)</td>
 <td><a href="./sergio/01-evidence/03-granger.html#notation">1.3</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Lag operator, lag polynomial</strong> <span class="math inline">\(L\)</span>, <span class="math inline">\(A(L)\)</span></td>
+<td><span class="math inline">\(L\,y_t = y_{t-1}\)</span>, <span class="math inline">\(L^2y_t = y_{t-2}\)</span> (Verbeek ch.&nbsp;8, p.&nbsp;295). A polynomial such as <span class="math inline">\(0.5 + 0.2L\)</span> makes a weighted sum of today’s and earlier values. Slide 19: <span class="math inline">\(A(L) = A_0 + A_1L + \dots\)</span> with matrices, applied to <span class="math inline">\(\mathbf z_{t-1}\)</span>, so <span class="math inline">\(A_0\)</span> is lag one</td>
+<td><a href="./sergio/01-evidence/05-var.html#lag-operator">1.5</a></td>
 </tr>
 <tr class="even">
 <td><strong>Leading indicator</strong></td>
@@ -671,24 +780,34 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/01-money-inflation.html#logs">1.1</a></td>
 </tr>
 <tr class="even">
+<td><strong>Lucas critique</strong></td>
+<td>Lucas (1976): the coefficients of estimated macroeconomic relationships depend on the policy in force, because expectations do, so they are “unlikely to be invariant to changes in policy regimes” (Walsh ch.&nbsp;1, p.&nbsp;16) and can misjudge a new policy. Example: in world L, <span class="math inline">\(c_2 = d_2 - d_0\pi_2\)</span> moves 2 → 0 when the rule’s <span class="math inline">\(\pi_2\)</span> moves −1 → 0; a Phillips curve fitted with a fixed core <span class="math inline">\(\bar\pi\)</span> shifts when expected inflation changes (slides 16–17)</td>
+<td><a href="./sergio/01-evidence/04-lucas.html#lucas-critique">1.4</a></td>
+</tr>
+<tr class="odd">
 <td><strong>Long and variable lags (inside, outside lag)</strong></td>
 <td>Policy affects the economy with a delay whose length is hard to predict. Inside lag: shock → policy action (short for a central bank); outside lag: action → effect (monetary policy: about six months) (Mankiw ch.&nbsp;18). Variable lags make a lead–lag peak lower and flatter</td>
 <td><a href="./sergio/01-evidence/03-granger.html#friedman-schwartz">1.3</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Long-run Phillips curve</strong></td>
 <td>The vertical line at <span class="math inline">\(x = 0\)</span> (<span class="math inline">\(u = u^n\)</span>): with correct expectations (<span class="math inline">\(\pi^e = \pi\)</span>) the Phillips curve gives <span class="math inline">\(x = 0\)</span> at every inflation rate. Slide 9 draws it as a vertical AS at growth <span class="math inline">\(g\)</span></td>
 <td><a href="./sergio/01-evidence/02-money-output.html#vertical-curve">1.2</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>M1, M2</strong></td>
 <td>Monetary aggregates: M1 = currency + checking deposits; M2 adds savings, small time deposits, retail money funds</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html">1.1</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Marginal product of labour (MPL), real wage</strong> <span class="math inline">\(W/P\)</span></td>
 <td>MPL: extra output from one more unit of labour; <span class="math inline">\(W/P\)</span>: the wage in goods ($20/$2 = 10 loaves). A competitive firm hires until MPL <span class="math inline">\(= W/P\)</span>, so the MPL schedule is the labour demand curve (Mankiw ch.&nbsp;3)</td>
 <td><a href="./sergio/01-evidence/04-lucas.html#wages">1.4</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Matrix, vector</strong></td>
+<td>A rectangular table of numbers; a vector is a single column (or row). Row times column: multiply pair by pair, then add (Chiang ch.&nbsp;4, pp.&nbsp;49–54). In a VAR: row = which variable is explained, column = whose past explains it</td>
+<td><a href="./sergio/01-evidence/05-var.html#matrix-basics">1.5</a></td>
 </tr>
 <tr class="even">
 <td><strong>Mean (average)</strong> <span class="math inline">\(\bar x\)</span></td>
@@ -721,29 +840,39 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/03-granger.html#friedman-schwartz">1.3</a></td>
 </tr>
 <tr class="even">
+<td><strong>Moving average form (of an AR or a VAR)</strong></td>
+<td>The value today written as a sum of all past surprises, weighted by age: <span class="math inline">\(y_t = u_t + \theta u_{t-1} + \theta^2 u_{t-2} + \dots\)</span>; for a VAR <span class="math inline">\(\mathbf z_t = \mathbf u_t + A_0\mathbf u_{t-1} + A_0^2\mathbf u_{t-2} + \dots\)</span>, so the weights are the impulse responses (Verbeek ch.&nbsp;9, p.&nbsp;363). Not the same as a moving average <em>filter</em> (1.1)</td>
+<td><a href="./sergio/01-evidence/05-var.html#ma-form">1.5</a></td>
+</tr>
+<tr class="odd">
 <td><strong>NAIRU</strong></td>
 <td>Non-accelerating inflation rate of unemployment: the natural rate <span class="math inline">\(u^n\)</span> seen through <span class="math inline">\(\pi_t = \pi_{t-1} - b(u_t - u^n)\)</span>; at <span class="math inline">\(u^n\)</span> (gap 0) inflation neither speeds up nor slows down</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#adaptive">1.2</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Natural output</strong> <span class="math inline">\(\bar Y\)</span></td>
 <td>Output with flexible prices and wages (also potential, full-employment or flexible-price output); set by capital, labour and technology, not money; unemployment is at its natural rate</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#gap">1.2</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Nominal and real interest rate (ex ante, ex post)</strong></td>
 <td>Nominal <span class="math inline">\(i\)</span>: return in money; real <span class="math inline">\(r\)</span>: return in goods, <span class="math inline">\(r \approx i - \pi\)</span>. Ex ante real rate <span class="math inline">\(i - \pi^e\)</span> (expected when the loan is made); ex post <span class="math inline">\(i - \pi\)</span> (actually earned)</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#fisher-eq">1.2</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Normal distribution</strong></td>
 <td>The symmetric bell <span class="math inline">\(N(\mu, \sigma^2)\)</span>, mean <span class="math inline">\(\mu\)</span>, standard deviation <span class="math inline">\(\sigma\)</span>; 95% of it lies within <span class="math inline">\(\pm 1.96\sigma\)</span> of the mean</td>
 <td><a href="./sergio/01-evidence/03-granger.html#std-error">1.3</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Normal equations</strong></td>
 <td>The first-order conditions of least squares: one linear equation per coefficient, built from sums of products of the data (Verbeek ch.&nbsp;2). Two regressors: <span class="math inline">\(S_y = b_1 S_{yy} + a_1 S_{ym}\)</span>, <span class="math inline">\(S_m = b_1 S_{ym} + a_1 S_{mm}\)</span></td>
 <td><a href="./sergio/01-evidence/03-granger.html#two-regressors">1.3</a></td>
+</tr>
+<tr class="even">
+<td><strong>Not identified</strong></td>
+<td>A model whose unknowns cannot be pinned down by the data, however many there are: several sets of values fit exactly. A VAR gives three numbers (<span class="math inline">\(\Sigma_u\)</span>) for four unknowns (<span class="math inline">\(\phi\)</span>, <span class="math inline">\(\theta\)</span>, <span class="math inline">\(V\{e_y\}\)</span>, <span class="math inline">\(V\{e_x\}\)</span>); an identifying restriction from outside is needed (slides 22–23)</td>
+<td><a href="./sergio/01-evidence/06-identification.html#count">1.6</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Null hypothesis</strong></td>
@@ -766,29 +895,49 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/03-granger.html#third-variable">1.3</a></td>
 </tr>
 <tr class="odd">
+<td><strong>Ordering, recursive VAR, Cholesky decomposition</strong></td>
+<td>Within the period a variable is moved by its own shock and those of the variables before it, never by those after it (Hansen ch.&nbsp;15, pp.&nbsp;527–528). Output before the rate: <span class="math inline">\(\theta = 0\)</span>; the rate before output: <span class="math inline">\(\phi = 0\)</span></td>
+<td><a href="./sergio/01-evidence/06-identification.html#ordering">1.6</a></td>
+</tr>
+<tr class="even">
 <td><strong>Output gap</strong> <span class="math inline">\(x_t\)</span></td>
 <td><span class="math inline">\(100(\ln Y_t - \ln \bar Y_t)\)</span>: how far output is above natural output, in log points ≈ percent; positive in a boom, negative in a slump</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#gap">1.2</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Partial derivative</strong> <span class="math inline">\(\partial f/\partial x\)</span></td>
 <td>The derivative of a function of several variables with respect to one of them, the others held constant (Chiang ch.&nbsp;7); at the lowest point of a bowl all partial derivatives are 0</td>
 <td><a href="./sergio/01-evidence/03-granger.html#two-regressors">1.3</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Percentage point</strong></td>
 <td>The difference between two rates: 4% → 5% is +1 percentage point, a 25% rise in the rate</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#measuring">1.1</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Phillips curve</strong></td>
 <td><span class="math inline">\(\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t\)</span> (slide 16), or with unemployment <span class="math inline">\(\pi_t = \pi^e_t - b(u_t - u^n) + \varepsilon^s_t\)</span>, <span class="math inline">\(b = 2\lambda\)</span>. Short run: demand moves the economy along it; <span class="math inline">\(\pi^e\)</span> and <span class="math inline">\(\varepsilon^s\)</span> shift it. Phillips (1958): UK wage inflation vs unemployment</td>
 <td><a href="./sergio/01-evidence/02-money-output.html#phillips">1.2</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Policy instrument (interest-rate target)</strong></td>
 <td>The variable a central bank sets directly; the Fed sets a target for the federal funds rate and changes the base to hit it (Mankiw ch.&nbsp;12). Money is then endogenous: <span class="math inline">\(M = kY\)</span> follows output</td>
 <td><a href="./sergio/01-evidence/03-granger.html#rate-target">1.3</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Policy irrelevance hypothesis</strong></td>
+<td>The claim that anticipated (systematic) monetary policy has no effect on output; only surprises do</td>
+<td><a href="./sergio/01-evidence/04-lucas.html#policy-matters">1.4</a></td>
+</tr>
+<tr class="even">
+<td><strong>Policy rate</strong> <span class="math inline">\(x_t\)</span></td>
+<td>The short-term interest rate the central bank sets (US: federal funds rate); in topic 1.5 measured in percentage points from its normal level</td>
+<td><a href="./sergio/01-evidence/05-var.html#why-two">1.5</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Policy regime</strong></td>
+<td>The policy rule in force over a stretch of time (its <span class="math inline">\(\pi_1, \pi_2\)</span>, or how much inflation the central bank allows). A regime change is a change of rule; slide 17: check for structural breaks around it</td>
+<td><a href="./sergio/01-evidence/04-lucas.html#coefs-move">1.4</a></td>
 </tr>
 <tr class="even">
 <td><strong>Policy rule (feedback rule)</strong></td>
@@ -841,6 +990,16 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/03-granger.html#reverse">1.3</a></td>
 </tr>
 <tr class="even">
+<td><strong>Sacrifice ratio</strong></td>
+<td>The % of one year’s real GDP lost for each percentage point by which inflation falls. US 1981–85: <span class="math inline">\(19.0/6.7 \approx 2.8\)</span></td>
+<td><a href="./sergio/01-evidence/04-lucas.html#sacrifice">1.4</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Same-quarter reactions</strong> <span class="math inline">\(\phi\)</span>, <span class="math inline">\(\theta\)</span></td>
+<td>In <span class="math inline">\(u_{yt} = e_{yt} + \theta e_{xt}\)</span>, <span class="math inline">\(u_{xt} = \phi e_{yt} + e_{xt}\)</span> (slide 21): <span class="math inline">\(\phi\)</span> is the bank’s answer to an output shock within the quarter, <span class="math inline">\(\theta\)</span> the effect of a policy shock on output within the quarter. The rate’s surprise is the policy shock only if <span class="math inline">\(\phi = 0\)</span></td>
+<td><a href="./sergio/01-evidence/06-identification.html#mix">1.6</a></td>
+</tr>
+<tr class="even">
 <td><strong>Scatter plot</strong></td>
 <td>One dot per observation, one variable across and the other up</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#scatter">1.1</a></td>
@@ -856,6 +1015,16 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/03-granger.html#size-power">1.3</a></td>
 </tr>
 <tr class="odd">
+<td><strong>Stable VAR</strong></td>
+<td>A VAR whose impulse responses all die out: every characteristic root is smaller than 1 in absolute value (Chiang ch.&nbsp;18, p.&nbsp;575)</td>
+<td><a href="./sergio/01-evidence/05-var.html#stability">1.5</a></td>
+</tr>
+<tr class="even">
+<td><strong>Stagflation</strong></td>
+<td>High inflation together with high unemployment (low output), as in the US in 1975</td>
+<td><a href="./sergio/01-evidence/04-lucas.html#stagflation">1.4</a></td>
+</tr>
+<tr class="odd">
 <td><strong>Standard deviation, variance</strong></td>
 <td>Variance <span class="math inline">\(s_x^2 = \frac{1}{N-1}\sum(x_i-\bar x)^2\)</span>; standard deviation <span class="math inline">\(s_x = \sqrt{s_x^2}\)</span>, the typical size of a deviation, in the units of <span class="math inline">\(x\)</span>. For a random variable <span class="math inline">\(V\{Y\} = E[(Y - \mu)^2]\)</span>; a central bank stabilising output minimises the average squared miss <span class="math inline">\(E[(y_t - y_0)^2]\)</span> (<a href="./sergio/01-evidence/04-lucas.html#variance-goal">1.4 §3.1</a>)</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#rho">1.1</a></td>
@@ -864,6 +1033,16 @@ window.Quarto = {
 <td><strong>Standard error</strong></td>
 <td>The estimated standard deviation of an estimate across samples; for money’s coefficient <span class="math inline">\(\text{se}(\hat a_1) = s/\sqrt{(1 - r^2) S_{mm}}\)</span>, with <span class="math inline">\(s^2 = \text{SSE}_U/(n - K)\)</span></td>
 <td><a href="./sergio/01-evidence/03-granger.html#std-error">1.3</a></td>
+</tr>
+<tr class="odd">
+<td><strong>Structural parameter, micro-foundations</strong></td>
+<td>A structural parameter describes technology, preferences or a fixed feature of price setting, and does not change when policy changes (slide 17): world L’s <span class="math inline">\(d_0, d_1, d_2\)</span>, the Phillips slope <span class="math inline">\(\lambda\)</span>. Micro-founded equations are derived from the choices of households and firms (Chugh ch.&nbsp;10). Contrast the fixed core <span class="math inline">\(\bar\pi\)</span> or the regression’s <span class="math inline">\(a_1 = -d_0\pi_1\)</span>, which move with the rule</td>
+<td><a href="./sergio/01-evidence/04-lucas.html#structural">1.4</a></td>
+</tr>
+<tr class="even">
+<td><strong>Structural shock</strong> <span class="math inline">\(e_{yt}, e_{xt}\)</span></td>
+<td>A cause with economic meaning: the output shock <span class="math inline">\(e_y\)</span>, the policy shock <span class="math inline">\(e_x\)</span>. The two are independent and not observed; the VAR shows only their mixtures <span class="math inline">\(u\)</span> (slide 21; Walsh ch.&nbsp;1, p.&nbsp;17)</td>
+<td><a href="./sergio/01-evidence/06-identification.html#structural">1.6</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Sticky prices</strong></td>
@@ -906,19 +1085,34 @@ window.Quarto = {
 <td><a href="./sergio/01-evidence/03-granger.html#thermostat">1.3</a></td>
 </tr>
 <tr class="odd">
+<td><strong>Transpose</strong> <span class="math inline">\(B'\)</span></td>
+<td>The matrix with rows and columns interchanged (Chiang ch.&nbsp;4, p.&nbsp;73); <span class="math inline">\((AB)' = B'A'\)</span></td>
+<td><a href="./sergio/01-evidence/06-identification.html#sigma-line">1.6</a></td>
+</tr>
+<tr class="even">
 <td><strong>Trend and cycle</strong></td>
 <td>A series pictured as a smooth long-run path (trend) plus short-run ups and downs (cycle); a filter estimates the trend</td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#moving-average">1.1</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Unanticipated policy, money surprise</strong> <span class="math inline">\(v_t\)</span></td>
 <td>Money minus what people expected: <span class="math inline">\(v_t = m_t - E_{t-1}m_t\)</span> (slide 14). In Lucas’s view only this part moves output: ↑M ⇒ ↑P ⇒ ↓W/P ⇒ ↑L ⇒ ↑Y</td>
 <td><a href="./sergio/01-evidence/04-lucas.html#rule">1.4</a></td>
+</tr>
+<tr class="even">
+<td><strong>Variance–covariance matrix</strong> <span class="math inline">\(\Sigma_u\)</span>, <span class="math inline">\(\Sigma_e\)</span></td>
+<td>A square table with the variances on the diagonal and the covariances off it (Verbeek App. B, p.&nbsp;462). <span class="math inline">\(\Sigma_u = B\,\Sigma_e\,B'\)</span> (slide 22)</td>
+<td><a href="./sergio/01-evidence/06-identification.html#sigma-u">1.6</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Velocity</strong> <span class="math inline">\(V\)</span></td>
 <td>Times each unit of money is spent per period; defined as <span class="math inline">\(V \equiv PY/M\)</span> (income velocity); <span class="math inline">\(V = 1/k\)</span></td>
 <td><a href="./sergio/01-evidence/01-money-inflation.html#quantity-equation">1.1</a></td>
+</tr>
+<tr class="even">
+<td><strong>Vector autoregression (VAR)</strong></td>
+<td>A system in which each variable is explained by last periods’ values of all the variables: <span class="math inline">\(y_t = a_0 + a_1y_{t-1} + a_2x_{t-1} + u_{yt}\)</span>, <span class="math inline">\(x_t = b_0 + b_1y_{t-1} + b_2x_{t-1} + u_{xt}\)</span> (slide 20). Estimated by least squares, one equation at a time (Verbeek ch.&nbsp;9, p.&nbsp;362)</td>
+<td><a href="./sergio/01-evidence/05-var.html#equations">1.5</a></td>
 </tr>
 </tbody>
 </table>

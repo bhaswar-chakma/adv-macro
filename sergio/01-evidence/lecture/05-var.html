@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Lecture 1.5: The vector autoregression (VAR) – Advanced Macro, Step by Step</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-4c16e6a7dd9201d93b95fe55a277f674.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-50d75e338fd5d51a47faf70395acf37d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed fullcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Advanced Macro, Step by Step</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../formulas.html"> 
+<span class="menu-text">Formula sheet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Lecture 1.5: The vector autoregression (VAR)</li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Advanced Macro, Step by Step</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 1: Empirical evidence</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/01-money-inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Money and inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/02-money-output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Money, output and the Phillips curve</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/03-granger.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.3 Timing and Granger causality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/04-lucas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.4 Anticipated policy and the Lucas critique</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/05-var.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.5 The vector autoregression (VAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/06-identification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Identification</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 2: New Keynesian model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../index.html#roadmap" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Coming next</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 1.5: The vector autoregression (VAR)</h1>
+<p class="subtitle lead">The narrated clips of topic 1.5, in order. Then do the lab, then read the note.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Each clip explains one section of <a href="../../../sergio/01-evidence/05-var.html">note 1.5</a> step by step, with its own illustrative numbers. Captions are on screen, so the clips also work muted. Next: <a href="../../../sergio/01-evidence/lab/05-var.html">Lab 1.5</a>.</p>
+<section id="two-equations-one-system" class="level2">
+<h2 class="anchored" data-anchor-id="two-equations-one-system">1. Two equations, one system</h2>
+<p>Note sections: <a href="../../../sergio/01-evidence/05-var.html#why-two">2.1 Why one equation is not enough</a>, <a href="../../../sergio/01-evidence/05-var.html#equations">2.2 The two equations</a>, <a href="../../../sergio/01-evidence/05-var.html#forward">2.3 Run it forward</a>, <a href="../../../sergio/01-evidence/05-var.html#surprises">2.4 The errors are surprises</a>, <a href="../../../sergio/01-evidence/05-var.html#serial">2.5 What makes u a surprise</a>, <a href="../../../sergio/01-evidence/05-var.html#estimate">2.6 Estimating a VAR</a> and <a href="../../../sergio/01-evidence/05-var.html#granger-both">2.7 Granger causality, both ways</a>. Output and the policy rate move each other, so each gets an equation; eight quarters show why the two form one system, what the errors mean, and where the coefficients come from. 3:54.</p>
+<video controls="" playsinline="" preload="metadata" poster="../../../media/t15-system-poster.jpg" src="../../../media/t15-system.mp4">
+Your browser cannot play this video. Narrated clip (3:54), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank raises its rate and output falls; output falls and the bank cuts its rate. Each one moves the other. How do you measure what policy does, when policy itself reacts? (2) Eight quarters, measured from normal (output in %, the policy rate in points): output y₀ to y₈ = −2, 0, 0, 1, 1, 0, −1, −1, −2; the rate x₀ to x₈ = −2, −1, −2, −1, 1, 1, 2, 2, 2. Output climbs from the slump to +1; in quarter 4 the rate jumps above normal and output slides back to −2. (3) Slide 20’s output equation: yₜ = a₀ + a₁yₜ₋₁ + a₂xₜ₋₁ + u_yt: a constant, output’s own past, the rate’s past, and an error, whatever the two pasts did not predict. (4) The rate gets its own equation with the same two pasts: xₜ = b₀ + b₁yₜ₋₁ + b₂xₜ₋₁ + u_xt. All the a’s belong to output, all the b’s to the rate. (5) With numbers, measured from normal so the constants are 0: yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ + u_yt and xₜ = 0yₜ₋₁ + 0.8xₜ₋₁ + u_xt. This bank ignores output. (6) Tempting: “I only need the output equation.” From quarter 4 (output 1, rate 1), one quarter ahead: 0.5 × 1 − 0.5 × 1 = 0. One quarter further you need next quarter’s rate, and the output equation doesn’t have it. (7) The rate equation does: 0.8 × 1 = 0.8. Feed it back in: 0.5 × 0 − 0.5 × 0.8 = −0.4. That is why the two equations form one system. (8) Compare forecasts with what happened. Quarter 4, the rate: forecast 0.8 × (−1) = −0.8, actual 1, so the error is u = 1 − (−0.8) = 1.8: a surprise. (9) Pause and predict: before quarter 6 output was 0 and the rate 1. What output does the equation forecast? (10) 0.5 × 0 − 0.5 × 1 = −0.5. Output came in at −1, so the surprise is −0.5. In every quarter 1 to 8: u_y = 0, −0.5, 0, 0, 0, −0.5, 0.5, −0.5 and u_x = 0.6, −1.2, 0.6, 1.8, 0.2, 1.2, 0.4, 0.4. One surprise should say nothing about the next: serially independent (slide 19). (11) The coefficients come from least squares, one equation at a time. Output times the rate’s past adds up to −10, the squares of the rate’s past to 20: a₂ = −10/20 = −0.5. The other three follow the same recipe, the sum of products over the sum of squares: a₁ = Σyₜyₜ₋₁/Σyₜ₋₁² = 4/8 = 0.5, b₁ = Σxₜyₜ₋₁/Σyₜ₋₁² = 0/8 = 0, b₂ = Σxₜxₜ₋₁/Σxₜ₋₁² = 16/20 = 0.8 (the two pasts do not overlap in this table, so each coefficient is a simple slope). (12) Granger, both ways. Rate → output: without the rate’s past the sum of squared errors (SSE) grows from 1 to 6. With 8 quarters and 2 coefficients, n − K = 6, so F = ((6 − 1)/1)/(1/6) = 30, far above the 5% critical value 5.99. Output → rate: nothing changes, the squared surprises of the rate add up to 7.2 both times, F = 0. (13) The answer to the puzzle: give both variables an equation and look at the surprises, the moves that the past does not explain. Next: the whole system in one line.
+</video>
+</section>
+<section id="the-whole-system-in-one-line" class="level2">
+<h2 class="anchored" data-anchor-id="the-whole-system-in-one-line">2. The whole system in one line</h2>
+<p>Note sections: <a href="../../../sergio/01-evidence/05-var.html#matrix-basics">3.1 Row times column</a>, <a href="../../../sergio/01-evidence/05-var.html#var-matrix">3.2 The VAR as a matrix equation</a>, <a href="../../../sergio/01-evidence/05-var.html#lag-operator">3.3 The lag operator</a>, <a href="../../../sergio/01-evidence/05-var.html#matrix-polynomial">3.4 Slide 19 decoded</a>, <a href="../../../sergio/01-evidence/05-var.html#two-lags">3.5 Two lags with numbers</a>, <a href="../../../sergio/01-evidence/05-var.html#count">3.7 Counting coefficients</a> and <a href="../../../sergio/01-evidence/05-var.html#lag-length">3.8 How many lags?</a>. Two tools, matrices and the lag operator, pack both equations and any number of lags into slide 19’s line; then what extra lags cost. (Section <a href="../../../sergio/01-evidence/05-var.html#two-conventions">3.6</a>, the books’ version, and <a href="../../../sergio/01-evidence/05-var.html#aic-bic">3.9</a>, AIC against BIC on longer data, are only in the note and the lab.) 4:10.</p>
+<video controls="" playsinline="" preload="metadata" poster="../../../media/t15-matrix-poster.jpg" src="../../../media/t15-matrix.mp4">
+Your browser cannot play this video. Narrated clip (4:10), illustrative numbers. Transcript, step by step: (1) Puzzle: slide 19 writes the VAR in one line, the column (yₜ, xₜ) = A(L) times the column (yₜ₋₁, xₜ₋₁) plus the errors. It holds two equations and any number of lags. How does that fit? Two tools: the matrix and the lag operator L. (2) Row times column. Bread costs 1, coffee 3. Ana buys 2 breads and 1 coffee: 2 × 1 + 1 × 3 = 5. (3) Ben buys no bread and 2 coffees. His list goes under Ana’s, and the table of numbers is a matrix with rows (2, 1) and (0, 2). His bill: 0 × 1 + 2 × 3 = 6. Each row gives one answer. (4) The VAR yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ + u_yt and xₜ = 0yₜ₋₁ + 0.8xₜ₋₁ + u_xt, measured from normal, so without constants: each equation is a row times a column. The four numbers go into a matrix with rows (0.5, −0.5) and (0, 0.8), and the errors into a column. (5) The row says which variable is explained (top: output, bottom: the rate); the column says whose past explains it (left: output, right: the rate). Top right, −0.5, is the rate’s effect on output; the 0 says that this bank ignores output. (6) After a quarter with output 1 and rate 1: top row 0.5 − 0.5 = 0, bottom row 0 + 0.8 = 0.8. One multiplication, both forecasts. (7) Pause and predict: last quarter output was 1 and the rate −1. What does the VAR forecast? (8) Top row 0.5 + 0.5 = 1, because minus times minus is plus. Bottom row 0 − 0.8 = −0.8. (9) The lag operator: L xₜ = xₜ₋₁, the value one quarter earlier. The whole column slides down one row (x₁ to x₅ = −1, −2, −1, 1, 1; L x = −2, −1, −2, −1, 1). L is an instruction, not a number; L² xₜ = xₜ₋₂. (10) 0.5xₜ + 0.2xₜ₋₁ = (0.5 + 0.2L)xₜ, a lag polynomial. In quarter 4: 0.5 × 1 + 0.2 × (−1) = 0.3. (11) With two lags, zₜ = A₀zₜ₋₁ + A₁zₜ₋₂ + uₜ, where z is the column (y, x). Since zₜ₋₂ = L zₜ₋₁, this is (A₀ + A₁L)zₜ₋₁ + uₜ = A(L)zₜ₋₁ + uₜ, slide 19’s line. A₀ belongs to lag one, A₁ to lag two. (12) With numbers: last quarter (1, 1), lag one gives (0, 0.8). The quarter before (1, −1), and A₁ with rows (0.2, −0.2) and (0.1, 0) gives (0.4, 0.1). Sum: output 0.4, rate 0.9. (13) The price: k variables and p lags take k(1 + kp) coefficients. Two variables and one lag: 6; two and four: 18; three and four: 39; six and four: 150. (14) How many lags? The misfit ln σ̂² never rises with more lags, so information criteria add a price per coefficient, and you take the smallest total. With T = 100 quarters and 1 to 4 lags: AIC = 0.060, 0.027, 0.057, 0.086 picks two lags; BIC = 0.138, 0.158, 0.239, 0.320 charges more and picks one. (15) Slide 19 decoded: today’s economy is what the past predicts, through A(L) = A₀ + A₁L + A₂L² + …, plus the surprises. Now you can read slide 19’s line. Next: one surprise, followed quarter by quarter.
+</video>
+</section>
+<section id="one-surprise-followed-quarter-by-quarter" class="level2">
+<h2 class="anchored" data-anchor-id="one-surprise-followed-quarter-by-quarter">3. One surprise, followed quarter by quarter</h2>
+<p>Note sections: <a href="../../../sergio/01-evidence/05-var.html#one-surprise">4.1 One surprise, then silence</a>, <a href="../../../sergio/01-evidence/05-var.html#difference">4.2 The difference of two histories</a>, <a href="../../../sergio/01-evidence/05-var.html#hump">4.3 Why there is a hump</a>, <a href="../../../sergio/01-evidence/05-var.html#powers">4.5 Powers of A₀</a>, <a href="../../../sergio/01-evidence/05-var.html#stability">4.6 Does it die out?</a> and <a href="../../../sergio/01-evidence/05-var.html#feedback">4.7 When the bank reacts</a>. One surprise in the policy rate runs through the system: the impulse response, why it is hump-shaped, and what changes when the bank reacts. (How to read the charts, <a href="../../../sergio/01-evidence/05-var.html#read-irf">4.4</a>, and the stability test with feedback, <a href="../../../sergio/01-evidence/05-var.html#stability-feedback">4.8</a> and <a href="../../../sergio/01-evidence/05-var.html#waves">4.9</a>, are only in the note and the lab. <a href="../../../sergio/01-evidence/05-var.html#build-irf">4.10</a>, build your own VAR, is only in the note.) 3:54.</p>
+<video controls="" playsinline="" preload="metadata" poster="../../../media/t15-irf-poster.jpg" src="../../../media/t15-irf.mp4">
+Your browser cannot play this video. Narrated clip (3:54), illustrative numbers. Transcript, step by step: (1) Puzzle: everything is normal, then the central bank raises its rate by 1 point, one surprise, and the rate drifts back. When is output at its lowest? Right away, when the rate is highest? (2) The VAR without errors: yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ and xₜ = 0.8xₜ₋₁. Quarter 0: the rate is 1, output 0, because output only looks at last quarter’s rate. (3) Quarter 1: output 0.5 × 0 − 0.5 × 1 = −0.5, the rate 0.8. (4) Pause and predict: last quarter output was −0.5 and the rate 0.8. What is output in quarter 2? (5) −0.25 − 0.4 = −0.65: lower than before, although the rate (now 0.64) is already falling. (6) Quarter 3: output −0.645, the rate 0.512, and from there output climbs back. The surprise is the impulse, the whole path is the response: a hump with its bottom in quarter 2. (7) Why? The change in output is recovery (−0.5 times last quarter’s output) plus drag (−0.5 times last quarter’s rate). Quarter 1: 0 − 0.5 = −0.5. Quarter 2: 0.25 − 0.4 = −0.15. Quarter 3: 0.325 − 0.32 = +0.005, recovery wins. Quarter 4: 0.3225 − 0.256 = +0.0665. (8) If the rate were back at normal after one quarter, output would go 0, −0.5, −0.25, −0.125: no new drag, no hump. (9) Real quarters are full of surprises, so is this useless? No.&nbsp;Rerun quarters 4 to 7 of the earlier table with the rate’s surprise in quarter 4 at 0.8 instead of 1.8 and every other surprise the same. Actual output: 1, 0, −1, −1. Rerun: 1, 0.5, −0.35, −0.355. Difference: 0, −0.5, −0.65, −0.645, our path again. The other surprises cancel. (10) With matrices: z₁ = A₀z₀ and z₂ = A₀A₀z₀. A₀ has the rows (0.5, −0.5) and (0, 0.8); A₀ times A₀ has the rows (0.25, −0.65) and (0, 0.64). Top right: 0.5 × (−0.5) − 0.5 × 0.8 = −0.65. The right column is quarter 2. Column: whose surprise. Row: who responds. (11) Does it die out? The rate shrinks to 80% each quarter (1, 0.8, 0.64, 0.512), and output keeps only half. If the rate grew by 10% each quarter (1, 1.1, 1.21, 1.331), output would fall further and further: that VAR explodes. Fading needs numbers below 1 in size. (12) Let the bank react: xₜ = 0.4yₜ₋₁ + 0.8xₜ₋₁. In quarter 2 the rate is 0.4 × (−0.5) + 0.8 × 0.8 = 0.44 instead of 0.64. Output recovers sooner, −0.545 in quarter 3, and overshoots a little, +0.08 in quarter 6. That is feedback. (13) The answer: output is lowest two quarters after the surprise in this example, because new drag arrives before the old damage has healed. Now you can read an impulse response. Next: all past surprises added up.
+</video>
+</section>
+<section id="output-as-a-sum-of-past-surprises" class="level2">
+<h2 class="anchored" data-anchor-id="output-as-a-sum-of-past-surprises">4. Output as a sum of past surprises</h2>
+<p>Note sections: <a href="../../../sergio/01-evidence/05-var.html#unroll">5.1 Unroll it</a>, <a href="../../../sergio/01-evidence/05-var.html#geometric">5.2 The geometric series</a>, <a href="../../../sergio/01-evidence/05-var.html#invert">5.3 Dividing by 1 − θL</a>, <a href="../../../sergio/01-evidence/05-var.html#walsh-example">5.4 Walsh’s example</a>, <a href="../../../sergio/01-evidence/05-var.html#ma-form">5.5 The weights are the impulse response</a>, <a href="../../../sergio/01-evidence/05-var.html#decomposition">5.6 The slump of quarter 8</a> and <a href="../../../sergio/01-evidence/05-var.html#only-surprises">6.2 “So only surprises matter”?</a>. Every quarter is the sum of all past surprises, each with a weight for its age; what that explains, and the trap in it. (What a VAR can tell, <a href="../../../sergio/01-evidence/05-var.html#can-tell">6.1</a>, Walsh’s equation 1.7, <a href="../../../sergio/01-evidence/05-var.html#walsh17">6.3</a> and <a href="../../../sergio/01-evidence/05-var.html#giveaway">6.4</a>, and whether a rate surprise is a policy decision, <a href="../../../sergio/01-evidence/05-var.html#is-it-policy">6.5</a>, are only in the note and the lab; splitting any quarter, <a href="../../../sergio/01-evidence/05-var.html#any-quarter">5.7</a>, and the exam link, <a href="../../../sergio/01-evidence/05-var.html#exam">section 7</a>, are in the note.) 4:32.</p>
+<video controls="" playsinline="" preload="metadata" poster="../../../media/t15-surprises-poster.jpg" src="../../../media/t15-surprises.mp4">
+Your browser cannot play this video. Narrated clip (4:32), illustrative numbers. Transcript, step by step: (1) Puzzle: in quarter 8 output is −2, but its own surprise that quarter was only −0.5. Which past surprises did the rest? (2) Start simple: yₜ = 0.5yₜ₋₁ + uₜ with surprises 4, 0, −2, 1 gives y = 4, 2, −1, 0.5. (3) Unroll it: y₄ = u₄ + 0.5y₃, replace y₃, then y₂, then y₁: y₄ = u₄ + 0.5u₃ + 0.25u₂ + 0.125u₁ = 1 − 1 + 0 + 0.5 = 0.5, the same answer. (4) Pause and predict: 1 + 0.5 + 0.25 + 0.125 + … without end. What is the total? (5) It is 2: each new piece covers half of what is missing. With S for the total, 0.5S is the same sum without its first term, so S − 0.5S = 1 and S = 1/0.5 = 2. In general 1 + θ + θ² + … = 1/(1 − θ), if the size of θ is below 1. (6) With the lag operator (L uₜ = uₜ₋₁): (1 − θL)yₜ = uₜ, so yₜ = (1 − θL)⁻¹uₜ = (1 + θL + θ²L² + …)uₜ = uₜ + θuₜ₋₁ + θ²uₜ₋₂ + …: the moving average form. (7) Walsh’s example: yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ + u_yt and xₜ = u_xt. The weights of a rate surprise at ages 0, 1, 2, 3 are 0, −0.5, −0.25, −0.125: an impulse response. (8) Our economy, xₜ = 0.8xₜ₋₁ + u_xt: the weights are 0, −0.5, −0.65, −0.645, the path of the last clip. The weights are the impulse response. (9) Quarter 8: the rate’s surprises of quarters 1 to 8 are 0.6, −1.2, 0.6, 1.8, 0.2, 1.2, 0.4, 0.4. Each is multiplied by the weight for its age: quarter 4 is four quarters old, 1.8 × −0.579 = −1.041; quarter 6 gives 1.2 × −0.65 = −0.78; quarter 8’s own surprise has weight 0. (10) Add up: rate’s surprises −2.156, output’s own −0.383, starting point +0.538, together −2 (parts rounded). Output’s own: −0.008 − 0.125 + 0.25 − 0.5; starting point: −0.008 + 0.546. The slump came from the rate’s side. (11) The trap: the sum has only surprises in it, so the predictable part of policy does not matter? No.&nbsp;Output reacts to the whole rate, −0.5xₜ₋₁, and xₜ₋₁ = u_x,t−1 + 0.8u_x,t−2 + 0.64u_x,t−3 + …: the expected part is made of older surprises and hides in the weights. At age 2: −0.65 = −0.25 − 0.5 × 0.8, where −0.25 is Walsh’s weight (no memory in the rate, step 7) and −0.5 × 0.8 is the expected rate. (12) Change the rule so that the rate keeps 30% instead of 80%: the weight at age 2 becomes −0.4, not −0.65. The weights belong to the old rule, so a VAR is good for surprises, not for a policy change that people expect. (13) The answer: mostly two old surprises in the rate, quarters 4 (−1.041) and 6 (−0.780). Next: was a surprise in the rate really a decision of the central bank? Identification.
+</video>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Same parser as answer-box.js: accepts 0,5 and 0.5, Unicode minus, thousands separators.
+function parseAnswer(v) {
+  let s = String(v).trim().replace(/[−‒–—]/g, "-").replace(/[\s ']/g, "");
+  const commas = (s.match(/,/g) || []).length, dots = (s.match(/\./g) || []).length;
+  if (commas >= 2 && dots <= 1) s = s.replace(/,/g, "");
+  else if (dots >= 2 && commas <= 1) s = s.replace(/\./g, "").replace(",", ".");
+  else if (commas === 1 && dots === 1) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(".", "").replace(",", ".") : s.replace(",", "");
+  else if (commas === 1) s = s.replace(",", ".");
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+// Small interaction layer: multiple-choice (.mcq), numeric answers (.numq), and step-by-step reveal (.step).
+document.addEventListener("DOMContentLoaded", () => {
+  // ---------- Multiple choice ----------
+  document.querySelectorAll(".mcq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Quick check";
+    const ans = parseInt(q.dataset.answer, 10); // 1-based
+    const list = q.querySelector(":scope > ul, :scope > ol");
+    if (!list) return;
+    const ul = document.createElement("ul");
+    ul.className = "mcq-options";
+    [...list.children].forEach(li => ul.appendChild(li));
+    list.replaceWith(ul);
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    if (explain) q.insertBefore(verdict, explain); else q.appendChild(verdict);
+    [...ul.children].forEach((li, i) => {
+      li.addEventListener("click", () => {
+        if (q.classList.contains("answered")) return;
+        q.classList.add("answered");
+        const right = i + 1 === ans;
+        li.classList.add(right ? "correct" : "wrong");
+        ul.children[ans - 1].classList.add("correct");
+        verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. The right answer is highlighted in green.";
+        verdict.classList.add(right ? "ok" : "no");
+      });
+    });
+  });
+
+  // ---------- Numeric answer ----------
+  document.querySelectorAll(".numq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Your turn";
+    const ans = parseFloat(q.dataset.answer);
+    const tol = parseFloat(q.dataset.tol || "0.01");
+    const row = document.createElement("div");
+    row.className = "num-row";
+    row.innerHTML = '<input type="text" placeholder="your answer"><button class="num-btn" style="margin:0">Check</button>';
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    q.insertBefore(row, explain || null);
+    q.insertBefore(verdict, explain || null);
+    const input = row.querySelector("input");
+    const check = () => {
+      const v = parseAnswer(input.value);
+      if (isNaN(v)) { verdict.textContent = "Type a number, e.g. 0.5 or 0,5."; verdict.className = "verdict no"; return; }
+      const right = Math.abs(v - ans) <= tol;
+      verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. Try again, or read the explanation below.";
+      verdict.className = "verdict " + (right ? "ok" : "no");
+      q.classList.add("answered");
+    };
+    row.querySelector("button").addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  });
+
+  // ---------- Step-by-step reveal ----------
+  const steps = [...document.querySelectorAll("main .step")];
+  if (steps.length > 1) {
+    const KEY = "steps:" + location.pathname;
+    let shown = Math.max(1, parseInt(localStorage.getItem(KEY) || "1", 10));
+    if (new URLSearchParams(location.search).has("all")) shown = steps.length;
+    const render = () => {
+      steps.forEach((s, i) => {
+        s.classList.toggle("hidden-step", i >= shown);
+        const b = s.querySelector(":scope > .step-btn");
+        if (b) b.style.display = i === shown - 1 && i < steps.length - 1 ? "" : "none";
+      });
+      localStorage.setItem(KEY, shown);
+      window.dispatchEvent(new Event("resize")); // let OJS plots re-measure
+    };
+    steps.forEach((s, i) => {
+      if (i === steps.length - 1) return;
+      const b = document.createElement("button");
+      b.className = "step-btn";
+      b.textContent = "Continue →";
+      b.addEventListener("click", () => {
+        shown = i + 2; render();
+        steps[i + 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      s.appendChild(b);
+    });
+    const all = document.createElement("span");
+    all.className = "show-all";
+    all.textContent = "show whole page";
+    all.addEventListener("click", () => { shown = steps.length; render(); });
+    const title = document.querySelector("main header, #title-block-header");
+    (title || steps[0]).appendChild(all);
+    // Jumping to a heading (TOC link) reveals everything up to it
+    const reveal = () => {
+      if (!location.hash) return;
+      const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!t) return;
+      const idx = steps.findIndex(s => s.contains(t));
+      if (idx >= shown) { shown = idx + 1; render(); t.scrollIntoView(); }
+    };
+    window.addEventListener("hashchange", reveal);
+    render(); reveal();
+  }
+});
+</script>
+<!-- Show slider values with a dot decimal, whatever the browser's region.
+     Observable's Inputs.range pairs each slider with an <input type=number>,
+     which Chrome displays in the OS region format (e.g. 0,01 in Portugal).
+     We hide that box and show its value (always dot-formatted) as text. -->
+<style>
+  form input[type=number][name=number].sv-hidden { display: none !important; }
+  .sv-value { display: inline-block; min-width: 3.5em; margin-left: .6em;
+              font-variant-numeric: tabular-nums; font-weight: 600; }
+</style>
+<script>
+(() => {
+  const SEL = "input[type=number][name=number]";
+  const fix = (num) => {
+    if (num.dataset.svFixed) return;
+    num.dataset.svFixed = "1";
+    const out = document.createElement("output");
+    out.className = "sv-value";
+    num.classList.add("sv-hidden");
+    num.after(out);
+    const sync = () => { out.textContent = num.value; };
+    sync();
+    (num.form || num.parentElement).addEventListener("input", () => requestAnimationFrame(sync));
+  };
+  const scan = (root) => root.querySelectorAll(SEL).forEach(fix);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches(SEL)) fix(n);
+    scan(n);
+  }))).observe(document.body, {childList: true, subtree: true});
+  scan(document);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bhaswar-chakma\.github\.io\/adv-macro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
