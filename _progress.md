@@ -1,2 +1,4 @@
 
 Pushed (1cf1086 at the time, WIP commits squashed) and published 1.3 s3–s5 and 1.4 s1–s3.
+
+Pushed (ed968f8, the 57 commits squashed) and published 1.4 s4–s5, 1.5 s1–s4 and 1.6 s1–s3.
