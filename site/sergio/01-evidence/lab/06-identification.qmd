@@ -1,0 +1,1799 @@
+---
+title: "Lab 1.6: Identification"
+subtitle: "A hands-on version of note 1.6, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.6](../lecture/06-identification.qmd) (the narrated clips), then this lab, then the full written note, [1.6 Identification](../06-identification.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {mixSim, storyFit, irf2, fevd} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Surprises are mixtures" gate="g1-predict"}
+### Predict first
+
+A VAR (topic 1.5) forecasts the policy rate from last quarter's numbers. In three different quarters the rate came in **1 point above** that forecast: three rate surprises of +1.
+
+[How big was the central bank's own decision, the part that was not an answer to the economy, in each of them?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "+1 each time: that is what the surprise measures", msg: "The surprise only says 'not forecast from last quarter'. It can also hold the bank's quick answer to news of this quarter."},
+  {label: "0 each time: central banks only react", msg: "Sometimes they do more than react: a bank can also move its rate when nothing in the economy calls for it."},
+  {label: "It can differ each time, and the surprise alone does not tell", ok: true, msg: "Right. In this lesson you take such surprises apart and find the decision behind each +1."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-symptom"}
+### Symptom and cause
+
+A thermometer shows 39 °C. That is a **symptom**. The **cause** can be a flu or an infection, and the thermometer does not say which.
+
+A VAR gives two symptoms each quarter: **u~y~**, output's surprise, and **u~x~**, the rate's surprise (what last quarter did not predict). Behind them are two causes, the **structural shocks**:
+
+- **e~y~**, the output shock: for example, consumers suddenly spend more;
+- **e~x~**, the policy shock: the bank sets a different rate than its usual reaction calls for.
+
+[Sort each item: a surprise (symptom) or a shock (cause)?]{.task}
+
+```{ojs}
+sortItems("g1-symptom", {
+  cats: ["surprise u", "shock e"],
+  items: [
+    {text: "The rate is 1 point above the VAR's forecast", cat: "surprise u", why: "A forecast error. It does not say why.", hint: "Does it name a cause, or only a gap between actual and forecast?"},
+    {text: "Consumers suddenly want to spend more", cat: "shock e", why: "A cause, on output's side.", hint: "This is a reason why something moves. Is a reason a symptom or a cause?"},
+    {text: "The bank decides on a higher rate than its usual reaction", cat: "shock e", why: "A cause, on policy's side.", hint: "This is a reason why the rate moves, not a forecast error."},
+    {text: "Output comes in 2% below the VAR's forecast", cat: "surprise u", why: "A forecast error. The cause could be either shock.", hint: "Compare with the thermometer: a reading, or the illness?"}
+  ],
+  ok: "The VAR shows the surprises. The shocks have economic meaning, and nobody observes them directly (slide 21)."
+})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-policy"}
+### Which one is a policy shock?
+
+A policy shock e~x~ is a move of the rate that has **no cause inside the economy**: it is "the exogenous shock to policy" [@walsh2017, ch. 1, p. 17]. **Exogenous** means: it comes from outside the system.
+
+[Which of these is a policy shock?]{.task}
+
+```{ojs}
+choice("g1-policy", [
+  {label: "Exports collapse, and the bank cuts its rate at once, as it always does in a slump", msg: "The cause is the collapse of exports, an output shock. The bank only gives its usual answer."},
+  {label: "The economy is quiet, and the bank raises its rate anyway", ok: true, msg: "Yes: nothing in the economy explains the move, so it is the bank's own."},
+  {label: "After a high quarter the rate drifts back, just as the VAR forecast", msg: "That move was forecast from last quarter. It is not even a surprise."}
+], {explain: "<b>The quiet economy</b>: a rate rise without a cause inside the system."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-indep"}
+### Two sources
+
+The output shock e~y~ comes from households and firms. The policy shock e~x~ comes from the bank's own choices. The two have separate sources, so they are **independent**.
+
+[This quarter there was a large positive output shock. What does that tell you about this quarter's policy shock?]{.task}
+
+```{ojs}
+choice("g1-indep", [
+  {label: "It is probably positive: the bank fights the boom", msg: "Fighting the boom is the bank's usual answer to output. That is not the policy shock, which is only what goes beyond the usual answer."},
+  {label: "It is probably negative", msg: "Nothing links the two: they have separate sources."},
+  {label: "Nothing", ok: true, msg: "Right: independent means that one says nothing about the other. The bank's answer to the boom will show up in the rate's surprise u, not in the shock e."}
+], {explain: "<b>Nothing</b>: the shocks are independent. The bank's usual answer to output is not part of e<sub>x</sub>."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-phi"}
+### The bank answers at once: φ
+
+Within the same quarter the bank may see an output shock and answer it. Slide 21 writes this with the letter **φ** ("phi"):
+
+u~x~ = φ e~y~ + e~x~
+
+In words: the rate's surprise = the bank's same-quarter answer + its own decision. In this lesson's (illustrative) economy **φ = 1**: the bank adds 1 point for each % of output shock.
+
+Output jumps by 1.5% (e~y~ = 1.5), and the bank decides nothing of its own (e~x~ = 0).
+
+[Type the rate's surprise u~x~, in points.]{.task}
+
+```{ojs}
+numberBox("g1-phi", 1.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 0) < 0.005, "0 is the policy shock. The rate still moved: the bank answered the output shock, 1 × 1.5."],
+          [(x) => Math.abs(x - 1) < 0.005, "1 is φ, the answer per 1% of output shock. The shock is 1.5%."]],
+  hint: "φ × e<sub>y</sub> + e<sub>x</sub> = 1 × 1.5 + 0.",
+  explain: "1 × 1.5 + 0 = <b>1.5</b>.",
+  ok: "A rate surprise of 1.5 points, and no policy shock at all."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-theta"}
+### Output feels it at once: θ
+
+A policy shock may already move output within the quarter. Slide 21 writes this with the letter **θ** ("theta"):
+
+u~y~ = e~y~ + θ e~x~
+
+In words: output's surprise = its own shock + what the policy shock does to it at once. In this lesson's economy **θ = −0.25**: a policy shock of 1 point takes a quarter of a % off output in the same quarter.
+
+Nothing else happens to output (e~y~ = 0), and the bank's own decision is +2 points (e~x~ = 2).
+
+[Type output's surprise u~y~, in %.]{.task}
+
+```{ojs}
+numberBox("g1-theta", -0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.005, "Check the sign: θ is negative, so a higher rate lowers output."],
+          [(x) => Math.abs(x - 2) < 0.005, "2 is the surprise in the rate. Output gets θ × 2."],
+          [(x) => Math.abs(x + 0.25) < 0.005, "That is the effect of 1 point. The decision was 2 points."]],
+  hint: "e<sub>y</sub> + θ × e<sub>x</sub> = 0 − 0.25 × 2.",
+  explain: "0 − 0.25 × 2 = <b>−0.5</b>.",
+  ok: "−0.5%: output's surprise was caused by the bank."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-signs"}
+### What signs do we expect?
+
+Both letters describe reactions **within the same quarter**:
+
+- φ: how the bank answers an output shock. It leans against booms.
+- θ: how output reacts to a policy shock. A higher rate makes investment dearer.
+
+Policy is thought not to affect activity until about six months after a change, while a central bank can change its rate in less than a day [@mankiw2013, ch. 18, p. 523].
+
+[Which pair fits these two descriptions, for quarterly data?]{.task}
+
+```{ojs}
+choice("g1-signs", [
+  {label: "φ negative, θ positive", msg: "That bank would cut its rate in a boom, and a higher rate would raise output. Both signs are the wrong way round."},
+  {label: "φ positive or 0, θ negative or 0", ok: true, msg: "Yes. And θ close to 0 is quite believable in quarterly data, because spending reacts slowly."},
+  {label: "φ and θ both positive", msg: "φ is fine. But a positive θ says that a higher rate raises output at once."}
+], {explain: "<b>φ positive or 0, θ negative or 0</b>: the bank leans against booms, and a higher rate lowers output if it does anything within the quarter."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-when"}
+### Same quarter or next quarter?
+
+The VAR of topic 1.5 has only **last quarter's** values on the right:
+
+yₜ = a₁yₜ₋₁ + a₂xₜ₋₁ + u~yt~ and xₜ = b₁yₜ₋₁ + b₂xₜ₋₁ + u~xt~
+
+So a₂ and b₁ are reactions one quarter **later**. φ and θ are reactions in the **same** quarter, and they sit inside the u's: u~y~ = e~y~ + θe~x~ and u~x~ = φe~y~ + e~x~.
+
+[Sort each reaction to its letter.]{.task}
+
+```{ojs}
+sortItems("g1-when", {
+  cats: ["φ", "θ", "b₁", "a₂"],
+  items: [
+    {text: "Output jumps in May, the bank raises its rate in June (same quarter)", cat: "φ", why: "The bank answers output, same quarter.", hint: "Who reacts? The bank. Is it the same quarter or the next one?"},
+    {text: "The bank looks at last quarter's output when it sets the rate", cat: "b₁", why: "The bank answers output, one quarter later.", hint: "The bank reacts, but to last quarter's number."},
+    {text: "A higher rate cuts spending in the same quarter", cat: "θ", why: "Output reacts to policy, same quarter.", hint: "Who reacts? Output. When?"},
+    {text: "Last quarter's high rate lowers output now", cat: "a₂", why: "Output reacts to the rate, one quarter later.", hint: "Output reacts, but to last quarter's rate."}
+  ],
+  ok: "Least squares finds a₂ and b₁, because last quarter's values are in the equations. φ and θ are hidden in the errors."
+})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-both"}
+### Both shocks at once
+
+The mix, with this lesson's numbers φ = 1 and θ = −0.25:
+
+u~y~ = e~y~ − 0.25 e~x~
+
+u~x~ = 1 e~y~ + e~x~
+
+This quarter there is a slump, e~y~ = −1, and the bank decides to set its rate 2 points above its usual answer, e~x~ = 2.
+
+[Type the rate's surprise u~x~.]{.task}
+
+```{ojs}
+numberBox("g1-both", 1, 0.005, {
+  hints: [[(x) => Math.abs(x - 2) < 0.005, "2 is the bank's own decision. Add its usual answer to the slump, 1 × (−1)."],
+          [(x) => Math.abs(x - 3) < 0.005, "The usual answer to a slump is a cut: add −1, not +1."],
+          [(x) => Math.abs(x + 1.5) < 0.005, "That is output's surprise, −1 − 0.25 × 2. The question is about the rate."]],
+  hint: "1 × (−1) + 2.",
+  explain: "−1 + 2 = <b>1</b>.",
+  ok: "+1: the decision (+2) is larger than the surprise, because the usual answer was a cut (−1)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-hidden"}
+### A hidden decision
+
+Same economy: u~x~ = 1 e~y~ + e~x~. One quarter, with its two shocks for once in view:
+
+```{ojs}
+dataTable(["quarter", "e<sub>y</sub>", "e<sub>x</sub>", "u<sub>y</sub>", "u<sub>x</sub>"], [["C", 1, -1, 1.25, "?"]])
+```
+
+In the table e<sub>y</sub> and e<sub>x</sub> are the output and policy shocks, u<sub>y</sub> and u<sub>x</sub> the surprises. In quarter C output has a shock of +1, and the bank decides to go 1 point **lower** than its usual answer.
+
+[Type the missing rate surprise of quarter C.]{.task}
+
+```{ojs}
+numberBox("g1-hidden", 0, 0.005, {
+  hints: [[(x) => Math.abs(x + 1) < 0.005, "−1 is the decision alone. The usual answer to an output shock of +1 is +1. Add them."],
+          [(x) => Math.abs(x - 2) < 0.005, "The decision is minus 1: 1 × 1 − 1."],
+          [(x) => Math.abs(x - 1) < 0.005, "1 is the usual answer alone. The bank's own decision was −1."]],
+  hint: "1 × 1 + (−1).",
+  explain: "1 − 1 = <b>0</b>.",
+  ok: "0: the VAR reports no surprise in the rate, and yet the bank made a decision."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-same"}
+### Three times +1
+
+Same economy: u~x~ = 1 e~y~ + e~x~. Three other quarters:
+
+```{ojs}
+dataTable(["quarter", "e<sub>y</sub>", "e<sub>x</sub>", "u<sub>y</sub>", "u<sub>x</sub>"], [["A", 1, "?", 1, 1], ["B", 0, "?", -0.25, 1], ["D", -1, "?", -1.5, 1]])
+```
+
+In the table e<sub>y</sub> and e<sub>x</sub> are the output and policy shocks, u<sub>y</sub> and u<sub>x</sub> the surprises of output and the rate. All three quarters have a rate surprise u<sub>x</sub> of 1. To find the bank's own decision, take its usual answer out of the surprise: e<sub>x</sub> = u<sub>x</sub> − 1 × e<sub>y</sub>.
+
+[What was the policy shock e<sub>x</sub> in A, B and D?]{.task}
+
+```{ojs}
+choice("g1-same", [
+  {label: "1, 1 and 1", msg: "That is the column u<sub>x</sub>, the surprise. Take out the usual answer, 1 × e<sub>y</sub>, in each row."},
+  {label: "0, 1 and 2", ok: true, msg: "Yes: only an answer (A), only a decision (B), and a decision larger than the surprise (D). The surprise alone cannot tell them apart."},
+  {label: "2, 1 and 0", msg: "You added the usual answer. Subtract it: in A, 1 − 1."},
+  {label: "1, 0 and −1", msg: "That is the column e<sub>y</sub>, the output shock. Subtract it from u<sub>x</sub> = 1."}
+], {explain: "A: 1 − 1 = <b>0</b>. B: 1 − 0 = <b>1</b>. D: 1 − (−1) = <b>2</b>."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-back1"}
+### Backwards, with one shock known
+
+Same economy: u~x~ = 1 e~y~ + e~x~. The VAR reports a rate surprise of **0.5**. Suppose you know from other sources that output's shock was **e~y~ = −1.5**.
+
+[Type the policy shock e~x~.]{.task}
+
+```{ojs}
+numberBox("g1-back1", 2, 0.005, {
+  hints: [[(x) => Math.abs(x + 1) < 0.005, "The usual answer to −1.5 was a cut of 1.5. Subtracting a cut adds: 0.5 − (−1.5)."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "0.5 is the surprise. Take out the usual answer, 1 × (−1.5)."],
+          [(x) => Math.abs(x - 1) < 0.005, "Check the sum: 0.5 + 1.5."]],
+  hint: "e<sub>x</sub> = u<sub>x</sub> − 1 × e<sub>y</sub> = 0.5 − (−1.5).",
+  explain: "0.5 + 1.5 = <b>2</b>.",
+  ok: "2 points: the bank tightened a lot in a slump, and most of it is hidden behind its usual cut."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-matrix"}
+### In one line: the matrix B
+
+Slide 21 packs the two lines into a matrix [@lagoa2025, slide 21]:
+
+$$
+\begin{pmatrix} u_y\\ u_x \end{pmatrix} = \begin{pmatrix} 1 & \theta\\ \phi & 1 \end{pmatrix}\begin{pmatrix} e_y\\ e_x \end{pmatrix}
+$$
+
+Row times column gives the two lines back: top row, 1 × e~y~ + θ × e~x~. The **column** says whose shock it is (left: output, right: policy). The **row** says who moves (top: output, bottom: the rate).
+
+[Where in B do you read what a policy shock does to output?]{.task}
+
+```{ojs}
+choice("g1-matrix", [
+  {label: "Bottom left", msg: "Bottom row: the rate moves. Left column: an output shock. That is φ, the bank's answer."},
+  {label: "Top right", ok: true, msg: "Yes: right column (policy shock), top row (output moves). That is θ."},
+  {label: "Bottom right", msg: "Right column is right. But the bottom row is the rate: it moves by 1."}
+], {explain: "<b>Top right</b>: right column (policy shock), top row (output moves), so θ."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-readb"}
+### Read a country's B
+
+Another country has, with rows for output and the rate and columns for the output shock and the policy shock:
+
+$$
+B = \begin{pmatrix} 1 & 0\\ 0.6 & 1 \end{pmatrix}
+$$
+
+An output shock of e~y~ = −2 hits, together with a policy shock of e~x~ = 1.
+
+[Type the rate's surprise u~x~ (bottom row times the column of shocks).]{.task}
+
+```{ojs}
+numberBox("g1-readb", -0.2, 0.005, {
+  hints: [[(x) => Math.abs(x + 2) < 0.005, "That is the top row: 1 × (−2) + 0 × 1, output's surprise. Use the bottom row."],
+          [(x) => Math.abs(x - 2.2) < 0.005, "The output shock is negative: 0.6 × (−2) = −1.2."],
+          [(x) => Math.abs(x + 1.2) < 0.005, "−1.2 is the usual answer. Add the policy shock, 1 × 1."],
+          [(x) => Math.abs(x - 1) < 0.005, "1 is the policy shock alone. Add 0.6 × (−2)."]],
+  hint: "0.6 × (−2) + 1 × 1.",
+  explain: "−1.2 + 1 = <b>−0.2</b>.",
+  ok: "−0.2: the bank tightened by 1 on its own account, and still the rate came in below forecast."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-steps"}
+### Undo the mix: the steps
+
+Now both shocks are unknown, but someone tells you φ and θ. Two equations, two unknowns:
+
+u~y~ = e~y~ + θe~x~ and u~x~ = φe~y~ + e~x~
+
+Goal: the policy shock e~x~ from the two surprises.
+
+[Click the steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("g1-steps", {
+  items: [
+    {label: "Collect: u<sub>x</sub> − φu<sub>y</sub> = e<sub>x</sub>(1 − θφ)", hint: "There is nothing to collect until e<sub>y</sub> has been replaced.", why: "Yes: φu<sub>y</sub> goes to the left, and e<sub>x</sub> is taken out of the bracket."},
+    {label: "Solve the first line for e<sub>y</sub>: e<sub>y</sub> = u<sub>y</sub> − θe<sub>x</sub>", hint: "This one gets rid of an unknown, so it comes early.", why: "Yes: now e<sub>y</sub> can be replaced."},
+    {label: "Divide: e<sub>x</sub> = (u<sub>x</sub> − φu<sub>y</sub>)/(1 − θφ)", hint: "The division is the last step."},
+    {label: "Put it into the second line: u<sub>x</sub> = φ(u<sub>y</sub> − θe<sub>x</sub>) + e<sub>x</sub>", hint: "First you need an expression for e<sub>y</sub>.", why: "Yes: only e<sub>x</sub> is unknown now."}
+  ],
+  order: ["Solve the first line for e<sub>y</sub>: e<sub>y</sub> = u<sub>y</sub> − θe<sub>x</sub>", "Put it into the second line: u<sub>x</sub> = φ(u<sub>y</sub> − θe<sub>x</sub>) + e<sub>x</sub>", "Collect: u<sub>x</sub> − φu<sub>y</sub> = e<sub>x</sub>(1 − θφ)", "Divide: e<sub>x</sub> = (u<sub>x</sub> − φu<sub>y</sub>)/(1 − θφ)"],
+  ok: "In words: take the part that goes with output's surprise out of the rate's surprise, then correct for the round trip through θ and φ.",
+  explain: "Solve for e<sub>y</sub>, put it in, collect e<sub>x</sub>, divide by 1 − θφ."
+})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-undo"}
+### Undo the mix: a number
+
+The result: e~x~ = (u~x~ − φu~y~)/(1 − θφ). This lesson's economy: φ = 1, θ = −0.25, so 1 − θφ = 1 + 0.25 = **1.25**.
+
+A new quarter: the VAR reports u~y~ = −1.5 and u~x~ = 0.
+
+[Type the policy shock e~x~.]{.task}
+
+```{ojs}
+numberBox("g1-undo", 1.2, 0.005, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.005, "1.5 is the top of the fraction, 0 − 1 × (−1.5). Divide it by 1.25."],
+          [(x) => Math.abs(x + 1.2) < 0.005, "Check the sign: 0 − 1 × (−1.5) = +1.5."],
+          [(x) => Math.abs(x - 0) < 0.005, "The rate had no surprise, but output did: 0 − 1 × (−1.5) is not 0."],
+          [(x) => Math.abs(x - 2) < 0.005, "1 − θφ = 1 − (−0.25) × 1 = 1.25, not 0.75."]],
+  hint: "(0 − 1 × (−1.5))/1.25.",
+  explain: "1.5/1.25 = <b>1.2</b>.",
+  ok: "1.2 points of tightening, in a quarter in which the rate showed no surprise at all."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-inverse"}
+### The inverse matrix
+
+Dividing by 4 undoes multiplying by 4. For matrices the **inverse** B⁻¹ undoes B: B⁻¹B = I, the **identity matrix** with ones on the diagonal and zeros elsewhere, which plays the role of the number 1 [@chiang2005, ch. 4, pp. 70 and 75]. So u = Be becomes e = B⁻¹u.
+
+For φ = 1, θ = −0.25 the solution of the last screens says
+
+$$
+\begin{aligned}
+B^{-1}B &= \frac{1}{1.25}\begin{pmatrix} 1 & 0.25\\ -1 & 1 \end{pmatrix}\\[4pt]
+&\quad\times \begin{pmatrix} 1 & -0.25\\ 1 & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+Is it really I? Leave the 1/1.25 for the end. An entry is a **row of the left** matrix times a **column of the right** one. Top left: top row (1, 0.25) times left column (1, 1), so 1 × 1 + 0.25 × 1 = 1.25. Divided by 1.25 that is 1, as it should be.
+
+[Now the **bottom right** entry: bottom row times right column. Type it before dividing by 1.25.]{.task}
+
+```{ojs}
+numberBox("g1-inverse", 1.25, 0.003, {
+  hints: [[(x) => Math.abs(x - 1) < 0.003, "That is after dividing by 1.25, or without the first product. Add −1 × (−0.25) to 1 × 1."],
+          [(x) => Math.abs(x - 0.75) < 0.003, "Check the sign: −1 × (−0.25) = +0.25."],
+          [(x) => Math.abs(x - 0) < 0.003, "0 is the bottom left entry, −1 × 1 + 1 × 1. Use the right column, (−0.25, 1)."]],
+  hint: "Bottom row (−1, 1), right column (−0.25, 1): −1 × (−0.25) + 1 × 1.",
+  explain: "0.25 + 1 = <b>1.25</b>, and 1.25/1.25 = 1.",
+  ok: "1.25/1.25 = 1. The other two entries are 0: top right 1 × (−0.25) + 0.25 × 1, bottom left −1 × 1 + 1 × 1. So B⁻¹B = I, and the inverse is right."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-when0"}
+### When is the surprise the shock?
+
+Look at the line for the rate once more: u~x~ = φe~y~ + e~x~.
+
+[Under which condition is the rate's surprise equal to the policy shock in **every** quarter?]{.task}
+
+```{ojs}
+choice("g1-when0", [
+  {label: "θ = 0: policy does not reach output within the quarter", msg: "θ is in the other line, u<sub>y</sub> = e<sub>y</sub> + θe<sub>x</sub>. With θ = 0, output's surprise is the output shock. What about the rate's line?"},
+  {label: "φ = 0: the bank does not answer output within the quarter", ok: true, msg: "Yes: then the first term is always 0. Slide 21 and Walsh (ch. 1, p. 18) say it the same way: unless φ = 0, an estimate of the surprise is not a measure of the policy shock."},
+  {label: "The surprises are small", msg: "Size does not help. A small surprise can still be a mix, or even hide two large shocks that cancel."}
+], {explain: "<b>φ = 0</b>: then φe<sub>y</sub> disappears and u<sub>x</sub> = e<sub>x</sub>."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-together"}
+### The surprises move together
+
+The shocks e are independent, but both surprises contain both shocks. Take one shock at a time, in a country with φ = 0.5 and θ = −0.5:
+
+```{ojs}
+dataTable(["shock", "u<sub>y</sub>", "u<sub>x</sub>"], [["e<sub>y</sub> = 1", 1, 0.5], ["e<sub>x</sub> = 1", -0.5, 1]])
+```
+
+[A quarter with a pure **output** shock, and a quarter with a pure **policy** shock: how do the two surprises move?]{.task}
+
+```{ojs}
+choice("g1-together", [
+  {label: "Together after an output shock, in opposite directions after a policy shock", ok: true, msg: "Yes: 1 and 0.5 have the same sign, −0.5 and 1 do not. This is a first hint of how one might tell the shocks apart."},
+  {label: "In opposite directions after an output shock, together after a policy shock", msg: "Read the rows: the output shock gives 1 and 0.5. Same sign or not?"},
+  {label: "Together both times", msg: "In the second row the numbers are −0.5 and 1."}
+], {explain: "<b>Together after an output shock</b> (1 and 0.5), <b>opposite after a policy shock</b> (−0.5 and 1)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-cancel"}
+### Can the mixing hide?
+
+The dots are 120 simulated quarters. Across: output's surprise. Up: the rate's surprise. The bank answers at once, **φ = 0.5**. Blue line: what an output shock alone does. Orange line: what a policy shock alone does.
+
+```{ojs}
+sliderGate("g1-cancel", {label: "θ", min: -1, max: 0, step: 0.1, value: 0, digits: 1,
+  readout: (t) => { const m = mixSim(10, 0.5, t); return `correlation of the surprises: <b>${m.rhoU.toFixed(2).replace("-", "−").replace("−0.00", "0.00")}</b>`; },
+  plot: (t) => { const m = mixSim(10, 0.5, t); return Plot.plot({width: 340, height: 280, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "output's surprise", domain: [-4, 4]}, y: {label: "the rate's surprise", domain: [-4, 4]},
+      marks: [Plot.line([{x: -3.4, y: -1.7}, {x: 3.4, y: 1.7}], {x: "x", y: "y", stroke: "#4c6ef5", strokeWidth: 3}),
+              Plot.line([{x: -3.4 * t, y: -3.4}, {x: 3.4 * t, y: 3.4}], {x: "x", y: "y", stroke: "#e8590c", strokeWidth: 3}),
+              Plot.dot(m.rows, {x: "uy", y: "ux", r: 2.5, fill: "var(--lab-ink)", fillOpacity: 0.55, clip: true})]}); },
+  test: (t) => Math.abs(t + 0.5) < 1e-9,
+  hint: (t) => (t > -0.45 ? "The cloud still tilts up: the bank's answer dominates. Make θ more negative." : "Now the cloud tilts down: the policy shock dominates. Move θ back towards 0."),
+  ok: "θ = −0.5: correlation −0.02, and yet both surprises are mixtures. The two pulls cancel. So uncorrelated surprises do not prove that nothing is mixed."})
+```
+<small>Simulated data. The two shocks are about equally large.</small>
+
+[Move θ until the correlation of the surprises is (almost) 0.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-start"}
+### What a policy shock does
+
+Topic 1.5 followed a surprise in the rate alone: u~y~ = 0 and u~x~ = 1. A **policy shock** e~x~ = 1 is different. The right column of B says that it moves both:
+
+u~y~ = θ = −0.25 and u~x~ = 1
+
+So output starts at −0.25, not at 0. From there the VAR runs as before. This lesson's (illustrative) VAR, without new shocks:
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ and xₜ = 0.5 xₜ₋₁
+
+[Type output one quarter after the shock (last quarter: output −0.25, rate 1).]{.task}
+
+```{ojs}
+numberBox("g1-start", -0.55, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.4) < 0.003, "−0.4 is what the rate surprise alone does. Add what is left of the first hit: 0.6 × (−0.25)."],
+          [(x) => Math.abs(x + 0.15) < 0.003, "−0.15 is what is left of the first hit. Add the effect of last quarter's rate, −0.4 × 1."],
+          [(x) => Math.abs(x + 0.25) < 0.003, "Both parts are negative: −0.15 − 0.4."]],
+  hint: "0.6 × (−0.25) − 0.4 × 1.",
+  explain: "−0.15 − 0.4 = <b>−0.55</b>.",
+  ok: "−0.55 instead of −0.4: part of the first hit is still there."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-next"}
+### One quarter further
+
+Same VAR: yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ and xₜ = 0.5 xₜ₋₁.
+
+```{ojs}
+dataTable(["quarters after", "output", "rate"], [["0", -0.25, 1], ["1", -0.55, 0.5], ["2", "?", 0.25]])
+```
+
+[Type output two quarters after the policy shock.]{.task}
+
+```{ojs}
+numberBox("g1-next", -0.53, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.73) < 0.003, "You used the rate of quarter 0 (1). Last quarter's rate is 0.5."],
+          [(x) => Math.abs(x + 0.43) < 0.003, "You used the rate of quarter 2 (0.25). Output reacts to last quarter's rate, 0.5."],
+          [(x) => Math.abs(x + 0.33) < 0.003, "−0.33 is only the momentum, 0.6 × (−0.55). Add −0.4 × 0.5."],
+          [(x) => Math.abs(x + 0.13) < 0.003, "The rate's effect is negative: −0.33 − 0.2."]],
+  hint: "0.6 × (−0.55) − 0.4 × 0.5.",
+  explain: "−0.33 − 0.2 = <b>−0.53</b>.",
+  ok: "−0.53. After a rate surprise alone the path is 0, −0.4, −0.44. The policy shock hits harder at every step."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-walsh"}
+### Walsh's general formula
+
+Walsh's example has a rate without memory (xₜ = u~xt~) and yₜ = a₁yₜ₋₁ + a₂xₜ₋₁ + u~yt~. The true response of output to a policy shock is [@walsh2017, ch. 1, eq. 1.11, p. 18]
+
+θ, then a₁θ + a₂, then a₁(a₁θ + a₂), …
+
+that is: the first hit, then what is left of it plus the delayed effect of the rate, then fading at a₁ per quarter.
+
+[Take a₁ = 0.5, a₂ = −0.4 and θ = −0.2. Type the response **two** quarters after the shock.]{.task}
+
+```{ojs}
+numberBox("g1-walsh", -0.25, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.5) < 0.003, "−0.5 is the response after one quarter, a₁θ + a₂. Multiply once more by a₁ = 0.5."],
+          [(x) => Math.abs(x + 0.2) < 0.003, "−0.2 is a₁a₂, the response to a rate surprise alone (or θ itself). Include θ: a₁(a₁θ + a₂)."],
+          [(x) => Math.abs(x + 0.1) < 0.003, "−0.1 is a₁θ. Add a₂, then multiply by a₁."]],
+  hint: "One quarter: 0.5 × (−0.2) − 0.4 = −0.5. Then times 0.5.",
+  explain: "0.5 × (−0.5) = <b>−0.25</b>.",
+  ok: "−0.25. The VAR gives a₁ and a₂. It does not give θ."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-two"}
+### Two different mistakes
+
+A student treats the rate's surprise u~x~ as the policy shock. Recall u~y~ = e~y~ + θe~x~ and u~x~ = φe~y~ + e~x~.
+
+- The **dates** go wrong if the bank's usual answers are counted as decisions.
+- The **path** goes wrong if output's first hit is left out.
+
+[In a country with φ = 0.5 and θ = 0, which mistake does the student make?]{.task}
+
+```{ojs}
+choice("g1-two", [
+  {label: "The dates only", ok: true, msg: "Yes: with θ = 0 there is no first hit to forget, so the path is right. But φ = 0.5 puts the bank's answers into the list of decisions."},
+  {label: "The path only", msg: "A wrong path needs θ different from 0. Here θ = 0."},
+  {label: "Both", msg: "φ spoils the dates, θ spoils the path. Here one of them is 0."}
+], {explain: "<b>The dates only</b>: φ is not 0, but θ is."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: surprises are mixtures
+
+A narrated clip (4:21) puts the lesson together with the note's numbers, φ = 0.5 and θ = −0.5.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t16-mixture-poster.jpg" src="../../../media/t16-mixture.mp4">
+Your browser cannot play this video. Narrated clip (4:21), illustrative numbers. Transcript, step by step: (1) Puzzle: four quarters of surprises from a VAR. In quarters 1, 2 and 4 output's surprise is u_y = 2, −0.5, −3 (in %) and the rate's surprise u_x = 1, 1, 1 (in points); quarter 3 comes later. Three times the rate came in 1 point above its forecast. How big was the central bank's own decision each time? (2) A thermometer shows 39 °C: a symptom. The cause may be a flu or an infection. The VAR's surprises are symptoms too. Behind them are two causes: an output shock e_y (people suddenly spend more) and a policy shock e_x (the bank's own decision). (3) An output shock of 1 raises output by 1%, and in the same quarter the bank answers by raising the rate by φ = 0.5. One cause shows up in both surprises. (4) A policy shock of 1 raises the rate by 1 point, and output may feel it in the same quarter, by θ = −0.5. So u_y = e_y + θe_x and u_x = φe_y + e_x (slide 21). (5) Quarter 1: output shock 2, no decision. The usual answer is 0.5 × 2 = 1, so the rate's surprise is 1 and the policy shock 0. (6) Quarter 2: no output shock, a decision of +1. The rate's surprise is again 1, and output loses 0.5. (7) Pause and predict: in quarter 3 output jumps by 2, and the bank decides to go 1 point lower than usual. What surprise does the VAR see in the rate? (8) Zero: +1 − 1. The VAR sees no surprise in the rate, and still the bank made a decision. (9) Quarter 4: output shock −2, usual answer −1, decision +2: the surprise is 1 again. Behind the three ones the policy shock was 0, 1 and 2. (10) In one line: the surprises are the matrix B, with rows (1, θ) and (φ, 1), times the shocks. The column says whose shock, the row says who moves. The right column is a policy shock: output moves by −0.5, the rate by 1. (11) If you know φ and θ you can go back. Put the first line, e_y = u_y − θe_x, into the second: u_x = φ(u_y − θe_x) + e_x. Output's shock is gone; solve for the policy shock: e_x = (u_x − φu_y)/(1 − θφ). Quarter 4: 1 − 0.5 × (−3) = 2.5; 1 − (−0.5) × 0.5 = 1.25; 2.5/1.25 = 2. (12) Can we just call the rate's surprise the policy shock? In quarter 1 the surprise is 1 and the shock 0; in quarter 3 the surprise is 0 and the shock −1. It works only if φ = 0, if the bank never answers within the quarter. (13) The VAR of topic 1.5: y_t = 0.5y_{t−1} − 0.5x_{t−1}, x_t = 0.8x_{t−1}, so the rate goes 1, 0.8, 0.64. After a surprise in the rate alone, output goes 0, −0.5, −0.65. A policy shock hits output at once, by θ, so the true path starts at −0.5. Next quarter: 0.5 × (−0.5) − 0.5 × 1 = −0.75. Then 0.5 × (−0.75) − 0.5 × 0.8 = −0.775. (14) The three surprises of 1 hid decisions of 0, 1 and 2. Now you can take a surprise apart, if you know φ and θ. Next: can the data tell us? Three numbers, four unknowns.
+</video>
+
+The clip's economy: u~x~ = 0.5 e~y~ + e~x~, and going back e~x~ = (u~x~ − 0.5 u~y~)/1.25.
+
+[A fifth quarter in the clip's economy: u~y~ = 1.5 and u~x~ = 2. Type the policy shock e~x~.]{.task}
+
+```{ojs}
+numberBox("g1-watch", 1, 0.005, {
+  hints: [[(x) => Math.abs(x - 1.25) < 0.005, "1.25 is the top of the fraction, 2 − 0.75. Divide it by 1.25."],
+          [(x) => Math.abs(x - 2) < 0.005, "2 is the surprise. Take out 0.5 × 1.5, then divide by 1.25."],
+          [(x) => Math.abs(x - 2.2) < 0.005, "Output's surprise is positive here, so subtract: 2 − 0.75."]],
+  hint: "(2 − 0.5 × 1.5)/1.25.",
+  explain: "1.25/1.25 = <b>1</b>.",
+  ok: "1 point: half of the rate's surprise was the bank's own decision, the rest its answer to output (e<sub>y</sub> = 2)."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["The VAR gives surprises u (symptoms). Behind them are structural shocks e (causes): an output shock and a policy shock, independent of each other.",
+  "The mix: u<sub>y</sub> = e<sub>y</sub> + θe<sub>x</sub> and u<sub>x</sub> = φe<sub>y</sub> + e<sub>x</sub>. φ is the bank's same-quarter answer to output, θ is policy's same-quarter effect on output.",
+  "In one line u = Be. Column: whose shock. Row: who moves.",
+  "The same rate surprise of 1 can hide a policy shock of 0, 1 or 2, and a surprise of 0 can hide one too.",
+  "If you know φ and θ: e<sub>x</sub> = (u<sub>x</sub> − φu<sub>y</sub>)/(1 − θφ). The rate's surprise is the policy shock only if φ = 0.",
+  "A policy shock moves output by θ at once, so its true path starts at θ, not at 0.",
+  "Next lesson: can the data tell us φ and θ? Three numbers, four unknowns."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Three numbers, four unknowns" gate="g2-predict"}
+### Predict first
+
+Lesson 1 found the policy shocks because somebody *told* us φ (the bank's same-quarter answer) and θ (policy's same-quarter effect on output). Can the data tell us?
+
+Three economists run the same VAR on the same data. Ann says that a policy shock **raises** output at once. Ben says that output does **not move** in that quarter. Carla says that it **falls**.
+
+[Who made a mistake?]{.task}
+
+```{ojs}
+choice("g2-predict", [
+  {label: "Ann: a higher rate cannot raise output, and the data will show it", msg: "Her story is hard to believe as economics. But do the data speak against it? You will check that yourself in this lesson."},
+  {label: "At least two of them: only one can fit the data", msg: "At most one can be true. But fitting the data is a different thing, as you will see."},
+  {label: "Perhaps nobody: all three may fit the data equally well", ok: true, msg: "Right. In this lesson you build all three stories and check that they fit exactly."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-mean"}
+### The averages
+
+A VAR gives a list of surprises. Four quarters (illustrative), u~y~ for output and u~x~ for the rate:
+
+```{ojs}
+dataTable(["quarter", "u<sub>y</sub>", "u<sub>x</sub>"], [["1", 2, 1], ["2", 0, 3], ["3", 0, -3], ["4", -2, -1]])
+```
+
+Add up each column: 2 + 0 + 0 − 2 = 0 and 1 + 3 − 3 − 1 = 0. A surprise is what is left after the best forecast, so on average it is 0.
+
+[In another country φ and θ are different. What is the average surprise there?]{.task}
+
+```{ojs}
+choice("g2-mean", [
+  {label: "Larger, if φ is larger", msg: "φ changes how the shocks mix. But a mix of things that are 0 on average is itself 0 on average."},
+  {label: "Also 0", ok: true, msg: "Yes: 0 in every country. So averages carry no information about φ and θ. Slide 22 says the same."},
+  {label: "It depends on the sign of θ", msg: "θ times something that averages 0 still averages 0, whatever the sign."}
+], {explain: "<b>Also 0</b>: the errors of a forecast with a constant average out."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-vary"}
+### How much does output's surprise vary?
+
+Averages do not help, so measure the **variance**: the average squared distance from the mean. The mean is 0, so just square the surprises, add them, and divide by the number of quarters, 4.
+
+```{ojs}
+dataTable(["quarter", "u<sub>y</sub>", "u<sub>y</sub>²"], [["1", 2, 4], ["2", 0, 0], ["3", 0, 0], ["4", -2, 4]])
+```
+
+[Type the variance of u~y~, written V{u~y~}.]{.task}
+
+```{ojs}
+numberBox("g2-vary", 2, 0.005, {
+  hints: [[(x) => Math.abs(x - 8) < 0.005, "8 is the sum of the squares. Divide by the 4 quarters."],
+          [(x) => Math.abs(x - 0) < 0.005, "0 is the average of u<sub>y</sub>. Average the squares instead: (−2)² = +4."],
+          [(x) => Math.abs(x - 4) < 0.005, "There are 4 quarters, not 2: 8/4."]],
+  hint: "(4 + 0 + 0 + 4)/4.",
+  explain: "8/4 = <b>2</b>.",
+  ok: "V{u<sub>y</sub>} = 2: the first of our numbers."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-varx"}
+### And the rate's surprise?
+
+The same for the rate:
+
+```{ojs}
+dataTable(["quarter", "u<sub>y</sub>", "u<sub>x</sub>"], [["1", 2, 1], ["2", 0, 3], ["3", 0, -3], ["4", -2, -1]])
+```
+
+[Type V{u~x~}: square the last column, add, divide by 4.]{.task}
+
+```{ojs}
+numberBox("g2-varx", 5, 0.005, {
+  hints: [[(x) => Math.abs(x - 20) < 0.005, "20 is the sum of the squares, 1 + 9 + 9 + 1. Divide by 4."],
+          [(x) => Math.abs(x - 2) < 0.005, "2 is the average of the sizes, 8/4, or output's variance. Square first: 1, 9, 9, 1."],
+          [(x) => Math.abs(x - 0) < 0.005, "Squares are never negative: (−3)² = 9."]],
+  hint: "(1 + 9 + 9 + 1)/4.",
+  explain: "20/4 = <b>5</b>.",
+  ok: "V{u<sub>x</sub>} = 5: the second number."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-cov"}
+### Do they move together?
+
+The **covariance** is the average *product* of the two (their means are 0). It is positive if they tend to be above or below 0 together.
+
+```{ojs}
+dataTable(["quarter", "u<sub>y</sub>", "u<sub>x</sub>", "product"], [["1", 2, 1, 2], ["2", 0, 3, 0], ["3", 0, -3, 0], ["4", -2, -1, "?"]])
+```
+
+[Fill in the last product, then type the covariance: the sum of the four products divided by 4.]{.task}
+
+```{ojs}
+numberBox("g2-cov", 1, 0.005, {
+  hints: [[(x) => Math.abs(x - 0) < 0.005, "Minus times minus is plus: (−2) × (−1) = +2."],
+          [(x) => Math.abs(x - 4) < 0.005, "4 is the sum of the products. Divide by the 4 quarters."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "That leaves out quarter 4: (−2) × (−1) = 2."]],
+  hint: "(2 + 0 + 0 + 2)/4.",
+  explain: "4/4 = <b>1</b>.",
+  ok: "cov = 1: the third number. Output's and the rate's surprises tend to move together."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-sigma"}
+### One matrix, how many numbers?
+
+The results of the last screens, V{u~y~} = 2, V{u~x~} = 5 and covariance 1, are stored in the **variance–covariance matrix** Σ~u~ ("sigma u") [@verbeek2017, App. B, p. 462]:
+
+$$
+\Sigma_u = \begin{pmatrix} 2 & 1\\ 1 & 5 \end{pmatrix}
+$$
+
+The variances are on the diagonal (top left to bottom right). Off it, the top right cell is the average of u~y~ × u~x~, and the bottom left cell is the average of u~x~ × u~y~.
+
+[A VAR for another country gives another Σ~u~. How many **different** numbers can its four cells hold at most?]{.task}
+
+```{ojs}
+numberBox("g2-sigma", 3, 0.005, {
+  hints: [[(x) => Math.abs(x - 4) < 0.005, "Four cells, but compare the two off the diagonal: is u<sub>y</sub> × u<sub>x</sub> ever different from u<sub>x</sub> × u<sub>y</sub>?"],
+          [(x) => Math.abs(x - 2) < 0.005, "The two variances, plus one more: the covariance."]],
+  hint: "Two variances and one covariance.",
+  explain: "2 variances + 1 covariance = <b>3</b>.",
+  ok: "Three: u<sub>y</sub> × u<sub>x</sub> is the same as u<sub>x</sub> × u<sub>y</sub>, so the covariance stands there twice. Remember this count, the whole lesson turns on it."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-readsigma"}
+### Read another country's matrix
+
+In another country the VAR gives, with rows and columns in the order output, rate:
+
+$$
+\Sigma_u = \begin{pmatrix} 9 & -2\\ -2 & 4 \end{pmatrix}
+$$
+
+[What do we learn from it?]{.task}
+
+```{ojs}
+choice("g2-readsigma", [
+  {label: "Output's surprise has variance 9, and the two surprises tend to have opposite signs", ok: true, msg: "Yes: 9 is on the diagonal in output's place, and the covariance −2 is negative."},
+  {label: "A higher rate lowers output", msg: "That may be the reason for the −2, but a covariance does not say who moves whom."},
+  {label: "The rate's surprise varies more than output's", msg: "The diagonal says 9 for output and 4 for the rate."}
+], {explain: "<b>Output's variance is 9, and the covariance is negative</b>. It does not say why."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-diag"}
+### The matrix of the shocks
+
+The hidden shocks e~y~ (output) and e~x~ (policy) have such a matrix too, Σ~e~. We cannot compute it. But we know that the two shocks are **independent**, so their covariance is 0:
+
+$$
+\Sigma_e = \begin{pmatrix} V\{e_y\} & 0\\ 0 & V\{e_x\} \end{pmatrix}
+$$
+
+A matrix with zeros off the diagonal is called **diagonal** [@chiang2005, ch. 4, p. 69]. So Σ~e~ is diagonal. But slide 22 says it of the other matrix, Σ~u~, the one of the *surprises*. Ours was
+
+$$
+\Sigma_u = \begin{pmatrix} 2 & 1\\ 1 & 5 \end{pmatrix}
+$$
+
+[If slide 22 were right, what would be true of the surprises u~y~ and u~x~?]{.task}
+
+```{ojs}
+choice("g2-diag", [
+  {label: "They would have the same variance", msg: "The two numbers on the diagonal may be anything, such as 9 and 4. The word “diagonal” is about the cells off it."},
+  {label: "They would not move together: covariance 0", ok: true, msg: "Yes. But ours have covariance 1, and slide 21 itself says “u are correlated, but e is uncorrelated”. Slide 22 must mean Σ<sub>e</sub> (Walsh, ch. 1, p. 18, has it right). Write it correctly in the exam."},
+  {label: "They would both be 0", msg: "Then the variances on the diagonal would be 0 too. A diagonal matrix has zeros only off the diagonal."}
+], {explain: "<b>Covariance 0</b>: zeros off the diagonal mean that the two do not move together. That is true of the shocks, not of the surprises."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-cross"}
+### From the shocks to a variance
+
+Where does V{u~y~} come from? Take the mix u~y~ = e~y~ + θe~x~ and square it with (a + b)² = a² + 2ab + b²:
+
+u~y~² = e~y~² + 2θ e~y~e~x~ + θ² e~x~²
+
+Now average over many quarters. The average of e~y~² is the variance V{e~y~}, the average of e~x~² is V{e~x~}. And the two shocks are **independent**, each with average 0: knowing one tells you nothing about the other.
+
+[What happens to the middle term, 2θ e~y~e~x~?]{.task}
+
+```{ojs}
+choice("g2-cross", [
+  {label: "It becomes 2θ", msg: "Then the average of e<sub>y</sub>e<sub>x</sub> would have to be 1. It is the covariance of the two shocks."},
+  {label: "It averages out to 0", ok: true, msg: "Yes: the average of e<sub>y</sub>e<sub>x</sub> is the covariance of two independent shocks, 0. So V{u<sub>y</sub>} = V{e<sub>y</sub>} + θ² V{e<sub>x</sub>}."},
+  {label: "It is positive, because it is part of a square", msg: "Only the whole square is positive. The product e<sub>y</sub>e<sub>x</sub> is as often negative as positive."}
+], {explain: "<b>It averages out to 0</b>, because the shocks are independent."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-vy"}
+### Three equations: a variance
+
+The same steps for all three numbers give
+
+V{u~y~} = V{e~y~} + θ² V{e~x~}
+
+V{u~x~} = φ² V{e~y~} + V{e~x~}
+
+cov = φ V{e~y~} + θ V{e~x~}
+
+A country has φ = 0.5, θ = −0.5, V{e~y~} = 3 and V{e~x~} = 4.
+
+[Type the variance of output's surprise, V{u~y~}, that its VAR will show.]{.task}
+
+```{ojs}
+numberBox("g2-vy", 4, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.005, "Square θ first: (−0.5)² = +0.25, then 3 + 0.25 × 4."],
+          [(x) => Math.abs(x - 2) < 0.005, "Check the sign: (−0.5)² is positive, so 3 + 1."],
+          [(x) => Math.abs(x - 5) < 0.005, "You used θ without its sign and without squaring: it is θ² = 0.25."],
+          [(x) => Math.abs(x - 4.75) < 0.005, "That is the rate's variance, 0.25 × 3 + 4. Use the first line."]],
+  hint: "3 + (−0.5)² × 4.",
+  explain: "3 + 0.25 × 4 = <b>4</b>.",
+  ok: "4: output varies because of its own shocks (3) and because of policy shocks (1)."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-covf"}
+### Three equations: the covariance
+
+Same country: φ = 0.5, θ = −0.5, V{e~y~} = 3 and V{e~x~} = 4. The third equation:
+
+cov = φ V{e~y~} + θ V{e~x~}
+
+[Type the covariance of the two surprises.]{.task}
+
+```{ojs}
+numberBox("g2-covf", -0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 3.5) < 0.005, "θ is negative: 1.5 − 2, not 1.5 + 2."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "Check the sign: 1.5 − 2."],
+          [(x) => Math.abs(x - 1.75) < 0.005, "No squares in the covariance: 0.5 × 3 − 0.5 × 4."]],
+  hint: "0.5 × 3 + (−0.5) × 4.",
+  explain: "1.5 − 2 = <b>−0.5</b>.",
+  ok: "−0.5: the bank's answers pull the two together (+1.5), the policy shocks pull them apart (−2), and here the second is stronger."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-terms"}
+### Together or apart?
+
+cov = φ V{e~y~} + θ V{e~x~}
+
+The first term is the bank's same-quarter answer to output shocks (φ ≥ 0), the second is policy's same-quarter effect on output (θ ≤ 0).
+
+[What does each of these do to the covariance of the surprises?]{.task}
+
+```{ojs}
+sortItems("g2-terms", {
+  cats: ["raises it", "lowers it", "leaves it"],
+  items: [
+    {text: "The bank raises its rate in the quarter in which output jumps", cat: "raises it", why: "φ > 0: output and the rate go up together.", hint: "Output up, rate up. Same direction?"},
+    {text: "A surprise tightening cuts spending in the same quarter", cat: "lowers it", why: "θ < 0: the rate goes up, output goes down.", hint: "Rate up, output down. Same direction?"},
+    {text: "A surprise tightening reaches output only next quarter", cat: "leaves it", why: "θ = 0: within the quarter, output does not move.", hint: "The covariance is about surprises of the same quarter."},
+    {text: "The bank sees this quarter's output only next quarter", cat: "leaves it", why: "φ = 0: output shocks do not move the rate within the quarter.", hint: "Can it answer within the quarter?"}
+  ],
+  ok: "One number, two forces. From the covariance alone you cannot tell how much of each there was."
+})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-transpose"}
+### A small tool: the transpose
+
+Slide 22 writes the three equations in one line: Σ~u~ = B Σ~e~ B′. The mark in **B′** is not a derivative. It means **transpose**: rows become columns [@chiang2005, ch. 4, p. 73]. So the first *row* of B is the first *column* of B′.
+
+Lesson 1's economy had φ = 1 and θ = −0.25:
+
+$$
+B = \begin{pmatrix} 1 & -0.25\\ 1 & 1 \end{pmatrix}
+$$
+
+[Type the **bottom left** entry of B′.]{.task}
+
+```{ojs}
+numberBox("g2-transpose", -0.25, 0.003, {
+  hints: [[(x) => Math.abs(x - 1) < 0.003, "That is the bottom left entry of B itself. In B′ the first column is B's first row, (1, −0.25)."],
+          [(x) => Math.abs(x - 0.25) < 0.003, "The transpose moves numbers. It does not change their sign."]],
+  hint: "B's first row (1, −0.25) becomes the first column of B′, top to bottom.",
+  explain: "<b>−0.25</b>: the two entries off the diagonal trade places.",
+  ok: "Right: the two entries off the diagonal trade places, the diagonal stays."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-line"}
+### Where the one line comes from
+
+Write the surprises as a column **u** and, transposed, as a row **u′**. A column times a row gives all the products at once:
+
+$$
+\mathbf u\,\mathbf u' = \begin{pmatrix} u_y^2 & u_y u_x\\ u_x u_y & u_x^2 \end{pmatrix}
+$$
+
+So the average of **uu′** is Σ~u~, and in the same way the average of **ee′** is Σ~e~. Two more facts: the mix is **u** = B**e**, and the transpose of a product reverses the order, (B**e**)′ = **e**′B′ [@chiang2005, ch. 4, p. 74].
+
+[Start from Σ~u~ = average of **uu′**. Click the four steps in the order that leads to B Σ~e~ B′.]{.task}
+
+```{ojs}
+clickOrder("g2-line", {
+  items: [
+    {label: "B and B′ are fixed numbers: take them out, B × (average of ee′) × B′", hint: "Good idea, but B′ must first stand at the outer end. Is it there yet?", why: "Yes: only the shocks differ from quarter to quarter."},
+    {label: "Transpose the bracket: average of B e e′ B′", hint: "Which bracket? First put the mix in.", why: "Yes: (Be)′ = e′B′, in reverse order. Now B and B′ stand at the two ends."},
+    {label: "The average of ee′ is Σₑ: B Σₑ B′", hint: "That is the last line. First ee′ must stand alone in the average."},
+    {label: "Put in u = Be: average of Be(Be)′", hint: "", why: "Yes: replace the surprises by the shocks behind them."}
+  ],
+  order: ["Put in u = Be: average of Be(Be)′", "Transpose the bracket: average of B e e′ B′", "B and B′ are fixed numbers: take them out, B × (average of ee′) × B′", "The average of ee′ is Σₑ: B Σₑ B′"],
+  ok: "Σ<sub>u</sub> = B Σ<sub>e</sub> B′. It is the same squaring and averaging as before, done for all the numbers at once.",
+  explain: "Put in u = Be, transpose the bracket, take B and B′ out, call the average of ee′ by its name.",
+  start: "Derivation:"})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-bsb"}
+### The one-line formula at work
+
+Σ~u~ = B Σ~e~ B′ for lesson 1's economy: φ = 1, θ = −0.25, with shock variances V{e~y~} = 1.8 and V{e~x~} = 3.2. The first product, B Σ~e~, is done for you; now multiply by B′:
+
+$$
+\begin{pmatrix} 1.8 & -0.8\\ 1.8 & 3.2 \end{pmatrix}
+\begin{pmatrix} 1 & 1\\ -0.25 & 1 \end{pmatrix}
+$$
+
+For example bottom right: bottom row (1.8, 3.2) times right column (1, 1) = 1.8 × 1 + 3.2 × 1 = 5.
+
+[Type the **top left** entry: top row times left column.]{.task}
+
+```{ojs}
+numberBox("g2-bsb", 2, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.005, "That is the top right entry. Use the left column, (1, −0.25), with the top row, (1.8, −0.8)."],
+          [(x) => Math.abs(x - 1.6) < 0.005, "Minus times minus is plus: (−0.8) × (−0.25) = +0.2."],
+          [(x) => Math.abs(x - 1.8) < 0.005, "Add the second product too: (−0.8) × (−0.25)."]],
+  hint: "1.8 × 1 + (−0.8) × (−0.25).",
+  explain: "1.8 + 0.2 = <b>2</b>.",
+  ok: "The result is (2, 1; 1, 5): exactly the Σ<sub>u</sub> of our four quarters. So lesson 1's economy could be the country behind our data. Is it the only one?"})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-count"}
+### Count
+
+Put our three numbers, 2, 5 and 1, into the three equations:
+
+2 = V{e~y~} + θ² V{e~x~}
+
+5 = φ² V{e~y~} + V{e~x~}
+
+1 = φ V{e~y~} + θ V{e~x~}
+
+[Count: how many equations, and how many unknowns?]{.task}
+
+```{ojs}
+choice("g2-count", [
+  {label: "3 equations, 3 unknowns", msg: "Count again: φ, θ and the two variances V{e<sub>y</sub>}, V{e<sub>x</sub>}."},
+  {label: "3 equations, 4 unknowns", ok: true, msg: "Yes: φ, θ, V{e<sub>y</sub>} and V{e<sub>x</sub>}. This is slide 22: “We have three parameters for 4 unknowns.”"},
+  {label: "3 equations, 2 unknowns", msg: "φ and θ are unknown, but we do not know the variances of the hidden shocks either."},
+  {label: "4 equations, 4 unknowns", msg: "The covariance stands twice in Σ<sub>u</sub>, but it is the same equation twice."}
+], {explain: "<b>3 equations, 4 unknowns</b>: φ, θ, V{e<sub>y</sub>}, V{e<sub>x</sub>}."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ten"}
+### A smaller case
+
+Two numbers add up to 10: a + b = 10. That is one equation with two unknowns. 5 and 5 works, 2 and 8 works, 11 and −1 works: there are infinitely many answers.
+
+[Which extra piece of information makes the answer unique?]{.task}
+
+```{ojs}
+choice("g2-ten", [
+  {label: "Somebody measures the sum again: 10.000", msg: "That makes the 10 more precise. All the pairs still fit."},
+  {label: "Somebody tells you that 2a + 2b = 20", msg: "Divide by 2: it is the same equation again."},
+  {label: "Somebody tells you that a = 3", ok: true, msg: "Yes: then b = 7. The new fact does not come from the equation, it comes from outside."}
+], {explain: "<b>a = 3</b>: then b = 7. The other two only repeat what you know."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ann1"}
+### Ann's story: φ = 0
+
+Ann assumes that the bank never answers output within the quarter: **φ = 0**. Then our three equations become
+
+2 = V{e~y~} + θ² V{e~x~}
+
+5 = V{e~x~}
+
+1 = θ V{e~x~}
+
+[The second line gives V{e~x~} = 5. Type the θ that the third line then gives.]{.task}
+
+```{ojs}
+numberBox("g2-ann1", 0.2, 0.003, {
+  hints: [[(x) => Math.abs(x - 5) < 0.003, "5 is V{e<sub>x</sub>}. Now solve 1 = θ × 5."],
+          [(x) => Math.abs(x - 1) < 0.003, "1 is θ × 5. Divide by 5."],
+          [(x) => Math.abs(x + 0.2) < 0.003, "Both sides are positive: 1 = θ × 5."]],
+  hint: "1 = θ × 5, so divide by 5.",
+  explain: "1/5 = <b>0.2</b>.",
+  ok: "θ = +0.2: in Ann's story a policy shock raises output at once."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ann2"}
+### Ann's story: the last unknown
+
+Ann has φ = 0, V{e~x~} = 5 and θ = 0.2. One equation is left:
+
+2 = V{e~y~} + θ² V{e~x~}
+
+[Type V{e~y~}.]{.task}
+
+```{ojs}
+numberBox("g2-ann2", 1.8, 0.003, {
+  hints: [[(x) => Math.abs(x - 1) < 0.003, "Square θ: 0.2² = 0.04, so subtract 0.04 × 5."],
+          [(x) => Math.abs(x - 2.2) < 0.003, "Move the term to the other side: 2 minus 0.2."],
+          [(x) => Math.abs(x - 0.2) < 0.003, "0.2 is the part that policy shocks add, 0.04 × 5. Take it away from 2."]],
+  hint: "2 − 0.04 × 5.",
+  explain: "2 − 0.2 = <b>1.8</b>.",
+  ok: "Ann's story is complete: φ = 0, θ = 0.2, variances 1.8 and 5. It fits 2, 5 and 1 exactly."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ben"}
+### Ben's story: θ = 0
+
+Ben assumes that output never reacts to policy within the quarter: **θ = 0**. The same data, 2, 5 and 1:
+
+2 = V{e~y~}
+
+5 = φ² V{e~y~} + V{e~x~}
+
+1 = φ V{e~y~}
+
+So V{e~y~} = 2, and the third line gives φ = 1/2 = 0.5.
+
+[Type V{e~x~} from the second line.]{.task}
+
+```{ojs}
+numberBox("g2-ben", 4.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 4) < 0.005, "Square φ: 0.5² = 0.25, and 0.25 × 2 = 0.5."],
+          [(x) => Math.abs(x - 5) < 0.005, "Take out what the bank's answers explain: 0.25 × 2."],
+          [(x) => Math.abs(x - 5.5) < 0.005, "Move the term to the other side: 5 minus 0.5."],
+          [(x) => Math.abs(x - 3) < 0.005, "φ² is 0.25, not 1."]],
+  hint: "5 − 0.25 × 2.",
+  explain: "5 − 0.5 = <b>4.5</b>.",
+  ok: "Ben's story fits too: φ = 0.5, θ = 0, variances 2 and 4.5."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-carla"}
+### Carla's story: both react
+
+Carla says: φ = 1, θ = −0.25, V{e~y~} = 1.8, V{e~x~} = 3.2. (Lesson 1's economy.) Check her story against the data 2, 5 and 1, with the three equations:
+
+- V{u~y~} = 1.8 + 0.0625 × 3.2 = 1.8 + 0.2 = **2** ✓
+- V{u~x~} = 1 × 1.8 + 3.2 = **5** ✓
+- cov = φ V{e~y~} + θ V{e~x~} = 1.8 + ?
+
+[Type the second term, θ V{e~x~}. Does the total come to 1?]{.task}
+
+```{ojs}
+numberBox("g2-carla", -0.8, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.003, "θ is negative, so this term is negative too."],
+          [(x) => Math.abs(x - 0.2) < 0.003, "No square in the covariance: use θ = −0.25 itself, not θ² = 0.0625."],
+          [(x) => Math.abs(x - 1) < 0.003, "1 is the total. Type only the second term, −0.25 × 3.2."]],
+  hint: "(−0.25) × 3.2.",
+  explain: "−0.25 × 3.2 = <b>−0.8</b>.",
+  ok: "And 1.8 − 0.8 = 1. So 2, 5 and 1 again. Three stories, three perfect fits."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-fit"}
+### A perfect fit
+
+The three stories, each of which gives exactly V{u~y~} = 2, V{u~x~} = 5 and covariance 1:
+
+```{ojs}
+dataTable(["story", "φ", "θ", "V{e<sub>y</sub>}", "V{e<sub>x</sub>}"], [["Ann", 0, 0.2, 1.8, 5], ["Ben", 0.5, 0, 2, 4.5], ["Carla", 1, -0.25, 1.8, 3.2]])
+```
+
+Ben says: "My story fits the data perfectly. So it must be right."
+
+[What is the best reply?]{.task}
+
+```{ojs}
+choice("g2-fit", [
+  {label: "He is right: a perfect fit is the strongest evidence there is", msg: "Then Ann and Carla would be right as well, and the three contradict each other."},
+  {label: "He should look at more decimals", msg: "The fits are exact. On every decimal the three agree."},
+  {label: "The fit does not help him: his rivals fit just as well", ok: true, msg: "Yes. Evidence speaks for a story only if it speaks against the others. Such stories are called observationally equivalent (topic 1.4)."}
+], {explain: "<b>His rivals fit just as well</b>, so the fit cannot decide between them."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-history"}
+### Same quarter, different history
+
+In quarter 4 the surprises were u~y~ = −2 and u~x~ = −1: output and the rate both came in low. Undo the mix as in lesson 1, e~x~ = (u~x~ − φu~y~)/(1 − θφ):
+
+- Ann (φ = 0, θ = 0.2): e~x~ = −1. The bank **eased** on its own account.
+- Ben (φ = 0.5, θ = 0): e~x~ = −1 + 1 = 0. The bank only gave its **usual answer**.
+- Carla (φ = 1, θ = −0.25): 1 − θφ = 1.25, so e~x~ = ?
+
+[Type Carla's policy shock for quarter 4.]{.task}
+
+```{ojs}
+numberBox("g2-history", 0.8, 0.003, {
+  hints: [[(x) => Math.abs(x - 1) < 0.003, "1 is the top of the fraction, −1 + 2. Divide by 1.25."],
+          [(x) => Math.abs(x + 2.4) < 0.003, "u<sub>y</sub> is negative, so subtracting it adds: −1 − 1 × (−2) = +1."],
+          [(x) => Math.abs(x - 1.25) < 0.003, "Divide the top, 1, by 1.25, not the other way round."],
+          [(x) => Math.abs(x + 0.8) < 0.003, "Check the sign of the top: −1 − 1 × (−2) = −1 + 2."]],
+  hint: "(−1 − 1 × (−2))/1.25.",
+  explain: "1/1.25 = <b>0.8</b>.",
+  ok: "+0.8: in Carla's story the bank tightened. Eased, did nothing, tightened: three histories of one quarter."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-slide"}
+### A whole line of stories
+
+There are not just three. For each φ, one θ makes the shocks uncorrelated, and the story fits. Slide φ and watch: the three data numbers never move, the response of output does. (The VAR is lesson 1's: yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁, xₜ = 0.5 xₜ₋₁.)
+
+```{ojs}
+sliderGate("g2-slide", {label: "φ", min: 0, max: 1.5, step: 0.1, value: 0, digits: 1,
+  readout: (p) => { const s = storyFit(p, 2, 1, 5), f = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−"); return `data: V{u<sub>y</sub>} = <b>${f(s.back[0])}</b>, V{u<sub>x</sub>} = <b>${f(s.back[2])}</b>, cov = <b>${f(s.back[1])}</b><br>output at once: θ = <b>${f(s.theta)}</b>`; },
+  plot: (p) => { const s = storyFit(p, 2, 1, 5), rows = irf2([[0.6, -0.4], [0, 0.5]], [[1, s.theta], [p, 1]], 1, 8); return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarters after a policy shock of 1", domain: [0, 8]}, y: {label: "output, %", domain: [-0.8, 0.3]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.line(rows, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot(rows, {x: "h", y: "y", r: 3, fill: "#4c6ef5"})]}); },
+  test: (p) => Math.abs(p - 1.4) < 1e-9,
+  hint: (p) => (p < 1.35 ? "The first effect is still above −0.5. A bank that answers more strongly (larger φ) needs a more negative θ to fit the same covariance." : "Now it is below −0.5. Move φ back a little."),
+  ok: "φ = 1.4 and θ = −0.5: a fourth story, and it fits 2, 5 and 1 exactly, like the others."})
+```
+
+[Find the story in which output falls by **0.5** at once.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-formula"}
+### The formula behind the slider
+
+The shocks must be uncorrelated. Undoing the mix puts u~y~ − θu~x~ on top of e~y~, and u~x~ − φu~y~ on top of e~x~. So the product of these two must average 0. Multiplied out, with our data V{u~y~} = 2, V{u~x~} = 5 and cov = 1:
+
+$$
+\begin{aligned}
+0 &= \text{cov} - \phi\,V\{u_y\}\\
+&\quad - \theta\,V\{u_x\} + \theta\phi\,\text{cov}\\
+&= 1 - 2\phi - 5\theta + \theta\phi
+\end{aligned}
+$$
+
+Take the two θ terms to the left, θ(5 − φ) = 1 − 2φ, and divide:
+
+$$
+\theta = \frac{1 - 2\phi}{5 - \phi}
+$$
+
+On top: the covariance minus φ times output's variance. Below: the rate's variance minus φ times the covariance. Check: φ = 0 gives 1/5 = 0.2 (Ann), φ = 0.5 gives 0 (Ben).
+
+[Which θ goes with φ = 2?]{.task}
+
+```{ojs}
+numberBox("g2-formula", -1, 0.003, {
+  hints: [[(x) => Math.abs(x - 1) < 0.003, "The top is negative: 1 − 4 = −3."],
+          [(x) => Math.abs(x + 3) < 0.003, "−3 is the top. Divide by 5 − 2 = 3."],
+          [(x) => Math.abs(x + 0.6) < 0.003, "The bottom is 5 − φ = 3, not 5."]],
+  hint: "(1 − 2 × 2)/(5 − 2).",
+  explain: "−3/3 = <b>−1</b>.",
+  ok: "θ = −1: yet another perfect fit."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-later"}
+### And one quarter later?
+
+The VAR is the same for everybody: yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁. Only the start differs. After a policy shock of 1 (rate = 1 in quarter 0):
+
+```{ojs}
+dataTable(["quarter", "Ann", "Ben", "Carla"], [["0", 0.2, 0, -0.25], ["1", "?", -0.4, -0.55]])
+```
+
+Carla's −0.55, for example, is 0.6 × (−0.25) − 0.4 × 1.
+
+[Type Ann's output in quarter 1.]{.task}
+
+```{ojs}
+numberBox("g2-later", -0.28, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.4) < 0.003, "That is Ben's number. Ann starts from +0.2, so add 0.6 × 0.2."],
+          [(x) => Math.abs(x + 0.52) < 0.003, "Ann starts at plus 0.2: 0.12 − 0.4."],
+          [(x) => Math.abs(x - 0.12) < 0.003, "0.12 is only the momentum. Add the rate's effect, −0.4 × 1."],
+          [(x) => Math.abs(x + 0.2) < 0.003, "Only a share 0.6 of the 0.2 is left: 0.12 − 0.4."]],
+  hint: "0.6 × 0.2 − 0.4 × 1.",
+  explain: "0.12 − 0.4 = <b>−0.28</b>.",
+  ok: "−0.28 against −0.4 and −0.55: the disagreement about the first quarter carries on into the next ones."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-more"}
+### Would more data help?
+
+We had 4 quarters. Suppose we get 400 from the same economy, and Σ~u~ again shows V{u~y~} = 2.00, V{u~x~} = 5.00 and covariance 1.00.
+
+[What do we know now about φ and θ?]{.task}
+
+```{ojs}
+choice("g2-more", [
+  {label: "Much more: with 400 quarters we can estimate them precisely", msg: "We know the three numbers precisely. Ann, Ben and Carla fit 2.00, 5.00 and 1.00 just as exactly as before."},
+  {label: "Nothing new: still three numbers for four unknowns", ok: true, msg: "Yes. This is what <b>not identified</b> means: no amount of data of this kind settles it."},
+  {label: "Less: more quarters bring more shocks", msg: "More quarters do make the three numbers more reliable. That is not where the trouble is."}
+], {explain: "<b>Nothing new</b>: more precise numbers, but still three."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-identify"}
+### What would help?
+
+Three equations, four unknowns. We need one more piece of information about φ or θ, from outside the data: an **identifying restriction**. Slide 23: "We have to put one additional restriction on B."
+
+[Which of these is one?]{.task}
+
+```{ojs}
+choice("g2-identify", [
+  {label: "“Output's surprise has variance 2.”", msg: "We knew that already: it is one of the three numbers from the data."},
+  {label: "“The average surprise is 0.”", msg: "True in every country, so it does not tell the stories apart."},
+  {label: "“Firms fix their spending plans a quarter ahead, so policy cannot move output within the quarter.”", ok: true, msg: "Yes: that is an argument for θ = 0. One unknown fewer, and only Ben's story is left. Whether you believe it is a question of economics."}
+], {explain: "<b>The spending plans</b>: they say θ = 0, and that comes from economics, not from the data."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: three numbers, four unknowns
+
+A narrated clip (4:24) tells the story with the note's numbers: eight quarters, V{u~y~} = 4, V{u~x~} = 4, covariance 2.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t16-counting-poster.jpg" src="../../../media/t16-counting.mp4">
+Your browser cannot play this video. Narrated clip (4:24), illustrative numbers. Transcript, step by step: (1) Puzzle: three economists, one data set. After a policy shock of 1 point, Ann says output rises at once by 0.5%, Ben says it does nothing in that quarter, Carla says it falls by 1%. All three fit the data perfectly. How can that be? (2) The data: eight quarters of surprises, u_y = 2, 2, 2, 2, −2, −2, −2, −2 for output and u_x = 4, 0, 0, 0, 2, −2, −2, −2 for the rate. We are looking for φ and θ. Both columns add up to 0, as surprises do in every country, so the averages tell us nothing. (3) Measure how much they vary. Output's surprises squared are always 4, so the variance is 4. The rate's squares are 16, three zeros and four fours: 32, divided by 8 is 4. (4) Multiply the two: 8, three zeros, −4 and three fours: 16, divided by 8 is 2, the covariance. The matrix Σ_u has 4 and 4 on the diagonal and 2 twice off it: four cells, three numbers. (5) Where they come from: u_y = e_y + θe_x. Squared: e_y² + 2θe_ye_x + θ²e_x². On average: V{u_y} = V{e_y} + 0 + θ²V{e_x}. The middle term is 0 because the shocks are independent. (6) The rate's surprise works the same way: u_x² = φ²e_y² + 2φe_ye_x + e_x², on average V{u_x} = φ²V{e_y} + V{e_x}. For the covariance multiply the two surprises: u_yu_x = (e_y + θe_x)(φe_y + e_x) = φe_y² + e_ye_x + θφe_xe_y + θe_x², on average cov = φV{e_y} + 0 + 0 + θV{e_x}. So there are three equations: 4 = V{e_y} + θ²V{e_x}, 4 = φ²V{e_y} + V{e_x}, 2 = φV{e_y} + θV{e_x}. Slide 22 in one line: Σ_u = BΣ_eB′. (7) Pause and predict: the unknowns are φ, θ and the two variances. Three equations, four unknowns: how many solutions, none, one or many? (8) Many. Like two numbers that add up to 10: 5 + 5, 2 + 8, 11 + (−1), and so on, until somebody tells you that a = 3, so b = 7. (9) Ann assumes φ = 0. Second equation: V{e_x} = 4. Third: θ × 4 = 2, so θ = 0.5. First: V{e_y} = 4 − 0.25 × 4 = 3. Everything fits. (10) Ben assumes θ = 0. First: V{e_y} = 4. Third: φ × 4 = 2, so φ = 0.5. Second: V{e_x} = 4 − 0.25 × 4 = 3. Everything fits again. (11) Carla says φ = 1, θ = −1, variances 3 and 1: 3 + 1 = 4, 3 + 1 = 4, 3 − 1 = 2. Another perfect fit. (12) The same VAR, y_t = 0.5y_{t−1} − 0.5x_{t−1}, x_t = 0.8x_{t−1}, with different starts: Ann's path starts at 0.5, Ben's at 0, Carla's at −1. More data would make 4, 4 and 2 more precise, but they would still be three numbers. (13) Three numbers cannot pin down four unknowns. Now you can say why a VAR alone does not find the policy shock. Next: one more piece of information from outside, φ = 0 or θ = 0?
+</video>
+
+In the clip Ben's story is φ = 0.5, θ = 0, V{e~y~} = 4, V{e~x~} = 3. The rate's surprise has variance 4 = φ² V{e~y~} + V{e~x~}.
+
+[How much of this 4 comes from the bank's **answers** to output, and not from its own decisions?]{.task}
+
+```{ojs}
+numberBox("g2-watch", 1, 0.005, {
+  hints: [[(x) => Math.abs(x - 3) < 0.005, "3 is the part from the bank's own decisions, V{e<sub>x</sub>}. The answers are φ² V{e<sub>y</sub>}."],
+          [(x) => Math.abs(x - 2) < 0.005, "Square φ: 0.25 × 4."],
+          [(x) => Math.abs(x - 4) < 0.005, "4 is the total (or V{e<sub>y</sub>}). The answers' part is φ² V{e<sub>y</sub>} = 0.25 × 4."]],
+  hint: "φ² V{e<sub>y</sub>} = 0.5² × 4.",
+  explain: "0.25 × 4 = <b>1</b>.",
+  ok: "1 of 4. In Ann's story it is 0, in Carla's 3 (1 × 3). The data cannot say which."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Averages do not help: surprises are 0 on average in every country.",
+  "Σ<sub>u</sub> stores two variances and one covariance: three numbers. The covariance stands there twice.",
+  "Σ<sub>e</sub> is diagonal, because the shocks are independent. Σ<sub>u</sub> in general is not (slide 22 mixes them up).",
+  "The link is Σ<sub>u</sub> = BΣ<sub>e</sub>B′: V{u<sub>y</sub>} = V{e<sub>y</sub>} + θ²V{e<sub>x</sub>}, V{u<sub>x</sub>} = φ²V{e<sub>y</sub>} + V{e<sub>x</sub>}, cov = φV{e<sub>y</sub>} + θV{e<sub>x</sub>}.",
+  "Three equations, four unknowns: many stories fit exactly, and they disagree about what policy does. More data do not help.",
+  "One restriction from outside does. Next lesson: φ = 0 or θ = 0?"])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="One restriction from outside" gate="g3-predict"}
+### Predict first
+
+Lesson 2 ended with rival stories that fit the same data. Ann assumes that the bank never answers output within the quarter (**φ = 0**). Ben assumes that output never reacts to policy within the quarter (**θ = 0**).
+
+The data are **quarterly**. A central bank can decide on a new rate within a day. Firms plan their investment months ahead.
+
+[Whose assumption sounds easier to defend?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "Ann's: the bank does not answer within the quarter", msg: "Three months is a long time for somebody who can decide within a day. Later in this lesson you compare the two delays."},
+  {label: "Ben's: output does not react within the quarter", ok: true, msg: "Yes: the bank is fast and output is slow. Later in this lesson you compare the two delays. It is an argument, not a proof."},
+  {label: "Neither can be defended at all", msg: "An assumption can be more or less believable. Here there is something to say about who is fast and who is slow."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-two"}
+### Two candidates
+
+The mix of lesson 1: **u~y~ = e~y~ + θe~x~** and **u~x~ = φe~y~ + e~x~**.
+
+- **φ** is the bank's answer to an output shock **in the same quarter**.
+- **θ** is what a policy shock does to output **in the same quarter**.
+
+Slide 23 names two restrictions: φ = 0 or θ = 0 [@lagoa2025, slide 23].
+
+[Sort each sentence to the restriction it argues for.]{.task}
+
+```{ojs}
+sortItems("g3-two", {
+  cats: ["φ = 0", "θ = 0"],
+  items: [
+    {text: "The bank sees this quarter's output figures only next quarter", cat: "φ = 0", why: "Then it cannot answer them now.", hint: "Who is slow here, the bank or output? φ is the bank's answer."},
+    {text: "Firms fixed this quarter's investment months ago", cat: "θ = 0", why: "Then a rate change cannot move it now.", hint: "Who is slow here, the bank or output? θ is output's reaction."},
+    {text: "The rate does not respond to news about output in t, only in t + 1", cat: "φ = 0", why: "Slide 23's first example, for the rate.", hint: "It is the rate that waits. Which letter is the rate's reaction?"},
+    {text: "Output does not respond to policy in t, only in t + 1", cat: "θ = 0", why: "Slide 23's second example.", hint: "It is output that waits. Which letter is output's reaction?"}
+  ],
+  ok: "φ = 0: the bank waits. θ = 0: output waits."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-lag"}
+### Is policy powerless if θ = 0?
+
+Ben says θ = 0. The VAR of lesson 1 says how things go on after the first quarter:
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ (output), xₜ = 0.5 xₜ₋₁ (rate)
+
+A policy shock of 1 hits in quarter 0. With θ = 0 output is still **0** in that quarter, and the rate is **1**.
+
+[Type output in quarter 1.]{.task}
+
+```{ojs}
+numberBox("g3-lag", -0.4, 0.003, {
+  hints: [[(x) => Math.abs(x) < 0.003, "θ = 0 silences quarter 0 only. In quarter 1 last quarter's rate, 1, is at work: −0.4 × 1."],
+          [(x) => Math.abs(x - 0.4) < 0.003, "Mind the sign: a higher rate lowers output."],
+          [(x) => Math.abs(x + 0.2) < 0.003, "Use last quarter's rate, 1, not this quarter's 0.5."]],
+  hint: "0.6 × 0 − 0.4 × 1.",
+  explain: "0 − 0.4 = <b>−0.4</b>.",
+  ok: "So θ = 0 does not say that policy is powerless. It says that the effect starts one quarter late."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-b"}
+### The restriction in B
+
+In one line the mix is **u** = B**e**. The column says whose shock it is (left: output's, right: policy's). The row says who moves (top: output, bottom: the rate):
+
+$$
+B = \begin{pmatrix} 1 & \theta\\ \phi & 1 \end{pmatrix}
+$$
+
+A matrix with only zeros on one side of the diagonal is called **triangular**.
+
+[Which B is Ben's?]{.task}
+
+```{ojs}
+choice("g3-b", [
+  {label: "(1, 0.2; 0, 1): zero at the bottom left", msg: "Bottom left is φ, the rate's answer to output. That zero is Ann's."},
+  {label: "(1, 0; 0.5, 1): zero at the top right", ok: true, msg: "Yes: output (top) does not move with the policy shock (right). The 0.5 at the bottom left is the bank's answer."},
+  {label: "(0, 1; 1, 0): zeros on the diagonal", msg: "The diagonal holds the two ones that fix the units. The restriction is about θ, top right."}
+], {explain: "<b>(1, 0; 0.5, 1)</b>: θ stands at the top right, and Ben sets it to 0."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-slope"}
+### Ben's recipe
+
+With θ = 0 the three equations of lesson 2 become short:
+
+V{u~y~} = V{e~y~}
+
+V{u~x~} = φ² V{e~y~} + V{e~x~}
+
+cov = φ V{e~y~}
+
+Divide the third by the first: **φ = cov / V{u~y~}**. In words: policy cannot reach output yet, so whatever common movement there is must be the bank's answer.
+
+[Another country has V{u~y~} = 4, V{u~x~} = 3 and cov = 1. Type Ben's φ.]{.task}
+
+```{ojs}
+numberBox("g3-slope", 0.25, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.33) < 0.006, "You divided by the rate's variance, 3. For Ben it is output's variance."],
+          [(x) => Math.abs(x - 4) < 0.003, "The other way round: the covariance goes on top."],
+          [(x) => Math.abs(x - 1) < 0.003, "1 is the covariance. Divide it by V{u<sub>y</sub>} = 4."]],
+  hint: "1/4.",
+  explain: "1/4 = <b>0.25</b>.",
+  ok: "One restriction, and φ can be computed. (With our own data, 2, 5 and 1, it is 1/2 = 0.5.)"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-vexform"}
+### What the answers do not explain
+
+Ben's φ also gives the size of the policy shocks. Take the second equation, V{u~x~} = φ² V{e~y~} + V{e~x~}, and move the bank's answers to the other side. With θ = 0, V{e~y~} = V{u~y~}:
+
+**V{e~x~} = V{u~x~} − φ² V{u~y~}**
+
+In words: the rate's variance, minus the part that comes from the bank's usual answers, is the bank's own decisions.
+
+[The other country again: V{u~y~} = 4, V{u~x~} = 3, φ = 0.25. Type V{e~x~}.]{.task}
+
+```{ojs}
+numberBox("g3-vexform", 2.75, 0.005, {
+  hints: [[(x) => Math.abs(x - 2) < 0.005, "Square φ first: 0.25² = 0.0625. You took off 0.25 × 4."],
+          [(x) => Math.abs(x - 0.25) < 0.005, "0.25 is the part that comes from the answers, 0.0625 × 4. Take it off the rate's variance, 3."],
+          [(x) => Math.abs(x - 3.25) < 0.005, "The answers are a part of the rate's variance. Subtract them from 3."],
+          [(x) => Math.abs(x - 3) < 0.005, "3 is the whole variance of the rate's surprise. Take off the answers' part, 0.0625 × 4."]],
+  hint: "3 − 0.0625 × 4.",
+  explain: "3 − 0.25 = <b>2.75</b>.",
+  ok: "Both unknowns of Ben are found. Because φ = cov/V{u<sub>y</sub>}, you can also write V{e<sub>x</sub>} = V{u<sub>x</sub>} − cov²/V{u<sub>y</sub>} = 3 − 1/4."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-reg"}
+### You know this formula
+
+A covariance divided by a variance is the slope of a **least-squares line** (topic 1.1). With θ = 0, output's surprise *is* output's shock, u~y~ = e~y~, so the rate's equation reads
+
+**u~x~ = φ u~y~ + e~x~**
+
+[In this regression, what are the leftovers (the residuals)?]{.task}
+
+```{ojs}
+choice("g3-reg", [
+  {label: "Output's own shocks", msg: "Those are on the right-hand side: with θ = 0 they are u<sub>y</sub> itself."},
+  {label: "The bank's usual answers", msg: "Those are the points on the line, φu<sub>y</sub>. The leftovers are what the line does not explain."},
+  {label: "The policy shocks", ok: true, msg: "Yes: what the bank did beyond its usual answer to output."}
+], {explain: "<b>The policy shocks</b>: u<sub>x</sub> minus the usual answer φu<sub>y</sub> leaves e<sub>x</sub>."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-left"}
+### Find a policy shock
+
+The four quarters of lesson 2. Ben's slope is φ = 0.5, so the usual answer is 0.5 u~y~ and the policy shock is **e~x~ = u~x~ − 0.5 u~y~**:
+
+```{ojs}
+dataTable(["quarter", "u<sub>y</sub>", "u<sub>x</sub>", "0.5 u<sub>y</sub>", "e<sub>x</sub>"], [["1", 2, 1, 1, 0], ["2", 0, 3, 0, 3], ["3", 0, -3, 0, -3], ["4", -2, -1, "?", "?"]])
+```
+
+[Type the policy shock of quarter 4.]{.task}
+
+```{ojs}
+numberBox("g3-left", 0, 0.003, {
+  hints: [[(x) => Math.abs(x + 2) < 0.003, "The usual answer is negative, −1. Subtracting it adds 1: −1 − (−1)."],
+          [(x) => Math.abs(x + 1) < 0.003, "−1 is the surprise (and also the usual answer). The shock is the difference of the two."],
+          [(x) => Math.abs(x - 1) < 0.003, "−1 − 0.5 × (−2) = −1 + 1."]],
+  hint: "−1 − 0.5 × (−2).",
+  explain: "−1 + 1 = <b>0</b>.",
+  ok: "The rate came in low, but for Ben it was only the usual answer to a weak quarter."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-vex"}
+### How big are the policy shocks?
+
+Ben's policy shocks in the four quarters are 0, 3, −3 and 0. Their mean is 0, so their variance is the average square.
+
+[Type V{e~x~}.]{.task}
+
+```{ojs}
+numberBox("g3-vex", 4.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 18) < 0.005, "18 is the sum of the squares. Divide by the 4 quarters."],
+          [(x) => Math.abs(x - 9) < 0.005, "Divide by all 4 quarters, not only by the two with a shock."],
+          [(x) => Math.abs(x) < 0.005, "Square first: (−3)² = 9, so the two do not cancel."],
+          [(x) => Math.abs(x - 1.5) < 0.005, "Square the 3s: 9 + 9, then divide by 4."]],
+  hint: "(0 + 9 + 9 + 0)/4.",
+  explain: "18/4 = <b>4.5</b>.",
+  ok: "The same 4.5 as Ben's story in lesson 2. The regression and the three equations are two ways to do one thing."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-ann"}
+### Ann turns it around
+
+Ann assumes φ = 0. Then the rate's surprise is the policy shock, u~x~ = e~x~, and output's surprise is
+
+**u~y~ = θ u~x~ + e~y~**
+
+So she regresses output's surprise on the *rate's* surprise. Our data: V{u~y~} = 2, V{u~x~} = 5, cov = 1.
+
+[Type Ann's slope θ.]{.task}
+
+```{ojs}
+numberBox("g3-ann", 0.2, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.003, "That is Ben's slope, 1/2. Ann divides by the variance of <i>her</i> right-hand variable, the rate's surprise."],
+          [(x) => Math.abs(x - 5) < 0.003, "The covariance goes on top: 1/5."],
+          [(x) => Math.abs(x - 1) < 0.003, "1 is the covariance. Divide by V{u<sub>x</sub>} = 5."]],
+  hint: "cov / V{u<sub>x</sub>} = 1/5.",
+  explain: "1/5 = <b>0.2</b>.",
+  ok: "Same covariance, other reading. Ben: the bank follows output. Ann: output follows the bank."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-why"}
+### Why Ben's regression needs θ = 0
+
+Suppose Carla is right: θ = −0.25 and the bank's true answer is φ = 1. Ben still runs his regression of u~x~ on u~y~ and finds 0.5.
+
+[What went wrong?]{.task}
+
+```{ojs}
+choice("g3-why", [
+  {label: "He has too few quarters", msg: "With 400 quarters of the same economy the slope would still be 0.5. More data do not repair it."},
+  {label: "Output's surprise now contains the policy shock, so the line mixes two directions", ok: true, msg: "Yes: u<sub>y</sub> = e<sub>y</sub> + θe<sub>x</sub>. The line mixes “the bank answers output” with “output answers the bank”."},
+  {label: "He should have used the average instead of the slope", msg: "Averages of surprises are 0 in every country. They say nothing about φ."}
+], {explain: "<b>u<sub>y</sub> contains the policy shock</b> when θ is not 0. Least squares needs a right-hand variable that has nothing to do with the leftover."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-order"}
+### In software: an order
+
+Software does not ask for "θ = 0". It asks for an **order** of the variables. The rule: within the quarter, a variable can react to the shocks of those **before** it, never to those **after** it [@hansen2022, ch. 15, p. 527]. A VAR with such an order is called **recursive**, and the software's name for the computation is the **Cholesky decomposition**.
+
+[A VAR is run with the order **rate, output**. Whose restriction is that?]{.task}
+
+```{ojs}
+choice("g3-order", [
+  {label: "Ann's, φ = 0", ok: true, msg: "Yes: the rate comes first, so it cannot react to output's shock within the quarter. Output, which comes second, can react to policy."},
+  {label: "Ben's, θ = 0", msg: "θ = 0 needs output <i>before</i> the rate, so that output does not react to policy."},
+  {label: "None: an order is only a matter of layout", msg: "The order decides who may react to whom at once. It is the restriction."}
+], {explain: "<b>Ann's</b>: the first variable reacts only to its own shock, and here that is the rate."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-three"}
+### Three variables
+
+A popular order is **output, prices, rate** [@hansen2022, ch. 15, p. 531]. The same rule: react to the shocks of those before you, not of those after you.
+
+[Sort: possible within the quarter, or ruled out by this order?]{.task}
+
+```{ojs}
+sortItems("g3-three", {
+  cats: ["possible", "ruled out"],
+  items: [
+    {text: "The rate reacts to a price shock", cat: "possible", why: "Prices stand before the rate.", hint: "Does the price shock belong to a variable before or after the rate?"},
+    {text: "Prices react to a policy shock", cat: "ruled out", why: "The rate stands after prices.", hint: "The policy shock belongs to the rate, the last in the order."},
+    {text: "Prices react to an output shock", cat: "possible", why: "Output stands before prices.", hint: "Which comes first, output or prices?"},
+    {text: "Output reacts to a policy shock", cat: "ruled out", why: "That is θ = 0 again.", hint: "Output comes first. Whose shocks can move the first variable?"}
+  ],
+  ok: "With the rate last, the bank may answer everything at once, and nobody answers the bank before next quarter."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-sd"}
+### One standard deviation
+
+So far a policy shock had size 1: the rate rises by 1 point. Software usually shows the effect of a shock of one **standard deviation**, the square root of the shock's variance [@hansen2022, ch. 15, p. 529]. It is a shock of typical size.
+
+For Ben, V{e~x~} = 4.5, so the software's shock is √4.5 = **2.12** points. Everything in a VAR scales: a shock 2.12 times as large has effects 2.12 times as large.
+
+[After a shock of 1 point, output is −0.4 one quarter later. Type the number the software shows.]{.task}
+
+```{ojs}
+numberBox("g3-sd", -0.85, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.85) < 0.006, "Mind the sign: the effect is a fall, −0.4 × 2.12."],
+          [(x) => Math.abs(x + 1.8) < 0.006, "You used the variance, 4.5. The shock is its square root, 2.12."],
+          [(x) => Math.abs(x + 0.19) < 0.006, "Multiply by 2.12, do not divide: the shock is larger than 1."],
+          [(x) => Math.abs(x + 0.4) < 0.003, "−0.4 is for a shock of 1 point. The software's shock is 2.12 points."]],
+  hint: "−0.4 × 2.12.",
+  explain: "−0.4 × 2.12 = <b>−0.85</b>.",
+  ok: "Same shape, other units. Before you compare two studies, check how large their shock is."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-same"}
+### No common movement
+
+Ann's θ = cov/V{u~x~}. Ben's φ = cov/V{u~y~}. The variances are V{u~y~} = 2 and V{u~x~} = 5.
+
+Suppose the covariance were **0** instead of 1.
+
+[How would Ann's and Ben's answers about a policy shock differ?]{.task}
+
+```{ojs}
+choice("g3-same", [
+  {label: "As before: Ann says output rises, Ben says it does nothing", msg: "Ann's θ would be 0/5. Work it out."},
+  {label: "Not at all", ok: true, msg: "Yes: 0/5 = 0 and 0/2 = 0. Both find θ = 0 and φ = 0. There is no common movement whose cause they could argue about."},
+  {label: "Even more than before", msg: "Ann's θ = 0/5 and Ben's φ = 0/2. What are these two numbers?"}
+], {explain: "<b>Not at all</b>: with cov = 0 both find θ = 0 and φ = 0."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-covslide"}
+### Watch the two paths
+
+Output after a policy shock of 1: Ann in orange, Ben in blue (dashed). Slide the covariance of the surprises. The variances stay at 2 and 5.
+
+```{ojs}
+sliderGate("g3-covslide", {label: "covariance", min: -2, max: 2, step: 0.5, value: 1, digits: 1,
+  readout: (c) => `Ann: output at once θ = <b>${(c / 5).toFixed(1).replace("-0.0", "0.0").replace("-", "−")}</b><br>Ben: output at once <b>0.0</b>, the bank's answer φ = <b>${(c / 2).toFixed(2).replace("-", "−")}</b>`,
+  plot: (c) => { const V = [[0.6, -0.4], [0, 0.5]], a = irf2(V, [[1, c / 5], [0, 1]], 1, 8), b = irf2(V, [[1, 0], [c / 2, 1]], 1, 8);
+    return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarters after a policy shock of 1", domain: [0, 8]}, y: {label: "output, %", domain: [-0.8, 0.5]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.line(a, {x: "h", y: "y", stroke: "#e8590c", strokeWidth: 3}), Plot.dot(a, {x: "h", y: "y", r: 3, fill: "#e8590c"}), Plot.line(b, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 3, strokeDasharray: "7 4"})]}); },
+  test: (c) => Math.abs(c + 2) < 1e-9,
+  hint: (c) => (c > 0 ? "Ann still says that output rises at once. For a fall, the surprises must move in opposite directions." : c === 0 ? "Here the two agree completely. Go on, to the negative side." : "Ann now says that output falls at once, but not yet by 0.4."),
+  ok: "θ = −2/5 = −0.4. And at covariance 0, on the way, the two lines were one: there the order does not matter."})
+```
+
+[Find the covariance at which Ann says that output falls by **0.4** at once.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-lags"}
+### Two delays
+
+How do you choose if the covariance is not 0? With an argument about time. Economists separate two delays [@mankiw2013, ch. 18, p. 523]:
+
+- the **inside lag**: from a shock to the policy action that answers it (first notice the shock, then decide);
+- the **outside lag**: from the policy action to its influence on the economy.
+
+[Sort each item.]{.task}
+
+```{ojs}
+sortItems("g3-lags", {
+  cats: ["inside lag", "outside lag"],
+  items: [
+    {text: "Output slumps; the bank sees it in the figures a month later, and cuts", cat: "inside lag", why: "From the shock to the action.", hint: "Is this the time before or after the bank acts?"},
+    {text: "The rate is cut; firms build new plants half a year later", cat: "outside lag", why: "From the action to its effect.", hint: "Is this the time before or after the bank acts?"},
+    {text: "The delay that matters for θ", cat: "outside lag", why: "θ is output's reaction to policy.", hint: "θ: a policy shock moves output. Which of the two delays is that?"},
+    {text: "The delay that matters for φ", cat: "inside lag", why: "φ is the bank's reaction to output.", hint: "φ: an output shock moves the rate. Which of the two delays is that?"}
+  ],
+  ok: "For a central bank the inside lag is short: once it has noticed the shock, it can decide in less than a day. The outside lag is long, about six months."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-period"}
+### How long is a period?
+
+A restriction says "not within the **period**". Once it has noticed a shock, the bank can decide within a day; output needs about six months to react.
+
+[For which data is θ = 0, "output does not react within the period", easiest to defend?]{.task}
+
+```{ojs}
+choice("g3-period", [
+  {label: "Yearly data", msg: "Six months is less than a year: within a year output has had time to react."},
+  {label: "Quarterly data", msg: "Arguable, but there is an even safer choice among the three."},
+  {label: "Monthly data", ok: true, msg: "Yes: one month is far shorter than six. The shorter the period, the easier “not yet” is to believe."}
+], {explain: "<b>Monthly data</b>: the shorter the period, the more believable “not within the period” becomes."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-studies"}
+### What researchers assumed
+
+Three studies [@walsh2017, ch. 1, pp. 19–20]:
+
+[Sort each to its restriction: φ = 0 (the bank waits) or θ = 0 (output waits).]{.task}
+
+```{ojs}
+sortItems("g3-studies", {
+  cats: ["φ = 0", "θ = 0"],
+  items: [
+    {text: "Sims (1992) puts the interest rate first in the order", cat: "φ = 0", why: "First: moved by its own shock only. He used monthly data.", hint: "The first variable cannot react to the others within the period. Which letter is that?"},
+    {text: "Bernanke and Blinder (1992): policy affects output with a lag", cat: "θ = 0", why: "Output waits.", hint: "Who waits here, output or the bank?"},
+    {text: "Boivin, Kiley and Mishkin (2010): the bank answers output at once, output reacts after a month at the earliest", cat: "θ = 0", why: "φ is free, θ is 0.", hint: "The one that waits is output."}
+  ],
+  ok: "Serious people chose differently. Slide 23: “Any identifying restriction is somehow subjective. They should be based on economic theory.”"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-sign"}
+### A suspicious sign
+
+With our data (covariance +1) Ann finds θ = +0.2: a rate rise *raises* output at once. Economic theory expects 0 or a fall.
+
+[What is the most natural suspicion?]{.task}
+
+```{ojs}
+choice("g3-sign", [
+  {label: "The bank did answer good news about output within the quarter, and Ann ruled that out", ok: true, msg: "Yes. Good news raises output, and the bank raises the rate. If you rule out the second step, it looks as if the rate had raised output."},
+  {label: "Higher rates are good for output after all", msg: "Possible in principle, but there is a simpler explanation: who may be reacting to whom?"},
+  {label: "Ann made an arithmetic mistake", msg: "1/5 = 0.2 is right, and her story fits the data exactly. The trouble is in the assumption."}
+], {explain: "<b>The bank answered within the quarter.</b> Its answers make the rate and output rise together, and Ann reads that as an effect of the rate."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-fe1"}
+### Who is to blame? One quarter ahead
+
+You forecast output one quarter ahead, and you are wrong. By how much, on average, and because of which shock? The variance of the error splits into two parts, because the two shocks are unrelated:
+
+**V{u~y~} = V{e~y~} + θ² V{e~x~}** (own part + policy part)
+
+Ann's story: θ = 0.2, V{e~y~} = 1.8, V{e~x~} = 5. The total is 2.
+
+[What share of the total comes from policy shocks? Type it in %.]{.task}
+
+```{ojs}
+numberBox("g3-fe1", 10, 0.05, {
+  hints: [[(x) => Math.abs(x - 0.1) < 0.003, "Right number, but type it in %: 0.1 = 10%."],
+          [(x) => Math.abs(x - 0.2) < 0.003, "0.2 is the policy part, 0.04 × 5. Divide by the total, 2, and write it in %."],
+          [(x) => Math.abs(x - 50) < 0.05, "Square θ: 0.2² = 0.04, so the policy part is 0.04 × 5 = 0.2."],
+          [(x) => Math.abs(x - 90) < 0.05, "That is output's own share. The policy share is the rest."]],
+  hint: "Policy part 0.04 × 5 = 0.2. Then 0.2/2.",
+  explain: "0.2/2 = 0.1 = <b>10%</b>.",
+  ok: "10% for Ann. For Ben, with θ = 0, it is 0% by assumption. This split is called a <b>variance decomposition</b> (slide 21)."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-fe2a"}
+### Two quarters ahead: the policy part
+
+Now forecast output **two** quarters ahead, in Ben's story. Two policy shocks lie ahead:
+
+- the shock of the second quarter has had no time: its effect on output is **0**;
+- the shock of the first quarter has had one quarter: its effect is **−0.4** (from the VAR, −0.4 × 1).
+
+The shocks are unrelated, so the variances add up, each effect squared: policy part = (0² + (−0.4)²) × V{e~x~}, with V{e~x~} = 4.5.
+
+[Type the policy part.]{.task}
+
+```{ojs}
+numberBox("g3-fe2a", 0.72, 0.005, {
+  hints: [[(x) => Math.abs(x + 1.8) < 0.005, "Square the effect: (−0.4)² = 0.16."],
+          [(x) => Math.abs(x - 1.8) < 0.005, "Square the effect: 0.16, not 0.4."],
+          [(x) => Math.abs(x - 0.16) < 0.005, "0.16 is the squared effect. Multiply by V{e<sub>x</sub>} = 4.5."],
+          [(x) => Math.abs(x + 0.72) < 0.005, "A square is positive: (−0.4)² = +0.16."]],
+  hint: "0.16 × 4.5.",
+  explain: "0.16 × 4.5 = <b>0.72</b>.",
+  ok: "0 one quarter ahead, 0.72 two quarters ahead: policy needs time to reach output."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-fe2b"}
+### Two quarters ahead: the share
+
+Output's own shocks work the same way. An output shock of 1 moves output by 1 at once and by 0.4 one quarter later (0.6 × 1, minus 0.4 × 0.5 because the bank answers with φ = 0.5). With V{e~y~} = 2:
+
+own part = (1² + 0.4²) × 2 = 1.16 × 2 = **2.32**
+
+policy part = **0.72**
+
+[Type the policy share in %, rounded to a whole number.]{.task}
+
+```{ojs}
+numberBox("g3-fe2b", 24, 0.5, {
+  hints: [[(x) => Math.abs(x - 31) < 0.6, "You divided by the own part. The share is of the total, 2.32 + 0.72."],
+          [(x) => Math.abs(x - 0.24) < 0.006, "Right, but type it in %."],
+          [(x) => Math.abs(x - 76) < 0.5, "That is output's own share. The policy share is the rest."],
+          [(x) => Math.abs(x - 72) < 0.5, "0.72 is the part, not yet the share. Divide by the total, 3.04."]],
+  hint: "0.72/(2.32 + 0.72).",
+  explain: "0.72/3.04 = 0.237, about <b>24%</b>.",
+  ok: "From 0% to 24% in one more quarter."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-horizon"}
+### Further ahead
+
+The same sums for every horizon, in Ben's story. Orange: policy shocks. Blue: output's own shocks.
+
+```{ojs}
+sliderGate("g3-horizon", {label: "quarters ahead", min: 1, max: 8, step: 1, value: 1, digits: 0,
+  readout: (h) => { const r = fevd(0.5, 0, 2, 4.5, 8, [[0.6, -0.4], [0, 0.5]])[h - 1]; return `own <b>${r.own.toFixed(2)}</b> + policy <b>${r.pol.toFixed(2)}</b> = <b>${r.total.toFixed(2)}</b><br>policy share <b>${r.share.toFixed(0)}%</b>`; },
+  plot: (h) => { const R = fevd(0.5, 0, 2, 4.5, 8, [[0.6, -0.4], [0, 0.5]]), d = R.flatMap(r => [{h: r.h, p: "policy", v: r.share}, {h: r.h, p: "own", v: 100 - r.share}]);
+    return Plot.plot({width: 340, height: 220, style: {background: "transparent", color: "var(--lab-ink)"}, x: {type: "band", domain: R.map(r => r.h), label: "quarters ahead"}, y: {label: "share, %", domain: [0, 100], grid: true},
+      marks: [Plot.barY(d, {x: "h", y: "v", fill: (r) => (r.p === "policy" ? "#e8590c" : "#4c6ef5"), order: (r) => (r.p === "policy" ? 0 : 1), fillOpacity: (r) => (r.h === h ? 1 : 0.4)}), Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.6})]}); },
+  test: (h) => h === 5,
+  hint: (h) => (h < 5 ? "Below one half. Policy's effect is still building up: look further ahead." : "Already above one half in an earlier quarter. Go back."),
+  ok: "Five quarters ahead, 52%: policy shocks matter little for near forecasts and more for distant ones."})
+```
+
+[Find the **first** horizon at which policy shocks cause more than half of the error variance.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-small"}
+### Reading a small share
+
+A study reports: "Policy **shocks** cause 5% of the forecast errors of output." A newspaper concludes: "The central bank is unimportant."
+
+[What did the newspaper miss?]{.task}
+
+```{ojs}
+choice("g3-small", [
+  {label: "The bank's usual reaction is not counted: only its departures from it are", ok: true, msg: "Yes. A bank that never surprises anybody has a share of 0%, and may still steady output every quarter through φ and its usual reaction."},
+  {label: "5% is a large share", msg: "It is small. The question is, a small share of what?"},
+  {label: "The shares do not add up to 100%", msg: "They do: the other 95% come from other shocks. The question is what counts as policy here."}
+], {explain: "<b>Only the policy shocks are counted</b>, not the bank's usual reaction to the economy."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: one restriction from outside
+
+A narrated clip (5:08) tells the story with the note's numbers: V{u~y~} = 4, V{u~x~} = 4, covariance 2.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t16-ordering-poster.jpg" src="../../../media/t16-ordering.mp4">
+Your browser cannot play this video. Narrated clip (5:08), illustrative numbers. Transcript, step by step: (1) Puzzle: Ann and Ben have the same eight quarters of surprises. After a rate rise of 1 point Ann says output rises at once by 0.5, Ben says nothing happens this quarter. Both fit the data perfectly. Each added one assumption: Ann φ = 0, Ben θ = 0. Which one would you believe? (2) The mix: u_y = e_y + θe_x and u_x = φe_y + e_x. φ is the bank's answer to output in the same quarter, θ is what policy does to output in the same quarter. φ = 0: the bank answers next quarter. θ = 0: output reacts next quarter. These are the two examples on slide 23. (3) Does θ = 0 mean that policy is powerless? No, it is about one quarter. With the VAR y_t = 0.5y_{t−1} − 0.5x_{t−1}, x_t = 0.8x_{t−1}, Ben's path of output is 0, then 0.5 × 0 − 0.5 × 1 = −0.5, then 0.5 × (−0.5) − 0.5 × 0.8 = −0.65. The effect starts one quarter late. (4) Ben's recipe: with θ = 0, u_y = e_y, so u_x = φu_y + e_x: a regression line and a leftover. The slope is φ = cov/V{u_y} = 2/4 = 0.5. (5) The leftovers e_x = u_x − 0.5u_y are the policy shocks. Quarter 1: 4 − 1 = 3. Quarter 2: 0 − 1 = −1. All eight: 3, −1, −1, −1, 3, −1, −1, −1. (6) Ann turns it around: with φ = 0, u_x = e_x, and u_y = θu_x + e_y. The slope is θ = 2/4 = 0.5. The same number, another story: Ben says the bank follows output, Ann says output follows the bank. (7) In the software it is an order. Rule: within the quarter a variable can react to the ones before it, never to the ones after it. Ben: output first, then the rate (θ = 0). Ann: the rate first, then output (φ = 0). (8) Pause and predict: suppose the covariance were 0 instead of 2. How far apart would Ann and Ben be? (9) Not at all: 0/4 = 0, so Ann's θ = 0 and Ben's φ = 0, and both get the same path. Without common movement there is nothing to argue about. Always try both orders. (10) If the covariance is not 0, argue about time. Inside lag: the bank first has to notice the shock (output figures come out late), and then it can decide in less than a day. Outside lag: policy takes about six months to reach output. Within a quarter the bank can probably answer (φ = 0 is doubtful) and output can hardly react (θ = 0 is arguable). Within a year both can react, and neither assumption is easy to believe. (11) Whose fault are the forecast errors of output? One quarter ahead, in Ben's story: V{u_y} = V{e_y} + θ²V{e_x}, 4 = 4 + 0 × 3. Policy's share is 0%, because Ben assumed θ = 0. (12) Two quarters ahead the first quarter's policy shock has had time to work. From before: φ = 0.5, V{e_y} = 4, V{e_x} = 3. Responses of output to a policy shock: 0, −0.5. Policy: (0² + 0.5²) × 3 = 0.75. To an output shock: 1, and one quarter later 0.5 × 1 − 0.5 × 0.5 = 0.25 (what is left of it, minus the effect of the bank's answer). Own: (1² + 0.25²) × 4 = 4.25. Total 5, policy's share 0.75/5 = 15%. Three quarters ahead 32%, four 42%. This is a variance decomposition. (13) The data cannot decide between Ann and Ben. An argument about time can, and with quarterly data it speaks for Ben. Now you can ask of any VAR: what is the order, and why? Next: nothing set to zero, only signs.
+</video>
+
+In the clip Ben's usual answer is 0.5 u~y~. In quarter 5 the surprises are u~y~ = −2 and u~x~ = 2.
+
+[Type Ben's policy shock for quarter 5.]{.task}
+
+```{ojs}
+numberBox("g3-watch", 3, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.005, "The usual answer is 0.5 × (−2) = −1. Subtracting −1 adds 1."],
+          [(x) => Math.abs(x - 2) < 0.005, "2 is the rate's surprise. Take out the usual answer, −1."],
+          [(x) => Math.abs(x + 1) < 0.005, "−1 is the usual answer. The shock is 2 − (−1)."]],
+  hint: "2 − 0.5 × (−2).",
+  explain: "2 + 1 = <b>3</b>.",
+  ok: "Output was weak, so the usual answer was a cut of 1. The bank raised by 2 instead: 3 points of its own decision."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["One restriction from outside identifies the shocks: φ = 0 (the bank waits) or θ = 0 (output waits). Slide 23.",
+  "θ = 0 does not mean that policy is powerless: its effect starts one quarter later.",
+  "With θ = 0, regress the rate's surprise on output's surprise: the slope is φ, the leftovers are the policy shocks. With φ = 0, the other way round.",
+  "In software it is an order (a recursive VAR, Cholesky): a variable reacts at once to those before it, never to those after it.",
+  "If the surprises do not move together, the order does not matter. If they do, argue about time: the bank is fast, output is slow, and short periods help.",
+  "A variance decomposition says which shock the forecast errors come from. It counts policy shocks only, not the bank's usual reaction.",
+  "Next lesson (not on the site yet): what if you do not want to set anything to zero? Restrictions on signs, and Bayesian VARs."])
+```
+::::
+
+:::::::::

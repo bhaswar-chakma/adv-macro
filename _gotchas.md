@@ -207,3 +207,43 @@ tidylearning repo (dates in brackets are from there); add new ones here.
   or a truncated log. Check `pgrep -fl part1-` before rerunning.
 - Wide tables (5+ columns with formulas in headers) are cut at 390 px. Keep headers short (`ex.`, `fall`, `s²`) and put the formulas in the
   small note under the table; split a 7-column worked table into values + products.
+
+## Added 2026-12-23 (1.4 s5)
+- Plot `tickY` / `tickX` make the other axis a band scale: with a numeric `domain` the whole chart renders empty, with no error. Use `ruleY` with
+  `x1`/`x2`. Widget checks must count visible marks (bars, dots), not just `svg path`: axes alone passed the old test.
+- `checks/lib/cdp.mjs` now lets Chrome pick a free debug port, waits until the page is ready, and kills its Chrome when a script throws. The note
+  checker takes a shard argument (`i/n`): run `0/5` … `4/5` in parallel. More than about 6 headless Chromes at once gives false failures.
+- In a note's `{ojs}` cell `width` can be 0 for a moment while the page loads: `Math.min(600, width)` then gives "negative width" console errors, not on every
+  load. Use `Math.max(300, Math.min(600, width))`. The lecture check caught it; the note check had passed.
+
+## Added 2026-12-24 (1.5 s1)
+- In mobile emulation Chrome widens `innerWidth` to fit overflowing content, so `scrollWidth > innerWidth` never fires on a phone. Compare with the
+  width you set (390). index, glossary and formulas had overflowed unnoticed; they now carry a phone-only style block. `cdp.mjs` `launch` ignores
+  width: call `page.viewport(w, h)`.
+- zsh expands `?` in an unquoted URL (`05-var.html?all`): quote it.
+
+## Added 2026-12-24 (1.5 s3)
+- Every page loads Google Fonts: when that host times out, the lecture check reports "FAIL … console=2" (ERR_TIMED_OUT). Rerun before believing it.
+- Note checker: test all five typed values of a `.numq` in one page load, right and wrong alternating (a stale verdict then fails). One reload per value took most of the run time.
+
+## Added 2026-12-24 (1.5 s4)
+- Clips: `until("word", n)` silently does nothing when the n-th match comes before the current time or is a different sentence ("four's" does not count
+  as "four"). After a render, list each cue with its neighbouring words and time and look for cues that go backwards or sit in the wrong phrase; frames alone
+  hardly show it.
+- `np.arange` axis labels can print "5e-16" for 0: round before formatting.
+- A numbered equation at 390 px has about 40 px less room than an unnumbered one: break it earlier.
+- `checks/lib/links.mjs` hung for minutes on one outside host that never answered. It now gives up after 15 s (one retry, then "bad") and fetches 8 at a time.
+
+## Added 2026-12-25 (1.6 s2)
+- `checks/lib/cueaudit.py` dry-runs a clip in about 35 s and lists every cue with its neighbouring words and "LATE" if it is already past. Run it with the first draft frames.
+- `checks/lib/par.mjs` runs a list of checks with at most 6 browsers at once (note shards, lab configs, lecture, clipped: about 2 minutes in all).
+- Undefined TeX commands (`\phiV` after removing a thin space) show in red but are not `mjx-merror`, so the checkers pass: look at the page.
+- A paragraph that starts with "(2) …" becomes a numbered list in pandoc. Start it with words.
+- Lab choice labels are plain text for the walker too: `Σ<sub>e</sub>` in a label breaks the option lookup. Use Unicode (Σₑ, Σᵤ).
+
+## Added 2026-12-25 (1.6 s3)
+- `Inputs.radio` with array values and `value: [..]` leaves nothing ticked (arrays are compared by identity). Use string keys and look the numbers up.
+- `checks/lib/serve.mjs` run from the repo root needs the folder: `node checks/lib/serve.mjs 4410 site/_site`.
+- A one-off script that uses `cdp.mjs` must end with `await page.close(); process.exit(0)`, or it hangs until the command times out.
+- `cueaudit.py` runs through manim, not python (see its header), and needs `AUD=`.
+- Mermaid on phones: boxes `("…")` instead of diamonds, about 20 characters per line, and `%%{init: {"flowchart": {"nodeSpacing": 18, "padding": 9}}}%%` keep a chart readable at 390 px. Dark-mode arrows and yes/no labels are set in `styles.css`.

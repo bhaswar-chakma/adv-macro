@@ -1,0 +1,2104 @@
+---
+title: "Lab 1.5: The vector autoregression (VAR)"
+subtitle: "A hands-on version of note 1.5, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.5](../lecture/05-var.qmd) (the narrated clips), then this lab, then the full written note, [1.5 The vector autoregression](../05-var.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {varSim, lagSim, varIrf} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Two equations, one system" gate="g1-predict"}
+### Predict first
+
+Everything is normal. Then, out of the blue, the central bank raises its interest rate by 1 percentage point, and afterwards lets it drift back to normal.
+
+[When is output at its lowest?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "In the same quarter: the news hits at once", msg: "Spending plans take time to change. In VARs for five countries the fall in output builds up over several months, then fades (Walsh ch. 1, p. 20)."},
+  {label: "One quarter later, and from then on it recovers", msg: "Close to the idea, but the effect keeps building for longer: in VARs for five countries it peaks after several months, then fades (Walsh ch. 1, p. 20)."},
+  {label: "Several months or more later: the effect builds up, then fades", ok: true, msg: "That's the hump that VARs for five countries show (Walsh ch. 1, p. 20). This topic builds the tool that finds it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-dev"}
+### Measured from normal
+
+We follow two variables. **yₜ** is output, in % from its normal level. **xₜ** is the **policy rate** (the short-term interest rate the central bank sets),
+in percentage points from its normal level. So 0 means "as usual", not "a rate of 0%".
+
+Illustrative: the normal rate is **3%**, and this quarter the actual rate is **4.5%**.
+
+[Type xₜ, in percentage points.]{.task}
+
+```{ojs}
+numberBox("g1-dev", 1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 4.5) < 0.01, "4.5 is the actual rate. xₜ is its distance from normal: 4.5 − 3."],
+          [(x) => Math.abs(x + 1.5) < 0.01, "Actual minus normal: the rate is above normal, so xₜ is positive."],
+          [(x) => Math.abs(x - 50) < 0.01, "That's the % difference. For a rate we count percentage points: 4.5 − 3."]],
+  hint: "xₜ = actual rate − normal rate = 4.5 − 3.",
+  explain: "4.5 − 3 = <b>1.5</b> points.",
+  ok: "xₜ = 1.5: the rate is 1.5 points above normal."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-both"}
+### Who moves whom?
+
+A higher rate makes borrowing dearer, so firms and households invest less and output falls [@mankiw2013, ch. 3, p. 65]. And when activity slows, the
+central bank should lower its rate [@mankiw2013, ch. 15, p. 435].
+
+[Which way does the influence run between the rate and output?]{.task}
+
+```{ojs}
+choice("g1-both", [
+  {label: "Only from the rate to output", msg: "That's half of it. Read the second sentence again: when activity slows, what happens to the rate?"},
+  {label: "Only from output to the rate", msg: "That's half of it. Read the first sentence again: what does a higher rate do to investment and output?"},
+  {label: "Both ways", ok: true, msg: "Yes: each one moves the other. That's why one equation will not do."}
+], {explain: "<b>Both ways</b>: the rate moves output, and output moves the rate."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-second"}
+### The missing equation
+
+Topic 1.3's regression has output on the left, and output's past and the other variable's past on the right. Here the other variable is the policy rate:
+
+yₜ = a₀ + a₁yₜ₋₁ + a₂xₜ₋₁ + error
+
+[Which question can this equation **not** answer?]{.task}
+
+```{ojs}
+choice("g1-second", [
+  {label: "Does the rate's past help predict output?", msg: "It can: that is the question a₂ = 0 or not."},
+  {label: "Output slumps today. What will the rate do next quarter?", ok: true, msg: "Right: nothing here says how the rate moves. The rate needs its own equation. Two variables, two equations: a vector autoregression (VAR)."},
+  {label: "Does a slump tend to last?", msg: "It can: a₁ says how much of last quarter's output carries over."}
+], {explain: "<b>What the rate will do</b>: the rate is only on the right-hand side, so its moves are not explained."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-terms"}
+### Slide 20's two equations
+
+$$
+\begin{aligned}
+y_t &= a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}\\
+x_t &= b_0 + b_1 y_{t-1} + b_2 x_{t-1} + u_{xt}
+\end{aligned}
+$$
+
+Both right-hand sides use the **same two pasts**. All the a's belong to output, all the b's to the rate. The u's are errors: what the pasts did not predict.
+(Careful: topic 1.3 used a₁ and b₁ differently.)
+
+[Sort each description to its coefficient.]{.task}
+
+```{ojs}
+sortItems("g1-terms", {
+  cats: ["a₁", "a₂", "b₁", "b₂"],
+  items: [
+    {text: "How last quarter's rate affects output", cat: "a₂", why: "Output equation, on the rate's past.", hint: "Output is on the left, so it is an a. Which a multiplies xₜ₋₁?"},
+    {text: "How the bank reacts to last quarter's output", cat: "b₁", why: "Rate equation, on output's past.", hint: "The rate is on the left, so it is a b. Which b multiplies yₜ₋₁?"},
+    {text: "How much of a slump carries over", cat: "a₁", why: "Output equation, on output's own past.", hint: "Output explained by its own past: an a, multiplying yₜ₋₁."},
+    {text: "How gradually the rate moves", cat: "b₂", why: "Rate equation, on the rate's own past.", hint: "The rate explained by its own past: a b, multiplying xₜ₋₁."}
+  ],
+  ok: "The letter tells you the equation, the number tells you whose past: 1 for output, 2 for the rate."
+})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-signs"}
+### What signs do we expect?
+
+Same equations, with x an interest rate: yₜ = a₀ + a₁yₜ₋₁ + a₂xₜ₋₁ + u~yt~ and xₜ = b₀ + b₁yₜ₋₁ + b₂xₜ₋₁ + u~xt~. Slumps tend to last; a higher rate lowers
+spending; a bank that leans against booms raises its rate after good quarters; rates move gradually.
+
+[Sort the coefficients by the sign you expect.]{.task}
+
+```{ojs}
+sortItems("g1-signs", {
+  cats: ["positive", "negative"],
+  items: [
+    {text: "a₁: output's own past", cat: "positive", why: "Slumps and booms last.", hint: "If a slump lasts, a low yₜ₋₁ goes with a low yₜ."},
+    {text: "a₂: the rate's effect on output", cat: "negative", why: "A higher rate means less investment and less output.", hint: "Rate up, output down: opposite directions."},
+    {text: "b₁: the bank's reaction to output", cat: "positive", why: "Boom → higher rate, slump → lower rate.", hint: "Output up, rate up: the same direction."},
+    {text: "b₂: the rate's own past", cat: "positive", why: "A high rate stays high for a while.", hint: "If rates move gradually, a high rate is followed by a high rate."}
+  ],
+  ok: "Only a₂ is negative. (If x were money instead of a rate, a₂ would be positive.)"
+})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-const"}
+### What the constant does
+
+In levels, a VAR's equations have constants. Illustrative: a country's rate follows iₜ = 0.8 + 0.6 iₜ₋₁ (in %). Its **normal** rate i* is the one that
+repeats itself: i* = 0.8 + 0.6 i*.
+
+[Type the normal rate i*, in %.]{.task}
+
+```{ojs}
+numberBox("g1-const", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.01, "0.8 is the constant, not the normal rate. Solve i* = 0.8 + 0.6 i*: move 0.6 i* to the left."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "That's 0.4/0.8. From 0.4 i* = 0.8, divide 0.8 by 0.4."],
+          [(x) => Math.abs(x - 1.33) < 0.01, "You divided by 0.6. Subtract 0.6 i* from both sides first: 0.4 i* = 0.8."]],
+  hint: "Subtract 0.6 i* from both sides: 0.4 i* = 0.8.",
+  explain: "0.4 i* = 0.8, so i* = 0.8/0.4 = <b>2</b>%.",
+  ok: "2%: the constant fixes the normal level. Measured from normal, the constants are 0, so we drop them from here on."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-fwd"}
+### One quarter ahead: output
+
+An illustrative economy, measured from normal (so no constants):
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~
+
+xₜ = 0.2 yₜ₋₁ + 0.5 xₜ₋₁ + u~xt~
+
+This quarter output is **2** (2% above normal) and the rate is **1** (1 point above normal). Leave the errors at 0.
+
+[Type the forecast of output for next quarter.]{.task}
+
+```{ojs}
+numberBox("g1-fwd", 0.8, 0.005, {
+  hints: [[(x) => Math.abs(x - 1.6) < 0.005, "The second term has a minus sign: 1.2 − 0.4, not 1.2 + 0.4."],
+          [(x) => Math.abs(x - 1.2) < 0.005, "1.2 is the momentum only. Subtract the rate's effect, 0.4 × 1."],
+          [(x) => Math.abs(x + 0.2) < 0.005, "You swapped the two numbers: output is 2 and the rate is 1."]],
+  hint: "0.6 × 2 − 0.4 × 1.",
+  explain: "1.2 − 0.4 = <b>0.8</b>.",
+  ok: "1.2 − 0.4 = 0.8: the boom shrinks, by momentum fading and by the high rate."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-fwdx"}
+### One quarter ahead: the rate
+
+Same economy: xₜ = 0.2 yₜ₋₁ + 0.5 xₜ₋₁ + u~xt~. This quarter output is **2** and the rate is **1**; error 0. This bank reacts to output (b₁ = 0.2).
+
+[Type the forecast of the rate for next quarter.]{.task}
+
+```{ojs}
+numberBox("g1-fwdx", 0.9, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.005, "0.5 is the rate's own momentum. Add the reaction to output, 0.2 × 2."],
+          [(x) => Math.abs(x - 0.4) < 0.005, "0.4 is the reaction to output. Add the rate's own momentum, 0.5 × 1."],
+          [(x) => Math.abs(x - 1.2) < 0.005, "You swapped the two numbers: output is 2 and the rate is 1."]],
+  hint: "0.2 × 2 + 0.5 × 1.",
+  explain: "0.4 + 0.5 = <b>0.9</b>.",
+  ok: "0.4 + 0.5 = 0.9: the boom keeps the rate high."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-fwd2"}
+### Two quarters ahead
+
+Feed the forecasts back in as "last quarter". Output: yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁.
+
+```{ojs}
+dataTable(["quarter", "y", "x"], [["now", 2, 1], ["+1", 0.8, 0.9], ["+2", "?", ""]])
+```
+
+[Type the forecast of output at quarter +2.]{.task}
+
+```{ojs}
+numberBox("g1-fwd2", 0.12, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.08) < 0.003, "You used the rate of now (1). At +2, 'last quarter' is +1, where the rate is 0.9."],
+          [(x) => Math.abs(x - 0.84) < 0.003, "The rate's effect is negative: 0.48 − 0.36, not plus."],
+          [(x) => Math.abs(x - 0.48) < 0.003, "0.48 is the momentum only. Subtract 0.4 × 0.9."]],
+  hint: "Use the row of quarter +1: 0.6 × 0.8 − 0.4 × 0.9.",
+  explain: "0.48 − 0.36 = <b>0.12</b>.",
+  ok: "0.48 − 0.36 = 0.12: the boom is almost gone after two quarters."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-stuck"}
+### Can you drop an equation?
+
+The forecast of output at +2 was 0.6 × **0.8** − 0.4 × **0.9** = 0.12.
+
+A colleague says: "I only care about output, so I'll drop the rate equation xₜ = 0.2 yₜ₋₁ + 0.5 xₜ₋₁."
+
+[What goes wrong?]{.task}
+
+```{ojs}
+choice("g1-stuck", [
+  {label: "The 0.8 is missing", msg: "0.8 is output's forecast for +1, which the output equation gives. Which of the two numbers comes from the rate equation?"},
+  {label: "The 0.9 is missing: it is the rate's forecast for +1", ok: true, msg: "Yes: from two quarters ahead, the output forecast needs the rate forecast. The two equations form one system."},
+  {label: "Nothing: the rate is already in the output equation", msg: "Only last quarter's rate is, and that is known only for a one-quarter forecast. At +2 you need the rate of +1, a future number."}
+], {explain: "<b>The 0.9 is missing</b>: only the rate equation gives it."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-ux"}
+### The error is a surprise
+
+Earlier: with output 2 and the rate 1, the rate equation forecast **0.9** for next quarter. Next quarter arrives, and the rate is actually **1.5**.
+
+The error is actual minus forecast, u~xt~ = xₜ − Eₜ₋₁xₜ, where Eₜ₋₁ means "the forecast made last quarter". It is the one-quarter-ahead forecast error
+[@walsh2017, ch. 1, p. 17].
+
+[Type u~xt~.]{.task}
+
+```{ojs}
+numberBox("g1-ux", 0.6, 0.005, {
+  hints: [[(x) => Math.abs(x + 0.6) < 0.005, "That's forecast minus actual. Take actual minus forecast: 1.5 − 0.9."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "That's the change from last quarter's rate, 1.5 − 1. Compare with the forecast, 0.9."],
+          [(x) => Math.abs(x - 1.5) < 0.005, "1.5 is the whole rate. Subtract the forecast, 0.9."]],
+  hint: "1.5 − 0.9.",
+  explain: "1.5 − 0.9 = <b>0.6</b>.",
+  ok: "0.6 point: the part of the rate that the two pasts did not predict."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-uy"}
+### The same for output
+
+Same quarter, now output. Last quarter output was **2**, and the output equation forecast **0.8**. Output actually comes in at **0.5**, still above normal.
+
+[Type output's surprise u~yt~ = actual − forecast.]{.task}
+
+```{ojs}
+numberBox("g1-uy", -0.3, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.3) < 0.005, "Check the sign: actual minus forecast, 0.5 − 0.8."],
+          [(x) => Math.abs(x + 1.5) < 0.005, "That's the change from last quarter's output, 0.5 − 2. Compare with the forecast, 0.8."]],
+  hint: "0.5 − 0.8.",
+  explain: "0.5 − 0.8 = <b>−0.3</b>.",
+  ok: "−0.3: output is above normal, and still a disappointment compared with the forecast."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-high"}
+### High is not the same as surprising
+
+A rate with xₜ = 0.8 xₜ₋₁ + u~xt~ (this bank ignores output):
+
+```{ojs}
+dataTable(["quarter", "rate xₜ", "forecast 0.8 xₜ₋₁"], [["1", 2, ""], ["2", 1.6, 1.6], ["3", 1.6, 1.28]])
+```
+
+[In which quarter, 2 or 3, was the rate a surprise?]{.task}
+
+```{ojs}
+choice("g1-high", [
+  {label: "Quarter 2: the rate moved, from 2 to 1.6", msg: "It moved exactly as forecast: 0.8 × 2 = 1.6. The surprise is 1.6 − 1.6 = 0."},
+  {label: "Quarter 3: the rate stayed at 1.6", ok: true, msg: "Yes: it was expected to drift down to 1.28, so staying put is a surprise of 1.6 − 1.28 = 0.32."},
+  {label: "Both: the rate was above normal in both", msg: "Above normal is not the same as unexpected. Compare each rate with its forecast in the last column."}
+], {explain: "<b>Quarter 3</b>: 1.6 − 1.28 = 0.32. In quarter 2 the surprise is 0."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-serial"}
+### One surprise says nothing about the next
+
+Slide 19 calls the errors "serially independent" [@lagoa2025, slide 19]: knowing this quarter's error does not help you guess the next one. If it did, a better
+forecast would use it, so the error was not fully a surprise. Illustrative: the errors left by two VARs, A and B, in points:
+
+```{ojs}
+dataTable(["quarter", "A", "B"], [["1", 1, 1], ["2", -1, 1], ["3", 1, 1], ["4", -1, -1], ["5", 1, 1], ["6", -1, -1], ["7", 1, -1], ["8", -1, -1], ["9", 1, 1]])
+```
+
+[In each column, look at what follows a +1 and what follows a −1. Which errors look serially independent?]{.task}
+
+```{ojs}
+choice("g1-serial", [
+  {label: "A's errors", msg: "In A, a +1 is always followed by −1, and a −1 by +1. After quarter 9's +1 you would guess −1: this error can be forecast."},
+  {label: "B's errors", ok: true, msg: "Yes: in B a +1 is followed by +1 twice and by −1 twice, and so is a −1. The last error doesn't help you guess the next. A's errors have a pattern that its VAR missed; adding lags is the usual cure."},
+  {label: "Both: each has errors of +1 and −1 only", msg: "The size is not the point. Ask whether one error helps you guess the next: after a +1 in A, what always comes?"}
+], {explain: "<b>B's errors</b>: after a +1 comes +1 twice and −1 twice, and the same after a −1. In A the sign always flips, so the next error can be guessed."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-split"}
+### Habit and news
+
+A VAR's rate equation splits the rate in two:
+
+$$
+\begin{aligned}
+x_t &= \underbrace{b_0 + b_1 y_{t-1} + b_2 x_{t-1}}_{\text{anticipated: the habit}}\\
+&\quad + \underbrace{u_{xt}}_{\text{surprise}}
+\end{aligned}
+$$
+
+A VAR traces what a **surprise** u does. Slide 19: it "is good to study unexpected monetary policy shocks, but not to assess expected monetary policy
+changes" [@lagoa2025, slide 19].
+
+[Which question is a VAR built for?]{.task}
+
+```{ojs}
+choice("g1-split", [
+  {label: "What happens to output after the rate comes in 1 point above its forecast?", ok: true, msg: "Yes: a surprise of 1 point, followed through the two equations."},
+  {label: "What happens if the bank announces that from now on it will react twice as strongly to output?", msg: "That changes b₁, the habit itself: a new rule. By the Lucas critique (topic 1.4) the other coefficients may change with it."},
+  {label: "Is the bank's rule the best possible one?", msg: "Judging rules needs a model of how people react to rules (topic 1.4). A VAR takes the habit as given and traces surprises."}
+], {explain: "<b>The effect of a surprise.</b> The other two are about the rule, the b's."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-mix"}
+### Is u~x~ a policy decision?
+
+u~xt~ is "the part of the rate its past did not predict". Suppose output jumps **within** the quarter, and the bank raises its rate in the same quarter because of it.
+
+[What does u~xt~ contain then?]{.task}
+
+```{ojs}
+choice("g1-mix", [
+  {label: "Only the bank's own out-of-the-blue decisions", msg: "Here the rate rose because output jumped. The equation knows only last quarter's values, so where does that rise show up?"},
+  {label: "Nothing: the bank followed its habit", msg: "The habit in the equation reacts to last quarter's output. A reaction within the quarter is not predicted, so it lands in u<sub>xt</sub>."},
+  {label: "Also the bank's reaction to this quarter's output", ok: true, msg: "Yes: u<sub>x</sub> can mix true policy surprises with reactions to news about output. Separating them is called identification, topic 1.6."}
+], {explain: "<b>A mixture</b>: anything last quarter's numbers did not predict, whatever its cause."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-ols"}
+### Estimating the output equation
+
+With data on y and x, the coefficients come from **least squares, one equation at a time** [@verbeek2017, ch. 9, p. 362]. If the two pasts do not overlap
+(Σ yₜ₋₁xₜ₋₁ = 0), each coefficient is a simple slope: the products of the left-hand variable with that past, summed, over the past's sum of squares.
+
+Sums from an illustrative data set:
+
+```{ojs}
+dataTable(["sum", "value"], [["Σ yₜ₋₁²", 10], ["Σ xₜ₋₁²", 5], ["Σ yₜ yₜ₋₁", 6], ["Σ yₜ xₜ₋₁", -2]])
+```
+
+[Type the estimate of a₂, the coefficient on xₜ₋₁ in the output equation.]{.task}
+
+```{ojs}
+numberBox("g1-ols", -0.4, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.005, "0.6 = 6/10 is a₁, on output's own past. a₂ uses the sums with xₜ₋₁."],
+          [(x) => Math.abs(x + 0.2) < 0.005, "You divided by Σ yₜ₋₁². For the rate's past, divide by Σ xₜ₋₁² = 5."],
+          [(x) => Math.abs(x - 0.4) < 0.005, "Keep the sign: the sum of products is −2."]],
+  hint: "a₂ = Σ yₜxₜ₋₁ / Σ xₜ₋₁².",
+  explain: "−2/5 = <b>−0.4</b> (and a₁ = 6/10 = 0.6).",
+  ok: "−2/5 = −0.4, and a₁ = 6/10 = 0.6: the output equation of this lesson."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-ols2"}
+### Estimating the rate equation
+
+Same method, same regressors: only the left-hand variable changes, to xₜ. The pasts still do not overlap.
+
+```{ojs}
+dataTable(["sum", "value"], [["Σ yₜ₋₁²", 10], ["Σ xₜ₋₁²", 5], ["Σ xₜ yₜ₋₁", 2], ["Σ xₜ xₜ₋₁", 2.5]])
+```
+
+[Type the estimate of b₁, the bank's reaction to output (the coefficient on yₜ₋₁).]{.task}
+
+```{ojs}
+numberBox("g1-ols2", 0.2, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.005, "0.5 = 2.5/5 is b₂, on the rate's own past. b₁ uses the sums with yₜ₋₁."],
+          [(x) => Math.abs(x - 0.4) < 0.005, "You divided by Σ xₜ₋₁² = 5. For output's past, divide by Σ yₜ₋₁² = 10."]],
+  hint: "b₁ = Σ xₜyₜ₋₁ / Σ yₜ₋₁².",
+  explain: "2/10 = <b>0.2</b> (and b₂ = 2.5/5 = 0.5).",
+  ok: "2/10 = 0.2, and b₂ = 2.5/5 = 0.5: two regressions, and the VAR is estimated."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-gr"}
+### Granger causality, both ways
+
+Topic 1.3: one variable **Granger-causes** another if its past helps predict it, beyond the other's own past. A VAR holds that question twice:
+
+yₜ = a₀ + a₁yₜ₋₁ + a₂xₜ₋₁ + u~yt~
+
+xₜ = b₀ + b₁yₜ₋₁ + b₂xₜ₋₁ + u~xt~
+
+[Which coefficient do you test for "does **output** Granger-cause the **rate**?"]{.task}
+
+```{ojs}
+choice("g1-gr", [
+  {label: "a₁", msg: "a₁ is output's own past in the output equation. The question is about predicting the rate, so look in the second equation."},
+  {label: "a₂", msg: "a₂ is the other direction: the rate's past in the output equation."},
+  {label: "b₁", ok: true, msg: "Yes: the rate equation, on output's past. a₂ is the test for the other direction."},
+  {label: "b₂", msg: "b₂ is the rate's own past. Granger asks about the other variable's past."}
+], {explain: "<b>b₁</b>: the rate is on the left, output's past on the right."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-f"}
+### The F-test, again
+
+To test a₂ = 0, compare the sum of squared errors (SSE) without and with the rate's past, as in topic 1.3:
+
+$$F = \frac{(\text{SSE}_R - \text{SSE}_U)/J}{\text{SSE}_U/(n - K)}$$
+
+Illustrative: without it SSE~R~ = **1.8**, with it SSE~U~ = **1**. One coefficient tested (J = 1), n = 12 quarters, K = 2 coefficients.
+
+[Type F.]{.task}
+
+```{ojs}
+numberBox("g1-f", 8, 0.02, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.02, "0.8 is the top, 1.8 − 1. Divide it by the bottom: 1/(12 − 2) = 0.1."],
+          [(x) => Math.abs(x - 9.6) < 0.02, "You used n = 12. The degrees of freedom are n − K = 12 − 2 = 10."],
+          [(x) => Math.abs(x - 4.44) < 0.02, "The bottom uses the SSE with the rate's past, SSE<sub>U</sub> = 1, not 1.8."]],
+  hint: "Top: 1.8 − 1 = 0.8. Bottom: 1/10 = 0.1.",
+  explain: "0.8/0.1 = <b>8</b>.",
+  ok: "F = 8, above the 5% critical value 4.96: the rate's past helps predict output."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-react"}
+### How weak a reaction can the test see?
+
+Simulated data, 100 quarters: yₜ = 0.5 yₜ₋₁ − 0.5 xₜ₋₁ + u~yt~ and xₜ = b₁ yₜ₋₁ + 0.8 xₜ₋₁ + u~xt~, with random surprises. You choose how strongly the bank
+reacts, b₁. The F-test asks whether output's past helps predict the rate: it says yes when F is above the 5% critical value, **3.94**.
+
+```{ojs}
+sliderGate("g1-react", {label: "Reaction b₁", min: 0, max: 0.6, step: 0.1, value: 0.4, digits: 1,
+  readout: (b) => { const v = varSim(3, b, 100); return `estimate of b₁: ${v.b[1].toFixed(2).replace("-", "−")} · output → rate: <b>F = ${v.Fyx.toFixed(1)}</b> (${v.Fyx > v.crit ? "helps predict" : "no clear help"})`; },
+  plot: (b) => { const v = varSim(3, b, 100); return Plot.plot({width: 400, height: 220, grid: true, color: "var(--lab-ink)", style: {background: "transparent"},
+      x: {label: "quarter"}, y: {label: "from normal", domain: [-4, 4]},
+      marks: [Plot.ruleY([0], {strokeOpacity: 0.4}),
+              Plot.line(v.rows.slice(-60), {x: "t", y: "y", stroke: "#4c6ef5", strokeWidth: 2}),
+              Plot.line(v.rows.slice(-60), {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 2})]}); },
+  test: (b) => Math.abs(b - 0.2) < 1e-9,
+  hint: (b) => (b < 0.15 ? "F is below 3.94: the test does not see a reaction here. Raise b₁." : "F is above 3.94: the test sees this reaction. Would it still see a weaker one? Lower b₁ one step."),
+  ok: "b₁ = 0.2: F = 5.0, just above 3.94. At 0.1 the bank does react, yet F is only 0.5, the same as for a bank that ignores output (b₁ = 0). A small F can hide a weak reaction (power, topic 1.3)."})
+```
+<small>Blue: output, % from normal. Orange: the policy rate, points from normal. Last 60 of 100 quarters. Simulated data.</small>
+
+[Move the slider to the **weakest** reaction at which the test says that output helps predict the rate.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: two equations, one system
+
+A narrated clip (3:54) builds the same VAR with the note's numbers: yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ + u~yt~ and xₜ = 0.8xₜ₋₁ + u~xt~.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t15-system-poster.jpg" src="../../../media/t15-system.mp4">
+Your browser cannot play this video. Narrated clip (3:54), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank raises its rate and output falls; output falls and the bank cuts its rate. Each one moves the other. How do you measure what policy does, when policy itself reacts? (2) Eight quarters, measured from normal (output in %, the policy rate in points): output y₀ to y₈ = −2, 0, 0, 1, 1, 0, −1, −1, −2; the rate x₀ to x₈ = −2, −1, −2, −1, 1, 1, 2, 2, 2. Output climbs from the slump to +1; in quarter 4 the rate jumps above normal and output slides back to −2. (3) Slide 20's output equation: yₜ = a₀ + a₁yₜ₋₁ + a₂xₜ₋₁ + u_yt: a constant, output's own past, the rate's past, and an error, whatever the two pasts did not predict. (4) The rate gets its own equation with the same two pasts: xₜ = b₀ + b₁yₜ₋₁ + b₂xₜ₋₁ + u_xt. All the a's belong to output, all the b's to the rate. (5) With numbers, measured from normal so the constants are 0: yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ + u_yt and xₜ = 0yₜ₋₁ + 0.8xₜ₋₁ + u_xt. This bank ignores output. (6) Tempting: "I only need the output equation." From quarter 4 (output 1, rate 1), one quarter ahead: 0.5 × 1 − 0.5 × 1 = 0. One quarter further you need next quarter's rate, and the output equation doesn't have it. (7) The rate equation does: 0.8 × 1 = 0.8. Feed it back in: 0.5 × 0 − 0.5 × 0.8 = −0.4. That is why the two equations form one system. (8) Compare forecasts with what happened. Quarter 4, the rate: forecast 0.8 × (−1) = −0.8, actual 1, so the error is u = 1 − (−0.8) = 1.8: a surprise. (9) Pause and predict: before quarter 6 output was 0 and the rate 1. What output does the equation forecast? (10) 0.5 × 0 − 0.5 × 1 = −0.5. Output came in at −1, so the surprise is −0.5. In every quarter 1 to 8: u_y = 0, −0.5, 0, 0, 0, −0.5, 0.5, −0.5 and u_x = 0.6, −1.2, 0.6, 1.8, 0.2, 1.2, 0.4, 0.4. One surprise should say nothing about the next: serially independent (slide 19). (11) The coefficients come from least squares, one equation at a time. Output times the rate's past adds up to −10, the squares of the rate's past to 20: a₂ = −10/20 = −0.5. The other three follow the same recipe, the sum of products over the sum of squares: a₁ = Σyₜyₜ₋₁/Σyₜ₋₁² = 4/8 = 0.5, b₁ = Σxₜyₜ₋₁/Σyₜ₋₁² = 0/8 = 0, b₂ = Σxₜxₜ₋₁/Σxₜ₋₁² = 16/20 = 0.8 (the two pasts do not overlap in this table, so each coefficient is a simple slope). (12) Granger, both ways. Rate → output: without the rate's past the sum of squared errors (SSE) grows from 1 to 6. With 8 quarters and 2 coefficients, n − K = 6, so F = ((6 − 1)/1)/(1/6) = 30, far above the 5% critical value 5.99. Output → rate: nothing changes, the squared surprises of the rate add up to 7.2 both times, F = 0. (13) The answer to the puzzle: give both variables an equation and look at the surprises, the moves that the past does not explain. Next: the whole system in one line.
+</video>
+
+[After the clip: its table ends at quarter 8 with output **−2** and the rate **2**. What does the system forecast for output **two** quarters later, in quarter 10?]{.task}
+
+```{ojs}
+numberBox("g1-watch", -1.8, 0.005, {
+  hints: [[(x) => Math.abs(x + 2) < 0.005, "−2 is quarter 9: 0.5 × (−2) − 0.5 × 2. For quarter 10 use quarter 9's forecasts: output −2 and the rate 0.8 × 2 = 1.6."],
+          [(x) => Math.abs(x + 0.2) < 0.005, "Check the sign: a rate above normal lowers output, so it is −1 − 0.8, not −1 + 0.8."],
+          [(x) => Math.abs(x + 1) < 0.005, "−1 is the momentum only, 0.5 × (−2). Subtract the rate's effect, 0.5 × 1.6."],
+          [(x) => Math.abs(x + 0.8) < 0.005, "−0.8 is the rate's effect only, −0.5 × 1.6. Add the momentum, 0.5 × (−2)."]],
+  hint: "Quarter 9: output 0.5 × (−2) − 0.5 × 2 = −2, rate 0.8 × 2 = 1.6. Feed both back in.",
+  explain: "Quarter 9: output −2, rate 1.6. Quarter 10: 0.5 × (−2) − 0.5 × 1.6 = −1 − 0.8 = <b>−1.8</b>.",
+  ok: "−1 − 0.8 = −1.8: the slump barely eases, because the rate is still high."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["The policy rate moves output and output moves the rate, so each gets an equation: a VAR. Both use the same two pasts, yₜ₋₁ and xₜ₋₁.",
+  "The a's belong to output, the b's to the rate. Expected signs: a₂ < 0 (a higher rate lowers output), the others positive (b₁ = 0 if the bank ignores output).",
+  "Run it forward one quarter at a time: (2, 1) → (0.8, 0.9) → output 0.12. Beyond one quarter you need both equations.",
+  "The errors u are surprises: actual minus forecast (1.5 − 0.9 = 0.6). High is not the same as surprising. One surprise says nothing about the next (serially independent). u<sub>x</sub> may mix policy decisions with reactions to output (topic 1.6).",
+  "Estimate with least squares, one equation at a time: a₂ = −2/5 = −0.4, b₁ = 2/10 = 0.2.",
+  "Granger both ways: test a₂ for rate → output (F = 8), b₁ for output → rate."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The whole system in one line" gate="g2-predict"}
+### Predict first
+
+A VAR has 4 variables and 2 lags of each. Every equation also has a constant.
+
+[Guess: how many coefficients does the whole VAR have?]{.task}
+
+```{ojs}
+choice("g2-predict", [
+  {label: "8", msg: "8 is the number of lagged terms in one equation (2 lags × 4 variables). There is also a constant, and there are 4 equations: 36 in total."},
+  {label: "12", msg: "More: each equation has 1 + 2 × 4 = 9 coefficients, and there are 4 equations: 36 in total."},
+  {label: "36", ok: true, msg: "Yes: 9 per equation, times 4 equations. A VAR grows fast, so it needs a compact notation. This lesson builds it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-dot"}
+### Row times column
+
+A **matrix** is a table of numbers in brackets; a **vector** is a single row or column. Multiply a row by a column pair by pair, then add
+[@chiang2005, ch. 4, pp. 53–54].
+
+Illustrative: a sandwich costs 4, a juice costs 2. Ana buys 3 sandwiches and 1 juice:
+
+$$\begin{bmatrix} 3 & 1 \end{bmatrix} \begin{bmatrix} 4 \\ 2 \end{bmatrix} = \;?$$
+
+[Type the result, Ana's bill.]{.task}
+
+```{ojs}
+numberBox("g2-dot", 14, 0.01, {
+  hints: [[(x) => Math.abs(x - 12) < 0.01, "12 is the sandwiches only. Add the second pair: 1 × 2."],
+          [(x) => Math.abs(x - 10) < 0.01, "You paired them crosswise. First goes with first: 3 × 4, then 1 × 2."],
+          [(x) => Math.abs(x - 24) < 0.01, "Add the two products, don't multiply them: 12 + 2."]],
+  hint: "First times first, second times second, then add: 3 × 4 + 1 × 2.",
+  explain: "3 × 4 + 1 × 2 = 12 + 2 = <b>14</b>.",
+  ok: "3 × 4 + 1 × 2 = 14: quantities times prices, added up."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-two"}
+### Two rows, two answers
+
+Ben buys 2 sandwiches and 5 juices. Put his row under Ana's. Each row gives one entry of the answer:
+
+$$\begin{bmatrix} 3 & 1 \\ 2 & 5 \end{bmatrix} \begin{bmatrix} 4 \\ 2 \end{bmatrix} = \begin{bmatrix} 14 \\ ? \end{bmatrix}$$
+
+[Type the missing entry, Ben's bill.]{.task}
+
+```{ojs}
+numberBox("g2-two", 18, 0.01, {
+  hints: [[(x) => Math.abs(x - 24) < 0.01, "You paired them crosswise. Ben's 2 goes with the 4, his 5 with the 2."],
+          [(x) => Math.abs(x - 10) < 0.01, "10 is the juices only. Add the sandwiches: 2 × 4."],
+          [(x) => Math.abs(x - 14) < 0.01, "14 is Ana's bill, or the second column (1, 5) times the prices. Use Ben's row, (2, 5)."]],
+  hint: "Second row times the column: 2 × 4 + 5 × 2.",
+  explain: "2 × 4 + 5 × 2 = 8 + 10 = <b>18</b>.",
+  ok: "8 + 10 = 18. Row 1 makes entry 1, row 2 makes entry 2."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-fit"}
+### Does it fit?
+
+A matrix with 2 rows and 3 columns is "2 × 3" (rows first). In a product, each **row of the first** must have as many entries as each **column of the second**, so that every number
+finds a partner [@chiang2005, ch. 4, p. 53].
+
+[Which product works?]{.task}
+
+```{ojs}
+choice("g2-fit", [
+  {label: "(2 × 2) times (2 × 1)", ok: true, msg: "Yes: rows with 2 entries meet a column with 2 entries. The answer is 2 × 1. This is the shape of a two-variable VAR."},
+  {label: "(2 × 1) times (2 × 2)", msg: "Here each row of the first has 1 entry, but each column of the second has 2. The second number finds no partner. Order matters."},
+  {label: "(2 × 2) times (3 × 1)", msg: "Rows with 2 entries, a column with 3: the third number finds no partner."}
+], {explain: "<b>(2 × 2) times (2 × 1)</b>: the two inner numbers are equal."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-build"}
+### Pack the VAR into a matrix
+
+Lesson 1's economy, measured from normal:
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~
+
+xₜ = 0.2 yₜ₋₁ + 0.5 xₜ₋₁ + u~xt~
+
+As before, y is output and x the policy rate. Each equation is a row times the column of last quarter's values.
+
+[Which matrix goes in front of the column with yₜ₋₁ on top and xₜ₋₁ below?]{.task}
+
+```{ojs}
+choice("g2-build", [
+  {label: "top row 0.6, −0.4 · bottom row 0.2, 0.5", ok: true, msg: "Yes: one equation per row, signs included. Multiplying out gives both equations back."},
+  {label: "top row 0.6, 0.2 · bottom row −0.4, 0.5", msg: "Here the equations stand in columns. The top row would give yₜ = 0.6 yₜ₋₁ + 0.2 xₜ₋₁, which is not the output equation."},
+  {label: "top row 0.6, 0.4 · bottom row 0.2, 0.5", msg: "Check the sign: the rate lowers output, −0.4 xₜ₋₁. The minus belongs in the matrix."}
+], {explain: "<b>Top row 0.6, −0.4; bottom row 0.2, 0.5</b>: one equation per row."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-read"}
+### Read the matrix
+
+$$
+\begin{aligned}
+\begin{bmatrix} y_t \\ x_t \end{bmatrix} &= \begin{bmatrix} 0.6 & -0.4 \\ 0.2 & 0.5 \end{bmatrix} \begin{bmatrix} y_{t-1} \\ x_{t-1} \end{bmatrix}\\[4pt]
+&\quad + \begin{bmatrix} u_{yt} \\ u_{xt} \end{bmatrix}
+\end{aligned}
+$$
+
+The **row** says which variable is explained (top: output y, bottom: the rate x). The **column** says whose past explains it (left: output, right: the rate).
+
+[Sort each description to its entry.]{.task}
+
+```{ojs}
+sortItems("g2-read", {
+  cats: ["0.6", "−0.4", "0.2", "0.5"],
+  items: [
+    {text: "The bank's reaction to output", cat: "0.2", why: "Bottom row (the rate), left column (output's past).", hint: "The rate is explained: bottom row. Whose past? Output's: left column."},
+    {text: "The rate's effect on output", cat: "−0.4", why: "Top row (output), right column (the rate's past).", hint: "Output is explained: top row. Whose past? The rate's: right column."},
+    {text: "Output's own momentum", cat: "0.6", why: "Top row, left column.", hint: "Output explained by its own past: top row, left column."},
+    {text: "The rate's own momentum", cat: "0.5", why: "Bottom row, right column.", hint: "The rate explained by its own past: bottom row, right column."}
+  ],
+  ok: "Row = who is explained, column = whose past. Own pasts sit on the diagonal, cross effects off it."
+})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-mult"}
+### Forecast with one multiplication
+
+Last quarter output was **1** and the rate **−2** (below normal). With errors at 0:
+
+$$\begin{bmatrix} 0.6 & -0.4 \\ 0.2 & 0.5 \end{bmatrix} \begin{bmatrix} 1 \\ -2 \end{bmatrix} = \begin{bmatrix} ? \\ -0.8 \end{bmatrix}$$
+
+[Type the top entry: the forecast of output.]{.task}
+
+```{ojs}
+numberBox("g2-mult", 1.4, 0.005, {
+  hints: [[(x) => Math.abs(x + 0.2) < 0.005, "Two minus signs make a plus: (−0.4) × (−2) = +0.8."],
+          [(x) => Math.abs(x - 0.2) < 0.005, "You used the left column (0.6 and 0.2). Use the top row: 0.6 and −0.4."],
+          [(x) => Math.abs(x - 0.6) < 0.005, "0.6 is the first pair only. Add the second: (−0.4) × (−2)."],
+          [(x) => Math.abs(x + 1.6) < 0.005, "You paired them crosswise. 0.6 goes with output (1), −0.4 with the rate (−2)."]],
+  hint: "Top row times the column: 0.6 × 1 + (−0.4) × (−2).",
+  explain: "0.6 + 0.8 = <b>1.4</b>.",
+  ok: "0.6 + 0.8 = 1.4: momentum, plus the push from a low rate. The bottom row gave 0.2 − 1.0 = −0.8."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-short"}
+### Give the pieces names
+
+Write **z**ₜ for the column (yₜ, xₜ), **u**ₜ for the two errors, **c** for the two constants and A₀ for the 2 × 2 table of coefficients. The whole VAR becomes
+
+$$\mathbf z_t = \mathbf c + A_0\, \mathbf z_{t-1} + \mathbf u_t$$
+
+[Which reading is right?]{.task}
+
+```{ojs}
+choice("g2-short", [
+  {label: "Today's economy = a constant + what last quarter's economy predicts + surprises", ok: true, msg: "Yes. It has the form of topic 1.3's AR(1), with lists of numbers in place of single numbers."},
+  {label: "Today's output = a constant + last quarter's output + a surprise", msg: "That is one variable. <b>z</b>ₜ holds both: output and the rate, so this line contains two equations."},
+  {label: "A₀ is what the economy does when nothing happened last quarter", msg: "That is the constant <b>c</b>. A₀ multiplies last quarter's values."}
+], {explain: "<b>Today = constant + what last quarter predicts + surprises</b>, for both variables at once."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-lag"}
+### "Last quarter" as a symbol
+
+The **lag operator** L means "take the value one period earlier": L yₜ = yₜ₋₁. Doing it twice is written L²: L² yₜ = yₜ₋₂ [@verbeek2017, ch. 8, p. 295].
+
+```{ojs}
+dataTable(["quarter", "y"], [["1", 3], ["2", 1], ["3", "−1"], ["4", 0], ["5", 2]])
+```
+<small>Illustrative numbers.</small>
+
+[Type L² y₅.]{.task}
+
+```{ojs}
+numberBox("g2-lag", -1, 0.005, {
+  hints: [[(x) => Math.abs(x) < 0.005, "0 is L y₅ = y₄, one quarter back. L² goes back two."],
+          [(x) => Math.abs(x - 4) < 0.005, "L² is not a square. It means: lag twice."],
+          [(x) => Math.abs(x - 1) < 0.005, "1 is y₂, three quarters back (or a lost sign). Go back two: quarter 3."]],
+  hint: "Start at quarter 5 and go up two rows.",
+  explain: "L² y₅ = y₃ = <b>−1</b>.",
+  ok: "L² y₅ = y₃ = −1: L is an instruction, not a number."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-poly"}
+### A lag polynomial
+
+Several lags can be packed into one bracket: 0.6 yₜ + 0.1 yₜ₋₁ = (0.6 + 0.1 L) yₜ. The bracket is a **lag polynomial**. The number without L multiplies today's value, the number on L the value
+one quarter back.
+
+```{ojs}
+dataTable(["quarter", "y"], [["1", 3], ["2", 1], ["3", "−1"], ["4", 0], ["5", 2]])
+```
+
+[Type (0.6 + 0.1 L) y₃.]{.task}
+
+```{ojs}
+numberBox("g2-poly", -0.5, 0.005, {
+  hints: [[(x) => Math.abs(x + 0.7) < 0.005, "You used y₃ twice. L y₃ is quarter 2's value, 1."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "You swapped them. 0.6 multiplies y₃ = −1, and 0.1 multiplies y₂ = 1."],
+          [(x) => Math.abs(x + 0.6) < 0.005, "−0.6 is the first term only. Add 0.1 × y₂."]],
+  hint: "0.6 × y₃ + 0.1 × y₂ = 0.6 × (−1) + 0.1 × 1.",
+  explain: "0.6 × (−1) + 0.1 × 1 = −0.6 + 0.1 = <b>−0.5</b>.",
+  ok: "−0.6 + 0.1 = −0.5: a weighted sum of today and last quarter."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-diff"}
+### An old friend
+
+L yₜ = yₜ₋₁, the value one quarter back.
+
+[What is (1 − L) yₜ?]{.task}
+
+```{ojs}
+choice("g2-diff", [
+  {label: "The change in y since last quarter", ok: true, msg: "Yes: (1 − L) yₜ = yₜ − yₜ₋₁ = Δyₜ. You used it all through topic 1.1."},
+  {label: "The average of y today and last quarter", msg: "An average adds: 0.5 yₜ + 0.5 yₜ₋₁ = (0.5 + 0.5 L) yₜ. Here L has a minus sign."},
+  {label: "Next quarter's y", msg: "L looks back, never ahead. Multiply out: 1 × yₜ − L yₜ."}
+], {explain: "<b>The change</b>: yₜ − yₜ₋₁."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-al1"}
+### A second lag
+
+Now values from two quarters back matter too. They get a second matrix, A₁:
+
+$$\mathbf z_t = A_0\, \mathbf z_{t-1} + A_1\, \mathbf z_{t-2} + \mathbf u_t$$
+
+$$
+\begin{aligned}
+A_0 &= \begin{bmatrix} 0.6 & -0.4 \\ 0.2 & 0.5 \end{bmatrix}\\[4pt]
+A_1 &= \begin{bmatrix} 0.1 & -0.2 \\ 0 & 0.2 \end{bmatrix}
+\end{aligned}
+$$
+
+Last quarter output was **2** and the rate **1**; the quarter before, output was **1** and the rate **2**. Lag one gives A₀ times (2, 1) = (0.8, 0.9).
+
+[Type the **top** entry of A₁ times (1, 2): what lag two adds to output.]{.task}
+
+```{ojs}
+numberBox("g2-al1", -0.3, 0.005, {
+  hints: [[(x) => Math.abs(x) < 0.005, "That's A₁ times last quarter's values, (2, 1). Lag two uses the quarter before: (1, 2)."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "The second entry is negative: 0.1 − 0.4, not 0.1 + 0.4."],
+          [(x) => Math.abs(x - 0.3) < 0.005, "Check the sign: 0.1 − 0.4."],
+          [(x) => Math.abs(x - 0.4) < 0.005, "0.4 is the bottom entry, 0 × 1 + 0.2 × 2. The top row is 0.1, −0.2."]],
+  hint: "Top row of A₁ times the column: 0.1 × 1 + (−0.2) × 2.",
+  explain: "0.1 − 0.4 = <b>−0.3</b>.",
+  ok: "0.1 − 0.4 = −0.3: the high rate of two quarters ago still weighs on output."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-al2"}
+### Add the lags up
+
+Earlier: lag one gives (0.8, 0.9), output first and then the rate. Lag two, A₁ times (1, 2), gives (−0.3, 0.4). Vectors are added entry by entry.
+
+```{ojs}
+dataTable(["", "lag one", "lag two", "forecast"], [["output", 0.8, "−0.3", "0.5"], ["rate", 0.9, 0.4, "?"]])
+```
+
+[Type the forecast of the rate.]{.task}
+
+```{ojs}
+numberBox("g2-al2", 1.3, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.005, "0.5 is output's forecast. The rate is the bottom row."],
+          [(x) => Math.abs(x - 0.36) < 0.005, "Add the two lags, don't multiply them."]],
+  hint: "Bottom row: 0.9 + 0.4.",
+  explain: "0.9 + 0.4 = <b>1.3</b>.",
+  ok: "0.9 + 0.4 = 1.3. A forecast with two lags is two multiplications and one addition."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-slide"}
+### Slide 19's line
+
+The values of two quarters back are last quarter's values, lagged once: **z**ₜ₋₂ = L **z**ₜ₋₁. So
+
+$$
+\begin{aligned}
+\mathbf z_t &= A_0\, \mathbf z_{t-1} + A_1 L\, \mathbf z_{t-1} + \mathbf u_t\\
+&= \underbrace{(A_0 + A_1 L)}_{A(L)}\, \mathbf z_{t-1} + \mathbf u_t
+\end{aligned}
+$$
+
+This is slide 19's VAR: A(L) = A₀ + A₁L + A₂L² + … [@lagoa2025, slide 19].
+
+[Which lag does the matrix **A₂** belong to?]{.task}
+
+```{ojs}
+choice("g2-slide", [
+  {label: "Lag two, the values of t − 2", msg: "A₂ comes with L², and L² is applied to <b>z</b>ₜ₋₁, which is already one quarter old. L² <b>z</b>ₜ₋₁ = ?"},
+  {label: "Lag three, the values of t − 3", ok: true, msg: "Yes: A₂L² <b>z</b>ₜ₋₁ = A₂ <b>z</b>ₜ₋₃. The index counts the power of L, and the count starts one quarter back."},
+  {label: "No lag: it is the constant", msg: "Every matrix in A(L) multiplies past values. Slide 19's line leaves out the constant."}
+], {explain: "<b>Lag three</b>: L² applied to <b>z</b>ₜ₋₁ gives <b>z</b>ₜ₋₃."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-names"}
+### Same letters, two meanings
+
+The slides use small letters twice. Slide 19: A(L) = a₀ + a₁L + a₂L² + …, where each letter is a **2 × 2 matrix**. Slide 20: yₜ = a₀ + a₁yₜ₋₁ + a₂xₜ₋₁ + u~yt~, where each
+letter is **one number** [@lagoa2025, slides 19–20]. To keep them apart we write slide 19's matrices as A₀, A₁, A₂.
+
+[Sort each description.]{.task}
+
+```{ojs}
+sortItems("g2-names", {
+  cats: ["slide 19's a₀", "slide 20's a₀", "slide 20's a₂"],
+  items: [
+    {text: "The constant of the output equation", cat: "slide 20's a₀", why: "The number without a variable in the output equation.", hint: "Which a stands alone in yₜ = a₀ + a₁yₜ₋₁ + a₂xₜ₋₁?"},
+    {text: "All four coefficients on lag one", cat: "slide 19's a₀", why: "A matrix, our A₀: the term of A(L) without L.", hint: "Four numbers at once: a matrix, so slide 19."},
+    {text: "The effect of last quarter's rate on output", cat: "slide 20's a₂", why: "The number on xₜ₋₁ in the output equation: the top-right entry of A₀.", hint: "One number, multiplying xₜ₋₁ in the output equation."}
+  ],
+  ok: "Capital A: a matrix. Small a: one number in the output equation."
+})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-cell"}
+### Inside A(L)
+
+Add A₀ and A₁L entry by entry:
+
+$$
+\begin{aligned}
+A_0 &= \begin{bmatrix} 0.6 & -0.4 \\ 0.2 & 0.5 \end{bmatrix}\\[4pt]
+A_1 &= \begin{bmatrix} 0.1 & -0.2 \\ 0 & 0.2 \end{bmatrix}
+\end{aligned}
+$$
+
+The top-left cell of A(L) is 0.6 + 0.1 L.
+
+[What is the **top-right** cell?]{.task}
+
+```{ojs}
+choice("g2-cell", [
+  {label: "−0.4 − 0.2 L", ok: true, msg: "Yes: everything the rate's past does to output, lag by lag."},
+  {label: "−0.6 L", msg: "Only the second matrix comes with L. −0.4 stays without it: −0.4 − 0.2 L."},
+  {label: "0.2", msg: "That is the bottom-left cell: 0.2 + 0 × L. Top right means top row, right column."},
+  {label: "0.5 + 0.2 L", msg: "That is the bottom-right cell, the rate's own past. Top right means top row, right column."}
+], {explain: "<b>−0.4 − 0.2 L</b>: the top-right entry of A₀, plus the top-right entry of A₁ times L."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-granger"}
+### Granger with several lags
+
+The four cells of A(L) in this economy (top row: output is explained, bottom row: the rate; left column: output's past, right column: the rate's past):
+
+```{ojs}
+dataTable(["explained", "output's past", "the rate's past"], [["output", "0.6 + 0.1 L", "−0.4 − 0.2 L"], ["rate", "0.2", "0.5 + 0.2 L"]])
+```
+
+One variable Granger-causes another if its past helps predict it.
+
+[What must hold if the **rate** does **not** Granger-cause **output**?]{.task}
+
+```{ojs}
+choice("g2-granger", [
+  {label: "Only the −0.4 is zero", msg: "Then −0.2 L would remain, and the rate of two quarters ago would still help predict output."},
+  {label: "Both −0.4 and −0.2 are zero", ok: true, msg: "Yes: the whole cell must be zero. That is a joint F-test on all the lags of the rate (topic 1.3), here J = 2."},
+  {label: "The 0.2 in the bottom row is zero", msg: "That is the other direction: output's past in the rate's equation."}
+], {explain: "<b>Both are zero</b>: all the lags of the rate in the output equation (Verbeek ch. 9, p. 363)."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-left"}
+### The books' version
+
+Many books put everything with a past on the left. With one lag, and measured from normal, **z**ₜ = A₀**z**ₜ₋₁ + **u**ₜ. Write **z**ₜ₋₁ = L **z**ₜ, move that term to the
+left and pull out **z**ₜ:
+
+$$
+\begin{gathered}
+(I - A_0 L)\,\mathbf z_t = \mathbf u_t\\[4pt]
+I = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
+\end{gathered}
+$$
+
+I is the **identity matrix**: multiplying by it changes nothing [@chiang2005, ch. 4, p. 70]. Here A₀ has the top row 0.6, −0.4.
+
+[What is the top row of I − A₀L?]{.task}
+
+```{ojs}
+choice("g2-left", [
+  {label: "1 − 0.6 L and 0.4 L", ok: true, msg: "Yes. Times (yₜ, xₜ) it is yₜ − 0.6 yₜ₋₁ + 0.4 xₜ₋₁, which is u<sub>yt</sub>: take out what the past explains, and the surprise is left."},
+  {label: "1 − 0.6 L and 1 + 0.4 L", msg: "The identity has a 1 only on the diagonal. In the top-right cell it has a 0: 0 − (−0.4 L)."},
+  {label: "0.6 L and −0.4 L", msg: "That is A₀L itself. Subtract it from the identity's top row, 1 and 0."}
+], {explain: "<b>1 − 0.6 L and 0 − (−0.4 L) = 0.4 L</b>."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-count"}
+### Count one equation
+
+With k variables and p lags, **one** equation has a constant and p lags of each variable: 1 + k × p coefficients.
+
+A VAR has 5 variables and 4 lags.
+
+[How many coefficients does **one** equation have?]{.task}
+
+```{ojs}
+numberBox("g2-count", 21, 0.01, {
+  hints: [[(x) => Math.abs(x - 20) < 0.01, "20 are the lagged terms. Don't forget the constant."],
+          [(x) => Math.abs(x - 105) < 0.01, "105 is the whole VAR (5 equations). The question is about one equation."],
+          [(x) => Math.abs(x - 10) < 0.01, "Every lag comes for every variable: 5 × 4, not 5 + 4."]],
+  hint: "1 + 5 × 4.",
+  explain: "1 + 5 × 4 = <b>21</b>.",
+  ok: "21 per equation, and 5 × 21 = 105 in the whole VAR. 20 years are 80 quarters, and the first 4 only serve as lags: 76 observations for 21 coefficients in each equation."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-fitbest"}
+### Why not pick the best fit?
+
+With too few lags, part of the past ends up in the errors, and they are no longer surprises. So more lags look safer. Someone estimates a VAR with 1, 2, 3, … lags and wants to keep the one with the smallest sum of squared errors (SSE).
+
+[What goes wrong?]{.task}
+
+```{ojs}
+choice("g2-fitbest", [
+  {label: "The SSE never rises when a lag is added, so the longest VAR always wins", ok: true, msg: "Yes: least squares could always set the new coefficients to 0 and do as well as before. Even a useless lag lowers the SSE a little, by luck (topic 1.3)."},
+  {label: "The SSE rises when a lag is added, so the shortest VAR always wins", msg: "The other way round: with an extra lag, least squares can always do at least as well, by setting the new coefficients to 0."},
+  {label: "Nothing: the best fit has the right number of lags", msg: "A useless lag also lowers the SSE a little, by luck. So the best fit always has the most lags."}
+], {explain: "<b>The longest VAR always wins</b>, because extra coefficients never make the fit worse."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-aic"}
+### A price per coefficient
+
+An information criterion adds a price for each coefficient, and you pick the lag length with the **smallest** value. Akaike's is
+
+$$\text{AIC} = \ln\hat\sigma^2 + 2\,\frac{K}{T}$$
+
+$\ln\hat\sigma^2$ is the misfit ($\hat\sigma^2 = \text{SSE}/T$, the average squared error), K the number of coefficients, T the number of quarters [@verbeek2017, ch. 8, p. 320]. Illustrative, T = 50:
+
+```{ojs}
+dataTable(["lags", "K", "misfit", "AIC"], [["1", 3, 0, 0.12], ["2", 5, "−0.15", 0.05], ["3", 7, "−0.18", "?"]])
+```
+
+[Type the AIC with 3 lags.]{.task}
+
+```{ojs}
+numberBox("g2-aic", 0.1, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.28) < 0.002, "0.28 is the price only, 2 × 7/50. Add the misfit, −0.18."],
+          [(x) => Math.abs(x + 0.04) < 0.002, "You forgot the 2: the price is 2 × 7/50 = 0.28, not 0.14."],
+          [(x) => Math.abs(x - 0.46) < 0.002, "The misfit is negative: −0.18 + 0.28."],
+          [(x) => Math.abs(x + 0.06) < 0.002, "You used 3, the number of lags. K counts coefficients: 7."]],
+  hint: "−0.18 + 2 × 7/50.",
+  explain: "−0.18 + 0.28 = <b>0.10</b>.",
+  ok: "−0.18 + 0.28 = 0.10. The smallest AIC is 0.05: AIC picks 2 lags."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-bic"}
+### A higher price
+
+The BIC (Schwarz) charges ln T per coefficient instead of 2: BIC = misfit + K × ln T / T. With T = 50, ln 50 = 3.9, almost twice AIC's price. Same example:
+
+```{ojs}
+dataTable(["lags", "K", "misfit", "AIC", "BIC"], [["1", 3, 0, 0.12, 0.23], ["2", 5, "−0.15", 0.05, 0.24], ["3", 7, "−0.18", "0.10", 0.37]])
+```
+
+[How many lags does the BIC pick?]{.task}
+
+```{ojs}
+choice("g2-bic", [
+  {label: "1", ok: true, msg: "Yes: 0.23 is the smallest. AIC picks 2 and BIC picks 1. BIC's higher price never makes it pick more lags than AIC."},
+  {label: "2", msg: "That is AIC's choice (0.05). In the BIC column, compare 0.23, 0.24 and 0.37."},
+  {label: "3", msg: "0.37 is the largest BIC. Smaller is better."}
+], {explain: "<b>1 lag</b>: the smallest BIC is 0.23."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-sim"}
+### How much data does it take?
+
+Simulated data from an economy with exactly **2** lags. The output equation is estimated with 1 to 6 lags. The big dots mark the smallest AIC (blue) and the smallest BIC (orange).
+
+```{ojs}
+sliderGate("g2-sim", {label: "Quarters T", min: 40, max: 400, step: 20, value: 40, digits: 0,
+  readout: (n) => { const r = lagSim(10, n); return `AIC picks <b>${r.aic}</b> · BIC picks <b>${r.bic}</b> · true number of lags: 2`; },
+  plot: (n) => { const r = lagSim(10, n); return Plot.plot({width: 400, height: 240, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "lags", ticks: [1, 2, 3, 4, 5, 6], tickFormat: "d"}, y: {label: "smaller is better", domain: [-1.7, -0.3]},
+      marks: [Plot.line(r.rows, {x: "p", y: "fit", stroke: "#868e96", strokeWidth: 2}),
+              Plot.line(r.rows, {x: "p", y: "aic", stroke: "#4c6ef5", strokeWidth: 2}),
+              Plot.line(r.rows, {x: "p", y: "bic", stroke: "#e8590c", strokeWidth: 2}),
+              Plot.dot(r.rows.filter((d) => d.p === r.aic), {x: "p", y: "aic", fill: "#4c6ef5", r: 6}),
+              Plot.dot(r.rows.filter((d) => d.p === r.bic), {x: "p", y: "bic", fill: "#e8590c", r: 6})]}); },
+  test: (n) => n === 100,
+  hint: (n) => (n < 100 ? "BIC still picks 1 lag: too few data to pay its price for the second one. Add quarters." : "BIC finds the 2 lags here. Would it with fewer quarters? Go back down."),
+  ok: "T = 100. AIC, with its lower price, already finds the 2 lags at 80 quarters. The grey line (the misfit alone) only falls, so it would always vote for 6."})
+```
+<small>Grey: the misfit. Blue: AIC. Orange: BIC. Simulated data.</small>
+
+[Move the slider to the **smallest** T at which the **BIC** finds the true number of lags.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: the whole system in one line
+
+A narrated clip (4:10) builds slide 19's line with the note's numbers.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t15-matrix-poster.jpg" src="../../../media/t15-matrix.mp4">
+Your browser cannot play this video. Narrated clip (4:10), illustrative numbers. Transcript, step by step: (1) Puzzle: slide 19 writes the VAR in one line, the column (yₜ, xₜ) = A(L) times the column (yₜ₋₁, xₜ₋₁) plus the errors. It holds two equations and any number of lags. How does that fit? Two tools: the matrix and the lag operator L. (2) Row times column. Bread costs 1, coffee 3. Ana buys 2 breads and 1 coffee: 2 × 1 + 1 × 3 = 5. (3) Ben buys no bread and 2 coffees. His list goes under Ana's, and the table of numbers is a matrix with rows (2, 1) and (0, 2). His bill: 0 × 1 + 2 × 3 = 6. Each row gives one answer. (4) The VAR yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ + u_yt and xₜ = 0yₜ₋₁ + 0.8xₜ₋₁ + u_xt, measured from normal, so without constants: each equation is a row times a column. The four numbers go into a matrix with rows (0.5, −0.5) and (0, 0.8), and the errors into a column. (5) The row says which variable is explained (top: output, bottom: the rate); the column says whose past explains it (left: output, right: the rate). Top right, −0.5, is the rate's effect on output; the 0 says that this bank ignores output. (6) After a quarter with output 1 and rate 1: top row 0.5 − 0.5 = 0, bottom row 0 + 0.8 = 0.8. One multiplication, both forecasts. (7) Pause and predict: last quarter output was 1 and the rate −1. What does the VAR forecast? (8) Top row 0.5 + 0.5 = 1, because minus times minus is plus. Bottom row 0 − 0.8 = −0.8. (9) The lag operator: L xₜ = xₜ₋₁, the value one quarter earlier. The whole column slides down one row (x₁ to x₅ = −1, −2, −1, 1, 1; L x = −2, −1, −2, −1, 1). L is an instruction, not a number; L² xₜ = xₜ₋₂. (10) 0.5xₜ + 0.2xₜ₋₁ = (0.5 + 0.2L)xₜ, a lag polynomial. In quarter 4: 0.5 × 1 + 0.2 × (−1) = 0.3. (11) With two lags, zₜ = A₀zₜ₋₁ + A₁zₜ₋₂ + uₜ, where z is the column (y, x). Since zₜ₋₂ = L zₜ₋₁, this is (A₀ + A₁L)zₜ₋₁ + uₜ = A(L)zₜ₋₁ + uₜ, slide 19's line. A₀ belongs to lag one, A₁ to lag two. (12) With numbers: last quarter (1, 1), lag one gives (0, 0.8). The quarter before (1, −1), and A₁ with rows (0.2, −0.2) and (0.1, 0) gives (0.4, 0.1). Sum: output 0.4, rate 0.9. (13) The price: k variables and p lags take k(1 + kp) coefficients. Two variables and one lag: 6; two and four: 18; three and four: 39; six and four: 150. (14) How many lags? The misfit ln σ̂² never rises with more lags, so information criteria add a price per coefficient, and you take the smallest total. With T = 100 quarters and 1 to 4 lags: AIC = 0.060, 0.027, 0.057, 0.086 picks two lags; BIC = 0.138, 0.158, 0.239, 0.320 charges more and picks one. (15) Slide 19 decoded: today's economy is what the past predicts, through A(L) = A₀ + A₁L + A₂L² + …, plus the surprises. Now you can read slide 19's line. Next: one surprise, followed quarter by quarter.
+</video>
+
+[After the clip: it uses A₀ with rows (0.5, −0.5) and (0, 0.8), and A₁ with rows (0.2, −0.2) and (0.1, 0). Last quarter was (2, 0) and the quarter before (0, 1): output first, then the rate. What
+**output** does the VAR forecast?]{.task}
+
+```{ojs}
+numberBox("g2-watch", 0.8, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.005, "1 is lag one only. Add lag two: the top row of A₁ times (0, 1)."],
+          [(x) => Math.abs(x - 1.2) < 0.005, "Check the sign in A₁: 0.2 × 0 + (−0.2) × 1 = −0.2."],
+          [(x) => Math.abs(x) < 0.005, "0 is the rate's forecast (bottom rows). Output is the top row."],
+          [(x) => Math.abs(x + 0.1) < 0.005, "You swapped the quarters: A₀ goes with last quarter, (2, 0), and A₁ with the quarter before, (0, 1)."]],
+  hint: "Lag one: 0.5 × 2 − 0.5 × 0. Lag two: 0.2 × 0 − 0.2 × 1.",
+  explain: "Lag one gives 1, lag two gives −0.2: 1 − 0.2 = <b>0.8</b>.",
+  ok: "1 − 0.2 = 0.8: half of last quarter's boom, minus the drag of a rate that was high two quarters ago."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Row times column: multiply pair by pair, then add. Each row of the matrix makes one entry of the answer.",
+  "The VAR in one line: <b>z</b>ₜ = <b>c</b> + A₀<b>z</b>ₜ₋₁ + <b>u</b>ₜ. Row = who is explained, column = whose past explains.",
+  "The lag operator looks back: L yₜ = yₜ₋₁, L² yₜ = yₜ₋₂, (1 − L) yₜ = the change in y.",
+  "Slide 19: A(L) = A₀ + A₁L + A₂L² + … is applied to <b>z</b>ₜ₋₁, so A₀ is lag one, A₁ lag two, A₂ lag three.",
+  "Granger with several lags: a whole cell of A(L) must be zero, a joint F-test.",
+  "Size: k(1 + kp) coefficients. 5 variables, 4 lags: 21 per equation, 105 in total.",
+  "Lag length: the fit always wants more lags, so AIC and BIC charge per coefficient. Pick the smallest; BIC charges more."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="One surprise, quarter by quarter" gate="g3-predict"}
+### Predict first
+
+An illustrative economy, measured from normal (y: output in %, x: the policy rate in points). This bank ignores output:
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~
+
+xₜ = 0.5 xₜ₋₁ + u~xt~
+
+Everything is normal. In quarter 0 the rate has a surprise of +1 point. After that there are no more surprises, and the rate fades: 1, 0.5, 0.25, …
+
+[Guess: in which quarter is output lowest?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "Quarter 0, when the rate is highest", msg: "Let's see. Look at the output equation: whose rate does it use?"},
+  {label: "Quarter 1", msg: "Let's see. Quarter 1 gets the first hit. Is there more to come?"},
+  {label: "Quarter 2", ok: true, msg: "Let's check it by hand, quarter by quarter."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-q0"}
+### Quarter 0: the surprise
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~ and xₜ = 0.5 xₜ₋₁ + u~xt~.
+
+Last quarter was normal: y = 0 and x = 0. In quarter 0 the surprises are u~x0~ = 1 and u~y0~ = 0. So the rate is x₀ = 0.5 × 0 + 1 = 1.
+
+[What is output in quarter 0?]{.task}
+
+```{ojs}
+choice("g3-q0", [
+  {label: "0", ok: true, msg: "0.6 × 0 − 0.4 × 0 + 0 = 0. Output only feels last quarter's rate, and last quarter was normal."},
+  {label: "−0.4", msg: "That uses this quarter's rate. The equation has xₜ₋₁, last quarter's rate, which was 0."},
+  {label: "1", msg: "1 is the surprise in the rate. Output's own surprise is 0."}
+], {explain: "<b>0</b>: the output equation uses last quarter's values, and both were 0."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-q1"}
+### Quarter 1: the first hit
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ and xₜ = 0.5 xₜ₋₁. No new surprises.
+
+```{ojs}
+dataTable(["quarter", "y", "x"], [["0", 0, 1], ["1", "?", 0.5]])
+```
+
+[Type output in quarter 1.]{.task}
+
+```{ojs}
+numberBox("g3-q1", -0.4, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.4) < 0.005, "Check the sign: a high rate lowers output, −0.4 × 1."],
+          [(x) => Math.abs(x + 0.2) < 0.005, "You used the rate of quarter 1 (0.5). Output uses last quarter's rate: 1."],
+          [(x) => Math.abs(x - 0.6) < 0.005, "0.6 goes with output, which was 0. The rate of 1 goes with −0.4."]],
+  hint: "0.6 × 0 − 0.4 × 1.",
+  explain: "0 − 0.4 = <b>−0.4</b>.",
+  ok: "0.6 × 0 − 0.4 × 1 = −0.4: output is 0.4% below normal."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-q2"}
+### Quarter 2: feed it back in
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁. Quarter 1 is now "last quarter".
+
+```{ojs}
+dataTable(["quarter", "y", "x"], [["0", 0, 1], ["1", -0.4, 0.5], ["2", "?", 0.25]])
+```
+
+[Type output in quarter 2.]{.task}
+
+```{ojs}
+numberBox("g3-q2", -0.44, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.24) < 0.003, "−0.24 is the momentum, 0.6 × (−0.4). Add the drag of last quarter's rate, −0.4 × 0.5."],
+          [(x) => Math.abs(x + 0.2) < 0.003, "−0.2 is the drag of the rate. Add the momentum, 0.6 × (−0.4)."],
+          [(x) => Math.abs(x + 0.34) < 0.003, "You used the rate of quarter 2 (0.25). Use quarter 1's: 0.5."],
+          [(x) => Math.abs(x + 0.04) < 0.003, "Both terms are negative: −0.24 − 0.2."]],
+  hint: "0.6 × (−0.4) − 0.4 × 0.5.",
+  explain: "−0.24 − 0.2 = <b>−0.44</b>.",
+  ok: "−0.24 − 0.2 = −0.44. Output is lower than in quarter 1, although the rate has already halved."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-q3"}
+### Quarter 3: has it turned?
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁.
+
+```{ojs}
+dataTable(["quarter", "y", "x"], [["0", 0, 1], ["1", -0.4, 0.5], ["2", -0.44, 0.25], ["3", "?", 0.125]])
+```
+
+[Type output in quarter 3.]{.task}
+
+```{ojs}
+numberBox("g3-q3", -0.364, 0.002, {
+  hints: [[(x) => Math.abs(x + 0.264) < 0.002, "−0.264 is the momentum only. Add the drag, −0.4 × 0.25."],
+          [(x) => Math.abs(x + 0.314) < 0.002, "You used the rate of quarter 3 (0.125). Use quarter 2's: 0.25."],
+          [(x) => Math.abs(x + 0.164) < 0.002, "Both terms are negative: −0.264 − 0.1."]],
+  hint: "0.6 × (−0.44) − 0.4 × 0.25.",
+  explain: "−0.264 − 0.1 = <b>−0.364</b>.",
+  ok: "−0.264 − 0.1 = −0.364: output is on its way back. The lowest point was quarter 2: a hump."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-names"}
+### The names
+
+You just computed an **impulse response function** (IRF): one surprise, the **impulse**, and then the path of a variable, its **response**, as a function of the quarters since the surprise [@verbeek2017, ch. 9, p. 363].
+
+```{ojs}
+dataTable(["quarter", "y", "x"], [["0", 0, 1], ["1", -0.4, 0.5], ["2", -0.44, 0.25], ["3", -0.364, 0.125]])
+```
+
+[Sort each item.]{.task}
+
+```{ojs}
+sortItems("g3-names", {
+  cats: ["impulse", "response of output", "response of the rate"],
+  items: [
+    {text: "u in the rate equation is 1 in quarter 0, then 0", cat: "impulse", why: "The one surprise that starts everything.", hint: "This is the surprise itself, not what follows from it."},
+    {text: "0, −0.4, −0.44, −0.364, …", cat: "response of output", why: "The y column.", hint: "Find these numbers in the table: which column?"},
+    {text: "1, 0.5, 0.25, 0.125, …", cat: "response of the rate", why: "The x column: the surprise fades by half each quarter.", hint: "Find these numbers in the table: which column?"}
+  ],
+  ok: "One impulse, one response per variable."
+})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-notnew"}
+### High, but not a surprise
+
+xₜ = 0.5 xₜ₋₁ + u~xt~. The rate was 1 in quarter 0 and is 0.5 in quarter 1. That is still above normal.
+
+[Is there a new surprise in quarter 1?]{.task}
+
+```{ojs}
+choice("g3-notnew", [
+  {label: "Yes: the rate is 0.5 above normal", msg: "Above normal is not the same as surprising. What did last quarter's rate predict? 0.5 × 1 = ?"},
+  {label: "No: 0.5 is exactly what last quarter predicts", ok: true, msg: "The forecast was 0.5 × 1 = 0.5, so u = 0.5 − 0.5 = 0. The impulse lasts one quarter, the response much longer."},
+  {label: "Yes: the rate fell by 0.5, a surprise cut", msg: "A fall can be expected too. The equation says that half of last quarter's gap carries over: 0.5 × 1."}
+], {explain: "<b>No.</b> Forecast 0.5 × 1 = 0.5, actual 0.5, so the surprise is 0."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-diff"}
+### With and without the surprise
+
+In real life other surprises arrive every quarter. The response is still there, as a **difference**: actual output minus what output would have been *without* that one surprise.
+
+A 1-point surprise in the rate changes output by 0, −0.4, **−0.44**, −0.364, … after 0, 1, 2, 3 quarters.
+
+Two quarters after such a surprise, actual output is **−1** (1% below normal), partly because of other bad news.
+
+[Type what output would have been that quarter without the surprise in the rate.]{.task}
+
+```{ojs}
+numberBox("g3-diff", -0.56, 0.003, {
+  hints: [[(x) => Math.abs(x + 1.44) < 0.003, "You added the damage a second time. Take it away: −1 − (−0.44)."],
+          [(x) => Math.abs(x + 0.44) < 0.003, "−0.44 is the part due to the surprise. What is left of −1 without it?"],
+          [(x) => Math.abs(x + 0.6) < 0.003, "You used quarter 1's response (−0.4). Two quarters after: −0.44."]],
+  hint: "Actual − without = −0.44, so without = −1 + 0.44.",
+  explain: "−1 + 0.44 = <b>−0.56</b>.",
+  ok: "−1 + 0.44 = −0.56. The surprise explains 0.44 of the slump, other news the rest."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-cancel"}
+### Why the other surprises don't matter
+
+Two histories: y and x are output and the rate **with** the surprise in the rate, y′ and x′ ("y prime", "x prime") are output and the rate **without** it. All other surprises are the same in both:
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~
+
+y′ₜ = 0.6 y′ₜ₋₁ − 0.4 x′ₜ₋₁ + u~yt~
+
+[Subtract the second line from the first. What happens to u~yt~?]{.task}
+
+```{ojs}
+choice("g3-cancel", [
+  {label: "It doubles", msg: "Subtract, don't add: u − u = ?"},
+  {label: "It cancels, so the difference follows the same equation without surprises", ok: true, msg: "u − u = 0. So we may set all other surprises to 0 and start from normal: they would drop out anyway."},
+  {label: "It stays, so the response depends on this quarter's news", msg: "The same u stands in both lines. The same number minus itself is…"}
+], {explain: "<b>It cancels</b>: u − u = 0."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-forces"}
+### Two forces on output
+
+Subtract yₜ₋₁ from both sides of yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ to get the **change** in output:
+
+change = −0.4 yₜ₋₁ − 0.4 xₜ₋₁
+
+- −0.4 yₜ₋₁ is the **recovery**: in a slump y is negative, so this term pushes up.
+- −0.4 xₜ₋₁ is the **drag** of a rate above normal.
+
+In quarter 1, y = −0.4 and x = 0.5.
+
+[Type the change in output from quarter 1 to quarter 2.]{.task}
+
+```{ojs}
+numberBox("g3-forces", -0.04, 0.002, {
+  hints: [[(x) => Math.abs(x + 0.36) < 0.002, "Recovery is positive here: −0.4 × (−0.4) = +0.16."],
+          [(x) => Math.abs(x - 0.16) < 0.002, "0.16 is the recovery. Add the drag, −0.4 × 0.5."],
+          [(x) => Math.abs(x + 0.2) < 0.002, "−0.2 is the drag. Add the recovery, −0.4 × (−0.4)."],
+          [(x) => Math.abs(x + 0.44) < 0.002, "−0.44 is the level of output in quarter 2. The question asks for the change."]],
+  hint: "Recovery −0.4 × (−0.4), plus drag −0.4 × 0.5.",
+  explain: "0.16 − 0.2 = <b>−0.04</b>.",
+  ok: "0.16 − 0.2 = −0.04: the drag still wins, just. Output goes from −0.4 to −0.44."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-turn"}
+### The turning point
+
+Change in output = recovery + drag, with recovery = −0.4 yₜ₋₁ and drag = −0.4 xₜ₋₁.
+
+```{ojs}
+dataTable(["to quarter", "recovery", "drag", "change"], [["1", 0, -0.4, -0.4], ["2", 0.16, -0.2, -0.04], ["3", 0.176, -0.1, "+0.076"]])
+```
+
+[Output falls until quarter 2. Why does it rise in quarter 3?]{.task}
+
+```{ojs}
+choice("g3-turn", [
+  {label: "The rate is back at normal", msg: "The drag is still −0.1, so the rate is still above normal (0.25 in quarter 2)."},
+  {label: "The slump has made recovery stronger, and the falling rate has made the drag weaker", ok: true, msg: "0.176 against 0.1: recovery wins for the first time. Before that, new drag arrived faster than the old damage healed."},
+  {label: "The central bank cut the rate because output was low", msg: "This bank ignores output: xₜ = 0.5 xₜ₋₁. The rate falls by itself."}
+], {explain: "<b>Recovery grows, drag shrinks</b>: 0.176 beats 0.1 in quarter 3."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-hump"}
+### A rate with more momentum
+
+Now you set the rate's momentum: xₜ = b₂ xₜ₋₁. Output is unchanged: yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁. Surprise in the rate: 1.
+
+```{ojs}
+sliderGate("g3-hump", {label: "Rate's momentum b₂", min: 0, max: 0.9, step: 0.1, value: 0.5, digits: 1,
+  readout: (b) => { const v = varIrf(0.6, -0.4, 0, b, 1, 12); const t = v.rows.filter(r => Math.abs(r.y - v.low.y) < 1e-9).map(r => r.h); return `output is lowest in quarter${t.length > 1 ? "s" : ""} <b>${t.join(" and ")}</b>, at ${v.low.y.toFixed(3).replace("-", "−")}`; },
+  plot: (b) => { const v = varIrf(0.6, -0.4, 0, b, 1, 12); return Plot.plot({width: 400, height: 240, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarters since the surprise", ticks: [0, 2, 4, 6, 8, 10, 12]}, y: {label: "from normal", domain: [-0.8, 1.05]},
+      marks: [Plot.ruleY([0], {strokeOpacity: 0.4}),
+              Plot.line(v.rows, {x: "h", y: "x", stroke: "#e8590c", strokeWidth: 2}), Plot.dot(v.rows, {x: "h", y: "x", fill: "#e8590c", r: 2.5}),
+              Plot.line(v.rows, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 2}), Plot.dot(v.rows, {x: "h", y: "y", fill: "#4c6ef5", r: 2.5}),
+              Plot.dot(v.rows.filter(r => Math.abs(r.y - v.low.y) < 1e-9), {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 2, r: 7})]}); },
+  test: (b) => Math.abs(b - 0.8) < 1e-9,
+  hint: (b) => (b < 0.75 ? "The bottom comes before quarter 3. Give the rate more momentum." : "The bottom comes later than quarter 3. Go back down."),
+  ok: "b₂ = 0.8: the bottom is in quarter 3. The longer the rate stays high, the longer new drag arrives, and the later (and deeper) the bottom."})
+```
+<small>Blue: output, %. Orange: the rate, points. The ring marks the lowest point of output. Illustrative.</small>
+
+[Find the b₂ at which output is lowest exactly in quarter **3**. (On the way, look at small b₂: no hump, the first hit is the worst. It takes enough momentum on both sides.)]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-scale"}
+### Another size, another sign
+
+Every step only multiplies and adds, so the response scales with the surprise: twice the surprise, twice the response, and a cut gives the path upside down.
+
+A surprise of +1 point changes output by 0, −0.4, **−0.44**, −0.364, …
+
+[The bank surprises with a **cut** of 0.5 points. Type output's response after 2 quarters.]{.task}
+
+```{ojs}
+numberBox("g3-scale", 0.22, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.22) < 0.003, "Right size, wrong sign: a cut is −0.5, and −0.5 × (−0.44) is positive."],
+          [(x) => Math.abs(x - 0.44) < 0.003, "That is for a cut of 1 point. This one is half as big."],
+          [(x) => Math.abs(x - 0.2) < 0.003, "You used quarter 1's response (−0.4). After 2 quarters it is −0.44."]],
+  hint: "−0.5 × (−0.44).",
+  explain: "−0.5 × (−0.44) = <b>0.22</b>.",
+  ok: "−0.5 × (−0.44) = 0.22: output is 0.22% above where it would have been."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-axis"}
+### What the axis measures
+
+Two quarters after a 1-point surprise, the response of output is −0.44 (%). Without the surprise, output would have grown by **2%** over these two quarters.
+
+[What happens to output over these two quarters, with the surprise?]{.task}
+
+```{ojs}
+choice("g3-axis", [
+  {label: "It falls by 0.44%", msg: "The response is a difference from the path without the surprise, not the change in output itself. That path grows by 2%."},
+  {label: "It grows by about 1.56%", ok: true, msg: "2 − 0.44 = 1.56. The axis of an impulse response shows the difference from what would have happened anyway."},
+  {label: "It grows by about 2.44%", msg: "The response is negative: the surprise takes 0.44 away from the 2%."}
+], {explain: "<b>About 1.56%</b>: 2 − 0.44."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-square"}
+### Two quarters = the matrix twice
+
+In one line, the economy without surprises is **z**ₜ = A₀ **z**ₜ₋₁, with output on top and the rate below. After two quarters: **z**₂ = A₀A₀ **z**₀ = A₀² **z**₀.
+
+To multiply two matrices, take the second one **column by column** [@chiang2005, ch. 4, pp. 53–54]:
+
+$$
+\begin{aligned}
+&\begin{bmatrix} 0.6 & -0.4 \\ 0 & 0.5 \end{bmatrix} \begin{bmatrix} 0.6 & -0.4 \\ 0 & 0.5 \end{bmatrix}\\[4pt]
+&\quad = \begin{bmatrix} \;? & -0.44 \\ 0 & 0.25 \end{bmatrix}
+\end{aligned}
+$$
+
+The right column is done: −0.44 and 0.25, output and the rate two quarters after a surprise in the rate.
+
+[Type the missing entry: top row (0.6, −0.4) times left column (0.6, 0).]{.task}
+
+```{ojs}
+numberBox("g3-square", 0.36, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.12) < 0.003, "The second pair is −0.4 × 0, not −0.4 × 0.6. The left column is (0.6, 0)."],
+          [(x) => Math.abs(x - 0.6) < 0.003, "Multiply pair by pair: 0.6 × 0.6, then −0.4 × 0."],
+          [(x) => Math.abs(x - 1.2) < 0.003, "0.6 × 0.6, not 0.6 + 0.6."]],
+  hint: "0.6 × 0.6 + (−0.4) × 0.",
+  explain: "0.36 + 0 = <b>0.36</b>.",
+  ok: "0.36 + 0 = 0.36. This entry is output's own response, two quarters after a surprise in output: 0.6 × 0.6."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-who"}
+### Who responds to whom
+
+A₀ applied twice holds four responses, two quarters after a surprise of 1. **Row**: who responds. **Column**: whose surprise.
+
+```{ojs}
+dataTable(["", "surprise in y", "surprise in x"], [["response of y", 0.36, -0.44], ["response of x", 0, 0.25]])
+```
+
+<small>y: output, x: the policy rate.</small>
+
+[What does the 0 say?]{.task}
+
+```{ojs}
+choice("g3-who", [
+  {label: "A surprise in the rate does not move output", msg: "That is top right: −0.44. The 0 stands in the row of x, under a surprise in y."},
+  {label: "A surprise in output does not move the rate", ok: true, msg: "Row x, column y: the rate does not respond, because this bank ignores output (b₁ = 0)."},
+  {label: "Output is back to normal after two quarters", msg: "Output's responses are in the top row: 0.36 and −0.44. Neither is 0."}
+], {explain: "<b>A surprise in output does not move the rate</b>: row x, column y."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-outsur"}
+### A surprise in output
+
+Same table, two quarters after a surprise of 1:
+
+```{ojs}
+dataTable(["", "surprise in y", "surprise in x"], [["response of y", 0.36, -0.44], ["response of x", 0, 0.25]])
+```
+
+[Output has a surprise of **+2** and the rate has none. Type output's response two quarters later.]{.task}
+
+```{ojs}
+numberBox("g3-outsur", 0.72, 0.004, {
+  hints: [[(x) => Math.abs(x + 0.88) < 0.004, "That is the column of a surprise in the rate. This surprise is in output: the left column."],
+          [(x) => Math.abs(x - 0.36) < 0.004, "0.36 is for a surprise of 1. This one is 2."],
+          [(x) => Math.abs(x) < 0.004, "0 is the response of the rate (bottom row). Output is the top row."]],
+  hint: "Row y, column 'surprise in y', times 2.",
+  explain: "2 × 0.36 = <b>0.72</b>.",
+  ok: "2 × 0.36 = 0.72: 60% is left after one quarter, 60% of that after two."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-theta"}
+### Fade or explode?
+
+One variable: xₜ = θ xₜ₋₁. After a surprise of 1 the response is θ, θ², θ³, … It dies out if and only if θ is smaller than 1 **in size**, whatever its sign [@chiang2005, ch. 17, pp. 552–554].
+
+[Sort each θ.]{.task}
+
+```{ojs}
+sortItems("g3-theta", {
+  cats: ["dies out", "stays forever", "explodes"],
+  items: [
+    {text: "θ = 0.9", cat: "dies out", why: "0.9, 0.81, 0.729, …: slow, but it fades.", hint: "Multiply by 0.9 again and again: 0.9, 0.81, 0.729, …"},
+    {text: "θ = 1", cat: "stays forever", why: "1, 1, 1, …", hint: "1 × 1 × 1 = ?"},
+    {text: "θ = 1.05", cat: "explodes", why: "1.05, 1.1025, …: 5% more every quarter.", hint: "Each quarter adds 5%. Does that ever fade?"},
+    {text: "θ = −0.5", cat: "dies out", why: "−0.5, 0.25, −0.125, …: it zigzags, but fades.", hint: "Write the first terms: −0.5, 0.25, −0.125, … What happens to the size?"}
+  ],
+  ok: "Only the size counts: below 1 fades, above 1 explodes. A minus sign makes it zigzag."
+})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-fb"}
+### Now the bank reacts
+
+The bank starts to look at output: **xₜ = 0.2 yₜ₋₁ + 0.5 xₜ₋₁**. Output as before: yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁. The same surprise of 1 in the rate.
+
+```{ojs}
+dataTable(["quarter", "y", "x"], [["0", 0, 1], ["1", -0.4, 0.5], ["2", -0.44, "?"]])
+```
+
+Without the reaction the rate would be 0.25 in quarter 2.
+
+[Type the rate in quarter 2.]{.task}
+
+```{ojs}
+numberBox("g3-fb", 0.17, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.33) < 0.003, "Output is negative, so the reaction lowers the rate: 0.2 × (−0.4) = −0.08."],
+          [(x) => Math.abs(x - 0.25) < 0.003, "0.25 is the rate's own momentum. Add the reaction, 0.2 × (−0.4)."],
+          [(x) => Math.abs(x - 0.162) < 0.003, "You used output of quarter 2 (−0.44). The bank reacts to last quarter's: −0.4."]],
+  hint: "0.2 × (−0.4) + 0.5 × 0.5.",
+  explain: "−0.08 + 0.25 = <b>0.17</b>.",
+  ok: "−0.08 + 0.25 = 0.17: the bank sees the slump and brings the rate down faster."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-when"}
+### When does output notice?
+
+Responses to the same surprise, without and with the bank's reaction (b₁ = 0 and b₁ = 0.2):
+
+```{ojs}
+dataTable(["quarter", "y, 0", "x, 0", "y, 0.2", "x, 0.2"], [["1", -0.4, 0.5, -0.4, 0.5], ["2", -0.44, 0.25, -0.44, 0.17], ["3", -0.364, 0.125, -0.332, -0.003], ["4", -0.268, 0.063, -0.198, -0.068]])
+```
+
+<small>Columns: variable, b₁. Rounded to three decimals. Illustrative.</small>
+
+[Output is the same in quarter 2 and differs from quarter 3 on. Why not earlier?]{.task}
+
+```{ojs}
+choice("g3-when", [
+  {label: "The bank reacts one quarter after the slump, and output reacts one quarter after the rate", ok: true, msg: "Slump in quarter 1, lower rate in quarter 2, better output in quarter 3: −0.332 instead of −0.364."},
+  {label: "The bank's reaction of 0.2 is too weak", msg: "A stronger reaction gives a bigger difference, but in the same quarter. Count the lags."},
+  {label: "Output does not depend on the rate", msg: "It does: −0.4 xₜ₋₁. But on last quarter's rate."}
+], {explain: "<b>Two lags in a row</b>: output → rate takes one quarter, rate → output another."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-root"}
+### One test for the whole system
+
+With feedback, look for a number r by which *both* variables are multiplied each quarter. It solves the characteristic equation [@chiang2005, ch. 19, p. 595]:
+
+(r − a₁)(r − b₂) = a₂ b₁
+
+The VAR is **stable** (all responses die out) if every solution r is smaller than 1 in size.
+
+Another economy: a₁ = 0.9, a₂ = −0.2, b₁ = 0.1, b₂ = 0.6. So **(r − 0.9)(r − 0.6) = −0.02**.
+
+[Which of these is a solution? Try each one.]{.task}
+
+```{ojs}
+choice("g3-root", [
+  {label: "r = 0.9", msg: "(0.9 − 0.9)(0.9 − 0.6) = 0, not −0.02. The numbers on the diagonal are solutions only without feedback."},
+  {label: "r = 0.8", ok: true, msg: "(0.8 − 0.9)(0.8 − 0.6) = −0.1 × 0.2 = −0.02 ✓. The other solution is 0.7: −0.2 × 0.1 = −0.02 ✓. Both are below 1, so this VAR is stable."},
+  {label: "r = 1.1", msg: "(1.1 − 0.9)(1.1 − 0.6) = 0.2 × 0.5 = 0.1, not −0.02."}
+], {explain: "<b>r = 0.8</b>: −0.1 × 0.2 = −0.02."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-stable"}
+### Too much of a good thing
+
+With feedback the response can move in **waves**: the bank cuts in the slump, the cuts cause a boom, its answer to the boom causes the next slump. Each quarter the size of the waves is multiplied by R = √(a₁b₂ − a₂b₁) [@chiang2005, ch. 18,
+pp. 572–575].
+
+Here a₁ = 0.6, a₂ = −0.4, b₂ = 0.5, so R = √(0.3 + 0.4 b₁). You choose b₁, the bank's reaction.
+
+```{ojs}
+sliderGate("g3-stable", {label: "Bank's reaction b₁", min: 0, max: 2.5, step: 0.25, value: 0.25, digits: 2,
+  readout: (b) => { const v = varIrf(0.6, -0.4, b, 0.5, 1, 24); return b === 0 ? "no feedback: roots 0.6 and 0.5" : `R = <b>${v.root.toFixed(2)}</b>`; },
+  plot: (b) => { const v = varIrf(0.6, -0.4, b, 0.5, 1, 24); return Plot.plot({width: 400, height: 240, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarters since the surprise"}, y: {label: "from normal", domain: [-2, 2]},
+      marks: [Plot.ruleY([0], {strokeOpacity: 0.4}),
+              Plot.line(v.rows, {x: "h", y: "x", stroke: "#e8590c", strokeWidth: 2, clip: true}),
+              Plot.line(v.rows, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 2, clip: true})]}); },
+  test: (b) => Math.abs(b - 1.75) < 1e-9,
+  hint: (b) => (b < 1.75 ? "The waves still fade: R is below 1. Raise b₁." : "The waves grow: R is above 1. Is there a smaller b₁ at which they already do not fade?"),
+  ok: "b₁ = 1.75: 0.3 + 0.4 × 1.75 = 1, so R = 1. The waves never fade. Any stronger reaction makes them grow."})
+```
+<small>Blue: output, %. Orange: the rate, points. Lines that leave the chart are cut off. Illustrative.</small>
+
+[Find the **smallest** b₁ at which the waves no longer fade.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: one surprise, followed quarter by quarter
+
+A narrated clip (3:54) builds the impulse response with the note's numbers.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t15-irf-poster.jpg" src="../../../media/t15-irf.mp4">
+Your browser cannot play this video. Narrated clip (3:54), illustrative numbers. Transcript, step by step: (1) Puzzle: everything is normal, then the central bank raises its rate by 1 point, one surprise, and the rate drifts back. When is output at its lowest? Right away, when the rate is highest? (2) The VAR without errors: yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ and xₜ = 0.8xₜ₋₁. Quarter 0: the rate is 1, output 0, because output only looks at last quarter's rate. (3) Quarter 1: output 0.5 × 0 − 0.5 × 1 = −0.5, the rate 0.8. (4) Pause and predict: last quarter output was −0.5 and the rate 0.8. What is output in quarter 2? (5) −0.25 − 0.4 = −0.65: lower than before, although the rate (now 0.64) is already falling. (6) Quarter 3: output −0.645, the rate 0.512, and from there output climbs back. The surprise is the impulse, the whole path is the response: a hump with its bottom in quarter 2. (7) Why? The change in output is recovery (−0.5 times last quarter's output) plus drag (−0.5 times last quarter's rate). Quarter 1: 0 − 0.5 = −0.5. Quarter 2: 0.25 − 0.4 = −0.15. Quarter 3: 0.325 − 0.32 = +0.005, recovery wins. Quarter 4: 0.3225 − 0.256 = +0.0665. (8) If the rate were back at normal after one quarter, output would go 0, −0.5, −0.25, −0.125: no new drag, no hump. (9) Real quarters are full of surprises, so is this useless? No. Rerun quarters 4 to 7 of the earlier table with the rate's surprise in quarter 4 at 0.8 instead of 1.8 and every other surprise the same. Actual output: 1, 0, −1, −1. Rerun: 1, 0.5, −0.35, −0.355. Difference: 0, −0.5, −0.65, −0.645, our path again. The other surprises cancel. (10) With matrices: z₁ = A₀z₀ and z₂ = A₀A₀z₀. A₀ has the rows (0.5, −0.5) and (0, 0.8); A₀ times A₀ has the rows (0.25, −0.65) and (0, 0.64). Top right: 0.5 × (−0.5) − 0.5 × 0.8 = −0.65. The right column is quarter 2. Column: whose surprise. Row: who responds. (11) Does it die out? The rate shrinks to 80% each quarter (1, 0.8, 0.64, 0.512), and output keeps only half. If the rate grew by 10% each quarter (1, 1.1, 1.21, 1.331), output would fall further and further: that VAR explodes. Fading needs numbers below 1 in size. (12) Let the bank react: xₜ = 0.4yₜ₋₁ + 0.8xₜ₋₁. In quarter 2 the rate is 0.4 × (−0.5) + 0.8 × 0.8 = 0.44 instead of 0.64. Output recovers sooner, −0.545 in quarter 3, and overshoots a little, +0.08 in quarter 6. That is feedback. (13) The answer: output is lowest two quarters after the surprise in this example, because new drag arrives before the old damage has healed. Now you can read an impulse response. Next: all past surprises added up.
+</video>
+
+[After the clip: in its first economy, a surprise of +1 point gives output 0, −0.5, −0.65, −0.645. The bank now surprises with a **cut of 2 points**. Type output's response in quarter **3**.]{.task}
+
+```{ojs}
+numberBox("g3-watch", 1.29, 0.005, {
+  hints: [[(x) => Math.abs(x + 1.29) < 0.005, "Right size, wrong sign: a cut is −2, and −2 × (−0.645) is positive."],
+          [(x) => Math.abs(x - 1.3) < 0.005, "You used quarter 2 (−0.65). Quarter 3 is −0.645."],
+          [(x) => Math.abs(x - 0.645) < 0.005, "That is for a cut of 1 point. This one is twice as big."]],
+  hint: "−2 × (−0.645).",
+  explain: "−2 × (−0.645) = <b>1.29</b>.",
+  ok: "−2 × (−0.645) = 1.29: twice the size, and upside down."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["Impulse response: one surprise, no others, then run the equations forward. Here output goes 0, −0.4, −0.44, −0.364, …",
+  "It is a difference: output with the surprise minus output without it. All other surprises cancel.",
+  "The hump: new drag arrives before the old damage has healed. It needs a rate that stays high for a while and output with momentum, enough of both.",
+  "Scaling: half the surprise, half the response; a cut gives the path upside down.",
+  "With matrices: after h quarters, A₀ applied h times. Row = who responds, column = whose surprise.",
+  "Stable: every r that solves (r − a₁)(r − b₂) = a₂b₁ is below 1 in size. Without feedback, r is a₁ or b₂.",
+  "Feedback: a bank that reacts brings output back sooner. Far too strong a reaction makes waves that never fade."])
+```
+::::
+
+:::: {.screen lesson="4" ltitle="All past surprises added up" gate="g4-predict"}
+### Predict first
+
+The economy of lesson 3 (illustrative; y: output in % from normal, x: the policy rate in points from normal):
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~
+
+xₜ = 0.5 xₜ₋₁ + u~xt~
+
+The rate had three surprises of the **same size**, +1 point each: this quarter, last quarter, and two quarters ago.
+
+[Guess: which one lowers output the most **today**?]{.task}
+
+```{ojs}
+choice("g4-predict", [
+  {label: "This quarter's", msg: "Let's see. Output looks at last quarter's rate, so has this one arrived yet?"},
+  {label: "Last quarter's", msg: "Let's see. It is the freshest one that output can feel. But an older one may have done damage twice."},
+  {label: "The one two quarters ago", ok: true, msg: "Let's check it. This lesson finds the weight of every past surprise."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-unroll"}
+### One variable first
+
+Hold the rate at normal, so only output's own equation is left: yₜ = 0.6 yₜ₋₁ + uₜ. Output keeps 60% of last quarter and adds this quarter's surprise. Before quarter 1 everything was normal.
+
+```{ojs}
+dataTable(["quarter", "0.6 × last y", "surprise u", "y"], [["1", 0, 5, 5], ["2", 3, 0, 3], ["3", 1.8, -2, "?"]])
+```
+
+[Type output in quarter 3.]{.task}
+
+```{ojs}
+numberBox("g4-unroll", -0.2, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.005, "You added the surprise to all of last quarter's 3. Only 60% survives: 1.8."],
+          [(x) => Math.abs(x - 3.8) < 0.005, "The surprise is −2: subtract it."],
+          [(x) => Math.abs(x - 1.8) < 0.005, "1.8 is what is left of the past. Add this quarter's surprise, −2."]],
+  hint: "Add the two columns: 1.8 and −2.",
+  explain: "1.8 − 2 = <b>−0.2</b>.",
+  ok: "1.8 − 2 = −0.2. Next: where did the 1.8 come from?"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-worth"}
+### What is an old surprise still worth?
+
+yₜ = 0.6 yₜ₋₁ + uₜ. Replace last quarter's y by *its* equation, and again, until only surprises are left:
+
+y₃ = u₃ + 0.6 u₂ + 0.36 u₁
+
+Each quarter of age multiplies the weight by 0.6 (0.36 = 0.6 × 0.6).
+
+```{ojs}
+dataTable(["surprise", "size", "age", "weight", "still worth"], [["u₃", -2, 0, 1, -2], ["u₂", 0, 1, 0.6, 0], ["u₁", 5, 2, 0.36, "?"]])
+```
+
+<small>Still worth = size × weight.</small>
+
+[Type what u₁ is still worth in quarter 3.]{.task}
+
+```{ojs}
+numberBox("g4-worth", 1.8, 0.005, {
+  hints: [[(x) => Math.abs(x - 3) < 0.005, "That is its worth one quarter later (5 × 0.6). In quarter 3 it is two quarters old: weight 0.36."],
+          [(x) => Math.abs(x - 5) < 0.005, "5 is its size when it was new. Multiply by its weight, 0.36."],
+          [(x) => Math.abs(x + 0.2) < 0.005, "−0.2 is all of output in quarter 3. The question is about u₁ alone."]],
+  hint: "5 × 0.36.",
+  explain: "5 × 0.36 = <b>1.8</b>.",
+  ok: "5 × 0.36 = 1.8, and −2 + 0 + 1.8 = −0.2: the same output as before, now written as a sum of surprises."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-start"}
+### Where does the starting point go?
+
+For yₜ = θ yₜ₋₁ + uₜ, replacing the past n times gives [@verbeek2017, ch. 8, p. 291]
+
+yₜ = uₜ + θ uₜ₋₁ + θ² uₜ₋₂ + … + **θⁿ yₜ₋ₙ**
+
+The last term is what is left of the starting point n quarters ago.
+
+[When can we drop it by going far enough back?]{.task}
+
+```{ojs}
+choice("g4-start", [
+  {label: "Always: the distant past never matters", msg: "Take θ = 1.1: 1.1ⁿ grows with n. Then the distant past matters more and more."},
+  {label: "When θ is smaller than 1 in size", ok: true, msg: "Then θⁿ shrinks to 0: 0.6¹⁰ is already 0.006. Only surprises remain. It is the 'dies out' condition of lesson 3."},
+  {label: "Only when θ = 0", msg: "Too strict. With θ = 0.6: 0.6¹⁰ = 0.006, practically nothing."}
+], {explain: "<b>When θ is smaller than 1 in size</b>: then θⁿ goes to 0."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-geom"}
+### Adding up forever
+
+Go back forever, and the weights are 1, 0.6, 0.36, … (each 0.6 times the one before). Infinitely many positive numbers. Is their total infinite?
+
+```{ojs}
+sliderGate("g4-geom", {label: "Weights added", min: 1, max: 12, step: 1, value: 1, digits: 0,
+  readout: (n) => `total <b>${(2.5 * (1 - 0.6 ** n)).toFixed(3)}</b> · missing to 2.5: ${(2.5 * 0.6 ** n).toFixed(3)}`,
+  plot: (n) => Plot.plot({width: 400, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "weights added", domain: [0.5, 12.5], ticks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], tickFormat: "d"}, y: {label: "total", domain: [0, 2.8]},
+      marks: [Plot.ruleY([2.5], {stroke: "#e8590c", strokeDasharray: "5,4"}), Plot.ruleY([0], {strokeOpacity: 0.4}),
+              Plot.ruleX(Array.from({length: n}, (_, i) => ({n: i + 1, s: 2.5 * (1 - 0.6 ** (i + 1))})), {x: "n", y1: 0, y2: "s", stroke: "#4c6ef5", strokeWidth: 12})]}),
+  test: (n) => n === 7,
+  hint: (n) => (n < 7 ? "More than 0.1 is still missing. Add another weight." : "Less than 0.1 is missing, but is there a smaller number of weights that also does it?"),
+  ok: "Seven weights: 0.070 is missing. Each step covers 40% of what is left, so the total creeps up to 2.5 and never passes it."})
+```
+
+[Find the **smallest** number of weights that brings the total within 0.1 of the dashed line at 2.5.]{.task}
+::::
+
+:::: {.screen lesson="4" gate="g4-trick"}
+### The formula
+
+Such a sum, each term θ times the one before, is a **geometric series**. Call its total S:
+
+S = 1 + θ + θ² + θ³ + …
+
+θS = θ + θ² + θ³ + …
+
+The second line is the first without its 1. Subtract: S − θS = 1, so
+
+**S = 1/(1 − θ)**, if θ is smaller than 1 in size [@mankiw2013, ch. 4, p. 90, n. 3].
+
+Check: θ = 0.6 gives 1/0.4 = 2.5, the dashed line of the last screen.
+
+[Type the total for θ = 0.75.]{.task}
+
+```{ojs}
+numberBox("g4-trick", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.333) < 0.01, "That is 1/0.75. Divide by 1 − θ, not by θ."],
+          [(x) => Math.abs(x - 0.25) < 0.005, "0.25 is 1 − θ. Now divide 1 by it."],
+          [(x) => Math.abs(x - 1.75) < 0.005, "That is only the first two terms, 1 + 0.75. The sum goes on."]],
+  hint: "1/(1 − 0.75) = 1/0.25.",
+  explain: "1/0.25 = <b>4</b>.",
+  ok: "1/0.25 = 4. The closer θ is to 1, the larger the total."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-normal"}
+### The normal rate is a geometric sum
+
+A country's policy rate, in %, follows iₜ = 0.5 + 0.8 iₜ₋₁, without surprises. Every quarter it gets a push of 0.5 and keeps 80% of all earlier pushes. So its normal level is
+
+0.5 × (1 + 0.8 + 0.64 + …)
+
+with 1 + θ + θ² + … = 1/(1 − θ).
+
+[Type the normal rate.]{.task}
+
+```{ojs}
+numberBox("g4-normal", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "5 is the sum of the weights, 1/0.2. Multiply by the push, 0.5."],
+          [(x) => Math.abs(x - 0.625) < 0.01, "You divided by 0.8. Divide by what is lost each quarter: 1 − 0.8."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "0.5 is one push. All the earlier pushes are still partly there."]],
+  hint: "0.5/(1 − 0.8).",
+  explain: "0.5/0.2 = <b>2.5</b>.",
+  ok: "0.5/0.2 = 2.5. Check: 0.5 + 0.8 × 2.5 = 2.5, the rate repeats itself."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-finite"}
+### When is there a total?
+
+1 + θ + θ² + … has a finite total only if the terms shrink to nothing, that is, if θ is smaller than 1 in size.
+
+[Sort each θ.]{.task}
+
+```{ojs}
+sortItems("g4-finite", {
+  cats: ["finite total", "no finite total"],
+  items: [
+    {text: "θ = 0.9", cat: "finite total", why: "1/(1 − 0.9) = 10. Large, but finite.", hint: "0.9, 0.81, 0.729, …: do the terms shrink to nothing?"},
+    {text: "θ = 1", cat: "no finite total", why: "1 + 1 + 1 + … grows forever.", hint: "Write it out: 1 + 1 + 1 + …"},
+    {text: "θ = 2", cat: "no finite total", why: "1 + 2 + 4 + 8 + … The formula would say 1/(1 − 2) = −1, which is nonsense.", hint: "Write it out: 1 + 2 + 4 + 8 + …"},
+    {text: "θ = −0.5", cat: "finite total", why: "1 − 0.5 + 0.25 − … = 1/1.5 ≈ 0.67.", hint: "Only the size counts: 0.5 is below 1."}
+  ],
+  ok: "Below 1 in size: finite. Otherwise the formula must not be used."
+})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-inverse"}
+### The same with the lag operator
+
+L means "one quarter back": L uₜ = uₜ₋₁, L² uₜ = uₜ₋₂. So yₜ = 0.6 yₜ₋₁ + uₜ is (1 − 0.6L) yₜ = uₜ. "Divide" by the bracket with the geometric series, 0.6L in the place of θ [@verbeek2017, ch. 8, p. 295]:
+
+yₜ = (1 + 0.6 L + 0.36 L² + … ) uₜ
+
+This is the **moving average form**: today's value as a weighted sum of all surprises.
+
+[Type the next number: the weight on L³, the surprise of three quarters ago.]{.task}
+
+```{ojs}
+numberBox("g4-inverse", 0.216, 0.002, {
+  hints: [[(x) => Math.abs(x - 1.8) < 0.002, "That is 3 × 0.6. Multiply three times instead: 0.6 × 0.6 × 0.6."],
+          [(x) => Math.abs(x - 0.36) < 0.002, "0.36 belongs to L². One more quarter: times 0.6 again."],
+          [(x) => Math.abs(x - 0.12) < 0.002, "The weights shrink by a factor, 0.6, not by a fixed amount."]],
+  hint: "0.36 × 0.6.",
+  explain: "0.6³ = <b>0.216</b>.",
+  ok: "0.36 × 0.6 = 0.216."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-walsh"}
+### Walsh's example: a rate without memory
+
+Now a VAR with the simplest policy: the rate is above normal for one quarter only, xₜ = u~xt~ [@walsh2017, ch. 1, eq. 1.10, p. 18]. Then
+
+yₜ = 0.6 yₜ₋₁ + u~yt~ − 0.4 u~x,t−1~
+
+A rate surprise reaches output after **one** quarter, with −0.4. From then on, 60% of the damage is left after each further quarter.
+
+```{ojs}
+dataTable(["age of rate surprise", "weight"], [["0", 0], ["1", -0.4], ["2", "?"]])
+```
+
+[Type the weight of a rate surprise that is two quarters old.]{.task}
+
+```{ojs}
+numberBox("g4-walsh", -0.24, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.24) < 0.003, "Right size, wrong sign: the damage is negative and stays negative."],
+          [(x) => Math.abs(x + 0.144) < 0.003, "That is age 3. At age 2 it has faded for only one quarter: 0.6 × (−0.4)."],
+          [(x) => Math.abs(x + 0.44) < 0.003, "−0.44 is for the rate with memory (lesson 3). Here the rate is back at normal at once, so nothing new is added."]],
+  hint: "0.6 × (−0.4).",
+  explain: "0.6 × (−0.4) = <b>−0.24</b>.",
+  ok: "0.6 × (−0.4) = −0.24."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-response"}
+### Read the weights forward
+
+In Walsh's example the weights on the rate's surprise are: age 0: nothing; age 1: a₂; age 2: a₁a₂; age 3: a₁²a₂; … Here a₁ = 0.6 (output's momentum) and a₂ = −0.4 (the rate's effect).
+
+[The rate has one surprise of 1. What does output do in quarters 0, 1, 2, 3?]{.task}
+
+```{ojs}
+choice("g4-response", [
+  {label: "−0.4, −0.24, −0.144, −0.086", msg: "That starts one quarter too early. Output looks at last quarter's rate, so quarter 0 is 0."},
+  {label: "0, −0.4, −0.24, −0.144", ok: true, msg: "0, a₂, a₁a₂, a₁²a₂: the impulse response. The weights in the sum and the response are the same numbers."},
+  {label: "0, −0.4, −0.44, −0.364", msg: "That is lesson 3's economy, where the rate stays above normal for a while. Here it is back after one quarter."}
+], {explain: "<b>0, −0.4, −0.24, −0.144</b>: 0, a₂, a₁a₂, a₁²a₂."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-total"}
+### The whole bill
+
+Same example. One surprise costs output 0.4, then 0.24, then 0.144, … Add up all quarters:
+
+−0.4 × (1 + 0.6 + 0.36 + …)
+
+with 1 + θ + θ² + … = 1/(1 − θ).
+
+[Type the total effect on output, over all quarters.]{.task}
+
+```{ojs}
+numberBox("g4-total", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "Right size. The effect is a loss: −0.4 × 2.5."],
+          [(x) => Math.abs(x - 2.5) < 0.01, "2.5 is the sum of the bracket. Multiply by −0.4."],
+          [(x) => Math.abs(x + 0.667) < 0.01, "You divided by 0.6. Divide by 1 − 0.6 = 0.4."]],
+  hint: "−0.4/(1 − 0.6).",
+  explain: "−0.4 × 2.5 = <b>−1</b>.",
+  ok: "−0.4 × 2.5 = −1: in all, 1% of one quarter's output, spread over many quarters."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-read"}
+### Back to our economy: the weights are the impulse response
+
+Here the rate has momentum: xₜ = 0.5 xₜ₋₁ + u~xt~, and yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~. Output is again a sum of all past surprises [@verbeek2017, ch. 9, p. 363], with the responses of lesson 3 as weights:
+
+```{ojs}
+dataTable(["age", "output's surprise", "rate's surprise"], [["0", 1, 0], ["1", 0.6, -0.4], ["2", 0.36, -0.44], ["3", 0.216, -0.364]])
+```
+
+[What does the −0.364 tell you about today's output?]{.task}
+
+```{ojs}
+choice("g4-read", [
+  {label: "Output today is 0.364% below normal", msg: "A weight is an effect per point of one surprise. Output adds up all surprises, each times its weight."},
+  {label: "A 1-point rate surprise three quarters ago makes output 0.364% lower today", ok: true, msg: "Lesson 3 read the column forward: one surprise, all later quarters. Now we read it backward: one quarter, all earlier surprises."},
+  {label: "A 1-point rate surprise today lowers output by 0.364% today", msg: "Today's surprise has age 0, and its weight is 0."}
+], {explain: "<b>Per point of a rate surprise three quarters ago</b>, output is 0.364% lower today."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-product"}
+### Explain a quarter, step 1
+
+What do the rate's past surprises do to output **today**? Give each one the weight for its age, and multiply:
+
+```{ojs}
+dataTable(["age", "rate's surprise", "weight", "product"], [["0", 1, 0, 0], ["1", -1, -0.4, 0.4], ["2", 2, -0.44, "?"], ["3", 1, -0.364, -0.364]])
+```
+
+[Type the missing product.]{.task}
+
+```{ojs}
+numberBox("g4-product", -0.88, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.88) < 0.003, "Check the sign: 2 is positive, −0.44 is negative."],
+          [(x) => Math.abs(x + 0.44) < 0.003, "−0.44 is for a surprise of 1. This one was 2."],
+          [(x) => Math.abs(x + 0.8) < 0.003, "You used the weight of age 1 (−0.4). This surprise is two quarters old: −0.44."]],
+  hint: "2 × (−0.44).",
+  explain: "2 × (−0.44) = <b>−0.88</b>.",
+  ok: "2 × (−0.44) = −0.88: the biggest item. This quarter's surprise of 1 has done nothing yet."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-sum"}
+### Explain a quarter, step 2
+
+The rate's surprises add up to 0 + 0.4 − 0.88 − 0.364 = **−0.844**. Now output's own surprises, with the weights 1, 0.6, …:
+
+```{ojs}
+dataTable(["age", "output's surprise", "weight", "product"], [["0", -0.5, 1, -0.5], ["1", 1, 0.6, 0.6]])
+```
+
+All older surprises were 0, and the economy started at normal.
+
+[Type output today, in % from normal.]{.task}
+
+```{ojs}
+numberBox("g4-sum", -0.744, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.844) < 0.003, "That is the rate's part only. Add output's own part: −0.5 + 0.6."],
+          [(x) => Math.abs(x - 0.1) < 0.003, "0.1 is output's own part. Add the rate's part, −0.844."],
+          [(x) => Math.abs(x + 0.944) < 0.003, "Output's own part is −0.5 + 0.6 = +0.1, not −0.1."]],
+  hint: "−0.844 + (−0.5 + 0.6).",
+  explain: "−0.844 + 0.1 = <b>−0.744</b>.",
+  ok: "−0.844 + 0.1 = −0.744. The slump comes from the rate's side, mostly from a surprise two quarters ago."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-can"}
+### What a VAR can and cannot tell
+
+A VAR knows the past, the coefficients estimated under **one** policy rule, and the surprises. Slide 19: it "is good to study unexpected monetary policy shocks, but not to assess expected monetary policy changes" [@lagoa2025, slide 19].
+
+[Sort each question.]{.task}
+
+```{ojs}
+sortItems("g4-can", {
+  cats: ["the VAR can tell", "it cannot, on its own"],
+  items: [
+    {text: "Where will output be next quarter?", cat: "the VAR can tell", why: "Run the equations one step forward.", hint: "Last quarter's numbers and the coefficients are all you need for a forecast."},
+    {text: "What follows a surprise in the rate?", cat: "the VAR can tell", why: "That is the impulse response.", hint: "Lesson 3 computed exactly this."},
+    {text: "Which past surprises made this slump?", cat: "the VAR can tell", why: "Each surprise times its weight, as you just did.", hint: "You just did this with a table of ages and weights."},
+    {text: "What if the bank announces a new rule?", cat: "it cannot, on its own", why: "The coefficients come from the old rule, and people will adapt to the new one (Lucas critique).", hint: "Under which rule were the coefficients estimated?"},
+    {text: "Was the rate's surprise a decision of the bank?", cat: "it cannot, on its own", why: "It may be a quick answer to news in the same quarter. Telling them apart is topic 1.6.", hint: "The surprise is only 'what the past did not predict'. Does that say who caused it?"}
+  ],
+  ok: "Forecasts, responses and past surprises: yes. New rules and motives: not without more assumptions."
+})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-trap"}
+### "So only surprises matter"?
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + u~yt~. We rewrote output as a sum of **surprises** only. Last quarter's rate is itself such a sum:
+
+xₜ₋₁ = u~x,t−1~ + 0.5 u~x,t−2~ + 0.25 u~x,t−3~ + …
+
+Everything after u~x,t−1~ was known one quarter earlier: it is the **anticipated** part of the rate.
+
+[Does the sum prove that the anticipated part of policy has no effect on output?]{.task}
+
+```{ojs}
+choice("g4-trap", [
+  {label: "Yes: it does not appear in the sum", msg: "It is there under another name. What is the anticipated part made of, in the line above?"},
+  {label: "No: it is made of older surprises, so it hides in their weights", ok: true, msg: "Output reacts to the whole rate, −0.4 xₜ₋₁, expected or not. At age 2 the weight −0.44 is −0.24 (old damage) plus −0.2 (= −0.4 × 0.5, the anticipated rate)."},
+  {label: "No: the anticipated part has a weight of 1", msg: "There is no separate term for it. Look at what it is made of, in the line above."}
+], {explain: "<b>No.</b> The anticipated part is made of older surprises, and its effect sits in their weights."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-rule"}
+### A new rule, new weights
+
+At age 2, the weight of a rate surprise is: output's momentum times last quarter's damage, plus the drag of the rate that is still high:
+
+0.6 × (−0.4) − 0.4 × b₂
+
+With b₂ = 0.5 that is −0.24 − 0.2 = −0.44. Now the bank changes its habit: the rate keeps only 20% each quarter, **b₂ = 0.2**. Keep 0.6 and −0.4 as they are.
+
+[Type the new weight at age 2.]{.task}
+
+```{ojs}
+numberBox("g4-rule", -0.32, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.44) < 0.003, "That is the old rule's weight. Put b₂ = 0.2 in the second term."],
+          [(x) => Math.abs(x + 0.16) < 0.003, "The second term is −0.4 × 0.2 = −0.08: subtract it, don't add it."],
+          [(x) => Math.abs(x + 0.08) < 0.003, "−0.08 is only the new drag. The old damage, −0.24, is still there."]],
+  hint: "−0.24 − 0.4 × 0.2.",
+  explain: "−0.24 − 0.08 = <b>−0.32</b>.",
+  ok: "−0.24 − 0.08 = −0.32, not −0.44. The weights contain the rule, so old impulse responses do not fit a new one. And by the Lucas critique 0.6 and −0.4 may change too."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-seventeen"}
+### The same trap with money
+
+Topic 1.4's **world K**: *all* money moves output. m is money, z is news about the economy:
+
+yₜ = 2mₜ − mₜ₋₁ + zₜ + 2zₜ₋₁ + uₜ (measured from y₀)
+
+The bank's rule is mₜ = π₁mₜ₋₁ + π₂zₜ₋₁ + vₜ, with v the money surprise. Replace money by the rule, and money itself disappears: only its surprises vₜ, vₜ₋₁ remain, next to y and z [@walsh2017, ch. 1, eq. 1.7, p. 16]. The rule hides in the numbers on z. On zₜ₋₁ stands
+
+2 + 2π₂ − π₁
+
+[The rule is π₁ = 0.5, π₂ = −0.5. Type the coefficient on zₜ₋₁.]{.task}
+
+```{ojs}
+numberBox("g4-seventeen", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 2.5) < 0.005, "π₂ is negative: 2 × (−0.5) = −1."],
+          [(x) => Math.abs(x - 1.5) < 0.005, "Subtract π₁: 2 − 1 − 0.5."],
+          [(x) => Math.abs(x - 1) < 0.005, "That is 2 + 2 × (−0.5). π₁ = 0.5 is still missing."]],
+  hint: "2 + 2 × (−0.5) − 0.5.",
+  explain: "2 − 1 − 0.5 = <b>0.5</b>.",
+  ok: "0.5. With another rule it is another number. So an equation with only money surprises in it does not show that predictable money has no effect: here we know that it does."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-stories"}
+### Same surprise, two stories
+
+yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁. In both stories the rate's surprise is **1**.
+
+- **Story 1:** the bank raises the rate out of the blue. Output has no surprise. One quarter later output is −0.4.
+- **Story 2:** output jumps, a surprise of **2**. The bank sees it in the same quarter and answers with 0.5 points per percent: 0.5 × 2 = 1.
+
+Weights at age 1: 0.6 for output's surprise, −0.4 for the rate's.
+
+[Type output one quarter later in story 2.]{.task}
+
+```{ojs}
+numberBox("g4-stories", 0.8, 0.005, {
+  hints: [[(x) => Math.abs(x + 0.4) < 0.005, "That is story 1. In story 2 output also had its own surprise of 2."],
+          [(x) => Math.abs(x - 1.2) < 0.005, "1.2 is what is left of output's surprise. The rate's surprise adds −0.4 × 1."],
+          [(x) => Math.abs(x - 1.6) < 0.005, "The higher rate lowers output: subtract 0.4."]],
+  hint: "0.6 × 2 − 0.4 × 1.",
+  explain: "1.2 − 0.4 = <b>0.8</b>.",
+  ok: "1.2 − 0.4 = 0.8, against −0.4 in story 1. Same surprise in the rate, very different output."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-identify"}
+### What does the surprise in the rate measure?
+
+Story 1: a decision out of the blue, output −0.4 a quarter later. Story 2: a quick answer to a jump in output, output +0.8. The VAR reports the same thing in both: u~x~ = 1.
+
+[What follows?]{.task}
+
+```{ojs}
+choice("g4-identify", [
+  {label: "A surprise in the rate is always a decision of the central bank", msg: "In story 2 the bank only did what it usually does after good news. What caused the move there?"},
+  {label: "A surprise in the rate can mix the bank's own decisions with its answers to news", ok: true, msg: "An estimate of u_x 'does not provide a measure of the policy shock' in general (Walsh ch. 1, p. 18). Separating the two is called identification: topic 1.6."},
+  {label: "The VAR was estimated wrongly", msg: "The estimates can be perfect. The surprise is still only 'what the past did not predict'."}
+], {explain: "<b>It can mix both.</b> Separating them is identification, topic 1.6."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-exam"}
+### Exam practice: derive the moving average form
+
+The exercise sheet's VAR, in Walsh's version: xₜ = u~xt~ and yₜ = a₁yₜ₋₁ + a₂xₜ₋₁ + u~yt~, with a₁ between 0 and 1. Goal: output as a function of surprises only, and its response to a rate surprise.
+
+[Click the four steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("g4-exam", {
+  items: [
+    {label: "Divide by the bracket: 1/(1 − a₁L) = 1 + a₁L + a₁²L² + …, allowed because a₁ is below 1", hint: "There is no bracket (1 − a₁L) to divide by yet.", why: "Yes: the geometric series, with a₁L in the place of θ."},
+    {label: "Replace xₜ₋₁ by the rate's surprise of last quarter", hint: "Before you collect or divide, the right side should hold surprises only. Is xₜ₋₁ one?", why: "Yes: xₜ₋₁ = the surprise of t − 1. Now only yₜ₋₁ is in the way."},
+    {label: "Read off the weights by age: 0, a₂, a₁a₂, a₁²a₂, …", hint: "The weights are the result: they come last."},
+    {label: "Take a₁yₜ₋₁ to the left: (1 − a₁L)yₜ = the two surprises", hint: "You need this bracket before you can divide by it, but the right side comes first.", why: "Yes. The past of y is now on the left."}
+  ],
+  order: ["Replace xₜ₋₁ by the rate's surprise of last quarter", "Take a₁yₜ₋₁ to the left: (1 − a₁L)yₜ = the two surprises", "Divide by the bracket: 1/(1 − a₁L) = 1 + a₁L + a₁²L² + …, allowed because a₁ is below 1", "Read off the weights by age: 0, a₂, a₁a₂, a₁²a₂, …"],
+  ok: "Substitute, collect y on the left, divide by the bracket, read the weights. That is the whole derivation.",
+  explain: "Substitute xₜ₋₁, collect y on the left, divide by 1 − a₁L, read off the weights.",
+  start: "Derivation:"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-watch"}
+### Watch: output as a sum of past surprises
+
+A narrated clip (4:32) puts the lesson together with the note's numbers.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t15-surprises-poster.jpg" src="../../../media/t15-surprises.mp4">
+Your browser cannot play this video. Narrated clip (4:32), illustrative numbers. Transcript, step by step: (1) Puzzle: in quarter 8 output is −2, but its own surprise that quarter was only −0.5. Which past surprises did the rest? (2) Start simple: yₜ = 0.5yₜ₋₁ + uₜ with surprises 4, 0, −2, 1 gives y = 4, 2, −1, 0.5. (3) Unroll it: y₄ = u₄ + 0.5y₃, replace y₃, then y₂, then y₁: y₄ = u₄ + 0.5u₃ + 0.25u₂ + 0.125u₁ = 1 − 1 + 0 + 0.5 = 0.5, the same answer. (4) Pause and predict: 1 + 0.5 + 0.25 + 0.125 + … without end. What is the total? (5) It is 2: each new piece covers half of what is missing. With S for the total, 0.5S is the same sum without its first term, so S − 0.5S = 1 and S = 1/0.5 = 2. In general 1 + θ + θ² + … = 1/(1 − θ), if the size of θ is below 1. (6) With the lag operator (L uₜ = uₜ₋₁): (1 − θL)yₜ = uₜ, so yₜ = (1 − θL)⁻¹uₜ = (1 + θL + θ²L² + …)uₜ = uₜ + θuₜ₋₁ + θ²uₜ₋₂ + …: the moving average form. (7) Walsh's example: yₜ = 0.5yₜ₋₁ − 0.5xₜ₋₁ + u_yt and xₜ = u_xt. The weights of a rate surprise at ages 0, 1, 2, 3 are 0, −0.5, −0.25, −0.125: an impulse response. (8) Our economy, xₜ = 0.8xₜ₋₁ + u_xt: the weights are 0, −0.5, −0.65, −0.645, the path of the last clip. The weights are the impulse response. (9) Quarter 8: the rate's surprises of quarters 1 to 8 are 0.6, −1.2, 0.6, 1.8, 0.2, 1.2, 0.4, 0.4. Each is multiplied by the weight for its age: quarter 4 is four quarters old, 1.8 × −0.579 = −1.041; quarter 6 gives 1.2 × −0.65 = −0.78; quarter 8's own surprise has weight 0. (10) Add up: rate's surprises −2.156, output's own −0.383, starting point +0.538, together −2 (parts rounded). Output's own: −0.008 − 0.125 + 0.25 − 0.5; starting point: −0.008 + 0.546. The slump came from the rate's side. (11) The trap: the sum has only surprises in it, so the predictable part of policy does not matter? No. Output reacts to the whole rate, −0.5xₜ₋₁, and xₜ₋₁ = u_x,t−1 + 0.8u_x,t−2 + 0.64u_x,t−3 + …: the expected part is made of older surprises and hides in the weights. At age 2: −0.65 = −0.25 − 0.5 × 0.8, where −0.25 is Walsh's weight (no memory in the rate, step 7) and −0.5 × 0.8 is the expected rate. (12) Change the rule so that the rate keeps 30% instead of 80%: the weight at age 2 becomes −0.4, not −0.65. The weights belong to the old rule, so a VAR is good for surprises, not for a policy change that people expect. (13) The answer: mostly two old surprises in the rate, quarters 4 (−1.041) and 6 (−0.780). Next: was a surprise in the rate really a decision of the central bank? Identification.
+</video>
+
+In the clip's economy output keeps 0.5 of its own past, and each point of last quarter's rate takes 0.5 off output. So one quarter after a rate surprise output is at −0.5. After two quarters there are two parts:
+
+- old damage: half of −0.5 is left, 0.5 × (−0.5) = −0.25;
+- new drag: 0.5 × what is left of the rate. The clip's last rule keeps 30%, so −0.5 × 0.3 = −0.15. Together −0.4.
+
+[Now a rule under which the rate keeps only **10%** each quarter. Type the weight after two quarters.]{.task}
+
+```{ojs}
+numberBox("g4-watch", -0.3, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.4) < 0.003, "That is for 30%. Replace 0.3 by 0.1."],
+          [(x) => Math.abs(x + 0.05) < 0.003, "−0.05 is only the drag, −0.5 × 0.1. Add the old damage, 0.5 × (−0.5) = −0.25."],
+          [(x) => Math.abs(x + 0.2) < 0.003, "Both parts are negative: −0.25 − 0.05."]],
+  hint: "−0.25 − 0.5 × 0.1.",
+  explain: "−0.25 − 0.05 = <b>−0.3</b>.",
+  ok: "−0.25 − 0.05 = −0.3: the less the rate remembers, the smaller the hidden anticipated part."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4 and the topic
+
+```{ojs}
+recap(["Unroll the equation and output becomes a sum of all past surprises, each with a weight that depends on its age: the moving average form.",
+  "Geometric series: 1 + θ + θ² + … = 1/(1 − θ), if θ is below 1 in size.",
+  "The weights are the impulse responses. Here a rate surprise counts 0, −0.4, −0.44, −0.364 at ages 0, 1, 2, 3.",
+  "Explain a quarter: each surprise times its weight, then add.",
+  "A sum of surprises does not prove that only surprises matter: the policy rule hides in the weights. So a VAR cannot judge an expected change of policy.",
+  "A rate surprise may be the bank's decision or its quick answer to news. Telling them apart is identification, topic 1.6.",
+  "Topic 1.5 in one line: two variables, two equations, the same pasts, and surprises that you can follow forward or add up backward."])
+```
+::::
+
+:::::::::

@@ -46,3 +46,11 @@ video { width: 100%; border-radius: 10px; }
 
 /* Observable Plot in dark mode: no white box, light text */
 body.quarto-dark svg[class^="plot-"], body.quarto-dark figure[class^="plot-"] { --plot-background: transparent; background: transparent !important; color: var(--bs-body-color); }
+
+/* Mermaid flowcharts: visible arrows and yes/no labels in dark mode; the wide chart of 1.3 scrolls sideways on phones instead of shrinking */
+body.quarto-dark { --mermaid-edge-color: #9aa0ab; --mermaid-label-fg-color: #e6edf3; }
+body.quarto-dark svg.mermaid-js .edgeLabel .labelBkg, body.quarto-dark svg.mermaid-js .edgeLabel p { background-color: #0d1117 !important; }
+@media (max-width: 600px) {
+  #fig-granger-read div:has(> svg.mermaid-js), #fig-granger-read figure:has(> svg.mermaid-js) { overflow-x: auto; }
+  #fig-granger-read svg.mermaid-js { min-width: 560px; height: auto; }
+}

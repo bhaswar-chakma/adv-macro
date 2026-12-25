@@ -567,3 +567,443 @@ Entry format (newest at the bottom):
 - Confidence: low
 - Suggested fix: ask for the clip's own idea instead, e.g. what the regression's c₂ becomes if the rule's π₂ changes from −1 to −2 (c₂ = 0 − 2 × (−2) = 4), or accept as a light check.
 - Tier 2: fixed (b29d90e). Agreed: a₁ = −d₀π₁ was already practised on g3-a1. Rather than the suggested c₂ variant (which would repeat g3-c2 the same way), the screen now uses the clip's own exam table (step 12), restated on screen (A, v, m; d₀ = 2 → 8/8 = 1), and asks for the slope by hand with the lesson's d₀ = 3: y − y₀ = 3, −3, 3, −3, products 12, squares 8 → 1.5 (= 3 × 1/(1 + 1)). Hints for 1 (clip's d₀), 12 (no division), 3 (d₀). Lab 1280 full dot 402 and 390 showme comma 398 checks 0 failed; clipped 54 0.
+
+### R70 · 2026-12-21 · 1.4 note step 5.4 load · status: fixed
+- Where: site/sergio/01-evidence/04-lucas.qmd, step 5.4 "Checking for a structural break" (#structural-break)
+- Suspicion: one reveal step carries too much: the Basics box (structural break, split-sample check, Chow test, eq-chow), the eight-quarter fit with two tables, SSE_R / SSE_U / F, the critical value and p-value, a numq, an mcq, the simulation widget and its follow-up paragraph. Same pattern as R62, R64, R67.
+- Evidence: counted on the page; every number recomputes (36, 4, F 16, critical 6.94, p 0.012, numq 8, widget values 4.06 / 0.78 / 696 / 3.12 / 0.67 / 0.64 / 2.09 / 6.04 / 0.65 / 0.2). Load, not correctness.
+- Confidence: medium
+- Suggested fix: split after the F = 16 paragraph: 5.4 the Chow test by hand; new step "Reading a break" with the numq, the mcq and the widget; renumber 5.5 to 5.6 and update lecture links, checker STEPS, roadmap, in-brief pointers.
+- Tier 2: fixed (ffcd9be). Agreed, same pattern as R62/R64/R67: one Continue did two jobs (run the Chow test by hand, then practise and read it). Split as suggested: 5.4 keeps the Basics box, the two tables and F = 16 > 6.94; new 5.5 "Reading a break" {#reading-break} restates the formula and the 36/4/16 result, then numq 8, mcq and the pcRegimeSim widget; 5.5 → 5.6 (#structural kept, glossary anchors unchanged). Updated §5 roadmap, clip caption 5.1–5.6, lecture links, checker STEPS 27 → 28. Note 144 ok 0 failed, lecture 0, links 927 0 bad.
+
+### R71 · 2026-12-21 · 1.4 clip C4 step 12 (frame at 238 s) · status: fixed
+- Where: manim/t14.py scene Lucas, step 12 (π − πᵉ view)
+- Suspicion: after the shift, regime A's dots land exactly under regime B's, so only orange dots show and the viewer cannot see that both regimes moved onto the line (the caption says A moves down 2, B down 6).
+- Evidence: frame at 238 s of site/media/t14-lucas.mp4 shows three orange dots on the line, no blue ones.
+- Confidence: low (cosmetic; the numbers are the same in both regimes by design)
+- Suggested fix: draw regime A's dots larger or ring them, or offset slightly; needs a re-render (Tier 2 decides if worth it).
+- Tier 2: fixed (ffcd9be). Confirmed on the frame: only orange dots, so the caption's "both land on one line" could not be seen. A one-line change (regime B's dots scale to 0.55 as they move down), so worth the re-render: regime A now shows as blue rings round orange centres. Re-rendered, narrated, remuxed (poster 56 s, 260.05 s = 4:20 unchanged); frame at 238 s viewed; video check 0 failed.
+
+### R72 · 2026-12-23 · 1.4 §6 the pre-Volcker estimate of 5 · status: fixed
+- Where: site/sergio/01-evidence/04-lucas.qmd, §6 Predict ('Before that, a typical estimate from past data said ... about 5%') and its explain; §6.3 'Compare with the 5 that past data suggested'; takeaways 'against a predicted 5'; lab g5-volcker/g5-watch; clip C5 step 1 'Past estimates said each point costs five percent' and step 13
+- Suspicion: The book does not say that the estimates made before Volcker were 5. The predict explain also adds that the old estimate 'was made while people expected high inflation to go on', and clip step 13 ('how belief makes a disinflation cheaper (Volcker: 2.8, not 5)') states as fact what Mankiw gives as one possible explanation.
+- Evidence: Mankiw p. 414: 'Although estimates of the sacrifice ratio vary substantially, a typical estimate is about 5' (not dated; footnote studies are Okun 1978, Gordon and King 1982). p. 417: 2.8 'is smaller than the estimates made before Volcker was appointed'; 'One explanation is that Volcker's tough stand was credible enough'.
+- Confidence: medium
+- Suggested fix: Say that a typical textbook estimate is about 5 and that Volcker's cost was below the estimates made before his appointment; drop or soften 'made while people expected high inflation to go on' and the clip's closing line (needs a re-render).
+- Tier 2: fixed (ec687eb). Agreed. Mankiw p. 414 gives 'a typical estimate is about 5' with no date; p. 417 says only that 2.8 is below the estimates made before Volcker, and offers credibility as 'one explanation'. Note Predict, explain, 6.3, 6.5, takeaways, topic summary, lab g5-volcker, lecture blurb and clip steps 1, 8, 10, 13 now say 'typical estimate'. What such estimates assume (adaptive expectations) is now cited to p. 527, which states it, and the 'unreliable' quote is attributed to advocates of rational expectations, as in the book. Clip re-rendered (249.3 s = 4:09, -17.2 LUFS, peak -1.3 dB), frames of all 13 steps viewed, transcripts and lengths updated in note, lab, lecture.
+
+### R73 · 2026-12-23 · 1.4 note step 6.5 load · status: fixed
+- Where: site/sergio/01-evidence/04-lucas.qmd, step 6.5 (#credibility)
+- Suspicion: One reveal step carries Mankiw's two conditions, the credibility dial, a derivation, a table, the widget, the Lucas reading, a numq, three kinds of real-world evidence and a common-mistake box. Same pattern as R62, R64, R67, R70. Step 6.7 (table, reading, policy irrelevance, verdict table, two mcq, the clip) is also heavy.
+- Evidence: Counted on the page; every number recomputes. Load, not correctness.
+- Confidence: medium
+- Suggested fix: Split 6.5 after the numq: a new step 'Real disinflations' (Volcker, hyperinflations, Ball, warning box); renumber and update lecture links, checker STEPS and the roadmap.
+- Tier 2: fixed (ec687eb). Agreed. New 6.6 Real disinflations {#real-disinflations} (Volcker, hyperinflations, Ball, Walsh's caution, common mistake). The studies step was also split: 6.8 What the studies found (table, reading, Cover mcq) and 6.9 What it means for policy {#policy-matters} (policy irrelevance, sticky prices, verdict table, Mishkin mcq, clip); Barro's test is 6.7. Old anchors kept; roadmap, pointers, lecture links, clip docstring, glossary (policy irrelevance) and checker (STEPS 41, mcq order) updated. Also fixed: 'the last finding' pointed at wage flexibility, now 'the finding about speed'.
+
+### R74 · 2026-12-23 · 1.4 §6 figures at 390 px · status: fixed
+- Where: site/sergio/01-evidence/04-lucas.qmd, @fig-us-phillips and @fig-disinflation (also the lab charts g5-usyears, g5-credslider)
+- Suspicion: On a phone the 600 px chart scales to about half size, so year labels, axis ticks and the legend words are barely readable.
+- Evidence: Screenshots at 390 px: tick and dot labels about 5 px high. Nothing is cut or overlapping; older figures of the same width likely behave the same.
+- Confidence: low
+- Suggested fix: Set the Plot width from the container (width: Math.min(600, width)) here, or accept it site-wide.
+- Tier 2: fixed (ec687eb). Fixed for the two note figures: width from the container, between 300 and 600 px, so text is full size at 390 px (viewed; desktop unchanged at 600). The first version, without the lower limit, gave a negative svg width while the page loads (caught by the lecture check). Lab charts left as they are: the readout under each gives the numbers. Older figures of topics 1.1-1.4 keep the fixed width: site-wide change, a separate job.
+
+### R75 · 2026-12-23 · 1.4 §6.1 slider ends on a different number · status: fixed
+- Where: site/sergio/01-evidence/04-lucas.qmd, step 6.1, readout above @fig-us-phillips
+- Suspicion: The text says the correlation from 1970 is +0.54 (over 1970–1981), but a learner who drags the slider to its end (1985) reads −0.01 and may think the claim is wrong. The window ending in 1981 is not motivated.
+- Evidence: Recomputed from helpers.usPhillips: 1960–69 −0.877; 1970–81 +0.536; 1970–85 −0.015.
+- Confidence: medium
+- Suggested fix: Add one sentence: stop the slider at 1981; from 1982 the Volcker disinflation (6.3) pulls inflation down while unemployment is high, which restores a negative slope.
+- Tier 2: fixed (ec687eb). Agreed; recomputed 1970-81 +0.536, 1970-82 +0.317, 1970-83 +0.049, 1970-85 -0.015. 6.1 now says to stop at 1981 and why the later years pull the correlation back to about 0.
+
+### R76 · 2026-12-23 · 1.4 §6.5 terms · status: fixed
+- Where: site/sergio/01-evidence/04-lucas.qmd, §6.5 bullet list ('Four hyperinflations', 'OECD countries')
+- Suspicion: 'Hyperinflation' and 'OECD' are used without a reminder on this page.
+- Evidence: grep: hyperinflation appears before only as a parenthesis in 1.1 §3 ('50% and up', monthly not stated); OECD appears in 1.2 without a definition.
+- Confidence: low
+- Suggested fix: Add a short gloss at first use here.
+- Tier 2: fixed (ec687eb). Fixed in 6.6: hyperinflation = above 50% per month (Mankiw ch. 5, p. 121, checked); OECD = a group of mostly rich market economies.
+
+### R77 · 2026-12-23 · 1.4 lab g5-watch does not need the clip · status: fixed
+- Where: site/sergio/01-evidence/lab/04-lucas.qmd, screen g5-watch
+- Suspicion: The task is 5 × 6.7 − 19.0 with all three numbers on the screen, so it checks arithmetic rather than the clip (same pattern as R66, R69). It also repeats g5-volcker's numbers.
+- Evidence: Screen read; 33.5 − 19.0 = 14.5.
+- Confidence: low
+- Suggested fix: Ask for something the clip adds, e.g. the ratio when people half believe the plan (8 → 2, λ = 2/3: 0.75).
+- Tier 2: fixed (ec687eb). Agreed. The task is now a new case of the clip's credibility table: one third believed, expected 6, gap -6, ratio 1 (hints 1.5, 0.75, 0.5, 6).
+
+### R78 · 2026-12-23 · 1.4 lab g5-studies uses βA without saying what it is · status: fixed
+- Where: site/sergio/01-evidence/lab/04-lucas.qmd, screen g5-studies, feedback text ('In our notation βA = 0')
+- Suspicion: The screen does not define βA; it relies on g5-barroa, two screens earlier (lab rule: every screen stands on its own). Only visible after answering.
+- Evidence: Screen source read.
+- Confidence: low
+- Suggested fix: Write 'βA, the effect of anticipated money, is 0'.
+- Tier 2: fixed (ec687eb). Fixed as suggested, in both the Barro and Mishkin feedback.
+
+### R79 · 2026-12-23 · 1.4 'topic 1.5 (being built)' · status: fixed
+- Where: site/sergio/01-evidence/04-lucas.qmd, last line of step 'Topic 1.4 in one view'
+- Suspicion: Nothing of 1.5 exists yet, so 'being built' is not accurate; index.qmd says '1.5 next'.
+- Evidence: No 05-*.qmd in site/sergio/01-evidence/.
+- Confidence: low
+- Suggested fix: Write 'Next: topic 1.5, vector autoregressions'.
+- Tier 2: fixed (ec687eb). Fixed: 'Next: topic 1.5, vector autoregressions'.
+
+### R80 · 2026-12-24 · 1.5 s1: serial independence is missing from the lab and clip · status: fixed
+- Where: note §2.5 (#serial) vs lab/05-var.qmd and manim/System.txt
+- Suspicion: Slide 19's term 'serially independent innovation' (surprises say nothing about the next one) is taught only in the note. Lab rule: a lab covers every section of its note; the lecture page says the clip explains §2.5.
+- Evidence: grep 'serial' in lab/05-var.qmd and System.txt: no hits. The lab has habit/surprise and identification screens (g1-split, g1-mix) but none on serial independence.
+- Confidence: medium
+- Suggested fix: Add a short lab screen (and, if the clip is re-rendered for another reason, one sentence in step 8) on serial independence; or narrow the lecture page's section list.
+- Tier 2: fixed (9d21c61). Agreed: slide 19's own term belongs in the lab and the clip. New lab screen g1-serial (after g1-high): errors of two VARs over nine quarters, A always flips sign, B is followed by +1 twice and −1 twice after either sign; recap amended. Clip step 10 now says and shows 'One surprise says nothing about the next: serially independent (slide 19)', so the lecture page's link to §2.5 holds. Note §2.5 adds that eight quarters are too few to check it in our table.
+
+### R81 · 2026-12-24 · 1.5 lab g1-watch is a readback · status: fixed
+- Where: lab/05-var.qmd, screen g1-watch
+- Suspicion: The task asks for the two-ahead forecast (−0.4) that the clip shows in step 7 and that note §2.3 also works out, so it reads back a number (same pattern as R66, R69, R77).
+- Evidence: Clip frame at 1:35 shows 0.5 × 0 − 0.5 × 0.8 = −0.4 and the table.
+- Confidence: low
+- Suggested fix: Ask for a new case of the clip's system, e.g. two ahead from (output −2, rate 2): one ahead (−2, 1.6), two ahead −1.8.
+- Tier 2: fixed (9d21c61). Agreed. The Watch task is now two quarters ahead from the end of the clip's table (output −2, rate 2): quarter 9 is −2 and 1.6, quarter 10 is −1 − 0.8 = −1.8. Hints for −2, −0.2, −1, −0.8.
+
+### R82 · 2026-12-24 · 1.5 lab g1-uy hint uses a number not on the screen · status: fixed
+- Where: lab/05-var.qmd, screen g1-uy, hint for −1.5
+- Suspicion: The hint says '0.5 − 2', but last quarter's output 2 is not shown on this screen (lab rule: every screen stands on its own; hints use the screen's numbers).
+- Evidence: Screen source and screenshot: only the forecast 0.8 and actual 0.5 are shown.
+- Confidence: low
+- Suggested fix: Add 'last quarter output was 2' to the screen text.
+- Tier 2: fixed (9d21c61). Agreed. The screen now states that last quarter's output was 2.
+
+### R83 · 2026-12-24 · 1.5 lab: raw underscores u_yt, u_xt, SSE_R on screen · status: fixed
+- Where: lab/05-var.qmd, screens g1-signs, g1-fwd, g1-fwdx, g1-ux, g1-uy, g1-high, g1-mix, g1-gr, g1-f, g1-react, g1-watch
+- Suspicion: Plain-text equations show literal 'u_yt', 'u_xt', 'SSE_R', 'SSE_U', while the same symbols are typeset on other screens. Earlier labs use the same plain-text style, so this was not treated as a slip to fix.
+- Evidence: Screenshots at 390 and 1280 px.
+- Confidence: low
+- Suggested fix: Use $u_{yt}$ in prose and <sub> in hint strings.
+- Tier 2: fixed (9d21c61). Agreed for this lab: u and SSE subscripts are typeset (pandoc ~ ~ in prose, <sub> in strings); no raw underscore left on screen (only in the video fallback text). Labs 1.3 and 1.4 still have a few plain SSE_R / SSE_U; outside this piece, left as they are.
+
+### R84 · 2026-12-24 · 1.5 clip steps 11 and 12: some numbers appear without their source · status: fixed
+- Where: manim/t15.py, steps 11–12 (t ≈ 2:40–3:25)
+- Suspicion: a₁ = 4/8, b₁ = 0/8 and b₂ = 16/20 appear with no table or caption showing where 4, 8, 0, 16 come from. In step 12 the '/6' in F (n − K = 8 − 2) is never said or shown, and 'SSE 7.2' is unexplained (manim rules: recall before reuse, never a bare result).
+- Evidence: Frames at 3:03 and 3:24; narration in System.txt.
+- Confidence: low
+- Suggested fix: If re-rendered: add a line 'n − K = 8 − 2 = 6' and short labels on the sums.
+- Tier 2: fixed (9d21c61). Agreed; clip re-rendered (3:39 → 3:54). Step 11: a₁, b₁, b₂ each shown as sum of products over sum of squares, voice 'the other three follow the same recipe'. Step 12: n − K = 8 − 2 = 6 shown, said and boxed with F = 30; '7.2 both times' shown and said as the rate's squared surprises. Transcripts updated in note, lab and lecture page.
+
+### R85 · 2026-12-24 · 1.5 lab g1-react can be solved without reading the F-test · status: fixed
+- Where: lab/05-var.qmd, screen g1-react
+- Suspicion: The task is 'move the slider to the bank that ignores output' and the slider is labelled b₁, so b₁ = 0 is the answer on sight. F at b₁ = 0 and 0.1 is also identical (0.5), so the test itself does not separate them.
+- Evidence: varSim(3, b, 100): F = 0.5, 0.5, 5.0, 15.6 for b₁ = 0, 0.1, 0.2, 0.3; crit 3.94.
+- Confidence: low
+- Suggested fix: Ask for something read from F, e.g. the smallest reaction at which output helps predict the rate (0.2).
+- Tier 2: fixed (9d21c61). Agreed. The task is now the weakest reaction at which the test says output helps predict the rate: b₁ = 0.2 (F 5.0 > 3.94); at 0.1 and at 0 F is 0.5, and the feedback says a small F can hide a weak reaction (power). F values re-run from varSim.
+
+### R86 · 2026-12-24 · 1.5 s2 clip t15-matrix: payoff has no "Now you can …" line · status: fixed (b6094c1)
+- Where: manim/t15.py, MatrixForm step 15 (frame at 243 s)
+- Suspicion: `_manim-rules.md` rule 8 asks for a final on-screen "Now you can …" line that answers the opening puzzle, plus one line on what comes next. Step 15 shows the decoded line, three labels and only the "Next: …" line.
+- Evidence: frames at 229.5 s and 243.3 s; `grep -n 'Now you' manim/t15.py` finds it in class System only (clip C1 has it).
+- Confidence: high (rule deviation; needs a re-render, so not fixed in Tier 1)
+- Suggested fix: add e.g. "Now you can read slide 19's line." above "Next: …", with the same words in the voice, MatrixForm.txt and the three transcripts.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (b6094c1). Agreed. Step 15 now shows "Now you can read slide 19's line: two equations, any number of lags." above "Next: …", and the voice says it; script and three transcripts updated, clip re-rendered (4:10).
+
+### R87 · 2026-12-24 · 1.5 s2 note §3.6 and lab g2-count: "80 observations" with 4 lags · status: fixed (b6094c1)
+- Where: note 05-var.qmd §3.6 "Why it matters"; lab/05-var.qmd, g2-count `ok` message
+- Suspicion: with 80 quarters of data and 4 lags the first 4 quarters have no complete past, so each equation is estimated on 76 observations (it is 80 only if there are data from before the sample). Topic §2.4 itself counts 8 observations from quarters 0–8.
+- Evidence: 80 − 4 = 76; `lagSim` also keeps extra earlier quarters so that T rows remain.
+- Confidence: low (a common rounding, but a beginner may count rows)
+- Suggested fix: "about 80 quarters" / "80 observations (plus 4 earlier quarters for the lags)", or "76 usable observations".
+- Tier 2: Opus 5.6, 2026-12-24: fixed (b6094c1). Agreed: with p = 4 the first four quarters only serve as lags. Note (now §3.7) and lab g2-count say 76 observations, and §3.8 says that T counts the quarters to fit, the same ones for every p.
+
+### R88 · 2026-12-24 · 1.5 s2 clip t15-matrix: small labels · status: fixed (b6094c1)
+- Where: manim/t15.py, MatrixForm: T(…, 22, …) labels (step 2 prices, step 5 "output's past / the rate's past", step 13 "equations / constant", step 14 footnote); slide tag 24
+- Suspicion: `_manim-rules.md` asks for text of at least 26 px at 1280 wide so it reads on phones; these labels look clearly smaller, and at 390 px (video 339 px wide) they are hard to read.
+- Evidence: frames viewed at 960 wide: the step 5 column labels and step 14 footnote are about half the caption's height. Pixel size not measured against the rule.
+- Confidence: low (earlier clips may use the same sizes)
+- Suggested fix: raise to 26–28 at the next re-render (with R86).
+- Tier 2: Opus 5.6, 2026-12-24: fixed (b6094c1). Measured: size 22 has an em of 27.5 px at 1280 wide, so the 26 px rule was met, but the capitals are only about 20 px. All labels of size 22 and 24 in MatrixForm raised to 28; frames of all 15 steps show no overlap.
+
+### R89 · 2026-12-24 · 1.5 s3 note §4.3 (hump needs persistence) · status: fixed (53215c8)
+- Where: site/sergio/01-evidence/05-var.qmd, "A hump needs persistence on both sides" and the text under its table; takeaway "The hump"; lab g3-hump and recap
+- Suspicion: "With both, new drag arrives before the old damage has healed" reads as if momentum on both sides is enough. It is not: with a₁ = 0.5 and a small b₂ there is no hump.
+- Evidence: a₁ = 0.5, b₂ = 0.3: y = −0.5, −0.40 (first hit worst). With one surprise, y₂ < y₁ needs a₁ + b₂ > 1 (a₂ < 0, b₁ = 0). The lab slider (a₁ = 0.6) shows no hump for b₂ = 0.1–0.3.
+- Confidence: medium
+- Suggested fix: "With enough of both (here a₁ + b₂ above 1) …".
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed: y₁ = a₂ and y₂ = a₂(a₁ + b₂), so with a₂ < 0 and b₁ = 0 quarter 2 is lower only if a₁ + b₂ > 1. §4.3 now derives this in two lines (ours 1.3; b₂ = 0.3 gives −0.5, −0.4); takeaway, lab g3-hump and recap say 'enough of both'.
+
+### R90 · 2026-12-24 · 1.5 s3 note §4.8 (no-feedback check) · status: fixed (53215c8)
+- Where: note §4.8, "cancel v w (when neither is 0)" then "Check with no feedback"
+- Suspicion: the equation is derived assuming v and w are both non-zero, then used for b₁ = 0, where the root r = a₁ belongs to the path with w = 0.
+- Evidence: b₁ = 0, r = a₁: (r − b₂)w = 0 gives w = 0 when a₁ ≠ b₂.
+- Confidence: low
+- Suggested fix: one sentence: if w = 0 the two lines still give r = a₁ directly.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed: a gap in the argument. §4.8 now says that w = 0 forces r = a₁ and b₁ = 0, and v = 0 forces r = b₂ and a₂ = 0, so both sides of the equation are 0 and it still holds.
+
+### R91 · 2026-12-24 · 1.5 s3 note §4.8 ("strong feedback") · status: fixed (53215c8)
+- Where: note §4.8, "With strong feedback no ordinary number solves" (and lab g3-stable "Strong feedback makes waves")
+- Suspicion: waves start at a very weak reaction, not a strong one, so the word can mislead next to "a bank that reacts a bit steadies output".
+- Evidence: left side minimum is −0.0225, right side −0.5 b₁, so there are no real roots once b₁ > 0.045. The lab's slider already has complex roots at b₁ = 0.25.
+- Confidence: low
+- Suggested fix: "Beyond a small reaction (b₁ above 0.045) …".
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed: waves start above b₁ = 0.045 (left side never below −0.0225). §4.8 was also overloaded, so it is split: 4.8 roots, new 4.9 'When feedback makes waves' (threshold, R as the root of the product of the roots, Chiang pp. 572–575 re-read, new numq b₁ = 0.9 → 0.92); the widget is now 4.10. Lab g3-stable: 'With feedback the response can move in waves'.
+
+### R92 · 2026-12-24 · 1.5 s3 clip t15-irf step 10 (matrix) · status: fixed (53215c8)
+- Where: manim/t15.py ImpulseResponse step 10
+- Suspicion: the label "quarter 2: output, rate" sits over the whole A₀² matrix, and the step ends with the top row boxed. Only the right column is quarter 2 of the rate surprise.
+- Evidence: frame at 151.9 s: label above both columns, box round (0.25, −0.65).
+- Confidence: low
+- Suggested fix: put the label over the right column only; needs a re-render.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed. The label is now 'quarter 2', over the right column only; clip re-rendered, still 3:54.
+
+### R93 · 2026-12-24 · 1.5 s3 clip t15-irf step 8 (column order) · status: fixed (53215c8)
+- Where: manim/t15.py ImpulseResponse step 8 table
+- Suspicion: columns are h, x, y, while every other table of the clip and note is h, y, x.
+- Evidence: frames at 127 s against 112.8 s and 174.6 s.
+- Confidence: low
+- Suggested fix: use h, y, x at the next re-render.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed. The step 8 table is now h, y, x; clip re-rendered.
+
+### R94 · 2026-12-24 · 1.5 s3 lab g3-hump (tie at b₂ = 0.4) · status: fixed (53215c8)
+- Where: lab/05-var.qmd, screen g3-hump
+- Suspicion: at b₂ = 0.4 quarters 1 and 2 are equally low (−0.4), but the readout and ring name only quarter 1.
+- Evidence: y = −0.4, then 0.6 × (−0.4) − 0.4 × 0.4 = −0.4.
+- Confidence: low
+- Suggested fix: say "quarters 1 and 2" for a tie, or accept it.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed. A tie now reads 'quarters 1 and 2' and both points get a ring; checked at every slider value.
+
+### R95 · 2026-12-24 · 1.5 s3 lab g3-cancel (x′ not defined) · status: fixed (53215c8)
+- Where: lab/05-var.qmd, screen g3-cancel
+- Suspicion: the screen defines y and y′ but uses x′ without saying it is the rate without the surprise.
+- Evidence: screen text; the note says "with a prime for the rerun".
+- Confidence: low
+- Suggested fix: "Write output and the rate without the surprise with a prime (y′, x′)".
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed. The screen now defines y, x (with the surprise) and y′, x′ (without it).
+
+### R96 · 2026-12-24 · 1.5 s3 lab g3-turn ("turn in quarter 3") · status: fixed (53215c8)
+- Where: lab/05-var.qmd, screen g3-turn
+- Suspicion: "Why does output turn in quarter 3?" can read as "the bottom is quarter 3"; the bottom is quarter 2 (g3-q3 says so).
+- Evidence: y = −0.4, −0.44, −0.364.
+- Confidence: low
+- Suggested fix: "Why does output rise from quarter 2 to quarter 3?"
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed. The task is now 'Output falls until quarter 2. Why does it rise in quarter 3?'
+
+### R97 · 2026-12-24 · 1.5 s3 lecture page (4.9 "in the lab") · status: fixed (53215c8)
+- Where: lecture/05-var.qmd, section 3 intro, "(… and 4.9, build your own VAR, are only in the note and the lab.)"
+- Suspicion: the lab has no build-your-own screen; it has one-slider screens (g3-hump: b₂, g3-stable: b₁).
+- Evidence: lesson 3 screen list in lab/05-var.qmd.
+- Confidence: low
+- Suggested fix: "4.9 is only in the note; the lab has two sliders of its own".
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed. The lecture page says 4.4, 4.8 and 4.9 are in the note and the lab, and 4.10 (build your own VAR) only in the note.
+
+### R98 · 2026-12-24 · 1.5 s3 note §4 Predict (option wording) · status: fixed (53215c8)
+- Where: note §4, first mcq, option 3
+- Suspicion: only the right option carries an explanation-like clause ("Quarter 2 or later, although the rate is already falling"), which gives a hint.
+- Evidence: the three options' wording.
+- Confidence: low
+- Suggested fix: give all three a matching clause, or none.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (53215c8). Agreed. The options are now bare: quarter 0, quarter 1, quarter 2 or later.
+
+### R99 · 2026-12-24 · 1.5 s4 clip t15-surprises step 3 (cues fire early) · status: fixed (bdedc56)
+- Where: manim/t15.py, class PastSurprises, step 3 loop `("One", 1, 1) … ("one", 3, 4)`
+- Suspicion: two products appear before the voice says them. "One" (#1) matches "that last one half" at 39.0 s, already past, so the product of u4 shows right after "weights" (about 53 s) instead of at "One" (54.6 s). "one" (#3) matches "minus one" (55.5 s), so the product of u1 shows before "one half" (56.4 s). This is the `until` trap in `_gotchas.md` (1.5 s4).
+- Evidence: listed every cue with its word time from `manim/_build/audio/*.words.json`; only step 3 is wrong. Frame at 53.8 s already shows the u4 product.
+- Confidence: high (timing); the visible effect is small (about 1.6 s and 0.4 s)
+- Suggested fix: cue ("One", 2) for the first and ("one", 4) for the last (check the counts), then re-render, remux and recheck the frames.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (bdedc56). Confirmed from the cue times. Cues are now "One" #2 and "one" #4; every cue of the clip listed again with its neighbouring words: none early or late. Re-rendered (4:32).
+
+### R100 · 2026-12-24 · 1.5 s4 lab g4-geom gives away g4-inverse's answer · status: fixed (bdedc56)
+- Where: lab/05-var.qmd, screen g4-geom ("the weights are 1, 0.6, 0.36, 0.216, …"), two screens before g4-inverse, which asks for the weight on L³
+- Suspicion: the answer 0.216 is printed on an earlier screen (checklist: no screen gives away a later answer).
+- Evidence: screen texts; g4-inverse target 0.216.
+- Confidence: high
+- Suggested fix: end the list in g4-geom at 0.36 ("1, 0.6, 0.36, …"), or have g4-inverse ask for L⁴ (0.1296) with new hints.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (bdedc56). Agreed. The list in g4-geom stops at 0.36 and says each weight is 0.6 times the one before.
+
+### R101 · 2026-12-24 · 1.5 s4 clip step 10 (rounded parts do not add to −2) · status: fixed (bdedc56)
+- Where: clip caption and card, step 10: "−2.156 − 0.383 + 0.538 = −2"
+- Suspicion: the numbers on screen add to −2.001. The note says "the parts add up exactly before rounding"; the clip and its transcript do not.
+- Evidence: unrounded −2.15559 − 0.38281 + 0.53841 = −2.
+- Confidence: low (cosmetic)
+- Suggested fix: add "(rounded)" to the card, only if the clip is re-rendered anyway (R99).
+- Tier 2: Opus 5.6, 2026-12-24: fixed (bdedc56). Agreed. The card says "parts rounded". Also: −0.383 and +0.538 appeared without their inputs (clip rule: highlight inputs with totals); the card now shows −0.008 − 0.125 + 0.25 − 0.5 and −0.008 + 0.546.
+
+### R102 · 2026-12-24 · 1.5 s4 clip step 11 (−0.25 not recalled) · status: fixed (bdedc56)
+- Where: clip step 11, "−0.65 = −0.25 − 0.5 × 0.8"
+- Suspicion: −0.25 (the weight without rate momentum, step 7) comes back without a word on screen or in the voice saying what it is (`_manim-rules.md`, recall before reuse).
+- Evidence: frame at 220 s; the narration of step 11 never names −0.25.
+- Confidence: medium
+- Suggested fix: a small label under −0.25 ("rate back at once").
+- Tier 2: Opus 5.6, 2026-12-24: fixed (bdedc56). Agreed. Step 11 now says and labels what −0.25 is (Walsh's weight, no memory in the rate) and that −0.5 × 0.8 is the expected rate.
+
+### R103 · 2026-12-24 · 1.5 s4 lab g4-watch (formula not explained on the screen) · status: fixed (bdedc56)
+- Where: lab/05-var.qmd, screen g4-watch
+- Suspicion: "0.5 × (−0.5) − 0.5 × 0.3" uses the note economy's numbers (0.6 and −0.4 everywhere else in the lesson) without saying which 0.5 is which, so the screen does not stand on its own. The task can also be done by substitution without watching.
+- Evidence: screen text; `_lab-rules.md`, "Every lab screen stands on its own".
+- Confidence: medium
+- Suggested fix: "output keeps 0.5 of its past, the rate takes 0.5 off output: 0.5 × (−0.5) − 0.5 × b₂".
+- Tier 2: Opus 5.6, 2026-12-24: fixed (bdedc56). Agreed. The screen now says what each 0.5 is and splits the weight into old damage and new drag before asking for 10%.
+
+### R104 · 2026-12-24 · 1.5 s4 note §6.3 (symbols not all defined) · status: fixed (bdedc56)
+- Where: 05-var.qmd, §6.3, the gloss "(Topic 1.4's letters: …)"
+- Suspicion: y₀, a₁, c₁, c₂ and u are not defined on this page; a₁ here (effect of last quarter's money) also differs from the VAR's a₁ used just above.
+- Evidence: the gloss names only m, z, a₀, π₁, π₂, v.
+- Confidence: low
+- Suggested fix: add them to the gloss and say a₁ is not the VAR's a₁.
+- Tier 2: Opus 5.6, 2026-12-24: fixed (bdedc56). Agreed. The gloss is now a table of all letters, with a warning that this a₁ is not the VAR's a₁ and π is not inflation. With it the step was too long, so it is split: 6.3 derivation, 6.4 the giveaway.
+
+### R105 · 2026-12-24 · 1.5 s4 note §6.4 ("no link" between the two surprises) · status: fixed (bdedc56)
+- Where: 05-var.qmd, §6.4, "A first sign to look for" (0.6 − 0.6 + 0.2 − 0.2 = 0, "No link in this made-up table")
+- Suspicion: the sum of raw products is 0, but the sample means of the surprises are not (u_y −0.125, u_x 0.5), so around the sample averages (how topic 1.1 computes a correlation) the covariance is 0.0625 and the correlation about 0.23.
+- Evidence: recomputed from the eight quarters.
+- Confidence: low (with the true means known to be zero, the raw products are a fair estimate)
+- Suggested fix: add "(taking the true average of a surprise, zero, as known)".
+- Tier 2: Opus 5.6, 2026-12-24: fixed (bdedc56). Agreed. The correlation around the sample means is indeed 0.23. The text now says that a surprise is zero on average in the long run, so the products are what counts.
+
+### R106 · 2026-12-24 · 1.6 s1 clip step 9 (cue fires early) · status: fixed (35d0eaf)
+- Where: manim/t16.py, step 9, `for w, occ, r in (("zero", 1, 1), ("one", 2, 2), ("two", 3, 4))`; site/media/t16-mixture.mp4, about 147–149 s
+- Suspicion: ("one", 2) is the "one" of "The surprise is one again", said before the cue is reached, so `until` returns at once. The box on quarter 2's shock follows the box on quarter 1's at once, while the voice still says "zero" (`_gotchas.md`, 1.5 s4).
+- Evidence: dry run of the scene with `until` logged: "one"#2 was 4.84 s in the past; every other cue of the clip is on time (worst −0.21 s). The line has "one" three times: "minus one", "is one again", "zero, one, and two".
+- Confidence: high
+- Suggested fix: ("one", 3, 2), re-render step 9.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Confirmed from the word times ("is one again" at 144.1 s, the right "one" at 149.3 s in the old clip). Cue is now ("one", 3); every cue of the new clip was listed with its neighbouring words, the latest is 0.24 s late.
+
+### R107 · 2026-12-24 · 1.6 s1 clip step 13 (numbers without their source) · status: fixed (35d0eaf)
+- Where: clip step 13 (206–228 s)
+- Suspicion: the two output paths (0, −0.5, −0.65 and −0.5, −0.75, −0.775) appear with no equation, rate path or sum on screen. The VAR (y = 0.5y₋₁ − 0.5x₋₁, x = 0.8x₋₁) is never shown in this clip, so the viewer cannot see where any number comes from ("recall before reuse", "highlight the inputs with the result", `_manim-rules.md`; same kind as R84).
+- Evidence: frames of step 13; manim/t16.py computes the paths from the matrix A and draws only the values.
+- Confidence: high
+- Suggested fix: a card with the two VAR equations and θ, and the sum for quarters 1 and 2 (0.5 × (−0.5) − 0.5 × 1; 0.5 × (−0.75) − 0.5 × 0.8), boxed with each result.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Agreed. Step 13 now shows the VAR of topic 1.5 as a card, the rate path 1, 0.8, 0.64, and both sums, boxed with their results; the voice says them. Step 11 had the same gap (it jumped to the solved formula): it now shows both lines of the mix and the substituted line. Re-rendered, 4:21; script, transcripts and lengths updated.
+
+### R108 · 2026-12-24 · 1.6 s1 note §2.5 (policy shock not derived) · status: fixed (35d0eaf)
+- Where: 06-identification.qmd, §2.5, Steps 1–3
+- Suspicion: the steps derive e_y in full; the policy shock, which is what the topic is after, gets only "The same steps with the roles swapped give the policy shock". CLAUDE.md: "Never skip algebra steps in derivations". The lab (g1-steps) orders the e_x steps, but with another substitution (solve the first line for e_y) than the note.
+- Evidence: page text.
+- Confidence: high
+- Suggested fix: write the three steps for e_x (as in g1-steps), and give e_y as the "same way" result.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Agreed. §2.5 derives e_x in full (same substitution as g1-steps), then e_y. As the step grew, the inverse matrix is now its own reveal step ("Undoing the mix with a matrix", no renumbering; note 12 steps) and the numeric check comes before it.
+
+### R109 · 2026-12-24 · 1.6 s1 lab g1-predict and g1-same (answer given away) · status: fixed (35d0eaf)
+- Where: lab/06-identification.qmd, g1-predict feedback ("behind three +1s there will be decisions of 0, 1 and 2"); g1-same
+- Suspicion: the first screen's feedback states the answer of g1-same (checklist: no screen or hint gives away a later answer). g1-same also only asks to read the e_x column of a table, so it practises nothing.
+- Evidence: screen texts. The note's Predict explanation gives the same three numbers, but has no later question on them.
+- Confidence: medium
+- Suggested fix: take the numbers out of the g1-predict feedback; make g1-same hide e_x and ask for it (from u_x − e_y in rows A, B, D).
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Agreed. The numbers are out of all three g1-predict messages. g1-same hides e_x and asks for it from u_x and e_y; g1-hidden, which showed the same e_x column one screen earlier, now shows quarter C only.
+
+### R110 · 2026-12-24 · 1.6 s1 lab g1-inverse (the screen does the task) · status: fixed (35d0eaf)
+- Where: lab/06-identification.qmd, g1-inverse
+- Suspicion: the screen prints the whole sum "1 × 1 + 0.25 × 1" just above "Type this sum", so the learner does not have to pick the row and column, which is the point. B⁻¹ and B are also shown one under the other with B second, and no words say which row and column to take beyond the printed sum.
+- Evidence: screen at 390 and 1280 px.
+- Confidence: medium
+- Suggested fix: ask for the top left entry of B⁻¹B "before dividing by 1.25" and move the sum into the hint; or ask for another entry.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Agreed. The screen shows B⁻¹B as one product, works the top left entry as the example and asks for the bottom right one (1.25), with hints for the sign slip and the wrong column.
+
+### R111 · 2026-12-24 · 1.6 s1 lab g1-same (columns not named) · status: fixed (35d0eaf)
+- Where: lab/06-identification.qmd, g1-same
+- Suspicion: the screen shows the table with e_y, e_x, u_y, u_x without saying which is which; only the previous screen does (`_lab-rules.md`, every screen stands on its own).
+- Evidence: screen text: "The full table, u_x = 1 e_y + e_x".
+- Confidence: medium
+- Suggested fix: repeat g1-hidden's one-line gloss of the four columns.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Agreed. The gloss of the four columns is on the screen.
+
+### R112 · 2026-12-24 · 1.6 s1 note §2.8 (output-shock weights asserted) · status: fixed (35d0eaf)
+- Where: 06-identification.qmd, §2.8, "(The output shocks collect in the same way, with weights 1 and then a₁ⁱ(a₁ + a₂φ).)"
+- Suspicion: one skipped step for the beginner: it is not said that age 1 has a₁ from the first sum and a₂φ from the second.
+- Evidence: page text; the formula itself agrees with Walsh eq. 1.11 (p. 18).
+- Confidence: low
+- Suggested fix: add "(age 1: a₁ from the first sum, a₂φ from the second)".
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Agreed. The two parts of age 1 (a₁ and a₂φ) are named, with the reason for each.
+
+### R113 · 2026-12-24 · 1.6 s1 index ("section 2 of 5") · status: fixed (35d0eaf)
+- Where: index.qmd, topic table, "1.6 Identification (section 2 of 5 so far)"
+- Suspicion: the BUILD.md plan has §1–§6 for this note (§6 is the exam link and summary), so "of 5" may not match the page when it is finished.
+- Evidence: BUILD.md, "BUILD: 1.6 Identification", items 1–4.
+- Confidence: low
+- Suggested fix: "(1 of 4 parts so far)" or "(sections 1–2 so far)".
+- Tier 2: Opus 5.6, 2026-12-25: fixed (35d0eaf). Agreed, the plan has six sections. Now "(sections 1–2 so far)".
+
+### R114 · 2026-12-25 · 1.6 s2 lab g2-sigma (the screen states its own answer) · status: fixed (3051d2d)
+- Where: site/sergio/01-evidence/lab/06-identification.qmd, screen gate g2-sigma
+- Suspicion: the task asks how many separate numbers such a matrix holds, but the first sentence says "The three numbers of the last screens ... are stored in" it.
+- Evidence: screen text read; the answer 3 is printed above the box (cf. R110).
+- Confidence: medium
+- Suggested fix: name the entries without counting them, or ask about a larger case (e.g. which cells of the matrix must be equal).
+- Tier 2: Opus 5.6, 2026-12-25: fixed (3051d2d). Agreed. The screen no longer counts or explains the repeat; it says what each off-diagonal cell averages and asks how many different numbers the four cells can hold. The reason (same product) is in the feedback.
+
+### R115 · 2026-12-25 · 1.6 s2 lab g2-diag (the screen answers its own question) · status: fixed (3051d2d)
+- Where: lab, gate g2-diag
+- Suspicion: the screen says the shocks are independent, displays Σₑ with zeros off the diagonal and defines "diagonal", then asks which matrix is really the diagonal one.
+- Evidence: screen text read; no thought is needed to pick Σₑ.
+- Confidence: medium
+- Suggested fix: ask before showing Σₑ with its zeros (give independence, let the learner type the off-diagonal entry, then meet the name), or ask what slide 22's claim would imply for the data (2, 5, 1).
+- Tier 2: Opus 5.6, 2026-12-25: fixed (3051d2d). Agreed. The screen teaches Σₑ and the word diagonal, then asks what slide 22's claim would mean for the surprises (covariance 0, but ours is 1). Slide 21's sentence moved to the feedback.
+
+### R116 · 2026-12-25 · 1.6 s2 lab g2-cross (independence not restated) · status: fixed (3051d2d)
+- Where: lab, gate g2-cross
+- Suspicion: the middle term averages to 0 only because the two shocks are independent; the screen does not say so (it was on g2-diag). `_lab-rules.md`: every screen shows what its task needs.
+- Evidence: screen text and the 390 px screenshot: "independent" appears only in the feedback.
+- Confidence: medium
+- Suggested fix: add "(the two shocks are independent: their covariance is 0)" before the task, or ask which fact about the shocks removes the term.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (3051d2d). Agreed. Independence, with both averages 0, is stated before the task; the learner still has to link it to the product.
+
+### R117 · 2026-12-25 · 1.6 s2 lab (no screen derives Σᵤ = BΣₑB′) · status: fixed (3051d2d)
+- Where: lab lesson 2, gates g2-transpose and g2-bsb; note §3.5
+- Suspicion: the note derives the one-line formula (E[uu′], reverse-order rule, five lines); the lab only uses it. `_lab-rules.md`: a lab covers every worked result of its note.
+- Evidence: the lab has no u u′ and no E[...] anywhere.
+- Confidence: medium
+- Suggested fix: one screen: u = Be, so uu′ = B e e′ B′ (order the lines), then average. This is new content, so Tier 1 did not add it.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (3051d2d). Agreed, the lab rules ask for every worked result. New screen g2-line (order the four steps from uu′ to BΣₑB′); g2-bsb now uses lesson 1's economy, so it follows from g2-transpose and no longer shows Ben's 4.5 before g2-ben asks for it.
+
+### R118 · 2026-12-25 · 1.6 s2 lab recap ("in the next build") · status: fixed (3051d2d)
+- Where: lab, lesson 2 recap, last bullet
+- Suspicion: "Next lesson (in the next build)" is developer wording shown to the learner; the note says "(Not on the site yet.)".
+- Evidence: screen text read and 390 px screenshot.
+- Confidence: high
+- Suggested fix: "Next lesson (not on the site yet): φ = 0 or θ = 0?"
+- Tier 2: Opus 5.6, 2026-12-25: fixed (3051d2d). Agreed. Now "(not on the site yet)".
+
+### R119 · 2026-12-25 · 1.6 s2 clip step 6 (two equations appear without their algebra) · status: fixed (3051d2d)
+- Where: manim/t16.py class Counting, step 6
+- Suspicion: step 5 derives V{u_y} line by line; V{u_x} and the covariance then just fade in ("Do the same for ..."). The covariance has two cross terms and a mixed product, which a beginner may not see; the manim rules ask for equations that morph, not new lines appearing.
+- Evidence: frames of step 6 viewed; only FadeIn of the two rows.
+- Confidence: low
+- Suggested fix: show the product (e_y + θe_x)(φe_y + e_x) once before the covariance row.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (3051d2d). Agreed. Step 6 now squares u_x and multiplies the two surprises out on screen, with the mixed products going to 0; script, transcripts and length (4:24) updated.
+
+### R120 · 2026-12-25 · 1.6 s3 clip step 3 ("one quarter" label crosses the y axis) · status: fixed (edbc44a)
+- Where: manim/t16.py, class Ordering, step 3 (`lt` brace and its label "one quarter")
+- Suspicion: the label is centred on a one-quarter brace that is narrower than the text, so the y axis line runs through the word "one".
+- Evidence: frame at about 61 s (end of step 3); the label starts left of the axis. The clip checks do not test overlaps. Not fixed by Tier 1: cosmetic, needs a re-render.
+- Confidence: high
+- Suggested fix: align the label's left edge to the brace and shift it right of the axis; re-render, remux, new poster not needed.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (edbc44a). Agreed. The label now starts right of the axis (left edge at the brace). Clip re-rendered, 5:08.
+
+### R121 · 2026-12-25 · 1.6 s3 "inside lag" reduced to the time to decide · status: fixed (edbc44a)
+- Where: note §4.6 Basics box and table, clip step 10, lab g3-lags and g3-period ("The bank can decide within a day"), glossary "Inside lag, outside lag"
+- Suspicion: Mankiw's inside lag includes the time to recognise that a shock has occurred, not only to decide. "Less than a day" is only the decision and implementation; with data published late the bank's answer within a period is less certain than "within a quarter the bank can answer" suggests.
+- Evidence: Mankiw ch. 18 p. 523: the lag "arises because it takes time for policymakers first to recognize that a shock has occurred and then to put appropriate policies into effect"; the same page: a central bank "can decide on and implement a policy change in less than a day". The note's definition ("between a shock and the policy action") is right and its monthly row mentions late figures, but the recognition part is not stated.
+- Confidence: medium
+- Suggested fix: one sentence in the Basics box: the inside lag also includes noticing the shock (data arrive weeks later), which is why monthly data make φ = 0 arguable.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (edbc44a). Agreed (Mankiw p. 523 re-read: first recognise the shock, then put policies into effect). The note's Basics box, the clip (step 10, voice and screen: "notice the shock, then decide in less than a day"; "the bank can probably answer"), lab g3-lags and g3-period and the glossary now include noticing the shock. The conclusion is unchanged: phi = 0 is doubtful with quarterly data, arguable with monthly data.
+
+### R122 · 2026-12-25 · 1.6 s3 lab lesson 3 leaves out parts of note §4 · status: fixed (edbc44a)
+- Where: lab lesson 3; note §4.2 and §4.4
+- Suspicion: `_lab-rules.md` asks a lab to cover every section's methods and worked results. Lesson 3 never says "recursive" or "Cholesky", does not mention that software scales a shock to one standard deviation (note §4.4), and never solves for a shock variance from the three equations (§4.2 step 3, V{eₓ} = V{uₓ} − cov²/V{u_y}; numq 3.2). It gets V{eₓ} only from four leftovers.
+- Evidence: grep of the lab for "Cholesky", "recursive", "standard deviation": no hit; screens g3-slope to g3-ann read.
+- Confidence: medium
+- Suggested fix: name "recursive VAR (Cholesky)" and the one-standard-deviation scaling on g3-order; one screen or a second box for the variance formula. New content, so Tier 1 did not add it.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (edbc44a). Agreed, the lab rules ask for full coverage. g3-order names the recursive VAR and the Cholesky decomposition; new screen g3-vexform solves for V{e_x} (3 - 0.25 = 2.75); new screen g3-sd scales to one standard deviation (-0.4 x 2.12 = -0.85). Lesson 3 has 27 screens, the lab 83.
+
+### R123 · 2026-12-25 · 1.6 s3 note Mermaid flow (fig-which-restriction) is hard to read · status: fixed (edbc44a)
+- Where: note §4.6, fig-which-restriction
+- Suspicion: at 390 px the chart is shrunk until its text is a few pixels high; in dark mode the arrows are very faint.
+- Evidence: figshots at 390 and 1280 px, dark. Probably the same for other Mermaid charts on the site (not checked here).
+- Confidence: medium (390 px), low (arrows)
+- Suggested fix: shorter node texts and fewer levels side by side, or let the chart scroll sideways on phones; arrow colour from the theme.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (edbc44a). Agreed. Flow rewritten with short node texts, boxes instead of diamonds and tighter spacing: at 390 px it is readable without scrolling. Site-wide dark-mode fix in styles.css (arrows #9aa0ab, dark background behind yes/no). The other Mermaid chart (1.3, fig-granger-read) had the same problem: it now scrolls sideways on phones.
+
+### R124 · 2026-12-25 · 1.6 s3 clip step 12 reuses numbers without saying what they are · status: fixed (edbc44a)
+- Where: manim/t16.py, class Ordering, step 12
+- Suspicion: the step fades out the one-quarter equations, then uses × 4 (V{e_y}) with no label on screen or in the voice, and the response 0.25 with no sum shown. `_manim-rules.md` "Recall before reuse" (user rule, 2026-12-16). The 3 is named by the voice ("variance of policy shocks, three") but not on screen.
+- Evidence: frame at the end of step 12 and the SAY line: "Output's own shocks work the same way, and add four point two five."
+- Confidence: medium
+- Suggested fix: a small "from before" card (V{e_y} = 4, V{eₓ} = 3, φ = 0.5) and the sum 0.5 × 1 − 0.5 × 0.5 = 0.25 next to the table.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (edbc44a). Agreed. Step 12 shows a "from before (Ben)" card (V{e_x} = 3, V{e_y} = 4, phi = 0.5, the output equation), which also serves as the legend, and works out 0.5 x 1 - 0.5 x 0.5 = 0.25 in the voice and on screen. Step 7 no longer starts with an empty screen.

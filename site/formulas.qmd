@@ -3,6 +3,17 @@ title: "Formula sheet"
 subtitle: "Following the course's Formulas_2021 sheet, with extras marked ★"
 ---
 
+```{=html}
+<style>
+/* phones: wide tables and long equations scroll inside their own box, not the whole page */
+@media (max-width: 575px) {
+  main table { display: block; overflow-x: auto; }
+  main mjx-container[display="true"], main .math.display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  main p { overflow-x: auto; overflow-y: hidden; }
+}
+</style>
+```
+
 ## Part 1: Empirical evidence
 
 **Two-variable VAR** ($y_t$: log real output, $x_t$: monetary policy indicator):
@@ -68,6 +79,40 @@ $$
 ★ **A rule from a regression (1.4):** from $y_t = y_0 + a_0 m_t + a_1 m_{t-1} + c_1 z_t + c_2 z_{t-1} + u_t$ (Walsh eq. 1.3), minimising $E[(y_t - y_0)^2]$ sets the foreseeable part $a_0 m_t + a_1 m_{t-1} + c_2 z_{t-1}$ to zero: $\pi_1 = -a_1/a_0$, $\pi_2 = -c_2/a_0$ (eq. 1.4); output under the rule $y_t = y_0 + c_1 z_t + u_t + a_0 v_t$; $E[(k + e)^2] = k^2 + E[e^2]$ if $E[e] = 0$; variance $V\{Y\} = E[(Y - \mu)^2]$, $V\{aY\} = a^2 V\{Y\}$ (Verbeek app. B)
 
 ★ **Observational equivalence (1.4):** world L $y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t$ (Walsh eq. 1.5) with $v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}$ gives $y_t = y_0 + d_0 m_t - d_0\pi_1 m_{t-1} + d_1 z_t + (d_2 - d_0\pi_2) z_{t-1} + u_t$ (eq. 1.6): $a_0 = d_0$, $a_1 = -d_0\pi_1$, $c_1 = d_1$, $c_2 = d_2 - d_0\pi_2$. Exam form: $y_t = y_0 + d_0 m_t - d_0 E_{t-1}m_t + u_t$; slope of $y$ on $m$ alone $d_0 V\{v\}/(V\{A\} + V\{v\})$
+
+★ **Lucas critique (1.4):** in world L the regression's $a_1 = -d_0\pi_1$, $c_2 = d_2 - d_0\pi_2$ move with the rule (Walsh ch. 1, p. 16); old coefficients on a new rule miss by $(c_2^{\text{old}} - c_2^{\text{new}})z_{t-1}$. Phillips curve: fixed core $\pi_t = \bar\pi + \lambda x_t + \varepsilon^s_t$ shifts with policy; expectations explicit, $\pi_t - \pi^e_t = \lambda x_t + \varepsilon^s_t$ (slides 16–17). Chow test for a structural break: $F = \dfrac{(\text{SSE}_R - \text{SSE}_U)/K}{\text{SSE}_U/(n - 2K)}$, $\text{SSE}_U = \text{SSE}_A + \text{SSE}_B$ (Verbeek ch. 3, p. 75)
+
+★ **Sacrifice ratio and credibility (1.4):** ratio $= \dfrac{\%\text{ of a year's GDP lost}}{\text{fall in inflation (points)}}$; gap needed $x_t = \dfrac{\pi_t - \pi^e_t}{\lambda}$; with $\pi^e_t = \pi_{t-1}$ the ratio is $1/\lambda$; if a share $c$ believes the announced $\pi^a_t$, $\pi^e_t = c\,\pi^a_t + (1-c)\,\pi_{t-1}$ and the ratio is $(1-c)/\lambda$ (Mankiw ch. 14)
+
+★ **Barro's test (1.4):** $y_t - y_0 = \beta_A A_t + \beta_v v_t + u_t$, $A_t = E_{t-1}m_t$; policy irrelevance: $\beta_A = 0$ (Barro 1977, 1978); Mishkin (1982) finds $\beta_A \neq 0$ (Walsh ch. 1, p. 14)
+
+★ **VAR, two variables, one lag (1.5):** $y_t = a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}$, $\;x_t = b_0 + b_1 y_{t-1} + b_2 x_{t-1} + u_{xt}$ (slide 20); $\;u_{xt} = x_t - E_{t-1}x_t$; least squares equation by equation; if $\sum y_{t-1}x_{t-1} = 0$, $\;\hat a_2 = \frac{\sum y_t x_{t-1}}{\sum x_{t-1}^2}$. Granger: rate → output tests $a_2 = 0$, output → rate tests $b_1 = 0$
+
+★ **VAR in one line (1.5):** $\mathbf z_t = \mathbf c + A_0\mathbf z_{t-1} + \mathbf u_t$; with more lags $\mathbf z_t = A(L)\,\mathbf z_{t-1} + \mathbf u_t$, $\;A(L) = A_0 + A_1L + A_2L^2 + \dots$ (slide 19, measured from normal), $\;L\,y_t = y_{t-1}$; the books: $(I - A_0L)\,\mathbf z_t = \mathbf u_t$
+
+★ **Size and lag length of a VAR (1.5):** $k(1 + kp)$ coefficients; $\;\text{AIC} = \ln\hat\sigma^2 + 2K/T$, $\;\text{BIC} = \ln\hat\sigma^2 + K\ln T/T$; choose the smallest
+
+★ **Impulse response of a VAR (1.5):** $\mathbf z_h = A_0^h\,\mathbf z_0$ (one lag; row = who responds, column = whose surprise)
+
+★ **Stability of a two-variable VAR (1.5):** every root of $(r - a_1)(r - b_2) = a_2b_1$ below 1 in absolute value; if the response moves in waves, their size is multiplied by $R = \sqrt{a_1b_2 - a_2b_1}$ each quarter
+
+★ **Geometric series, inverse of $1 - \theta L$ (1.5):** $1 + \theta + \theta^2 + \dots = \dfrac{1}{1 - \theta}$ and $(1 - \theta L)^{-1} = 1 + \theta L + \theta^2L^2 + \dots$, both only if $\lvert\theta\rvert < 1$; so $y_t = \theta y_{t-1} + u_t$ becomes $y_t = u_t + \theta u_{t-1} + \theta^2u_{t-2} + \dots$ (Verbeek ch. 8, p. 295)
+
+★ **Moving average form of a VAR (1.5):** $\mathbf z_t = \mathbf u_t + A_0\mathbf u_{t-1} + A_0^2\mathbf u_{t-2} + \dots$ (stable, one lag; Verbeek ch. 9, p. 363). Walsh's example $x_t = u_{xt}$ (eq. 1.10): weights of past rate surprises on output $0,\ a_2,\ a_1a_2,\ a_1^2a_2, \dots$
+
+★ **Surprises and structural shocks (1.6):** $u_{yt} = e_{yt} + \theta e_{xt}$, $\;u_{xt} = \phi e_{yt} + e_{xt}$, in one line $\mathbf u_t = B\mathbf e_t$ with $B = \begin{pmatrix} 1 & \theta\\ \phi & 1 \end{pmatrix}$ (slide 21; Walsh eq. 1.9)
+
+★ **Undoing the mix (1.6):** $e_x = \dfrac{u_x - \phi u_y}{1 - \theta\phi}$, $\;e_y = \dfrac{u_y - \theta u_x}{1 - \theta\phi}$. So $u_x = e_x$ only if $\phi = 0$
+
+★ **From shocks to the data (1.6):** $\Sigma_u = B\,\Sigma_e\,B'$, $\Sigma_e$ diagonal (slide 22; Walsh p. 18). Written out: $V\{u_y\} = V\{e_y\} + \theta^2 V\{e_x\}$, $\;V\{u_x\} = \phi^2 V\{e_y\} + V\{e_x\}$, $\;\text{cov}\{u_y,u_x\} = \phi V\{e_y\} + \theta V\{e_x\}$. Three equations, four unknowns
+
+★ **All stories that fit (1.6):** $\theta = \dfrac{\text{cov}\{u_y,u_x\} - \phi V\{u_y\}}{V\{u_x\} - \phi\,\text{cov}\{u_y,u_x\}}$, one $\theta$ for each $\phi$
+
+★ **One restriction (1.6, slide 23):** if $\theta = 0$ (output first): $\phi = \dfrac{\text{cov}\{u_y,u_x\}}{V\{u_y\}}$ and $e_x = u_x - \phi u_y$, the leftover of a regression of $u_x$ on $u_y$. If $\phi = 0$ (the rate first): $\theta = \dfrac{\text{cov}\{u_y,u_x\}}{V\{u_x\}}$ and $e_x = u_x$
+
+★ **Variance decomposition (1.6):** policy share of output's forecast error variance $H$ quarters ahead $= \dfrac{P_H}{P_H + O_H}$, $\;P_H = (\psi_0^2 + \dots + \psi_{H-1}^2)\,V\{e_x\}$, $\;O_H = (\omega_0^2 + \dots + \omega_{H-1}^2)\,V\{e_y\}$, with $\psi_h$, $\omega_h$ output's responses to a policy and an output shock (Hansen ch. 15, pp. 530–531)
+
+★ **True response of output to a policy shock (1.6):** $\theta,\ a_1\theta + a_2,\ a_1(a_1\theta + a_2), \dots$ when the rate has no memory (Walsh eq. 1.11, p. 18)
 
 ## Part 2: New Keynesian model
 

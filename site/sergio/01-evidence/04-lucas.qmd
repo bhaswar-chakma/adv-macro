@@ -15,14 +15,15 @@ This topic asks what that claim means, why it might be true, and what it does to
 :::
 
 This page follows the slides "The problem with using simple regressions" and "Lucas critique" [@lagoa2025, slides 14–18] and fills them
-in from @walsh2017 [ch. 1, §1.3.3, pp. 14–17], with the basics from @mankiw2013 [chs. 3, 14 and 15] and the expected value from
-@verbeek2017 [app. B].
+in from @walsh2017 [ch. 1, §1.3.3, pp. 14–17; ch. 5, pp. 198–200], with the basics from @mankiw2013 [chs. 3, 14, 15 and 18], @chugh2015 [ch. 10] and the
+expected value and structural breaks from @verbeek2017 [app. B and ch. 3].
 
 **What you'll learn:** what an expected value is and what $E_{t-1}$ means; how a policy rule splits money into an **anticipated** part
 (what people could forecast) and a **surprise**; why, if wages and prices are set on expectations, only the surprise moves output; and how
 Lucas's version of the argument works; and how a central bank could read a rule off a regression like topic 1.3's (section 3), and what
-that recipe quietly assumes; and why a regression cannot tell the two views apart (section 4). *Coming in the next sessions of this topic:* the
-Lucas critique (section 5), the history and the evidence (section 6), and the 2018 exam question on all of this.
+that recipe quietly assumes; and why a regression cannot tell the two views apart (section 4); and why estimated relationships shift when
+policy changes, the Lucas critique, with a test for structural breaks (section 5); and what history and the evidence say (section 6), with the
+2018 exam's Question 1 worked out in full (section 7).
 
 ::::: {.step}
 ## 1. Predict first
@@ -39,7 +40,7 @@ output, in Lucas's view?
 In Lucas's view an **anticipated** move is already built into wages and prices: "anticipated changes in policy → change in agents'
 expectations → W and P increase → policy [is] ineffective" [@lagoa2025, slide 14]. Only the **unanticipated** part of money, the surprise,
 moves output. Section 2.4 shows why with a bakery and a wage set in advance; section 2.5 gives Lucas's own version. (Whether the data agree
-is another matter: section 6 of this topic, coming later.)
+is another matter: see section 6.)
 :::
 :::
 :::::
@@ -451,7 +452,7 @@ In a Lucas world, bank A switches to a new rule, $\pi_2 = -3$, and announces it.
 
 ::: {.explain}
 A known rule changes $E_{t-1}m_t$, the anticipated part, and wages and prices adjust to it in advance. The output gap still equals the
-surprises. (This is a claim about a Lucas world. Section 6, coming later, shows that the data are less clear: Barro found that only
+surprises. (This is a claim about a Lucas world. Section 6 shows that the data are less clear: Barro found that only
 unanticipated money mattered, Mishkin found a role for anticipated money too [@walsh2017, ch. 1, p. 14].)
 :::
 :::
@@ -1277,7 +1278,7 @@ spread counts there.)
 
 For Q1(c): (1) write the true model with surprises only, $y_t = y_0 + d_0 v_t + u_t$; (2) substitute $v_t = m_t - E_{t-1}m_t$ to get
 @eq-exam-proof; (3) conclude that $m_t$ is significant because it **contains** the surprise, so significance cannot distinguish anticipated
-from unanticipated policy (Sargent's observational equivalence, slide 15). Section 7 of this topic, coming later, writes out the full
+from unanticipated policy (Sargent's observational equivalence, slide 15). [Section 7](#exam) writes out the full
 answer to Q1(a)–(c).
 :::
 
@@ -1310,7 +1311,1216 @@ Two worlds, one regression (narrated, 4:02; illustrative numbers). Also on the [
 *Sources for section 4:* @walsh2017 [ch. 1, §1.3.3, pp. 15–16]; @lagoa2025 [slide 15]; the 2018 exam, Q1(c) (course material, not a book); @verbeek2017 [app. B,
 pp. 461–462]. All tables are illustrative numbers, computed by hand and checked with Python; the widget uses simulated data.
 
-*Next: section 5 (being built): the Lucas critique, why the regression's coefficients change when the rule changes.*
+*Next: section 5, the Lucas critique: why the regression's coefficients change when the rule changes.*
+:::::
+
+::::: {.step}
+## 5. The Lucas critique {#lucas-critique}
+
+Section 4 ended on a warning: in world L the regression's coefficients contain the rule's $\pi_1$ and $\pi_2$. This section follows that
+thread, as slides 16–17 do [@lagoa2025, slides 16–17]. It shows the coefficients moving when the rule changes (5.1), what goes wrong when
+the old coefficients are used to judge a new rule (5.2), the same problem in the Phillips curve (5.3), how to test for it in the data (5.4) and read the
+result (5.5), and what kind of equation survives a change of policy (5.6).
+
+::: {.mcq answer="2" data-kind="Predict"}
+Under the rule $\pi_1 = 0.5$, $\pi_2 = -1$, the regression @eq-walsh13 found $a_0 = 2$, $a_1 = -1$, $c_1 = 1$ and $c_2 = 2$ on last quarter's
+news. The central bank now switches to a new rule: it **stops responding to news** ($\pi_2 = 0$), and everyone learns the new rule. The
+truth is world L ($d_0 = 2$, $d_1 = 1$, $d_2 = 0$). A few years later the economist runs the same regression on the new data. What
+coefficient on $z_{t-1}$ does she find?
+
+- 2 again: a regression coefficient is a fixed feature of the economy
+- 0: the coefficient moves with the rule
+- −2: the sign flips when the rule changes
+- It can't be estimated any more, because money no longer responds to news
+
+::: {.explain}
+In world L, $c_2 = d_2 - d_0\pi_2$ (section 4.2). With the new rule, $c_2 = 0 - 2 \times 0 =$ **0**. Nothing in world L's structure
+changed ($d_0$, $d_1$, $d_2$ are the same): only the rule did. Option 4 is wrong too: $z_{t-1}$ still varies, so the regression can still
+estimate its coefficient. It just finds a different number. Section 5.1 explains why.
+:::
+:::
+
+### 5.1 Coefficients that move with the rule {#coefs-move}
+
+Put world L's map of section 4.2 in one place, with the rule's coefficients in plain view [@walsh2017, ch. 1, p. 15]:
+
+$$
+\begin{aligned}
+a_0 &= d_0\\
+a_1 &= -d_0\,\pi_1\\
+c_1 &= d_1\\
+c_2 &= d_2 - d_0\,\pi_2
+\end{aligned}
+$$ {#eq-map-rule}
+
+Two of the four regression coefficients, $a_1$ and $c_2$, contain $\pi_1$ or $\pi_2$. Walsh draws the conclusion: "The coefficients of
+(1.6) are functions of the parameters in the policy rule (1.4). Thus, changes in the conduct of policy … change the parameters estimated in
+an equation such as (1.6)" [@walsh2017, ch. 1, p. 16]. Slide 16 says the same: "a change in the systematic policy will change the estimated
+coefficients" [@lagoa2025, slide 16].
+
+**A small table.** World L stays the same ($d_0 = 2$, $d_1 = 1$, $d_2 = 0$); only the rule changes. Each row is a different **policy
+regime**, the rule in force over a stretch of time:
+
+| rule $(\pi_1, \pi_2)$ | $a_0$ | $a_1$ | $c_1$ | $c_2$ |
+|---|---|---|---|---|
+| 0.5, −1 (old) | 2 | −1 | 1 | 2 |
+| 0.5, 0 (ignore news) | 2 | −1 | 1 | 0 |
+| 0.9, −1 (more carry-over) | 2 | −1.8 | 1 | 2 |
+
+[World L with $d_0 = 2$, $d_1 = 1$, $d_2 = 0$; each cell from @eq-map-rule. Illustrative numbers.]{.small}
+
+Row 2: $c_2 = 0 - 2 \times 0 = 0$. Row 3: $a_1 = -2 \times 0.9 = -1.8$. Read down each column: $a_0$ and $c_1$ never move, because they are
+world L's own $d_0$ and $d_1$. $a_1$ moves with $\pi_1$ and $c_2$ with $\pi_2$. A regression estimated under one regime describes that
+regime, not the economy.
+
+::: {.callout-note}
+## Definition: the Lucas critique
+
+Lucas (1976) argued that the coefficients of estimated macroeconomic equations depend on the policy in force, because people's
+expectations, and so their behaviour, depend on that policy. Using such equations to predict what a **new** policy will do is therefore
+unreliable: "empirical relationships are unlikely to be invariant to changes in policy regimes" [@walsh2017, ch. 1, p. 16; @lucas1976].
+Mankiw's version: traditional methods of policy evaluation "do not adequately take into account the impact of policy on expectations"
+[@mankiw2013, ch. 18, p. 527]. **Invariant** means "does not change".
+:::
+
+Chugh puts it in terms of the big forecasting models of the 1960s, whose coefficients (he calls them α's) were treated as fixed numbers:
+after Lucas, they "should be thought of as depending on government policy directly" [@chugh2015, ch. 10, box 10.1, p. 168].
+
+::: {.numq answer="-1.8" tol="0.01"}
+World L with $d_0 = 2$. The bank raises its carry-over from $\pi_1 = 0.5$ to $\pi_1 = 0.9$. What coefficient $a_1$ on $m_{t-1}$ will a
+regression on the new data find?
+
+::: {.explain}
+$a_1 = -d_0\pi_1 = -2 \times 0.9 =$ **−1.8** (it was $-2 \times 0.5 = -1$). (A common slip: −0.9, forgetting $d_0$; or −1, assuming
+the coefficient stays put.)
+:::
+:::
+
+Which equation shifts depends on the true world. If world K is the truth, @eq-walsh13 stays put under any rule, and it is world L's equation
+that would shift: "as Sargent stressed, it may be that (1.3) is the true structure that remains invariant as policy changes. In this case,
+(1.5) will not be invariant" [@walsh2017, ch. 1, p. 16]. The critique is not "regressions are wrong": it is that we must know **which**
+equation stays put.
+:::::
+
+::::: {.step}
+### 5.2 Judging a new rule with old coefficients {#old-forecast}
+
+Before switching, the bank asks: what would the new rule ($\pi_1 = 0.5$, $\pi_2 = 0$, ignore news) do to output? The natural method: take
+the regression it already has, $y_t - y_0 = 2m_t - m_{t-1} + z_t + 2z_{t-1}$ (section 3), and feed it the money the new rule would set.
+
+The same five quarters as before: news $z_t = -2, -1, 1, 2, 0$ (with $z_0 = 0$), surprises $v_t = 1, -1, 2, -1, 0$, $u_t = 0$, money
+starting at 2. Under the new rule $m_t = 0.5\,m_{t-1} + v_t$, so money is 2, 0, 2, 0, 0: bank B of section 2.5.
+
+| $t$ | $m_{t-1}$ | $m_t$ | $z_{t-1}$ | $z_t$ | $v_t$ |
+|---|---|---|---|---|---|
+| 1 | 2 | 2 | 0 | −2 | 1 |
+| 2 | 2 | 0 | −2 | −1 | −1 |
+| 3 | 0 | 2 | −1 | 1 | 2 |
+| 4 | 2 | 0 | 1 | 2 | −1 |
+| 5 | 0 | 0 | 2 | 0 | 0 |
+
+[Inputs: $m_t = 0.5\,m_{t-1} + v_t$, the new rule. Illustrative numbers.]{.small}
+
+The old regression's forecast against what world L actually produces:
+
+| $t$ | forecast | actual | miss |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+| 2 | −7 | −3 | −4 |
+| 3 | 3 | 5 | −2 |
+| 4 | 2 | 0 | 2 |
+| 5 | 4 | 0 | 4 |
+
+[$y_t - y_0$ with $u_t = 0$. Forecast: the old regression, $2m_t - m_{t-1} + z_t + 2z_{t-1}$. Actual: world L, $2v_t + z_t$.
+Miss = forecast − actual.]{.small}
+
+Row 2 both ways. Forecast: $2 \times 0 - 2 + (-1) + 2 \times (-2) = 0 - 2 - 1 - 4 = -7$. Actual: $2 \times (-1) + (-1) = -3$. The
+forecast is 4 points too low.
+
+**Why the misses look like that.** The old regression has $c_2 = 2$; under the new rule world L's true $c_2$ is 0 (section 5.1). Everything
+else is the same, so the miss is the difference times last quarter's news:
+
+$$
+\text{miss}_t = (2 - 0)\, z_{t-1} = 2 z_{t-1}
+$$
+
+$2 \times (0, -2, -1, 1, 2) = 0, -4, -2, 2, 4$, the last column. Under the old rule, bad news brought anticipated money that did nothing,
+and the regression learned to "take it out" through $c_2 = 2$. The new rule brings no such money, but the old regression still takes it out.
+
+**The verdict changes.** Score each with the average squared distance of section 3.1:
+
+- The old regression's forecast for the new rule: $(0 + 49 + 9 + 4 + 16)/5 = 78/5 =$ **15.6**, much worse than the old rule's 6.8. Its
+  advice: don't switch.
+- What actually happens in world L: $0, -3, 5, 0, 0$, the same as under the old rule, score **6.8**. Only the surprises and the news move
+  output, and they did not change.
+
+In world K the 15.6 would be right: there @eq-walsh13 is the true structure, so its coefficients hold under any rule. The data from the old
+regime cannot say which; that was section 4's point. The Lucas critique adds: if you use the old coefficients anyway, your prediction is only
+as good as the assumption that they are invariant.
+
+::: {.numq answer="4" tol="0.01"}
+Quarter 5 under the new rule: $m_{t-1} = 0$, $m_t = 0$, $z_{t-1} = 2$, $z_t = 0$, $v_t = 0$, $u_t = 0$. What does the **old** regression,
+$2m_t - m_{t-1} + z_t + 2z_{t-1}$, forecast for $y_t - y_0$?
+
+::: {.explain}
+$2 \times 0 - 0 + 0 + 2 \times 2 =$ **4**. World L's actual output is $2 \times 0 + 0 = 0$, so the forecast misses by $2z_{t-1} = 4$. (A
+common slip: 0, using the re-estimated $c_2 = 0$. The question asks for the old regression, the one the bank had before the switch.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.3 Expectations inside the Phillips curve {#pc-expectations}
+
+Slide 16 widens the point: "in general, expectations affect aggregate relationships". Its example is the Phillips curve of topic 1.2
+([section 3](02-money-output.qmd#phillips)) [@lagoa2025, slide 16]:
+
+$$
+\begin{aligned}
+\pi_t = \pi^e_t &+ \lambda\,(\ln Y_t - \ln \bar Y_t)\\
+&+ \varepsilon^s_t, \qquad \lambda > 0
+\end{aligned}
+$$ {#eq-pc-slide16}
+
+Recall the terms: $\pi_t$ is inflation; $\pi^e_t$ is **expected** inflation; $\ln Y_t - \ln \bar Y_t = x_t$ is the output gap, with
+$\bar Y_t$ natural output (the output with flexible prices and wages); $\lambda$ is the slope; and $\varepsilon^s_t$ a supply shock. As in
+topic 1.2, take $\lambda = 2/3$.
+
+**A fixed core.** Slide 17 warns what happens if we estimate the curve with a **fixed core inflation** $\bar\pi$, a constant in place of
+expected inflation [@lagoa2025, slide 17]:
+
+$$
+\begin{aligned}
+\pi_t = \bar\pi &+ \lambda\,(\ln Y_t - \ln \bar Y_t)\\
+&+ \varepsilon^s_t
+\end{aligned}
+$$ {#eq-pc-core}
+
+[$\bar\pi$, "pi bar", is a single number estimated from the data, the regression's intercept. It is not the $\pi_1, \pi_2$ of the rule.]{.small}
+
+**Two regimes.** In **regime A** the central bank keeps inflation low and everyone expects $\pi^e_t = 2$. In **regime B** policy has
+changed: the bank lets money grow faster, and everyone expects $\pi^e_t = 6$. Four quarters of each, with small supply shocks (illustrative):
+
+| regime | $x_t$ | $\varepsilon^s_t$ | $\pi_t$ |
+|---|---|---|---|
+| A | −3 | 0 | 0 |
+| A | 0 | 1 | 3 |
+| A | 0 | −1 | 1 |
+| A | 3 | 0 | 4 |
+| B | −3 | 0 | 4 |
+| B | 0 | 1 | 7 |
+| B | 0 | −1 | 5 |
+| B | 3 | 0 | 8 |
+
+[$\pi_t = \pi^e_t + \tfrac{2}{3}x_t + \varepsilon^s_t$ (@eq-pc-slide16), with $\pi^e_t = 2$ in regime A and 6 in regime B. In % points.
+Illustrative numbers.]{.small}
+
+Row 1: $2 + \tfrac{2}{3} \times (-3) + 0 = 2 - 2 = 0$. Row 8: $6 + \tfrac{2}{3} \times 3 + 0 = 6 + 2 = 8$.
+
+An economist fits @eq-pc-core to regime A's four quarters and finds $\bar\pi = 2$, $\lambda = 2/3$ (a straight line through the
+middle of them; section 5.4 shows the arithmetic). It describes regime A perfectly well. Now use it in regime B: at a gap of 3 it predicts
+$2 + \tfrac{2}{3} \times 3 = 4$, but inflation is 8. At every gap it is 4 points too low, exactly the rise in expected inflation, $6 - 2$.
+
+That is slide 17's chain: "a change in policy → change in core inflation → change in the Phillips curve" [@lagoa2025, slide 17]. The
+**slope** $\lambda$ did not change; the **intercept** moved, because it was expected inflation in disguise. Topic 1.2 saw the same thing
+from the other side: with expectations catching up, the curve shifted up period after period ([section 4.1](02-money-output.qmd#adaptive)),
+and the 1960s menu collapsed in the 1970s ([section 4.3](02-money-output.qmd#taylor)). [Section 6](#history) tells slide 18's history.
+
+**The fix: put expectations in.** Slide 17's remedy: "we need to put explicitly the expectations when estimating the Phillips curve"
+[@lagoa2025, slide 17]. Move $\pi^e_t$ to the left:
+
+$$
+\pi_t - \pi^e_t = \lambda\, x_t + \varepsilon^s_t
+$$ {#eq-pc-explicit}
+
+Regime A's quarters: $0 - 2, 3 - 2, 1 - 2, 4 - 2 = -2, 1, -1, 2$. Regime B's: $4 - 6, 7 - 6, 5 - 6, 8 - 6 = -2, 1, -1, 2$. The same
+numbers at the same gaps: both regimes sit on **one** line through the origin with slope 2/3. Written this way, the equation survives the
+change of policy. (Measuring $\pi^e_t$ is its own problem: surveys, or a model of how expectations form, such as topic 1.2's adaptive rule
+or rational expectations.)
+
+::: {.numq answer="4" tol="0.01"}
+A Phillips curve fitted in regime A with a fixed core: $\pi_t = 2 + \tfrac{2}{3}x_t$. In regime B everyone expects 6%. A quarter in
+regime B has a gap $x_t = 0$ and no supply shock. By how many points does the regime-A equation **under**-predict inflation?
+
+::: {.explain}
+Regime-A equation: $2 + 0 = 2$. Actual: $6 + 0 + 0 = 6$. Under-prediction: $6 - 2 =$ **4**, the rise in expected inflation. (A common
+slip: 0, assuming the old intercept still holds; or 6, the level of inflation rather than the miss.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.4 Checking for a structural break {#structural-break}
+
+Slide 17 draws the practical lesson: we should check empirical relationships for **structural breaks** [@lagoa2025, slide 17].
+
+::: {.callout-note}
+## Basics: a structural break and the Chow test
+
+A **structural break** is a change in a regression's coefficients from one part of the sample to another, for example "before and after a
+major change in macro-economic policy" [@verbeek2017, ch. 3, §3.3.3, p. 75].
+
+**The split-sample check.** Fit the same equation separately on each part (each regime) and compare the coefficients. If they differ by
+more than luck could explain, there is a break.
+
+**The Chow test** makes "more than luck" precise with topic 1.3's F-test ([section 5.5](03-granger.qmd#f-test)) [@verbeek2017,
+ch. 3, p. 75]:
+
+- **Restricted** model: one line for the whole sample (the coefficients are the same in both regimes). Its sum of squared errors is
+  $\text{SSE}_R$.
+- **Unrestricted** model: a separate line for each regime. Its sum of squared errors is the two regimes' added up,
+  $\text{SSE}_U = \text{SSE}_A + \text{SSE}_B$.
+
+$$
+F = \frac{(\text{SSE}_R - \text{SSE}_U)/K}{\text{SSE}_U/(n - 2K)}
+$$ {#eq-chow}
+
+It is topic 1.3's [F statistic](03-granger.qmd#eq-f) with $J = K$ restrictions and $2K$ coefficients in the unrestricted model. $K$ is the number of coefficients in one regime's line (here 2: intercept and slope), so the restriction "same line" sets $K$ coefficients
+equal, and the unrestricted model has $2K$ coefficients; $n$ is the number of observations. A large $F$ means one line fits much worse than
+two: reject "no break". The break date must be known in advance (here: the change of regime) [@verbeek2017, ch. 3, p. 75].
+:::
+
+**The eight quarters of section 5.3.** One line through all eight, $\pi_t = \bar\pi + \lambda x_t$: the gaps average 0 and inflation
+averages $32/8 = 4$, so the line passes through $(0, 4)$; its slope is $\sum x_t\pi_t / \sum x_t^2 = 24/36 = 2/3$ (topic 1.1,
+[section 9.2](01-money-inflation.qmd#slope-formula)). Fit: $4 + \tfrac{2}{3}x_t$. Regime A alone: $2 + \tfrac{2}{3}x_t$; regime B alone:
+$6 + \tfrac{2}{3}x_t$.
+
+Regime A:
+
+| $x_t$ | $\pi_t$ | one line | error | own line | error |
+|---|---|---|---|---|---|
+| −3 | 0 | 2 | −2 | 0 | 0 |
+| 0 | 3 | 4 | −1 | 2 | 1 |
+| 0 | 1 | 4 | −3 | 2 | −1 |
+| 3 | 4 | 6 | −2 | 4 | 0 |
+
+Regime B:
+
+| $x_t$ | $\pi_t$ | one line | error | own line | error |
+|---|---|---|---|---|---|
+| −3 | 4 | 2 | 2 | 4 | 0 |
+| 0 | 7 | 4 | 3 | 6 | 1 |
+| 0 | 5 | 4 | 1 | 6 | −1 |
+| 3 | 8 | 6 | 2 | 8 | 0 |
+
+[One line: $4 + \tfrac{2}{3}x_t$ for all eight quarters. Own line: $2 + \tfrac{2}{3}x_t$ in regime A, $6 + \tfrac{2}{3}x_t$ in regime B.
+Error = $\pi_t$ − fitted. Illustrative numbers.]{.small}
+
+- $\text{SSE}_R = 4 + 1 + 9 + 4 + 4 + 9 + 1 + 4 = 36$.
+- $\text{SSE}_U = (0 + 1 + 1 + 0) + (0 + 1 + 1 + 0) = 2 + 2 = 4$.
+- $F = \dfrac{(36 - 4)/2}{4/(8 - 4)} = \dfrac{16}{1} =$ **16**.
+
+With $K = 2$ and $n - 2K = 4$, the 5% critical value of $F(2, 4)$ is 6.94 (computed with SciPy), so the test rejects "no break"
+($p \approx 0.012$). The one-line errors show why: all four in regime A are negative and all four in regime B positive. A single line sits
+between the two regimes and misses both.
+:::::
+
+::::: {.step}
+### 5.5 Reading a break {#reading-break}
+
+Section 5.4's test, in one line: fit one line to the whole sample ($\text{SSE}_R$) and one line per regime
+($\text{SSE}_U = \text{SSE}_A + \text{SSE}_B$), then
+$F = [(\text{SSE}_R - \text{SSE}_U)/K]/[\text{SSE}_U/(n - 2K)]$ (@eq-chow). For the eight quarters, $(36 - 4)/2 \div 4/4 = 16$, above
+the 5% critical value 6.94: a break. This step practises the formula, asks what the pattern of the break means, and tries it on more data.
+
+::: {.numq answer="8" tol="0.01"}
+Another country, also 8 quarters, 4 in each regime. One line for all: $\text{SSE}_R = 30$. Separate lines: $\text{SSE}_A = 3$,
+$\text{SSE}_B = 3$. Each line has $K = 2$ coefficients. What is the Chow $F$?
+
+::: {.explain}
+$\text{SSE}_U = 3 + 3 = 6$. $F = \dfrac{(30 - 6)/2}{6/(8 - 4)} = \dfrac{12}{1.5} =$ **8**, above 6.94: a break. (A common slip: 16,
+forgetting to divide the numerator by $K = 2$; or 12, dividing the denominator by $n - K = 6$ instead of $n - 2K = 4$.)
+:::
+:::
+
+::: {.mcq answer="3"}
+Here the slope is the same in both regimes (2/3) and only the intercept moved, from 2 to 6. What does that pattern suggest?
+
+- The output gap stopped mattering for inflation
+- The test is wrong: the slopes are equal, so there is no break
+- Expected inflation rose between the regimes: the intercept was $\pi^e$ in disguise
+- Supply shocks were bigger in regime B
+
+::: {.explain}
+A Chow test with $K = 2$ asks whether the **whole** line is the same, intercept included, so a moved intercept is a break (option 2 is
+wrong). An intercept that jumps by 4 while the slope stays put is what @eq-pc-slide16 predicts when $\pi^e_t$ rises by 4 (section 5.3).
+Option 1 is wrong: the slope 2/3 is unchanged; option 4: the shocks are $\pm 1$ in both regimes.
+:::
+:::
+
+Try it with simulated data in @fig-pc-regimes: choose regime B's expected inflation and see the single fixed-core line fail, the Chow
+test react, and the expectations-augmented curve put both regimes back on one line.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof pcB = Inputs.range([0, 10], {value: 6, step: 0.5, label: "πᵉ in regime B (%)"})
+viewof pcView = Inputs.radio(["π (fixed core π̄)", "π − πᵉ (expectations explicit)"], {value: "π (fixed core π̄)", label: "Vertical axis"})
+pcSim = pcRegimeSim(4, 2, pcB, 2 / 3)
+pcFmt = (x, d = 2) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(d).replace("-", "−")
+md`One line for both regimes: π = **${pcFmt(pcSim.pooled[0])}** + **${pcFmt(pcSim.pooled[1])}**x · regime A alone: ${pcFmt(pcSim.fitA[0])} + ${pcFmt(pcSim.fitA[1])}x · regime B alone: ${pcFmt(pcSim.fitB[0])} + ${pcFmt(pcSim.fitB[1])}x<br>Chow F = **${pcFmt(pcSim.F, 1)}** (5% critical value ${pcFmt(pcSim.crit)}, p = ${pcSim.p < 0.001 ? "< 0.001" : pcFmt(pcSim.p, 3)}): ${pcSim.F > pcSim.crit ? "**reject** no break" : "no break detected"} · with πᵉ explicit, one line through 0 has slope **${pcFmt(pcSim.lamExp)}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-pc-regimes
+//| fig-cap: "Simulated Phillips-curve data from two policy regimes, 40 quarters each: π = πᵉ + (2/3)x + εˢ, with πᵉ = 2 in regime A (blue) and the slider's value in regime B (orange); x with standard deviation 1.5, εˢ with standard deviation 0.5. Top view: inflation against the gap; the dashed line is one fixed-core line, π = π̄ + λx, fitted to all 80 quarters. Bottom view (radio): π − πᵉ against the gap, with the line through the origin fitted to all 80. Simulated data."
+pcPlot = {
+  const expl = pcView.startsWith("π −");
+  const pts = pcSim.pts.map(d => ({x: d.x, y: expl ? d.pi - d.pe : d.pi, r: d.regime}));
+  const line = expl ? [[-4, -4 * pcSim.lamExp], [4, 4 * pcSim.lamExp]]
+                    : [[-4, pcSim.pooled[0] - 4 * pcSim.pooled[1]], [4, pcSim.pooled[0] + 4 * pcSim.pooled[1]]];
+  return Plot.plot({
+    width: 600, height: 300, grid: true, style: {background: "transparent"},
+    x: {label: "output gap x →", domain: [-4, 4]}, y: {label: expl ? "↑ π − πᵉ (%)" : "↑ π (%)", domain: expl ? [-5, 5] : [-3, 14]},
+    color: {domain: ["A", "B"], range: ["#1c7ed6", "#e8590c"], legend: true},
+    marks: [
+      Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.3}),
+      Plot.dot(pts, {x: "x", y: "y", fill: "r", r: 3}),
+      Plot.line(line, {stroke: "currentColor", strokeWidth: 2, strokeDasharray: expl ? null : "6,4"})
+    ]
+  });
+}
+```
+
+```{ojs}
+//| echo: false
+import {pcRegimeSim} from "../../js/helpers.js"
+```
+:::
+
+At the start ($\pi^e = 6$ in regime B) the single line runs between the two clouds (intercept 4.06, and a slope of 0.78, pulled away
+from 2/3 by the gap between the clouds), and the Chow F is about 696, far above its critical value of 3.12. The regimes' own lines have
+almost the same slope (0.67 and 0.64) but intercepts 2.09 and 6.04, about 4 apart. Switch the view to $\pi - \pi^e$: the two clouds fall
+on one line with slope 0.65, close to the true 2/3. Set regime B's $\pi^e$ to 2: F drops to 0.2, no break. Even half a point (2.5) is
+detected with 80 quarters of data; with only a few quarters a small shift can hide in the noise.
+:::::
+
+::::: {.step}
+### 5.6 Equations that survive a change of policy {#structural}
+
+Slide 17 ends with the way out: "We need equations that are not affected by changes in policy": equations derived from
+micro-foundations, structural equations, whose structural parameters are "invariant to changes in policy, related with technology and
+preferences"; and "Expectations should be taken into account when estimating equations" [@lagoa2025, slide 17].
+
+::: {.callout-note}
+## Definition: structural parameter, micro-foundations
+
+A **structural parameter** describes technology (how inputs make output) or preferences (what people want), or a fixed feature of how
+prices and wages are set; it does not depend on the policy rule, so it stays put when the rule changes. An equation is **micro-founded**
+when it is derived from the choices of households and firms (maximising utility or profit given what they expect), rather than fitted as a
+pattern in the data. Chugh describes modern macroeconomics this way: it "begins by explicitly studying the microeconomic principles of utility
+maximization, profit maximization, and market clearing", and only then asks what a policy does [@chugh2015, ch. 10, p. 170].
+:::
+
+Sort what this topic has met:
+
+| stays put when the rule changes | moves with the rule |
+|---|---|
+| world L's $d_0, d_1, d_2$ | the regression's $a_1 = -d_0\pi_1$, $c_2 = d_2 - d_0\pi_2$ |
+| the Phillips slope $\lambda = (1-s)a/s$ | the fixed core $\bar\pi$ (it was $\pi^e$) |
+| the bakery's technology $Y = 16L - L^2$ | the money-wage $W = 10P^e$ (it follows expected prices) |
+
+[In world L; if world K were true, the left column would hold its $a$'s and $c$'s instead (section 5.1).]{.small}
+
+The Phillips slope $\lambda = (1-s)a/s$ comes from how firms set prices (topic 1.2, [section 2.4](02-money-output.qmd#split)); the bakery's
+$16L - L^2$ is technology and the planned real wage of 10 loaves its labour market (section 2.4). None of them mentions the central bank.
+What does mention it, directly or through expectations, moves when the bank changes course.
+
+**What to do in practice.** Three lessons, from the slides and the books:
+
+1. **Write expectations in explicitly** (slide 17), as in @eq-pc-explicit, and model how they respond to policy.
+2. **Use theory to say which equation is invariant.** Walsh: "policy cannot be designed without a theory of how money affects the economy.
+   A theory should identify whether the coefficients in a specification of the form (1.3) or the form (1.5) will remain invariant as policy
+   changes" [@walsh2017, ch. 1, p. 16]. This is why Part 2 of the course builds the New Keynesian model from households and firms.
+3. **Use data from more than one regime.** "Information from several policy regimes might succeed" in identifying the true structure: if the
+   rule's coefficients change, we learn which form, (1.3) or (1.5), stayed put [@walsh2017, ch. 1, pp. 16–17]. Section 5.2 shows it with
+   numbers: after the switch to $\pi_2 = 0$, world K's equation keeps $c_2 = 2$, world L's moves to $c_2 = 0$. The data from the new regime
+   tell the two apart.
+
+Mankiw draws two lessons: the narrow one, that economists evaluating policies "need to consider how policy affects expectations and,
+thereby, behavior"; and the broad one, that "policy evaluation is hard", so it calls for humility [@mankiw2013, ch. 18, p. 527].
+
+::: {.mcq answer="1"}
+After a change of rule, a central bank re-estimates world L's equation @eq-walsh15 (using surprises measured with the new rule) and the
+regression @eq-walsh13. Which estimates should stay roughly the same as before?
+
+- $d_0$, $d_1$, $d_2$ of world L
+- $a_1$ and $c_2$ of the regression
+- All of them: coefficients describe the economy
+- None of them: every coefficient depends on policy
+
+::: {.explain}
+In world L, $d_0, d_1, d_2$ are its structure: they describe how output reacts to surprises and news, whatever the rule. $a_1 = -d_0\pi_1$ and
+$c_2 = d_2 - d_0\pi_2$ contain the rule, so they move (option 2). Option 3 is the pre-Lucas view; option 4 goes too far: the point is to
+find the parameters that do **not** depend on policy.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "the Lucas critique means econometrics can't guide policy"
+
+The critique is aimed at equations whose coefficients mix structure with the policy in force. It does not say every estimate is useless: an
+equation built on structural parameters, with expectations explicit, can be estimated and used to compare rules. The critique bites
+hardest when policy changes a lot, "especially true for changes in policy regimes" [@lagoa2025, slide 17], and least for small, routine moves
+within one regime.
+:::
+
+@fig-t14-lucas walks through sections 5.1–5.6 step by step.
+
+::: {#fig-t14-lucas}
+<video controls playsinline preload="metadata" poster="../../media/t14-lucas-poster.jpg" src="../../media/t14-lucas.mp4">
+Your browser cannot play this video. Narrated clip (4:20), illustrative numbers. Transcript, step by step: (1) Puzzle: in clip 2 the regression found a₀ = 2, a₁ = −1, c₁ = 1, c₂ = 2 under the rule π₁ = 0.5, π₂ = −1. The bank wants a new rule: ignore the news, π₂ = 0. The old regression says that's a bad idea. Should the bank believe it? (2) World L of clip 3 (only surprises matter), rewritten in money: a₀ = d₀, a₁ = −d₀π₁, c₁ = d₁, c₂ = d₂ − d₀π₂. Two of them contain the rule: they are "functions of the parameters in the policy rule" (Walsh ch. 1, p. 16). (3) Pause and predict: world L stays the same (d₀ = 2, d₁ = 1, d₂ = 0); the new rule has π₂ = 0. What c₂ will the regression find? (4) c₂ = 0 − 2 × 0 = 0. a₀ = 2, a₁ = −1 and c₁ = 1 stay. World L did not change; only the rule did, and the regression moved with it. The Lucas critique: estimated relationships aren't invariant to changes in policy. (5) The five quarters again: news zₜ = −2, −1, 1, 2, 0 (zₜ₋₁ = 0, −2, −1, 1, 2), surprises vₜ = 1, −1, 2, −1, 0. The new rule mₜ = 0.5mₜ₋₁ + vₜ gives money 2, 0, 2, 0, 0 (mₜ₋₁ = 2, 2, 0, 2, 0): bank B of clip 1. (6) Tempting: feed this money into the old regression, 2mₜ − mₜ₋₁ + zₜ + 2zₜ₋₁. Quarter 2: 0 − 2 − 1 − 4 = −7. Forecasts: 0, −7, 3, 2, 4. (7) World L only cares about surprises and news, 2vₜ + zₜ: 0, −3, 5, 0, 0, exactly as under the old rule. Misses (forecast − actual): 0, −4, −2, 2, 4 = 2zₜ₋₁, the old c₂ minus the new one, (2 − 0)zₜ₋₁. (8) Scores (average squared distance from y₀): the old regression says the new rule gives (0 + 49 + 9 + 4 + 16)/5 = 15.6, so don't switch; in world L it gives (0 + 9 + 25 + 0 + 0)/5 = 6.8, the same as before. Old coefficients, wrong verdict. (9) Slide 16: expectations affect aggregate relationships. The Phillips curve πₜ = πᵉₜ + λxₜ + εˢₜ (λ = 2/3, topic 1.2). Regime A, everyone expects 2: four quarters (x, π) = (−3, 0), (0, 3), (0, 1), (3, 4). A fixed-core line, πₜ = π̄ + λxₜ = 2 + (2/3)xₜ. (10) Policy changes: in regime B everyone expects 6, and the dots (−3, 4), (0, 7), (0, 5), (3, 8) sit 4 points higher. At a gap of 3 the old line says 4; inflation is 8. Same slope, new intercept: π̄ was expected inflation in disguise. (11) Slide 17: check for structural breaks. One line for all eight quarters, 4 + (2/3)x: SSE_R = 36. Separate lines: SSE_U = 2 + 2 = 4. Chow F = [(36 − 4)/2]/[4/(8 − 4)] = 16, above the 5% critical value 6.94 (Verbeek ch. 3, p. 75): a break. (12) The fix: put expectations in, πₜ − πᵉₜ = λxₜ + εˢₜ. Subtract expected inflation from each dot: regime A moves down 2, regime B down 6, and both land on one line with slope 2/3. λ = 2/3 survives the change of policy; π̄ did not. (13) Now you can say why a regression from one regime can misjudge a new rule, and guard against it: structural parameters (d₀, λ), expectations written in, and a test for breaks. Next: the history behind the critique.
+</video>
+
+The Lucas critique (narrated, 4:20; illustrative numbers). Also on the [Lecture 1.4 page](lecture/04-lucas.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 5 in brief
+
+::: {.takeaways}
+- **Coefficients move with the rule:** in world L, $a_1 = -d_0\pi_1$ and $c_2 = d_2 - d_0\pi_2$ (Walsh p. 16, slide 16). Rule $\pi_2$ −1 → 0:
+  $c_2$ 2 → 0; $\pi_1$ 0.5 → 0.9: $a_1$ −1 → −1.8. World L's $d$'s do not move.
+- **The Lucas critique** [@lucas1976]: estimated relationships depend on the policy in force, because expectations do, so old coefficients can
+  misjudge a new rule. Old regression on the new rule ($\pi_2 = 0$): misses $2z_{t-1}$ = 0, −4, −2, 2, 4, score 15.6 against the true 6.8.
+- **Phillips curve:** fitted with a fixed core, $\pi_t = \bar\pi + \lambda x_t$, it shifts when policy changes expectations ($\bar\pi$
+  2 → 6, slope 2/3 both times). With expectations explicit, $\pi_t - \pi^e_t = \lambda x_t + \varepsilon^s_t$, both regimes share one line.
+- **Structural break:** Chow test $F = [(\text{SSE}_R - \text{SSE}_U)/K]/[\text{SSE}_U/(n - 2K)]$; eight quarters: $(36 - 4)/2 \div 4/4 = 16 > 6.94$.
+- **The way out:** structural equations from micro-foundations, with parameters of technology and preferences, and expectations explicit;
+  theory, and data from several regimes, say which equation is invariant.
+:::
+
+*Sources for section 5:* @walsh2017 [ch. 1, §1.3.3, pp. 15–17]; @lagoa2025 [slides 16–17]; @lucas1976; @mankiw2013 [ch. 18, p. 527];
+@chugh2015 [ch. 10, pp. 168, 170]; @verbeek2017 [ch. 3, §3.3.3, p. 75]. All tables are illustrative numbers, computed by hand and checked
+with Python; the widget uses simulated data.
+
+*Next: section 6, the history behind the critique (slide 18), and the evidence on anticipated and unanticipated money.*
+:::::
+
+::::: {.step}
+## 6. What history and the data say {#history}
+
+Slide 18 closes the Lucas critique with a piece of history: the Phillips curve that fell apart around 1970 [@lagoa2025, slide 18]. This
+section looks at that episode in the data (6.1) and explains it with the curve of section 5.3 (6.2). It then asks what the critique means for
+the opposite journey, bringing inflation back down: the usual price (6.3), where that price comes from (6.4), whether a believed promise
+can lower it (6.5), and what real disinflations cost (6.6). Last, the evidence on this topic's opening question: does anticipated money move output (6.7 and 6.8), and what does that
+mean for policy (6.9)?
+
+::: {.mcq answer="3" data-kind="Predict"}
+In 1981 US inflation was 9.7%. The Federal Reserve under Paul Volcker cut it to 3.0% by 1985. A typical estimate says
+that each point of inflation removed costs about **5%** of one year's GDP [@mankiw2013, ch. 14, p. 414]. What did each point actually cost?
+
+- About 5%: the estimate came from data, so it holds
+- 0%: the Fed announced it, so people adjusted and nothing was lost
+- About 2.8%: cheaper than the estimate, but far from free
+- About 10%: twice as costly as the estimate
+
+::: {.explain}
+About **2.8%** [@mankiw2013, ch. 14, p. 417]. That is below the typical 5, and below the estimates made before Volcker was
+appointed. The Lucas critique suggests one reason: such estimates assume that people go on expecting last year's inflation, but a policy they believe can change what
+they expect. The cost was not zero either, so expectations did not adjust fully and at once. Sections 6.3–6.6 work out both halves.
+:::
+:::
+
+### 6.1 The curve that fell apart {#stagflation}
+
+Slide 18: "in the late 1960s and early 1970s the traditional positive relationship between output and inflation collapsed in the US"
+[@lagoa2025, slide 18]. Mankiw plots the data with **unemployment** on the horizontal axis. That is the same relationship seen in a mirror: by
+Okun's law high output goes with low unemployment (topic 1.2, [section 3.3](02-money-output.qmd#pc-unemp)), so "positive between output and
+inflation" means "**negative** between unemployment and inflation".
+
+Four years from his figure:
+
+| year | unemployment | inflation |
+|---|---|---|
+| 1961 | 6.7 | 1.1 |
+| 1965 | 4.5 | 1.8 |
+| 1969 | 3.5 | 5.0 |
+| 1975 | 8.5 | 9.5 |
+
+[In %. US annual data; inflation is the growth of the GDP deflator. Read off the plotted points of @mankiw2013 [ch. 14, fig. 14-3, p. 410], so
+accurate to about 0.1.]{.small}
+
+Down the first three rows the 1960s menu works: unemployment falls and inflation rises. The fourth row is not on the menu at all:
+**high unemployment and high inflation together**, called **stagflation** (stagnation plus inflation). @fig-us-phillips shows every year.
+Move the slider to watch the pattern break.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof uspEnd = Inputs.range([1961, 1985], {value: 1969, step: 1, label: "Show years up to"})
+uspPts = usPhillips.filter(d => d.year <= uspEnd)
+uspLow = [1960, 1966, 1970]   // labels placed below the dot, so they do not overlap
+uspF = (x) => x.toFixed(2).replace("-", "−")
+uspR = (a) => { const s = uspPts.filter(d => (a === 60 ? d.year <= 1969 : d.year >= 1970)); return s.length > 2 ? uspF(corr(s.map(d => d.u), s.map(d => d.pi))) : "(needs 3 years)"; }
+md`Correlation of unemployment and inflation: 1960s (blue) **${uspR(60)}** · from 1970 (orange) **${uspEnd >= 1970 ? uspR(70) : "(move the slider)"}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-us-phillips
+//| fig-cap: "US unemployment and inflation (GDP deflator), one dot per year from 1960 to the slider's year; blue: 1960–1969, orange: from 1970. The line joins the years in order. Real data, read off the plotted points of Mankiw (2013), ch. 14, figure 14-3, p. 410 (accurate to about 0.1)."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 360, grid: true, style: {background: "transparent"},
+  x: {label: "unemployment (%) →", domain: [3, 10.5]}, y: {label: "↑ inflation (%)", domain: [0, 10.5]},
+  marks: [
+    Plot.line(uspPts, {x: "u", y: "pi", stroke: "currentColor", strokeOpacity: 0.35}),
+    Plot.dot(uspPts, {x: "u", y: "pi", fill: d => d.year < 1970 ? "#1c7ed6" : "#e8590c", r: 4.5}),
+    Plot.text(uspPts.filter(d => d.year === 1963), {x: "u", y: "pi", text: d => "’63", dx: 11, dy: 10, fill: "currentColor", fontSize: 11}),
+    Plot.text(uspPts.filter(d => d.year !== 1963 && !uspLow.includes(d.year)), {x: "u", y: "pi", text: d => "’" + String(d.year).slice(2), dx: 11, dy: -9, fill: "currentColor", fontSize: 11}),
+    Plot.text(uspPts.filter(d => uspLow.includes(d.year)), {x: "u", y: "pi", text: d => "’" + String(d.year).slice(2), dx: -11, dy: 10, fill: "currentColor", fontSize: 11})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+import {usPhillips, corr, disinflation} from "../../js/helpers.js"
+```
+:::
+
+In the 1960s the correlation is −0.88: a neat downward curve. Over 1970–1981 it is **+0.54**, the opposite sign. (Stop the slider at 1981 to read it.
+From 1982 the picture changes again: inflation is brought down in a deep slump, section 6.3. Those years, with high unemployment and falling inflation, pull the
+correlation from 1970 back to about 0, −0.01 by 1985.) An economist who had
+estimated the curve in 1969 and used it in 1975 would have predicted low inflation at 8.5% unemployment; inflation was 9.5%. Mankiw makes the
+point with two years: in 1972 unemployment was the same as a decade earlier, "while inflation was 3 percentage points higher"
+[@mankiw2013, ch. 14, p. 410].
+
+::: {.mcq answer="2"}
+Compare 1962 (unemployment 5.6, inflation 1.4) with 1972 (unemployment 5.6, inflation 4.3). What does the pair show?
+
+- The economy moved along one Phillips curve
+- The curve itself had moved up: the same unemployment came with about 3 points more inflation
+- Unemployment has no connection with inflation
+
+::: {.explain}
+Moving **along** a curve changes unemployment. Here unemployment is the same and only inflation differs ($4.3 - 1.4 = 2.9$), so the whole
+curve has shifted up. Option 3 goes too far: within the 1960s the link is strong. Section 6.2 says what did the shifting.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.2 Why it fell apart: expectations and oil {#stagflation-model}
+
+Slide 18 gives the reason: "the change in inflation expectations. Oil shocks and higher inflation increased expected inflation. Thus, lower
+output gap could coexist with high inflation" [@lagoa2025, slide 18]. The Phillips curve of section 5.3 (@eq-pc-slide16) reproduces this in four rows:
+
+$$
+\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t
+$$
+
+Take $\lambda = 2/3$ and adaptive expectations, $\pi^e_t = \pi_{t-1}$ (topic 1.2, [section 4.1](02-money-output.qmd#adaptive)), starting
+from 2% inflation. Two boom years ($x = 3$) stand for the late 1960s; two slump years ($x = -3$) for the 1970s, the first with an oil shock ($\varepsilon^s = 3$):
+
+| year | $\pi^e_t$ | $\lambda x_t$ | $\varepsilon^s_t$ | $\pi_t$ |
+|---|---|---|---|---|
+| 1 boom | 2 | 2 | 0 | 4 |
+| 2 boom | 4 | 2 | 0 | 6 |
+| 3 slump, oil | 6 | −2 | 3 | 7 |
+| 4 slump | 7 | −2 | 0 | 5 |
+
+[$\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$, with $\pi^e_t = \pi_{t-1}$. In % points. Illustrative numbers, not US data.]{.small}
+
+Read rows 3 and 4 as slide 18 does:
+
+- **Row 3:** output is 3% **below** natural, and yet inflation is 7, the highest of all. The slump pulls inflation down by 2, but people
+  already expect 6 after two boom years, and oil adds 3: $6 - 2 + 3 = 7$.
+- **Row 4:** the oil shock is over, yet it lives on. It raised inflation to 7, so people now **expect** 7, and inflation is $7 - 2 = 5$ in
+  a slump. That is what the slide means by oil shocks raising expected inflation: a one-off cost shock becomes next year's starting point.
+
+**What the old curve says.** A curve estimated before the boom years, with a fixed core of 2 (section 5.3), predicts $2 + \tfrac{2}{3}x_t$:
+
+| year | $x_t$ | old curve | actual $\pi_t$ | miss |
+|---|---|---|---|---|
+| 1 | 3 | 4 | 4 | 0 |
+| 2 | 3 | 4 | 6 | 2 |
+| 3 | −3 | 0 | 7 | 7 |
+| 4 | −3 | 0 | 5 | 5 |
+
+[Old curve: $2 + \tfrac{2}{3}x_t$. Miss = actual − old curve $= (\pi^e_t - 2) + \varepsilon^s_t$. Illustrative numbers.]{.small}
+
+The miss is exactly what the old curve leaves out: the rise in expected inflation plus the supply shock. In year 3,
+$(6 - 2) + 3 = 7$.
+
+**The sign flips.** Fit one line through the four years. The gaps average 0 and inflation averages $22/4 = 5.5$, so the slope is
+$\sum x_t(\pi_t - 5.5)/\sum x_t^2 = (-4.5 + 1.5 - 4.5 + 1.5)/36 = -6/36 \approx -0.17$. A regression finds a **negative** link between output
+and inflation, although the true $\lambda$ was $+2/3$ in every single year. The structure did not change; expectations moved and
+the regression mistook that for the slope.
+
+::: {.numq answer="5" tol="0.01"}
+Year 5: the slump goes on ($x_5 = -3$, $\lambda = 2/3$), expectations are adaptive ($\pi_4 = 5$), and a **second** oil shock adds
+$\varepsilon^s_5 = 2$. What is inflation $\pi_5$, in %?
+
+::: {.explain}
+$\pi_5 = \pi^e_5 + \lambda x_5 + \varepsilon^s_5 = 5 - 2 + 2 =$ **5**. The new shock cancels the slump, so inflation does not fall at all. (A
+common slip: 2, starting from the old core of 2 instead of last year's 5. Or 3, leaving out the oil shock.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.3 The price of coming down: the sacrifice ratio {#sacrifice}
+
+The 1980s "began with high inflation and high expectations of inflation" [@mankiw2013, ch. 14, p. 411]. Section 6.2 shows why that is hard to undo: with adaptive expectations
+inflation falls only while output is below natural. How much output does it take?
+
+::: {.callout-note}
+## Basics: the sacrifice ratio
+
+**Disinflation** is a fall in the inflation rate (prices still rise, but more slowly; topic 1.1, [section 2](01-money-inflation.qmd#measuring)).
+The **sacrifice ratio** is its price tag: "the percentage of a year's real GDP that must be forgone to reduce inflation by 1 percentage
+point" [@mankiw2013, ch. 14, p. 414].
+
+$$
+\begin{aligned}
+&\text{sacrifice ratio} \\[2pt]
+&\quad = \frac{\text{output lost}}{\text{fall in inflation}}
+\end{aligned}
+$$ {#eq-sacrifice}
+
+- **Output lost:** add up, year by year, how far output is below natural, in % of a year's GDP. Two years at 4% below natural is a loss of 8.
+- **Fall in inflation:** first rate minus last rate, in percentage points.
+
+Tiny example (illustrative): output is 4% below natural for two years and inflation falls from 6% to 4%. Ratio: $8/2 = 4$. Each
+point of inflation cost 4% of a year's GDP.
+
+Estimates vary a lot; a typical one is about **5** [@mankiw2013, ch. 14, p. 414].
+:::
+
+**The Volcker disinflation.** With Paul Volcker as chairman, the Fed pursued tight monetary policy. Inflation fell from 9.7% in 1981 to 3.0% in 1985.
+Mankiw adds up the cost from unemployment, taking a natural rate of 6% [@mankiw2013, ch. 14, table 14-1, p. 416]:
+
+| year | $u$ | $u - u^n$ | output lost |
+|---|---|---|---|
+| 1982 | 9.5 | 3.5 | 7.0 |
+| 1983 | 9.5 | 3.5 | 7.0 |
+| 1984 | 7.4 | 1.4 | 2.8 |
+| 1985 | 7.1 | 1.1 | 2.2 |
+| **sum** | | **9.5** | **19.0** |
+
+[In %. $u - u^n$: cyclical unemployment, with $u^n = 6$. Output lost $= 2(u - u^n)$: Okun's law, 1 point of unemployment is 2 points of
+GDP. Real data, @mankiw2013 [ch. 14, pp. 416–417]; the yearly output column is our arithmetic, the total is his.
+His text gives 9.7 for 1981; the dot in his figure (6.1) reads about 9.4.]{.small}
+
+Inflation fell by $9.7 - 3.0 = 6.7$ points, so
+
+$$
+\text{sacrifice ratio} = \frac{19.0}{6.7} \approx 2.8
+$$
+
+Compare with the typical estimate of 5. At 5 the same 6.7 points would have cost $5 \times 6.7 = 33.5\%$ of a year's GDP; the actual bill was
+19%. The estimates made before his appointment were higher too: "Volcker reduced inflation at a smaller cost than many economists had predicted" [@mankiw2013, ch. 14, p. 417]. It was still a
+heavy one: in 1982 unemployment reached its highest level since the Great Depression.
+
+::: {.numq answer="2.5" tol="0.01"}
+A country (illustrative) brings inflation from 9% down to 5%. Unemployment is above its natural rate by 2, 2 and 1 points in the three years
+it takes. Using Okun's law (1 point of unemployment = 2 points of GDP), what is the sacrifice ratio?
+
+::: {.explain}
+Cyclical unemployment: $2 + 2 + 1 = 5$. Output lost: $2 \times 5 = 10$. Fall in inflation: $9 - 5 = 4$. Ratio: $10/4 =$ **2.5**. (A common
+slip: 1.25, using unemployment without Okun's 2. Or 2, dividing by the final rate 5 instead of the fall, 4.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.4 Where the price comes from {#sacrifice-model}
+
+The ratio is not a law of nature. Our Phillips curve shows what is inside it. Take adaptive expectations, no supply shocks, and solve for the
+gap that a given change in inflation needs:
+
+$$
+\begin{aligned}
+\pi_t &= \pi_{t-1} + \lambda x_t\\
+\pi_t - \pi_{t-1} &= \lambda x_t\\
+x_t &= \frac{\pi_t - \pi_{t-1}}{\lambda}
+\end{aligned}
+$$ {#eq-gap-needed}
+
+Line by line: the curve with $\pi^e_t = \pi_{t-1}$; move last year's inflation to the left; divide by $\lambda$. To lower inflation by 1 point,
+output must be $1/\lambda$ percent below natural for a year. So with adaptive expectations
+
+$$
+\text{sacrifice ratio} = \frac{1}{\lambda}
+$$ {#eq-sr-adaptive}
+
+**With numbers** ($\lambda = 2/3$, so $1/\lambda = 1.5$). Inflation has to go from 8 to 2, a fall of 6. Two ways of doing it:
+
+| plan | $x_t$, year by year | total lost |
+|---|---|---|
+| in one year | −9 | 9 |
+| over three years | −3, −3, −3 | 9 |
+
+[$x_t = (\pi_t - \pi_{t-1})/\lambda$. One year: $-6/(2/3) = -9$. Three years, 8 → 6 → 4 → 2: $-2/(2/3) = -3$ each. Illustrative numbers.]{.small}
+
+The three-year plan is the disinflation of topic 1.2 ([section 4.1](02-money-output.qmd#adaptive)). Fast or slow, the bill is 9, and the ratio
+is $9/6 = 1.5$. Mankiw's version: with a ratio of 5, cutting inflation by 4 points costs 20% of a year's GDP, whether as 10% for two years ("cold
+turkey"), 5% for four, or 2% for ten [@mankiw2013, ch. 14, p. 414].
+
+**Why $1/\lambda$ and not $\lambda$?** A small $\lambda$ means a flat curve: prices react little to a slump, so it takes a big slump to move
+them. Sticky prices make disinflation expensive.
+
+::: {.numq answer="0.2" tol="0.005"}
+If expectations were adaptive, what slope $\lambda$ would the typical estimate, a sacrifice ratio of 5, correspond to?
+
+::: {.explain}
+$1/\lambda = 5$, so $\lambda = 1/5 =$ **0.2**: a slump of 1% of GDP lowers inflation by only 0.2 points a year. It is much flatter than our
+illustrative 2/3, which is why our example's ratio, 1.5, is lower than real estimates. (A common slip: 5, reading the ratio as the slope.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.5 Painless disinflation? Credibility {#credibility}
+
+Now the Lucas critique bites. The formula $1/\lambda$ used $\pi^e_t = \pi_{t-1}$, which says people keep expecting last year's inflation
+**whatever the central bank announces**. With rational expectations (section 2.1) they would use the announcement, if they believe it. Mankiw's
+two requirements for a **painless disinflation** [@mankiw2013, ch. 14, pp. 415–416]:
+
+1. the plan is announced **before** wages and prices are set;
+2. people **believe** it. A policy that people believe will be carried out is called **credible**.
+
+**A dial for belief.** Let $c$ be the credibility of the plan, between 0 and 1. People's expected inflation is a mix of the announced rate
+$\pi^a_t$ and last year's rate:
+
+$$
+\pi^e_t = c\,\pi^a_t + (1 - c)\,\pi_{t-1}
+$$ {#eq-credibility}
+
+At $c = 0$ nobody believes the bank (adaptive expectations); at $c = 1$ everybody does. This dial is our own simplification, to connect the two cases Mankiw describes. Suppose the bank delivers what it
+announced, $\pi_t = \pi^a_t$, and there are no shocks. Put @eq-credibility into the Phillips curve:
+
+$$
+\begin{aligned}
+\lambda x_t &= \pi_t - \pi^e_t\\
+&= \pi_t - c\,\pi_t - (1 - c)\,\pi_{t-1}\\
+&= (1 - c)(\pi_t - \pi_{t-1})
+\end{aligned}
+$$
+
+The third line collects $\pi_t - c\pi_t = (1 - c)\pi_t$ and takes $(1 - c)$ out as a common factor. Divide by $\lambda$: the gap is $(1 - c)$
+times the one in @eq-gap-needed, so
+
+$$
+\text{sacrifice ratio} = \frac{1 - c}{\lambda}
+$$ {#eq-sr-credible}
+
+**With numbers:** 8 → 2 in one year, announced in advance, $\lambda = 2/3$:
+
+| $c$ | $\pi^e_t$ | $x_t$ | ratio |
+|---|---|---|---|
+| 0 | 8 | −9 | 1.5 |
+| 0.5 | 5 | −4.5 | 0.75 |
+| 1 | 2 | 0 | 0 |
+
+[$\pi^e_t = c \times 2 + (1 - c) \times 8$; $x_t = (2 - \pi^e_t)/\lambda$; ratio $= -x_t/6$. Illustrative numbers.]{.small}
+
+Row 1 is section 6.4. Row 3 is the painless case: wages and prices are set for 2% inflation, 2% is what comes, and nobody is
+surprised, so output does not move. It is the bakery of section 2.4 in reverse: **anticipated** policy changes prices, not output.
+
+Try it in @fig-disinflation: set how much people believe the bank and how fast it goes.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof disC = Inputs.range([0, 1], {value: 0, step: 0.1, label: "Credibility c"})
+viewof disN = Inputs.range([1, 6], {value: 3, step: 1, label: "Years to get from 8 to 2"})
+disPath = disinflation(disC, disN)
+disF = (x) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace("-", "−")
+md`Gap each year **${disF(disPath.x)}** % · output lost in all **${disF(disPath.loss)}** % of a year's GDP · sacrifice ratio **${disF(disPath.ratio)}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-disinflation
+//| fig-cap: "A disinflation from 8% to 2% in equal yearly steps, with slope λ = 2/3 (illustrative). Blue line: actual inflation, which follows the announced path. Orange dashes: the inflation people expected for that year. Grey bars: the output gap needed each year. The closer expected inflation is to the announced path, the smaller the slump. Move the sliders."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 320, grid: true, style: {background: "transparent"},
+  x: {label: "year →", domain: [-0.5, 6.5], ticks: 7, tickFormat: d => String(d)}, y: {label: "↑ inflation, output gap (%)", domain: [-9.5, 9]},
+  marks: [
+    Plot.rectY(disPath.rows.filter(d => d.t > 0), {x1: d => d.t - 0.25, x2: d => d.t + 0.25, y: "x", fill: "currentColor", fillOpacity: 0.3}),
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.line(disPath.rows, {x: "t", y: "pi", stroke: "#1c7ed6", strokeWidth: 2.5, marker: "circle"}),
+    Plot.ruleY(disPath.rows.filter(d => d.t > 0), {x1: d => d.t - 0.3, x2: d => d.t + 0.3, y: "pe", stroke: "#e8590c", strokeWidth: 3, strokeDasharray: "4,3"}),
+    Plot.dot(disPath.rows.filter(d => d.t > 0), {x: "t", y: "pe", stroke: "#e8590c", r: 5, strokeWidth: 2}),
+    Plot.text([[0.1, 8.5]], {text: ["actual π"], fill: "#1c7ed6", dx: 28}),
+    Plot.text([[6.3, -8.8]], {text: ["bars: gap x"], fill: "currentColor", textAnchor: "end"}),
+    Plot.text([[6.3, 8.3]], {text: ["○ expected πᵉ"], fill: "#e8590c", textAnchor: "end"})
+  ]
+})
+```
+:::
+
+Two things to see. With $c = 0$, change the number of years: the yearly slump changes but the total stays 9. Then raise $c$: the
+total shrinks at every speed.
+
+**What this has to do with Lucas.** The ratio $(1 - c)/\lambda$ mixes a structural parameter ($\lambda$) with one that depends on policy ($c$). Traditional
+estimates of the ratio assume adaptive expectations, which is $c = 0$. Use one to judge a new policy that people believe, and you leave out the change in
+$c$. That is why advocates of rational expectations say these estimates "are unreliable because they are subject to the Lucas critique"
+[@mankiw2013, ch. 18, p. 527].
+
+::: {.numq answer="0.9" tol="0.005"}
+With $\lambda = 2/3$, a disinflation plan is believed with credibility $c = 0.4$. What is its sacrifice ratio?
+
+::: {.explain}
+$(1 - c)/\lambda = 0.6/(2/3) = 0.6 \times 1.5 =$ **0.9**. (Common slips: 0.6, using $c$ instead of $1 - c$; 0.4, multiplying by $\lambda$ instead of dividing.)
+:::
+:::
+
+:::::
+
+::::: {.step}
+### 6.6 Real disinflations {#real-disinflations}
+
+The model gives two extremes: the full bill $1/\lambda$ if nobody believes the plan, nothing if everybody does. What happened in real disinflations? In between.
+
+- **Volcker:** 2.8, below the typical 5. One explanation is that the Fed's tough stand was credible enough to move expectations directly, though
+  not enough "to make the disinflation painless" [@mankiw2013, ch. 14, p. 417].
+- **Four hyperinflations** after the First World War (Austria, Germany, Hungary, Poland). A hyperinflation is often defined as inflation above 50%
+  **per month** [@mankiw2013, ch. 5, p. 121]. Sargent found that these four ended abruptly, at an output cost per point much smaller than the estimates for the US. His
+  reading: a credible change in monetary **and** fiscal policy ended them. Others have questioned both the finding and its lesson for moderate
+  inflations [@walsh2017, ch. 1, p. 30].
+- **65 disinflations** studied by Ball, in OECD countries (a group of mostly rich market economies): an average ratio of 0.77 in annual data, but 2.3 for the United States
+  [@walsh2017, ch. 1, pp. 30–31]. In almost all cases output fell for a while. Fast disinflations usually cost less than slow ones, and
+  countries with more flexible wages paid less [@mankiw2013, ch. 14, p. 417].
+
+The finding about speed contradicts section 6.4, where fast and slow cost the same: a sign that expectations are not purely adaptive. A caution from
+Walsh: such averages pool episodes in which the policy was expected or believed to very different degrees, so they "may yield little information
+about the costs of ending any specific inflation" [@walsh2017, ch. 1, p. 31]. That is the Lucas critique once more.
+
+::: {.callout-warning}
+## Common mistake: "with rational expectations, an announcement is enough"
+
+An announcement works only if it is **believed**. If the bank announces 2% and people expect 8% ($c = 0$), carrying out the plan costs the full 9.
+Rational people also have good reason to doubt a bank that has broken promises before. Credibility has to be earned, for instance through a
+clear change of regime, and rational expectations by themselves do not supply it.
+:::
+:::::
+
+::::: {.step}
+### 6.7 Does anticipated money move output? Barro's test {#barro-test}
+
+Back to slide 14's question: "is it anticipated or unanticipated monetary policy that affects output?" [@lagoa2025, slide 14]. Section 4 showed that
+regressing output on money cannot answer it. Robert Barro's idea was to split money **first**, and then let both parts compete [@walsh2017,
+ch. 1, p. 14]:
+
+1. **Step 1, forecast money.** Regress money on what people knew last quarter. The fitted value is the anticipated part $A_t$ and the
+   residual is the surprise $v_t = m_t - A_t$.
+2. **Step 2, explain output with both parts:**
+
+$$
+\begin{aligned}
+y_t - y_0 &= \beta_A A_t + \beta_v v_t \\
+&\quad + u_t
+\end{aligned}
+$$ {#eq-barro}
+
+$\beta_A$ is the effect on output of one more unit of **anticipated** money, $\beta_v$ that of one unit of **surprise** money. Lucas's view is the
+hypothesis $\beta_A = 0$, with $\beta_v > 0$; topic 1.3's t-test can check it ([section 5.3](03-granger.qmd#t-test)).
+
+**With numbers.** Step 1 is done; these are the four quarters of section 4.6. Two countries have the same money but different output ($u_t = 0$):
+
+| $t$ | $A_t$ | $v_t$ | country 1 | country 2 |
+|---|---|---|---|---|
+| 1 | 1 | 1 | 2 | 3 |
+| 2 | 1 | −1 | −2 | −1 |
+| 3 | −1 | 1 | 2 | 1 |
+| 4 | −1 | −1 | −2 | −3 |
+
+[Last two columns: $y_t - y_0$. Illustrative numbers.]{.small}
+
+$A$ and $v$ are unrelated here ($\sum A_t v_t = 1 - 1 - 1 + 1 = 0$), so each coefficient can be computed on its own, as a one-regressor
+slope: the sum of products over the sum of squares (topic 1.1, [section 9.2](01-money-inflation.qmd#slope-formula)). Both sums of squares are 4.
+
+- **Country 1.** $\beta_A = (2 - 2 - 2 + 2)/4 = 0$ and $\beta_v = (2 + 2 + 2 + 2)/4 = 2$. Only surprises matter.
+- **Country 2.** $\beta_A = (3 - 1 - 1 + 3)/4 = 1$ and $\beta_v = (3 + 1 + 1 + 3)/4 = 2$. Anticipated money matters too, half as much as a surprise.
+
+Regress output on total money $m_t$ alone, as in the exam question, and the slope is positive in both countries: $8/8 = 1$ in country 1 and
+$12/8 = 1.5$ in country 2. Only the split tells them apart.
+
+::: {.numq answer="2" tol="0.01"}
+Country 3 has the same $A_t$ and $v_t$, and output $y_t - y_0 = 4, 0, 0, -4$. What is $\beta_A$?
+
+::: {.explain}
+$\sum A_t(y_t - y_0) = 1 \times 4 + 1 \times 0 + (-1) \times 0 + (-1) \times (-4) = 8$, divided by $\sum A_t^2 = 4$: **2**. $\beta_v$ is also
+$8/4 = 2$: here all money works alike, expected or not. (A common slip: 0, adding $4 + 0 + 0 - 4$ without multiplying by $A_t$.)
+:::
+:::
+
+**The weak spot is step 1.** The split is only as good as our guess of what people knew. Walsh: "it is critically important to specify
+correctly the information set on which agents base their expectations" [@walsh2017, ch. 5, p. 198]. If people knew more than the regression does, part of what it calls a surprise was in fact
+anticipated. And section 4's warning still holds: worlds K and L gave the same output in every quarter, so no way of splitting that money could tell
+those two apart. Barro's test needs extra assumptions about what does **not** affect output directly.
+:::::
+
+::::: {.step}
+### 6.8 What the studies found {#evidence-studies}
+
+| study | finding |
+|---|---|
+| Barro 1977, 1978 | only the unanticipated part moves output |
+| Mishkin 1982 | anticipated money matters too |
+| Cover 1992 | negative surprises matter; positive ones hardly |
+
+[All from @walsh2017 [ch. 1, p. 14; ch. 5, p. 199]. Papers: @barro1977, @barro1978, @mishkin1982, @cover1992. Walsh also notes a critical comment on
+Barro by Small (1979).]{.small}
+
+**Reading the table.** Barro's first results supported Lucas. Later work, Mishkin's in particular, "showed that both anticipated and
+unanticipated money appear to influence real economic activity" [@walsh2017, ch. 5, p. 199]. In the language of section 6.7, the data look more like country 2
+than country 1. Cover split the surprises once more, into positive and negative ones: money
+shocks below what was expected had significant effects on output, while the effect of positive shocks was "usually small and statistically
+insignificant" [@walsh2017, ch. 1, p. 14].
+
+::: {.mcq answer="1"}
+Suppose Cover's result holds. A central bank surprises everyone with 2% **less** money one year and 2% **more** the next. What do you expect
+for output?
+
+- A fall in the first year, and little change in the second
+- A fall and then an equal rise, so no change overall
+- No change in either year: the surprises average to zero
+
+::: {.explain}
+Negative surprises have significant effects and positive ones small, insignificant ones, so the fall is not matched by a rise. Options 2 and 3
+assume that the two directions are symmetric, as every straight-line equation in this topic did.
+:::
+:::
+
+:::::
+
+::::: {.step}
+### 6.9 What it means for policy {#policy-matters}
+
+If only surprises moved output, then systematic policy, being predictable, could not stabilise it at all. This is the **policy
+irrelevance hypothesis** of @sargentwallace1975. Two central banks with different rules but the same surprises would have the same output, as banks A
+and B did in section 2.5. Since anticipated money does affect output, the hypothesis "does not hold": "the choice of policy rule is not
+irrelevant for the behavior of real economic activity" [@walsh2017, ch. 5, p. 200].
+
+**Why would anticipated money matter?** Because knowing is not the same as being able to act. If many prices and wages are fixed for a while (topic 1.2,
+[section 2.3](02-money-output.qmd#sticky)), people can see the money coming and still be unable to adjust at once. Lucas's misperceptions
+model is "no longer viewed as providing an adequate explanation" of money's short-run effects [@walsh2017, ch. 5, p. 200]. The New Keynesian
+model of Part 2 builds on sticky prices instead, and keeps Lucas's lesson: expectations are inside the model.
+
+So two claims with the name Lucas on them have fared differently:
+
+| claim | verdict |
+|---|---|
+| only surprises move output | rejected by later evidence |
+| estimated relations shift when policy changes | accepted; shaped modern macro |
+
+::: {.mcq answer="2"}
+Mishkin finds that anticipated money affects output. A colleague concludes: "So the Lucas critique was wrong." What is the best reply?
+
+- Agreed: if anticipated money matters, expectations don't
+- The critique is about coefficients shifting when policy changes; that can be true even if anticipated money moves output
+- Mishkin must have made a mistake, since anticipated policy is always neutral
+
+::: {.explain}
+Two different claims. "Only surprises matter" is about how the economy works; the critique is about using old coefficients to judge a new policy. The
+Phillips curve of 6.1–6.2 shifted with expected inflation whether or not anticipated money is neutral. Option 1 confuses the two; option 3
+puts the theory above the evidence.
+:::
+:::
+
+@fig-t14-history walks through sections 6.1–6.9 step by step.
+
+::: {#fig-t14-history}
+<video controls playsinline preload="metadata" poster="../../media/t14-history-poster.jpg" src="../../media/t14-history.mp4">
+Your browser cannot play this video. Narrated clip (4:09). Transcript, step by step: (1) Puzzle: US inflation was 9.7% in 1981 and 3.0% in 1985, a fall of 6.7 points, brought about by Paul Volcker's Fed. A typical estimate says each point costs 5% of a year's GDP: 5 × 6.7 = 33.5%. What was the real bill, and why could the estimate be so far off? (2) US data, one dot per year (read off Mankiw fig. 14-3, p. 410), unemployment across, inflation up: from 1961 (6.7, 1.1) to 1969 (3.5, 5.0) unemployment falls and inflation rises. It looks like a menu. (3) The seventies: by 1975 unemployment is 8.5% and inflation 9.5%, both high: stagflation. No point on the old curve looks like it. (4) The Phillips curve πₜ = πᵉₜ + λxₜ + εˢₜ, illustrative, λ = 2/3, people expect last year's inflation. Boom: 2 + 2 = 4. Next year people expect 4: 4 + 2 = 6. (5) Pause and predict: a slump takes away 2, an oil shock adds 3, people expect 6. What is inflation? (6) 6 − 2 + 3 = 7, high inflation in a slump (slide 18). Next year, no new shock: 7 − 2 = 5. A curve with its core fixed at 2 would have said 2 + (2/3)(−3) = 0 in both years. (7) Volcker's bill (Mankiw table 14-1, p. 416): unemployment above its natural rate of 6% by 3.5, 3.5, 1.4 and 1.1 in 1982–1985, together 9.5. Okun's law, 1 point of unemployment = 2% of GDP: 2 × 9.5 = 19.0% of a year's output. (8) Inflation fell by 9.7 − 3.0 = 6.7. Sacrifice ratio: 19.0/6.7 ≈ 2.8, below the typical 5. (9) Where a ratio comes from (illustrative, inflation from 8 to 2, λ = 2/3): the gap is xₜ = (πₜ − πᵉₜ)/λ. If people expect last year's 8: −6 ÷ 2/3 = −9, ratio 9/6 = 1.5. (10) If people half believe the announced 2, they expect 5: gap −4.5, ratio 0.75. If everyone believes it: gap 0, ratio 0. An estimate that assumes people expect last year's inflation cannot judge a plan they believe: the Lucas critique again. (11) Barro's test: split money into the anticipated part Aₜ and the surprise vₜ. Illustrative: A = 1, 1, −1, −1 and v = 1, −1, 1, −1. In country 1 output is y − y₀ = 2v (2, −2, 2, −2): A has no effect. In country 2 it is A + 2v (3, −1, 1, −3): A matters too. (12) Barro (1977, 1978) found country 1: only surprises matter. Mishkin (1982) found that anticipated money matters too, like country 2. Cover (1992) found that negative surprises matter and positive ones hardly do. So the policy rule matters for output. (13) Now you can explain why the old Phillips curve collapsed, how belief can make a disinflation cheaper, and what the evidence says about anticipated money. Next: vector autoregressions.
+</video>
+
+History and evidence (narrated, 4:09; US data from Mankiw where marked, otherwise illustrative numbers). Also on the [Lecture 1.4 page](lecture/04-lucas.qmd).
+:::
+:::::
+
+::::: {.step}
+## Section 6 in brief
+
+::: {.takeaways}
+- **The collapse** (slide 18): US unemployment and inflation had a correlation of −0.88 in the 1960s and +0.54 over 1970–1981. In 1975 both were
+  high (8.5% and 9.5%): stagflation.
+- **Why:** expected inflation rose, helped by oil shocks. In $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$, a slump and high inflation fit together:
+  $6 - 2 + 3 = 7$. A fixed-core curve misses by $(\pi^e_t - 2) + \varepsilon^s_t$.
+- **Sacrifice ratio** = output lost / fall in inflation. Volcker 1981–85: $19.0/6.7 \approx 2.8$, below the typical estimate of 5.
+- **Where it comes from:** $1/\lambda$ with adaptive expectations, whatever the speed; $(1 - c)/\lambda$ with credibility $c$; 0 if fully believed. It depends on policy, so
+  it falls under the Lucas critique.
+- **Barro's test:** split money into $A_t$ and $v_t$, then estimate $y_t - y_0 = \beta_A A_t + \beta_v v_t + u_t$. Barro: $\beta_A = 0$; Mishkin: not zero;
+  Cover: negative surprises matter more.
+- **Verdict:** "only surprises matter" is rejected, so policy rules matter; the Lucas critique stands.
+:::
+
+*Sources for section 6:* @lagoa2025 [slides 14, 18]; @mankiw2013 [ch. 14, pp. 410–417; ch. 18, p. 527]; @walsh2017 [ch. 1, pp. 14, 30–31; ch. 5,
+pp. 198–200]. US figures as marked; all other tables are illustrative numbers, computed by hand and checked with Python.
+
+*Next: section 7, the exam questions on this topic.*
+:::::
+
+::::: {.step}
+## 7. Exam link: the 2018 exam, Question 1 {#exam}
+
+::: {.examlink}
+**2018 exam, Question 1 (2.5 values).** "a) Explain the difference between an anticipated monetary policy and an unanticipated monetary policy. Indicate
+an equation for each type of policy. b) Relate the Lucas critique with the effectiveness of both anticipated monetary policy and unanticipated
+monetary policy. c) Suppose we estimate $y_t = y_0 + d_0 m_t + u_t$, and $m_t$ comes out statistically significant. Does this means that anticipated
+monetary policy affects output? Make a short mathematical proof."
+:::
+
+Write your own answer to each part before opening the solutions.
+
+::: {.callout-tip collapse="true"}
+## Solution to (a) (open after answering)
+
+**Anticipated** policy is the part that people can forecast from what they know: the central bank follows a rule, and people know the
+rule and last quarter's data (slide 14; section 2.2):
+
+$$
+E_{t-1}m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1}
+$$
+
+$m$ is money, $z$ news about the economy, and $\pi_1, \pi_2$ the rule's coefficients (not inflation).
+
+**Unanticipated** policy is what is left, the surprise, which nobody could forecast:
+
+$$
+\begin{aligned}
+v_t &= m_t - E_{t-1}m_t\\
+&= m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}
+\end{aligned}
+$$
+
+Together they make up money: $m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t$. *Example to add:* a central bank that always adds money after bad news is
+anticipated; an extra injection outside the rule is not.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to (b) (open after answering)
+
+1. **The critique.** Estimated relationships depend on the policy in force, because expectations do. When the policy rule changes, people
+   change their expectations and the coefficients change (slides 16–17; section 5).
+2. **Anticipated policy.** People build it into the wages and prices they set. In Lucas's view a higher expected money supply raises $W$ and $P$ together, the real wage $W/P$
+   does not move, and neither do employment and output: anticipated policy is **ineffective** (slide 14; section 2.4).
+3. **Unanticipated policy.** Wages are already set when the surprise comes: $M\uparrow \Rightarrow P\uparrow \Rightarrow W/P\downarrow \Rightarrow
+   L\uparrow \Rightarrow Y\uparrow$. It is **effective**, but it cannot be used systematically: a surprise repeated by habit becomes part of the rule.
+4. **The link.** The effect of money measured under one rule reflects how much of it was expected then. A central bank that tries to exploit the
+   estimated effect makes its money anticipated, and the effect disappears. *Formally:* with $y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t$, a regression on money finds
+   $-d_0\pi_1$ on $m_{t-1}$ and $d_2 - d_0\pi_2$ on $z_{t-1}$: both contain the rule.
+5. **Example.** The Phillips curve of the 1960s collapsed when policy raised expected inflation (slide 18; section 6.1).
+6. **For full credit, a limit.** Later evidence (Mishkin 1982) finds that anticipated money also affects output, as sticky prices would
+   suggest. That rejects the ineffectiveness claim, not the critique (section 6.9).
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to (c) (open after answering)
+
+**No.** *Proof.* Suppose only surprises matter:
+
+$$
+y_t = y_0 + d_0 v_t + u_t
+$$
+
+Since $v_t = m_t - E_{t-1}m_t$,
+
+$$
+\begin{aligned}
+y_t &= y_0 + d_0 (m_t - E_{t-1}m_t) + u_t\\
+&= y_0 + d_0 m_t\\
+&\quad - d_0 E_{t-1}m_t + u_t
+\end{aligned}
+$$
+
+Money appears with the coefficient $d_0 \neq 0$ although anticipated money has no effect in this economy: a rise in $E_{t-1}m_t$ raises $m_t$ by the same
+amount, and the two terms cancel. Now regress $y_t$ on $m_t$ alone. If the anticipated part $A_t$ and the surprise are unrelated, the slope is
+
+$$
+\frac{d_0 V\{v\}}{V\{A\} + V\{v\}} \neq 0
+$$
+
+(section 4.7), so $m_t$ is significant in a large enough sample. It is significant because it **contains** the surprise. Significance therefore cannot separate anticipated from
+unanticipated policy: the two views are observationally equivalent (Sargent; slide 15). $\blacksquare$
+:::
+:::::
+
+::::: {.step}
+### 7.1 The exercise sheet, questions 1 and 2 {#exam-exercises}
+
+::: {.examlink}
+**Exercises 2018, topic 1.** (1) "Assume that output only depends on unpredicted movements in the money supply:
+$y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t$ with $v_t = m_t - \pi_2 z_{t-1}$. Explain why using a regression is difficult to assess whether is
+the unpredicted movement or the predicted movement in money supply that affect output." (2) "Explain the contribution of the Lucas critique for
+the way estimated equations are used to measure monetary policy. In response to that critique, which models have been developed to assess the impact
+of different monetary policy rules."
+:::
+
+In (1) the rule is simpler than ours: $\pi_1 = 0$, so money responds only to last quarter's news.
+
+::: {.numq answer="7" tol="0.01"}
+Warm-up for (1). Take $d_0 = 3$, $d_1 = 1$, $d_2 = 1$ and the rule $m_t = -2z_{t-1} + v_t$ ($\pi_2 = -2$). The economist regresses output on $m_t$, $z_t$ and
+$z_{t-1}$. What coefficient on $z_{t-1}$ does she find?
+
+::: {.explain}
+Substitute $v_t = m_t - \pi_2 z_{t-1}$: the coefficient is $d_2 - d_0\pi_2 = 1 - 3 \times (-2) = 1 + 6 =$ **7**. (Common slips: 1, forgetting that $z_{t-1}$ is
+also inside $v_t$; −5, losing the sign of $\pi_2$.)
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to exercise 1 (open after answering)
+
+The surprise is not in the data; money is. Substitute $v_t = m_t - \pi_2 z_{t-1}$:
+
+$$
+\begin{aligned}
+y_t &= y_0 + d_0(m_t - \pi_2 z_{t-1})\\
+&\quad + d_1 z_t + d_2 z_{t-1} + u_t\\
+&= y_0 + d_0 m_t + d_1 z_t\\
+&\quad + (d_2 - d_0\pi_2) z_{t-1} + u_t
+\end{aligned}
+$$
+
+A regression on $m_t$, $z_t$ and $z_{t-1}$ finds $d_0$ on money. An economy in which **all** money matters, $y_t = y_0 + a_0 m_t + c_1 z_t + c_2 z_{t-1} + u_t$,
+gives a regression of exactly the same form, with the same error. If $a_0 = d_0$, $c_1 = d_1$ and $c_2 = d_2 - d_0\pi_2$ the two cannot be told apart: they are
+observationally equivalent (section 4.2). The coefficient on $m_t$ is the same whether it is the predicted or the unpredicted part that works.
+
+What would help: theory about which variables affect output directly, or data from more than one policy rule. If $\pi_2$ changes, the coefficient on
+$z_{t-1}$ moves in the surprise economy and stays put in the other (section 5.6).
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to exercise 2 (open after answering)
+
+**The contribution.** Before Lucas, estimated equations were used as if their coefficients were fixed: change the policy, keep the coefficients, read
+off the result. Lucas (1976) showed that the coefficients depend on the policy rule, through expectations, so this is unreliable, above all for a
+change of regime (slides 16–17). Example: the old regression of section 5.2 scores a new rule 15.6 when the truth is 6.8. Practical consequences:
+check for structural breaks, and put expectations explicitly in the equation.
+
+**The response.** Models derived from micro-foundations: households that maximise utility and firms that maximise profits, with rational expectations, so that the
+parameters describe preferences and technology and stay put when policy changes [@lagoa2025, slide 17; @chugh2015, ch. 10, p. 170]. For monetary policy the
+standard one is the **New Keynesian model** (Part 2 of this course), which adds sticky prices so that money, or the interest rate, can move output. In such a model you change the
+policy rule, solve again with the expectations that go with the new rule, and compare the outcomes.
+:::
+:::::
+
+::::: {.step}
+## Topic 1.4 in one view
+
+::: {.takeaways}
+- **Two parts of money:** $m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t$, the anticipated part (the rule) and the surprise. In Lucas's view only $v_t$ moves output,
+  because wages and prices are set on expectations.
+- **A rule from a regression:** $\pi_1 = -a_1/a_0$, $\pi_2 = -c_2/a_0$, if the coefficients stay put when the bank acts on them.
+- **Two worlds, one regression:** if only surprises matter, the regression on money looks the same. A significant $m_t$ proves nothing about anticipated policy
+  (exam Q1c).
+- **The Lucas critique:** $-d_0\pi_1$ and $d_2 - d_0\pi_2$ contain the rule, so old coefficients misjudge a new one. Look for breaks, write expectations in, use
+  structural parameters.
+- **History and evidence:** the 1960s Phillips curve collapsed when expected inflation rose; Volcker's disinflation cost 2.8 per point, below the typical 5; anticipated money does
+  matter somewhat (Mishkin), so rules matter, and so does the critique.
+:::
+
+*Sources for section 7:* the 2018 exam, Question 1, and the 2018 exercise sheet, topic 1 (course material, not books); @lagoa2025 [slides 14–18]; @walsh2017 [ch. 1, §1.3.3,
+pp. 14–17]; @chugh2015 [ch. 10, p. 170].
+
+*Next: [topic 1.5](05-var.qmd), vector autoregressions: measuring what a policy surprise does, step by step.*
 
 ## References
 

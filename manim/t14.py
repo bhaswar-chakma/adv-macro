@@ -994,3 +994,632 @@ class Equivalence(Lesson):
         self.until("notice"); self.play(FadeIn(pay[2]), run_time=0.4); self.point(pay[2])
         self.until("Lucas"); self.unpoint(); self.play(FadeIn(pay[3]), run_time=0.4)
         self.hold(0.8)
+
+
+class Lucas(Lesson):
+    """C4 (note §5.1–5.5, lab lesson 4 Watch screen, lecture 1.4 clip 4). Illustrative.
+    World L (d0 2, d1 1, d2 0): a1 = −d0π₁, c2 = d2 − d0π₂. Rule π₂ −1 → 0: c2 2 → 0 (a0 2, a1 −1, c1 1 stay).
+    New rule m = 0.5 m₋₁ + v on the five quarters: m 2, 0, 2, 0, 0 (m₋₁ 2, 2, 0, 2, 0); old regression 2m − m₋₁ + z + 2z₋₁
+    forecasts 0, −7, 3, 2, 4; world L 2v + z = 0, −3, 5, 0, 0; misses 2z₋₁ = 0, −4, −2, 2, 4; scores 15.6 vs 6.8.
+    Phillips (slides 16–17): λ = 2/3, regime A πᵉ 2: (−3, 0), (0, 3), (0, 1), (3, 4); regime B πᵉ 6: (−3, 4), (0, 7), (0, 5),
+    (3, 8). Fixed core 2 + (2/3)x misses B by 4. Chow: one line 4 + (2/3)x, SSE_R 36; SSE_U 2 + 2 = 4; F = 16 > 6.94.
+    π − πᵉ = (2/3)x + ε: one line. Sources: Walsh ch. 1 p. 16; slides 16–17; Verbeek ch. 3 p. 75."""
+    TITLE = "The Lucas critique"
+    REF = "1.4 c4"
+    STEPS = [
+        "Puzzle: can the old regression judge a new rule?",
+        "In world L, two coefficients contain the rule (Walsh p. 16).",
+        "Pause: the new rule has π₂ = 0. What c₂ will the regression find?",
+        "c₂ = 0 − 2 × 0 = 0. World L didn't change; the regression did.",
+        "Five quarters under the new rule: money 2, 0, 2, 0, 0.",
+        "Tempting: forecast with the old coefficients.",
+        "What world L actually does: the misses are 2z₋₁.",
+        "The old regression scores the new rule 15.6; the truth is 6.8.",
+        "Expectations hide in the Phillips curve too (slide 16).",
+        "Regime B: everyone expects 6. The old line misses by 4.",
+        "Check for a structural break: Chow F = 16 > 6.94.",
+        "The fix: put expectations in. π − πᵉ = λx + εˢ, one line.",
+        "Now you can say why old coefficients can misjudge a new rule.",
+    ]
+    SAY = [
+        "In clip two, the regression found ay zero two, ay one minus one, see one one, and see two two, under the rule pie one a "
+        "half, pie two minus one. Now the bank wants a new rule: ignore the news, so pie two is zero. The old regression says "
+        "that's a bad idea. Should the bank believe it?",
+        "Recall world L from clip three, where only surprises matter. Rewritten in money, its coefficients were: ay zero is "
+        "dee zero, ay one is minus dee zero pie one, see one is dee one, and see two is dee two minus dee zero pie two. Two of "
+        "them contain the rule. Walsh: they're functions of the parameters in the policy rule.",
+        "Pause and predict. World L stays the same: dee zero two, dee two zero. The new rule has pie two equal to zero. What see "
+        "two will the regression find? Three seconds.",
+        "See two is zero, minus two times zero: zero. Ay zero, ay one and see one stay where they were. World L didn't change at "
+        "all. Only the rule did, and the regression moved with it. That's the Lucas critique: estimated relationships aren't "
+        "invariant to changes in policy.",
+        "Now run the new rule on the five quarters from before. Same news, same surprises. Money is now a half of last money, "
+        "plus the surprise: two, zero, two, zero, zero. That's bank B from clip one.",
+        "Tempting: feed this money into the old regression. Two m, minus last m, plus z, plus two times last z. Quarter two: "
+        "zero, minus two, minus one, minus four: minus seven. The forecasts are zero, minus seven, three, two, four.",
+        "But world L only cares about surprises and news: two vee plus z. Zero, minus three, five, zero, zero, exactly as under "
+        "the old rule. So the misses are zero, minus four, minus two, two, four: two times last quarter's news. That's the old "
+        "see two minus the new one, times z.",
+        "Score them, as in clip two. The old regression says the new rule averages fifteen point six, much worse than six point "
+        "eight, so don't switch. In world L the new rule scores six point eight, the same as before. Old coefficients, wrong "
+        "verdict.",
+        "Slide sixteen says this is general: expectations affect aggregate relationships. Take the Phillips curve: inflation "
+        "equals expected inflation, plus lambda times the output gap, plus a supply shock. In regime A everyone expects two "
+        "percent. Fit a line with a fixed core, pie bar: two, plus two thirds x.",
+        "Now policy changes. In regime B the bank lets money grow faster, and everyone expects six. The new dots sit four points "
+        "higher. At a gap of three, the old line says four; inflation is eight. The slope didn't change. The intercept did: it "
+        "was expected inflation in disguise.",
+        "Slide seventeen: check for structural breaks. One line for all eight quarters leaves squared errors of thirty six. "
+        "Separate lines for each regime leave four. The Chow test: thirty six minus four, over two, divided by four over four. "
+        "That's sixteen, far above six point nine four. A break.",
+        "The fix: put expectations in explicitly. Subtract expected inflation from each dot. Regime A moves down two, regime B "
+        "down six, and both land on one line, with slope two thirds. Lambda survives the change of policy. Pie bar didn't.",
+        "Now you can say why a regression from one regime can misjudge a new rule, and how to guard against it: structural "
+        "parameters like dee zero and lambda, expectations written in, and a test for breaks. Next: the history behind the "
+        "critique.",
+    ]
+
+    def construct(self):
+        self.begin()
+        # ---- numbers (checked) ----
+        d0, d1, d2 = 2, 1, 0
+        assert (-d0 * 0.5, d2 - d0 * -1, d2 - d0 * 0) == (-1, 2, 0)
+        zs = [0, -2, -1, 1, 2, 0]
+        vs = [None, 1, -1, 2, -1, 0]
+        ms = [2]
+        for t in range(1, 6):
+            ms.append(0.5 * ms[-1] + vs[t])
+        assert ms == [2, 2, 0, 2, 0, 0]
+        fc = [2 * ms[t] - ms[t - 1] + zs[t] + 2 * zs[t - 1] for t in range(1, 6)]
+        ac = [2 * vs[t] + zs[t] for t in range(1, 6)]
+        miss = [f - a for f, a in zip(fc, ac)]
+        assert fc == [0, -7, 3, 2, 4] and ac == [0, -3, 5, 0, 0] and miss == [2 * zs[t - 1] for t in range(1, 6)]
+        assert sum(f * f for f in fc) / 5 == 15.6 and sum(a * a for a in ac) / 5 == 6.8
+        lam = 2 / 3
+        PA = [(-3, 0), (0, 3), (0, 1), (3, 4)]
+        PB = [(-3, 4), (0, 7), (0, 5), (3, 8)]
+        assert all(abs(p - (2 + lam * x)) <= 1 + 1e-9 for x, p in PA) and all(abs(p - (6 + lam * x)) <= 1 + 1e-9 for x, p in PB)
+        sseR = sum((p - (4 + lam * x)) ** 2 for x, p in PA + PB)
+        sseU = sum((p - (2 + lam * x)) ** 2 for x, p in PA) + sum((p - (6 + lam * x)) ** 2 for x, p in PB)
+        assert round(sseR, 9) == 36 and round(sseU, 9) == 4 and round(((sseR - sseU) / 2) / (sseU / 4), 9) == 16
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        old = self.card("from clip 2: the regression, under the rule π₁ = 0.5, π₂ = −1",
+                        M(r"a_0 = 2,\ \ a_1 = -1,\ \ c_1 = 1,\ \ c_2 = 2", size=42, color=ACCENT)).move_to(UP * 1.3)
+        new = M(r"\text{new rule: ignore the news, } \pi_2 = 0", size=40, color=WARM).move_to(DOWN * 0.3)
+        q1 = T("The old regression says: bad idea. Should the bank believe it?", 30).move_to(DOWN * 1.8)
+        self.until("regression"); self.play(FadeIn(old), run_time=0.4)
+        self.until("two", 2); self.point(old[1][1])
+        self.until("new"); self.unpoint(); self.play(FadeIn(new), run_time=0.4); self.point(new)
+        self.until("bad"); self.unpoint(); self.play(FadeIn(q1), run_time=0.4)
+        self.until("believe"); self.point(q1)
+        self.hold()
+
+        # ---- 2. the map ----
+        self.unpoint()
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        wl = M(r"\text{world L: } y_t = y_0 + d_0 v_t + d_1 z_t + d_2 z_{t-1} + u_t", size=38, color=SOFT).move_to(UP * 1.9)
+        MAP = [M("a_0", "=", "d_0", size=48), M("a_1", "=", r"-d_0", r"\pi_1", size=48),
+               M("c_1", "=", "d_1", size=48), M("c_2", "=", "d_2 - d_0", r"\pi_2", size=48)]
+        mp = VGroup(*MAP).arrange(DOWN, buff=0.35, aligned_edge=LEFT).move_to(LEFT * 2.2 + DOWN * 0.6)
+        fn = self.card("Walsh ch. 1, p. 16", T("functions of the parameters\nin the policy rule", 28)).move_to(RIGHT * 3.6 + DOWN * 0.6)
+        self.until("Recall"); self.play(FadeIn(wl), run_time=0.4)
+        for i, cue in enumerate([("Ay", 1), ("Ay", 2), ("See", 1), ("See", 2)]):
+            self.until(*cue); self.play(FadeIn(mp[i]), run_time=0.3); self.point(mp[i])
+        self.until("contain"); self.point(mp[1][3], inputs=(mp[3][3],))
+        self.until("Walsh"); self.play(FadeIn(fn), run_time=0.4)
+        self.until("functions"); self.point(fn, inputs=(mp[1][3], mp[3][3]))
+        self.hold()
+
+        # ---- 3. pause ----
+        self.unpoint()
+        self.play(*self.step(3), FadeOut(fn), FadeOut(wl), run_time=0.4)
+        self.play(mp.animate.scale(0.8).move_to(LEFT * 4.6 + DOWN * 0.3), run_time=0.5)
+        ct = Table([[r"\text{rule}", "a_0", "a_1", "c_1", "c_2"],
+                    [r"\pi_2 = -1\ \text{(old)}", "2", "-1", "1", "2"],
+                    [r"\pi_2 = 0\ \text{(new)}", "", "", "", ""]],
+                   widths=[3.6, 1.2, 1.2, 1.2, 1.2], row_h=0.85, size=42, head_size=34)
+        ct.shift(UP * (1.2 - ct.cells[0][0].get_y()) + RIGHT * (2.0 - ct.get_x()))
+        vals = M(r"d_0 = 2,\ d_1 = 1,\ d_2 = 0", size=36, color=SOFT).move_to(np.array([2.0, -1.6, 0]))
+        ask = M("?", size=48, color=WARM).move_to(ct.cells[2][4].get_center())
+        self.play(FadeIn(ct), run_time=0.4)
+        self.until("same"); self.play(FadeIn(vals), run_time=0.3); self.point(vals)
+        self.until("new"); self.point(ct.cells[2][0])
+        self.until("What"); self.unpoint(); self.play(FadeIn(ask), run_time=0.3); self.point(ask, inputs=(mp[3],))
+        self.hold(-0.3)
+        self.unpoint()
+        self.countdown(3)
+
+        # ---- 4. answer ----
+        self.play(*self.step(4), FadeOut(ask), run_time=0.4)
+        c2n = ct.make(2, 4, "0", color=WARM)
+        work = M(r"c_2 = 0 - 2 \times 0 = 0", size=40, color=WARM).move_to(np.array([2.0, -2.5, 0]))
+        self.until("See"); self.play(FadeIn(c2n), Write(work), run_time=0.6); ct.put(2, 4, c2n); self.add(c2n)
+        self.point(c2n, inputs=(mp[3], vals))
+        self.until("stay")
+        rest = [ct.make(2, c, s, color=INK) for c, s in ((1, "2"), (2, "-1"), (3, "1"))]
+        self.play(*[FadeIn(r) for r in rest], run_time=0.4)
+        for c, r in zip((1, 2, 3), rest):
+            ct.put(2, c, r); self.add(r)
+        self.point(VGroup(*rest), inputs=(ct.row(1),))
+        self.until("change"); self.point(vals)
+        self.until("rule", 1); self.point(VGroup(ct.cells[1][4], ct.cells[2][4]))
+        crit = T("Lucas critique: estimated relationships aren't invariant to policy", 28, ACCENT).move_to(DOWN * 3.15)
+        self.until("Lucas"); self.unpoint(); self.play(FadeIn(crit), run_time=0.4)
+        self.hold()
+
+        # ---- 5. five quarters under the new rule ----
+        self.play(*self.step(5), *self.clear_but(), run_time=0.4)
+        hdr = [["t", "m_{t-1}", "m_t", "z_{t-1}", "z_t", "v_t", r"\text{forecast}", r"\text{actual}", r"\text{miss}"]]
+        body = [[str(t), fmt(ms[t - 1]), "", fmt(zs[t - 1]), fmt(zs[t]), fmt(vs[t]), "", "", ""] for t in range(1, 6)]
+        qt = Table(hdr + body, widths=[0.6, 1.2, 1.0, 1.2, 1.0, 1.0, 1.8, 1.6, 1.3], row_h=0.6, size=34, head_size=28)
+        qt.shift(UP * (1.75 - qt.cells[0][0].get_y()) + RIGHT * (0 - qt.get_x()))
+        nr = self.card("the new rule", M(r"m_t = 0.5\, m_{t-1} + v_t", size=36)).move_to(np.array([-3.6, -2.4, 0]))
+        self.until("five"); self.play(FadeIn(qt), run_time=0.5)
+        self.until("news"); self.point(VGroup(qt.column(3, range(1, 6)), qt.column(4, range(1, 6))))
+        self.until("surprises"); self.point(qt.column(5, range(1, 6)))
+        self.until("Money"); self.unpoint(); self.play(FadeIn(nr), run_time=0.4); self.point(nr[1][1])
+        mcells = []
+        for r in range(1, 6):
+            c = qt.make(r, 2, fmt(ms[r]), color=ACCENT); mcells.append(c)
+        self.until("two", 1); self.play(*[FadeIn(c) for c in mcells], run_time=0.5)
+        for r, c in enumerate(mcells, start=1):
+            qt.put(r, 2, c); self.add(c)
+        self.point(qt.column(2, range(1, 6)), inputs=(qt.column(1, range(1, 6)), qt.column(5, range(1, 6))))
+        bb = T("= bank B, clip 1", 24, SOFT).next_to(nr, RIGHT, buff=0.5)
+        self.until("bank"); self.play(FadeIn(bb), run_time=0.3)
+        self.hold()
+
+        # ---- 6. wrong answer first: old coefficients ----
+        self.unpoint()
+        self.play(*self.step(6), FadeOut(nr), FadeOut(bb), run_time=0.4)
+        fo = self.card("the old regression", M(r"2m_t - m_{t-1} + z_t + 2z_{t-1}", size=36, color=BAD)).move_to(np.array([-3.0, -2.4, 0]))
+        self.until("Tempting"); self.play(FadeIn(fo), run_time=0.4)
+        self.until("Two"); self.point(fo[1][1])
+        q2 = M(r"t = 2:\ \ 0 - 2 - 1 - 4 = -7", size=34, color=BAD).move_to(np.array([3.4, -2.4, 0]))
+        self.until("Quarter"); self.play(FadeIn(q2), run_time=0.4); self.point(q2, inputs=(qt.row(2),))
+        fcells = [qt.make(r, 6, fmt(fc[r - 1]), color=BAD) for r in range(1, 6)]
+        self.until("forecasts"); self.play(*[FadeIn(c) for c in fcells], run_time=0.5)
+        for r, c in enumerate(fcells, start=1):
+            qt.put(r, 6, c); self.add(c)
+        self.point(qt.column(6, range(1, 6)))
+        self.hold()
+
+        # ---- 7. what world L does ----
+        self.unpoint()
+        self.play(*self.step(7), FadeOut(q2), run_time=0.4)
+        al = self.card("world L", M(r"2v_t + z_t", size=36, color=OK)).move_to(np.array([1.0, -2.4, 0]))
+        self.until("But"); self.play(FadeIn(al), run_time=0.4); self.point(al[1][1])
+        acells = [qt.make(r, 7, fmt(ac[r - 1]), color=OK) for r in range(1, 6)]
+        self.until("Zero"); self.play(*[FadeIn(c) for c in acells], run_time=0.5)
+        for r, c in enumerate(acells, start=1):
+            qt.put(r, 7, c); self.add(c)
+        self.point(qt.column(7, range(1, 6)), inputs=(qt.column(5, range(1, 6)), qt.column(4, range(1, 6))))
+        mcl = [qt.make(r, 8, fmt(miss[r - 1]), color=WARM) for r in range(1, 6)]
+        self.until("misses"); self.play(*[FadeIn(c) for c in mcl], run_time=0.5)
+        for r, c in enumerate(mcl, start=1):
+            qt.put(r, 8, c); self.add(c)
+        self.point(qt.column(8, range(1, 6)), inputs=(qt.column(6, range(1, 6)), qt.column(7, range(1, 6))))
+        why = M(r"\text{miss} = (2 - 0)\, z_{t-1}", size=36, color=WARM).move_to(np.array([4.6, -2.4, 0]))
+        self.until("times", 1); self.play(FadeIn(why), run_time=0.4); self.point(why, inputs=(qt.column(3, range(1, 6)),))
+        self.hold()
+
+        # ---- 8. scores ----
+        self.unpoint()
+        self.play(*self.step(8), FadeOut(fo), FadeOut(al), FadeOut(why), run_time=0.4)
+        s1 = M(r"\text{forecast: } (0 + 49 + 9 + 4 + 16)/5 = 15.6", size=36, color=BAD).move_to(np.array([0, -2.2, 0]))
+        s2 = M(r"\text{world L: } (0 + 9 + 25 + 0 + 0)/5 = 6.8", size=36, color=OK).move_to(np.array([0, -2.95, 0]))
+        self.until("fifteen"); self.play(FadeIn(s1), run_time=0.4); self.point(s1, inputs=(qt.column(6, range(1, 6)),))
+        self.until("world"); self.play(FadeIn(s2), run_time=0.4); self.point(s2, inputs=(qt.column(7, range(1, 6)),))
+        self.until("wrong"); self.point(VGroup(s1, s2))
+        self.hold()
+
+        # ---- 9. Phillips curve, regime A ----
+        self.unpoint()
+        self.play(*self.step(9), *self.clear_but(), run_time=0.4)
+        ax = Axes(x_range=[-4, 4, 1], y_range=[-3, 9, 1], x_length=6.0, y_length=4.7, tips=False,
+                  x_axis_config={"color": SOFT, "stroke_width": 2, "include_numbers": True, "font_size": 24,
+                                 "numbers_to_include": [-3, 0, 3], "decimal_number_config": {"num_decimal_places": 0, "color": SOFT}},
+                  y_axis_config={"color": SOFT, "stroke_width": 2}).move_to(LEFT * 3.2 + DOWN * 0.75)
+        ylab = VGroup(*[MathTex(str(v).replace("-", "-"), font_size=24, color=SOFT).move_to(ax.c2p(-4, v) + LEFT * 0.35)
+                        for v in (-2, 0, 2, 4, 6, 8)])
+        xl = T("output gap x", 20, SOFT).next_to(ax, DOWN, buff=0.15).shift(RIGHT * 2.0)
+        yl = T("π (%)", 20, SOFT).next_to(ax.c2p(-4, 9), UP, buff=0.1)
+        pc = M(r"\pi_t", "=", r"\pi^e_t", "+", r"\lambda x_t", "+", r"\varepsilon^s_t", size=44).move_to(np.array([3.6, 1.5, 0]))
+        pcs = T("slide 16 (topic 1.2), λ = 2/3", 22, SOFT).next_to(pc, DOWN, buff=0.2)
+        dA = VGroup(*[Dot(ax.c2p(x, p), color=ACCENT, radius=0.09) for x, p in PA])
+        tA = T("regime A: πᵉ = 2", 26, ACCENT).move_to(np.array([3.6, 0.1, 0]))
+        lA = Line(ax.c2p(-4, 2 - 4 * lam), ax.c2p(4, 2 + 4 * lam), color=ACCENT, stroke_width=4)
+        core = M(r"\text{fixed core: } \pi_t = \bar\pi + \lambda x_t = 2 + \tfrac{2}{3}x_t", size=34, color=ACCENT).move_to(np.array([3.4, -1.1, 0]))
+        illu = T("illustrative", 20, SOFT).move_to(np.array([3.6, -3.1, 0]))
+        self.until("Phillips"); self.play(FadeIn(pc), FadeIn(pcs), run_time=0.5)
+        self.until("expected"); self.point(pc[2])
+        self.until("lambda"); self.point(pc[4])
+        self.until("supply"); self.point(pc[6])
+        self.until("regime"); self.unpoint()
+        self.play(Create(ax), FadeIn(ylab), FadeIn(xl), FadeIn(yl), run_time=0.6)
+        self.play(FadeIn(dA), FadeIn(tA), FadeIn(illu), run_time=0.4)
+        self.until("two", 1); self.point(tA)
+        self.until("Fit"); self.play(Create(lA), FadeIn(core), run_time=0.6); self.point(core, inputs=(dA,))
+        self.hold()
+
+        # ---- 10. regime B ----
+        self.unpoint()
+        self.play(*self.step(10), FadeOut(pcs), run_time=0.4)
+        dB = VGroup(*[Dot(ax.c2p(x, p), color=WARM, radius=0.09) for x, p in PB])
+        tB = T("regime B: πᵉ = 6", 26, WARM).next_to(tA, DOWN, buff=0.25)
+        self.play(core.animate.move_to(np.array([3.4, -1.7, 0])), run_time=0.3)
+        self.until("six"); self.play(FadeIn(tB), FadeIn(dB), run_time=0.5); self.point(dB)
+        gap = DoubleArrow(ax.c2p(3, 4), ax.c2p(3, 8), buff=0.1, color=BAD, stroke_width=4, tip_length=0.16)
+        gl = M("4", size=32, color=BAD).next_to(gap, RIGHT, buff=0.1)
+        self.until("four", 1); self.play(GrowFromCenter(gap), FadeIn(gl), run_time=0.4)
+        self.until("three"); self.point(VGroup(dA[3], dB[3]))
+        self.until("eight"); self.point(dB[3], inputs=(dA[3],))
+        self.until("slope"); self.point(lA)
+        self.until("intercept"); self.point(core)
+        self.hold()
+
+        # ---- 11. Chow test ----
+        self.unpoint()
+        self.play(*self.step(11), FadeOut(pc), FadeOut(core), FadeOut(gap), FadeOut(gl), run_time=0.4)
+        self.play(tA.animate.move_to(np.array([3.6, 1.6, 0])), tB.animate.move_to(np.array([3.6, 1.1, 0])), run_time=0.4)
+        lP = DashedLine(ax.c2p(-4, 4 - 4 * lam), ax.c2p(4, 4 + 4 * lam), color=INK, stroke_width=4)
+        lB = Line(ax.c2p(-4, 6 - 4 * lam), ax.c2p(4, 6 + 4 * lam), color=WARM, stroke_width=4)
+        r1 = M(r"\text{one line } 4 + \tfrac{2}{3}x\text{: } \text{SSE}_R = 36", size=32).move_to(np.array([3.5, 0.25, 0]))
+        r2 = M(r"\text{own lines: } \text{SSE}_U = 2 + 2 = 4", size=32).move_to(np.array([3.5, -0.5, 0]))
+        F = M(r"F = \frac{(36 - 4)/2}{4/(8 - 4)} = 16", size=38, color=WARM).move_to(np.array([3.5, -1.55, 0]))
+        cv = T("> 6.94: a break (Chow; Verbeek p. 75)", 22, SOFT).next_to(F, DOWN, buff=0.15)
+        self.until("One"); self.play(Create(lP), run_time=0.5); self.play(FadeIn(r1), run_time=0.3); self.point(r1, inputs=(lP,))
+        self.until("Separate"); self.play(Create(lB), run_time=0.5); self.play(FadeIn(r2), run_time=0.3); self.point(r2, inputs=(lA, lB))
+        self.until("Chow"); self.unpoint(); self.play(Write(F), run_time=0.8)
+        self.until("sixteen"); self.point(F, inputs=(r1, r2))
+        self.until("six", 3); self.play(FadeIn(cv), run_time=0.3)
+        self.until("break"); self.point(cv)
+        self.hold()
+
+        # ---- 12. the fix: expectations explicit ----
+        self.unpoint()
+        self.play(*self.step(12), FadeOut(r1), FadeOut(r2), FadeOut(F), FadeOut(cv), FadeOut(lP), FadeOut(lB), run_time=0.4)
+        ex_y = -0.3
+        ex = M(r"\pi_t - \pi^e_t = \lambda x_t + \varepsilon^s_t", size=42, color=OK).move_to(np.array([3.6, -0.3, 0]))
+        yl2 = T("π − πᵉ (%)", 20, SOFT).next_to(ax.c2p(-4, 9), UP, buff=0.1)
+        lE = Line(ax.c2p(-4, -4 * lam), ax.c2p(4, 4 * lam), color=OK, stroke_width=5)
+        self.until("fix"); self.play(FadeIn(ex), run_time=0.4); self.point(ex)
+        self.until("Subtract"); self.unpoint(); self.play(Transform(yl, yl2), FadeOut(lA), run_time=0.4)
+        self.until("down", 1)
+        self.play(*[d.animate.move_to(ax.c2p(x, p - 2)) for d, (x, p) in zip(dA, PA)], run_time=0.8)
+        self.until("down", 2)
+        self.play(*[d.animate.move_to(ax.c2p(x, p - 6)).scale(0.55) for d, (x, p) in zip(dB, PB)], run_time=0.8)  # smaller: A's blue rings stay visible (R71)
+        self.until("one"); self.play(Create(lE), run_time=0.5); self.point(VGroup(dA, dB))
+        self.until("slope"); self.point(lE)
+        sv = M(r"\lambda = \tfrac{2}{3}\ \text{survives};\ \ \bar\pi\ \text{did not}", size=34, color=SOFT).move_to(np.array([3.6, -1.5, 0]))
+        self.until("Lambda"); self.play(FadeIn(sv), run_time=0.4); self.point(sv)
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.unpoint()
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        pay = VGroup(
+            T("Now you can:", 32, SOFT),
+            T("say why a regression from one regime can misjudge a new rule", 30),
+            T("guard against it: structural parameters (d₀, λ), expectations written in,", 28, WARM),
+            T("and a test for breaks", 28, WARM),
+            T("Next: the history behind the critique.", 30, ACCENT)).arrange(DOWN, buff=0.4)
+        pay.move_to(DOWN * 0.4)
+        self.play(FadeIn(pay[0]), FadeIn(pay[1]), run_time=0.6)
+        self.until("guard"); self.play(FadeIn(pay[2]), FadeIn(pay[3]), run_time=0.5); self.point(VGroup(pay[2], pay[3]))
+        self.until("Next"); self.unpoint(); self.play(FadeIn(pay[4]), run_time=0.4)
+        self.hold(0.8)
+
+
+# US unemployment and inflation (GDP deflator), read off Mankiw (2013) ch. 14, fig. 14-3, p. 410 (same data as js/helpers.js usPhillips)
+US = {1961: (6.7, 1.1), 1962: (5.6, 1.4), 1963: (5.6, 1.1), 1964: (5.2, 1.6), 1965: (4.5, 1.8), 1966: (3.8, 2.9), 1967: (3.8, 3.1),
+      1968: (3.6, 4.3), 1969: (3.5, 5.0), 1970: (5.0, 5.3), 1971: (5.9, 5.0), 1972: (5.6, 4.3), 1973: (4.9, 5.6), 1974: (5.6, 9.1), 1975: (8.5, 9.5)}
+
+
+class History(Lesson):
+    """C5 (note §6.1–6.9, lab lesson 5 Watch screen, lecture 1.4 clip 5).
+    Real data: US 1961–1975 (Mankiw fig. 14-3, p. 410); Volcker 1981–85: 9.7 → 3.0, cyclical unemployment 3.5, 3.5, 1.4, 1.1 = 9.5,
+    × 2 = 19.0, 19.0/6.7 ≈ 2.8 vs a typical 5 (Mankiw pp. 414–417); 5 × 6.7 = 33.5.
+    Illustrative: π = πᵉ + (2/3)x + ε, πᵉ = π₋₁: 2+2 = 4, 4+2 = 6, 6−2+3 = 7, 7−2 = 5. Disinflation 8 → 2: πᵉ 8 / 5 / 2 → x −9 / −4.5 / 0,
+    ratio 1.5 / 0.75 / 0. Barro: A 1,1,−1,−1; v 1,−1,1,−1; country 1 2,−2,2,−2 (βA 0, βv 2); country 2 3,−1,1,−3 (βA 1, βv 2).
+    Studies: Walsh ch. 1 p. 14, ch. 5 pp. 199–200."""
+    TITLE = "History and evidence"
+    REF = "1.4 c5"
+    STEPS = [
+        "Puzzle: a typical estimate says 33.5% of a year's GDP. What was the bill?",
+        "US data, 1961–1969: unemployment falls, inflation rises.",
+        "1975: high unemployment and high inflation. Stagflation.",
+        "Two boom years: expected inflation climbs from 2 to 4.",
+        "Pause: a slump and an oil shock. What is inflation?",
+        "6 − 2 + 3 = 7: high inflation in a slump (slide 18).",
+        "Volcker's bill: 9.5 points of unemployment, 19% of a year's GDP.",
+        "Sacrifice ratio: 19.0/6.7 ≈ 2.8, below the typical 5.",
+        "Where the ratio comes from: people expect last year's inflation.",
+        "If people believe the plan, the slump shrinks.",
+        "Barro's test: split money, then see which part moves output.",
+        "Later evidence: anticipated money matters too.",
+        "Now you can read the history with expectations in mind.",
+    ]
+    SAY = [
+        "In nineteen eighty one, US inflation was nine point seven percent. Paul Volcker's Fed brought it down to three. A typical estimate says "
+        "each point costs five percent of a year's output, so thirty three point five percent in all. What was the real bill? And why could the "
+        "estimate be so far off?",
+        "Go back to the nineteen sixties. Each dot is one year in the US: unemployment across, inflation up. From sixty one to sixty nine, "
+        "unemployment falls and inflation rises. It looks like a menu you can choose from.",
+        "Then the menu disappears. Watch the seventies. By seventy five, unemployment is eight point five and inflation is nine point five. Both "
+        "are high. That's stagflation, and no point on the old curve looks like it.",
+        "The Phillips curve can explain it. Inflation is expected inflation, plus lambda times the output gap, plus a supply shock. Start with a boom: "
+        "people expect two, the boom adds two, inflation is four. Next year they expect four, the boom adds two again: six.",
+        "Now a slump: it takes away two. And an oil shock adds three. People expect last year's six. Pause and predict. What is inflation? Three "
+        "seconds.",
+        "Six, minus two, plus three: seven. Inflation is at its highest while output is below normal. And next year, with no new shock, people "
+        "expect seven, so inflation is still five. A curve with its core fixed at two would have said zero, both years.",
+        "So how do you get inflation down again? With a slump. Mankiw adds up Volcker's: unemployment above its natural rate by three point five, three point "
+        "five, one point four and one point one. That's nine point five. Okun's law doubles it: nineteen percent of a year's output.",
+        "Inflation fell by six point seven points. Nineteen divided by six point seven is about two point eight. That's the sacrifice ratio: the output "
+        "lost for each point of inflation. Large, but well below the typical five.",
+        "Where does such a ratio come from? Say inflation must go from eight to two. If people expect last year's eight, output has to fall nine "
+        "percent below normal, because the gap is minus six divided by two thirds. Nine over six: a ratio of one point five.",
+        "But suppose the bank announces two, and people half believe it. They expect five. The gap is only minus four point five, and the ratio is halved. If "
+        "everyone believes it, they expect two, and the gap is zero. So the ratio depends on belief. An estimate that assumes they expect last year's inflation can't "
+        "judge a plan they believe: the Lucas critique again.",
+        "Last question: does anticipated money move output? Barro split money into the anticipated part, ay, and the surprise, vee. In country one, output "
+        "is two times the surprise: ay has no effect. In country two, output also moves with ay, one for one.",
+        "Which country looks like the data? Barro found country one: only surprises matter. But Mishkin found that anticipated money matters too, like "
+        "country two. And Cover found that negative surprises matter much more than positive ones. So the policy rule does matter for output.",
+        "Now you can explain why the old Phillips curve collapsed, how belief can make a disinflation cheaper, and what the evidence says about "
+        "anticipated money. Next: vector autoregressions, a way to measure what a surprise does.",
+    ]
+
+    def construct(self):
+        self.begin()
+        # ---- numbers (checked) ----
+        lam = 2 / 3
+        assert [round(v, 9) for v in (2 + lam * 3, 4 + lam * 3, 6 - lam * 3 + 3, 7 - lam * 3, 2 - lam * 3)] == [4, 6, 7, 5, 0]
+        cyc = [3.5, 3.5, 1.4, 1.1]
+        assert round(sum(cyc), 9) == 9.5 and round(9.7 - 3.0, 9) == 6.7 and round(19 / 6.7, 1) == 2.8 and round(5 * 6.7, 9) == 33.5
+        for c, pe, x, r in ((0, 8, -9, 1.5), (0.5, 5, -4.5, 0.75), (1, 2, 0, 0)):
+            assert c * 2 + (1 - c) * 8 == pe and round((2 - pe) / lam, 9) == x and round(-x / 6, 9) == r
+        A, v = [1, 1, -1, -1], [1, -1, 1, -1]
+        y1, y2 = [2 * b for b in v], [a + 2 * b for a, b in zip(A, v)]
+        assert y1 == [2, -2, 2, -2] and y2 == [3, -1, 1, -3]
+        sl = lambda s, y: sum(p * q for p, q in zip(s, y)) / 4
+        assert (sl(A, y1), sl(v, y1), sl(A, y2), sl(v, y2)) == (0, 2, 1, 2)
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        p1 = M(r"\text{US inflation: } 9.7\%\ (1981)", r"\ \to\ ", r"3.0\%\ (1985)", size=46).move_to(UP * 1.4)
+        p2 = M(r"\text{typical estimate: } 5\% \text{ of a year's GDP per point}", size=40, color=SOFT).move_to(UP * 0.2)
+        p3 = M(r"5 \times 6.7 = 33.5\%", size=46, color=BAD).move_to(DOWN * 0.9)
+        p4 = T("The real bill?", 38, WARM).move_to(DOWN * 2.3)
+        self.until("inflation"); self.play(FadeIn(p1[0]), run_time=0.4)
+        self.until("nine", 1); self.point(p1[0])
+        self.until("down"); self.play(FadeIn(p1[1]), FadeIn(p1[2]), run_time=0.4); self.point(p1[2])
+        self.until("typical"); self.unpoint(); self.play(FadeIn(p2), run_time=0.4)
+        self.until("five", 1); self.point(p2)
+        self.until("thirty"); self.play(FadeIn(p3), run_time=0.4); self.point(p3, inputs=(p2, p1))
+        self.until("real"); self.unpoint(); self.play(FadeIn(p4), run_time=0.4); self.point(p4)
+        self.hold()
+
+        # ---- 2. the sixties ----
+        self.unpoint()
+        self.play(*self.step(2), *self.clear_but(), run_time=0.4)
+        ax = Axes(x_range=[3, 9.5, 1], y_range=[0, 10.5, 1], x_length=8.2, y_length=4.7, tips=False,
+                  axis_config={"color": SOFT, "stroke_width": 2}).move_to(LEFT * 1.9 + DOWN * 0.85)
+        tx = VGroup(*[MathTex(str(k), font_size=26, color=SOFT).next_to(ax.c2p(k, 0), DOWN, buff=0.12) for k in range(3, 10)])
+        ty = VGroup(*[MathTex(str(k), font_size=26, color=SOFT).next_to(ax.c2p(3, k), LEFT, buff=0.12) for k in range(0, 11, 2)])
+        xl = T("unemployment (%)", 22, SOFT).next_to(ax.c2p(9.5, 0), DOWN, buff=0.45).align_to(ax.c2p(9.5, 0), RIGHT)
+        yl = T("inflation (%)", 22, SOFT).next_to(ax.c2p(3, 10.5), RIGHT, buff=0.15)
+        src = T("US data, read off\nMankiw fig. 14-3, p. 410", 20, SOFT).move_to(np.array([5.0, -3.0, 0]))
+        pt = lambda y: ax.c2p(*US[y])
+        dots = {y: Dot(pt(y), radius=0.09, color=ACCENT if y < 1970 else WARM) for y in US}
+        seg = {y: Line(pt(y - 1), pt(y), stroke_width=2.5, color=ACCENT if y < 1970 else WARM, stroke_opacity=0.55) for y in US if y > 1961}
+        where = {1961: UP, 1965: DOWN, 1969: UP, 1973: UL, 1975: RIGHT}
+        labs = {y: T(str(y), 24, ACCENT if y < 1970 else WARM).next_to(dots[y], d, buff=0.25 if y == 1975 else 0.12) for y, d in where.items()}
+        self.until("Each"); self.play(Create(ax), FadeIn(tx), FadeIn(ty), FadeIn(src), run_time=0.6)
+        self.until("across"); self.play(FadeIn(xl), run_time=0.3); self.point(xl)
+        self.until("up"); self.play(FadeIn(yl), run_time=0.3); self.point(yl)
+        self.until("From"); self.unpoint(); self.play(FadeIn(dots[1961]), FadeIn(labs[1961]), run_time=0.3)
+        for y in range(1962, 1970):
+            self.play(Create(seg[y]), FadeIn(dots[y]), *([FadeIn(labs[y])] if y in labs else []), run_time=0.32)
+        old = VGroup(*[dots[y] for y in range(1961, 1970)])
+        self.until("menu"); self.point(VGroup(old, labs[1961], labs[1965], labs[1969]))
+        self.hold()
+
+        # ---- 3. the seventies ----
+        self.unpoint()
+        self.play(*self.step(3), run_time=0.4)
+        self.until("Watch")
+        for y in range(1970, 1976):
+            self.play(Create(seg[y]), FadeIn(dots[y]), *([FadeIn(labs[y])] if y in labs else []), run_time=0.4)
+        g75 = VGroup(DashedLine(ax.c2p(8.5, 0), pt(1975), color=SOFT, stroke_width=2), DashedLine(ax.c2p(3, 9.5), pt(1975), color=SOFT, stroke_width=2))
+        r75 = M(r"\text{1975: } 8.5\% \text{ and } 9.5\%", size=34, color=WARM).move_to(np.array([4.9, -0.4, 0]))
+        self.until("unemployment"); self.play(Create(g75), FadeIn(r75), run_time=0.5); self.point(dots[1975], inputs=(r75,))
+        stg = T("stagflation", 34, BAD).move_to(np.array([4.9, -1.2, 0]))
+        self.until("stagflation"); self.play(FadeIn(stg), run_time=0.3); self.point(stg)
+        self.until("old"); self.unpoint(); self.play(Indicate(old, color=INK, scale_factor=1.12), run_time=1.0)
+        self.hold()
+
+        # ---- 4. boom years ----
+        self.unpoint()
+        self.play(*self.step(4), *self.clear_but(), run_time=0.4)
+        pc = M(r"\pi_t", "=", r"\pi^e_t", "+", r"\lambda x_t", "+", r"\varepsilon^s_t", size=50).move_to(UP * 1.7)
+        ill = T("illustrative, λ = 2/3, people expect last year's inflation", 24, SOFT).next_to(pc, DOWN, buff=0.22)
+        tb = Table([[r"\text{year}", r"\pi^e_t", r"\lambda x_t", r"\varepsilon^s_t", r"\pi_t"],
+                    [r"\text{1 boom}", "", "", "", ""], [r"\text{2 boom}", "", "", "", ""],
+                    [r"\text{3 slump, oil}", "", "", "", ""], [r"\text{4 slump}", "", "", "", ""]],
+                   widths=[3.0, 1.4, 1.4, 1.4, 1.4], row_h=0.72, size=42, head_size=36)
+        tb.shift(UP * (0.25 - tb.cells[0][0].get_y()) + LEFT * (tb.get_x() + 1.4))
+        for r in (3, 4):
+            tb.cells[r][0].set_opacity(0)
+        def fill(r, vals, cue=None, color=INK):
+            new = [tb.make(r, c, s, color=(WARM if c == 4 else color)) for c, s in vals]
+            self.play(*[FadeIn(m) for m in new], run_time=0.3)
+            for (c, _), m in zip(vals, new):
+                tb.put(r, c, m); self.add(m)
+        self.until("Inflation"); self.play(FadeIn(pc), run_time=0.4); self.point(pc[0])
+        self.until("expected", 1); self.point(pc[2])
+        self.until("lambda"); self.point(pc[4])
+        self.until("supply"); self.point(pc[6])
+        self.until("Start"); self.unpoint(); self.play(FadeIn(tb), FadeIn(ill), run_time=0.4)
+        self.until("two", 1); fill(1, [(1, "2")]); self.point(tb.cells[1][1])
+        self.until("two", 2); fill(1, [(2, "2"), (3, "0")]); self.point(tb.cells[1][2])
+        self.until("four", 1); fill(1, [(4, "4")]); self.point(tb.cells[1][4], inputs=(tb.cells[1][1], tb.cells[1][2]))
+        self.until("four", 2); fill(2, [(1, "4")]); self.point(tb.cells[2][1], inputs=(tb.cells[1][4],))
+        self.until("two", 3); fill(2, [(2, "2"), (3, "0")]); self.point(tb.cells[2][2])
+        self.until("six"); fill(2, [(4, "6")]); self.point(tb.cells[2][4], inputs=(tb.cells[2][1], tb.cells[2][2]))
+        self.hold()
+
+        # ---- 5. pause ----
+        self.unpoint()
+        self.play(*self.step(5), tb.cells[3][0].animate.set_opacity(1), run_time=0.4)
+        self.until("two"); fill(3, [(2, "-2")]); self.point(tb.cells[3][2])
+        self.until("three", 1); fill(3, [(3, "3")]); self.point(tb.cells[3][3])
+        self.until("six"); fill(3, [(1, "6")]); self.point(tb.cells[3][1], inputs=(tb.cells[2][4],))
+        ask = M("?", size=46, color=WARM).move_to(tb.cells[3][4].get_center())
+        self.until("What"); self.play(FadeIn(ask), run_time=0.3); self.point(ask)
+        self.hold(-0.3)
+        self.unpoint()
+        self.countdown(3, where=RIGHT * 5.4 + DOWN * 1.4)
+
+        # ---- 6. answer ----
+        self.play(*self.step(6), FadeOut(ask), run_time=0.4)
+        self.until("seven", 1); fill(3, [(4, "7")]); self.point(tb.cells[3][4], inputs=(tb.cells[3][1], tb.cells[3][2], tb.cells[3][3]))
+        self.until("next"); self.play(tb.cells[4][0].animate.set_opacity(1), run_time=0.3)
+        self.until("seven", 2); fill(4, [(1, "7"), (2, "-2"), (3, "0")]); self.point(tb.cells[4][1], inputs=(tb.cells[3][4],))
+        self.until("five"); fill(4, [(4, "5")]); self.point(tb.cells[4][4], inputs=(tb.cells[4][1], tb.cells[4][2]))
+        oh = T("old curve", 24, BAD).move_to(np.array([tb.cells[0][4].get_x() + 2.1, tb.cells[0][0].get_y(), 0]))
+        ov = VGroup(*[M("0", size=42, color=BAD).move_to(np.array([oh.get_x(), tb.cells[r][0].get_y(), 0])) for r in (3, 4)])
+        of = M(r"2 + \tfrac{2}{3} \times (-3) = 0", size=30, color=BAD).next_to(ov, DOWN, buff=0.38)
+        self.until("curve"); self.play(FadeIn(oh), run_time=0.3)
+        self.until("zero"); self.play(FadeIn(ov), FadeIn(of), run_time=0.3); self.point(ov, inputs=(of,))
+        self.hold()
+
+        # ---- 7. Volcker's bill ----
+        self.unpoint()
+        self.play(*self.step(7), *self.clear_but(), run_time=0.4)
+        vt = Table([[r"\text{year}", "u", "u - u^n"], ["1982", "9.5", ""], ["1983", "9.5", ""], ["1984", "7.4", ""], ["1985", "7.1", ""], [r"\text{sum}", "", ""]],
+                   widths=[1.8, 1.6, 2.0], row_h=0.66, size=42, head_size=36)
+        vt.shift(UP * (1.6 - vt.cells[0][0].get_y()) + LEFT * (vt.get_x() + 3.6))
+        vs = T("natural rate 6%; real data, Mankiw table 14-1, p. 416", 22, SOFT).next_to(vt, DOWN, buff=0.4).shift(RIGHT * 0.6)
+        self.until("Mankiw"); self.play(FadeIn(vt), FadeIn(vs), run_time=0.5)
+        cy = [vt.make(r + 1, 2, str(cyc[r])) for r in range(4)]
+        for r, cue in enumerate([("three", 1), ("three", 2), ("one", 1), ("one", 2)]):
+            self.until(*cue); self.play(FadeIn(cy[r]), run_time=0.25); vt.put(r + 1, 2, cy[r]); self.add(cy[r]); self.point(cy[r], run_time=0.25)
+        s1 = vt.make(5, 2, "9.5", color=WARM)
+        self.until("nine"); self.play(FadeIn(s1), run_time=0.3); vt.put(5, 2, s1); self.add(s1); self.point(s1, inputs=(VGroup(*cy),))
+        ok = self.card("Okun's law: 1 point of u = 2% of GDP", M(r"2 \times 9.5 = 19.0", size=48, color=WARM)).move_to(np.array([3.4, 0.7, 0]))
+        self.until("Okun's"); self.play(FadeIn(ok), run_time=0.4)
+        self.until("nineteen"); self.point(ok[1][1], inputs=(s1,))
+        self.hold()
+
+        # ---- 8. the ratio ----
+        self.unpoint()
+        self.play(*self.step(8), run_time=0.4)
+        fall = M(r"\text{fall in inflation: } 9.7 - 3.0 = 6.7", size=38).move_to(np.array([3.4, -0.6, 0]))
+        rat = M(r"\frac{19.0}{6.7} \approx 2.8", size=52, color=OK).move_to(np.array([2.6, -1.8, 0]))
+        five = M(r"<\ 5", size=52, color=BAD).next_to(rat, RIGHT, buff=0.4)
+        self.until("fell"); self.play(FadeIn(fall), run_time=0.4); self.point(fall)
+        self.until("Nineteen"); self.play(FadeIn(rat), run_time=0.4); self.point(rat, inputs=(ok[1][1], fall))
+        sr = T("sacrifice ratio", 26, SOFT).next_to(rat, DOWN, buff=0.2)
+        self.until("sacrifice"); self.play(FadeIn(sr), run_time=0.3)
+        self.until("below"); self.play(FadeIn(five), run_time=0.3); self.point(five)
+        self.hold()
+
+        # ---- 9. where it comes from ----
+        self.unpoint()
+        self.play(*self.step(9), *self.clear_but(), run_time=0.4)
+        gf = self.card("Phillips curve, solved for the gap", M(r"x_t = \frac{\pi_t - \pi^e_t}{\lambda}", size=46)).move_to(np.array([-3.7, 1.0, 0]))
+        plan = M(r"\text{inflation: } 8 \to 2", size=42, color=ACCENT).move_to(np.array([3.2, 1.35, 0]))
+        il2 = T("illustrative, λ = 2/3", 22, SOFT).next_to(plan, DOWN, buff=0.25)
+        dt = Table([[r"\text{belief}", r"\pi^e_t", "x_t", r"\text{ratio}"], [r"\text{none}", "", "", ""], [r"\text{half}", "", "", ""], [r"\text{full}", "", "", ""]],
+                   widths=[2.2, 1.8, 1.8, 1.8], row_h=0.74, size=42, head_size=36)
+        dt.shift(UP * (-0.7 - dt.cells[0][0].get_y()) + LEFT * dt.get_x())
+        dt.cells[2][0].set_opacity(0); dt.cells[3][0].set_opacity(0)
+        def dput(r, c, s, color=INK):
+            m = dt.make(r, c, s, color=color); self.play(FadeIn(m), run_time=0.25); dt.put(r, c, m); self.add(m)
+        self.until("Say"); self.play(FadeIn(plan), FadeIn(il2), run_time=0.4); self.point(plan)
+        self.until("expect"); self.play(FadeIn(dt), run_time=0.4)
+        self.until("eight", 2); dput(1, 1, "8"); self.point(dt.cells[1][1])
+        self.until("nine"); dput(1, 2, "-9"); self.point(dt.cells[1][2])
+        w1 = M(r"-6 \div \tfrac{2}{3} = -9", size=38, color=WARM).move_to(np.array([5.4, dt.cells[1][0].get_y(), 0]))
+        self.until("gap"); self.play(FadeIn(gf), run_time=0.4)
+        self.until("minus"); self.play(FadeIn(w1), run_time=0.3); self.point(w1, inputs=(gf[1][1],))
+        self.until("ratio", 2); dput(1, 3, "1.5", WARM); self.point(dt.cells[1][3], inputs=(dt.cells[1][2],))
+        self.hold()
+
+        # ---- 10. belief ----
+        self.unpoint()
+        self.play(*self.step(10), FadeOut(w1), run_time=0.4)
+        self.until("half"); self.play(dt.cells[2][0].animate.set_opacity(1), run_time=0.3)
+        self.until("five", 1); dput(2, 1, "5"); self.point(dt.cells[2][1])
+        self.until("minus"); dput(2, 2, "-4.5"); self.point(dt.cells[2][2], inputs=(dt.cells[2][1],))
+        self.until("halved"); dput(2, 3, "0.75", WARM); self.point(dt.cells[2][3], inputs=(dt.cells[1][3],))
+        self.until("everyone"); self.play(dt.cells[3][0].animate.set_opacity(1), run_time=0.3)
+        self.until("two", 2); dput(3, 1, "2"); self.point(dt.cells[3][1])
+        self.until("zero"); dput(3, 2, "0"); dput(3, 3, "0", WARM); self.point(dt.cells[3][2], inputs=(dt.cells[3][1],))
+        self.until("ratio", 2); self.point(dt.column(3, range(1, 4)), inputs=(dt.column(0, range(1, 4)),))
+        self.hold()
+
+        # ---- 11. Barro's test ----
+        self.unpoint()
+        self.play(*self.step(11), *self.clear_but(), run_time=0.4)
+        sp = M("m_t", "=", "A_t", "+", "v_t", size=50).move_to(UP * 1.65)
+        sn = T("money = anticipated part + surprise", 24, SOFT).next_to(sp, DOWN, buff=0.2)
+        bt = Table([["t", "A_t", "v_t", r"\text{country 1}", r"\text{country 2}"]] +
+                   [[str(k + 1), fmt(A[k]), fmt(v[k]), "", ""] for k in range(4)],
+                   widths=[0.9, 1.3, 1.3, 2.6, 2.6], row_h=0.62, size=40, head_size=34)
+        bt.shift(UP * (0.3 - bt.cells[0][0].get_y()) + LEFT * bt.get_x())
+        b1 = M(r"y - y_0 = 2v", size=34, color=ACCENT).move_to(np.array([bt.cells[0][3].get_x(), -2.95, 0]))
+        b2 = M(r"y - y_0 = A + 2v", size=34, color=OK).move_to(np.array([bt.cells[0][4].get_x() + 0.3, -2.95, 0]))
+        illb = T("output y − y₀, illustrative", 22, SOFT).move_to(np.array([-4.6, -2.95, 0]))
+        self.until("Barro"); self.play(FadeIn(sp), run_time=0.4)
+        self.until("anticipated", 2); self.play(FadeIn(sn), run_time=0.3); self.point(sp[2])
+        self.until("surprise", 1); self.point(sp[4])
+        self.until("country", 1); self.unpoint(); self.play(FadeIn(bt), FadeIn(illb), run_time=0.4)
+        def col(c, ys, color):
+            ms = [bt.make(k + 1, c, fmt(ys[k]), color=color) for k in range(4)]
+            self.play(*[FadeIn(m) for m in ms], run_time=0.4)
+            for k, m in enumerate(ms):
+                bt.put(k + 1, c, m); self.add(m)
+        col(3, y1, ACCENT)
+        self.until("two", 1); self.play(FadeIn(b1), run_time=0.3); self.point(bt.column(3, range(1, 5)), inputs=(bt.column(2, range(1, 5)),))
+        self.until("country", 2); self.unpoint(); col(4, y2, OK)
+        self.until("moves"); self.play(FadeIn(b2), run_time=0.3)
+        self.point(bt.column(4, range(1, 5)), inputs=(bt.column(1, range(1, 5)), bt.column(2, range(1, 5))))
+        self.hold()
+
+        # ---- 12. the studies ----
+        self.unpoint()
+        self.play(*self.step(12), FadeOut(sp), FadeOut(sn), FadeOut(bt), FadeOut(illb), FadeOut(b1), FadeOut(b2), run_time=0.4)
+        rc = VGroup(M(r"\text{country 1: } y - y_0 = 2v", size=34, color=ACCENT), M(r"\text{country 2: } y - y_0 = A + 2v", size=34, color=OK)).arrange(RIGHT, buff=1.4).move_to(UP * 1.6)
+        rows = VGroup(T("Barro 1977, 1978: only surprises matter", 32, ACCENT),
+                      T("Mishkin 1982: anticipated money matters too", 32, OK),
+                      T("Cover 1992: negative surprises matter, positive ones hardly", 32),
+                      T("So the policy rule matters for output.", 34, WARM)).arrange(DOWN, buff=0.5, aligned_edge=LEFT).move_to(DOWN * 0.7)
+        sw = T("Walsh ch. 1, p. 14; ch. 5, pp. 199–200", 20, SOFT).move_to(np.array([0, -3.1, 0]))
+        self.play(FadeIn(rc), run_time=0.4)
+        self.until("Barro"); self.play(FadeIn(rows[0]), FadeIn(sw), run_time=0.4); self.point(rows[0], inputs=(rc[0],))
+        self.until("Mishkin"); self.play(FadeIn(rows[1]), run_time=0.4); self.point(rows[1], inputs=(rc[1],))
+        self.until("Cover"); self.play(FadeIn(rows[2]), run_time=0.4); self.point(rows[2])
+        self.until("policy"); self.play(FadeIn(rows[3]), run_time=0.4); self.point(rows[3])
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.unpoint()
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        pay = VGroup(
+            T("Now you can explain:", 32, SOFT),
+            T("why the old Phillips curve collapsed: expected inflation rose", 30),
+            T("how belief can make a disinflation cheaper", 30),
+            T("what the evidence says: anticipated money matters too", 30, WARM),
+            T("Next: vector autoregressions.", 30, ACCENT)).arrange(DOWN, buff=0.42)
+        pay.move_to(DOWN * 0.4)
+        self.play(FadeIn(pay[0]), run_time=0.4)
+        self.until("collapsed", offset=-0.5); self.play(FadeIn(pay[1]), run_time=0.4)
+        self.until("cheaper", offset=-0.8); self.play(FadeIn(pay[2]), run_time=0.4)
+        self.until("evidence"); self.play(FadeIn(pay[3]), run_time=0.4); self.point(pay[3])
+        self.until("Next"); self.unpoint(); self.play(FadeIn(pay[4]), run_time=0.4)
+        self.hold(0.8)

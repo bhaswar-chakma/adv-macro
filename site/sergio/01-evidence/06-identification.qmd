@@ -1,0 +1,1667 @@
+---
+title: "1.6 Identification"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 1.6 →](lecture/06-identification.qmd) · [Lab 1.6 →](lab/06-identification.qmd)
+:::
+
+::: {.hook}
+The interest rate comes in one point higher than anyone could have forecast. Did the central bank *decide* something new? Or did output jump that same quarter, and
+the bank simply did what it always does? The VAR of topic 1.5 reports the same number, "surprise: +1", in both cases. But only the first is a monetary policy
+shock. **How do you find the bank's own decisions inside the surprises?** That problem is called **identification**.
+:::
+
+This page follows the slides on identification [@lagoa2025, slides 21–23 and 25–26] and fills them in from @walsh2017 [ch. 1, §1.3.4, pp. 17–20], with the basics from
+@mankiw2013 [chs. 1 and 18], @chiang2005 [chs. 3 and 4], @verbeek2017 [App. B] and @hansen2022 [ch. 15]. It is being built section by section: sections 1 to 4 are ready.
+
+**What you'll learn in this part:** the difference between a surprise and a shock; how two shocks mix into the two surprises of a VAR (slide 21); how to undo the mix when you
+know the recipe; when a surprise in the rate *is* the policy shock; what output's true response to policy looks like;
+why the data alone cannot give you the recipe (slide 22); and how one restriction from outside does (slide 23): ordering the variables, choosing between two orders, and
+splitting the forecast errors by shock.
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="3" data-kind="Predict"}
+A VAR reports a rate surprise of **+1 point** in three different quarters. How big was the central bank's own decision, the part that was *not* an answer to
+the economy, in each of them?
+
+- +1 point each time: that is what the surprise measures
+- 0 each time: central banks only ever react
+- It can be a different number in each quarter, and the surprise alone does not tell
+
+::: {.explain}
+The surprise is only "what the past did not predict". The bank's own decision and its same-quarter answer to news both end up in it. In section 2.3 you
+will see three quarters with a surprise of +1 in which the bank's own decision was 0, +1 and +2.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. Surprises are mixtures {#mixtures}
+
+### 2.1 Two kinds of shock {#structural}
+
+::: {.callout-note}
+## Basics: symptom and cause, exogenous and endogenous
+
+A thermometer shows 39 °C. The fever is a **symptom**. The **cause** may be a flu or an infection, and the thermometer does not say which. A doctor who wants to
+know what a *flu* does cannot simply study everybody with a fever.
+
+Economists make the same distinction. A model's **exogenous** variables come from outside it and are taken as given; its **endogenous** variables are the ones it explains
+[@mankiw2013, ch. 1, p. 8]. (You met the pair in topic 1.1.) A **shock** is an exogenous event: something that happens *to* the system and is not explained by it.
+
+| | fever | our economy |
+|---|---|---|
+| symptom | temperature | the surprises $u_{yt}$, $u_{xt}$ |
+| cause | flu, infection | the shocks $e_{yt}$, $e_{xt}$ |
+| we see | the symptom | the symptom |
+:::
+
+Topic 1.5 gave us two **surprises** each quarter, the errors of the two VAR equations: $u_{yt}$, what the past did not predict about output (in %), and $u_{xt}$, what it did not predict
+about the policy rate (in points). They are symptoms. Behind them stand two **structural shocks**. Slide 21 calls a structural shock "the shock with economic meaning"
+[@lagoa2025, slide 21]:
+
+| shock | name | an example (ours) |
+|---|---|---|
+| $e_{yt}$ | output shock | consumers suddenly spend more |
+| $e_{xt}$ | policy shock | the bank sets a higher rate than its usual reaction calls for |
+
+The two have different sources, so they are **independent**: a change of mood among consumers says nothing about a change of mind at the central bank. And
+$e_{xt}$ is the one we are after: "the shock measuring monetary policy actions" [@lagoa2025, slide 21], or in Walsh's words "the exogenous shock to policy" [@walsh2017, ch. 1, p. 17].
+
+| | surprise $u$ | shock $e$ |
+|---|---|---|
+| what it is | a forecast error | a cause |
+| do we see it? | yes, from the VAR | no |
+| are the two related? | usually | no: independent |
+| economic meaning | mixed | one source each |
+
+::: {.mcq answer="2"}
+Which of these is a policy shock $e_x$?
+
+- Exports collapse, and the bank cuts its rate in the same quarter, as it always does in a slump
+- Nothing unusual happens in the economy, and the bank raises its rate anyway
+- The rate falls back towards normal after a high quarter, as the VAR forecast
+
+::: {.explain}
+The second: the move has no cause inside the system. In the first, the cause is an output shock, and the bank only answers. In the third there is not even a surprise: the
+move was forecast from the past.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 How the shocks mix {#mix}
+
+Each surprise can contain both shocks. Slide 21 writes [@lagoa2025, slide 21; @walsh2017, ch. 1, eq. 1.9, p. 17]:
+
+$$
+\begin{aligned}
+u_{yt} &= e_{yt} + \theta\, e_{xt}\\
+u_{xt} &= \phi\, e_{yt} + e_{xt}
+\end{aligned}
+$$ {#eq-mix}
+
+Read it term by term:
+
+| term | in words | sign we expect |
+|---|---|---|
+| $e_{yt}$ in $u_{yt}$ | an output shock moves output one for one | + (weight 1) |
+| $\theta\, e_{xt}$ | what a policy shock does to output **in the same quarter** | − or 0 |
+| $\phi\, e_{yt}$ | the bank's answer to an output shock **in the same quarter** | + or 0 |
+| $e_{xt}$ in $u_{xt}$ | a policy shock moves the rate one for one | + (weight 1) |
+
+[$\theta$ is "theta", $\phi$ is "phi". Signs for $x$ = an interest rate.]{.small}
+
+- **Why $\theta \le 0$?** A higher rate makes investment dearer, so if output moves at all within the quarter, it falls. It may well be 0: firms plan ahead, and policy
+  is thought not to affect activity "until about six months after it is made" [@mankiw2013, ch. 18, p. 523].
+- **Why $\phi \ge 0$?** A bank that leans against booms raises its rate when output jumps. It *can* do so within the quarter: a central bank can decide on a change "in less than a day"
+  [@mankiw2013, ch. 18, p. 523].
+- **Why are two weights equal to 1?** That only fixes the units: a policy shock of 1 is *defined* as one that raises the rate by 1 point on impact, and an output shock of 1 as
+  one that raises output by 1%.
+
+::: {.callout-warning}
+## Same quarter or next quarter? Don't confuse $\phi$ with $b_1$, or $\theta$ with $a_2$
+
+| | same quarter | next quarter |
+|---|---|---|
+| bank answers output | $\phi$ | $b_1$ |
+| rate moves output | $\theta$ | $a_2$ |
+
+The VAR of topic 1.5 has only **last** quarter's values on the right, so it estimates $a_2$ and $b_1$. Whatever happens within the quarter lands in the errors. That is where $\phi$ and $\theta$ live.
+(Also: in topic 1.5, section 5, $\theta$ was the ratio of a geometric series. Here it is slide 21's $\theta$.)
+:::
+
+**An illustrative economy.** Take $\phi = 0.5$ and $\theta = -0.5$. The bank adds half a point for each % of output shock, and a policy shock of 1 point takes half a % off output at once. If output jumps by 2%
+and the bank decides nothing of its own, $e_y = 2$ and $e_x = 0$:
+
+$$
+\begin{aligned}
+u_y &= 2 - 0.5 \times 0 = 2\\
+u_x &= 0.5 \times 2 + 0 = 1
+\end{aligned}
+$$
+
+A rate surprise of 1 point, and no policy shock at all. This was "story 2" of topic 1.5, [section 6.5](05-var.qmd#is-it-policy).
+
+::: {.numq answer="-0.5" tol="0.005"}
+Output falls by 2% out of the blue ($e_y = -2$), and in the same quarter the bank raises the rate by half a point more than usual ($e_x = 0.5$). What rate surprise $u_x$ does the VAR report?
+
+::: {.explain}
+$u_x = 0.5 \times (-2) + 0.5 = -1 + 0.5 =$ **−0.5**. The bank *tightened* on its own account, and yet the rate came in below its forecast: the usual answer to the slump was larger. (A common
+slip: 0.5, the policy shock alone.)
+:::
+:::
+
+| Math | Economics |
+|---|---|
+| $\phi = 0$ | the bank does not answer output shocks within the quarter |
+| $\theta = 0$ | policy does not reach output within the quarter |
+| $e_{xt} = 0$ | the bank did only what it usually does |
+| $u_{xt} = 0$ | the rate came in as forecast |
+:::::
+
+::::: {.step}
+### 2.3 Four quarters by hand {#four-quarters}
+
+Here are four quarters of the illustrative economy ($\phi = 0.5$, $\theta = -0.5$). For once we see the shocks:
+
+| quarter | $e_y$ | $e_x$ | $u_y$ | $u_x$ |
+|---|---|---|---|---|
+| 1 | 2 | 0 | 2 | **1** |
+| 2 | 0 | 1 | −0.5 | **1** |
+| 3 | 2 | −1 | 2.5 | 0 |
+| 4 | −2 | 2 | −3 | **1** |
+
+[$u_y = e_y - 0.5\,e_x$ and $u_x = 0.5\,e_y + e_x$, from @eq-mix. Quarter 4: $-2 - 0.5 \times 2 = -3$ and $0.5 \times (-2) + 2 = 1$. Illustrative.]{.small}
+
+Go through the stories:
+
+1. **Quarter 1: only an answer.** Output jumped, the bank did what it always does. Rate surprise +1, policy shock 0.
+2. **Quarter 2: only a decision.** Nothing happened to output by itself. The whole +1 is policy, and output loses 0.5 at once.
+3. **Quarter 3: a hidden decision.** Output jumped by 2, so the usual answer was +1. The bank decided to go 1 point lower than that. The two cancel, and the VAR reports **no surprise in
+   the rate**, although there was a policy shock.
+4. **Quarter 4: a decision larger than the surprise.** In a slump of 2% the usual answer is −1. The bank set the rate 2 points above that, and the rate surprise is only +1.
+
+So quarters 1, 2 and 4 look the same in the rate, and the policy shock was 0, 1 and 2. **The size of $u_x$ does not tell you the size of $e_x$, and $u_x = 0$ does not tell you that nothing was decided.**
+
+::: {.numq answer="1.5" tol="0.005"}
+A fifth quarter: the rate surprise is again +1, and output's own shock was $e_y = -1$. How large was the policy shock $e_x$?
+
+::: {.explain}
+$u_x = 0.5\,e_y + e_x$, so $1 = -0.5 + e_x$ and $e_x =$ **1.5**. (A common slip: 0.5, from subtracting the half point. The usual answer was a *cut* of 0.5, so the bank's own move has to make up for it.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 In one line: the matrix B {#b-matrix}
+
+Row times column (topic 1.5, [section 3.1](05-var.qmd#matrix-basics)) packs @eq-mix into one line [@lagoa2025, slide 21]:
+
+$$
+\begin{aligned}
+\begin{pmatrix} u_{yt}\\ u_{xt} \end{pmatrix}
+&= \begin{pmatrix} 1 & \theta\\ \phi & 1 \end{pmatrix}
+\begin{pmatrix} e_{yt}\\ e_{xt} \end{pmatrix}\\[4pt]
+\mathbf u_t &= B\,\mathbf e_t
+\end{aligned}
+$$ {#eq-b}
+
+Check the top row: $1 \times e_{yt} + \theta \times e_{xt}$, which is the first line of @eq-mix. The bottom row: $\phi \times e_{yt} + 1 \times e_{xt}$, the second.
+
+**How to read $B$.** The **column** says whose shock it is (left: output, right: policy). The **row** says who moves (top: output, bottom: the rate). So the right-hand column, $(\theta, 1)$, is everything a policy shock
+of 1 does on impact: output moves by $\theta$, the rate by 1. With our numbers
+
+$$
+B = \begin{pmatrix} 1 & -0.5\\ 0.5 & 1 \end{pmatrix}
+$$
+
+Put the two matrices of the system side by side:
+
+| matrix | links | tells you | from the data? |
+|---|---|---|---|
+| $A_0$ | last quarter → this quarter | what happens next | yes, least squares |
+| $B$ | shocks → surprises, same quarter | who caused it | **no** |
+
+The last cell is the identification problem in one word. Verbeek puts it this way: the standard VAR "does not allow differentiating between correlation and causation"
+[@verbeek2017, ch. 9, p. 361].
+
+::: {.mcq answer="1"}
+In another country $B = \begin{pmatrix} 1 & 0\\ 0.8 & 1 \end{pmatrix}$. What does it say?
+
+- The bank answers output shocks at once, and policy does not reach output within the quarter
+- Policy reaches output at once, and the bank does not answer within the quarter
+- Neither reacts to the other within the quarter
+
+::: {.explain}
+Bottom left is $\phi = 0.8$: the *rate* (bottom row) moves with the *output* shock (left column). Top right is $\theta = 0$: *output* (top row) does not move with the *policy* shock (right column).
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 Undoing the mix {#undo}
+
+Suppose somebody tells you $\phi$ and $\theta$. Then you can get the shocks back from the surprises: two equations, two unknowns. Start from @eq-mix (dropping the $t$).
+
+The policy shock is the one we want, so get rid of $e_y$.
+
+**Step 1.** Solve the first line for $e_y$: $\;e_y = u_y - \theta\, e_x$.
+
+**Step 2.** Put that into the second line, multiply out, and collect $e_x$:
+
+$$
+\begin{aligned}
+u_x &= \phi\,(u_y - \theta\, e_x) + e_x\\
+u_x &= \phi\, u_y - \theta\phi\, e_x + e_x\\
+u_x - \phi\, u_y &= e_x\,(1 - \theta\phi)
+\end{aligned}
+$$
+
+**Step 3.** Divide by $1 - \theta\phi$. That is the second line below.
+
+**The output shock** comes out the same way. Put $e_x = u_x - \phi\, e_y$ (from the second line) into the first:
+
+$$
+\begin{aligned}
+u_y &= e_y + \theta\,(u_x - \phi\, e_y)\\
+u_y - \theta\, u_x &= e_y\,(1 - \theta\phi)
+\end{aligned}
+$$
+
+Together:
+
+$$
+\begin{aligned}
+e_y &= \frac{u_y - \theta\, u_x}{1 - \theta\phi}\\[6pt]
+e_x &= \frac{u_x - \phi\, u_y}{1 - \theta\phi}
+\end{aligned}
+$$ {#eq-undo}
+
+**In words:** to find the policy shock, take the rate surprise and subtract the part that goes with output's surprise, $\phi u_y$. The denominator corrects for the round trip: output's surprise itself contains a piece of the
+policy shock. With $\theta = 0$ there is no such piece, and the denominator is 1.
+
+**Quarter 4**, where $u_y = -3$ and $u_x = 1$. First $1 - \theta\phi = 1 - (-0.5)(0.5) = 1.25$. Then
+
+$$
+\begin{aligned}
+e_y &= \frac{-3 + 0.5 \times 1}{1.25} = \frac{-2.5}{1.25} = -2\\[4pt]
+e_x &= \frac{1 - 0.5 \times (-3)}{1.25} = \frac{2.5}{1.25} = 2
+\end{aligned}
+$$
+
+These are exactly the shocks in the table of section 2.3.
+
+::: {.numq answer="0.8" tol="0.005"}
+A sixth quarter: $u_y = -1$ and $u_x = 0.5$. How large was the policy shock $e_x$? ($\phi = 0.5$, $\theta = -0.5$)
+
+::: {.explain}
+$e_x = (0.5 - 0.5 \times (-1))/1.25 = 1/1.25 =$ **0.8**. (Common slips: 0, from $0.5 - 0.5$, losing the minus sign of $u_y$; and 1, forgetting the 1.25.)
+:::
+:::
+
+:::::
+
+::::: {.step}
+### Undoing the mix with a matrix {#b-inverse}
+
+Section 2.4 wrote the mix in one line, $\mathbf u = B\mathbf e$. The way back fits in one line too.
+
+::: {.callout-note}
+## Basics: the inverse of a matrix
+
+For a number, dividing by 4 undoes multiplying by 4: $\frac14 \times 4 = 1$. For matrices, the job of the number 1 is done by the **identity matrix** $I$, with ones on the diagonal and zeros elsewhere [@chiang2005, ch. 4, p. 70]. The
+**inverse** $B^{-1}$ is the matrix that gives $B^{-1}B = I$ [@chiang2005, ch. 4, p. 75]. Multiplying $\mathbf u = B\mathbf e$ by it undoes $B$:
+
+$$
+B^{-1}\mathbf u = B^{-1}B\,\mathbf e = \mathbf e
+$$
+
+@eq-undo already contains it. Read off the coefficients of $u_y$ and $u_x$:
+
+$$
+B^{-1} = \frac{1}{1 - \theta\phi}\begin{pmatrix} 1 & -\theta\\ -\phi & 1 \end{pmatrix}
+$$ {#eq-b-inverse}
+
+Check it with our numbers, first without the $1/1.25$:
+
+$$
+\begin{aligned}
+&\begin{pmatrix} 1 & 0.5\\ -0.5 & 1 \end{pmatrix}
+\begin{pmatrix} 1 & -0.5\\ 0.5 & 1 \end{pmatrix}\\
+&\quad = \begin{pmatrix} 1.25 & 0\\ 0 & 1.25 \end{pmatrix}
+\end{aligned}
+$$
+
+For example top left: $1 \times 1 + 0.5 \times 0.5 = 1.25$, and top right: $1 \times (-0.5) + 0.5 \times 1 = 0$. Divide by 1.25 and you have $I$.
+
+Not every matrix has an inverse [@chiang2005, ch. 4, p. 75]. Here it fails only if $\theta\phi = 1$. With $\theta \le 0$ and $\phi \ge 0$ that cannot happen: $1 - \theta\phi$ is at least 1.
+:::
+
+**So where is the problem?** We were *told* $\phi$ and $\theta$. The VAR gives $u$, but no equation of the VAR contains $\phi$ or $\theta$. With another guess for them, @eq-undo gives other shocks. [Section 3](#counting) shows why
+the data cannot choose between the guesses.
+:::::
+
+::::: {.step}
+### 2.6 When is the rate surprise the policy shock? {#when-policy}
+
+Look at the second line of @eq-mix again: $u_{xt} = \phi\, e_{yt} + e_{xt}$. The two are the same in every quarter only if the first term is always 0, that is, if **$\phi = 0$**. Slide 21: an estimate of $u_{xt}$ "does not allow to estimate
+$e_{xt}$, unless $\phi = 0$, because $u_{xt}$ depends on both shocks" [@lagoa2025, slide 21; the same in @walsh2017, ch. 1, p. 18]. Likewise $u_{yt} = e_{yt}$ only if $\theta = 0$.
+
+| if | then | because |
+|---|---|---|
+| $\phi = 0$ | $u_x = e_x$ | the bank never answers within the quarter |
+| $\theta = 0$ | $u_y = e_y$ | policy never reaches output within the quarter |
+| both differ from 0 | both surprises are mixtures | |
+
+How believable is $\phi = 0$? Ask how fast the bank sees the economy and how long the period is. With *monthly* data, "the bank learns this month's output only next month" may be a fair description. With *quarterly* or yearly data the bank has
+time to see the news and act on it. [Section 4.6](#believe) comes back to this choice.
+
+::: {.mcq answer="3"}
+A central bank decides every meeting by a fixed rule that includes the current quarter's output, and it never deviates from the rule. What do the rate surprises $u_x$ of the VAR show?
+
+- Policy shocks: the rate moved unexpectedly
+- Nothing: with a fixed rule there are no rate surprises
+- Output shocks, passed on through the rule
+
+::: {.explain}
+$e_x = 0$ in every quarter, but $\phi > 0$, so $u_x = \phi\, e_y$. The rate surprises are output shocks in disguise. The second option forgets that the VAR forecasts the rate from *last* quarter's numbers, while the rule uses this quarter's output.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 A trace of the mixing: the surprises move together {#together}
+
+Slide 21 notes: "$u$ are correlated, but $e$ is uncorrelated" [@lagoa2025, slide 21]. The shocks have separate sources, so knowing one tells you nothing about the other. The surprises share the same shocks, so they move together. How? Take one shock at a time:
+
+| shock | $u_y$ | $u_x$ | the pair moves |
+|---|---|---|---|
+| $e_y = 1$ | 1 | $\phi = 0.5$ | in the **same** direction |
+| $e_x = 1$ | $\theta = -0.5$ | 1 | in **opposite** directions |
+
+An output shock pushes output and the rate up together: the bank leans against the boom. A policy shock pushes the rate up and output down. In a scatter plot of the two surprises, every dot is a sum of a step along the first line and a step along the second.
+
+**Try it.** @fig-mix-sim keeps the same 120 simulated pairs of shocks and changes only the recipe.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {mixSim, irf2} from "../../js/helpers.js"
+viewof mxP = Inputs.range([0, 1], {value: 0.5, step: 0.1, label: "Bank's same-quarter answer, φ"})
+viewof mxT = Inputs.range([-1, 0], {value: 0, step: 0.1, label: "Policy's same-quarter effect, θ"})
+mx = mixSim(10, mxP, mxT)
+mxF = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Correlation of the shocks: **${mxF(mx.rhoE)}** · correlation of the surprises: **${mxF(mx.rhoU)}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-mix-sim
+//| fig-cap: "Surprises made from the same 120 pairs of independent shocks. Each dot is one quarter: output's surprise across, the rate's surprise up. Blue line: what an output shock alone does. Orange line: what a policy shock alone does. Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(520, width)), height: 340, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "output's surprise, % →", domain: [-4, 4]}, y: {label: "↑ the rate's surprise, points", domain: [-4, 4]},
+  marks: [
+    Plot.ruleX([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.line([{x: -3.4, y: -3.4 * mxP}, {x: 3.4, y: 3.4 * mxP}], {x: "x", y: "y", stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.line([{x: -3.4 * mxT, y: -3.4}, {x: 3.4 * mxT, y: 3.4}], {x: "x", y: "y", stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot(mx.rows, {x: "uy", y: "ux", r: 3, fill: "var(--lab-ink)", fillOpacity: 0.55, clip: true})
+  ]
+})
+```
+:::
+
+Three things to try:
+
+1. **$\phi = 0$, $\theta = 0$:** no mixing. The lines are the axes, and the cloud has no slope: the correlation is about 0, like that of the shocks.
+2. **$\phi = 0.5$, $\theta = 0$:** the cloud tilts up. The bank's answer shows.
+3. **$\phi = 0.5$, $\theta = -0.5$:** the correlation is back at about 0, and yet both surprises are mixtures. The upward pull of the bank's answer and the downward pull of the policy shock cancel (here the two shocks are about equally large).
+
+::: {.mcq answer="2"}
+In a VAR the two surprises turn out to be uncorrelated. A colleague concludes: "So there is no mixing, and $u_x$ is the policy shock." Is that safe?
+
+- Yes: without mixing they would be uncorrelated, and they are
+- No: $\phi > 0$ and $\theta < 0$ pull in opposite directions and can cancel
+- No: uncorrelated surprises are impossible
+
+::: {.explain}
+No mixing gives no correlation, but no correlation does not prove "no mixing": setting 3 above has both. If you can argue from outside that $\theta = 0$, then a correlation of 0 does mean $\phi = 0$. The data need help from an assumption, and that is what identification is about.
+(Topic 1.5's eight quarters had no link between the surprises; we called that a first sign, not a proof.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.8 The true response to a policy shock {#true-response}
+
+In topic 1.5 we followed a rate surprise: $u_x = 1$ and $u_y = 0$. That is not what a policy shock does. A policy shock $e_x = 1$ hits **both** surprises: the right-hand column of $B$ says $u_y = \theta$ and $u_x = 1$. So start there, and let the VAR run as before.
+
+Our economy of topic 1.5: $y_t = 0.5\,y_{t-1} - 0.5\,x_{t-1}$ and $x_t = 0.8\,x_{t-1}$. With $\theta = -0.5$:
+
+| quarter $h$ | output | rate |
+|---|---|---|
+| 0 | −0.5 | 1 |
+| 1 | −0.75 | 0.8 |
+| 2 | −0.775 | 0.64 |
+| 3 | −0.7075 | 0.512 |
+
+[Quarter 1: $0.5 \times (-0.5) - 0.5 \times 1 = -0.75$. Quarter 2: $0.5 \times (-0.75) - 0.5 \times 0.8 = -0.775$. Illustrative.]{.small}
+
+Compare with the path of the rate surprise, 0, −0.5, −0.65, −0.645. The gap is −0.5, −0.25, −0.125, −0.0625: the first hit $\theta$, halving each quarter because output keeps $a_1 = 0.5$ of its past.
+
+**In general: Walsh's equation 1.11.** Take his example of topic 1.5, where the rate has no memory ($b_1 = b_2 = 0$). Output was a sum of past surprises ([section 5.4](05-var.qmd#walsh-example)):
+
+$$
+y_t = \sum_{i=0}^{\infty} a_1^i\,u_{y,t-i} + \sum_{i=0}^{\infty} a_1^i a_2\,u_{x,t-i-1}
+$$
+
+**Step 1.** Replace each surprise by its mixture, @eq-mix:
+
+$$
+\begin{aligned}
+y_t &= \sum_{i=0}^{\infty} a_1^i\,(e_{y,t-i} + \theta e_{x,t-i})\\
+&\; + \sum_{i=0}^{\infty} a_1^i a_2\,(\phi e_{y,t-i-1}\\
+&\qquad\qquad + e_{x,t-i-1})
+\end{aligned}
+$$
+
+**Step 2.** Collect the policy shocks by age.
+
+- Age 0 appears only in the first sum: $\theta\, e_{xt}$.
+- Age 1 appears in both: $a_1\theta$ from the first sum (a share $a_1$ of the first hit is left) and $a_2$ from the second (the rate now arrives with its usual delay). Together $a_1\theta + a_2$.
+- From then on everything shrinks by $a_1$ each quarter.
+
+$$
+\begin{aligned}
+&\text{policy part of } y_t\\
+&\; = \theta\, e_{xt}\\
+&\; + \sum_{i=0}^{\infty} a_1^i(a_1\theta + a_2)\\
+&\qquad\quad \times e_{x,t-i-1}
+\end{aligned}
+$$ {#eq-walsh111}
+
+The output shocks collect in the same way. Age 0: weight $1$, from the first sum. Age 1: $a_1$ from the first sum and $a_2\phi$ from the second (the bank answered the output shock with $\phi$, and that rate change now reaches output), together
+$a_1 + a_2\phi$. Then everything shrinks by $a_1$ each quarter: $a_1^i\,(a_1 + a_2\phi)$.
+
+So the true response of output to a policy shock is [@walsh2017, ch. 1, eq. 1.11, p. 18]
+
+$$
+\begin{aligned}
+&\theta,\quad a_1\theta + a_2,\\
+&a_1(a_1\theta + a_2),\\
+&a_1^2(a_1\theta + a_2),\ \dots
+\end{aligned}
+$$ {#eq-true-irf}
+
+With $\theta = 0$ it goes back to the response of topic 1.5: $0, a_2, a_1 a_2, \dots$ The $a$'s can be estimated from the VAR. $\theta$ cannot. That is why we need $B$ and not only $A(L)$.
+
+::: {.numq answer="-0.45" tol="0.005"}
+In Walsh's example take $a_1 = 0.5$, $a_2 = -0.3$ and $\theta = -0.3$. What is the true response of output **one** quarter after a policy shock of 1?
+
+::: {.explain}
+$a_1\theta + a_2 = 0.5 \times (-0.3) - 0.3 = -0.15 - 0.3 =$ **−0.45**. (A common slip: −0.3, the response to a rate *surprise*. It forgets that half of the first hit is still there.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.9 Two different mistakes {#two-mistakes}
+
+Somebody treats $u_x$ as if it were the policy shock. Two things can go wrong, and they come from different places:
+
+| | which quarters had policy shocks? | what follows a policy shock? |
+|---|---|---|
+| $\phi = 0$, $\theta = 0$ | right | right |
+| $\phi > 0$, $\theta = 0$ | **wrong** | right |
+| $\phi = 0$, $\theta < 0$ | right | **wrong** |
+| $\phi > 0$, $\theta < 0$ | **wrong** | **wrong** |
+
+["What follows": the path of output after $u_x = 1$ with $u_y = 0$, as in topic 1.5, compared with the path after $e_x = 1$.]{.small}
+
+- **$\phi$ spoils the dating.** The bank's routine answers are counted as decisions (quarter 1 of section 2.3), and real decisions are missed (quarter 3).
+- **$\theta$ spoils the path.** The first hit on output is left out, and everything that follows from it.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof trT = Inputs.range([-1, 0], {value: -0.5, step: 0.1, label: "Policy's same-quarter effect, θ"})
+trRows = irf2([[0.5, -0.5], [0, 0.8]], [[1, trT], [0, 1]], 1, 12)
+trNaive = irf2([[0.5, -0.5], [0, 0.8]], [[1, 0], [0, 1]], 1, 12)
+trLow = trRows.reduce((a, r) => (r.y < a.y - 1e-9 ? r : a))
+trF = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`On impact: **${trF(trRows[0].y)}** · output lowest: **${trF(trLow.y)}** in quarter **${trLow.h}** · for the rate surprise alone: **−0.650** in quarter **2**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-true-irf
+//| fig-cap: "Output after a policy shock of 1 (blue) and after a rate surprise of 1 with no surprise in output (grey, dashed), in %. The VAR's coefficients are the same for both lines; only the start differs. Computed from the illustrative economy, not from data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 270, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "quarters since the shock, h →", domain: [0, 12]}, y: {label: "↑ output, % from normal", domain: [-1.2, 0.2]},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.line(trNaive, {x: "h", y: "y", stroke: "#868e96", strokeWidth: 2.5, strokeDasharray: "6 4"}),
+    Plot.line(trRows, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.dot(trRows, {x: "h", y: "y", fill: "#4c6ef5", r: 3})
+  ]
+})
+```
+:::
+
+Move $\theta$ in @fig-true-irf. At $\theta = 0$ the two lines are the same. The further $\theta$ is from 0, the deeper and the *earlier* the bottom: at −0.5 it is still in quarter 2, at −0.7 it has moved to quarter 1. So even the famous hump depends partly on an
+assumption about the first quarter.
+
+::: {.mcq answer="1"}
+Suppose policy truly does not reach output within the quarter ($\theta = 0$), but the bank answers output at once ($\phi = 0.5$). A student computes the response to $u_x = 1$, $u_y = 0$, and then lists the quarters with $u_x > 0$ as "policy tightenings". What is right?
+
+- The path is right, the list is not
+- The list is right, the path is not
+- Both are wrong
+
+::: {.explain}
+With $\theta = 0$ a policy shock is exactly $u_x = 1$, $u_y = 0$ on impact, so the path is right. But $u_x = 0.5\,e_y + e_x$, so some of the listed quarters only had good news about output.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 2 in brief {#mixtures-brief}
+
+@fig-t16-mixture walks through sections 2.1–2.6 and 2.8 with the same numbers.
+
+::: {#fig-t16-mixture}
+<video controls playsinline preload="metadata" poster="../../media/t16-mixture-poster.jpg" src="../../media/t16-mixture.mp4">
+Your browser cannot play this video. Narrated clip (4:21), illustrative numbers. Transcript, step by step: (1) Puzzle: four quarters of surprises from a VAR. In quarters 1, 2 and 4 output's surprise is u_y = 2, −0.5, −3 (in %) and the rate's surprise u_x = 1, 1, 1 (in points); quarter 3 comes later. Three times the rate came in 1 point above its forecast. How big was the central bank's own decision each time? (2) A thermometer shows 39 °C: a symptom. The cause may be a flu or an infection. The VAR's surprises are symptoms too. Behind them are two causes: an output shock e_y (people suddenly spend more) and a policy shock e_x (the bank's own decision). (3) An output shock of 1 raises output by 1%, and in the same quarter the bank answers by raising the rate by φ = 0.5. One cause shows up in both surprises. (4) A policy shock of 1 raises the rate by 1 point, and output may feel it in the same quarter, by θ = −0.5. So u_y = e_y + θe_x and u_x = φe_y + e_x (slide 21). (5) Quarter 1: output shock 2, no decision. The usual answer is 0.5 × 2 = 1, so the rate's surprise is 1 and the policy shock 0. (6) Quarter 2: no output shock, a decision of +1. The rate's surprise is again 1, and output loses 0.5. (7) Pause and predict: in quarter 3 output jumps by 2, and the bank decides to go 1 point lower than usual. What surprise does the VAR see in the rate? (8) Zero: +1 − 1. The VAR sees no surprise in the rate, and still the bank made a decision. (9) Quarter 4: output shock −2, usual answer −1, decision +2: the surprise is 1 again. Behind the three ones the policy shock was 0, 1 and 2. (10) In one line: the surprises are the matrix B, with rows (1, θ) and (φ, 1), times the shocks. The column says whose shock, the row says who moves. The right column is a policy shock: output moves by −0.5, the rate by 1. (11) If you know φ and θ you can go back. Put the first line, e_y = u_y − θe_x, into the second: u_x = φ(u_y − θe_x) + e_x. Output's shock is gone; solve for the policy shock: e_x = (u_x − φu_y)/(1 − θφ). Quarter 4: 1 − 0.5 × (−3) = 2.5; 1 − (−0.5) × 0.5 = 1.25; 2.5/1.25 = 2. (12) Can we just call the rate's surprise the policy shock? In quarter 1 the surprise is 1 and the shock 0; in quarter 3 the surprise is 0 and the shock −1. It works only if φ = 0, if the bank never answers within the quarter. (13) The VAR of topic 1.5: y_t = 0.5y_{t−1} − 0.5x_{t−1}, x_t = 0.8x_{t−1}, so the rate goes 1, 0.8, 0.64. After a surprise in the rate alone, output goes 0, −0.5, −0.65. A policy shock hits output at once, by θ, so the true path starts at −0.5. Next quarter: 0.5 × (−0.5) − 0.5 × 1 = −0.75. Then 0.5 × (−0.75) − 0.5 × 0.8 = −0.775. (14) The three surprises of 1 hid decisions of 0, 1 and 2. Now you can take a surprise apart, if you know φ and θ. Next: can the data tell us? Three numbers, four unknowns.
+</video>
+
+Surprises are mixtures: four quarters, the matrix B, undoing the mix, and the true response to a policy shock (4:21, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **A surprise is a symptom, a shock is a cause.** The VAR gives the surprises $u$; the structural shocks $e$ have economic meaning and are independent.
+- **The mix** (slide 21): $u_y = e_y + \theta e_x$ and $u_x = \phi e_y + e_x$, in one line $\mathbf u = B\mathbf e$. $\phi$ is the bank's same-quarter answer to output, $\theta$ is policy's same-quarter effect on output.
+- **The same $u_x = 1$ can hide** a policy shock of 0, 1 or 2. And $u_x = 0$ can hide one too.
+- **Undo it:** $e_x = (u_x - \phi u_y)/(1 - \theta\phi)$, if you know $\phi$ and $\theta$. The VAR does not tell you them.
+- **$u_x$ is the policy shock only if $\phi = 0$**; $u_y$ is the output shock only if $\theta = 0$.
+- **The true response** to a policy shock starts at $\theta$, not at 0: here −0.5, −0.75, −0.775, −0.7075 instead of 0, −0.5, −0.65, −0.645.
+:::
+:::::
+
+::::: {.step}
+## 3. Three numbers, four unknowns {#counting}
+
+Section 2 ended with an *if*: if somebody tells you $\phi$ and $\theta$, you can find the policy shocks. Can the data tell you? Try your intuition first.
+
+::: {.mcq answer="3" data-kind="Predict"}
+Three economists run the same VAR on the same data. Ann says that a policy shock of 1 point **raises** output by 0.5% in the same quarter. Ben says it does nothing in that quarter. Carla says it **lowers** output by 1%. Who
+made a mistake?
+
+- At least two of them: only one answer can fit the data
+- Ann: a higher rate cannot raise output, and the data will show it
+- Perhaps nobody: all three answers can fit the data equally well
+
+::: {.explain}
+All three will turn out to fit the same data exactly, down to the last decimal (section 3.7). At most one can be *true*, but nothing in the data says which. This section shows why.
+:::
+:::
+
+### 3.1 What do the data give us? {#eight-quarters}
+
+A VAR gives a list of surprises. Here are eight quarters (illustrative numbers, chosen to keep the sums easy):
+
+| quarter | $u_y$ | $u_x$ |
+|---|---|---|
+| 1 | 2 | 4 |
+| 2 | 2 | 0 |
+| 3 | 2 | 0 |
+| 4 | 2 | 0 |
+| 5 | −2 | 2 |
+| 6 | −2 | −2 |
+| 7 | −2 | −2 |
+| 8 | −2 | −2 |
+| **sum** | **0** | **0** |
+
+[$u_y$ = output's surprise in %, $u_x$ = the rate's surprise in points.]{.small}
+
+We need to learn $\phi$ and $\theta$ from this list. A list is long; to compare it with a formula we **summarise** it in a few numbers.
+
+**First idea: the averages.** Both are 0, and that is no accident. A surprise is what is left after the best forecast; if surprises were positive on average, the forecast would be too low on average, and the constant in the VAR would be raised until they are not. So the
+average surprise is 0 in *every* country, whatever its $\phi$ and $\theta$. It tells us nothing. Slide 22 says this in one line: using the expected value "is not possible because the expected value of the errors is zero" [@lagoa2025, slide 22].
+
+**Second idea: how much they vary, and how they move together.** That is where the information is, and it is the subject of the next step.
+
+::: {.numq answer="0" tol="0.005"}
+Suppose the true mix is $u_y = e_y - 0.5\,e_x$, and both shocks are 0 on average. What is the average of $u_y$?
+
+::: {.explain}
+$0 - 0.5 \times 0 =$ **0**. Replace −0.5 by any other $\theta$ and it is still 0. That is why averages cannot reveal $\theta$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 The variance–covariance matrix {#sigma-u}
+
+::: {.callout-note}
+## Basics: variance and covariance, once more
+
+- The **variance** of a variable is its average squared distance from its mean (topic 1.4, [section 3.1](04-lucas.qmd#variance-goal)). It measures how much the variable jumps around.
+- The **covariance** of two variables is the average *product* of their distances from their means [@verbeek2017, App. B, p. 461] (topic 1.1, [section 6.2](01-money-inflation.qmd#covariance)). It is positive if they tend to
+  be above (or below) their means together.
+
+Here both means are 0, so the distance from the mean is the surprise itself. And because we *know* that the mean is 0, we divide by the number of quarters, 8. (Topic 1.1 divided by $N - 1$, because there the mean had to be estimated from the same few numbers.)
+:::
+
+Add three columns to the table:
+
+| quarter | $u_y$ | $u_x$ | $u_y^2$ | $u_x^2$ | $u_y u_x$ |
+|---|---|---|---|---|---|
+| 1 | 2 | 4 | 4 | 16 | 8 |
+| 2 | 2 | 0 | 4 | 0 | 0 |
+| 3 | 2 | 0 | 4 | 0 | 0 |
+| 4 | 2 | 0 | 4 | 0 | 0 |
+| 5 | −2 | 2 | 4 | 4 | −4 |
+| 6 | −2 | −2 | 4 | 4 | 4 |
+| 7 | −2 | −2 | 4 | 4 | 4 |
+| 8 | −2 | −2 | 4 | 4 | 4 |
+| **sum** | 0 | 0 | **32** | **32** | **16** |
+| **÷ 8** | 0 | 0 | **4** | **4** | **2** |
+
+So we have three numbers. Write $V\{\cdot\}$ for a variance and $\text{cov}\{\cdot,\cdot\}$ for a covariance:
+
+$$
+\begin{aligned}
+V\{u_y\} &= 4\\
+V\{u_x\} &= 4\\
+\text{cov}\{u_y, u_x\} &= 2
+\end{aligned}
+$$
+
+The usual way to store them is a small square table, the **variance–covariance matrix** [@verbeek2017, App. B, p. 462]. Slide 22 calls it $\Sigma_u$, "sigma u" (a capital sigma with a subscript; here it is the name of a matrix, not a sum sign). With $c$ short for the covariance $\text{cov}\{u_y,u_x\}$:
+
+$$
+\begin{aligned}
+\Sigma_u &= \begin{pmatrix} V\{u_y\} & c\\ c & V\{u_x\} \end{pmatrix}\\[4pt]
+&= \begin{pmatrix} 4 & 2\\ 2 & 4 \end{pmatrix}
+\end{aligned}
+$$ {#eq-sigma-u}
+
+**How to read it.** The variances stand on the **diagonal** (top left to bottom right). Off the diagonal stands the covariance, and it stands there **twice**: $u_y$ times $u_x$ is the same as $u_x$ times $u_y$. So the matrix has four cells but only **three different numbers**. Remember that
+count.
+
+::: {.mcq answer="2"}
+In another country $\Sigma_u = \begin{pmatrix} 9 & -1\\ -1 & 4 \end{pmatrix}$. What does the −1 say?
+
+- Output's surprise has a negative variance
+- When output's surprise is above 0, the rate's surprise tends to be below 0
+- The rate lowers output
+
+::: {.explain}
+Off the diagonal stands the covariance, and a negative one means that the two tend to have opposite signs. It does not say who moves whom: that would be the third option, and it is exactly what a covariance cannot tell. (A variance is an average of squares and can never be negative.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.3 The same table for the shocks {#sigma-e}
+
+The hidden shocks $e_y$ and $e_x$ have a variance–covariance matrix too, $\Sigma_e$. We cannot compute it, because we do not see the shocks. But we know something about it: the shocks are **independent**, so they do not move together and their covariance is 0:
+
+$$
+\Sigma_e = \begin{pmatrix} V\{e_y\} & 0\\ 0 & V\{e_x\} \end{pmatrix}
+$$ {#eq-sigma-e}
+
+A matrix with zeros everywhere off the diagonal is called a **diagonal matrix** [@chiang2005, ch. 4, p. 69]. The two numbers on it say how *large* the shocks typically are. $V\{e_x\}$ is small in a country whose central bank hardly ever departs from its usual reaction, and large in one that surprises
+often.
+
+::: {.callout-warning}
+## Careful with slide 22
+
+Slide 22 (and the 2018 exercise sheet) writes that $\Sigma_u$ "is a diagonal matrix" [@lagoa2025, slide 22]. It must mean $\Sigma_e$. The slide before says "$u$ are correlated, but $e$ is uncorrelated" [@lagoa2025, slide 21], and Walsh calls the matrix of the **e**'s diagonal
+[@walsh2017, ch. 1, p. 18]. If $\Sigma_u$ were diagonal, it would hold two numbers, not the *three* that the same slide counts. In an exam answer write: $\Sigma_e$ is diagonal, $\Sigma_u$ in general is not.
+:::
+
+| | surprises: $\Sigma_u$ | shocks: $\Sigma_e$ |
+|---|---|---|
+| do we know it? | yes, from the VAR | no |
+| off the diagonal | any number | 0 |
+| different numbers | 3 | 2 |
+:::::
+
+::::: {.step}
+### 3.4 From the shocks to the three numbers {#three-equations}
+
+Each country has its $\phi$, its $\theta$ and its two shock variances. Which $\Sigma_u$ will its VAR show? Use the mix of @eq-mix, $u_y = e_y + \theta e_x$ and $u_x = \phi e_y + e_x$, and take one number at a time.
+
+**Number 1, the variance of $u_y$.** The mean is 0, so the variance is the average of the square. Write $E[\cdot]$ for "average". Square the bracket with $(a+b)^2 = a^2 + 2ab + b^2$:
+
+$$
+\begin{aligned}
+V\{u_y\} &= E[(e_y + \theta e_x)^2]\\
+&= E[e_y^2 + 2\theta\, e_y e_x + \theta^2 e_x^2]\\
+&= E[e_y^2] + 2\theta\, E[e_y e_x]\\
+&\qquad + \theta^2 E[e_x^2]\\
+&= V\{e_y\} + 0 + \theta^2\, V\{e_x\}
+\end{aligned}
+$$
+
+Step by step: (1) put in the mix; (2) multiply out; (3), which runs over two lines, the average of a sum is the sum of the averages, and a constant such as $\theta$ comes out of the average; (4) $E[e_y^2]$ is the variance of $e_y$, and $E[e_y e_x]$ is the covariance of the two shocks, **which is 0 because they are independent**.
+
+**Number 2, the variance of $u_x$.** The same steps with $\phi$ in front of the other shock:
+
+$$
+\begin{aligned}
+V\{u_x\} &= E[(\phi e_y + e_x)^2]\\
+&= E[\phi^2 e_y^2 + 2\phi\, e_y e_x + e_x^2]\\
+&= \phi^2 E[e_y^2] + 2\phi\, E[e_y e_x]\\
+&\qquad + E[e_x^2]\\
+&= \phi^2\, V\{e_y\} + 0 + V\{e_x\}
+\end{aligned}
+$$
+
+**Number 3, the covariance.** Multiply the two mixes, each term with each term:
+
+$$
+\begin{aligned}
+&\text{cov}\{u_y, u_x\}\\
+&\; = E[(e_y + \theta e_x)(\phi e_y + e_x)]\\
+&\; = E[\phi e_y^2 + e_y e_x\\
+&\qquad\quad + \theta\phi\, e_x e_y + \theta e_x^2]\\
+&\; = \phi\, V\{e_y\} + 0 + 0 + \theta\, V\{e_x\}
+\end{aligned}
+$$
+
+Together, with cov short for $\text{cov}\{u_y, u_x\}$:
+
+$$
+\begin{aligned}
+V\{u_y\} &= V\{e_y\}\\
+&\quad + \theta^2\, V\{e_x\}\\[3pt]
+V\{u_x\} &= \phi^2\, V\{e_y\}\\
+&\quad + V\{e_x\}\\[3pt]
+\text{cov} &= \phi\, V\{e_y\}\\
+&\quad + \theta\, V\{e_x\}
+\end{aligned}
+$$ {#eq-three}
+
+**What each term means:**
+
+| term | in words |
+|---|---|
+| $V\{e_y\}$ in $V\{u_y\}$ | output varies because of its own shocks |
+| $\theta^2 V\{e_x\}$ | … and because policy shocks reach it within the quarter |
+| $\phi^2 V\{e_y\}$ | the rate varies because the bank answers output shocks |
+| $V\{e_x\}$ in $V\{u_x\}$ | … and because of the bank's own decisions |
+| $\phi V\{e_y\}$ | the bank's answers make the two move **together** ($\phi > 0$) |
+| $\theta V\{e_x\}$ | policy shocks make them move in **opposite** directions ($\theta < 0$) |
+
+The squares in the two variances are there because a variance does not care about the sign: a push of −0.5 and one of +0.5 make output vary equally much. In the covariance the signs stay, and the two pulls can cancel. That is what you saw in the scatter plot of [section 2.7](#together).
+
+::: {.numq answer="1" tol="0.005"}
+A country has $\phi = 0.5$, $\theta = -0.5$, $V\{e_y\} = 4$ and $V\{e_x\} = 2$. What covariance of the surprises will its VAR show?
+
+::: {.explain}
+$0.5 \times 4 + (-0.5) \times 2 = 2 - 1 =$ **1**. (A common slip: 3, from losing the minus sign of $\theta$.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.5 In one line: $\Sigma_u = B\,\Sigma_e\,B'$ {#sigma-line}
+
+Slide 22 packs @eq-three into one line [@lagoa2025, slide 22; @walsh2017, ch. 1, p. 18]:
+
+$$
+\Sigma_u = B\,\Sigma_e\,B'
+$$ {#eq-sigma}
+
+::: {.callout-note}
+## Basics: the transpose
+
+The mark in $B'$ is not a derivative. It means **transpose**: the rows become the columns [@chiang2005, ch. 4, p. 73]. So the two cells off the diagonal trade places:
+
+$$
+B = \begin{pmatrix} 1 & \theta\\ \phi & 1 \end{pmatrix}
+\;\to\;
+B' = \begin{pmatrix} 1 & \phi\\ \theta & 1 \end{pmatrix}
+$$
+
+A column vector becomes a row: $\mathbf u = \begin{pmatrix} u_y\\ u_x \end{pmatrix}$ gives $\mathbf u' = \begin{pmatrix} u_y & u_x \end{pmatrix}$. And the transpose of a product is the product of the transposes **in reverse order**, $(AB)' = B'A'$ [@chiang2005, ch. 4, p. 74].
+:::
+
+**Where the line comes from.** A column times a row gives all the products at once (each row of the left has one number, each column of the right has one number):
+
+$$
+\begin{aligned}
+\mathbf u\,\mathbf u' &= \begin{pmatrix} u_y\\ u_x \end{pmatrix}\begin{pmatrix} u_y & u_x \end{pmatrix}\\[4pt]
+&= \begin{pmatrix} u_y^2 & u_y u_x\\ u_x u_y & u_x^2 \end{pmatrix}
+\end{aligned}
+$$
+
+These are the last three columns of the table in section 3.2. Averaged over the quarters they are $\Sigma_u$, so $\Sigma_u = E[\mathbf u\mathbf u']$, and in the same way $\Sigma_e = E[\mathbf e\mathbf e']$. Now put in $\mathbf u = B\mathbf e$:
+
+$$
+\begin{aligned}
+\Sigma_u &= E[\mathbf u\,\mathbf u']\\
+&= E[B\mathbf e\,(B\mathbf e)']\\
+&= E[B\,\mathbf e\,\mathbf e'\,B']\\
+&= B\,E[\mathbf e\,\mathbf e']\,B'\\
+&= B\,\Sigma_e\,B'
+\end{aligned}
+$$
+
+Line by line: (1) is the definition; (2) replaces $\mathbf u$; (3) uses the reverse-order rule; (4) takes the constants $B$ and $B'$ out of the average; (5) is the definition of $\Sigma_e$.
+
+:::::
+
+::::: {.step}
+### Checking the line with numbers {#sigma-line-check}
+
+Does $\Sigma_u = B\,\Sigma_e\,B'$ really give the three numbers? Take $\phi = 0.5$, $\theta = 0$, $V\{e_y\} = 4$, $V\{e_x\} = 3$. First $B\,\Sigma_e$, row times column:
+
+$$
+\begin{pmatrix} 1 & 0\\ 0.5 & 1 \end{pmatrix}
+\begin{pmatrix} 4 & 0\\ 0 & 3 \end{pmatrix}
+= \begin{pmatrix} 4 & 0\\ 2 & 3 \end{pmatrix}
+$$
+
+Then times $B'$:
+
+$$
+\begin{pmatrix} 4 & 0\\ 2 & 3 \end{pmatrix}
+\begin{pmatrix} 1 & 0.5\\ 0 & 1 \end{pmatrix}
+= \begin{pmatrix} 4 & 2\\ 2 & 4 \end{pmatrix}
+$$
+
+Bottom right, for example: $2 \times 0.5 + 3 \times 1 = 4$. The result is exactly the $\Sigma_u$ of our eight quarters. So this could be the country behind the data. Is it the *only* one?
+:::::
+
+::::: {.step}
+### 3.6 Count {#count}
+
+Put the three numbers of our data into @eq-three:
+
+$$
+\begin{aligned}
+4 &= V\{e_y\} + \theta^2\, V\{e_x\}\\
+4 &= \phi^2\, V\{e_y\} + V\{e_x\}\\
+2 &= \phi\, V\{e_y\} + \theta\, V\{e_x\}
+\end{aligned}
+$$ {#eq-three-data}
+
+| known | unknown |
+|---|---|
+| 4, 4 and 2 | $\phi$, $\theta$, $V\{e_y\}$, $V\{e_x\}$ |
+| **three** numbers | **four** unknowns |
+
+::: {.callout-note}
+## Basics: fewer equations than unknowns
+
+*"Two numbers add up to 10. Which numbers?"* One equation, $a + b = 10$, two unknowns. You may answer 5 and 5, or 2 and 8, or 11 and −1. Pick any $a$ and $b = 10 - a$ completes the pair. There are infinitely many answers, and looking harder at the "10" will not help.
+
+Add a second piece of information, "$a$ is 3", and the answer is unique: $b = 7$.
+
+A single equation in two unknowns is satisfied by infinitely many pairs [@chiang2005, ch. 3, p. 45]. Our three equations in four unknowns are the same case, one size larger.
+:::
+
+This is slide 22's sentence: "We have three parameters for 4 unknowns" [@lagoa2025, slide 22; the same count in @walsh2017, ch. 1, p. 19]. A model whose unknowns cannot be pinned down by the data, however many data there are, is **not identified**.
+
+**Why only four unknowns?** Because we have already used two facts. The two ones in $B$ fix the units (section 2.2), and the zeros in $\Sigma_e$ say that the shocks are independent. Walsh counts what happens without the first: four elements of $B$ and two variances, six unknowns [@walsh2017, ch. 1, pp. 18–19].
+
+::: {.numq answer="3" tol="0.005"}
+Suppose somebody convinces you that $\phi = 0$. Then @eq-three-data has three equations and three unknowns. The second line gives $V\{e_x\} = 4$, and the third then gives $\theta = 0.5$. What is $V\{e_y\}$?
+
+::: {.explain}
+First line: $4 = V\{e_y\} + 0.5^2 \times 4 = V\{e_y\} + 1$, so $V\{e_y\} =$ **3**. (A common slip: 2, from forgetting to square: $4 - 0.5 \times 4$.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.7 Three stories that fit perfectly {#three-stories}
+
+Back to our three economists. Each has a story about the country:
+
+| story | $\phi$ | $\theta$ | $V\{e_y\}$ | $V\{e_x\}$ |
+|---|---|---|---|---|
+| Ann: the bank waits | 0 | 0.5 | 3 | 4 |
+| Ben: output waits | 0.5 | 0 | 4 | 3 |
+| Carla: nobody waits | 1 | −1 | 3 | 1 |
+
+Check them against the data with @eq-three:
+
+| story | $V\{u_y\}$ | $V\{u_x\}$ | cov |
+|---|---|---|---|
+| Ann | $3 + 0.25 \times 4 = 4$ | $0 + 4 = 4$ | $0 + 0.5 \times 4 = 2$ |
+| Ben | $4 + 0 = 4$ | $0.25 \times 4 + 3 = 4$ | $0.5 \times 4 + 0 = 2$ |
+| Carla | $3 + 1 = 4$ | $3 + 1 = 4$ | $3 - 1 = 2$ |
+
+**All three give 4, 4 and 2.** Not approximately: exactly. No test, however clever, can prefer one of them, because they agree on everything the data show.
+
+**And they tell different histories.** Undo the mix with @eq-undo under each story, and the policy shocks of the eight quarters come out as
+
+| quarter | $u_y$ | $u_x$ | Ann | Ben | Carla |
+|---|---|---|---|---|---|
+| 1 | 2 | 4 | 4 | 3 | 1 |
+| 2 | 2 | 0 | 0 | −1 | −1 |
+| 3 | 2 | 0 | 0 | −1 | −1 |
+| 4 | 2 | 0 | 0 | −1 | −1 |
+| 5 | −2 | 2 | 2 | 3 | 2 |
+| 6 | −2 | −2 | −2 | −1 | 0 |
+| 7 | −2 | −2 | −2 | −1 | 0 |
+| 8 | −2 | −2 | −2 | −1 | 0 |
+
+[Last three columns: the policy shock $e_x$ in each story. Ann: $e_x = u_x$. Ben: $e_x = u_x - 0.5\,u_y$. Carla: $e_x = (u_x - u_y)/2$, because $1 - \theta\phi = 1 + 1 = 2$. The squares average 4, 3 and 1: the last column of the stories table.]{.small}
+
+Look at quarter 6. Ann says the bank cut its rate by 2 points on its own account. Carla says the bank decided nothing: output fell by 2 and the bank gave its usual answer. Same quarter, same data.
+
+You have met this before: two models that fit the data equally well and disagree about policy are **observationally equivalent** (topic 1.4, [section 4](04-lucas.qmd#equivalence)).
+
+::: {.mcq answer="3"}
+Ben argues: "My story fits the data perfectly. So it must be right." What is the best reply?
+
+- He is right: a perfect fit is the strongest evidence there is
+- He should check the fit on more decimals
+- A perfect fit does not help him, because rival stories fit perfectly too
+
+::: {.explain}
+Evidence speaks for a story only if it speaks *against* the others. Here every rival passes the same test with the same mark.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.8 A whole line of stories {#all-stories}
+
+There are not just three. For **every** $\phi$ (except 2, where the formula below divides by 0) one $\theta$ completes the story. To find it, use the one thing we demand of the shocks: that they are uncorrelated.
+
+By @eq-undo, $e_y$ is $u_y - \theta u_x$ divided by $1 - \theta\phi$, and $e_x$ is $u_x - \phi u_y$ divided by the same number. A division does not turn a covariance into 0 or away from 0, so look at the tops only:
+
+$$
+\begin{aligned}
+0 &= E[(u_y - \theta u_x)(u_x - \phi u_y)]\\
+&= E[u_y u_x] - \phi\, E[u_y^2]\\
+&\quad - \theta\, E[u_x^2] + \theta\phi\, E[u_x u_y]
+\end{aligned}
+$$
+
+Put in the data, 2, 4 and 4, and solve for $\theta$:
+
+$$
+\begin{aligned}
+0 &= 2 - 4\phi - 4\theta + 2\theta\phi\\
+\theta\,(4 - 2\phi) &= 2 - 4\phi
+\end{aligned}
+$$
+
+$$
+\theta = \frac{2 - 4\phi}{4 - 2\phi}
+$$ {#eq-all-stories}
+
+Try it: $\phi = 0$ gives $2/4 = 0.5$ (Ann); $\phi = 0.5$ gives $0/3 = 0$ (Ben); $\phi = 1$ gives $-2/2 = -1$ (Carla).
+
+**In words:** the covariance of 2 has to be explained by somebody. The stronger the bank's same-quarter answer $\phi$, the more "moving together" it creates, and the more negative policy's effect $\theta$ must be to bring the total back to 2.
+
+**Try it.** In @fig-stories slide $\phi$. The three data numbers never move. Everything else does.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {storyFit} from "../../js/helpers.js"
+viewof stP = Inputs.range([0, 1.2], {value: 0, step: 0.1, label: "Bank's same-quarter answer, φ"})
+st = storyFit(stP)
+stRef = [["Ann", 0], ["Ben", 0.5], ["Carla", 1]].map(([name, p]) => ({name, rows: storyFit(p).rows}))
+stF = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+html`<p>What the VAR would show: V{u<sub>y</sub>} = <strong>${stF(st.back[0])}</strong> · V{u<sub>x</sub>} = <strong>${stF(st.back[2])}</strong> · covariance = <strong>${stF(st.back[1])}</strong></p>
+<p>The story behind it: θ = <strong>${stF(st.theta)}</strong> · V{e<sub>y</sub>} = <strong>${stF(st.vey)}</strong> · V{e<sub>x</sub>} = <strong>${stF(st.vex)}</strong></p>`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-stories
+//| fig-cap: "Output after a policy shock of 1 point, in %, under the story you chose (blue). Grey, dashed: the stories of Ann, Ben and Carla, from top to bottom. Every one of these lines fits the same eight quarters exactly. Computed from the illustrative economy, not from data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "quarters since the policy shock, h →", domain: [0, 12]}, y: {label: "↑ output, % from normal", domain: [-1.8, 0.6]},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    ...stRef.map(s => Plot.line(s.rows, {x: "h", y: "y", stroke: "#868e96", strokeWidth: 2, strokeDasharray: "6 4"})),
+    Plot.line(st.rows, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot(st.rows, {x: "h", y: "y", fill: "#4c6ef5", r: 3})
+  ]
+})
+```
+:::
+
+Things to look for: at which $\phi$ does the first effect change sign? (At 0.5: below it a rate rise *raises* output at once, above it lowers output.) And what happens to $V\{e_x\}$ as $\phi$ grows? (It falls: the more of the rate's movements you call "answers", the fewer are left to be decisions.)
+
+::: {.numq answer="0.33" tol="0.006"}
+Which $\theta$ goes with $\phi = 0.2$? Use @eq-all-stories. (Two decimals.)
+
+::: {.explain}
+$(2 - 0.8)/(4 - 0.4) = 1.2/3.6 =$ **0.33**. Another perfect fit, and another story in which a rate rise raises output at first.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.9 Why it matters: opposite advice {#opposite-advice}
+
+The VAR part, $A_0$, is the same for everybody: $y_t = 0.5\,y_{t-1} - 0.5\,x_{t-1}$ and $x_t = 0.8\,x_{t-1}$. Only the start differs (section 2.8). After a policy shock of 1:
+
+| quarter $h$ | Ann | Ben | Carla |
+|---|---|---|---|
+| 0 | 0.5 | 0 | −1 |
+| 1 | −0.25 | −0.5 | −1 |
+| 2 | −0.525 | −0.65 | −0.9 |
+| 3 | −0.5825 | −0.645 | −0.77 |
+
+[Output, % from normal. Carla, quarter 1: $0.5 \times (-1) - 0.5 \times 1 = -1$; quarter 2: $0.5 \times (-1) - 0.5 \times 0.8 = -0.9$. Illustrative.]{.small}
+
+A central bank that wants to cool a boom *this* quarter asks for advice. Carla: raise the rate, it works at once. Ben: raise it, but expect nothing before next quarter. Ann: a higher rate will *heat* the boom first.
+
+**Would more data help?** No, and this is the point to remember. With 800 quarters instead of 8 you would know the three numbers more precisely: 4.00, 4.00 and 2.00. But they would still be three. Two different problems are easily mixed up:
+
+| | too few data | not identified |
+|---|---|---|
+| the trouble | the three numbers are measured with luck in them | three numbers cannot fix four unknowns |
+| more quarters? | help | do not help |
+| what helps | a longer sample (topic 1.3, [section 5](03-granger.qmd#testing)) | one more piece of information, **from outside the data** |
+
+That extra piece is called an **identifying restriction**. Slide 23 puts it this way: "We have to put one additional restriction on B" [@lagoa2025, slide 23]. Ann's was $\phi = 0$, Ben's was $\theta = 0$. Which one to believe is an economic question, not a statistical one, and it is the subject of [section 4](#one-restriction).
+
+::: {.mcq answer="2"}
+Which of these would *identify* the policy shock in our example?
+
+- Twenty more years of the same data
+- A convincing argument that output cannot react to the policy rate within the quarter
+- A computer that fits the VAR more precisely
+
+::: {.explain}
+The argument says $\theta = 0$: one unknown fewer, so three equations for three unknowns, and Ben's story is the only one left. The other two make 4, 4 and 2 more precise, but they do not add a fourth equation.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 3 in brief {#counting-brief}
+
+@fig-t16-counting walks through section 3 (without the derivation of the one-line formula in 3.5 and the general formula of 3.8) with the same numbers.
+
+::: {#fig-t16-counting}
+<video controls playsinline preload="metadata" poster="../../media/t16-counting-poster.jpg" src="../../media/t16-counting.mp4">
+Your browser cannot play this video. Narrated clip (4:24), illustrative numbers. Transcript, step by step: (1) Puzzle: three economists, one data set. After a policy shock of 1 point, Ann says output rises at once by 0.5%, Ben says it does nothing in that quarter, Carla says it falls by 1%. All three fit the data perfectly. How can that be? (2) The data: eight quarters of surprises, u_y = 2, 2, 2, 2, −2, −2, −2, −2 for output and u_x = 4, 0, 0, 0, 2, −2, −2, −2 for the rate. We are looking for φ and θ. Both columns add up to 0, as surprises do in every country, so the averages tell us nothing. (3) Measure how much they vary. Output's surprises squared are always 4, so the variance is 4. The rate's squares are 16, three zeros and four fours: 32, divided by 8 is 4. (4) Multiply the two: 8, three zeros, −4 and three fours: 16, divided by 8 is 2, the covariance. The matrix Σ_u has 4 and 4 on the diagonal and 2 twice off it: four cells, three numbers. (5) Where they come from: u_y = e_y + θe_x. Squared: e_y² + 2θe_ye_x + θ²e_x². On average: V{u_y} = V{e_y} + 0 + θ²V{e_x}. The middle term is 0 because the shocks are independent. (6) The rate's surprise works the same way: u_x² = φ²e_y² + 2φe_ye_x + e_x², on average V{u_x} = φ²V{e_y} + V{e_x}. For the covariance multiply the two surprises: u_yu_x = (e_y + θe_x)(φe_y + e_x) = φe_y² + e_ye_x + θφe_xe_y + θe_x², on average cov = φV{e_y} + 0 + 0 + θV{e_x}. So there are three equations: 4 = V{e_y} + θ²V{e_x}, 4 = φ²V{e_y} + V{e_x}, 2 = φV{e_y} + θV{e_x}. Slide 22 in one line: Σ_u = BΣ_eB′. (7) Pause and predict: the unknowns are φ, θ and the two variances. Three equations, four unknowns: how many solutions, none, one or many? (8) Many. Like two numbers that add up to 10: 5 + 5, 2 + 8, 11 + (−1), and so on, until somebody tells you that a = 3, so b = 7. (9) Ann assumes φ = 0. Second equation: V{e_x} = 4. Third: θ × 4 = 2, so θ = 0.5. First: V{e_y} = 4 − 0.25 × 4 = 3. Everything fits. (10) Ben assumes θ = 0. First: V{e_y} = 4. Third: φ × 4 = 2, so φ = 0.5. Second: V{e_x} = 4 − 0.25 × 4 = 3. Everything fits again. (11) Carla says φ = 1, θ = −1, variances 3 and 1: 3 + 1 = 4, 3 + 1 = 4, 3 − 1 = 2. Another perfect fit. (12) The same VAR, y_t = 0.5y_{t−1} − 0.5x_{t−1}, x_t = 0.8x_{t−1}, with different starts: Ann's path starts at 0.5, Ben's at 0, Carla's at −1. More data would make 4, 4 and 2 more precise, but they would still be three numbers. (13) Three numbers cannot pin down four unknowns. Now you can say why a VAR alone does not find the policy shock. Next: one more piece of information from outside, φ = 0 or θ = 0?
+</video>
+
+Three numbers, four unknowns: from eight quarters to Σ~u~, the three equations, and three stories that fit exactly (4:24, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **Averages do not help:** surprises are 0 on average in every country. The information is in their variances and covariance.
+- **$\Sigma_u$ holds three different numbers:** two variances and one covariance (which stands there twice). Here 4, 4 and 2.
+- **$\Sigma_e$ is diagonal** (independent shocks); $\Sigma_u$ in general is not. Slide 22 has the two mixed up.
+- **The link:** $\Sigma_u = B\,\Sigma_e\,B'$, that is $V\{u_y\} = V\{e_y\} + \theta^2 V\{e_x\}$, $V\{u_x\} = \phi^2 V\{e_y\} + V\{e_x\}$, $\text{cov}\{u_y,u_x\} = \phi V\{e_y\} + \theta V\{e_x\}$.
+- **Three equations, four unknowns** ($\phi$, $\theta$, $V\{e_y\}$, $V\{e_x\}$): infinitely many stories fit exactly, and they disagree about what policy does.
+- **More data do not help.** One restriction from outside does.
+:::
+
+*Next: which restriction? $\phi = 0$ or $\theta = 0$.*
+:::::
+
+::::: {.step}
+## 4. One restriction from outside {#one-restriction}
+
+Three equations, four unknowns. Somebody has to add a fact that is not in the data. Ann added $\phi = 0$, Ben added $\theta = 0$, and they ended up with opposite advice.
+
+::: {.mcq answer="1" data-kind="Predict"}
+In our data the two surprises move together: their covariance is 2. Suppose it had been **0** instead. How far apart would Ann's and Ben's answers be?
+
+- Not apart at all: they would agree on everything
+- Just as far apart: they still make different assumptions
+- Further apart: there would be less information
+
+::: {.explain}
+They would agree completely. What they quarrel about is *who caused the common movement* of the two surprises. With no common movement there is nothing to quarrel about. Section 4.5 shows it with numbers.
+:::
+:::
+
+### 4.1 Two candidates {#two-restrictions}
+
+Slide 23 offers two examples [@lagoa2025, slide 23; the same two in @walsh2017, ch. 1, p. 19]:
+
+| | in words | so in $B$ | who |
+|----|--------------------|--------|----|
+| $\phi = 0$ | the bank does not answer this quarter's output shock, only next quarter | bottom left is 0 | Ann |
+| $\theta = 0$ | output does not react to this quarter's policy shock, only next quarter | top right is 0 | Ben |
+
+$$
+\begin{aligned}
+\text{Ann: } B &= \begin{pmatrix} 1 & \theta\\ 0 & 1 \end{pmatrix}\\[4pt]
+\text{Ben: } B &= \begin{pmatrix} 1 & 0\\ \phi & 1 \end{pmatrix}
+\end{aligned}
+$$
+
+A matrix with only zeros on one side of the diagonal is called **triangular**. Setting an effect to zero because you can argue that it is not there is called an **exclusion restriction** [@hansen2022, ch. 15, p. 528].
+
+(The slide says "money" for $x$. For us $x$ is the policy rate; the argument is the same.)
+
+::: {.callout-warning}
+## Common mistake: "$\theta = 0$ means that policy is powerless"
+
+It says nothing of the kind. $\theta = 0$ is about **one quarter only**, the quarter of the shock. From the next quarter on, the VAR's own coefficient $a_2 = -0.5$ is at work. In Ben's story output goes 0, −0.5, −0.65, −0.645: a strong effect that starts one quarter late.
+
+In the same way $\phi = 0$ does not say that the bank ignores output. It says that the bank answers with a delay.
+:::
+
+::: {.mcq answer="2"}
+In Ben's story ($\theta = 0$) a policy shock of 1 point hits in quarter 0. When does output first fall?
+
+- In quarter 0
+- In quarter 1
+- Never
+
+::: {.explain}
+In quarter 0 the shock moves only the rate, to 1. In quarter 1 output is $0.5 \times 0 - 0.5 \times 1 = -0.5$. The restriction silences the first quarter, not the rest.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 One restriction, one answer {#solve}
+
+With one unknown gone, the three equations of [section 3.4](#three-equations) can be solved one after the other. Write $c$ for the covariance $\text{cov}\{u_y, u_x\}$.
+
+**Ben, $\theta = 0$.** Every term with $\theta$ disappears from @eq-three:
+
+$$
+\begin{aligned}
+V\{u_y\} &= V\{e_y\}\\
+V\{u_x\} &= \phi^2\,V\{e_y\} + V\{e_x\}\\
+c &= \phi\,V\{e_y\}
+\end{aligned}
+$$
+
+**Step 1.** The first line gives $V\{e_y\}$ directly: it is $V\{u_y\}$.
+
+**Step 2.** Divide the third line by it: $\phi = c/V\{u_y\}$.
+
+**Step 3.** Solve the second line for $V\{e_x\}$ and put in $\phi$:
+
+$$
+\begin{aligned}
+V\{e_x\} &= V\{u_x\} - \phi^2\,V\{e_y\}\\
+&= V\{u_x\} - \frac{c^2}{V\{u_y\}^2}\,V\{u_y\}\\
+&= V\{u_x\} - \frac{c^2}{V\{u_y\}}
+\end{aligned}
+$$
+
+So, with our data 4, 4 and 2:
+
+$$
+\begin{aligned}
+\phi &= \frac{c}{V\{u_y\}}\\
+&= \frac{2}{4} = 0.5\\[4pt]
+V\{e_x\} &= V\{u_x\}\\
+&\quad - \frac{c^2}{V\{u_y\}}\\
+&= 4 - \frac{4}{4} = 3
+\end{aligned}
+$$ {#eq-ben}
+
+**In words.** The covariance can only come from the bank's answers, because policy cannot reach output yet. So the bank's answer $\phi$ is whatever it takes to explain the covariance. What the answers do not explain of the rate's variance (3 of 4) is the bank's own decisions.
+
+**Ann, $\phi = 0$.** The same steps with the two variables in each other's place:
+
+$$
+\begin{aligned}
+V\{e_x\} &= V\{u_x\} = 4\\[2pt]
+\theta &= \frac{c}{V\{u_x\}}\\
+&= \frac{2}{4} = 0.5\\[4pt]
+V\{e_y\} &= V\{u_y\}\\
+&\quad - \frac{c^2}{V\{u_x\}}\\
+&= 4 - \frac{4}{4} = 3
+\end{aligned}
+$$ {#eq-ann}
+
+These are the stories of [section 3.7](#three-stories). There they fell from the sky; now you can compute them for any country.
+
+::: {.numq answer="3.2" tol="0.005"}
+Another country: $V\{u_y\} = 5$, $V\{u_x\} = 4$, covariance 2. Ben is asked. What is the variance of the policy shock, $V\{e_x\}$?
+
+::: {.explain}
+$\phi = 2/5 = 0.4$, and $V\{e_x\} = 4 - 2^2/5 = 4 - 0.8 =$ **3.2**. (Common slips: 3.6, from $4 - 2/5$, forgetting to square the covariance; and 4, which is Ann's answer.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.3 It is a regression you already know {#as-regression}
+
+Look at $\phi = c/V\{u_y\}$: a covariance divided by a variance. That is the slope of a least-squares line (topic 1.1, [section 9.2](01-money-inflation.qmd#slope-formula)). And Ben's second equation *is* a regression line plus a leftover:
+
+$$
+u_{xt} = \phi\, u_{yt} + e_{xt}
+$$ {#eq-ben-reg}
+
+(With $\theta = 0$ we have $e_{yt} = u_{yt}$, so $u_{yt}$ may take its place in @eq-mix.) So Ben's recipe is:
+
+1. Run the VAR and keep the two lists of surprises.
+2. Regress the rate's surprise on output's surprise. The slope is $\phi$, the bank's usual answer.
+3. The **leftovers** of that regression are the policy shocks.
+
+Do it for the eight quarters, with slope 0.5:
+
+| quarter | $u_y$ | $u_x$ | answer $0.5\,u_y$ | leftover $e_x$ |
+|---|---|---|---|---|
+| 1 | 2 | 4 | 1 | **3** |
+| 2, 3, 4 | 2 | 0 | 1 | **−1** |
+| 5 | −2 | 2 | −1 | **3** |
+| 6, 7, 8 | −2 | −2 | −1 | **−1** |
+
+[Leftover = $u_x - 0.5\,u_y$. Quarters with the same numbers share a row.]{.small}
+
+**Two checks.** The average square of the leftovers is $(9 + 1 + 1 + 1 + 9 + 1 + 1 + 1)/8 = 24/8 = 3$, the $V\{e_x\}$ of @eq-ben. And multiplied by $u_y$ they add up to 0:
+
+$$
+\begin{aligned}
+&\underbrace{6 - 2 - 2 - 2}_{\text{quarters 1–4}}\\
+&\; + \underbrace{(-6) + 2 + 2 + 2}_{\text{quarters 5–8}} = 0
+\end{aligned}
+$$
+
+That is no luck. A least-squares leftover never moves together with the variable on the right-hand side. It is exactly what we demand of the shocks: $e_x$ uncorrelated with $e_y$.
+
+**Why does this need $\theta = 0$?** Least squares finds the true $\phi$ only if the regressor has nothing to do with the leftover. If policy *does* reach output at once, $u_y = e_y + \theta e_x$ contains the policy shock itself. Then the line mixes up "the bank answers output" with "output answers the bank", and the slope is neither. In Carla's story the true $\phi$ is 1, and the regression says 0.5.
+
+**Ann's recipe** is the mirror image: regress output's surprise on the rate's surprise. Slope $2/4 = 0.5 = \theta$, leftovers $e_y$.
+
+::: {.numq answer="-1" tol="0.005"}
+A ninth quarter brings $u_y = 4$ and $u_x = 1$. Which policy shock does Ben find, with $\phi = 0.5$?
+
+::: {.explain}
+Usual answer: $0.5 \times 4 = 2$. Leftover: $1 - 2 =$ **−1**. The rate came in *above* its forecast, and yet Ben calls the quarter an easing: for such a strong quarter the bank raised too little.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.4 Who comes first? Ordering the variables {#ordering}
+
+Software does not ask you for "$\theta = 0$". It asks for an **order** of the variables. The rule behind the order is:
+
+> A variable is moved within the quarter by its own shock and by the shocks of the variables **before** it. It is never moved by the shocks of those **after** it.
+
+| order | first | second | so |
+|---|---|---|---|
+| output, rate (Ben) | output: own shock only | rate: both shocks | $\theta = 0$ |
+| rate, output (Ann) | rate: own shock only | output: both shocks | $\phi = 0$ |
+
+A VAR identified this way is called **recursive**. The computation has a name you will meet in every manual, the **Cholesky decomposition**: it writes $\Sigma_u$ as a triangular matrix times its transpose. Sims proposed it in 1980, and it is the most common choice [@hansen2022, ch. 15, p. 527]. For two variables it does no more than sections 4.2 and 4.3 did.
+
+::: {.callout-note}
+## One difference in the units
+
+We set the size of a policy shock so that the rate rises by 1 point. Software usually reports the effect of a shock of one **standard deviation** (the square root of the variance) [@hansen2022, ch. 15, p. 529]. For Ben that is $\sqrt 3 = 1.73$ points, so every number of the path is 1.73 times ours. The shape is the same.
+:::
+
+**With three variables** the rule is the same. A popular order is output, prices, policy rate [@hansen2022, ch. 15, p. 531]:
+
+| within the quarter | output shock | price shock | policy shock |
+|---|---|---|---|
+| output moves? | yes | **0** | **0** |
+| prices move? | yes | yes | **0** |
+| rate moves? | yes | yes | yes |
+
+Read the last column: a policy shock moves only the rate at once. Read the last row: the bank answers news about output *and* prices at once. With the rate last, the assumption that identifies the policy shock is that it does not move the other variables within the quarter. If the policy shock is all you want, the order of output and prices does not matter [@hansen2022, ch. 15, p. 532].
+
+**The computer will not choose for you.** Each order fits the data perfectly. "The order matters and is the key identifying assumption" [@hansen2022, ch. 15, p. 528]. Pressing "estimate" with the variables in the order of the spreadsheet is also a restriction, only one that nobody has thought about.
+
+::: {.mcq answer="3"}
+A paper orders the policy rate first, then output, then prices. What has it assumed?
+
+- That output does not react to policy within the quarter
+- That policy is the most important variable
+- That the bank does not react to this quarter's news about output and prices
+
+::: {.explain}
+First in the order means: moved within the quarter by its own shock only. So this is $\phi = 0$, Ann's restriction, for output and for prices. "First" is about who reacts to whom, not about importance.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.5 When does the order matter? {#order-matters}
+
+Both recipes start from the covariance $c$. Ann reads all of it as $\theta$, Ben all of it as $\phi$. Keep the variances at 4 and make the covariance smaller:
+
+| covariance | Ann's $\theta = c/4$ | Ben's $\phi = c/4$ | output at once: Ann, Ben |
+|---|---|---|---|
+| 2 | 0.5 | 0.5 | 0.5 and 0 |
+| 1 | 0.25 | 0.25 | 0.25 and 0 |
+| 0 | 0 | 0 | 0 and 0 |
+
+With $c = 0$ both find $\phi = \theta = 0$. Then $u_x = e_x$, $u_y = e_y$, and the two paths are the same. **The smaller the covariance of the surprises, the less the order matters.**
+
+This happens in practice. Sims [-@sims1992] put the interest rate first in VARs for five countries, and noted that the correlations among the surprises were small, so the order had little effect on his results [@walsh2017, ch. 1, p. 20, n. 19]. So a good habit is: **run the VAR in both orders. If the answers agree, nobody has to believe you.**
+
+In @fig-order slide the covariance and watch the two paths meet.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof orC = Inputs.range([-2, 2], {value: 2, step: 0.5, label: "Covariance of the surprises"})
+orAnn = irf2([[0.5, -0.5], [0, 0.8]], [[1, orC / 4], [0, 1]], 1, 12)
+orBen = irf2([[0.5, -0.5], [0, 0.8]], [[1, 0], [orC / 4, 1]], 1, 12)
+orF = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+html`<p>Ann (rate first): θ = <strong>${orF(orC / 4)}</strong>, output after 1 quarter <strong>${orF(orAnn[1].y)}</strong><br>
+Ben (output first): φ = <strong>${orF(orC / 4)}</strong>, output after 1 quarter <strong>${orF(orBen[1].y)}</strong></p>`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-order
+//| fig-cap: "Output after a policy shock of 1 point, in %, with the rate ordered first (Ann, orange) and with output ordered first (Ben, blue, dashed). Both variances are 4. Computed from the illustrative economy, not from data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "quarters since the policy shock, h →", domain: [0, 12]}, y: {label: "↑ output, % from normal", domain: [-1, 0.6]},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.line(orAnn, {x: "h", y: "y", stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot(orAnn, {x: "h", y: "y", fill: "#e8590c", r: 3}),
+    Plot.line(orBen, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 3, strokeDasharray: "7 4"})
+  ]
+})
+```
+:::
+
+Things to look for: Ben's line never moves, because with $\theta = 0$ a policy shock is always "rate up by 1, output unchanged". Ann's line moves with the covariance. Also try a **negative** covariance: now it is Ann who finds a fall in output at once, and Ben who must say that the bank *cuts* its rate when output jumps.
+
+::: {.numq answer="-0.375" tol="0.003"}
+The covariance is 1, the variances are 4 and 4. What does Ann say about output **one** quarter after a policy shock of 1? (The VAR: $y_t = 0.5\,y_{t-1} - 0.5\,x_{t-1}$.)
+
+::: {.explain}
+$\theta = 1/4 = 0.25$ is output in quarter 0. One quarter later: $0.5 \times 0.25 - 0.5 \times 1 = 0.125 - 0.5 =$ **−0.375**. (Ben: −0.5.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.6 Which one should you believe? {#believe}
+
+Slide 23 is honest about it: "Any identifying restriction is somehow subjective. They should be based on economic theory" [@lagoa2025, slide 23]. Subjective does not mean arbitrary. You need an argument about **time**: who can react within one period?
+
+::: {.callout-note}
+## Basics: the inside lag and the outside lag
+
+Economists split the delay of a policy into two parts [@mankiw2013, ch. 18, p. 523]:
+
+- The **inside lag** is the time between a shock and the policy action that answers it. It is short for a central bank, which can decide on a change "in less than a day". But it also contains the time to *notice* the shock, and output figures come out with a delay. So the bank's answer can take longer than a day.
+- The **outside lag** is the time between a policy action and its influence on the economy. For monetary policy it is long: "about six months", because firms plan their investment far ahead.
+
+| lag | from … to … | about | monetary policy |
+|---|---|---|---|
+| inside | shock → rate | $\phi$ | short |
+| outside | rate → output | $\theta$ | long |
+:::
+
+If the inside lag is shorter than the period of your data, $\phi = 0$ is hard to defend. If the outside lag is longer than the period, $\theta = 0$ is easy to defend. So the length of a period matters:
+
+| data | $\phi = 0$: the bank does not answer within the period | $\theta = 0$: output does not react within the period |
+|---|---|---|
+| monthly | arguable: this month's output figures are not out yet | plausible |
+| quarterly | doubtful: three months of news | arguable: plans are made ahead |
+| yearly | hard to believe | hard to believe |
+
+[Our reading of the two lags; judgement, not measurement.]{.small}
+
+Notice that **shorter periods make both restrictions easier to believe**. Hansen makes the same point: this kind of reasoning is more credible when the periods are short [@hansen2022, ch. 15, p. 531].
+
+**What researchers chose:**
+
+| study | restriction | reason or data |
+|---|---|---|
+| Sims [-@sims1992] | $\phi = 0$ (rate first) | monthly data, five countries |
+| Bernanke and Blinder [-@bernanke1992] | $\theta = 0$ | policy reaches output with a lag |
+| Boivin, Kiley and Mishkin [-@boivin2010] | $\theta = 0$ | output, prices and unemployment react to policy after a month at the earliest; the bank answers them at once |
+
+[From @walsh2017, ch. 1, pp. 19–20.]{.small}
+
+**A check on the result.** Ann's story says that a rate rise *raises* output at once ($\theta = +0.5$). Economic theory expects zero or a fall. There is a simple suspicion: the bank did answer the good news of the quarter, Ann assumed that it did not, and so she counted "good news, and the bank's answer to it" as "a rate rise, and the good output that follows". A strange sign does not prove a restriction wrong, but it is a reason to look at it again. Section 5 (not on the site yet) turns this idea into a method.
+
+@fig-which-restriction puts the questions in order.
+
+```{mermaid}
+%%| label: fig-which-restriction
+%%| fig-cap: "Choosing a restriction for a VAR with output and a policy rate (sections 4.1–4.6)."
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 40, "padding": 9}}}%%
+flowchart TD
+  A("1. Run the VAR.<br/>Covariance of the<br/>surprises near 0?")
+  A -- yes --> C["2a. Order hardly<br/>matters (4.5).<br/>Report both"]
+  A -- no --> D("2b. Can output react<br/>to the rate within<br/>one period?")
+  D -- yes --> F("3a. Can the bank<br/>answer output within<br/>one period?")
+  D -- no --> E["3b. θ = 0:<br/>output first,<br/>rate last (Ben)"]
+  F -- yes --> H["4a. Neither fits.<br/>Shorter periods, or<br/>section 5"]
+  F -- no --> G["4b. φ = 0:<br/>rate first (Ann)"]
+```
+
+::: {.mcq answer="1"}
+You have **yearly** data on output and the policy rate. A classmate sets $\theta = 0$, "because Ben did". What is the best objection?
+
+- Within a whole year output has time to react to policy, so the argument about lags no longer works
+- With yearly data the VAR cannot be estimated
+- $\theta = 0$ is always wrong; $\phi = 0$ should be used
+
+::: {.explain}
+The outside lag is about six months, shorter than a year. The restriction was good for *short* periods. The third option is no better: within a year the bank also has time to answer output.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.7 Whose fault are the forecast errors? {#variance-decomposition}
+
+Now that the shocks are separated, we can ask a new question: **how much of the ups and downs of output comes from monetary policy?** Slide 21 describes the idea: $u_{yt}$ is the error in forecasting $y$ one period ahead, it can be decomposed into $e_{yt}$ and $\theta e_{xt}$, and "Variance decomposition in Eviews/Stata does exactly this" [@lagoa2025, slide 21].
+
+::: {.callout-note}
+## Basics: a share of a variance
+
+Your electricity bill varies from month to month because of the heating and because of the cooking. If the two are unrelated, their variances simply add up: heating 9, cooking 1, bill 10. Then heating accounts for $9/10 = 90\%$ of the bill's variance.
+
+It works only because the two are unrelated. Otherwise there would be a covariance that belongs to neither. The structural shocks are unrelated; the surprises are not. So this can be done with $e_y$ and $e_x$, not with $u_y$ and $u_x$: there is no version for shocks that are correlated [@hansen2022, ch. 15, p. 531].
+:::
+
+The first line of @eq-three is already such a sum:
+
+$$
+\underbrace{V\{u_y\}}_{\text{total}} = \underbrace{V\{e_y\}}_{\text{own}} + \underbrace{\theta^2\,V\{e_x\}}_{\text{policy}}
+$$
+
+The policy share is the last term divided by the total:
+
+| story | own | policy | total | policy share |
+|---|---|---|---|---|
+| Ann | 3 | $0.25 \times 4 = 1$ | 4 | 25% |
+| Ben | 4 | $0 \times 3 = 0$ | 4 | 0% |
+| Carla | 3 | $1 \times 1 = 1$ | 4 | 25% |
+
+The **total** is the same for all: it comes from the data. The **split** depends on the story. For Ben the share is 0% by assumption: if policy cannot reach output within the quarter, it cannot be to blame for a one-quarter-ahead error.
+
+::: {.numq answer="75" tol="0.5"}
+Now the **rate**: $V\{u_x\} = \phi^2 V\{e_y\} + V\{e_x\}$. In Ben's story ($\phi = 0.5$, $V\{e_y\} = 4$, $V\{e_x\} = 3$), what share of the rate's one-quarter forecast errors comes from the bank's own decisions? (In %.)
+
+::: {.explain}
+Answers: $0.25 \times 4 = 1$. Own decisions: 3. Total: 4. Share: $3/4 =$ **75%**. The other 25% are the bank's usual answers to output shocks.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.8 Two quarters ahead {#fevd-two}
+
+One quarter ahead, Ben's policy shocks explain nothing. Look further ahead, and they do.
+
+**Step 1: what goes wrong in a two-quarter forecast?** You stand in quarter 0 and forecast output for quarter 2. Two sets of shocks lie ahead that you cannot know:
+
+- the shocks **of quarter 2 itself**, which have had no time to spread: their effect is the response at $h = 0$;
+- the shocks **of quarter 1**, which have had one quarter to work: their effect is the response at $h = 1$.
+
+**Step 2: the responses of output in Ben's story.** For a policy shock we know them: 0, then −0.5. For an output shock of 1: output rises by 1 at once, and the bank answers with $\phi = 0.5$. One quarter later output is $0.5 \times 1 - 0.5 \times 0.5 = 0.25$.
+
+| output's response | $h = 0$ | $h = 1$ |
+|---|---|---|
+| to $e_y = 1$ | 1 | 0.25 |
+| to $e_x = 1$ | 0 | −0.5 |
+
+**Step 3: the forecast error** is the sum of the four pieces:
+
+$$
+\begin{aligned}
+&\underbrace{1 \times e_{y2} + 0 \times e_{x2}}_{\text{shocks of quarter 2}}\\
+&\; + \underbrace{0.25\, e_{y1} - 0.5\, e_{x1}}_{\text{shocks of quarter 1}}
+\end{aligned}
+$$
+
+**Step 4: its variance.** All four shocks are unrelated (output's and policy's by assumption, and quarter 1's and quarter 2's because surprises cannot be forecast). So the variances add up, each with its weight squared:
+
+$$
+\begin{aligned}
+\text{own} &= (1^2 + 0.25^2) \times 4\\
+&= 1.0625 \times 4 = 4.25\\[3pt]
+\text{policy} &= (0^2 + (-0.5)^2) \times 3\\
+&= 0.25 \times 3 = 0.75
+\end{aligned}
+$$
+
+**Step 5: the share.** $0.75/(4.25 + 0.75) = 0.75/5 = 15\%$.
+
+**In general,** write $\psi_h$ ("psi") for output's response to a policy shock after $h$ quarters and $\omega_h$ ("omega") for its response to an output shock. For a forecast $H$ quarters ahead [@hansen2022, ch. 15, pp. 530–531]:
+
+$$
+\begin{aligned}
+P_H &= V\{e_x\}\sum_{h=0}^{H-1}\psi_h^2\\
+O_H &= V\{e_y\}\sum_{h=0}^{H-1}\omega_h^2\\[3pt]
+\text{share} &= \frac{P_H}{P_H + O_H}
+\end{aligned}
+$$ {#eq-fevd}
+
+$P_H$ is the part from policy shocks: their variance times the sum of the squared responses at $h = 0, 1, \dots, H-1$ (for $H = 2$: $\psi_0^2 + \psi_1^2 = 0 + 0.25$). $O_H$ is the part from output's own shocks. This is the **variance decomposition** (in full: forecast error variance decomposition). The squares are there because a push down makes a forecast just as wrong as a push up.
+
+::: {.numq answer="2.0175" tol="0.006"}
+Three quarters ahead one more response comes in, $\psi_2 = -0.65$. What is $P_3$, the policy part, in Ben's story? ($V\{e_x\} = 3$. Two decimals are enough.)
+
+::: {.explain}
+$(0 + 0.25 + 0.4225) \times 3 = 0.6725 \times 3 =$ **2.02**. With an own part of 4.27 the total is 6.29, and the share is $2.02/6.29 = 32\%$. (A common slip: 1.27, only the new term. The parts add up over the quarters.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.9 Any horizon, and how to read the result {#fevd-read}
+
+@fig-fevd does the sums of @eq-fevd for every horizon. Switch between the three stories: the data are the same, the split is not.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {fevd} from "../../js/helpers.js"
+viewof vdS = Inputs.radio(new Map([["Ann (φ = 0)", "Ann"], ["Ben (θ = 0)", "Ben"], ["Carla (φ = 1, θ = −1)", "Carla"]]), {value: "Ben", label: "Story"})
+viewof vdH = Inputs.range([1, 12], {value: 2, step: 1, label: "Quarters ahead, H"})
+vdRows = fevd(...({Ann: [0, 0.5, 3, 4], Ben: [0.5, 0, 4, 3], Carla: [1, -1, 3, 1]})[vdS], 12)
+vdNow = vdRows[vdH - 1]
+vdBars = vdRows.flatMap(r => [{h: r.h, part: "policy shocks", v: r.share}, {h: r.h, part: "output's own shocks", v: 100 - r.share}])
+```
+
+```{ojs}
+//| echo: false
+html`<p>${vdH} ${vdH === 1 ? "quarter" : "quarters"} ahead: own <strong>${vdNow.own.toFixed(2)}</strong> + policy <strong>${vdNow.pol.toFixed(2)}</strong> = total <strong>${vdNow.total.toFixed(2)}</strong> · policy share <strong>${vdNow.share.toFixed(0)}%</strong></p>`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-fevd
+//| fig-cap: "Variance decomposition of output: the share of the forecast error variance that comes from policy shocks (orange) and from output's own shocks (blue), by forecast horizon. The chosen horizon is in full colour. Computed from the illustrative economy, not from data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 270, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "quarters ahead, H", type: "band", domain: vdRows.map(r => r.h)}, y: {label: "↑ share of the variance, %", domain: [0, 100], grid: true},
+  color: {domain: ["policy shocks", "output's own shocks"], range: ["#e8590c", "#4c6ef5"], legend: true},
+  marks: [
+    Plot.barY(vdBars, {x: "h", y: "v", fill: "part", order: ["policy shocks", "output's own shocks"], fillOpacity: d => (d.h === vdH ? 1 : 0.45)}),
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.6})
+  ]
+})
+```
+:::
+
+For Ben the policy share goes 0%, 15%, 32%, 42% over the first four quarters: policy needs time to reach output, so it matters little for near forecasts and more for distant ones. For Ann it starts at 25%.
+
+**The total is the same for everybody.** Go to two quarters ahead and switch stories: always 5.00. How large the forecast errors are is a fact in the data. Who is to blame is part of the story.
+
+::: {.callout-warning}
+## Common mistake: "policy shocks explain 5% of output, so monetary policy is unimportant"
+
+The decomposition counts only policy **shocks**, the bank's departures from its usual reaction. The usual reaction itself, $\phi$ and $b_1$, is not counted as policy: it is hidden in the way an output shock spreads (0.25 instead of 0.5 in Ben's story, because the bank answers). A bank that never surprises anybody has $V\{e_x\} = 0$ and a policy share of 0%, and may still steady the economy every single quarter. You met this in topic 1.5, [section 6.5](05-var.qmd#is-it-policy), and in topic 1.3's thermostat ([section 6.4](03-granger.qmd#thermostat)).
+:::
+
+::: {.mcq answer="2"}
+Two economists use the same data. One reports that policy shocks cause 25% of the one-quarter forecast errors of output, the other 0%. What is the most likely reason?
+
+- One of them made an arithmetic mistake
+- They ordered the variables differently
+- They used different forecast horizons
+
+::: {.explain}
+Both are one-quarter errors, so the horizon is the same. The rate first gives Ann's 25%, output first gives Ben's 0%. When you read a variance decomposition, look for the order first.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 4 in brief {#restriction-brief}
+
+@fig-t16-ordering walks through section 4 with the same numbers (without the solving for the shock variances in 4.2, the three-variable order in 4.4, the studies in 4.6, the general formula of 4.8 and the warning about a small policy share in 4.9).
+
+::: {#fig-t16-ordering}
+<video controls playsinline preload="metadata" poster="../../media/t16-ordering-poster.jpg" src="../../media/t16-ordering.mp4">
+Your browser cannot play this video. Narrated clip (5:08), illustrative numbers. Transcript, step by step: (1) Puzzle: Ann and Ben have the same eight quarters of surprises. After a rate rise of 1 point Ann says output rises at once by 0.5, Ben says nothing happens this quarter. Both fit the data perfectly. Each added one assumption: Ann φ = 0, Ben θ = 0. Which one would you believe? (2) The mix: u_y = e_y + θe_x and u_x = φe_y + e_x. φ is the bank's answer to output in the same quarter, θ is what policy does to output in the same quarter. φ = 0: the bank answers next quarter. θ = 0: output reacts next quarter. These are the two examples on slide 23. (3) Does θ = 0 mean that policy is powerless? No, it is about one quarter. With the VAR y_t = 0.5y_{t−1} − 0.5x_{t−1}, x_t = 0.8x_{t−1}, Ben's path of output is 0, then 0.5 × 0 − 0.5 × 1 = −0.5, then 0.5 × (−0.5) − 0.5 × 0.8 = −0.65. The effect starts one quarter late. (4) Ben's recipe: with θ = 0, u_y = e_y, so u_x = φu_y + e_x: a regression line and a leftover. The slope is φ = cov/V{u_y} = 2/4 = 0.5. (5) The leftovers e_x = u_x − 0.5u_y are the policy shocks. Quarter 1: 4 − 1 = 3. Quarter 2: 0 − 1 = −1. All eight: 3, −1, −1, −1, 3, −1, −1, −1. (6) Ann turns it around: with φ = 0, u_x = e_x, and u_y = θu_x + e_y. The slope is θ = 2/4 = 0.5. The same number, another story: Ben says the bank follows output, Ann says output follows the bank. (7) In the software it is an order. Rule: within the quarter a variable can react to the ones before it, never to the ones after it. Ben: output first, then the rate (θ = 0). Ann: the rate first, then output (φ = 0). (8) Pause and predict: suppose the covariance were 0 instead of 2. How far apart would Ann and Ben be? (9) Not at all: 0/4 = 0, so Ann's θ = 0 and Ben's φ = 0, and both get the same path. Without common movement there is nothing to argue about. Always try both orders. (10) If the covariance is not 0, argue about time. Inside lag: the bank first has to notice the shock (output figures come out late), and then it can decide in less than a day. Outside lag: policy takes about six months to reach output. Within a quarter the bank can probably answer (φ = 0 is doubtful) and output can hardly react (θ = 0 is arguable). Within a year both can react, and neither assumption is easy to believe. (11) Whose fault are the forecast errors of output? One quarter ahead, in Ben's story: V{u_y} = V{e_y} + θ²V{e_x}, 4 = 4 + 0 × 3. Policy's share is 0%, because Ben assumed θ = 0. (12) Two quarters ahead the first quarter's policy shock has had time to work. From before: φ = 0.5, V{e_y} = 4, V{e_x} = 3. Responses of output to a policy shock: 0, −0.5. Policy: (0² + 0.5²) × 3 = 0.75. To an output shock: 1, and one quarter later 0.5 × 1 − 0.5 × 0.5 = 0.25 (what is left of it, minus the effect of the bank's answer). Own: (1² + 0.25²) × 4 = 4.25. Total 5, policy's share 0.75/5 = 15%. Three quarters ahead 32%, four 42%. This is a variance decomposition. (13) The data cannot decide between Ann and Ben. An argument about time can, and with quarterly data it speaks for Ben. Now you can ask of any VAR: what is the order, and why? Next: nothing set to zero, only signs.
+</video>
+
+One restriction from outside: Ben's regression, the order of the variables, the two lags, and the variance decomposition (5:08, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **One restriction closes the gap** (slide 23): $\phi = 0$ (the bank answers only next quarter) or $\theta = 0$ (output reacts only next quarter). Neither says that policy is powerless.
+- **With $\theta = 0$:** $\phi = \text{cov}\{u_y,u_x\}/V\{u_y\}$. It is the regression of the rate's surprise on output's surprise, and the leftovers are the policy shocks. With $\phi = 0$ it is the regression the other way round.
+- **Ordering:** a variable is moved within the quarter by its own shock and those of the variables before it. Output first means $\theta = 0$; the rate first means $\phi = 0$.
+- **The order matters only if the surprises move together.** Covariance 0: every order gives the same answer.
+- **Choose with an argument about time:** the inside lag of monetary policy is short, the outside lag long. That speaks for $\theta = 0$, and for short periods.
+- **Variance decomposition:** the share of the forecast errors that comes from each shock. Ben: 0%, 15%, 32%, 42% from policy. The total is data, the split depends on the restriction, and only policy *shocks* are counted.
+:::
+
+*Coming next on this page: section 5, newer approaches: restrictions on signs, and Bayesian VARs. (Not on the site yet.)*
+
+## References
+
+::: {#refs}
+:::
+:::::
