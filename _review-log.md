@@ -1008,143 +1008,143 @@ Entry format (newest at the bottom):
 - Suggested fix: a small "from before" card (V{e_y} = 4, V{eₓ} = 3, φ = 0.5) and the sum 0.5 × 1 − 0.5 × 0.5 = 0.25 next to the table.
 - Tier 2: Opus 5.6, 2026-12-25: fixed (edbc44a). Agreed. Step 12 shows a "from before (Ben)" card (V{e_x} = 3, V{e_y} = 4, phi = 0.5, the output equation), which also serves as the legend, and works out 0.5 x 1 - 0.5 x 0.5 = 0.25 in the voice and on screen. Step 7 no longer starts with an empty screen.
 
-### R125 · 2026-12-25 · 1.6 s4 lab g4-uhlig prints the answers above its own task · status: fixed (ea92300)
+### R125 · 2026-12-25 · 1.6 s4 lab g4-uhlig prints the answers above its own task · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/lab/06-identification.qmd, gate g4-uhlig
 - Suspicion: the screen's text states all of Uhlig's restrictions ("the interest rate does not fall, prices do not rise, and nonborrowed reserves ... do not rise", "left output free") and then asks the learner to sort each variable by exactly that. The task is copying.
 - Evidence: source and screenshot at 390 px (all three restrictions directly above the sort buttons).
 - Confidence: high (that it gives the answer away); the best rewrite is a judgment call
 - Suggested fix: ask first ("which way does a tightening push each of these, and which should he leave free?"), giving only what a tightening is and what nonborrowed reserves are; keep the restrictions for the feedback.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (ea92300). Agreed. The screen now explains what a tightening does (the bank sells bonds, banks pay with reserves they own, people spend less) and asks what to assume about each variable. Uhlig's own restrictions, with the Walsh cite, appear in the feedback. Hints rewritten to match.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. The screen now explains what a tightening does (the bank sells bonds, banks pay with reserves they own, people spend less) and asks what to assume about each variable. Uhlig's own restrictions, with the Walsh cite, appear in the feedback. Hints rewritten to match.
 
-### R126 · 2026-12-25 · 1.6 s4 clip step 8 uses B without ever saying what it is · status: fixed (ea92300)
+### R126 · 2026-12-25 · 1.6 s4 clip step 8 uses B without ever saying what it is · status: fixed (e141e95)
 - Where: manim/t16.py, class SignsBayes, steps 7–8
 - Suspicion: the screen defines "A: the bank tightened" but never "B: output fell", yet shows Pr(A|B) and Pr(A ∩ B)/Pr(B). The voice does not name B or explain the bar or ∩ either. A beginner has to guess (CLAUDE.md: every symbol defined at first use).
 - Evidence: frames of steps 7–8; the SAY lines for steps 7 and 8.
 - Confidence: high
 - Suggested fix: add "B: output fell" under the "A: ..." line (or to the yellow legend: "B, output fell: 35"), and "| = given, ∩ = and" by the formula card; re-render.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (ea92300). Agreed. Voice and legend name A and B, the voice explains the bar and points at it, Pr(A|B) appears only when it is named, and the theorem's card explains | (given) and the intersection sign (and). Clip re-rendered, 4:40.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Voice and legend name A and B, the voice explains the bar and points at it, Pr(A|B) appears only when it is named, and the theorem's card explains | (given) and the intersection sign (and). Clip re-rendered, 4:40.
 
-### R127 · 2026-12-25 · 1.6 s4 clip steps 2 and 4 use the VAR without showing it · status: fixed (ea92300)
+### R127 · 2026-12-25 · 1.6 s4 clip steps 2 and 4 use the VAR without showing it · status: fixed (e141e95)
 - Where: manim/t16.py, class SignsBayes, step 2 (y1 = 0.5θ − 0.5 × 1) and step 4 (paths to 6 quarters)
 - Suspicion: the output equation y_t = 0.5 y_{t−1} − 0.5 x_{t−1} and the rate equation x_t = 0.8 x_{t−1} are never on screen or in the voice, so the two 0.5s and the paths come from nowhere (`_manim-rules.md`, recall before reuse).
 - Evidence: frames of steps 2–4; only the theta formula has a "clip 2's data" card.
 - Confidence: medium
 - Suggested fix: a small "from before" card with the two VAR equations next to y1 = ... in step 2; re-render.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (ea92300). Agreed. Step 2 shows a card with both VAR equations and the voice derives 0.5 theta - 0.5 from the output equation; step 4 brings the card back before the paths are drawn. Clip re-rendered, 4:40.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Step 2 shows a card with both VAR equations and the voice derives 0.5 theta - 0.5 from the output equation; step 4 brings the card back before the paths are drawn. Clip re-rendered, 4:40.
 
-### R128 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R128 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/lab/07-var-evidence.qmd:42 (screen g1-setup), before g1-low
 - Suspicion: The screen gives away the answer of a later question: its sort item "Output is lower in quarter 5" (marked found) names the quarter that g1-low, two screens later, asks the learner to find with the slider.
 - Evidence: Read both screens; slide31.gdp has its minimum at quarter 5, and g1-low unlocks only at q === 5. Checklist Pass A step 5: no screen gives away a later question's answer.
 - Confidence: high
 - Suggested fix: Use a quarter that is not the answer, e.g. "Output is lower one year after the shock" (quarter 4).
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. The sort items now say 'one year after' and 'three years after the shock', so the low in quarter 5 stays for g1-low to find.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. The sort items now say 'one year after' and 'three years after the shock', so the low in quarter 5 stays for g1-low to find.
 
-### R129 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R129 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: manim/t17.py step 9 (clip t17-findings, c1.9); note §2.4 hand table
 - Suspicion: The band table in the clip (quarter 2: -0.65, se 0.11; quarter 12: -0.11, se 0.08) carries no "illustrative" or "simulated" label on screen, and the next step shows real slide 31 data. Also, the "estimates" in the clip and in note §2.4 are the true responses of the simulated economy itself, so estimate and truth look like the same thing.
 - Evidence: Viewed frames of step 9: title, caption, table, formula, number line; no label. Step 8 has "80 quarters each, simulated". Text fallback and note say illustrative. Recomputed: truth at quarters 2 and 12 is -0.650 and -0.114; simulated sd 0.111 and 0.079.
 - Confidence: medium
 - Suggested fix: Add a small "illustrative: our simulated economy" line to step 9 (re-render); say once that the estimate is taken to be equal to the truth for the example, or use one history's estimates.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. Step 9 now says and shows 'our own economy, 80 quarters (simulated, not US data)', and explains the standard error and the 95%. The note says that the estimates are set equal to the true responses for the example. Clip re-rendered, 4:33.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Step 9 now says and shows 'our own economy, 80 quarters (simulated, not US data)', and explains the standard error and the 95%. The note says that the estimates are set equal to the true responses for the example. Clip re-rendered, 4:33.
 
-### R130 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R130 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: lecture/07-var-evidence.qmd section 1; note "Section 2 in brief"
 - Suspicion: Both list what the clip leaves out (2.3 and 2.6) and present 2.2 "Four charts" as covered, but the clip never shows the fourth chart, money (M2).
 - Evidence: manim/t17.py S31 has only rate, gdp, prices; no frame or narration line mentions M2.
 - Confidence: medium
 - Suggested fix: Say that M2 is only in the note, or add it to the clip.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. Note brief and lecture entry now say that M2 (and, in the note, the bootstrap) is not in the clip.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Note brief and lecture entry now say that M2 (and, in the note, the bootstrap) is not in the clip.
 
-### R131 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R131 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: lab/07-var-evidence.qmd lesson 1
 - Suspicion: The lab leaves out parts of the note: M2's response (the fourth chart, 2.2), the bootstrap and lopsided bands (2.4, 2.5), and that other studies find a smaller or larger share than 21% and 38% (2.7). The recap states the shares without "in one study".
 - Evidence: Searched the 20 screens: no M2, no bootstrap, no Leeper-Sims-Zha or Romer-Romer. _lab-rules.md: a lab covers every section of its note (each idea and worked result).
 - Confidence: medium
 - Suggested fix: Add the money row to the g1-prices table, a sentence on the bootstrap in g1-gdpband, and "in one study; others find less, one finds more" to g1-share and the recap.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. Two new lab screens, g1-money (M2) and g1-boot (the bootstrap in order), other studies' shares in g1-share, recap extended; 22 screens.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Two new lab screens, g1-money (M2) and g1-boot (the bootstrap in order), other studies' shares in g1-share, recap extended; 22 screens.
 
-### R132 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R132 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd:48 (§2.1 table and "The restriction in words"); lab g1-setup
 - Suspicion: The table lists GDP, GDP deflator and M2 as the other variables. These are the three other charts on the slide; the study's VAR may hold more (commodity prices, reserves), which matters for the price puzzle in §4. Separately, the slide's text restricts only output; that prices are held at 0 is inferred from the chart.
 - Evidence: Slide 31 (image): four panels, text "Output does not react to money and interest rate in t". Walsh ch. 1 pp. 20-23 gives no variable list for Christiano et al. (1999), so this could not be checked.
 - Confidence: low
 - Suggested fix: Say "other variables shown on the slide" and that the slide's figure holds prices at 0 too.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. 'Other variables shown', plus a line that the slide does not say whether the VAR holds more; the slide's sentence is about output, its chart shows prices starting at 0 (slide 31 reread).
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. 'Other variables shown', plus a line that the slide does not say whether the VAR holds more; the slide's sentence is about output, its chart shows prices starting at 0 (slide 31 reread).
 
-### R133 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R133 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd:354 (§2.6)
 - Suspicion: "Would another choice tell another story? Sims ran the same VAR for five countries" reads as the same VAR as slide 31, but the table just below shows a different one (monthly data, other variables, other restriction).
 - Evidence: Walsh p. 20: separate VARs for each country with a common specification.
 - Confidence: low
 - Suggested fix: "Sims ran one common VAR specification on each of five countries".
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. Now: one VAR of his own, estimated separately for each of five countries (Walsh p. 20 reread).
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Now: one VAR of his own, estimated separately for each of five countries (Walsh p. 20 reread).
 
-### R134 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R134 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd:364 (§2.6 note under the table)
 - Suspicion: "An exchange rate" and "commodity prices" are not explained (basics-first rule). Commodity prices get a Basics block only in session 3.
 - Evidence: Searched the note and glossary for a definition before this point in the topic: none in 1.7.
 - Confidence: low
 - Suggested fix: Add a few words of definition to the small note.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. Exchange rate and commodity prices are defined in the small note.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Exchange rate and commodity prices are defined in the small note.
 
-### R135 · 2026-12-25 · 1.7 s1 · status: fixed (6ff9c4e)
+### R135 · 2026-12-25 · 1.7 s1 · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd:399 (§2.7)
 - Suspicion: "Our own economy: 0% after one quarter, 15% after two, 42% after four" is Ben's story of topic 1.6 §4, but §2.4 just used "our own economy from topic 1.5", and the sentence does not say which story or link to it.
 - Evidence: 06-identification.qmd §4.7-4.9: 0, 15, 32, 42% for Ben (Ann starts at 25%).
 - Confidence: low
 - Suggested fix: "You saw the same in Ben's story (1.6, section 4.7)" with a link.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (6ff9c4e). Agreed. Names Ben's story and links to 1.6, section 4.9.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Names Ben's story and links to 1.6, section 4.9.
 
-### R136 · 2026-12-25 · 1.7 s2 note · status: fixed (26c3abc)
+### R136 · 2026-12-25 · 1.7 s2 note · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd:476 (heading 3.1, above the Predict question)
 - Suspicion: The heading "3.1 Money jumps, and the rate goes up" reveals the answer of the Predict question right below it (rate rises and output falls).
 - Evidence: The heading and the question are in the same reveal step; _review-checklist.md Pass A: every predict question sits above the answer it reveals. The heading is also in the table of contents, and the lecture page lists it (section 2 links).
 - Confidence: high
 - Suggested fix: Neutral heading, e.g. "3.1 A jump in money" (anchor #m1-shock unchanged), and the same title in the lecture page link.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (26c3abc). Agreed. 3.1 is now "A jump in money" (anchor kept), in the lecture link too.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. 3.1 is now "A jump in money" (anchor kept), in the lecture link too.
 
-### R137 · 2026-12-25 · 1.7 s2 lab · status: fixed (26c3abc)
+### R137 · 2026-12-25 · 1.7 s2 lab · status: fixed (e141e95)
 - Where: lab screen g2-volcker
 - Suspicion: The screen asks why the rate ended lower but does not say that inflation came down (11.3% to about 3%); that fact appears only in the right option ("inflation and expected inflation had come down"), which also gives it away, and in the feedback.
 - Evidence: _lab-rules.md: every screen shows what its task needs and teaches before asking. Screen text read at 390 and 1280 px: only the T-bill table.
 - Confidence: medium
 - Suggested fix: State the inflation figures (Mankiw ch. 11, p. 320) on the screen and shorten the right option to "The Fisher effect".
-- Tier 2: Opus 5.6, 2026-12-25: fixed (26c3abc). Agreed. The screen states the inflation figures (Mankiw p. 320 reread) and names the two effects; the options are only "The liquidity effect" / "The Fisher effect".
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. The screen states the inflation figures (Mankiw p. 320 reread) and names the two effects; the options are only "The liquidity effect" / "The Fisher effect".
 
-### R138 · 2026-12-25 · 1.7 s2 lab · status: fixed (26c3abc)
+### R138 · 2026-12-25 · 1.7 s2 lab · status: fixed (e141e95)
 - Where: lab screens g2-wins and g2-rule
 - Suspicion: Neither screen stands quite alone: g2-wins asks to compare "the liquidity effect" with "the Fisher effect" without saying that they are the change in r and the change in πe (that is on g2-path); g2-rule uses the variances V_d and V_s without saying what a variance is (g2-noise, just before, speaks of the standard deviation).
 - Evidence: _lab-rules.md, rule 2026-11-22. Screens viewed.
 - Confidence: low
 - Suggested fix: One sentence on each: liquidity effect = fall in r, Fisher effect = rise in πe; variance = standard deviation squared (here V_d = 5 means typical size about 2.2).
-- Tier 2: Opus 5.6, 2026-12-25: fixed (26c3abc). Agreed. g2-wins defines the two effects as the changes in r and πᵉ; g2-rule defines the variance (typical size 3 → variance 9).
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. g2-wins defines the two effects as the changes in r and πᵉ; g2-rule defines the variance (typical size 3 → variance 9).
 
-### R139 · 2026-12-25 · 1.7 s2 note · status: fixed (26c3abc)
+### R139 · 2026-12-25 · 1.7 s2 note · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd §3.2, first "Your turn" (supply 104)
 - Suspicion: The answer (2%) can be read off the last row of the money demand table right above, so no calculation is needed; the explanation says so itself.
 - Evidence: Table rows 5, 4, 3, 2 with 98, 100, 102, 104.
 - Confidence: low
 - Suggested fix: Ask for a supply not in the table, e.g. 106 (i = 1), and update NUMQ in checks/part1-07-var-evidence-note.mjs.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (26c3abc). Agreed. Now a supply of 106 → i = 1, not in the table; checker key updated.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Now a supply of 106 → i = 1, not in the table; checker key updated.
 
-### R140 · 2026-12-25 · 1.7 s2 note + lecture · status: fixed (26c3abc)
+### R140 · 2026-12-25 · 1.7 s2 note + lecture · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd "Section 3 in brief" and lecture page, section 2 intro
 - Suspicion: Both say that the clips leave out only the general formula (3.5). Clip t17-liquidity also leaves out the three reasons for care in 3.7 (and Gordon and Leeper in 3.1).
 - Evidence: manim/Liquidity.txt: step 12 covers the rate target only, step 13 is the payoff; no mention of 1979-82, 2008-15, the choice of measure or the rate not being pure. CLAUDE.md: lecture pages name what a clip leaves out (same kind of fix as in 1.6 s3).
 - Confidence: medium
 - Suggested fix: Add "and the three reasons for care (3.7)" to both sentences.
-- Tier 2: Opus 5.6, 2026-12-25: fixed (26c3abc). Agreed for the reasons for care: named in the note's brief and on the lecture page. Gordon and Leeper is a one-line aside, not listed.
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed for the reasons for care: named in the note's brief and on the lecture page. Gordon and Leeper is a one-line aside, not listed.
 
-### R141 · 2026-12-25 · 1.7 s2 note + lab · status: fixed (26c3abc)
+### R141 · 2026-12-25 · 1.7 s2 note + lab · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd §3.7 warning 1
 - Suspicion: "A VAR that looks only at the rate then sees no policy at all" (2008-15) is stronger than the source: Walsh only says the target stayed at 25 basis points while the Fed used other instruments. Lab g2-care repeats it in its feedback ("The rate then shows no policy at all").
 - Evidence: Walsh ch. 1, p. 22 (PDF 48) reread. The claim is an inference; the actual funds rate still moved a little inside the target range.
 - Confidence: low
 - Suggested fix: "… sees almost none of what the Fed did."
-- Tier 2: Opus 5.6, 2026-12-25: fixed (26c3abc). Agreed. Walsh p. 22 only says the target was fixed while other instruments were used. Note and lab now say the rate "misses almost all of what the Fed did".
+- Tier 2: Opus 5.6, 2026-12-25: fixed (e141e95). Agreed. Walsh p. 22 only says the target was fixed while other instruments were used. Note and lab now say the rate "misses almost all of what the Fed did".
 
-### R142 · 2026-12-25 · 1.7 s3 note + lab · status: fixed (34a6d2a)
+### R142 · 2026-12-25 · 1.7 s3 note + lab · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd §3.7 warning 3 ("after a rate rise, *prices* go up (section 4)"), above the §4.1 Predict; site/sergio/01-evidence/lab/07-var-evidence.qmd lesson 2 recap ("Then lesson 3, the price puzzle") and the lesson title above g3-predict
 - Suspicion: The answer to both Predict questions (prices rise) is given away just before they are asked.
 - Evidence: _review-checklist.md Pass A: every predict question sits above the answer it reveals. The 3.7 sentence says the answer outright; the name 'price puzzle' only hints at it.
@@ -1153,7 +1153,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: 3.7 now only says to look at what prices do; the lab lesson 2 recap likewise. The clip t17-liquidity gave it away too (last line, just above the Predict): now 'What do prices do?', re-rendered, 5:02. The names 'price puzzle' (section, lesson title) stay: it is the slide's term and does not say which way.
 
 
-### R143 · 2026-12-25 · 1.7 s3 note + clip · status: fixed (34a6d2a)
+### R143 · 2026-12-25 · 1.7 s3 note + clip · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd §4.1 and §4.6 'What happened in real data?' against §2.6 (line about 374); clip step 9 'Sims added commodity prices and an exchange rate'
 - Suspicion: §2.6 says Sims's specification *also included* an exchange rate and commodity prices; §4 then says all five countries show the puzzle and that it got smaller 'when Sims added' those two. A beginner reads this as a contradiction (was the puzzle there with them in or without them?).
 - Evidence: Walsh ch. 1 p. 20 (common specification includes both) and p. 21 ('tend to become smaller but do not in all cases disappear when a commodity price index and a nominal exchange rate are included') both reread: the site follows the book, which does not explain the two versions.
@@ -1162,7 +1162,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Walsh p. 21 reread: the positive response in all five countries is set against results 'when' the two variables 'are included'. Note 4.1 and 4.6, clip step 9 and transcripts now say without / with. The index table and the text claim nothing more about Sims.
 
 
-### R144 · 2026-12-25 · 1.7 s3 note + clip · status: fixed (34a6d2a)
+### R144 · 2026-12-25 · 1.7 s3 note + clip · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd §4.6 'they did not disappear in all five countries'; clip step 9 on screen 'smaller, but not gone in all five countries', narration and transcripts (note, lab, lecture) step 9
 - Suspicion: Reads as 'it disappeared in none of the five'. The source says only that it does not disappear in every case.
 - Evidence: Walsh p. 21: 'do not in all cases disappear'. Lab g3-tell already says it unambiguously ('does not disappear in every country'). Not fixed here: the clip needs a re-render.
@@ -1171,7 +1171,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: 'in some countries it is still there' in note, lab g3-tell, clip card, voice and transcripts ('not in every country' can be misread the same way).
 
 
-### R145 · 2026-12-25 · 1.7 s3 clip · status: fixed (34a6d2a)
+### R145 · 2026-12-25 · 1.7 s3 clip · status: fixed (e141e95)
 - Where: manim/t17.py PricePuzzle steps 7 and 9
 - Suspicion: Step 9 shows the rate's number +0.17 with no sums behind it (the note derives 256/1536); step 7 shows 16/20 = 0.8 with no label saying it is the slope of z on i.
 - Evidence: Frames of every step viewed (stepframes, 48 frames). Earlier reviews had clips show their algebra (e.g. R107, R119).
@@ -1180,7 +1180,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Step 7: 'slope of z on i ='. Step 9: the five sums over eight quarters, the formula and 256/1536 = +0.17, with a new voice line; its columns, headed 'noise', show index readings and are now headed 'index'. Clip 4:56.
 
 
-### R146 · 2026-12-25 · 1.7 s3 lab · status: fixed (34a6d2a)
+### R146 · 2026-12-25 · 1.7 s3 lab · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/lab/07-var-evidence.qmd screen g3-react (also g3-newsize)
 - Suspicion: g3-react asks for the price change but shows only p = z − 0.4z (the old bank), not p = z − 0.4 × i; only the hint has the needed form. g3-newsize's plot depends on i = z + e and p = z − 0.4i, neither on the screen.
 - Evidence: _lab-rules.md: every screen shows the formula its task needs. Screens viewed at 390 and 1280 px.
@@ -1189,7 +1189,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Both equations now on g3-react and g3-newsize.
 
 
-### R147 · 2026-12-25 · 1.7 s3 note + lab · status: fixed (34a6d2a)
+### R147 · 2026-12-25 · 1.7 s3 note + lab · status: fixed (e141e95)
 - Where: fig-price-cloud (note §4.4) and the g3-newsize slider plot
 - Suspicion: The fixed axis limits cut off some simulated quarters while the text says 120 are shown.
 - Evidence: Computed from helpers.pricePuzzle: note widget (seed 11, x ±9) hides 2 dots at k = 1.75 and 6 at k = 2; lab plot (seed 7, x ±8) hides 2 at news size 3.
@@ -1198,7 +1198,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Recomputed: largest |i| is 10.28 (note, k = 2) and 9.2 (lab, news 3). Axes now ±11 and ±10; the checker asks for all 120 dots.
 
 
-### R148 · 2026-12-25 · 1.7 s3 note + lecture · status: fixed (34a6d2a)
+### R148 · 2026-12-25 · 1.7 s3 note + lecture · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd 'Section 4 in brief' and the lecture page, section 4 intro
 - Suspicion: Both say the general formula of 4.4 (and the brief: the bakery of 4.7) is 'in the note and the lab'. The lab has only the k = 1 form, Vz/(Vz + Ve) − 0.4 (g3-share), and a €200 firm, not the bakery.
 - Evidence: Lab lesson 3 read screen by screen.
@@ -1207,7 +1207,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Note brief and lecture page now say what is only in the note and what is also in the lab.
 
 
-### R149 · 2026-12-25 · 1.7 s3 note · status: fixed (34a6d2a)
+### R149 · 2026-12-25 · 1.7 s3 note · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd §4.4
 - Suspicion: One reveal step carries a derivation, the slope formula, a slider, three special cases, a colour reading and a question; earlier parts split steps of this size (R91, R136-R141 round).
 - Evidence: Read as a beginner at 390 px: about three screens of dense content before Continue.
@@ -1216,7 +1216,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Split before the widget (unnumbered step 'From a bank that sleeps to one that wins'), with the V_z = 1 question moved above it. 4.6 had the same size: split too ('How good must the index be?'), its question moved up.
 
 
-### R150 · 2026-12-25 · 1.7 s3 note · status: fixed (34a6d2a)
+### R150 · 2026-12-25 · 1.7 s3 note · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd §4.8 'Hanson' and references.bib hanson2004
 - Suspicion: Author name differs from the book: Walsh prints 'Hansen, M. S. 2004' (text and reference list); the site has 'Hanson, Michael S.'. Probably a misprint in Walsh (BUILD.md says so), but it cannot be checked against the course books.
 - Evidence: Walsh reference list reread (pdftotext): 'Hansen, M. S. 2004'. The article itself is not in books/: unverified.
@@ -1225,7 +1225,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Checked outside the books: IDEAS/RePEc and EconBiz list Michael S. Hanson, JME 51(7), 1385–1413. The site's name is right; the note now says that Walsh prints 'Hansen'.
 
 
-### R151 · 2026-12-25 · 1.7 s4 note §7 · status: fixed (16629d3)
+### R151 · 2026-12-25 · 1.7 s4 note §7 · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/07-var-evidence.qmd, practice solution, item 6 ("A central bank that follows a good rule would also have a share near zero")
 - Suspicion: Wrong, and the opposite of §6.2. A share near zero needs small shocks relative to what is left of the news; a better rule shrinks the news part and *raises* the share.
 - Evidence: ruleShare (recomputed): with the same shocks c = 0, 1, 2 give 9%, 29%, 100%. A perfect rule with any non-zero shock gives 100%. The share is zero only with no shocks, however good or bad the rule. The page's own MCQ in 6.2 says the best rule has the highest share.
@@ -1234,7 +1234,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed (shares 9, 29, 100% recomputed). Item 6 now says that the share of shocks says nothing about the rule, with a link to section 6.2.
 
 
-### R152 · 2026-12-25 · 1.7 s4 note §6, lab lesson 4, clip t17-rules · status: fixed (16629d3)
+### R152 · 2026-12-25 · 1.7 s4 note §6, lab lesson 4, clip t17-rules · status: fixed (e141e95)
 - Where: note 6.1 ("its share ... is 0%. For all three banks") and the sentence under fig-rule-share ("the share is 0% for every rule, up to the perfect one"); lab g4-varsays and recap; clip step 6 (and both transcripts)
 - Suspicion: For the perfect bank (c = 2, e = 0) output's variance is 0, so the share of shocks is 0/0, not 0%. §5.5 of the same page teaches that 0/0 has no value. The widget disagrees with the sentence below it: at c = 2 with shocks 0 it prints "none: nothing left to explain".
 - Evidence: ruleShare(2, 0) returns share NaN; ruleShare(0, 0) and ruleShare(1, 0) return 0. Slide 33 itself only says e_x = 0, so "unimportant". The point of the section (the VAR attributes nothing to policy) holds; "0%" for the third bank does not.
@@ -1243,7 +1243,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed for the note (6.1, the sentence under fig-rule-share), the formula sheet and clip step 6: with c = 2 and e = 0 it is 0/0. All now say so, as do the three transcripts; the clip was re-rendered (3:34). Lab g4-varsays was right and stays: its bank c = 2 keeps a variance of 0.2, so 0/0.2 = 0%. Lab recap now says 'gets no credit'.
 
 
-### R153 · 2026-12-25 · 1.7 s4 note §5.2, lab g4-cure, takeaways, glossary · status: fixed (16629d3)
+### R153 · 2026-12-25 · 1.7 s4 note §5.2, lab g4-cure, takeaways, glossary · status: fixed (e141e95)
 - Where: note 5.2 "Two ways out. Both take the trend away" (straight after the Basics box, which says wandering series do the same harm), "Say what you did ... a time trend"; fig-var-checklist box "Growth rates, or a trend"; lab g4-cure item "Subtract a trend line ... helps: only the cycles are left"; glossary "Detrending"
 - Suspicion: Subtracting a trend line does not protect against wandering (stochastic-trend) series, only against a steady trend. Also a *fitted* trend line does not leave exactly the cycles.
 - Evidence: Recomputed on the page's own wanderPair, seeds 1-1000: levels |ρ| > 0.5 in 407 pairs, after removing a fitted linear trend still 183, changes 0. In the 8-quarter example a fitted line leaves y residuals 0.33, 0.52, -1.29, ... (ρ with m's residuals is still 0). Verbeek 9.2 names lagged values or first differences as the cures, not a time trend (pp. 352-353).
@@ -1252,7 +1252,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed (407 / 183 / 0 of 1,000 pairs recomputed; Verbeek pp. 352-353 reread). A trend line is now offered for steady growth only, in 5.2, the checklist, takeaways, exam solution, glossary, lab g4-cure and recap. The 183 is in the note. The slide 13 sentence now says only what the slide says.
 
 
-### R154 · 2026-12-25 · 1.7 s4 lab lesson 4 · status: fixed (16629d3)
+### R154 · 2026-12-25 · 1.7 s4 lab lesson 4 · status: fixed (e141e95)
 - Where: screen g4-forms (before g4-reduce1)
 - Suspicion: The screen gives away the next question's answer: its VAR equation shows 1.1 y(t-1), and g4-reduce1 asks for exactly that coefficient. Its ok message even says "There is the 1.1 of the last screen".
 - Evidence: Lab source read in order. _review-checklist.md: no screen gives away a later question's answer.
@@ -1261,7 +1261,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. g4-forms now shows a, b, c in place of 1.1, 2.4, -0.4; the next two screens name a and b.
 
 
-### R155 · 2026-12-25 · 1.7 s4 note §5.7 · status: fixed (16629d3)
+### R155 · 2026-12-25 · 1.7 s4 note §5.7 · status: fixed (e141e95)
 - Where: fig-var-checklist, box 4 "Is one period shorter than the delay you assume?"
 - Suspicion: Circular or unclear. With θ = 0 the delay one *assumes* is exactly one period. What matters (5.3) is whether output's *true* delay is at least one period.
 - Evidence: Read against 5.3 and the MCQ under "What a false zero does".
@@ -1270,7 +1270,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. Box 4 now asks 'Is one period too short for output to react within it?'
 
 
-### R156 · 2026-12-25 · 1.7 s4 note §5.2 and §6.4 · status: fixed (16629d3)
+### R156 · 2026-12-25 · 1.7 s4 note §5.2 and §6.4 · status: fixed (e141e95)
 - Where: reveal steps 5.2 and 6.4
 - Suspicion: Each step is very long for one reveal (5.2: table, two correlations, Basics, two ways out, second table, sum, numq; 6.4: Basics, three equations, symbol table, two-line substitution, coefficient table, three bullets, numq). Earlier parts split steps of this size (R149).
 - Evidence: Read as a beginner.
@@ -1279,7 +1279,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Agreed. Both split by an unnumbered step: 'Two ways out' and 'The rule moves into the past'. 55 steps in all.
 
 
-### R157 · 2026-12-25 · 1.7 s4 lab g4-predict · status: fixed (16629d3)
+### R157 · 2026-12-25 · 1.7 s4 lab g4-predict · status: fixed (e141e95)
 - Where: lab screen "Predict: phones and coffee"
 - Suspicion: States real-world facts (mobile phones in Japan, the price of a coffee in Lisbon "year after year", 1995-2010) with no source and no "illustrative" label.
 - Evidence: No source in the course books or slides: unverified.
@@ -1288,7 +1288,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Agreed. The two series are now openly invented, without place names or years.
 
 
-### R158 · 2026-12-25 · 1.8 s1 clip t18-dsge step 1, step 7 · status: fixed (e9fe2c5)
+### R158 · 2026-12-25 · 1.8 s1 clip t18-dsge step 1, step 7 · status: fixed (e141e95)
 - Where: clip puzzle ("The bank does it anyway, everybody believes it, and the slump never comes"); note hook and lab are phrased as open questions.
 - Suspicion: An invented outcome is told as something that happened; "illustrative numbers" only appears from step 2. It also sits uneasily with note 2.5 "In history, disinflations did cost output".
 - Evidence: Frames of step 1 show a "what happened: no slump" card with no label; no source for such an episode in the slides or books cited.
@@ -1297,7 +1297,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Agreed for step 1: the voice now says 'Imagine a central bank' and the chart is labelled 'an imagined story'; transcripts too. Step 7 stays: its numbers are worked out on screen and the clip labels them illustrative. No clash with note 2.5, whose warning box says when disinflation is free.
 
 
-### R159 · 2026-12-25 · 1.8 s1 note §2.2 and §2.7, lab g1-general, g1-letters, clip step 10 · status: fixed (e9fe2c5)
+### R159 · 2026-12-25 · 1.8 s1 note §2.2 and §2.7, lab g1-general, g1-letters, clip step 10 · status: fixed (e141e95)
 - Where: "+5, not only +2" given as the example of general equilibrium (also inside the 1960s model).
 - Suspicion: The toy model is a Keynesian income multiplier with no supply side or market clearing; calling its solution "general equilibrium" may mislead. The note's own definition (all markets in equilibrium) is not what the example shows.
 - Evidence: Chugh p. 151 defines GE as all markets simultaneously in equilibrium; p. 166 says the Keynesian frameworks built in wages and prices that may not clear markets. Mankiw p. 460 glosses GE as "everything depends on everything else", which the example does fit.
@@ -1306,7 +1306,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. Chugh p. 151 and Mankiw p. 460 reread. The Basics box now says the tiny model shows only 'everything depends on everything else' and has no prices or wages that clear markets; table row 'in part'; lab g1-general feedback and clip step 10 changed to match.
 
 
-### R160 · 2026-12-25 · 1.8 s1 note §2.4 · status: fixed (e9fe2c5)
+### R160 · 2026-12-25 · 1.8 s1 note §2.4 · status: fixed (e141e95)
 - Where: "'It was estimated. It worked for decades!' That is true"
 - Suspicion: Unsupported as a claim about the expectations formula.
 - Evidence: Chugh p. 167 says the macroeconometric frameworks seemed to work in the 1950s and 1960s; it says nothing about E pi = phi pi(-1).
@@ -1315,7 +1315,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. The claim is now about the models of the time, cited to Chugh p. 167, not about the expectations formula.
 
 
-### R161 · 2026-12-25 · 1.8 s1 clip step 2 · status: fixed (e9fe2c5)
+### R161 · 2026-12-25 · 1.8 s1 clip step 2 · status: fixed (e141e95)
 - Where: voice "Real models had hundreds of them."
 - Suspicion: Overstates the source; the card on screen says "up to several hundred".
 - Evidence: Chugh p. 165: "just a few to several dozen to several hundred".
@@ -1324,7 +1324,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. The voice says 'up to several hundred', as on the card and in Chugh p. 165.
 
 
-### R162 · 2026-12-25 · 1.8 s1 lab lesson 1 · status: fixed (e9fe2c5)
+### R162 · 2026-12-25 · 1.8 s1 lab lesson 1 · status: fixed (e141e95)
 - Where: recap ("rational expectations"); only the feedback of g1-letters names it.
 - Suspicion: The term is never explained on a lab screen (lab rule: every screen stands on its own, terms defined where used).
 - Evidence: grep of the lab: "rational" appears in the g1-letters ok message and the recap only.
@@ -1333,7 +1333,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. g1-letters defines rational expectations on the screen before the task.
 
 
-### R163 · 2026-12-25 · 1.8 s1 lab g1-sticky · status: fixed (e9fe2c5)
+### R163 · 2026-12-25 · 1.8 s1 lab g1-sticky · status: fixed (e141e95)
 - Where: "that share of the 6% goes into output, the rest into prices"
 - Suspicion: The screen hands over the answer rule (75% of 6 = 4.5) and does not show the two lines (p + x = 6, p = lambda x) it rests on.
 - Evidence: Screen read at 390 and 1280 px; the formulas are only in the small note under the chart, partly.
@@ -1342,7 +1342,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. The screen now shows p + x = 6 and p = λx with λ = (1 − s)/s, solves for x with s = 0.5 as the example, and the readout shows λ. The learner finds s = 75%.
 
 
-### R164 · 2026-12-25 · 1.8 s1 note §2.5 table (also §2.7) at 390 px · status: fixed (e9fe2c5)
+### R164 · 2026-12-25 · 1.8 s1 note §2.5 table (also §2.7) at 390 px · status: fixed (e141e95)
 - Where: table header "who forms E pi_t" / column "E pi_t"
 - Suspicion: "E" and "pi_t" break onto two lines, so the header reads as two symbols.
 - Evidence: 390 px screenshot.
@@ -1351,7 +1351,7 @@ Entry format (newest at the bottom):
 - Tier 2: Opus 5.6, 2026-12-25: Confirmed. 2.5 headers are now who, expected, actual, gap (symbols in the small note); the 2.7 cell is in words. Looked at 390 px.
 
 
-### R165 · 2026-12-25 · 1.8 s1 note §2.5 and §2.6 · status: fixed (e9fe2c5)
+### R165 · 2026-12-25 · 1.8 s1 note §2.5 and §2.6 · status: fixed (e141e95)
 - Where: reveal steps 2.5 and 2.6
 - Suspicion: Very long for one reveal (2.5: two sums, equation, table, critique, widget, question, warning; 2.6: firm, table, derivation, two questions). Earlier reviews split steps of this size (R149, R156).
 - Evidence: Read as a beginner at 390 px.
@@ -1359,7 +1359,7 @@ Entry format (newest at the bottom):
 - Suggested fix: Unnumbered steps before "Move the slider" and before "It is the same equation as before".
 - Tier 2: Opus 5.6, 2026-12-25: Agreed. Two unnumbered steps: 'Is the old model ever right?' (after 2.5) and 'What have we gained?' (after 2.6). 13 steps in all.
 
-### R166 · 2026-12-25 · 1.8 s2 lab lesson 2 · status: fixed (860dcd8)
+### R166 · 2026-12-25 · 1.8 s2 lab lesson 2 · status: fixed (e141e95)
 - Where: lab/08-structural-models.qmd, screen g2-boxes (also g2-a2)
 - Suspicion: The screen writes E Yₜ₊₁, uₜ and vₜ but explains none of E, u or v; E πₜ₊₁ is only explained one screen later. 'i.i.d.' (note 3.1 Basics) has no lab screen.
 - Evidence: Read all 25 lesson-2 screens: g2-boxes defines Y, X and i only; _lab-rules.md wants every new symbol defined where it first appears.
@@ -1367,7 +1367,7 @@ Entry format (newest at the bottom):
 - Suggested fix: One line on g2-boxes: E = what people expect (best forecast), u and v = shocks nobody can foresee (average 0, say i.i.d.).
 - Tier 2: Opus 5.6, 2026-12-26: Agreed. g2-boxes now says what E, u and v mean (drawn afresh each time, 0 on average: i.i.d.) and that the A's and B are numbers about people, the C's about the bank.
 
-### R167 · 2026-12-25 · 1.8 s2 lab lesson 2 · status: fixed (860dcd8)
+### R167 · 2026-12-25 · 1.8 s2 lab lesson 2 · status: fixed (e141e95)
 - Where: screens g2-solvem and g2-c2
 - Suspicion: '0.8 M = β M − 1' appears without saying that 0.8 M is expected inflation (r next year = 0.8 r, so E π = M × 0.8 r). The learner has to remember an earlier screen.
 - Evidence: Screen text read at 390 and 1280 px; neither restates rₜ₊₁ = 0.8 rₜ.
@@ -1375,7 +1375,7 @@ Entry format (newest at the bottom):
 - Suggested fix: Add 'people expect M × 0.8 r (r fades to 0.8 of itself)' before the equation on both screens.
 - Tier 2: Opus 5.6, 2026-12-26: Agreed. g2-solvem and g2-c2 say that 0.8 of r is left next year, so people expect M × 0.8 r; g2-solvem also shows the line before dividing by r. Same gap closed in clip step 5.
 
-### R168 · 2026-12-25 · 1.8 s2 note 3.5 · status: fixed (860dcd8)
+### R168 · 2026-12-25 · 1.8 s2 note 3.5 · status: fixed (e141e95)
 - Where: note §3.5, story steps 1–3
 - Suspicion: The story ('at the old interest rate borrowing is now too cheap, spending pushes prices up') reads like a sticky-price story, while 3.2 assumes free prices and a real rate the bank cannot change. It is told without a source.
 - Evidence: Compared 3.2 (assumption) with 3.5 and the 3.6 warning; Walsh p. 27 gives no such story.
@@ -1383,7 +1383,7 @@ Entry format (newest at the bottom):
 - Suggested fix: Say it is a loose picture, or tell it through the Fisher equation only (lenders ask for r plus expected inflation).
 - Tier 2: Opus 5.6, 2026-12-26: Partly. The story is consistent with free prices (the rate must cover the new real rate plus expected inflation), but it read like a sequence in time. 3.5 now says it is a chain of reasons, all at once; step 3 states where inflation settles.
 
-### R169 · 2026-12-25 · 1.8 s2 note §3 · status: fixed (860dcd8)
+### R169 · 2026-12-25 · 1.8 s2 note §3 · status: fixed (e141e95)
 - Where: note §3.1 (B), §3.3 (M)
 - Suspicion: M was money in topics 1.1–1.5 and B the matrix of u = Be in 1.6; here they mean other things and the note does not say so (it does for φ in section 2.3).
 - Evidence: grep of the notes 01–06; no 'not money' / 'not the B of 1.6' sentence in §3.
@@ -1391,7 +1391,7 @@ Entry format (newest at the bottom):
 - Suggested fix: One bracket in 3.1 and 3.3: 'this B / M has nothing to do with …'.
 - Tier 2: Opus 5.6, 2026-12-26: Agreed. Brackets in 3.1 (B is not the B of 1.6; C₁, C₂ are not consumption of 2.1) and 3.3 (M is not money); also in lab g2-findm, clip step 4 and the glossary row.
 
-### R170 · 2026-12-25 · 1.8 s2 note 3.9 and 3.7 · status: fixed (860dcd8)
+### R170 · 2026-12-25 · 1.8 s2 note 3.9 and 3.7 · status: fixed (e141e95)
 - Where: reveal steps 3.9 (and 3.7)
 - Suspicion: 3.9 is very long for one reveal (table, two cases, Mankiw's story, quote, widget, question); earlier reviews split steps of this size (R165).
 - Evidence: Read at 390 px: about three screens of a phone for one step.
@@ -1399,7 +1399,7 @@ Entry format (newest at the bottom):
 - Suggested fix: Unnumbered step before 'The same line from another side'.
 - Tier 2: Opus 5.6, 2026-12-26: Agreed for both. New unnumbered steps 'The general solution with our numbers' (after 3.7) and 'The same line from another side' (after 3.9, whose widget now sits with the table it belongs to). 15 steps in §3, 28 in all.
 
-### R171 · 2026-12-25 · 1.8 s2 clip and 390 px tables · status: fixed (860dcd8)
+### R171 · 2026-12-25 · 1.8 s2 clip and 390 px tables · status: fixed (e141e95)
 - Where: clip t18-two-rules steps 5, 11, 12; note §3.2 and §3.10 tables
 - Suspicion: Some grey labels are small (T size 24: 'divide by r', the plot axis labels; 22: the Mankiw source line) against the 26 px rule in _manim-rules.md (compare R88). At 390 px '1 + 1.5 × 3 = 5.5' (3.2 Basics table) breaks over three lines and the header 'β = 1 + θ_π' (3.10) over two.
 - Evidence: Frames at 960 px; manim/t18.py sizes; 390 px dark sheets. Nothing is cut (checkers pass).
@@ -1407,7 +1407,7 @@ Entry format (newest at the bottom):
 - Suggested fix: Sizes 26+ in the scene at the next re-render; shorter cell ('5.5' with the sum in the text) and header ('β').
 - Tier 2: Opus 5.6, 2026-12-26: Agreed. Clip labels at 26, clip re-rendered; the 3.2 table cell is 5.5 with the sum in the text; the 3.10 header is β with the formula in the note under the table.
 
-### R172 · 2026-12-26 · 1.8 s3 lab lesson 3, "And forwards again" · status: fixed (db012b3)
+### R172 · 2026-12-26 · 1.8 s3 lab lesson 3, "And forwards again" · status: fixed (e141e95)
 - Where: site/sergio/01-evidence/lab/08-structural-models.qmd, screen gate="g3-forward"
 - Suspicion: The screen does not stand on its own (_lab-rules.md): it shows M = 1/(β − g) but says neither what M nor β is (only the previous screen does), and its g has no "share of the real rate left each year" gloss.
 - Evidence: Screen text read and viewed at 390 px dark.
@@ -1415,7 +1415,7 @@ Entry format (newest at the bottom):
 - Suggested fix: Repeat the one-line gloss from the screen before (M: inflation per point of the real rate; β: the bank's reaction; g: the share of the real rate left each year).
 - Tier 2: Opus 5.6, 2026-12-26: Agreed. The screen now says what g, M and β are.
 
-### R173 · 2026-12-26 · 1.8 s3 §4.7, clip step 10, lecture transcript · status: fixed (db012b3)
+### R173 · 2026-12-26 · 1.8 s3 §4.7, clip step 10, lecture transcript · status: fixed (e141e95)
 - Where: note §4.7 (#same-path); clip t18-estimate step 10
 - Suspicion: The "share" is of two different things: the note's formula and table say share of spending bought on credit, the sentence under the table says "half of the people react strongly", and the clip says "share of the people × their reaction" and never mentions credit.
 - Evidence: Note source; clip frames of step 10. The arithmetic holds under either reading.
@@ -1423,19 +1423,19 @@ Entry format (newest at the bottom):
 - Suggested fix: One reading everywhere, e.g. "half of spending reacts twice as strongly" in the note, and the same in the clip at its next re-render.
 - Tier 2: Opus 5.6, 2026-12-26: Agreed. One meaning everywhere, the share of spending on credit: note 4.7, clip step 10 (voice and labels, re-rendered), three transcripts, one choice in lab g3-silent.
 
-### R174 · 2026-12-26 · 1.8 s3 note 4.1 question · status: fixed (db012b3)
+### R174 · 2026-12-26 · 1.8 s3 note 4.1 question · status: fixed (e141e95)
 - Found by: Tier 2 (Opus 5.6)
 - Suspicion: Same numbers as exam practice (a) in section 5 (β 1.1, M 2 → g 0.6), so it gives that answer away.
 - Evidence: Both questions read side by side.
 - Fix: 4.1 now asks for β 1.2, M 2 → g 0.7.
 
-### R175 · 2026-12-26 · 1.8 s3 lab g3-product · status: fixed (db012b3)
+### R175 · 2026-12-26 · 1.8 s3 lab g3-product · status: fixed (e141e95)
 - Found by: Tier 2 (Opus 5.6)
 - Suspicion: Uses σ in the likelihood formula; σ is only defined four screens later (g3-precise).
 - Evidence: Lab source, screen order.
 - Fix: σ glossed on the screen itself.
 
-### R176 · 2026-12-26 · 1.8 s3 note 4.8 · status: fixed (db012b3)
+### R176 · 2026-12-26 · 1.8 s3 note 4.8 · status: fixed (e141e95)
 - Found by: Tier 2 (Opus 5.6)
 - Suspicion: One reveal held two topics: the comparison of the methods and the test of a new rule.
 - Evidence: Read at 390 px.
