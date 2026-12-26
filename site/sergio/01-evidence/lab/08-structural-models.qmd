@@ -1,0 +1,1572 @@
+---
+title: "Lab 1.8: Structural models and DSGE"
+subtitle: "A hands-on version of note 1.8, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.8](../lecture/08-structural-models.qmd) (the narrated clips), then this lab, then the full written note, [1.8 Structural models and DSGE](../08-structural-models.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {smallModel, ruleChange, twoRules, selfPath, matchIrf, postGrid} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="From equations to DSGE" gate="g1-predict"}
+### Predict first
+
+A central bank plans a rule it has **never used before**. It wants to know what will happen to output and inflation.
+
+[Whom should it ask?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "A statistician with 40 years of data from the old rule", msg: "Those data show how people behaved under the old rule. Will they behave the same under a new one? This lesson finds out."},
+  {label: "A model whose people know the new rule and react to it", ok: true, msg: "That is the idea of this lesson. You will see why the first answer can go badly wrong."},
+  {label: "Nobody: it is impossible to say anything", msg: "It is hard, but not hopeless. In this lesson you see what a model needs to have a chance."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-behaviours"}
+### One equation for each behaviour
+
+Models of the 1960s had one equation for each thing people do. Here is a tiny one. All money spent is somebody's income, **Y**. Two groups spend:
+
+- **Households** buy goods and services: **consumption, C = 10 + 0.5 Y**.
+- **Firms** buy machines and buildings for future use: **investment, I = 40 − 4 i**, where *i* is the interest rate in %.
+
+[Who does it? Sort each purchase.]{.task}
+
+```{ojs}
+sortItems("g1-behaviours", {
+  cats: ["consumption", "investment"],
+  items: [
+    {text: "A family eats in a restaurant", cat: "consumption", why: "A service bought by a household.", hint: "Is it bought for future production, or enjoyed now by a household?"},
+    {text: "A bakery buys a new oven", cat: "investment", why: "A good bought for future use.", hint: "The oven will bake bread for years."},
+    {text: "A student buys a pair of shoes", cat: "consumption", why: "A good bought by a household.", hint: "Who buys, a household or a firm?"},
+    {text: "A firm builds a warehouse", cat: "investment", why: "A building for future use.", hint: "It will serve the firm for years."}
+  ],
+  ok: "Two behaviours, two equations. The model only has to say how each reacts to income and to the interest rate."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-invest"}
+### Investment and the rate
+
+Firms borrow to buy machines. A higher rate makes that dearer, so they buy fewer:
+
+**I = 40 − 4 i** &nbsp; (illustrative; *i* in %)
+
+[The rate is 5%. How much do firms invest?]{.task}
+
+```{ojs}
+numberBox("g1-invest", 20, 0.01, {
+  hints: [[(x) => Math.abs(x - 180) < 0.1, "First 4 × 5, then subtract the result from 40."],
+          [(x) => Math.abs(x - 60) < 0.1, "The rate has a minus sign: a higher rate means less investment."],
+          [(x) => Math.abs(x - 35) < 0.1, "Each point of the rate takes off 4, not 1."]],
+  hint: "40 − 4 × 5.",
+  explain: "40 − 4 × 5 = 40 − 20 = <b>20</b>.",
+  ok: "Now we need income, and that depends on everybody's spending."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-solve"}
+### Solve them together
+
+Income is what is spent: **Y = C + I**. At a rate of 5% investment is I = 20, and households spend C = 10 + 0.5 Y. So
+
+Y = 10 + 0.5 Y + 20
+
+Income is on both sides. Take 0.5 Y to the left: **0.5 Y = 30**.
+
+[What is income Y?]{.task}
+
+```{ojs}
+numberBox("g1-solve", 60, 0.01, {
+  hints: [[(x) => Math.abs(x - 15) < 0.1, "You multiplied by 0.5. Divide 30 by 0.5: half of Y is 30."],
+          [(x) => Math.abs(x - 30) < 0.1, "30 is half of Y."],
+          [(x) => Math.abs(x - 20) < 0.1, "20 is investment alone. Solve 0.5 Y = 30."]],
+  hint: "If half of Y is 30, how much is all of it?",
+  explain: "30/0.5 = <b>60</b>.",
+  ok: "Check: C = 10 + 0.5 × 60 = 40, and 40 + 20 = 60. All the plans fit together."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-cut"}
+### Ask the model a question
+
+"What if the bank cuts the rate from 5% to 4%?" The model: C = 10 + 0.5 Y, I = 40 − 4 i, Y = C + I.
+
+| rate | I | Y | C |
+|---|---|---|---|
+| 5% | 20 | 60 | 40 |
+| 4% | 24 | ? | |
+
+At 4%: Y = 10 + 0.5 Y + 24, so 0.5 Y = 34.
+
+[What is income Y at a rate of 4%?]{.task}
+
+```{ojs}
+numberBox("g1-cut", 68, 0.01, {
+  hints: [[(x) => Math.abs(x - 64) < 0.1, "That adds only the 4 extra machines. But income also raises consumption. Solve 0.5 Y = 34."],
+          [(x) => Math.abs(x - 17) < 0.1, "Divide 34 by 0.5, do not multiply."],
+          [(x) => Math.abs(x - 34) < 0.1, "34 is half of Y."]],
+  hint: "34 divided by 0.5.",
+  explain: "34/0.5 = <b>68</b>.",
+  ok: "Investment rose by 4, but income by 8. The next screen asks where the other 4 come from."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-general"}
+### Why 8 and not 4?
+
+The rate fell from 5% to 4%:
+
+| | I | C | Y |
+|---|---|---|---|
+| before | 20 | 40 | 60 |
+| after | 24 | 44 | 68 |
+| change | +4 | +4 | **+8** |
+
+Households spend C = 10 + 0.5 Y.
+
+[Where do the other 4 come from?]{.task}
+
+```{ojs}
+choice("g1-general", [
+  {label: "The machine builders earn more and spend half of it, which is income for others, and so on", ok: true, msg: "Yes. One market sets off the next until all plans fit together. Looking at one market only (+4) is called partial equilibrium. Letting everything depend on everything else (+8) is the first half of general equilibrium. The other half, prices and wages that bring buyers and sellers together, is missing in this tiny model."},
+  {label: "Firms invest 8, not 4", msg: "Look at the column I: from 20 to 24."},
+  {label: "Households spend more because the rate fell", msg: "The rate is not in C = 10 + 0.5 Y. What else in that equation went up?"}
+], {explain: "<b>Income creates spending, and spending creates income.</b> C = 10 + 0.5 Y rises by 0.5 × 8 = 4."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-target"}
+### Use it as a machine
+
+This is how such models were used: choose a goal, then read off the lever. Our model's solution for any rate is **Y = 100 − 8 i**.
+
+```{ojs}
+sliderGate("g1-target", {label: "rate i, %", min: 1, max: 7, step: 0.5, value: 5, digits: 1,
+  readout: (i) => { const s = smallModel(i, 10, 0.5, 40, 4); return `rate ${i}%: investment <b>${s.I}</b>, consumption <b>${s.C}</b>, income <b>${s.Y}</b>`; },
+  plot: (i) => { const s = smallModel(i, 10, 0.5, 40, 4), R = [{p: "consumption", a: 0, b: s.C}, {p: "investment", a: s.C, b: s.Y}];
+    return Plot.plot({width: 340, height: 120, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "income Y", domain: [0, 100], grid: true}, y: {axis: null},
+      color: {domain: ["consumption", "investment"], range: ["#4c6ef5", "#e8590c"], legend: true},
+      marks: [Plot.barX(R, {y: () => "Y", x1: "a", x2: "b", fill: "p"}), Plot.ruleX([80], {stroke: "#2f9e44", strokeWidth: 3})]}); },
+  test: (i) => i === 2.5,
+  hint: (i) => (i > 2.5 ? "Income is still below 80. Cut the rate further." : "Income is above 80. That is too much."),
+  ok: "2.5%: 100 − 8 × 2.5 = 80. So easy, if the coefficients stay the same."})
+```
+<small>Blue: consumption. Orange: investment. Green line: the goal. Illustrative numbers.</small>
+
+[Find the rate that brings income to **80**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-formula"}
+### And expectations?
+
+Wages and prices are set in advance, so the models also needed the inflation people **expect**. Slide 34 shows the usual equation:
+
+**E πₜ = φ πₜ₋₁**
+
+- **E πₜ**: the inflation people expect for this year
+- **πₜ₋₁**: last year's inflation
+- **φ** ("phi"): a fixed number, estimated from the past
+
+This is called **adaptive expectations**. Here π is *excess* inflation: points above the bank's goal.
+
+[Last year excess inflation was 5, and φ = 0.6. What do people expect for this year, according to the formula?]{.task}
+
+```{ojs}
+numberBox("g1-formula", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "That would be φ = 1. Here φ = 0.6."],
+          [(x) => Math.abs(x - 5.6) < 0.01, "Multiply, do not add."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is the part that goes away, 0.4 × 5. What stays?"]],
+  hint: "0.6 × 5.",
+  explain: "0.6 × 5 = <b>3</b>.",
+  ok: "Simple. Perhaps too simple, as the next screen shows."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-deaf"}
+### Good news, bad news
+
+The formula is **E πₜ = 0.6 πₜ₋₁**, and last year's excess inflation was 5. On New Year's Day the bank announces: "From today we fight inflation much harder." Everybody believes it.
+
+[What does the formula now say that people expect?]{.task}
+
+```{ojs}
+choice("g1-deaf", [
+  {label: "Less than 3, because of the announcement", msg: "A real person would say so. But look at the formula: where would the announcement go in?"},
+  {label: "More than 3, because announcements make people nervous", msg: "The formula knows no feelings either. What goes into it?"},
+  {label: "Still 3", ok: true, msg: "Yes: 0.6 × 5 = 3, whatever is announced. Only last year's number goes in. That is why slide 34 calls these expectations mechanical."}
+], {explain: "<b>Still 3.</b> 0.6 × 5. The announcement appears nowhere in the formula."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-ruleold"}
+### Where does φ come from?
+
+Suppose the bank has a habit: every year it removes a share **k** of last year's excess inflation. The rest stays, plus news nobody can foresee:
+
+**πₜ = (1 − k) πₜ₋₁ + news**
+
+Under the **old rule** k = 0.4. So 0.6 of last year's excess inflation stays.
+
+[Last year excess inflation was 5, and this year's news is +1. What is excess inflation this year?]{.task}
+
+```{ojs}
+numberBox("g1-ruleold", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is 0.6 × 5. Now add the news."],
+          [(x) => Math.abs(x - 2) < 0.01, "The bad news raises inflation: add 1 to 0.6 × 5."],
+          [(x) => Math.abs(x - 6) < 0.01, "Only 0.6 of last year's 5 is left. Then add the news."]],
+  hint: "0.6 × 5 + 1.",
+  explain: "0.6 × 5 + 1 = <b>4</b>.",
+  ok: "This number is in the next screen's table."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-phihat"}
+### The economist estimates φ
+
+Four separate years under the old rule, πₜ = 0.6 πₜ₋₁ + news. Points above or below the goal.
+
+```{ojs}
+dataTable(["last year", "news", "this year", "product"], [[5, "+1", 4, 20], [5, "−1", 2, 10], ["−5", "+1", "−2", 10], ["−5", "−1", "−4", 20]])
+```
+
+Both years' columns average zero, so the least-squares slope is the sum of the products divided by the sum of the squares of "last year": 4 × 25 = 100.
+
+[What is the estimate of φ?]{.task}
+
+```{ojs}
+numberBox("g1-phihat", 0.6, 0.004, {
+  hints: [[(x) => Math.abs(x - 60) < 0.1, "That is the sum of the products. Divide it by 100."],
+          [(x) => Math.abs(x - 0.4) < 0.004, "That is k, the share the bank removes. Add the four products and divide by 100."],
+          [(x) => Math.abs(x - 1.67) < 0.01, "Upside down: products on top, squares at the bottom."]],
+  hint: "(20 + 10 + 10 + 20)/100.",
+  explain: "60/100 = <b>0.6</b>.",
+  ok: "φ = 0.6 = 1 − k. The estimate is right. But it is the bank's old rule that you have just measured."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-phinew"}
+### New rule, new φ
+
+The estimate was φ = 1 − k: what the bank leaves over. Under the old rule k = 0.4 and φ = 0.6.
+
+Now the bank gets much tougher: it removes **k = 0.8** of last year's excess inflation.
+
+[After some years with the new rule, which φ would an economist estimate?]{.task}
+
+```{ojs}
+numberBox("g1-phinew", 0.2, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.004, "That was the old rule. The bank now leaves less over."],
+          [(x) => Math.abs(x - 0.8) < 0.004, "That is the share it removes. φ is the share that stays."],
+          [(x) => Math.abs(x - 0.48) < 0.004, "Do not multiply old and new. φ = 1 − k with the new k."]],
+  hint: "1 − 0.8.",
+  explain: "1 − 0.8 = <b>0.2</b>.",
+  ok: "φ looked like a fact about people. It was a fact about the bank."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-gap"}
+### What the old model forecasts
+
+Last year's excess inflation was 5. Under the new rule the bank leaves 0.2 of it: inflation will be **1**. The old formula still expects 0.6 × 5 = **3**.
+
+The Phillips curve (topic 1.2) says that output falls below normal when inflation is lower than people expected. With a slope of **0.5**:
+
+**output gap = (inflation − expected inflation) / 0.5**
+
+[What output gap does the old model forecast, in %? With sign.]{.task}
+
+```{ojs}
+numberBox("g1-gap", -4, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "Right size. Inflation is lower than expected, so output is below normal: minus."],
+          [(x) => Math.abs(x + 2) < 0.01, "That is 1 − 3. Now divide by 0.5."],
+          [(x) => Math.abs(x + 1) < 0.01, "Divide by 0.5, do not multiply. Each half point of surprise costs 1% of output."]],
+  hint: "(1 − 3)/0.5.",
+  explain: "(1 − 3)/0.5 = −2/0.5 = <b>−4</b>.",
+  ok: "A slump of 4%. That would frighten any central bank."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-listen"}
+### People who listen
+
+Same bank, same new rule: inflation will be **1**. But these people know the rule and believe it, so they expect 0.2 × 5 = **1**.
+
+**output gap = (inflation − expected inflation) / 0.5**
+
+[What is the output gap now, in %?]{.task}
+
+```{ojs}
+numberBox("g1-listen", 0, 0.01, {
+  hints: [[(x) => Math.abs(x + 4) < 0.01, "That is with the old formula's 3. These people expect 1."],
+          [(x) => Math.abs(x - 2) < 0.01, "Take the difference first: 1 − 1."],
+          [(x) => Math.abs(x + 8) < 0.01, "These people expect 1, not 5. What is 1 − 1?"]],
+  hint: "(1 − 1)/0.5.",
+  explain: "(1 − 1)/0.5 = <b>0</b>.",
+  ok: "No surprise, no slump. The two forecasts, −4% and 0, differ in one line only: how people form expectations. This is the Lucas critique (topic 1.4)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-fit"}
+### When is the old model right?
+
+The old model has φ = 0.6 built in. The slider sets the bank's rule **k**. Blue: inflation, starting from 5. Orange circles: what the formula expects, 0.6 × last year's inflation. Grey bars: the output gap that the old model forecasts, (inflation − expected)/0.5.
+
+```{ojs}
+sliderGate("g1-fit", {label: "share removed, k", min: 0, max: 1, step: 0.1, value: 0.8, digits: 1,
+  readout: (k) => { const r = ruleChange(k, 0.6, 5, 0.5)[1], f = (v) => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(1).replace("-", "−"); return `year 1: inflation <b>${f(r.pi)}</b>, formula <b>${f(r.formula)}</b>, forecast gap <b>${f(r.gap)}%</b>`; },
+  plot: (k) => { const R = ruleChange(k, 0.6, 5, 0.5);
+    return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "year", domain: [-0.4, 4.4], ticks: [0, 1, 2, 3, 4], tickFormat: (d) => String(d)}, y: {label: "points (bars: %)", domain: [-6.5, 6]},
+      marks: [Plot.rectY(R.slice(1), {x1: (d) => d.t - 0.2, x2: (d) => d.t + 0.2, y: "gap", fill: "#868e96", fillOpacity: 0.55}), Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+              Plot.line(R, {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot(R, {x: "t", y: "pi", fill: "#4c6ef5", r: 4}), Plot.dot(R.slice(1), {x: "t", y: "formula", stroke: "#e8590c", strokeWidth: 2.5, r: 7})]}); },
+  test: (k) => Math.abs(k - 0.4) < 0.01,
+  hint: (k) => (k > 0.4 ? "Inflation falls faster than the formula expects: a false slump. Try a softer bank." : "Inflation falls more slowly than the formula expects: a false boom. Try a tougher bank."),
+  ok: "k = 0.4: that is the old rule, under which φ = 0.6 was estimated. For every other rule the old model invents a slump or a boom."})
+```
+<small>Illustrative numbers, no news.</small>
+
+[Find the rule for which the old model makes **no mistake**: all grey bars disappear.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-firm"}
+### Start from a choice
+
+We need equations that do not move with the rule. So ask *why* a firm invests. A machine costs 100 euros, all borrowed. At a rate of 4% each machine costs 4 euros of interest a year. The machines bring in 10 I − I²/8 euros a year: each further machine adds a little less.
+
+```{ojs}
+dataTable(["machines I", "bring in", "interest", "profit"], [[16, 128, 64, 64], [20, 150, 80, 70], [24, 168, 96, "?"], [28, 182, 112, 70]])
+```
+
+[What is the profit with 24 machines?]{.task}
+
+```{ojs}
+numberBox("g1-firm", 72, 0.01, {
+  hints: [[(x) => Math.abs(x - 264) < 0.1, "Interest is a cost: subtract it."],
+          [(x) => Math.abs(x - 164) < 0.1, "Interest is 4 euros for each of the 24 machines, 96 in all."],
+          [(x) => Math.abs(x - 70) < 0.1, "That is the profit with 20 or 28 machines. For 24 take 168 − 96."]],
+  hint: "168 − 96.",
+  explain: "168 − 96 = <b>72</b>.",
+  ok: "The best of the four: this firm buys 24 machines at a rate of 4%. And I = 40 − 4 × 4 is also 24!"})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-foc"}
+### The same equation, now with a reason
+
+The firm's profit is 10 I − I²/8 − i I. At the best number of machines the slope of profit is zero:
+
+10 − I/4 − i = 0
+
+- **10 − I/4**: what one more machine brings in
+- **i**: what one more machine costs
+
+Solve for I: I/4 = 10 − i, so **I = 40 − 4 i**. That is our old investment equation.
+
+[The rate is 7%. How many machines does the firm buy?]{.task}
+
+```{ojs}
+numberBox("g1-foc", 12, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is I/4. Multiply by 4."],
+          [(x) => Math.abs(x - 0.75) < 0.01, "I/4 = 3 means I = 3 × 4."],
+          [(x) => Math.abs(x - 68) < 0.1, "A higher rate means fewer machines: 40 minus 28."]],
+  hint: "10 − 7 = 3 = I/4.",
+  explain: "I = 40 − 4 × 7 = <b>12</b>.",
+  ok: "Same equation, but now we know its origin: 40 and 4 come from what machines can produce."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-moves"}
+### What moves, what stays?
+
+An equation derived from a choice has **micro-foundations**. A number that describes technology or what people like is **structural**: a new policy rule does not change it. A number that contains the bank's rule moves with it.
+
+You have met: the machines' income 10 I − I²/8; investment I = 40 − 4 i, derived from it; the estimate φ = 1 − k.
+
+[The bank adopts a new rule. Which numbers stay, which move?]{.task}
+
+```{ojs}
+sortItems("g1-moves", {
+  cats: ["stays", "moves"],
+  items: [
+    {text: "The 1/8 in the machines' income", cat: "stays", why: "It says how machines work.", hint: "Do machines read the bank's press release?"},
+    {text: "φ in E πₜ = φ πₜ₋₁", cat: "moves", why: "φ = 1 − k contains the rule.", hint: "φ was estimated as 1 − k. Whose number is k?"},
+    {text: "The 4 in I = 40 − 4 i", cat: "stays", why: "It comes from the 1/8, so from technology.", hint: "You derived it from what machines bring in. Was the bank's rule used?"},
+    {text: "The inflation that informed people expect", cat: "moves", why: "They use the rule for their forecast.", hint: "What did the people who listen do when k went from 0.4 to 0.8?"}
+  ],
+  ok: "Build a model from the numbers that stay, let people react to the rule, and you can compare rules."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-letters"}
+### Four letters
+
+Models built like this are called **DSGE** models:
+
+- **D**ynamic: they follow variables over time
+- **S**tochastic: they contain random shocks
+- **G**eneral **E**quilibrium: all markets at once, and everybody's plans fit together
+
+The people in them have **rational expectations**: they use all available information, including the bank's rule, to look ahead.
+
+[Which letter does each sentence show?]{.task}
+
+```{ojs}
+sortItems("g1-letters", {
+  cats: ["D", "S", "GE"],
+  items: [
+    {text: "Machine builders earn more, so restaurants sell more", cat: "GE", why: "One market moves another.", hint: "Two different markets are linked here."},
+    {text: "This year's inflation depends on last year's", cat: "D", why: "A link over time.", hint: "This year, last year: what links them?"},
+    {text: "Nobody could foresee this year's news of +1", cat: "S", why: "Stochastic means random.", hint: "Which word stands for things nobody can foresee?"},
+    {text: "Income 60 = consumption 40 + investment 20", cat: "GE", why: "All the plans add up.", hint: "Everything that is sold is bought by someone. Which letters say that plans fit together?"}
+  ],
+  ok: "Old models had some of this too. New are the choices behind each equation, and people with rational expectations, who use the bank's rule to look ahead."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sticky"}
+### Why money still matters
+
+If all these clever people look ahead, does money do anything to output? Yes, because many prices are fixed for a while. These DSGE models have a **New Keynesian** core: sticky prices and wages.
+
+An example. Money, and so spending, unexpectedly rises by **6%**. Part goes into prices (they rise by **p** %), the rest into output (**x** % above normal). Two lines decide the split, as in topic 1.2:
+
+- **p + x = 6**: together they use up the extra spending
+- **p = λ x**, with **λ = (1 − s)/s**: the larger the share **s** of firms whose prices are fixed, the smaller λ, and the less prices move
+
+Put the second line into the first: (1 + λ) x = 6, so **x = 6/(1 + λ)**. For example s = 0.5: λ = 0.5/0.5 = 1 and x = 6/2 = 3.
+
+```{ojs}
+sliderGate("g1-sticky", {label: "share s of fixed prices, %", min: 0, max: 100, step: 25, value: 0, digits: 0,
+  readout: (s) => `λ = <b>${s === 0 ? "very large" : ((100 - s) / s).toFixed(2)}</b>: output x = <b>+${(6 * s / 100).toFixed(1)}%</b>, prices p = <b>+${(6 - 6 * s / 100).toFixed(1)}%</b>`,
+  plot: (s) => { const R = [{p: "output", a: 0, b: 6 * s / 100}, {p: "prices", a: 6 * s / 100, b: 6}];
+    return Plot.plot({width: 340, height: 120, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "% of extra spending", domain: [0, 6], grid: true}, y: {axis: null},
+      color: {domain: ["output", "prices"], range: ["#4c6ef5", "#e8590c"], legend: true}, marks: [Plot.barX(R, {y: () => "6%", x1: "a", x2: "b", fill: "p"})]}); },
+  test: (s) => s === 75,
+  hint: (s) => (s === 0 ? "All prices are free: money moves only prices. Fix some of them." : s < 75 ? "Output gets less than 4.5. More prices must be fixed." : "All prices are fixed, so all of the 6% goes into output. A little less."),
+  ok: "s = 0.75: λ = 0.25/0.75 = 1/3, so x = 6/(4/3) = 4.5. With no fixed prices the effect on output is zero: the stickiness gives policy its power."})
+```
+<small>Topic 1.2's sticky-price model with a = 1. Illustrative numbers.</small>
+
+[Find the share of fixed prices for which output rises by **4.5%**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-which"}
+### Which model for which question?
+
+- A **VAR** measures what follows a surprise, under the rule the data come from.
+- An **old equation system** has expectations that ignore the rule.
+- A **DSGE model** has people who react to the rule. The price: we must believe its assumptions.
+
+[Match each question to the best tool.]{.task}
+
+```{ojs}
+sortItems("g1-which", {
+  cats: ["VAR", "DSGE"],
+  items: [
+    {text: "What does a one-time surprise of 0.25 points do, if the bank otherwise carries on as always?", cat: "VAR", why: "One shock, unchanged rule.", hint: "Does the rule change here?"},
+    {text: "What if the bank reacts to inflation twice as strongly from now on?", cat: "DSGE", why: "A new rule: people must be able to react.", hint: "Is this a single surprise or a new rule?"},
+    {text: "Would output move less under a rule that nobody has tried?", cat: "DSGE", why: "No data on that rule exist, so a VAR has nothing to learn from.", hint: "A VAR learns from the past. Is this rule in the past?"},
+    {text: "How long did it take, in the past, until output was lowest after a surprise?", cat: "VAR", why: "That is an impulse response.", hint: "This asks what the data show about past surprises."}
+  ],
+  ok: "Slide 34 calls it the major advantage of these models: they can compare rules, not only shocks."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: the model that cannot hear
+
+A narrated clip (4:12): an old model, a new rule, and a slump that never comes.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t18-dsge-poster.jpg" src="../../../media/t18-dsge.mp4">
+Your browser cannot play this video. Narrated clip (4:12). Illustrative numbers. Transcript, step by step: (1) Puzzle (an imagined story): a central bank wants a new, much tougher rule. Its big model, which worked for decades, warns of a deep slump. The bank does it, everybody believes it, and the slump never comes. What did the model miss? (2) The old model has one equation for each behaviour: consumption C = 20 + 0.6Y, investment I = 30 − 2i (i: the rate, %), and income is what is spent, Y = C + I. Real models had up to several hundred equations. (3) Solve together: Y = (20 + 0.6Y) + (30 − 2i), so 0.4Y = 50 − 2i and Y = 125 − 5i. At 5% income is 100, at 4% it is 105. Investment rose by 2, income by 5. (4) Expected inflation is a formula: E π = φ × last year's π. With φ = 0.8 and inflation 5 points above the goal, people expect 4. An announcement has no place in the formula. (5) Where does 0.8 come from? Under the old rule the bank removes a share k = 0.2 of last year's excess inflation, so 0.8 stays, plus news. Four years (last year, this year): (5, 5), (5, 3), (−5, −3), (−5, −5). Products 25 + 15 + 15 + 25 = 80, squares 100, so φ = 0.8 = 1 − k: the bank's rule. (6) Pause and predict: the bank announces k = 0.7. Last year was 5. What does the formula expect, and what do people expect who know the rule? (7) The formula: 0.8 × 5 = 4. People who know the rule: 0.3 × 5 = 1.5, and that is what the bank delivers. (8) The bank delivers inflation of 0.3 × 5 = 1.5. Output gap = (inflation − expected inflation)/(2/3). Old model: (1.5 − 4)/(2/3) = −3.75. People who know the rule: (1.5 − 1.5)/(2/3) = 0. That is the Lucas critique. (9) The remedy: start from a choice. Profit = 15I − I²/4 − iI. One more machine brings in 15 − I/2 and costs i, so I = 30 − 2i. The old equation, but its numbers are technology, not policy. (10) DSGE: dynamic (over time), stochastic (random shocks), general equilibrium (all markets at once; everything depends on everything else, which is why the rate cut brought +5 and not only +2). What is really new are the people inside: they choose, and they know the rule. (11) Why money still matters: spending unexpectedly rises by 5%. With free prices all 5 go into prices. With 60% of prices fixed, output gets 3 and prices get 2. (12) The old model missed the people who listen. A new rule needs a model whose people react to it. Next: one model, two rules.
+</video>
+
+In the clip the old formula has φ = 0.8 and the Phillips curve has a slope of 2/3. Last year's excess inflation was 5. Suppose the bank announces a rule that removes **k = 0.6**, so inflation will be 0.4 × 5 = 2.
+
+[What output gap does the **old model** forecast, in %? With sign. (Dividing by 2/3 is the same as multiplying by 1.5.)]{.task}
+
+```{ojs}
+numberBox("g1-watch", -3, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "Right size. Inflation is lower than the formula expects: minus."],
+          [(x) => Math.abs(x + 2) < 0.01, "That is 2 − 4. Now multiply by 1.5."],
+          [(x) => Math.abs(x + 3.75) < 0.01, "That is the clip's rule, k = 0.7. Here inflation will be 2, not 1.5."],
+          [(x) => Math.abs(x) < 0.01, "That is right for people who know the rule. The old formula expects 0.8 × 5 = 4."]],
+  hint: "The formula expects 0.8 × 5 = 4. Then (2 − 4) × 1.5.",
+  explain: "(2 − 4) × 1.5 = <b>−3</b>.",
+  ok: "Smaller than the clip's 3.75, because this rule is closer to the old one."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Old structural models: one estimated equation for each behaviour, solved together. A rate cut of 1 point raised investment by 4 and income by 8.",
+  "Their expectations were mechanical: E πₜ = φ πₜ₋₁. News and announcements do not go in.",
+  "The estimate φ = 1 − k is the bank's old rule in a mirror. New rule, new φ.",
+  "So for a new rule the old model invents a slump (−4%) or a boom. That is the Lucas critique.",
+  "Micro-foundations: derive the equation from a choice. I = 40 − 4 i came from the firm's profit, and its numbers are technology.",
+  "DSGE: dynamic, stochastic, general equilibrium. New are optimising people with rational expectations.",
+  "Sticky prices and wages give money its effect on output. With free prices it only moves prices.",
+  "A VAR is for shocks, a DSGE model for rules, if you believe its assumptions.",
+  "Next: sections 1 and 2 of the note. Then lesson 2, one model and two rules."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="One model, two rules" gate="g2-predict"}
+### Predict first
+
+Two countries are alike in everything but the bank's rule. When inflation is 1 point higher,
+
+- bank **A** (mild) raises its rate by **1.2** points,
+- bank **B** (tough) raises its rate by **1.8** points.
+
+The same shock hits both and pushes inflation up.
+
+[Which bank ends up with the higher interest rate?]{.task}
+
+```{ojs}
+choice("g2-predict", [
+  {label: "Bank A, the mild one", msg: "Keep your answer in mind. You will compute both rates in this lesson."},
+  {label: "Bank B, the tough one", msg: "That is what most people say. You will compute both rates in this lesson."},
+  {label: "Both the same", msg: "Keep your answer in mind. You will compute both rates in this lesson."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-fisher"}
+### Recall: two parts of an interest rate
+
+The **Fisher equation** (topic 1.2) splits the interest rate you see:
+
+**i = r + expected inflation**
+
+- **i**: the nominal rate, what the bank charges
+- **r**: the real rate, what the loan really costs after inflation
+
+In normal times r = 2 and people expect inflation of 2, so i = 4 (% a year).
+
+[Now r rises to 3, and people still expect inflation of 2. What is i, in %?]{.task}
+
+```{ojs}
+numberBox("g2-fisher", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "You subtracted. The nominal rate is the real rate plus expected inflation."],
+          [(x) => Math.abs(x - 4) < 0.01, "That is the normal rate, with r = 2. Now r = 3."],
+          [(x) => Math.abs(x - 6) < 0.01, "Add, do not multiply."]],
+  hint: "3 + 2.",
+  explain: "3 + 2 = <b>5</b>.",
+  ok: "In this lesson all prices can move freely. Then the bank cannot change r. It is set by saving and investment."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-dev"}
+### Points from normal
+
+Big models count everything in **points from normal**. It keeps the numbers small.
+
+| | normal | today |
+|---|---|---|
+| real rate r | 2 | 4 |
+| inflation π | 2 | 4 |
+| bank's rate i | 4 | 7.6 |
+
+For example, the real rate is 4 − 2 = **2** points from normal.
+
+[How many points from normal is the bank's rate today?]{.task}
+
+```{ojs}
+numberBox("g2-dev", 3.6, 0.001, {
+  hints: [[(x) => Math.abs(x - 7.6) < 0.001, "That is the rate itself. Subtract the normal rate, 4."],
+          [(x) => Math.abs(x - 2) < 0.001, "That is inflation (or the real rate): 4 − 2. The question is about the bank's rate."],
+          [(x) => Math.abs(x + 3.6) < 0.001, "The rate is above normal, so the number is positive."]],
+  hint: "7.6 − 4.",
+  explain: "7.6 − 4 = <b>3.6</b>.",
+  ok: "From here on every number is in points from normal. “Inflation is 2” means 2 points above normal."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-rule"}
+### The bank's rule
+
+Slide 34 gives the rule iₜ = c + β πₜ. In points from normal the constant c drops out:
+
+**iₜ = β πₜ**
+
+**β** ("beta") says how strongly the bank reacts: inflation 1 point higher, rate β points higher. Bank A has β = 1.2, bank B has β = 1.8.
+
+[Inflation is 2 points above normal. Where does bank **B** set its rate, in points from normal?]{.task}
+
+```{ojs}
+numberBox("g2-rule", 3.6, 0.001, {
+  hints: [[(x) => Math.abs(x - 2.4) < 0.001, "That is bank A: 1.2 × 2. Bank B has β = 1.8."],
+          [(x) => Math.abs(x - 3.8) < 0.001, "Multiply, do not add."],
+          [(x) => Math.abs(x - 1.8) < 0.001, "That would be right for inflation of 1. Here it is 2."]],
+  hint: "1.8 × 2.",
+  explain: "1.8 × 2 = <b>3.6</b>.",
+  ok: "The same 3.6 as on the screen before. There inflation was also 2 points above normal."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-fade"}
+### The shock fades
+
+The shock of this lesson: firms discover many good projects and want to borrow more, so the real rate rises. Then it fades. Each year **0.8** of the distance from normal is left, plus news that nobody can foresee (0 on average):
+
+**rₜ = 0.8 rₜ₋₁ + news**
+
+[This year r is 2 points above normal. What is the best forecast for next year?]{.task}
+
+```{ojs}
+numberBox("g2-fade", 1.6, 0.001, {
+  hints: [[(x) => Math.abs(x - 2.8) < 0.001, "Multiply by 0.8, do not add it."],
+          [(x) => Math.abs(x - 0.4) < 0.001, "That is the part that goes away. What is left?"],
+          [(x) => Math.abs(x - 2) < 0.001, "That would mean that nothing fades. Only 0.8 of it is left."]],
+  hint: "0.8 × 2, and 0 for the news.",
+  explain: "0.8 × 2 = <b>1.6</b>.",
+  ok: "Nobody can foresee the news, so its best forecast is 0."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-boxes"}
+### Slide 35 in three groups
+
+Slide 35 writes every DSGE model in the same form:
+
+- the people: E Yₜ₊₁ = A₁ Yₜ + A₂ Xₜ + B iₜ + uₜ
+- the bank's rule: iₜ = C₁ Yₜ + C₂ Xₜ + vₜ
+
+**Y** stands for what the model explains (**endogenous**). **X** stands for forces from outside (**exogenous**). **i** is the bank's instrument.
+
+**E** means “what people expect”. **u** and **v** are shocks nobody can foresee: drawn afresh each time, 0 on average (*i.i.d.*). A₁, A₂ and B are numbers about people, C₁ and C₂ numbers about the bank.
+
+In our small model X follows rₜ = 0.8 rₜ₋₁ + news.
+
+[Where does each piece of our model belong?]{.task}
+
+```{ojs}
+sortItems("g2-boxes", {
+  cats: ["Y", "X", "the bank"],
+  items: [
+    {text: "inflation π", cat: "Y", why: "The model explains it.", hint: "Is it a force from outside, or what we want to explain?"},
+    {text: "the real rate r", cat: "X", why: "It comes from saving and investment, outside this model.", hint: "Can the bank or inflation change it here? Prices are free."},
+    {text: "the reaction β", cat: "the bank", why: "β plays the part of C₁.", hint: "Who decides how strongly to react to inflation?"},
+    {text: "the interest rate i", cat: "the bank", why: "It is the bank's instrument.", hint: "Who sets it?"}
+  ],
+  ok: "One variable in each place. Real models have dozens, but the form is the same."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-a2"}
+### Read off the people's numbers
+
+Bring r to the other side of the Fisher equation i = r + expected inflation:
+
+**E πₜ₊₁ = iₜ − rₜ**
+
+(E πₜ₊₁: the inflation people expect for next year.) Compare it with slide 35: E Yₜ₊₁ = **A₁** Yₜ + **A₂** Xₜ + **B** iₜ, where Y is inflation π and X is the real rate r.
+
+[What are A₁, A₂ and B?]{.task}
+
+```{ojs}
+choice("g2-a2", [
+  {label: "A₁ = 0, A₂ = −1, B = 1", ok: true, msg: "Yes: E πₜ₊₁ = 0 × πₜ + (−1) × rₜ + 1 × iₜ. The bank's β is nowhere in this line."},
+  {label: "A₁ = 1, A₂ = −1, B = 0", msg: "B stands in front of i. Is i missing in i − r? And do you see today's π there?"},
+  {label: "A₁ = 0, A₂ = 1, B = −1", msg: "Look at the signs: the rate i has a plus, the real rate r has a minus."}
+], {explain: "<b>A₁ = 0, A₂ = −1, B = 1.</b> Today's inflation is absent, r has a minus sign, i has a plus sign."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-combine"}
+### Put the rule in
+
+The people: E πₜ₊₁ = iₜ − rₜ. The bank: iₜ = β πₜ. Replace i:
+
+**E πₜ₊₁ = β πₜ − rₜ**
+
+The left side is what people expect. The right side is what this equation needs them to expect.
+
+[Bank B, β = 1.8. Inflation is 3 and r is 2. What expected inflation does the equation need?]{.task}
+
+```{ojs}
+numberBox("g2-combine", 3.4, 0.001, {
+  hints: [[(x) => Math.abs(x - 7.4) < 0.001, "Subtract r, do not add it."],
+          [(x) => Math.abs(x - 5.4) < 0.001, "That is the rate, 1.8 × 3. Now subtract r = 2."],
+          [(x) => Math.abs(x - 1.6) < 0.001, "That is bank A: 1.2 × 3 − 2. Bank B has β = 1.8."]],
+  hint: "1.8 × 3 − 2.",
+  explain: "1.8 × 3 − 2 = 5.4 − 2 = <b>3.4</b>.",
+  ok: "But do people really expect 3.4? That depends on what they think inflation does next. The next screen checks."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-findm"}
+### Find the guess that comes true
+
+Only r moves this economy. So guess that inflation is always **M times r**: πₜ = M rₜ. (M is just a number here, not money.) This year r = 2, next year people expect r = 1.6. Then
+
+- people **expect** next year's inflation to be M × 1.6,
+- the equation **needs** 1.8 × (M × 2) − 2.
+
+```{ojs}
+sliderGate("g2-findm", {label: "your guess M", min: 0, max: 3, step: 0.25, value: 2, digits: 2,
+  readout: (m) => `people expect <b>${(1.6 * m).toFixed(1)}</b>, the equation needs <b>${(3.6 * m - 2).toFixed(1).replace("-", "−")}</b>`,
+  plot: (m) => { const R = [{k: "expected", v: 1.6 * m}, {k: "needed", v: 3.6 * m - 2}];
+    return Plot.plot({width: 340, height: 140, marginLeft: 70, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "inflation next year", domain: [-2, 9], grid: true}, y: {label: null},
+      marks: [Plot.barX(R, {y: "k", x: "v", fill: d => d.k === "expected" ? "#4c6ef5" : "#e8590c"}), Plot.ruleX([0], {stroke: "var(--lab-ink)"})]}); },
+  test: (m) => m === 1,
+  hint: (m) => (m > 1 ? "The equation needs more than people expect. Try a smaller M." : "The equation needs less than people expect. Try a larger M."),
+  ok: "M = 1: people expect 1.6 and the equation needs 1.8 × 2 − 2 = 1.6. This guess comes true."})
+```
+<small>Bank B, β = 1.8. Points from normal, illustrative.</small>
+
+[Move M until both bars are equally long.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-solvem"}
+### Solve for M
+
+No need to search. Put the guess π = M r into E πₜ₊₁ = β πₜ − rₜ. Next year 0.8 of r is left, so people expect M × 0.8 r:
+
+0.8 M r = β M r − r
+
+Divide by r:
+
+0.8 M = β M − 1
+
+Bring the M's together: 1 = β M − 0.8 M = (β − 0.8) M. So
+
+**M = 1/(β − 0.8)**
+
+For bank B: 1/(1.8 − 0.8) = 1, as you found.
+
+[What is M for bank **A**, with β = 1.2?]{.task}
+
+```{ojs}
+numberBox("g2-solvem", 2.5, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.4) < 0.001, "That is the bottom, 1.2 − 0.8. Now take 1 divided by it."],
+          [(x) => Math.abs(x - 0.5) < 0.001, "The bottom is β minus 0.8, not plus."],
+          [(x) => Math.abs(x - 1) < 0.001, "That is bank B. Bank A has β = 1.2."]],
+  hint: "1/(1.2 − 0.8) = 1/0.4.",
+  explain: "1/0.4 = <b>2.5</b>.",
+  ok: "The same shock moves inflation 2.5 times as much under the mild bank."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ratea"}
+### Now the two rates
+
+The shock: r = 2. Inflation is π = M r, the rate is i = β π.
+
+```{ojs}
+dataTable(["bank", "β", "M", "π", "i"], [["B", 1.8, 1, 2, 3.6], ["A", 1.2, 2.5, 5, "?"]])
+```
+
+[What is bank **A**'s rate i?]{.task}
+
+```{ojs}
+numberBox("g2-ratea", 6, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is 1.2 × 2.5. Multiply β by inflation, which is 5."],
+          [(x) => Math.abs(x - 9) < 0.01, "You used bank B's β. Bank A has 1.2."],
+          [(x) => Math.abs(x - 2.4) < 0.01, "Bank A reacts to its own inflation, 5, not to 2."]],
+  hint: "1.2 × 5.",
+  explain: "1.2 × 5 = <b>6</b>.",
+  ok: "6 against 3.6. The mild bank ends up with the higher rate!"})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-why"}
+### Why is the tough bank's rate lower?
+
+Split each rate with the Fisher equation, i = r + expected inflation:
+
+| bank | r | expected | i |
+|---|---|---|---|
+| B (tough) | 2 | 1.6 | 3.6 |
+| A (mild) | 2 | 4 | 6 |
+
+<small>Expected inflation is next year's: M × 1.6, so 1 × 1.6 and 2.5 × 1.6.</small>
+
+[What makes bank B's rate lower?]{.task}
+
+```{ojs}
+choice("g2-why", [
+  {label: "People expect less inflation under B's rule, so lenders ask for less", ok: true, msg: "Yes. The real part, 2, is the same. The promise to react strongly keeps expected inflation low, and that keeps the rate low."},
+  {label: "Bank B reacts less", msg: "B reacts more: β = 1.8 against 1.2. But it has much less inflation to react to."},
+  {label: "The real rate is lower in B's country", msg: "Look at the column r: it is 2 in both."}
+], {explain: "<b>Expected inflation</b> is 1.6 under B and 4 under A. That is the whole difference between 3.6 and 6."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-beta1"}
+### You are the bank
+
+The shock is r = 2 again. Inflation will be π = 2/(β − 0.8), and your rate i = β π.
+
+```{ojs}
+sliderGate("g2-beta1", {label: "your β", min: 1.2, max: 3.2, step: 0.2, value: 1.2, digits: 1,
+  readout: (b) => { const s = twoRules(b, 2, 0.8, 0)[0]; return `inflation <b>${s.pi.toFixed(2)}</b>, your rate <b>${s.i.toFixed(2)}</b>`; },
+  plot: (b) => { const R = twoRules(b, 2, 0.8, 6); return Plot.plot({width: 340, height: 180, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "year →", ticks: [0, 2, 4, 6], tickFormat: d => String(d)}, y: {label: "↑ inflation", domain: [0, 5.2], grid: true},
+      marks: [Plot.ruleY([1], {stroke: "#2f9e44", strokeWidth: 2}), Plot.line(R, {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot(R, {x: "t", y: "pi", fill: "#4c6ef5", r: 4})]}); },
+  test: (b) => Math.abs(b - 2.8) < 0.01,
+  hint: (b) => (b < 2.8 ? "Inflation jumps by more than 1. React more strongly." : "Inflation jumps by less than 1. A little milder."),
+  ok: "β = 2.8: inflation is 2/(2.8 − 0.8) = 1 and your rate is 2.8, lower than bank B's 3.6."})
+```
+<small>Blue: inflation. Green line: 1 point above normal. Illustrative.</small>
+
+[Find the β with which inflation rises by exactly **1** point in year 0.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-surprise"}
+### A surprise by the bank
+
+Another shock. The real rate is normal (r = 0), but this year the bank sets its rate **v** points above its rule: i = β π + v. It happens once, so for next year people expect normal inflation, 0. Put both zeros and the rule into the Fisher equation, expected inflation = i − r:
+
+0 = β π + v − 0, so **π = −v/β**
+
+[Bank **B** (β = 1.8) surprises everybody with v = 1.8. By how much does inflation change? (With sign.)]{.task}
+
+```{ojs}
+numberBox("g2-surprise", -1, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "Right size. But a rate above the rule pushes inflation down."],
+          [(x) => Math.abs(x + 3.24) < 0.001, "Divide by β, do not multiply."],
+          [(x) => Math.abs(x + 1.5) < 0.001, "That is bank A: −1.8/1.2."]],
+  hint: "−1.8/1.8.",
+  explain: "−1.8/1.8 = <b>−1</b>.",
+  ok: "Under bank A the same surprise gives −1.8/1.2 = −1.5. In this tiny model only inflation moves, because prices are free. With sticky prices output would move too."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-mn"}
+### The solution has two numbers
+
+Walsh writes the solution of every such model in one line:
+
+**Y = M × (outside forces) + N × (surprises)**
+
+In our model a policy surprise v gave π = −v/β, and a real-rate shock gave π = r/(β − 0.8). So
+
+- **M = 1/(β − 0.8)**
+- **N = −1/β**
+
+[Bank C has β = 2. What is its N?]{.task}
+
+```{ojs}
+numberBox("g2-mn", -0.5, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.001, "The size is right. N has a minus sign: a surprise tightening lowers inflation."],
+          [(x) => Math.abs(x - 0.833) < 0.005, "That is M = 1/(2 − 0.8). The question is about N."],
+          [(x) => Math.abs(x + 2) < 0.001, "It is −1 divided by β."]],
+  hint: "−1/2.",
+  explain: "−1/2 = <b>−0.5</b>.",
+  ok: "Both numbers have β in them. Remember that for the next screens."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-c2"}
+### A cleverer rule
+
+Suppose the bank also watches the real rate: **i = 1.8 π + 0.5 r**. On slide 35 this extra number is C₂ = 0.5. Now E πₜ₊₁ = i − r becomes
+
+E πₜ₊₁ = 1.8 πₜ + 0.5 rₜ − rₜ = 1.8 πₜ − 0.5 rₜ
+
+Again guess π = M r. Next year 0.8 of r is left, so people expect M × 0.8 r. Put this in and divide by r:
+
+0.8 M = 1.8 M − 0.5
+
+[What is M?]{.task}
+
+```{ojs}
+numberBox("g2-c2", 0.5, 0.001, {
+  hints: [[(x) => Math.abs(x - 1) < 0.001, "That was bank B without the extra reaction. Now the last number is 0.5, not 1."],
+          [(x) => Math.abs(x + 0.5) < 0.001, "Check the signs: 0.5 = 1.8 M − 0.8 M."],
+          [(x) => Math.abs(x - 0.278) < 0.005, "Do not forget the 0.8 M on the left: 0.5 = 1.8 M − 0.8 M."]],
+  hint: "Bring 0.8 M to the right: 0.5 = 1.8 M − 0.8 M.",
+  explain: "0.5 = (1.8 − 0.8) M = 1 × M, so M = <b>0.5</b>.",
+  ok: "Half as large as before. With C₂ = 1 inflation would not move at all: the bank follows the real rate one for one."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-stay"}
+### What stays, what moves
+
+The model of this lesson:
+
+- the people: E πₜ₊₁ = iₜ − rₜ
+- the outside world: rₜ = 0.8 rₜ₋₁ + news
+- the bank: iₜ = β πₜ
+- the solution: π = M r, with M = 1/(β − 0.8)
+
+[The bank changes its rule. Which of these numbers stay, which change?]{.task}
+
+```{ojs}
+sortItems("g2-stay", {
+  cats: ["stays", "changes"],
+  items: [
+    {text: "The −1 in front of r in the Fisher equation", cat: "stays", why: "It is about lenders and borrowers.", hint: "Is the bank's rule in E πₜ₊₁ = iₜ − rₜ?"},
+    {text: "The 0.8 with which r fades", cat: "stays", why: "It belongs to the outside world.", hint: "Does β appear in rₜ = 0.8 rₜ₋₁ + news?"},
+    {text: "M", cat: "changes", why: "M = 1/(β − 0.8).", hint: "Look for β in the formula of M."},
+    {text: "The inflation people expect after a shock", cat: "changes", why: "They expect M × 0.8 × r, and M contains the rule.", hint: "People expect next year's M r. What is inside M?"}
+  ],
+  ok: "Slide 35: the people's numbers are “invariant to the policy rules” because they are structural. The solution is not."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-forecast"}
+### Two forecasters
+
+For 40 years the bank was mild (A, β = 1.2). A statistician measured: inflation moves by **2.5** times the real rate. That is the old M.
+
+Now the bank switches to B's rule, β = 1.8, for which M = 1/(1.8 − 0.8) = 1. The real rate rises by 2.
+
+- The statistician forecasts 2.5 × 2 = **5**.
+- An economist solves the model again with the new rule.
+
+[How many points too high is the statistician's forecast?]{.task}
+
+```{ojs}
+numberBox("g2-forecast", 3, 0.001, {
+  hints: [[(x) => Math.abs(x - 2) < 0.001, "That is what will happen, 1 × 2. How far above it is the forecast of 5?"],
+          [(x) => Math.abs(x - 1.5) < 0.001, "That is the difference between the two M's. The shock is 2, not 1."],
+          [(x) => Math.abs(x + 3) < 0.001, "The forecast is too high, so give a positive number."]],
+  hint: "What happens is 1 × 2 = 2. Compare it with 5.",
+  explain: "5 − 2 = <b>3</b>.",
+  ok: "The statistician measured correctly, but the old rule sits inside the 2.5. That is the Lucas critique. The way out: keep the people's numbers and solve again."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-recipe"}
+### The recipe for testing a rule
+
+You have now done every step of a test: the people's numbers (A₁ = 0, A₂ = −1, B = 1), a rule (β), the solution (M = 1/(β − 0.8) and N = −1/β), a shock (r = 2), and a comparison (inflation 5 under A, 2 under B). Each step needs the one before it.
+
+[Click the steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("g2-recipe", {
+  items: [
+    {label: "solve for M and N", why: "Yes, now the solution fits this rule.", hint: "To solve you need the people's numbers and a rule."},
+    {label: "write down the rule to test", why: "Yes: choose β.", hint: "First you need the numbers that hold for every rule."},
+    {label: "compare with another rule", hint: "You can only compare when you have a result for this rule."},
+    {label: "get the people's numbers", why: "Yes: A₁, A₂, B, the ones that stay."},
+    {label: "run the shocks through it", why: "Yes: see how inflation behaves.", hint: "To run a shock you need M and N."}
+  ],
+  order: ["get the people's numbers", "write down the rule to test", "solve for M and N", "run the shocks through it", "compare with another rule"],
+  explain: "<b>People's numbers, rule, solve, run, compare.</b>",
+  ok: "Slide 34 asks for this with β = 1.3 and β = 1.5. How to get the people's numbers is lesson 3."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-self"}
+### No shock at all
+
+Take away every shock: r = 0 and v = 0. The equation E πₜ₊₁ = β πₜ − rₜ becomes
+
+**E πₜ₊₁ = β πₜ**
+
+Now suppose people believe, for no reason, that prices will rise, and inflation is 10 this year. With bank A, β = 1.2, they must expect 1.2 × 10 = 12 for next year.
+
+[And for the year after that?]{.task}
+
+```{ojs}
+numberBox("g2-self", 14.4, 0.01, {
+  hints: [[(x) => Math.abs(x - 14) < 0.01, "It does not grow by 2 each year. Multiply 12 by 1.2."],
+          [(x) => Math.abs(x - 12) < 0.01, "That is next year. Go one year further."],
+          [(x) => Math.abs(x - 13.2) < 0.01, "Multiply 12 by 1.2, not by 1.1."]],
+  hint: "1.2 × 12.",
+  explain: "1.2 × 12 = <b>14.4</b>.",
+  ok: "And then 17.3, 20.7, … Inflation would explode. These models assume nobody expects that, so the belief cannot start. Only “inflation is normal” is left: one answer."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-weak"}
+### A bank that is too weak
+
+The same story, E πₜ₊₁ = β πₜ without shocks, for a bank with **β = 0.8**:
+
+| year | β = 1.2 | β = 0.8 |
+|---|---|---|
+| 0 | 10 | 10 |
+| 1 | 12 | 8 |
+| 2 | 14.4 | 6.4 |
+| 3 | 17.3 | 5.1 |
+
+A path that explodes is ruled out, because nobody expects an explosion.
+
+[What does this mean for the bank with β = 0.8?]{.task}
+
+```{ojs}
+choice("g2-weak", [
+  {label: "Its path is calm, so nothing rules it out: inflation can move just because people believe it", ok: true, msg: "Yes. And a start at 5 or at −3 would be just as possible. The model has endlessly many answers. The bank has lost its grip."},
+  {label: "It is the better bank: inflation always comes down", msg: "It comes down, but why did it go up? There was no shock. With β = 1.2 that jump could not even start."},
+  {label: "Its path explodes too, only later", msg: "Look at the column: 10, 8, 6.4, 5.1. Each number is smaller."}
+], {explain: "<b>Nothing rules the calm path out.</b> So beliefs alone can move inflation when β is below 1."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-line"}
+### Where is the dividing line?
+
+Start again at 10, without any shock: E πₜ₊₁ = β πₜ.
+
+```{ojs}
+sliderGate("g2-line", {label: "β", min: 0.6, max: 1.4, step: 0.1, value: 0.7, digits: 1,
+  readout: (b) => `after 5 years: <b>${selfPath(b, 10, 5)[5].pi.toFixed(1)}</b>`,
+  plot: (b) => { const R = selfPath(b, 10, 5); return Plot.plot({width: 340, height: 190, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "year →", ticks: [0, 1, 2, 3, 4, 5], tickFormat: d => String(d)}, y: {label: "↑ inflation", domain: [0, 55], grid: true},
+      marks: [Plot.line(R, {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot(R, {x: "t", y: "pi", fill: "#4c6ef5", r: 4})]}); },
+  test: (b) => Math.abs(b - 1) < 0.01,
+  hint: (b) => (b < 1 ? "The path calms down. Go higher." : "The path runs away. Go lower."),
+  ok: "β = 1 is the line. Above it the bank pins inflation down. That is the Taylor principle: when inflation rises, raise the rate by more."})
+```
+
+[Find the β at which the path neither calms down nor runs away.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-fed"}
+### Did it matter? The Fed
+
+The **Taylor principle**: when inflation rises by 1 point, the bank should raise its rate by **more than 1** point. Then borrowing gets dearer in real terms. (In real economies prices are sticky, so the bank *can* move the real rate. Our small model left that out.)
+
+Mankiw reports estimates for the US central bank [@mankiw2013, ch. 15, p. 459]. As a β they are **0.86** for 1960–1978 and **1.72** after 1979.
+
+[Inflation rises by 10 points, and people expect it to stay. By how many points does the **real** rate change with β = 0.86? (Rate change minus 10, with sign.)]{.task}
+
+```{ojs}
+numberBox("g2-fed", -1.4, 0.001, {
+  hints: [[(x) => Math.abs(x - 1.4) < 0.001, "Right size. 8.6 minus 10 is negative."],
+          [(x) => Math.abs(x - 8.6) < 0.001, "That is the change of the nominal rate. Now subtract the 10 points of inflation."],
+          [(x) => Math.abs(x - 7.2) < 0.001, "That is the bank after 1979: 17.2 − 10."]],
+  hint: "0.86 × 10 − 10.",
+  explain: "8.6 − 10 = <b>−1.4</b>.",
+  ok: "Borrowing became cheaper although the rate went up. With 1.72 the real rate rises by 7.2. Inflation got out of hand in the 1970s and came down later. That fits, though oil shocks also played a part."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: one model, two rules
+
+A narrated clip (4:39). Its economy has other numbers: the real rate fades by half each year, so **M = 1/(β − 0.5)**.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t18-two-rules-poster.jpg" src="../../../media/t18-two-rules.mp4">
+Your browser cannot play this video. Narrated clip (4:39). Illustrative numbers, except the US estimates in step 12. Transcript, step by step: (1) Puzzle: two countries differ only in the bank's rule. When inflation is 1 point higher, the mild bank raises its rate by 1.3 points, the tough bank by 1.5. The same shock hits both. Which bank ends up with the higher rate? (2) Slide 35. The people: E Y(t+1) = A₁Y + A₂X + B i + u. The bank's rule: i = C₁Y + C₂X + v. The outside world: X = Γ X(t−1) + e. The A's and B belong to the people, the C's to the bank. (3) The smallest example, in points from normal. The people: E π(t+1) = i − r (Fisher equation). The bank: i = β π. The outside world: the real rate jumps to 1 and half of it is left each year: 1, 0.5, 0.25. (4) Put the rule in: E π(t+1) = β π − r. Today depends on tomorrow, so guess π = M r (M is a number to find, not money). Try M = 2 with the tough bank and r = 1: people expect 0.5 × 2 = 1, but the equation needs 1.5 × 2 − 1 = 2. The guess fails. (5) The M that works: next year half of r is left, so people expect 0.5 M r, and the equation needs β M r − r. Divide by r: 0.5 M = β M − 1, so M = 1/(β − 0.5). Tough: 1/(1.5 − 0.5) = 1. Mild: 1/(1.3 − 0.5) = 1.25. The tougher the rule, the less inflation moves. (6) Pause and predict: r rises by 1. Inflation is 1 with the tough bank and 1.25 with the mild one. The rate is β × inflation. Whose rate is higher? (7) Tough: 1.5 × 1 = 1.5. Mild: 1.3 × 1.25 = 1.625. The mild bank has the higher rate. (8) Why: the rate is the real rate plus expected inflation. The real rate is 1 in both countries. Expected inflation is 0.5 with the tough bank and 0.625 with the mild one. The promise does part of the work. (9) The people's numbers (A₁ = 0, A₂ = −1, B = 1) have no rule inside: they stay. M = 1/(β − 0.5) has the rule inside: it moves. (10) For 40 years β was 1.3 and a statistician measured M = 1.25. Now β = 1.5 and the real rate rises by 2. The statistician forecasts 1.25 × 2 = 2.5. The economist solves again, M = 1, and says 2. What happens is 2. (11) No shock at all, but inflation is 1 because people believe it. Then E π(t+1) = β π. With β = 1.5: 1, 1.5, 2.25, 3.38, … explodes, so it is ruled out. With β = 0.8: 1, 0.8, 0.64, 0.51, … calms down, so nothing rules it out: inflation can move because people think it will. (12) The Taylor principle: β must be above 1. Estimates for the United States, reported by Mankiw (ch. 15, p. 459): 0.86 for 1960–1978, 1.72 after 1979. (13) The tough bank had the lower rate because people believed its rule. To test a rule: keep the people's numbers, change the rule, solve again. Next: where do the people's numbers come from?
+</video>
+
+In the clip's economy a third bank has **β = 2.5**. The real rate rises by 1, so inflation is π = M × 1 and the rate is i = β π.
+
+[What is this bank's rate i?]{.task}
+
+```{ojs}
+numberBox("g2-watch", 1.25, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.001, "That is M, and so inflation. The rate is 2.5 times that."],
+          [(x) => Math.abs(x - 2.5) < 0.001, "That would be right if inflation were 1. Here M = 1/(2.5 − 0.5)."],
+          [(x) => Math.abs(x - 1.5) < 0.001, "That is the clip's tough bank, β = 1.5."]],
+  hint: "M = 1/(2.5 − 0.5) = 0.5. Then 2.5 × 0.5.",
+  explain: "2.5 × 0.5 = <b>1.25</b>.",
+  ok: "Lower than 1.5 and 1.625. The tougher the bank, the lower the rate it needs after this shock."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["A DSGE model has equations for the people, a rule for the bank, and outside forces (slide 35).",
+  "Today depends on what people expect for tomorrow. Solve it with a guess, π = M r, that must come true: M = 1/(β − 0.8).",
+  "The tough bank had less inflation (2 against 5) and the lower rate (3.6 against 6), because people expected less inflation.",
+  "A policy surprise moves inflation by N = −1/β for each point.",
+  "The people's numbers stay when the rule changes. M and N have the rule inside, so they move.",
+  "To test a rule: people's numbers, rule, solve, run the shocks, compare.",
+  "Taylor principle: β must be above 1. Below 1 inflation can move just because people believe it will.",
+  "The model has free prices and no output. It shows how a rule enters a solution, not how a real tightening works.",
+  "Next: section 3 of the note. Then lesson 3, where the people's numbers come from."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Where the numbers come from" gate="g3-predict"}
+### Numbers nobody can look up
+
+To test a rule you need the numbers that belong to the people, for example **how slowly they change their spending**. No statistical office publishes that number. But a VAR has measured how output really answers a surprise rate rise.
+
+[How would you find the number?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "Ask the central bank", msg: "The bank does not know it either. It is a number about people's habits."},
+  {label: "Try different values in the model until its output path looks like the measured one", ok: true, msg: "Yes. That is the first method on slide 36, and most of this lesson."},
+  {label: "Read it off the VAR's coefficients", msg: "In a large model each point of the measured path mixes many of the model's numbers, so there is nothing to read off. But paths can be compared."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-back"}
+### Work backwards
+
+In lesson 2 the real rate faded: each year a share **g** of it was left. The solution was
+
+**M = 1/(β − g)** &nbsp; (M: how much inflation moves for each point of the real rate; β: how strongly the bank reacts to inflation)
+
+Now suppose nobody knows g. But we know the bank's old rule, **β = 1.2**, and we have measured **M = 2.5**. So 2.5 = 1/(1.2 − g). Turn both sides upside down: 1.2 − g = 1/2.5 = 0.4.
+
+[What is g?]{.task}
+
+```{ojs}
+numberBox("g3-back", 0.8, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.4) < 0.001, "That is 1.2 − g. What is g itself?"],
+          [(x) => Math.abs(x - 1.6) < 0.001, "Subtract: g = 1.2 − 0.4."],
+          [(x) => Math.abs(x + 1.3) < 0.001, "Turn 2.5 upside down first: 1/2.5 = 0.4."]],
+  hint: "g = 1.2 − 0.4.",
+  explain: "g = 1.2 − 0.4 = <b>0.8</b>.",
+  ok: "You asked: which g would have produced what we measured? The 2.5 has the old rule inside. The 0.8 does not."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-forward"}
+### And forwards again
+
+Each year a share **g = 0.8** of the real rate is left. You found this number on the last screen, and it has no rule inside. Now the bank adopts a new rule, **β = 1.3**.
+
+**M = 1/(β − g)** &nbsp; (M: how much inflation moves for each point of the real rate; β: how strongly the bank reacts to inflation)
+
+[What is the new M?]{.task}
+
+```{ojs}
+numberBox("g3-forward", 2, 0.001, {
+  hints: [[(x) => Math.abs(x - 2.5) < 0.001, "That is the old M, for β = 1.2."],
+          [(x) => Math.abs(x - 0.5) < 0.001, "That is β − g. Now turn it upside down."],
+          [(x) => Math.abs(x - 0.769) < 0.005, "Do not forget to subtract g: 1/(1.3 − 0.8)."]],
+  hint: "1/(1.3 − 0.8) = 1/0.5.",
+  explain: "1/0.5 = <b>2</b>.",
+  ok: "Backwards with the old rule, forwards with the new one. That is what estimating a structural model is for."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-slide37"}
+### Slide 37: a path instead of a number
+
+A VAR measures a whole path: what output does one quarter after a shock, two quarters after, and so on (its **impulse response**). Slide 37 shows two such curves with an equals sign between them.
+
+[Which two curves should be made equal?]{.task}
+
+```{ojs}
+choice("g3-slide37", [
+  {label: "Output's response to a policy shock in the model, and the same response in the VAR", ok: true, msg: "Yes. Left: the model. Right: the data, seen through the VAR. We choose the model's numbers so that the left curve comes as close as possible to the right one."},
+  {label: "The model's output and its interest rate", msg: "Those are two different variables, and they should not look alike. Compare the same variable in two sources."},
+  {label: "Output before and after the shock", msg: "That is one curve. The slide compares two sources of the same curve. Which two?"}
+], {explain: "<b>The model's response and the VAR's response</b>, both of output to a policy shock."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-path"}
+### Let the model run
+
+A small model: **yₜ = h yₜ₋₁ − iₜ₋₁**
+
+- **y**: output, in % from normal. **i**: the bank's rate, in points from normal.
+- **−iₜ₋₁**: a rate 1 point higher lowers output by 1% a quarter later.
+- **h**: the carry-over. People change their spending slowly, so a share h of last quarter's gap stays. *This is the unknown number.*
+
+The bank surprises everybody: i is 1 in quarter 0, then 0.5 in quarter 1. Output starts at 0. Try **h = 0.2**:
+
+quarter 1: y = 0.2 × 0 − 1 = **−1**
+
+[What is y in quarter 2? With sign.]{.task}
+
+```{ojs}
+numberBox("g3-path", -0.7, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.7) < 0.001, "Right size. Both parts are negative."],
+          [(x) => Math.abs(x + 0.2) < 0.001, "That is the carry-over, 0.2 × (−1). Now subtract the rate of quarter 1, which is 0.5."],
+          [(x) => Math.abs(x + 1.2) < 0.001, "In quarter 1 the rate was 0.5, not 1."],
+          [(x) => Math.abs(x + 1.5) < 0.001, "Only the share h = 0.2 of the −1 carries over."]],
+  hint: "0.2 × (−1) − 0.5.",
+  explain: "0.2 × (−1) − 0.5 = −0.2 − 0.5 = <b>−0.7</b>.",
+  ok: "And so on, quarter by quarter. Every h gives another path."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-gap"}
+### The gap
+
+After the same surprise a VAR has measured −1 in quarter 1 and **−1.1** in quarter 2. The model with h = 0.2 says −1 and **−0.7**.
+
+**gap = model − VAR**
+
+[What is the gap in quarter 2? With sign.]{.task}
+
+```{ojs}
+numberBox("g3-gap", 0.4, 0.001, {
+  hints: [[(x) => Math.abs(x + 0.4) < 0.001, "That is VAR minus model. Take model minus VAR: −0.7 − (−1.1)."],
+          [(x) => Math.abs(x + 1.8) < 0.001, "Minus a negative number is plus: −0.7 + 1.1."],
+          [(x) => Math.abs(x - 1.8) < 0.001, "Both numbers are negative. How far apart are they?"]],
+  hint: "−0.7 − (−1.1) = −0.7 + 1.1.",
+  explain: "−0.7 + 1.1 = <b>0.4</b>.",
+  ok: "Positive: the model's output is too high. Its slump is not deep enough, so more should carry over."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-sse"}
+### One number for the fit
+
+Now **h = 0.5**:
+
+| quarter | model | VAR | gap |
+|---|---|---|---|
+| 1 | −1 | −1 | 0 |
+| 2 | −1 | −1.1 | 0.1 |
+| 3 | −0.75 | −0.85 | 0.1 |
+
+The **misfit** is the sum of the squared gaps. Squares, so that gaps above and below cannot cancel, and large gaps count more.
+
+[What is the misfit for h = 0.5?]{.task}
+
+```{ojs}
+numberBox("g3-sse", 0.02, 0.0005, {
+  hints: [[(x) => Math.abs(x - 0.2) < 0.0005, "That is the sum of the gaps. Square each gap first: 0.1 × 0.1."],
+          [(x) => Math.abs(x - 0.01) < 0.0005, "That is one square. There are two gaps of 0.1."],
+          [(x) => Math.abs(x - 0.04) < 0.0005, "Square first, then add: 0.1² + 0.1²."]],
+  hint: "0² + 0.1² + 0.1².",
+  explain: "0 + 0.01 + 0.01 = <b>0.02</b>.",
+  ok: "Small. For comparison: h = 0 has a misfit of 0.72, and h = 1 has 0.97."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-fit"}
+### Fit the path
+
+Model: yₜ = h yₜ₋₁ − iₜ₋₁, with the rate at 1, 0.5, 0.25. The **misfit** is the sum of the squared gaps.
+
+```{ojs}
+sliderGate("g3-fit", {label: "carry-over h", min: 0, max: 1, step: 0.1, value: 0.1, digits: 1,
+  readout: (h) => `misfit: <b>${matchIrf(h, [0, -1, -1.1, -0.85], [1, 0.5, 0.25], 1).sse.toFixed(4)}</b>`,
+  plot: (h) => { const R = matchIrf(h, [0, -1, -1.1, -0.85], [1, 0.5, 0.25], 1).rows;
+    return Plot.plot({width: 340, height: 200, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarter →", ticks: [0, 1, 2, 3], tickFormat: d => String(d)}, y: {label: "↑ output, %", domain: [-1.9, 0.1], grid: true},
+      marks: [Plot.ruleX(R, {x: "t", y1: "model", y2: "vr", stroke: "#e03131", strokeWidth: 4, strokeOpacity: 0.7}), Plot.line(R, {x: "t", y: "model", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot(R, {x: "t", y: "vr", fill: "#e8590c", r: 6})]}); },
+  test: (h) => Math.abs(h - 0.6) < 0.01,
+  hint: (h) => (h < 0.6 ? "The model's slump is still too shallow. Let more carry over." : "Now the slump is too deep. Less should carry over."),
+  ok: "0.6: the misfit is 0.0036, the lowest on this slider. That is estimation by matching impulse responses."})
+```
+<small>Orange dots: the VAR. Blue: the model. Red: the gaps. Illustrative numbers.</small>
+
+[Find the h with the smallest misfit.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-weight"}
+### Precise points count more
+
+A VAR knows some points of its path well and others badly. Its **standard error** (s.e.) says how badly. So before squaring, divide the gap by it:
+
+**weighted square = (gap / s.e.)²**
+
+| quarter | gap | s.e. | weighted square |
+|---|---|---|---|
+| 2 | 0.2 | 0.1 | ? |
+| 8 | 0.2 | 0.4 | 0.25 |
+
+[What is the weighted square in quarter 2?]{.task}
+
+```{ojs}
+numberBox("g3-weight", 4, 0.001, {
+  hints: [[(x) => Math.abs(x - 2) < 0.001, "That is 0.2/0.1. Now square it."],
+          [(x) => Math.abs(x - 0.4) < 0.001, "Divide first, then square: (0.2/0.1)²."],
+          [(x) => Math.abs(x - 0.04) < 0.001, "That is the square without the weight. Divide the gap by 0.1 first."]],
+  hint: "0.2/0.1 = 2, then square.",
+  explain: "(0.2/0.1)² = 2² = <b>4</b>.",
+  ok: "The same gap counts 16 times as much in quarter 2 as in quarter 8 (4 against 0.25). The model must fit best where the VAR is most sure."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-calib"}
+### Calibrated or estimated?
+
+Not every number of a model is estimated.
+
+- **Calibrated**: set beforehand, from other studies or from a simple fact such as an average.
+- **Estimated by matching**: chosen so that the model's response is close to the VAR's (Christiano, Eichenbaum and Evans did this in 2005).
+
+[Which is which?]{.task}
+
+```{ojs}
+sortItems("g3-calib", {
+  cats: ["calibrated", "matched"],
+  items: [
+    {text: "Normal inflation is set to 2, the central bank's goal", cat: "calibrated", why: "A simple fact, set beforehand.", hint: "Was a response of the VAR needed for this?"},
+    {text: "h = 0.6, because then the misfit is smallest", cat: "matched", why: "Chosen to bring two responses together.", hint: "Which path did we look at to get 0.6?"},
+    {text: "A number about factories, taken from an earlier study", cat: "calibrated", why: "Taken from somewhere else.", hint: "Nobody looked at an impulse response here."},
+    {text: "A computer tries thousands of values and keeps the one closest to the VAR", cat: "matched", why: "The same as your slider, only faster.", hint: "Closest to what?"}
+  ],
+  ok: "Most studies do both: they calibrate what is well known and estimate the rest."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-belief"}
+### The second way: start from a belief
+
+Slide 36 names a second method, **Bayesian** estimation (Smets and Wouters did this in 2003). It uses three words from topic 1.6:
+
+- **prior**: what you believe about h before you look at the data
+- **likelihood**: how probable the measured path would be if this h were true
+- **posterior**: what you believe afterwards = prior × likelihood, divided by the sum of these products
+
+[Two values of h are equally probable beforehand. One has a small misfit, the other a large one. Which gets the higher posterior?]{.task}
+
+```{ojs}
+choice("g3-belief", [
+  {label: "The one with the small misfit", ok: true, msg: "Yes. A small misfit means that the measured path is quite probable under this h: a high likelihood. With equal priors the likelihood decides."},
+  {label: "The one with the large misfit", msg: "A large misfit means that the measured path would be a strange accident if this h were true. Is that a high or a low likelihood?"},
+  {label: "Both the same, because the priors are the same", msg: "The priors are the same, but the posterior is prior × likelihood. Are the likelihoods the same?"}
+], {explain: "<b>The one with the small misfit.</b> It has the higher likelihood, and the priors are equal."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-product"}
+### Prior times likelihood
+
+Model: yₜ = h yₜ₋₁ − iₜ₋₁. The misfits are 0.72 (h = 0), 0.02 (h = 0.5) and 0.97 (h = 1). A computer turns them into likelihoods: the smaller the misfit, the higher the likelihood.
+
+```{ojs}
+dataTable(["h", "prior", "likelihood", "product"], [["0", 0.2, 0.49, 0.098], ["0.5", 0.6, 0.98, "?"], ["1", 0.2, 0.38, 0.076]])
+```
+<small>Likelihood = e to the power −misfit/(2σ²). σ ("sigma") is the error of the VAR: how far its points usually are from the truth. Here 2σ² = 1. Illustrative numbers.</small>
+
+[What is the product for h = 0.5?]{.task}
+
+```{ojs}
+numberBox("g3-product", 0.588, 0.0015, {
+  hints: [[(x) => Math.abs(x - 1.58) < 0.001, "Multiply, do not add."],
+          [(x) => Math.abs(x - 0.98) < 0.001, "That is the likelihood alone. Multiply it by the prior, 0.6."],
+          [(x) => Math.abs(x - 0.196) < 0.001, "The prior of h = 0.5 is 0.6, not 0.2."]],
+  hint: "0.6 × 0.98.",
+  explain: "0.6 × 0.98 = <b>0.588</b>.",
+  ok: "By far the largest of the three. One step is missing: the products do not add up to 1 yet."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-post"}
+### The posterior
+
+**posterior = product / sum of the products**
+
+```{ojs}
+dataTable(["h", "prior", "product", "posterior"], [["0", 0.2, 0.098, 0.13], ["0.5", 0.6, 0.588, "?"], ["1", 0.2, 0.076, 0.1], ["sum", 1, 0.762, 1]])
+```
+
+[What is the posterior for h = 0.5? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g3-post", 0.77, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.588) < 0.002, "That is the product. Divide it by the sum, 0.762."],
+          [(x) => Math.abs(x - 0.6) < 0.002, "That is the prior. The data have changed it."],
+          [(x) => Math.abs(x - 1.3) < 0.01, "Upside down: 0.588 on top, 0.762 at the bottom."]],
+  hint: "0.588/0.762.",
+  explain: "0.588/0.762 = <b>0.77</b>.",
+  ok: "The belief in 0.5 rose from 0.60 to 0.77. And we know how unsure we still are: 0.23 is left for the other two."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-draws"}
+### Counting instead of multiplying
+
+With dozens of unknown numbers nobody can fill such a table. Slide 36: "Taking draws". A **draw** is a value picked at random from the prior. Then:
+
+1. run the model with it and compute its likelihood;
+2. keep the draw with a chance equal to that likelihood, else throw it away.
+
+Make 100 draws:
+
+| h | prior | drawn | chance to stay | kept |
+|---|---|---|---|---|
+| 0 | 0.2 | 20 | 0.49 | 10 |
+| 0.5 | 0.6 | 60 | 0.98 | 59 |
+| 1 | 0.2 | 20 | 0.38 | ? |
+
+[How many of the draws with h = 1 do you expect to keep? (Whole number.)]{.task}
+
+```{ojs}
+numberBox("g3-draws", 8, 0.45, {
+  hints: [[(x) => Math.abs(x - 20) < 0.3, "That is how many were drawn. Each stays with a chance of 0.38."],
+          [(x) => Math.abs(x - 38) < 0.3, "38 of 100 would stay. But only 20 were drawn."],
+          [(x) => Math.abs(x - 12.4) < 0.45, "That is how many are thrown away. How many stay?"]],
+  hint: "20 × 0.38, rounded.",
+  explain: "20 × 0.38 = 7.6, so about <b>8</b>.",
+  ok: "Kept = (how often drawn) × (chance to stay) = prior × likelihood. The counting does the multiplying."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-share"}
+### The kept draws are the posterior
+
+Kept: 10 draws with h = 0, **59** with h = 0.5, and 8 with h = 1. Together 77.
+
+[Which share of the kept draws has h = 0.5? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g3-share", 0.77, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.59) < 0.003, "That is 59 of the 100 drawn. Divide by the 77 that were kept."],
+          [(x) => Math.abs(x - 77) < 0.3, "77 is the number of kept draws. Which share of them has h = 0.5?"],
+          [(x) => Math.abs(x - 1.31) < 0.01, "Upside down: 59 on top."]],
+  hint: "59/77.",
+  explain: "59/77 = <b>0.77</b>.",
+  ok: "The same 0.77 as with the table. More draws give a sharper picture of the posterior, but they do not change it: draws are not data."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-precise"}
+### Better data
+
+The error of the VAR is **σ** ("sigma"): how far its points usually are from the truth. The smaller σ, the more a misfit counts against an h. Your prior for h = 0.5 is 0.6.
+
+```{ojs}
+sliderGate("g3-precise", {label: "σ", min: 0.2, max: 1, step: 0.1, value: 0.9, digits: 1,
+  readout: (s) => `posterior of h = 0.5: <b>${postGrid([0.72, 0.02, 0.97], [0.2, 0.6, 0.2], s).post[1].toFixed(2)}</b>`,
+  plot: (s) => { const P = postGrid([0.72, 0.02, 0.97], [0.2, 0.6, 0.2], s).post, H = ["h = 0", "h = 0.5", "h = 1"];
+    return Plot.plot({width: 340, height: 180, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: null, domain: H}, y: {label: "↑ posterior", domain: [0, 1], grid: true},
+      marks: [Plot.barY(H.map((h, k) => ({h, v: P[k]})), {x: "h", y: "v", fill: "#4c6ef5"}), Plot.ruleY([0.9], {stroke: "#2f9e44", strokeWidth: 2})]}); },
+  test: (s) => Math.abs(s - 0.4) < 0.01,
+  hint: (s) => (s > 0.4 ? "Not above 0.90 yet. Make the VAR more precise." : "Above 0.90, but a larger σ would do as well."),
+  ok: "At σ = 0.4 the posterior is 0.95. With precise data the prior hardly matters any more."})
+```
+<small>Bars: posterior. Green line: 0.90. Misfits 0.72, 0.02, 0.97 and priors 0.2, 0.6, 0.2 as before.</small>
+
+[Find the **largest** σ at which the posterior of h = 0.5 is above 0.90.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-silent"}
+### Where the data are silent
+
+In the model a rate 1 point higher lowers output by 1%. Where does that 1 come from? Say that only spending on credit reacts: **1 = share on credit × reaction**.
+
+| version | share | reaction | effect |
+|---|---|---|---|
+| A | 1 | 1 | 1 |
+| B | 0.5 | 2 | 1 |
+
+[What does the VAR's path say about A and B?]{.task}
+
+```{ojs}
+choice("g3-silent", [
+  {label: "B fits better, because its spending reacts more strongly", msg: "Only half of the spending does. Look at the last column: what enters the model's path?"},
+  {label: "Nothing: both give the same path, so the same misfit and the same likelihood", ok: true, msg: "Yes. The share and the reaction are not identified, only their product. A Bayesian still gets an answer, but between A and B it is the prior that speaks, not the data."},
+  {label: "It would decide with more years of data", msg: "More data make the path more precise. But A and B have the same path, however precise it is."}
+], {explain: "<b>Nothing.</b> Same effect, same path, same misfit."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-survey"}
+### Bring in another fact
+
+The VAR says: **share on credit × reaction = 1**. A survey of households finds that a share of **0.8** of spending is on credit.
+
+[How strong is the reaction?]{.task}
+
+```{ojs}
+numberBox("g3-survey", 1.25, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.001, "That is the share. The share times the reaction must be 1."],
+          [(x) => Math.abs(x - 0.2) < 0.001, "That is the share not on credit. Solve 0.8 × reaction = 1."],
+          [(x) => Math.abs(x - 1.8) < 0.001, "The two are multiplied, not added: 0.8 × reaction = 1."]],
+  hint: "1/0.8.",
+  explain: "1/0.8 = <b>1.25</b>.",
+  ok: "You calibrated the share, and then the VAR could tell you the rest."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-methods"}
+### Two methods
+
+- **Matching** (Christiano, Eichenbaum and Evans, 2005): smallest misfit between the model's and the VAR's impulse responses.
+- **Bayesian** (Smets and Wouters, 2003): prior × likelihood, usually computed with draws. The likelihood is computed from the data series themselves.
+
+[Which method does each sentence describe?]{.task}
+
+```{ojs}
+sortItems("g3-methods", {
+  cats: ["matching", "Bayesian"],
+  items: [
+    {text: "The target is a curve that a VAR has estimated", cat: "matching", why: "Slide 37: model = VAR.", hint: "Which method needs a VAR first?"},
+    {text: "It starts from a distribution for each number", cat: "Bayesian", why: "That is the prior.", hint: "What is a belief before the data called?"},
+    {text: "If the VAR's policy shock is badly identified, the model is fitted to a wrong path", cat: "matching", why: "The model is only as good as its target.", hint: "Which method copies the VAR's path?"},
+    {text: "The result is a distribution: 0.13, 0.77, 0.10", cat: "Bayesian", why: "That is the posterior.", hint: "Does the smallest misfit give one number or several probabilities?"}
+  ],
+  ok: "Both ask the same question: which numbers would have produced what we see?"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-newrule"}
+### Back to the rule
+
+The estimate is **h = 0.6**: yₜ = 0.6 yₜ₋₁ − iₜ₋₁. It is a number about people, so we assume that it stays when the rule changes.
+
+Under the old rule the rate was 1, 0.5, 0.25 after a surprise. A new bank goes straight back to normal: **1, 0, 0**. In quarter 1 output is −1 in both cases.
+
+[What is output in quarter 2 under the new rule? With sign.]{.task}
+
+```{ojs}
+numberBox("g3-newrule", -0.6, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.001, "Right size. The slump carries over, so it is negative."],
+          [(x) => Math.abs(x + 1.1) < 0.001, "That is the old rule, with a rate of 0.5 in quarter 1. Now that rate is 0."],
+          [(x) => Math.abs(x + 1.6) < 0.001, "In quarter 1 the new bank's rate is 0, not 1."]],
+  hint: "0.6 × (−1) − 0.",
+  explain: "0.6 × (−1) − 0 = <b>−0.6</b>.",
+  ok: "Under the old rule it was −1.1. No VAR could tell you this, because the new bank has never existed. That is why we wanted the people's number."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: where the numbers come from
+
+A narrated clip (4:20). Its economy has other numbers: **yₜ = h yₜ₋₁ − 0.5 iₜ₋₁**, and the rate is 1, then 0.8.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t18-estimate-poster.jpg" src="../../../media/t18-estimate.mp4">
+Your browser cannot play this video. Narrated clip (4:20). Illustrative numbers. Transcript, step by step: (1) Puzzle: to test a new rule you need the numbers of the people, for example h, how slowly they change their spending: a share h of this quarter's gap in output carries over to the next. No statistical office publishes h. How do you find a number that nobody can look up? (2) A VAR has measured output after a surprise rate rise of 1 point: 0, −0.5, −0.65, −0.65, −0.55 (quarters 0 to 4). (3) The model: y(t) = h y(t−1) − 0.5 i(t−1), with the rate at 1, 0.8, 0.64, 0.51. Try h = 0.25: y₁ = 0.25 × 0 − 0.5 × 1 = −0.5, y₂ = 0.25 × (−0.5) − 0.5 × 0.8 = −0.525, then −0.451 and −0.369. (4) Gaps, model minus VAR: 0, 0.125, 0.199, 0.181. Squares: 0, 0.016, 0.040, 0.033. The sum (from unrounded numbers) is the misfit of h = 0.25: 0.088. (5) Pause and predict: h = 0.25 is too shallow (0.088), h = 0.75 too deep (0.225). Is the misfit of h = 0.5 halfway between, or much smaller? (6) Much smaller: 0.001. The estimate is h = 0.5. Slide 37: choose the numbers so that the model's response equals the VAR's (Christiano, Eichenbaum and Evans 2005). (7) The second way, slide 36, Bayesian estimation (Smets and Wouters 2003): start with a prior, 0.25 on h = 0.25, 0.5 on h = 0.5, 0.25 on h = 0.75. (8) A small misfit means a high likelihood (error of the VAR: 0.4): 0.76, 1.00, 0.50. Prior × likelihood: 0.190, 0.499, 0.124, sum 0.813. Posterior: 0.23, 0.61, 0.15. (9) With dozens of unknowns, use draws: 100 draws from the prior (25, 50, 25), keep each with a chance equal to its likelihood: 19, 50 and 12 stay, 81 in all. 50/81 = 0.62, almost the 0.61 of the table (rounding). (10) The data cannot tell everything. Say that only spending on credit reacts to the rate. Then the 0.5 in front of the rate may be 1 × 0.5 (all spending is on credit and reacts a little) or 0.5 × 1 (half of it is on credit and reacts twice as strongly). Same product, same path, same misfit. Another fact, such as a survey, or the prior decides. (11) A new rule: the bank goes straight back to normal, so the rate in quarter 1 is 0 instead of 0.8. With h = 0.5, output in quarter 2 is 0.5 × (−0.5) − 0 = −0.25 instead of −0.65. (12) Ask which value would have produced what you measured: that is where the numbers of a DSGE model come from. Next: what happens in the hours after a central bank speaks?
+</video>
+
+The clip tries h = 0.25, 0.5 and 0.75. Now try **h = 0.4**. In quarter 1 output is −0.5 × 1 = −0.5.
+
+[What does the model say for quarter 2? With sign.]{.task}
+
+```{ojs}
+numberBox("g3-watch", -0.6, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.001, "Right size, but output is below normal."],
+          [(x) => Math.abs(x + 0.2) < 0.001, "That is the carry-over, 0.4 × (−0.5). Now subtract 0.5 × 0.8."],
+          [(x) => Math.abs(x + 0.65) < 0.001, "That is the path with h = 0.5, and what the VAR measured."],
+          [(x) => Math.abs(x + 1) < 0.001, "The rate is multiplied by 0.5 here: 0.4 × (−0.5) − 0.5 × 0.8."]],
+  hint: "0.4 × (−0.5) − 0.5 × 0.8.",
+  explain: "−0.2 − 0.4 = <b>−0.6</b>.",
+  ok: "The VAR measured −0.65, so the gap is 0.05: close, but h = 0.5 fits better."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["The people's numbers cannot be looked up. We ask which values would have produced what we measured.",
+  "Matching (slides 36–37): choose the numbers with the smallest misfit, the sum of squared gaps between the model's and the VAR's response. Here h = 0.6.",
+  "Precise points of the VAR count more. Some numbers are calibrated: taken from other studies or simple facts.",
+  "Bayesian estimation (slide 36): posterior = prior × likelihood, divided by the sum. Small misfit, high likelihood.",
+  "Draws do the same by counting: draw from the prior, keep with a chance equal to the likelihood. 0.77 both ways.",
+  "If two versions give the same path, the data cannot choose. A further fact or the prior decides.",
+  "Then change the rule and run the model again: −0.6 instead of −1.1.",
+  "Next: sections 4 and 5 of the note, with the exam question. Then topic 1.9, event studies (not on the site yet)."])
+```
+::::
+
+:::::::::
+
+## References
+
+::: {#refs}
+:::

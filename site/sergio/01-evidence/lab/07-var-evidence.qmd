@@ -1,0 +1,2412 @@
+---
+title: "Lab 1.7: What VARs find, and their puzzles"
+subtitle: "A hands-on version of note 1.7, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.7](../lecture/07-var-evidence.qmd) (the narrated clips), then this lab, then the full written note, [1.7 What VARs find](../07-var-evidence.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {slide31, bandSim, moneyMarket, pricePuzzle, noisyIndex, wanderPair, periodTheta, ruleShare} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="What VARs find" gate="g1-predict"}
+### Predict first
+
+A central bank surprises everybody with a higher interest rate. You run a shop.
+
+[What do you expect to notice first?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Lower prices, then lower sales", msg: "In US data it is the other way round, as you will see in this lesson."},
+  {label: "Lower sales, and lower prices only much later", ok: true, msg: "Right. In this lesson you read both delays off real charts, and find out how sure we can be."},
+  {label: "Both at once, within weeks", msg: "The data show delays of quarters, not weeks. In this lesson you measure them."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-setup"}
+### The experiment
+
+Slide 31 shows a VAR for the United States, by Christiano, Eichenbaum and Evans [-@christiano1999]. A VAR explains each variable by the past of all of them. In quarter 0 the policy rate gets one **shock**: a move that is not the bank's answer to the economy. Then the VAR follows every variable for 15 quarters.
+
+To find the shock, the authors need an assumption. Theirs is **θ = 0**: output does not react to policy in the same quarter. The slide's chart holds prices back in the same way: they, too, start at exactly 0.
+
+[Sort each statement: assumed before looking at the data, or found in the data?]{.task}
+
+```{ojs}
+sortItems("g1-setup", {
+  cats: ["assumed", "found"],
+  items: [
+    {text: "Output is unchanged in quarter 0", cat: "assumed", why: "That is θ = 0.", hint: "Quarter 0 is the quarter of the shock. What does θ = 0 say about it?"},
+    {text: "Output is lower one year after the shock", cat: "found", why: "The data could have said otherwise.", hint: "Does θ = 0 say anything about later quarters?"},
+    {text: "Prices are unchanged in quarter 0", cat: "assumed", why: "Prices are held back like output.", hint: "The text above says where the price chart starts, and why."},
+    {text: "Prices are lower three years after the shock", cat: "found", why: "Nothing in the assumptions forces this.", hint: "The assumption is about the quarter of the shock only."}
+  ],
+  ok: "Only quarter 0 is fixed in advance. Whatever happens later is a result."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-rate"}
+### The rate itself
+
+An impulse response shows the **difference** from what would have happened without the shock. Here is the policy rate's own response, in percentage points (read off slide 31 by eye, to about ±0.02):
+
+```{ojs}
+dataTable(["quarter", "rate"], [[0, "0.66"], [1, "0.65"], [2, "0.21"], [3, "0.09"], [5, "0.03"]])
+```
+
+[In which quarter is the rate for the first time **less than 0.1 points** above its normal path? Type the quarter.]{.task}
+
+```{ojs}
+numberBox("g1-rate", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "In quarter 2 it is still 0.21 higher."],
+          [(x) => Math.abs(x - 5) < 0.01, "It is below 0.1 earlier than that. Look at the row above."],
+          [(x) => Math.abs(x - 0.09) < 0.003, "0.09 is the rate. The question asks for the quarter."]],
+  hint: "Go down the table until the rate is smaller than 0.1.",
+  explain: "Quarter <b>3</b>: 0.09.",
+  ok: "There is only one shock, and after three quarters the rate is almost back to normal."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-low"}
+### When is output lowest?
+
+Orange: the policy rate, in points. Blue: GDP, in %. Both are differences from the path without the shock.
+
+```{ojs}
+sliderGate("g1-low", {label: "quarter", min: 0, max: 15, step: 1, value: 0, digits: 0,
+  readout: (q) => `quarter ${q}: rate <b>${slide31.rate.est[q].toFixed(2).replace("-", "−")}</b>, GDP <b>${slide31.gdp.est[q].toFixed(2).replace("-", "−")}%</b>`,
+  plot: (q) => { const R = slide31.gdp.est.map((y, h) => ({h, y, x: slide31.rate.est[h]})).slice(0, q + 1);
+    return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarters since the shock", domain: [0, 15], ticks: [0, 3, 6, 9, 12, 15]}, y: {label: "difference", domain: [-0.5, 0.8]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.line(R, {x: "h", y: "x", stroke: "#e8590c", strokeWidth: 2.5}), Plot.line(R, {x: "h", y: "y", stroke: "#4c6ef5", strokeWidth: 2.5}),
+              Plot.dot(R.slice(-1), {x: "h", y: "x", fill: "#e8590c", r: 4}), Plot.dot(R.slice(-1), {x: "h", y: "y", fill: "#4c6ef5", r: 4})]}); },
+  test: (q) => q === 5,
+  hint: (q) => (q < 5 ? "GDP is still falling. Move on." : "GDP is already recovering here. Go back a little."),
+  ok: "Quarter 5: GDP is 0.37% lower, while the rate is only 0.03 above normal. The effect outlives its cause: a hump."})
+```
+<small>Read off slide 31 (Christiano, Eichenbaum and Evans 1999), to about ±0.02.</small>
+
+[Move the slider to the quarter in which **GDP is lowest**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-perpoint"}
+### Per point
+
+At its lowest GDP is **−0.37%**. But the shock was **0.66** points, not 1. In a VAR, twice the shock gives twice the response, so to compare studies divide the response by the size of the shock.
+
+[What is GDP's lowest response to a shock of **1 full point**, in %? Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g1-perpoint", -0.56, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.56) < 0.006, "Right size, wrong sign: a higher rate lowers GDP."],
+          [(x) => Math.abs(x + 0.24) < 0.006, "You multiplied. A shock of 1 point is larger than 0.66, so the response must be larger too: divide."],
+          [(x) => Math.abs(x + 1.78) < 0.01, "That is 0.66/0.37. Put GDP's response on top and the shock at the bottom."]],
+  hint: "−0.37 divided by 0.66.",
+  explain: "−0.37/0.66 = <b>−0.56</b>.",
+  ok: "A bit more than half a percent of GDP for each full point of surprise."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-cut"}
+### Turn it around
+
+Per full point, GDP's low is **−0.56%**. In a VAR a surprise cut works like a surprise rise with the sign changed.
+
+[The bank surprises with a **cut of 0.5 points**. What is GDP's largest response, in %? Two decimals.]{.task}
+
+```{ojs}
+numberBox("g1-cut", 0.28, 0.006, {
+  hints: [[(x) => Math.abs(x + 0.28) < 0.006, "A cut is a shock of −0.5. Minus times minus gives plus."],
+          [(x) => Math.abs(x - 0.56) < 0.006, "That is for a full point. The cut is half a point."],
+          [(x) => Math.abs(x - 0.185) < 0.006, "−0.37 belongs to a shock of 0.66. Use the number per point, −0.56."]],
+  hint: "−0.5 × (−0.56).",
+  explain: "−0.5 × (−0.56) = <b>0.28</b>.",
+  ok: "GDP is at most about 0.28% higher than it would have been, again after about five quarters."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-prices"}
+### And prices?
+
+The **GDP deflator** is a price index for everything produced at home. Its response, in % (read off slide 31):
+
+```{ojs}
+dataTable(["quarter", "GDP", "prices"], [[0, "0", "0"], [3, "−0.32", "0.03"], [5, "−0.37", "0.01"], [8, "−0.29", "−0.10"], [12, "−0.15", "−0.28"], [15, "−0.09", "−0.40"]])
+```
+
+[Put the three events in order of time.]{.task}
+
+```{ojs}
+clickOrder("g1-prices", {
+  items: [
+    {label: "price level lowest", hint: "Prices are still falling in quarter 15, the last one. What comes much earlier?"},
+    {label: "rate jumps", why: "Yes, that is the shock, in quarter 0."},
+    {label: "GDP lowest", why: "Yes, quarter 5.", hint: "Something has to push GDP down first."}
+  ],
+  order: ["rate jumps", "GDP lowest", "price level lowest"],
+  explain: "<b>Rate, GDP, prices</b>: quarter 0, quarter 5, quarter 15 or later.",
+  ok: "Output first, prices later. For five quarters the price level hardly moves at all."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-money"}
+### The fourth chart: money
+
+**M2** is a measure of the money supply: cash, deposits and similar assets. Slide 31 shows it too. Differences from the path without the shock, read off the slide:
+
+```{ojs}
+dataTable(["quarter", "rate (points)", "M2 (%)"], [[0, "0.66", "−0.24"], [1, "0.65", "−0.46"], [2, "0.21", "−0.57"], [5, "0.03", "−0.61"], [15, "−0.03", "−0.67"]])
+```
+
+[What does the table say about money after a surprise rate rise?]{.task}
+
+```{ojs}
+choice("g1-money", [
+  {label: "Money waits, like output and prices", msg: "Look at quarter 0: M2 is already 0.24% lower, in the quarter of the shock itself."},
+  {label: "Money falls at once and stays lower", ok: true, msg: "Yes: −0.24% in quarter 0, and about −0.6% from quarter 2 on. A higher rate goes with less money. Remember this for lesson 2."},
+  {label: "Money rises when the rate rises", msg: "Mind the minus signs: M2 is below its normal path in every row."}
+], {explain: "<b>Money falls at once and stays lower.</b> −0.24% in quarter 0 already, then about −0.6%."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-why"}
+### Why do prices wait?
+
+After the shock people want to buy less. A restaurant has printed its menu for the year, and a landlord has signed a one-year lease. Many prices are **sticky**: they were set earlier and stay for a while (topic 1.2).
+
+[So what gives way first when demand falls?]{.task}
+
+```{ojs}
+choice("g1-why", [
+  {label: "The price level, because firms compete for customers", msg: "Some firms do cut prices at once. But with many prices fixed in advance, the average price hardly moves at first."},
+  {label: "The quantity sold, because many prices are fixed for now", ok: true, msg: "Yes. At unchanged prices, less demand means fewer sales. Prices follow when they come up for change."},
+  {label: "Neither, until the central bank acts again", msg: "Slide 31 shows output falling after a single shock, with no second one."}
+], {explain: "<b>The quantity sold.</b> At prices that are fixed for now, less demand means fewer sales."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-gap"}
+### Is that deflation?
+
+**Inflation** is the growth of the price level. Suppose prices normally rise by 2% a year. After a shock they rise by 1.8% instead. Prices still go up, yet the **gap** to the normal path grows by 0.2% each year. So the *slope* of the price response tells you how much *inflation* has changed.
+
+On slide 31 the gap is **−0.06** in quarter 7 and **−0.40** in quarter 15. That is 8 quarters, or 2 years.
+
+[By how many points a **year** does inflation differ from normal? Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g1-gap", -0.17, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.17) < 0.006, "Right size. The gap becomes more negative, so inflation is lower: minus."],
+          [(x) => Math.abs(x + 0.34) < 0.006, "That is the change over two years. Divide by 2."],
+          [(x) => Math.abs(x + 0.04) < 0.006, "That is per quarter. The question is per year: 2 years, not 8 quarters."],
+          [(x) => Math.abs(x + 0.2) < 0.006, "Start from quarter 7's gap: −0.40 − (−0.06) = −0.34. Then divide by 2 years."]],
+  hint: "(−0.40 − (−0.06)) divided by 2 years.",
+  explain: "−0.34/2 = <b>−0.17</b> points a year.",
+  ok: "With normal inflation of 2%, that means about 1.83%. Lower inflation, not falling prices."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-history"}
+### One history, one line
+
+A researcher estimates the VAR from one stretch of history, say 1965 to 1995. The coefficients come from that history, and the response is computed from the coefficients.
+
+Now imagine the same economy with other surprises in those years: another oil shock, another harvest.
+
+[What would the researcher have found?]{.task}
+
+```{ojs}
+choice("g1-history", [
+  {label: "Exactly the same response: the economy is the same", msg: "The economy is the same, but the data are not. Estimates are computed from data."},
+  {label: "No response at all", msg: "The effect is still there. Only its estimate changes a little."},
+  {label: "A somewhat different response", ok: true, msg: "Yes. An estimate depends on the history it comes from. So a single line needs a statement about how far it might be off."}
+], {explain: "<b>A somewhat different response.</b> Other data give other coefficients, and so another line."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-band"}
+### Build a band
+
+The **standard error** (se) says how far an estimate typically lies from the truth. With enough data, an interval of 1.96 standard errors on each side covers the truth in 95% of samples:
+
+**band = estimate ± 1.96 × se**
+
+A study finds that two quarters after a shock output is **−0.44**, with a standard error of **0.10**.
+
+[Type the **upper** end of the band. Two decimals.]{.task}
+
+```{ojs}
+numberBox("g1-band", -0.24, 0.006, {
+  hints: [[(x) => Math.abs(x + 0.64) < 0.006, "That is the lower end. For the upper end, add 1.96 × 0.10."],
+          [(x) => Math.abs(x + 0.34) < 0.006, "You added one standard error. Add 1.96 of them."],
+          [(x) => Math.abs(x - 0.24) < 0.006, "Mind the sign: −0.44 + 0.196 is still below zero."]],
+  hint: "−0.44 + 1.96 × 0.10.",
+  explain: "−0.44 + 0.196 = −0.244, so <b>−0.24</b>.",
+  ok: "The band runs from −0.64 to −0.24. All of it is below zero: luck alone would rarely produce such an estimate."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-clear"}
+### Which quarters are clear of zero?
+
+Do this for every quarter and you get an **error band** around the whole line. If zero lies inside the band, "no effect" fits the data too.
+
+[Pick every quarter in which the **whole** band lies below zero. Click the rows, then Check.]{.task}
+
+```{ojs}
+pickSet("g1-clear", {
+  columns: ["quarter", "estimate", "lower", "upper"],
+  rows: [
+    [1, "−0.40", "−0.58", "−0.22"],
+    [2, "−0.44", "−0.64", "−0.24"],
+    [4, "−0.27", "−0.47", "−0.07"],
+    [6, "−0.12", "−0.28", "0.04"],
+    [8, "−0.05", "−0.15", "0.05"]
+  ],
+  correct: [0, 1, 2],
+  hint: (p) => (p.has(3) ? "In quarter 6 the band ends at +0.04, so zero is inside." : p.has(4) ? "In quarter 8 the band ends at +0.05, so zero is inside." : "Look at the column “upper”. If it is negative, the whole band is below zero."),
+  explain: "<b>Quarters 1, 2 and 4</b>: their upper ends are negative.",
+  ok: "The estimate is negative in all five quarters. But only in the first three do the data rule out zero."})
+```
+<small>Illustrative numbers. Lower and upper: estimate ± 1.96 × se.</small>
+::::
+
+:::: {.screen lesson="1" gate="g1-sample"}
+### More data, narrower band
+
+Here the computer plays an economy where we know the truth (blue): yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁ + surprise, xₜ = 0.5 xₜ₋₁ + surprise. It writes 200 histories, estimates a VAR on each, and marks in every quarter the band with the middle 95% of the 200 lines (orange). Grey: 30 of the lines.
+
+```{ojs}
+sliderGate("g1-sample", {label: "quarters of data", min: 40, max: 200, step: 20, value: 40, digits: 0,
+  readout: (n) => { const b = bandSim(7, n, 200, 0.6, -0.4, 0.5, 12); return `${n} quarters: the band stays below zero up to quarter <b>${b.last}</b>`; },
+  plot: (n) => { const b = bandSim(7, n, 200, 0.6, -0.4, 0.5, 12);
+    return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarters since the surprise", domain: [0, 12]}, y: {label: "output, %", domain: [-0.9, 0.3]},
+      marks: [Plot.line(b.paths.slice(0, 30).flatMap((p, i) => p.map((v, h) => ({i, h, v}))), {x: "h", y: "v", z: "i", stroke: "#868e96", strokeOpacity: 0.35, clip: true}),
+              Plot.line(b.rows, {x: "h", y: "lo", stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "6 4"}), Plot.line(b.rows, {x: "h", y: "hi", stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "6 4"}),
+              Plot.line(b.rows, {x: "h", y: "truth", stroke: "#4c6ef5", strokeWidth: 3}), Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5})]}); },
+  test: (n) => n === 80,
+  hint: (n) => (n < 80 ? "The band reaches zero before quarter 6 is over. Collect more data." : "This works too, but fewer quarters are enough. Go back down."),
+  ok: "80 quarters, 20 years of data, for an effect that lasts a year and a half. The truth never changed: only our knowledge of it did."})
+```
+<small>Simulated data.</small>
+
+[Find the **smallest** number of quarters with which the band stays below zero up to quarter **6**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-boot"}
+### A band from one history
+
+A real researcher cannot run history 200 times. But the computer can run the **estimated** VAR 200 times. This trick is called a **bootstrap** [@hansen2022, ch. 15, p. 524]: pretend that your estimate is the truth, and see how far new estimates stray from it.
+
+[Put the steps in order.]{.task}
+
+```{ojs}
+clickOrder("g1-boot", {
+  items: [
+    {label: "keep the middle 95% of the lines", hint: "Which lines? They have to be drawn first."},
+    {label: "simulate many histories from that VAR", why: "Yes: each with its own random surprises.", hint: "From which VAR? The real data have to give you one first."},
+    {label: "estimate a VAR on the real data", why: "Yes, this one plays the role of the truth."},
+    {label: "re-estimate a VAR on each history", why: "Yes: each gives its own impulse response.", hint: "You need the simulated histories first."}
+  ],
+  order: ["estimate a VAR on the real data", "simulate many histories from that VAR", "re-estimate a VAR on each history", "keep the middle 95% of the lines"],
+  explain: "<b>Estimate, simulate, re-estimate, keep the middle 95%.</b>",
+  ok: "Such a band need not reach equally far up and down. Look out for that on the next two screens."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-gdpband"}
+### Slide 31 with its band
+
+Back to the real study. The dashed lines of slide 31 for GDP, in %:
+
+```{ojs}
+dataTable(["quarter", "lower", "estimate", "upper"], [[2, "−0.34", "−0.24", "−0.08"], [5, "−0.42", "−0.37", "−0.14"], [8, "−0.35", "−0.29", "−0.05"], [9, "−0.32", "−0.25", "−0.02"], [10, "−0.29", "−0.21", "0.02"], [12, "−0.24", "−0.15", "0.09"]])
+```
+
+[What is the **last** quarter in which the whole band is below zero?]{.task}
+
+```{ojs}
+numberBox("g1-gdpband", 9, 0.01, {
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "In quarter 10 the upper end is +0.02: zero is inside."],
+          [(x) => Math.abs(x - 8) < 0.01, "Quarter 8 qualifies, but look one row further."],
+          [(x) => Math.abs(x - 12) < 0.01, "In quarter 12 the estimate is negative, but the upper end is +0.09."],
+          [(x) => Math.abs(x - 5) < 0.01, "Quarter 5 has the lowest estimate. The question is how long the upper end stays negative."]],
+  hint: "Go down the column “upper” until it turns positive.",
+  explain: "Quarter <b>9</b>: the upper end is −0.02. In quarter 10 it is +0.02.",
+  ok: "From quarter 2 to quarter 9, two years, the fall in GDP is clear. How large it is, is much less certain: −0.14 or −0.42 in quarter 5?"})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-priceband"}
+### And the prices?
+
+In quarter 15 the estimate for the price level is **−0.40%**, and its band runs from **−0.52** to **+0.05**.
+
+[Which sentence is right?]{.task}
+
+```{ojs}
+choice("g1-priceband", [
+  {label: "Zero is in the band, so prices do not react", msg: "Zero fits the data, but −0.4 and −0.5 fit as well. The band does not single out zero."},
+  {label: "Prices are 0.40% lower, that is proven", msg: "−0.40 is the best estimate. The band shows that the data do not rule out zero."},
+  {label: "The best estimate is a fall, but the data cannot rule out zero", ok: true, msg: "Yes. “We cannot tell” is not the same as “nothing happens”."}
+], {explain: "<b>The best estimate is a fall, but zero cannot be ruled out.</b> Every value between −0.52 and +0.05 fits the data."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sims"}
+### Five countries
+
+Sims [-@sims1992] ran a VAR for France, Germany, Japan, the UK and the US, with monthly data. He assumed **φ = 0**: the bank does not react to the economy within the month. Slide 31 assumes **θ = 0**: output does not react to the bank within the quarter.
+
+In all five countries output fell in a hump [@walsh2017, ch. 1, p. 20].
+
+[What makes this good news for the hump?]{.task}
+
+```{ojs}
+choice("g1-sims", [
+  {label: "It proves that φ = 0 and θ = 0 are both true", msg: "The data cannot test either of them on its own. Both may be wrong."},
+  {label: "The hump does not depend on one country or one assumption", ok: true, msg: "Yes. Other countries, other data, the opposite assumption, same shape. Walsh speaks of a “surprising consensus” (ch. 1, p. 22)."},
+  {label: "Monthly data are always better than quarterly data", msg: "They make φ = 0 easier to believe, but that is not the point here. Compare the results of the two studies."}
+], {explain: "<b>It does not depend on one country or one assumption.</b> That is worth more than one narrow band."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-share"}
+### How important are policy shocks?
+
+Every forecast of GDP has an error. The **variance decomposition** says which share of the variance of these errors is caused by policy shocks. For US GDP Christiano, Eichenbaum and Evans find **21%** four quarters ahead [@walsh2017, ch. 1, p. 23].
+
+A variance is in squared units. For the typical *size* of an error, take the square root. Set today's variance to 1. Without policy shocks 1 − 0.21 = 0.79 would be left.
+
+[How large would the typical error be then, compared with 1 today? Two decimals.]{.task}
+
+```{ojs}
+numberBox("g1-share", 0.89, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.79) < 0.003, "0.79 is what is left of the variance. Take its square root."],
+          [(x) => Math.abs(x - 0.46) < 0.006, "That is the square root of 0.21, the part that goes. Take the root of what is left, 0.79."],
+          [(x) => Math.abs(x - 0.11) < 0.006, "0.11 is the reduction. The question is what is left."],
+          [(x) => Math.abs(x - 0.62) < 0.006, "You squared 0.79. Take the square root."]],
+  hint: "The square root of 0.79.",
+  explain: "√0.79 = <b>0.89</b>.",
+  ok: "Errors would shrink by about 11%. Twelve quarters ahead the share is 38%: √0.62 = 0.79, so about 21% smaller errors. This is one study: Leeper, Sims and Zha find policy shocks relatively unimportant, Romer and Romer find a larger role."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-shocks"}
+### What the share does not count
+
+A central bank follows its rule so faithfully that it never surprises anybody. Its policy shocks are all zero, so their share of GDP's forecast error variance is **0%**.
+
+[What does that say about this bank's monetary policy?]{.task}
+
+```{ojs}
+choice("g1-shocks", [
+  {label: "It has no effect on the economy", msg: "The share counts surprises only. The bank still raises and cuts its rate, as its rule says."},
+  {label: "Nothing: its rule may still matter a great deal", ok: true, msg: "Yes. The rule may keep the economy steady every single quarter. A share of shocks cannot see that."},
+  {label: "It is badly run", msg: "Being predictable is not a fault. And the share says nothing about how good the rule is."}
+], {explain: "<b>Nothing about its rule.</b> The share counts departures from the rule, and there are none."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: what a policy shock does
+
+A narrated clip (4:33) with the numbers of slide 31: the hump, the late prices, and the bands.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t17-findings-poster.jpg" src="../../../media/t17-findings.mp4">
+Your browser cannot play this video. Narrated clip (4:33). Responses read off slide 31 (about ±0.02); the simulated lines and the band by hand are illustrative. Transcript, step by step: (1) Puzzle: a central bank surprises everybody and raises its interest rate by 0.66 points, two thirds of a point. You run a shop. When will you feel it in your sales, and when in your prices? (2) The experiment on slide 31 (Christiano, Eichenbaum and Evans 1999): quarterly data for the United States. The policy rate gets one shock, in quarter 0. Assumed: output cannot react in the same quarter, θ = 0. Then the VAR runs for 15 quarters. (3) The rate itself: up by 0.66 points in quarter 0, only 0.09 left in quarter 3. (4) Pause and predict: after a year the rate is practically back to normal. When is GDP at its lowest? (5) In quarter 1 almost nothing happens. The low comes in quarter 5: −0.37%. The rate is then only 0.03 above normal; old drag is still working its way through. This shape is a hump. (6) Per point: the shock was 0.66, not 1, so divide: −0.37/0.66 = −0.56% of GDP for a surprise of one full point. (7) Prices (the GDP deflator) do not fall for five quarters, then they slide: −0.40% in quarter 15. Output first, prices later: many prices are set in advance, so firms sell less before they charge less. (8) How sure are we? The line comes from one history. In our own economy, y_t = 0.5y_{t−1} − 0.5x_{t−1} + u_yt and x_t = 0.8x_{t−1} + u_xt, we know the truth. 40 other simulated histories of 80 quarters give 40 different lines. In real life you see only one. (9) So draw a band: estimate ± 1.96 standard errors. The standard error says how far a line typically strays from the truth; in large samples such a band catches the truth 95% of the time. In our own economy (simulated, not US data), quarter 2: −0.65 ± 1.96 × 0.11 = −0.65 ± 0.22, from −0.87 to −0.43, all below zero. Quarter 12: −0.11 ± 1.96 × 0.08 = −0.11 ± 0.16, from −0.27 to +0.05: zero is inside, we cannot tell. (10) GDP on slide 31 with its band: from quarter 2 to quarter 9 all of it is below zero. The size is uncertain, the direction is not. (11) Prices: zero is inside the band in every quarter. "Prices do not react"? No: in quarter 15 zero fits, but −0.4 fits as well. We cannot tell is not the same as nothing happens. (12) How much of output's ups and downs comes from policy shocks? Of the variance of the errors in forecasting US GDP, 21% four quarters ahead and 38% twelve quarters ahead (Walsh, p. 23). This counts the shocks, not the bank's usual rule. (13) So for the shop: sales first, lowest after about five quarters; prices later, and with less certainty. Now you can read an impulse response, and say how sure it is. Next: when money jumps up, interest rates go up too. Why?
+</video>
+
+The clip builds the band for quarter 12 from the estimate −0.11 and the standard error 0.08, and zero is inside. Suppose more data bring the standard error down to **0.05**, with the same estimate. The rule: estimate ± 1.96 × se.
+
+[Type the new **upper** end. Two decimals.]{.task}
+
+```{ojs}
+numberBox("g1-watch", -0.012, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.05) < 0.004, "That was with a standard error of 0.08. Now it is 0.05."],
+          [(x) => Math.abs(x + 0.06) < 0.004, "You added one standard error. Add 1.96 × 0.05 = 0.098."],
+          [(x) => Math.abs(x + 0.21) < 0.004, "That is the lower end. Add 0.098 instead of subtracting it."]],
+  hint: "−0.11 + 1.96 × 0.05.",
+  explain: "−0.11 + 0.098 = −0.012, so <b>−0.01</b>.",
+  ok: "Now the whole band is just below zero. The estimate is the same: more data made it clear."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Slide 31: after a policy shock of 0.66 points US GDP falls in a hump, lowest at −0.37% in quarter 5. Per full point: −0.56%.",
+  "Quarter 0 is assumed (θ = 0). Everything after it is found.",
+  "Output first, prices later: the price level hardly moves for five quarters, because many prices are sticky.",
+  "Money (M2) falls at once: a higher rate goes with less money.",
+  "A price response that slides down means lower inflation, not necessarily falling prices.",
+  "Error band: estimate ± 1.96 standard errors. Zero inside means “we cannot tell”, not “no effect”.",
+  "With one history only, a bootstrap gives the band: simulate the estimated VAR many times and re-estimate.",
+  "GDP's fall is clear for two years. The fall in prices never is.",
+  "Sims finds the hump in five countries, with the opposite assumption.",
+  "In one study policy shocks explain 21% (four quarters) to 38% (twelve quarters) of the forecast error variance of US GDP. Other studies find less, or more. No such share counts the bank's rule.",
+  "Next: lesson 2, the money puzzle. Or first sections 1 and 2 of the note."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The money puzzle" gate="g2-predict"}
+### Predict: a jump in money
+
+In lesson 1 policy was measured by the interest rate. Older studies used the **amount of money** instead: a central bank that wants to help the economy supplies more of it.
+
+One such VAR for the US has four variables: the price level, output, **M1** (cash and deposits you can pay with at once) and the federal funds rate. In the data, M1 suddenly jumps.
+
+[What do you expect to happen next?]{.task}
+
+```{ojs}
+choice("g2-predict", [
+  {label: "The interest rate falls and output rises", msg: "That is what the textbook says. But Eichenbaum found the opposite: the rate rises and output falls. This lesson finds out why."},
+  {label: "The interest rate rises and output falls", ok: true, msg: "That is what Eichenbaum found, and it puzzled everybody: more money should do the opposite. This lesson finds out why."},
+  {label: "Nothing", msg: "Something does happen, and it is strange: Eichenbaum found that the rate rises and output falls. This lesson finds out why."}
+], {anyUnlocks: true})
+```
+<small>Eichenbaum [-@eichenbaum1992], in Walsh [-@walsh2017, ch. 1, p. 21] and on slide 27.</small>
+::::
+
+:::: {.screen lesson="2" gate="g2-cost"}
+### What money costs you
+
+You can keep your wealth as **money** (cash, a current account) or as **bonds**. Money is handy but earns nothing. Bonds earn the interest rate *i*. So keeping money has a price: the interest you give up. Economists call it the **opportunity cost** of holding money.
+
+You keep €2,000 in your current account for a year. Bonds pay 3%.
+
+[How many euros does holding this money cost you in the year?]{.task}
+
+```{ojs}
+numberBox("g2-cost", 60, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "3% of 2,000 is 0.03 × 2,000."],
+          [(x) => Math.abs(x - 600) < 0.01, "3% is 0.03, not 0.3."],
+          [(x) => Math.abs(x) < 0.01, "The bank does not charge you, but you give something up: the interest on bonds."]],
+  hint: "0.03 × 2,000.",
+  explain: "0.03 × 2,000 = <b>60</b> euros.",
+  ok: "At a rate of 1% it would cost only 20 euros, so you would not mind holding more. A lower rate, more money held."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-demand"}
+### Money demand
+
+Add up what everybody wants to hold and you get **money demand**, L(i, Y). It falls with the rate *i* (money costs more to hold) and rises with income *Y* (more to pay for). Keep income fixed and take an example with numbers:
+
+**money wanted = 112 − 3 × i**
+
+```{ojs}
+dataTable(["rate i (%)", "money wanted"], [[5, 97], [4, 100], [3, "?"], [2, 106]])
+```
+
+[How much money do people want at a rate of 3%?]{.task}
+
+```{ojs}
+numberBox("g2-demand", 103, 0.01, {
+  hints: [[(x) => Math.abs(x - 109) < 0.01, "You took 3 away once. The rate is 3, so take away 3 × 3 = 9."],
+          [(x) => Math.abs(x - 121) < 0.01, "Mind the minus sign: a higher rate lowers the demand."]],
+  hint: "112 − 3 × 3.",
+  explain: "112 − 9 = <b>103</b>.",
+  ok: "Each point less on the rate, and people want to hold 3 units more."})
+```
+<small>Real money (money divided by the price level), with a normal amount of 100. Illustrative.</small>
+::::
+
+:::: {.screen lesson="2" gate="g2-supply"}
+### The liquidity effect
+
+The central bank supplies 100. People want 100 at a rate of 4%, so 4% is the market rate. Now the bank supplies **106**, and prices are fixed for now. The rate has to move until people want to hold all of it:
+
+112 − 3 × i = 106
+
+[Solve for i. What is the new interest rate, in %?]{.task}
+
+```{ojs}
+numberBox("g2-supply", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "3 × i = 6. Now divide by 3."],
+          [(x) => Math.abs(x + 2) < 0.01, "3 × i = 112 − 106, which is positive."]],
+  hint: "3 × i = 112 − 106 = 6.",
+  explain: "3 × i = 6, so i = <b>2</b>.",
+  ok: "From 4% to 2%. More money lowers the interest rate: the <b>liquidity effect</b>."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-bond"}
+### Bond prices and interest rates
+
+How does the rate get down? Through the price of bonds. A one-year bond pays a fixed amount in a year. What it earns you depends on what you pay today:
+
+**interest = amount paid ÷ price − 1**
+
+A bond pays €106 in a year. At a price of €100 it earns 106/100 − 1 = 6%.
+
+[The price rises to €103. What does the bond earn now, in %? One decimal.]{.task}
+
+```{ojs}
+numberBox("g2-bond", 2.9, 0.06, {
+  hints: [[(x) => Math.abs(x - 0.029) < 0.002, "Right number, but in %: multiply by 100."],
+          [(x) => Math.abs(x - 3) < 0.03, "Close. You earn €3, but on €103, not on €100."],
+          [(x) => Math.abs(x - 9) < 0.06, "The amount paid stays 106. Only the price goes up, so you earn less."]],
+  hint: "106/103 − 1, in %.",
+  explain: "106/103 = 1.029, so <b>2.9</b>%.",
+  ok: "The payment is fixed. If you pay more for it, you earn less. A higher bond price <i>is</i> a lower interest rate."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-chain"}
+### From money to the rate, step by step
+
+The central bank has just put more money into the economy. At the old rate, people hold more than they want.
+
+[Put the steps in order.]{.task}
+
+```{ojs}
+clickOrder("g2-chain", {
+  items: [
+    {label: "the interest rate falls", why: "Yes: a higher price for the same payment.", hint: "Something has to move the price of bonds first."},
+    {label: "people buy bonds with the extra money", why: "Yes, bonds earn interest and money does not."},
+    {label: "people are happy to hold the money there is", hint: "At the old rate they are not. What has to become cheaper first?"},
+    {label: "bond prices rise", why: "Yes: more buyers, a higher price.", hint: "Why should they? Somebody has to buy."}
+  ],
+  order: ["people buy bonds with the extra money", "bond prices rise", "the interest rate falls", "people are happy to hold the money there is"],
+  explain: "<b>Buy bonds, bond prices rise, the rate falls, people are content.</b>",
+  ok: "The lower rate makes money cheap to hold. That is why the buying stops."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-shift"}
+### Now people want more money
+
+So far the *supply* moved. Suppose instead there is a scare on the stock market, and everybody wants cash at hand. At **every** rate people want 3 units more than before. Before: 112 − 3 × i. The central bank does nothing and still supplies 100:
+
+115 − 3 × i = 100
+
+[What is the new interest rate, in %? It was 4.]{.task}
+
+```{ojs}
+numberBox("g2-shift", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 15) < 0.01, "3 × i = 15. Divide by 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "People want more than there is. They sell bonds to get money. Does that raise or lower the rate?"],
+          [(x) => Math.abs(x - 4) < 0.01, "At 4% people now want 103, but there is only 100."]],
+  hint: "3 × i = 115 − 100.",
+  explain: "3 × i = 15, so i = <b>5</b>.",
+  ok: "The rate goes up although the central bank did nothing at all."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-sort"}
+### Which way does the rate go?
+
+More money **supplied**: the rate falls, so that people hold it. More money **wanted**: the rate rises, so that people make do with less.
+
+[Sort the four events by what they do to the interest rate.]{.task}
+
+```{ojs}
+sortItems("g2-sort", {
+  cats: ["rate falls", "rate rises"],
+  items: [
+    {text: "The central bank supplies more money", cat: "rate falls", why: "The liquidity effect.", hint: "People buy bonds with the extra money. What happens to bond prices?"},
+    {text: "Rumours about banks: everybody wants cash", cat: "rate rises", why: "Demand up, supply unchanged.", hint: "This is about what people want, not about what the bank supplies."},
+    {text: "The central bank takes money out of the economy", cat: "rate rises", why: "Less money, so holding it has to become more expensive.", hint: "It is the first event turned around."},
+    {text: "People pay by phone and need less money", cat: "rate falls", why: "Demand down: people buy bonds with the money they no longer need.", hint: "People want less money at every rate. What do they do with the rest?"}
+  ],
+  ok: "Two of the four have nothing to do with the central bank. Keep that in mind."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-solve"}
+### Demand and supply together
+
+Now count everything as a difference from normal: *m* is money in %, *i* the rate in points. Each side of the market gets a shock:
+
+- demand: $m = e_d - 3i$, where $e_d$ means that people want more money
+- supply: $m = e_s + i$, where $e_s$ means that the central bank puts more money out
+
+The "$+\,i$" means: when the rate climbs, this bank lets out a little extra money, because it dislikes jumps in its rate.
+
+Both sides give the same *m*, so $e_d - 3i = e_s + i$. Collect the *i*'s: $e_d - e_s = 4i$. Hence
+
+$$
+i = \frac{e_d - e_s}{4}
+$$
+
+[A demand shock of $e_d = 8$ hits, and $e_s = 0$. By how many points does the rate change?]{.task}
+
+```{ojs}
+numberBox("g2-solve", 2, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.01, "The demand shock has a plus sign in the formula: more demand, a higher rate."],
+          [(x) => Math.abs(x - 8) < 0.01, "Divide by 4: part of the shock is met by extra money and by lower demand."]],
+  hint: "(8 − 0)/4.",
+  explain: "(8 − 0)/4 = <b>2</b>.",
+  ok: "And a supply shock of 8 would lower the rate by 2. In the rate, the two shocks have opposite signs."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-money"}
+### And the amount of money?
+
+From the last screen: $m = e_s + i$ and $i = (e_d - e_s)/4$. Put the second into the first:
+
+$$
+\begin{aligned}
+m &= e_s + \frac{e_d - e_s}{4}\\
+&= \frac{4e_s + e_d - e_s}{4}\\
+&= \frac{e_d + 3e_s}{4}
+\end{aligned}
+$$
+
+[Both shocks hit: $e_d = 8$ and $e_s = 4$. By how many % does money change?]{.task}
+
+```{ojs}
+numberBox("g2-money", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "The supply shock counts three times: 8 + 3 × 4."],
+          [(x) => Math.abs(x - 20) < 0.01, "That is the top. Divide by 4."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is the rate, (8 − 4)/4. Here we want money."]],
+  hint: "(8 + 3 × 4)/4.",
+  explain: "(8 + 12)/4 = <b>5</b>.",
+  ok: "In money both shocks have the same sign. So money rises, whoever pushed."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-tell"}
+### Who did it?
+
+One shock of 4 at a time, from i = (demand shock − supply shock)/4 and m = (demand shock + 3 × supply shock)/4:
+
+```{ojs}
+dataTable(["shock of 4", "money m", "rate i"], [["supply", "+3", "−1"], ["demand", "+1", "+1"]])
+```
+
+One quarter, only one of the two shocks hits. You see money **up** and the interest rate **up**.
+
+[Where did the shock come from?]{.task}
+
+```{ojs}
+choice("g2-tell", [
+  {label: "The central bank supplied more money", msg: "Then the rate would have fallen: look at the first row."},
+  {label: "It is impossible to tell", msg: "From money alone, yes: it rises in both rows. But you also see the rate."},
+  {label: "People wanted more money", ok: true, msg: "Yes. Money rises in both rows, but only a demand shock raises the rate as well."}
+], {explain: "<b>People wanted more money.</b> Only the demand row has money and the rate both up."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-slope"}
+### What the researcher finds
+
+Usually both shocks hit at once, and a researcher sees only *m* and *i*, not where they come from. Here are four quarters. The demand shocks were 12, 12, −12, −12, the supply shocks 4, −4, 4, −4.
+
+```{ojs}
+dataTable(["quarter", "m", "i", "m × i", "m²"], [["A", 6, 2, 12, 36], ["B", 0, 4, 0, 0], ["C", 0, "−4", 0, 0], ["D", "−6", "−2", 12, 36], ["sum", 0, 0, 24, 72]])
+```
+
+"When money rises by 1%, what does the rate do?" The regression answers with its slope: the sum of m × i divided by the sum of m² (all averages are 0).
+
+[What slope does the researcher find? Two decimals.]{.task}
+
+```{ojs}
+numberBox("g2-slope", 0.33, 0.006, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is 72/24. The sum of m × i goes on top."],
+          [(x) => Math.abs(x + 0.33) < 0.006, "Both products are positive: 6 × 2 and −6 × −2."]],
+  hint: "24/72.",
+  explain: "24/72 = <b>0.33</b>.",
+  ok: "Positive! More money seems to <i>raise</i> the interest rate. That is Eichenbaum's first puzzle."})
+```
+<small>Illustrative. m and i: surprises, in % and points from normal.</small>
+::::
+
+:::: {.screen lesson="2" gate="g2-true"}
+### And the truth?
+
+In this economy the central bank's own shock works just as the textbook says. A supply shock of 4 moves money by **+3** and the rate by **−1**.
+
+[If there were *only* supply shocks, what slope of i on m would the researcher find? Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g2-true", -0.33, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.33) < 0.006, "Money goes up and the rate goes down. So the slope is negative."],
+          [(x) => Math.abs(x + 3) < 0.01, "That is money per point of the rate. The slope of i on m is the change in i divided by the change in m."]],
+  hint: "Change in i divided by change in m: −1/3.",
+  explain: "−1/3 = <b>−0.33</b>.",
+  ok: "Truth −0.33, regression +0.33. The size happens to be the same here, but the sign is wrong: the demand shocks have turned it around."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-output"}
+### The second puzzle
+
+A higher rate slows the economy. Say that each point costs 0.6% of output one quarter later: y = −0.6 × i. Same four quarters:
+
+```{ojs}
+dataTable(["quarter", "m", "i", "y next", "m × y"], [["A", 6, 2, "−1.2", "−7.2"], ["B", 0, 4, "−2.4", 0], ["C", 0, "−4", "2.4", 0], ["D", "−6", "−2", "1.2", "−7.2"], ["sum", 0, 0, 0, "−14.4"]])
+```
+
+The sum of m² is still 72.
+
+[What is the slope of next quarter's output on money? One decimal, with sign.]{.task}
+
+```{ojs}
+numberBox("g2-output", -0.2, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.2) < 0.004, "The sum of m × y is negative."],
+          [(x) => Math.abs(x + 5) < 0.01, "That is 72/(−14.4). Put m × y on top."],
+          [(x) => Math.abs(x + 0.6) < 0.004, "−0.6 is the effect of the rate. Here we regress on money: −14.4/72."]],
+  hint: "−14.4 divided by 72.",
+  explain: "−14.4/72 = <b>−0.2</b>.",
+  ok: "More money, less output: the second puzzle. Both signs come out wrong, although nothing in this economy is strange."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-hidden"}
+### Behind quarter A
+
+In quarter A the researcher saw money **+6** and the rate **+2**. Now open the box: the demand shock was 12, the supply shock was +4. One at a time, using i = (demand shock − supply shock)/4:
+
+```{ojs}
+dataTable(["shock", "its part in i"], [["demand 12", "+3"], ["supply 4", "−1"], ["together", "+2"]])
+```
+
+[What did the central bank do in quarter A?]{.task}
+
+```{ojs}
+choice("g2-hidden", [
+  {label: "It eased, but a larger demand shock hid it", ok: true, msg: "Yes. Its own shock lowered the rate by 1. The demand shock raised it by 3."},
+  {label: "It tightened, because the rate went up", msg: "The rate went up, but look at the supply row: the bank's own part is −1."},
+  {label: "Nothing", msg: "Its shock was +4: it put more money out than usual."}
+], {explain: "<b>It eased, but a larger demand shock hid it.</b> Its part in the rate is −1, the demand's part is +3."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-noise"}
+### How much noise does it take?
+
+120 simulated quarters of the same market. The supply shocks have a standard deviation (typical size) of **3**. You set the size of the demand shocks. Dashed: the liquidity effect alone. Green: the regression.
+
+```{ojs}
+sliderGate("g2-noise", {label: "demand shocks", min: 0, max: 10, step: 1, value: 0, digits: 0,
+  readout: (v) => `typical demand shock ${v}: slope of the regression <b>${moneyMarket(7, v, 3, 120, 3).slope.toFixed(2).replace("-", "−")}</b>`,
+  plot: (v) => { const d = moneyMarket(7, v, 3, 120, 3);
+    return Plot.plot({width: 340, height: 240, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "money m, %", domain: [-9, 9]}, y: {label: "rate i, points", domain: [-7, 7]},
+      marks: [Plot.dot(d.rows, {x: "m", y: "i", fill: (q) => q.demand ? "#e8590c" : "#4c6ef5", r: 2.5, fillOpacity: 0.65, clip: true}),
+              Plot.line([[-9, 3], [9, -3]], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+              Plot.line([[-9, d.icpt - 9 * d.slope], [9, d.icpt + 9 * d.slope]], {stroke: "#2f9e44", strokeWidth: 3, clip: true})]}); },
+  test: (v) => v === 6,
+  hint: (v) => (v < 6 ? "The slope is still negative. Make the demand shocks larger." : "Positive, but it turns positive earlier. Go back a little."),
+  ok: "At 6, twice the size of the supply shocks, the regression has the wrong sign. The dashed line never moved."})
+```
+<small>Simulated data. Blue: the supply shock is the larger one in that quarter. Orange: the demand shock is.</small>
+
+[Find the **smallest** size of the demand shocks at which the slope is **positive**.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-rule"}
+### The rule behind the slider
+
+Multiply $m = (e_d + 3e_s)/4$ by $i = (e_d - e_s)/4$ and average over many quarters. The shocks are unrelated, so all terms with $e_d \times e_s$ average out to 0. Write $V_d$ and $V_s$ for the **variances** of the two shocks, their average squares. (The variance is the standard deviation squared: a typical size of 3 is a variance of 9.) Then:
+
+$$
+\text{slope} = \frac{V_d - 3V_s}{V_d + 9V_s}
+$$
+
+The bottom is always positive. The top decides the sign: demand pushes up, supply pulls down.
+
+[Let $V_d = 5$ and $V_s = 5$. What is the slope? One decimal, with sign.]{.task}
+
+```{ojs}
+numberBox("g2-rule", -0.2, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.2) < 0.004, "The top is 5 − 15, which is negative."],
+          [(x) => Math.abs(x) < 0.001, "Do not forget the 3: the top is 5 − 3 × 5."],
+          [(x) => Math.abs(x + 0.33) < 0.006, "That is the slope with no demand shocks. Here V<sub>d</sub> is 5."]],
+  hint: "(5 − 15)/(5 + 45).",
+  explain: "−10/50 = <b>−0.2</b>.",
+  ok: "Right sign, but weaker than the true −0.33. The sign flips once the demand variance is more than three times the supply variance."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-path"}
+### More money, year after year
+
+There is a second reason why more money and a higher rate can go together: **time**. Let money *growth* rise by 2 points, for good. The Fisher equation says i = r + πᵉ, the real rate plus expected inflation.
+
+- The **real rate r** falls at once, because prices are sticky (the liquidity effect), and later returns.
+- **Expected inflation πᵉ** rises slowly, in the end by the full 2 points (the Fisher effect).
+
+```{ojs}
+dataTable(["year", "r", "πᵉ", "i"], [[0, 2, 1, 3], [1, "0.5", "1.5", 2], [2, 1, 2, 3], [3, 2, "2.5", "?"], [4, 2, 3, 5]])
+```
+
+[What is the nominal rate i in year 3, in %? One decimal.]{.task}
+
+```{ojs}
+numberBox("g2-path", 4.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01 || Math.abs(x + 0.5) < 0.01, "Add the two, do not subtract: i = r + πᵉ."],
+          [(x) => Math.abs(x - 4) < 0.01, "Not halfway between 3 and 5. Use the two columns of year 3."]],
+  hint: "2 + 2.5.",
+  explain: "2 + 2.5 = <b>4.5</b>.",
+  ok: "3, 2, 3, 4.5, 5: first down, then up, and it stays up. That is the curve on slide 29."})
+```
+<small>Illustrative, % a year. Money growth rises in year 1.</small>
+::::
+
+:::: {.screen lesson="2" gate="g2-wins"}
+### Which effect is winning?
+
+The same path. Before the change the nominal rate was 3%. The **liquidity effect** is the fall in the real rate r. The **Fisher effect** is the rise in expected inflation πᵉ. The nominal rate i adds the two.
+
+[Pick every year in which the **liquidity effect is stronger** than the Fisher effect, so that i is below its old level. Click the rows, then Check.]{.task}
+
+```{ojs}
+pickSet("g2-wins", {
+  columns: ["year", "change in r", "change in πᵉ", "i"],
+  rows: [[1, "−1.5", "+0.5", 2], [2, "−1", "+1", 3], [3, 0, "+1.5", "4.5"], [4, 0, "+2", 5]],
+  correct: [0],
+  hint: (p) => (p.has(1) ? "In year 2 the two cancel exactly: −1 and +1. The rate is back at 3." : p.has(2) || p.has(3) ? "There i is above 3: expected inflation has won." : "Compare i with the old 3%."),
+  explain: "<b>Year 1 only</b>: −1.5 + 0.5 = −1, so i is 2.",
+  ok: "Later the rate is higher than before, for good. So “more money, higher rate” is no puzzle in the long run. Right after the money comes in, it is."})
+```
+<small>Changes since year 0, in points.</small>
+::::
+
+:::: {.screen lesson="2" gate="g2-fast"}
+### What if people catch on at once?
+
+Same change in money growth. But this time the central bank announces it loudly, and everybody believes it. In year 1 the real rate has fallen by 1.5 points, from 2 to 0.5, as before. Expected inflation has already risen by the full 2 points, from 1 to 3.
+
+[What happens to the nominal rate in year 1? It was 3%.]{.task}
+
+```{ojs}
+choice("g2-fast", [
+  {label: "It falls to 2%, as before", msg: "That was with expected inflation at 1.5. Now it is 3 already: 0.5 + 3."},
+  {label: "It rises to 3.5%: there is no dip", ok: true, msg: "Yes: 0.5 + 3 = 3.5. The dip needs expectations that are slow."},
+  {label: "It jumps to 5% at once", msg: "That is where it ends, when the real rate is back at 2. In year 1 the real rate is still 0.5."}
+], {explain: "<b>3.5%.</b> i = 0.5 + 3. The Fisher effect wins from the start."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-volcker"}
+### A piece of history
+
+In October 1979 the Federal Reserve under Paul Volcker began to fight inflation with tight money. Inflation came down from 11.3% in 1979 to about 3% in 1983, and people came to expect less of it. The rate on three-month US Treasury bills [@mankiw2013, ch. 11, p. 320]:
+
+```{ojs}
+dataTable(["when", "T-bill rate"], [["just before", "10%"], ["1980", "12%"], ["1981", "14%"], ["1986", "6%"]])
+```
+
+Two effects can move the rate: the **liquidity effect** (the amount of money changes the real rate) and the **Fisher effect** (expected inflation changes the nominal rate).
+
+[Why did the rate end up *lower* than before, after years of tight money?]{.task}
+
+```{ojs}
+choice("g2-volcker", [
+  {label: "The liquidity effect", msg: "Less money raises the rate. That explains 10 → 14, not 14 → 6."},
+  {label: "The Fed gave up and printed money again", msg: "Inflation came down and stayed down, from 11.3% to about 3%. More money growth would have raised it."},
+  {label: "The Fisher effect", ok: true, msg: "Yes: lower expected inflation, a lower nominal rate. First the liquidity effect in reverse (10 → 14), then the Fisher effect in reverse (14 → 6)."}
+], {explain: "<b>The Fisher effect.</b> Lower expected inflation, lower nominal rate."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch2"}
+### Watch: first liquidity, then Fisher
+
+A short narrated clip (2:00): the path of the interest rate after faster money growth, and the Volcker years as its mirror image.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t17-rate-path-poster.jpg" src="../../../media/t17-rate-path.mp4">
+Your browser cannot play this video. Narrated clip (2:00). The path is illustrative; the Treasury bill rates are from Mankiw (ch. 11, p. 320). Transcript, step by step: (1) Puzzle: money growth is 3 points higher from now on. One expert says interest rates will fall, another says they will rise. Who is right? (2) The nominal rate has two parts, i = r + πᵉ: the real rate plus expected inflation (the Fisher equation). Before the change: 2 + 2 = 4%. (3) In the first year prices are sticky and the real rate falls to 0.5; expected inflation has only crept up to 2.5. Together 3: the rate has dropped, the liquidity effect. Pause and predict: does it go back to 4 and stay there? (4) It goes further. The real rate climbs back to 2, and people come to expect 5% inflation: 2 + 5 = 7, 3 points above the start, as much as money growth has risen. That is the Fisher effect. (5) The mirror image: in October 1979 the Fed began to fight inflation with tight money. The rate on Treasury bills went from 10% to 12% in 1980 and 14% in 1981, then down to 6% in 1986. (6) Both experts are right: the first about the early years, the second about the long run. Ask how long the change has been going on.
+</video>
+
+In the clip money growth rises by 3 points. The rate starts at 2 + 2 = 4%. Now let money growth rise by only **2** points. In the long run the real rate is back at 2, and expected inflation has risen by the full 2 points, from 2 to 4.
+
+[Where does the nominal rate end up, in %?]{.task}
+
+```{ojs}
+numberBox("g2-watch2", 6, 0.01, {
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "That is with 3 points more money growth. Here it is 2."],
+          [(x) => Math.abs(x - 4) < 0.01, "The real rate is back, but expected inflation is not: it stays at 4."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is the real rate alone. Add expected inflation."]],
+  hint: "i = r + πᵉ = 2 + 4.",
+  explain: "2 + 4 = <b>6</b>.",
+  ok: "Two points above the start, one for one with money growth."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-target"}
+### A bank that sets the rate
+
+For most of the past 50 years the Fed has not set the amount of money. It has set an interest rate, and supplied whatever money people want at that rate. So the supply side is now simply **i = the bank's choice**, and demand is still $m = e_d - 3i$.
+
+In one quarter people want more money, $e_d = 5$. In the same quarter the bank **tightens** and raises its rate by **1** point.
+
+[By how many % does money change? With sign.]{.task}
+
+```{ojs}
+numberBox("g2-target", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "A higher rate <i>lowers</i> money demand: 5 − 3 × 1."],
+          [(x) => Math.abs(x + 3) < 0.01, "That is the rate's part. Add the demand shock of 5."],
+          [(x) => Math.abs(x - 5) < 0.01, "That is the demand shock alone. The rate also rose by 1."]],
+  hint: "5 − 3 × 1.",
+  explain: "5 − 3 = <b>2</b>.",
+  ok: "Money is <i>up</i> 2% in a quarter in which the bank tightened. Without the demand shock it would be down 3%, like M2 on slide 31."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-measure"}
+### Which one shows the policy?
+
+Four quarters of such a bank. The first two columns are the shocks: people's demand for money and the bank's own decision. The last two are what a researcher sees.
+
+```{ojs}
+dataTable(["quarter", "demand", "bank", "i", "m"], [["A", 5, 1, 1, 2], ["B", 5, "−1", "−1", 8], ["C", "−5", 1, 1, "−8"], ["D", "−5", "−1", "−1", "−2"]])
+```
+
+[What should the researcher use to measure policy?]{.task}
+
+```{ojs}
+choice("g2-measure", [
+  {label: "Money m, because central banks print money", msg: "In quarter A the bank tightened and m is +2. Money mostly shows what people wanted."},
+  {label: "The rate i, because it equals the bank's shock in every quarter", ok: true, msg: "Yes. With the rate as the measure of policy, Eichenbaum found no output puzzle: a higher rate, lower output."},
+  {label: "Either: they carry the same information", msg: "Compare the columns: i is the bank's shock exactly. m has the demand shock in it as well."}
+], {explain: "<b>The rate i.</b> It is the bank's shock, quarter by quarter. Money mixes in the demand shocks."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-care"}
+### Reasons for care
+
+The rate is a better measure, but not a perfect one [@walsh2017, ch. 1, pp. 22–23].
+
+[Sort: does the statement speak for the rate as a measure of policy, or for caution?]{.task}
+
+```{ojs}
+sortItems("g2-care", {
+  cats: ["for", "caution"],
+  items: [
+    {text: "For decades the Fed has set the federal funds rate", cat: "for", why: "Use what the bank really sets.", hint: "Is it good or bad for a measure if the bank sets it directly?"},
+    {text: "From 2008 to 2015 the target stayed at 0.25% while the Fed used other tools", cat: "caution", why: "The rate then misses almost all of what the Fed did.", hint: "What would a VAR with only the rate see in those years?"},
+    {text: "Money demand shocks do not move a rate that the bank fixes", cat: "for", why: "So they do not disturb the measure.", hint: "Demand shocks were the problem with money. Are they one here?"},
+    {text: "Researchers like it because it gives the results they expect", cat: "caution", why: "Eichenbaum's own warning. A measure should not be chosen for its results.", hint: "Is that a good way to choose a measure?"}
+  ],
+  ok: "And there is one more catch: the bank moves its rate in answer to news. That is lesson 3."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: why money shocks mislead
+
+A narrated clip (5:02) of the whole argument: the liquidity effect, the two shocks, and the regression with the wrong sign.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t17-liquidity-poster.jpg" src="../../../media/t17-liquidity.mp4">
+Your browser cannot play this video. Narrated clip (5:02). Illustrative numbers, except the puzzle itself. Transcript, step by step: (1) Puzzle: put the amount of money into a VAR for the US and shock it. Money jumps up. The interest rate should fall and output should rise. Eichenbaum (1992) found the opposite: the rate goes up and output goes down. (2) The interest rate is the cost of holding money: cash earns nothing, a bond earns i. Say people want 108 − 2i: 98 at 5%, 100 at 4%, 102 at 3%. (3) The central bank supplies 100, so the rate is 4%. Then it supplies 102, with prices fixed. Nobody wants the extra 2 at 4%, so the rate falls to 3%. This is the liquidity effect. (4) Who pushes the rate down? People have too much money and buy bonds. A bond that pays 104 next year costs 100 today and earns 4%. Its price climbs to 100.97, and it earns 104/100.97 − 1 = 3%. A higher bond price is a lower interest rate. (5) Pause and predict: a scare makes everybody want 2 more at every rate; the supply is still 100. Where does the rate go? (6) Up: 110 − 2i = 100, so 2i = 10 and i = 5%. The central bank did nothing. (7) Both shocks at once, counted from normal: demand m = e_d − 2i, supply m = e_s + i (the bank dislikes jumps in its rate). Set them equal: e_d − e_s = 3i, so i = (e_d − e_s)/3 and m = e_s + (e_d − e_s)/3 = (3e_s + e_d − e_s)/3 = (e_d + 2e_s)/3. In the rate the shocks have opposite signs, in money the same sign. (8) A shock of 3: if the bank supplies more, money +2 and the rate −1; if people want more, money +1 and the rate +1. Money rises either way. Only the rate tells who did it. (9) Four quarters with large demand shocks: m 4, 0, 0, −4 and i 1, 3, −3, −1. The slope of i on m is 8/32 = +0.25: more money, a higher rate. (10) Next quarter's output is −0.5 × i: −0.5, −1.5, 1.5, 0.5. Its slope on m is −4/32 = −0.125: more money, less output. (11) "There is no liquidity effect"? Wrong. With supply shocks alone the slope is −1/2 = −0.5. The demand shocks hide it; the regression mixes the two. (12) Watch what the bank really sets: for most of the past 50 years, an interest rate. If people want 6 more and the bank raises its rate by 1, money is 6 − 2 = +4. Money says easy policy, the rate shows that the bank tightened. (13) So money can jump with a higher rate because people, not the central bank, are behind it. Now you can tell the two apart: look at the rate. Next: the bank raises its rate. What do prices do?
+</video>
+
+In the clip people want 108 − 2 × i, and the supply is 100, so the rate is 4%. Now let **both** move in the same quarter: the bank supplies **102**, and people want **112 − 2 × i**.
+
+[What is the new interest rate, in %?]{.task}
+
+```{ojs}
+numberBox("g2-watch", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is with the old demand, 108 − 2i. People now want more."],
+          [(x) => Math.abs(x - 6) < 0.01, "That is with a supply of 100. The bank now supplies 102."],
+          [(x) => Math.abs(x - 10) < 0.01, "2 × i = 10. Divide by 2."]],
+  hint: "112 − 2 × i = 102.",
+  explain: "2 × i = 10, so i = <b>5</b>.",
+  ok: "The bank supplied more money, and the rate went up from 4 to 5. That is the money puzzle in one quarter."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["The money puzzle (Eichenbaum 1992): after a jump in M1 the interest rate rises and output falls.",
+  "The interest rate is the cost of holding money. A higher rate, less money held; more income, more money held.",
+  "Liquidity effect: with prices fixed, more money supplied lowers the rate, through higher bond prices.",
+  "If people want more money, the rate rises, and money may rise with it. No central bank needed.",
+  "Money and the rate both up: demand. Money up and the rate down: supply.",
+  "A regression on money mixes the two. With enough demand noise both signs come out wrong.",
+  "Over time: faster money growth lowers the rate first (liquidity) and raises it later (Fisher). Volcker went the other way: 10, 14, 6%.",
+  "A bank that sets the rate absorbs demand shocks in money. So the rate is the better measure of policy, but not a perfect one.",
+  "Next: section 3 of the note. Then lesson 3: what prices do after a rate rise."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The price puzzle" gate="g3-predict"}
+### Predict: a rate rise and prices
+
+Lesson 2 ended with good advice: measure policy by the interest rate, not by money. With the rate, output does what it should: after a surprise rate rise it falls.
+
+The same small VARs also contain the **price level**. The central bank surprises with a higher rate.
+
+[What do you expect these VARs to find for prices in the months after?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "Prices fall", msg: "That is what the textbook says. But the VARs find the opposite: prices rise. This is the price puzzle, and this lesson looks for the reason."},
+  {label: "Prices rise", ok: true, msg: "Yes, against all expectations. This is the price puzzle. It shows up in the US, France, Germany, Japan and the UK. This lesson looks for the reason."},
+  {label: "Prices do not move at all", msg: "Nearly: the effect is small. But it has the wrong sign: prices rise a little. This is the price puzzle, and this lesson looks for the reason."}
+], {anyUnlocks: true})
+```
+<small>Eichenbaum [-@eichenbaum1992] and Sims [-@sims1992], in Walsh [-@walsh2017, ch. 1, p. 21]; slides 27 and 30.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-size"}
+### How strong is the evidence?
+
+The effect is small, and "barely statistically significant" [@walsh2017, ch. 1, p. 21]. What does that look like? The **error band** (lesson 1) runs from the estimate − 1.96 × the standard error to the estimate + 1.96 × the standard error. If zero is inside, luck alone could explain the estimate.
+
+An example: after a rate rise, prices are up by **0.20%**, with a standard error of **0.10**.
+
+[What is the *lower* end of the band? Three decimals.]{.task}
+
+```{ojs}
+numberBox("g3-size", 0.004, 0.0006, {
+  hints: [[(x) => Math.abs(x - 0.396) < 0.002, "That is the upper end. Subtract for the lower end."],
+          [(x) => Math.abs(x - 0.1) < 0.002, "Take away 1.96 standard errors, not one."]],
+  hint: "0.20 − 1.96 × 0.10.",
+  explain: "0.20 − 0.196 = <b>0.004</b>.",
+  ok: "Zero is just outside the band. One such result proves little. But the same odd sign in five countries asks for an explanation."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-chain"}
+### News travels
+
+**Commodities** are raw materials such as wheat, oil and copper. They are traded on world markets, and their prices change every minute. Prices in shops are *sticky*: firms change them only now and then.
+
+A drought has just destroyed a large part of the wheat harvest.
+
+[Put the events in the order in which they happen.]{.task}
+
+```{ojs}
+clickOrder("g3-chain", {
+  items: [
+    {label: "bread costs more in the shops", why: "Yes: shop prices are sticky, so this comes late.", hint: "Bakers change their prices only when their own costs have gone up."},
+    {label: "the world price of wheat jumps", why: "Yes, within hours of the news."},
+    {label: "the price index, and so measured inflation, goes up", why: "The index is made of shop prices.", hint: "The index is made of prices in shops. They have to move first."},
+    {label: "bakers pay more for flour", why: "Yes: their next delivery is dearer.", hint: "Flour is made of wheat. What has to happen to wheat first?"}
+  ],
+  order: ["the world price of wheat jumps", "bakers pay more for flour", "bread costs more in the shops", "the price index, and so measured inflation, goes up"],
+  explain: "<b>Wheat, flour, bread, price index.</b>",
+  ok: "So a jump in the wheat price is news about inflation months ahead. The central bank reads it. A VAR with only past prices does not."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-bank"}
+### What the bank does with the news
+
+Count everything as a difference from normal. Call the news **z**: costs are rising and will push next quarter's prices up by z%. The central bank does not wait. It raises its rate at once:
+
+**i = z + e**
+
+The second part, **e**, is the bank's own shock: the policy shock we are looking for.
+
+[News of z = 3 arrives, and the bank's own shock is e = −1. By how many points does the rate change?]{.task}
+
+```{ojs}
+numberBox("g3-bank", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "The own shock is negative: 3 − 1."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is the answer to the news. Add the bank's own shock, −1."],
+          [(x) => Math.abs(x + 1) < 0.01, "That is the policy shock alone. The bank also answers the news."]],
+  hint: "3 + (−1).",
+  explain: "3 − 1 = <b>2</b>.",
+  ok: "A researcher sees a rate surprise of +2 and thinks: tight policy. In truth the bank was softer than usual."})
+```
+<small>i: points from normal. Illustrative.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-prices"}
+### What happens to prices
+
+A quarter later, two forces meet: the news pushes prices up, the higher rate pulls them down.
+
+**p = z − 0.4 × i**
+
+So the **true effect** of the rate on prices is −0.4% for each point: the right sign, no puzzle.
+
+[The news was z = 3 and the rate went up by i = 2. By how many % do prices change? One decimal.]{.task}
+
+```{ojs}
+numberBox("g3-prices", 2.2, 0.01, {
+  hints: [[(x) => Math.abs(x - 3.8) < 0.01, "The rate lowers prices: subtract 0.4 × 2."],
+          [(x) => Math.abs(x + 0.8) < 0.01, "That is the rate's part. Add the news, 3."],
+          [(x) => Math.abs(x - 2.6) < 0.01, "The rate went up by 2 points, not 1: 0.4 × 2."]],
+  hint: "3 − 0.4 × 2.",
+  explain: "3 − 0.8 = <b>2.2</b>.",
+  ok: "The rate went up and prices went up. Not because of the rate, but in spite of it: without the bank they would be up by 3."})
+```
+<small>p: price level, % from normal. Illustrative.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-slope"}
+### What the researcher finds
+
+Four quarters of this economy. In A and B the news was z = 3, in C and D it was z = −3. The researcher does not know that. She sees only the rate *i* and next quarter's prices *p*:
+
+```{ojs}
+dataTable(["quarter", "i", "p", "i × p", "i²"], [["A", 4, "1.4", "5.6", 16], ["B", 2, "2.2", "4.4", 4], ["C", "−2", "−2.2", "4.4", 4], ["D", "−4", "−1.4", "5.6", 16], ["sum", 0, 0, 20, 40]])
+```
+
+All averages are 0, so the regression slope of p on i is the sum of i × p divided by the sum of i².
+
+[What slope does she find? One decimal.]{.task}
+
+```{ojs}
+numberBox("g3-slope", 0.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "That is 40/20. The sum of i × p goes on top."],
+          [(x) => Math.abs(x + 0.4) < 0.004, "That is the true effect. The regression does not find it: use the two sums."],
+          [(x) => Math.abs(x + 0.5) < 0.004, "All four products are positive."]],
+  hint: "20/40.",
+  explain: "20/40 = <b>0.5</b>.",
+  ok: "Truth: −0.4. Regression: +0.5. A higher rate seems to raise prices. That is the price puzzle."})
+```
+<small>Illustrative.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-fixed"}
+### Compare like with like
+
+Now you may look behind the curtain. Here is the news as well:
+
+```{ojs}
+dataTable(["quarter", "news z", "i", "p"], [["A", 3, 4, "1.4"], ["B", 3, 2, "2.2"], ["C", "−3", "−2", "−2.2"], ["D", "−3", "−4", "−1.4"]])
+```
+
+In A and B the news is the same. So whatever differs between them does not come from the news.
+
+[From B to A the rate goes up by 2 points. By how many % do prices change *per point*? One decimal, with sign.]{.task}
+
+```{ojs}
+numberBox("g3-fixed", -0.4, 0.004, {
+  hints: [[(x) => Math.abs(x + 0.8) < 0.004, "That is the change for 2 points. Divide by 2."],
+          [(x) => Math.abs(x - 0.4) < 0.004, "From B to A prices go from 2.2 down to 1.4."]],
+  hint: "(1.4 − 2.2)/2.",
+  explain: "−0.8/2 = <b>−0.4</b>.",
+  ok: "The truth. Hold the news fixed, and the rate lowers prices. C and D give the same: from D to C, (−2.2 + 1.4)/2 = −0.4."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-along"}
+### How much news comes along?
+
+High rates and bad news come together, because the bank makes them come together. How much news comes with one point of the rate? Regress z on i:
+
+```{ojs}
+dataTable(["quarter", "i", "z", "i × z", "i²"], [["A", 4, 3, 12, 16], ["B", 2, 3, 6, 4], ["C", "−2", "−3", 6, 4], ["D", "−4", "−3", 12, 16], ["sum", 0, 0, 36, 40]])
+```
+
+[What is the slope of z on i? One decimal.]{.task}
+
+```{ojs}
+numberBox("g3-along", 0.9, 0.004, {
+  hints: [[(x) => Math.abs(x - 1.11) < 0.02, "That is 40/36. The sum of i × z goes on top."],
+          [(x) => Math.abs(x - 0.5) < 0.004, "That is the slope of prices on the rate. Here we want the news: 36/40."]],
+  hint: "36/40.",
+  explain: "36/40 = <b>0.9</b>.",
+  ok: "A rate one point higher comes with 0.9 more news, on average."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-blame"}
+### The rate gets the blame
+
+Two things are true of a quarter in which the rate is one point higher:
+
+- it has **0.9** more news, and each unit of news raises prices by 1%;
+- its higher rate lowers prices by **0.4**%.
+
+The researcher sees only the sum, and calls it "the effect of the rate".
+
+[What is the sum? One decimal, with sign if negative.]{.task}
+
+```{ojs}
+numberBox("g3-blame", 0.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 1.3) < 0.004, "The rate <i>lowers</i> prices: 0.9 − 0.4."],
+          [(x) => Math.abs(x + 0.5) < 0.004, "The news is stronger: 0.9 − 0.4 is positive."]],
+  hint: "0.9 − 0.4.",
+  explain: "0.9 − 0.4 = <b>0.5</b>.",
+  ok: "Exactly the slope she found. It is not an effect of the rate. It is an effect of the news, minus the effect of the rate: <b>omitted variable bias</b>."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-same"}
+### Find the twin
+
+In this economy the bank raises its rate *because* it sees higher prices coming. The VAR sees a high rate first and high prices later, and gets the direction wrong.
+
+[Which everyday mistake is the same?]{.task}
+
+```{ojs}
+choice("g3-same", [
+  {label: "“When the heating is on, the room is warm. So heating warms the room.”", msg: "That one is correct. Look for a case where people act on a forecast."},
+  {label: "“When many people carry umbrellas, it rains more. So umbrellas cause rain.”", ok: true, msg: "Yes. People carry umbrellas because they saw the forecast. The bank raises its rate because it saw the forecast. The forecast is the missing variable."},
+  {label: "“It rained yesterday, so it will rain today.”", msg: "That is a forecast from the past. In our case somebody <i>acts</i> on a forecast, and the act gets the blame."}
+], {explain: "<b>The umbrellas.</b> Both the umbrella and the rate rise are answers to a forecast."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-share"}
+### When is the puzzle large?
+
+Average over many quarters. V<sub>z</sub> is the **variance** of the news (its average square), V<sub>e</sub> the variance of the bank's own shocks. With i = z + e, the news that comes with one point of the rate is V<sub>z</sub>/(V<sub>z</sub> + V<sub>e</sub>): the share of rate moves that are answers to news. So
+
+$$
+\text{slope} = \frac{V_z}{V_z + V_e} - 0.4
+$$
+
+[In another country news and the bank's own shocks are equally large: $V_z = 4$ and $V_e = 4$. What slope does the regression find? One decimal.]{.task}
+
+```{ojs}
+numberBox("g3-share", 0.1, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.004, "That is the share, 4/8. Now take away 0.4."],
+          [(x) => Math.abs(x - 0.6) < 0.004, "4/(4 + 4) is 0.5, not 1. Then subtract 0.4."],
+          [(x) => Math.abs(x + 0.4) < 0.004, "That would be the slope without any news."]],
+  hint: "4/8 − 0.4.",
+  explain: "0.5 − 0.4 = <b>0.1</b>.",
+  ok: "Less news, a smaller puzzle. Check with our four quarters: V<sub>z</sub> = 9, V<sub>e</sub> = 1 gives 0.9 − 0.4 = 0.5."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-newsize"}
+### How much news does it take?
+
+120 simulated quarters of the same economy: the bank sets **i = z + e**, and prices a quarter later are **p = z − 0.4 × i**. The bank's own shocks e have a typical size (standard deviation) of **1**. You set the size of the news z. Dashed: the true effect. Green: the regression.
+
+```{ojs}
+sliderGate("g3-newsize", {label: "size of the news", min: 0, max: 3, step: 0.1, value: 0, digits: 1,
+  readout: (v) => `typical news ${v.toFixed(1)}: slope of the regression <b>${pricePuzzle(7, 1, v, 1, 0.4).slope.toFixed(2).replace("-", "−")}</b>`,
+  plot: (v) => { const d = pricePuzzle(7, 1, v, 1, 0.4);
+    return Plot.plot({width: 340, height: 240, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "rate i, points", domain: [-10, 10]}, y: {label: "prices p next quarter, %", domain: [-6, 6]},
+      marks: [Plot.dot(d.rows, {x: "i", y: "p", fill: (q) => q.hot ? "#e8590c" : "#4c6ef5", r: 2.5, fillOpacity: 0.65, clip: true}),
+              Plot.line([[-10, 4], [10, -4]], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+              Plot.line([[-10, d.icpt - 10 * d.slope], [10, d.icpt + 10 * d.slope]], {stroke: "#2f9e44", strokeWidth: 3, clip: true})]}); },
+  test: (v) => Math.abs(v - 0.9) < 0.001,
+  hint: (v) => (v < 0.9 ? "The slope is still negative. Make the news larger." : "Positive, but it turns positive earlier. Go back a little."),
+  ok: "Already at 0.9, a little less than the bank's own shocks, the sign is wrong. The dashed line never moved."})
+```
+<small>Simulated data. Orange: news of higher costs. Blue: news of lower costs.</small>
+
+[Find the **smallest** size of the news at which the slope is **positive**.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-react"}
+### A bank that wins completely
+
+So far the bank answered each unit of news with 1 point, and part of the news still reached prices. Now take a very strong bank. It answers with **2.5** points:
+
+**i = 2.5 × z + e**
+
+Prices work as before: the news pushes them up, each point of the rate takes off 0.4%.
+
+**p = z − 0.4 × i**
+
+[News of z = 2 arrives, and e = 0. By how many % do prices change?]{.task}
+
+```{ojs}
+numberBox("g3-react", 0, 0.004, {
+  hints: [[(x) => Math.abs(x - 1.2) < 0.004, "That is the old bank, with i = 2. Now i = 2.5 × 2 = 5."],
+          [(x) => Math.abs(x - 2) < 0.004, "That is the news alone. The bank raises its rate by 5: subtract 0.4 × 5."],
+          [(x) => Math.abs(x + 3) < 0.004, "The rate goes up by 5, and each point takes 0.4 off prices: 2 − 0.4 × 5."]],
+  hint: "First i = 2.5 × 2 = 5. Then p = 2 − 0.4 × 5.",
+  explain: "2 − 2 = <b>0</b>.",
+  ok: "The news never reaches prices, so there is no puzzle. The puzzle needs a bank that reacts, but is “not completely successful”, as slide 30 says."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-with"}
+### Give the VAR the news
+
+If the news is missing, add it. With both the rate and the news in the regression, the coefficient on the rate is
+
+$$
+\frac{S_i S_{zz} - S_z S_{iz}}{S_{ii} S_{zz} - S_{iz}^2}
+$$
+
+It compares quarters with the *same* news. The sums from our four quarters:
+
+| sum of | symbol | value |
+|---|---|---|
+| $i \times p$ | $S_i$ | 20 |
+| $z \times p$ | $S_z$ | 21.6 |
+| $i \times z$ | $S_{iz}$ | 36 |
+| $i^2$ | $S_{ii}$ | 40 |
+| $z^2$ | $S_{zz}$ | 36 |
+
+The top is 20 × 36 − 21.6 × 36 = **−57.6**. The bottom is 40 × 36 − 36² = **144**.
+
+[What is the coefficient on the rate? One decimal, with sign.]{.task}
+
+```{ojs}
+numberBox("g3-with", -0.4, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.4) < 0.004, "The top is negative."],
+          [(x) => Math.abs(x + 2.5) < 0.01, "That is 144/(−57.6). The top goes on top."],
+          [(x) => Math.abs(x - 0.5) < 0.004, "That was without the news. Now divide −57.6 by 144."]],
+  hint: "−57.6/144.",
+  explain: "−57.6/144 = <b>−0.4</b>.",
+  ok: "The truth is back, and the puzzle is gone. The VAR was not wrong about the numbers. It was missing a variable."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-which"}
+### Which variables carry the news?
+
+Nobody can add "the news" itself. But some variables move **as soon as** the news arrives, because traders look ahead. Others move only when the inflation is already there.
+
+[Sort: would adding this variable help against the price puzzle?]{.task}
+
+```{ojs}
+sortItems("g3-which", {
+  cats: ["looks ahead", "comes too late"],
+  items: [
+    {text: "An index of commodity prices", cat: "looks ahead", why: "Wheat and oil jump when the news arrives.", hint: "How fast does the price of wheat react to a drought?"},
+    {text: "One more lag of the price level", cat: "comes too late", why: "Past prices do not contain today's news.", hint: "Is today's drought in last year's prices?"},
+    {text: "The exchange rate", cat: "looks ahead", why: "Traders move it within minutes when they expect inflation. Slide 30 names it.", hint: "It is a price on a market where everybody looks ahead."},
+    {text: "Wages agreed two years ago", cat: "comes too late", why: "They were set long before the news.", hint: "Could those who agreed on them know today's news?"}
+  ],
+  ok: "Sims added a commodity price index and an exchange rate, the two you just picked."})
+```
+<small>Walsh [-@walsh2017, ch. 1, p. 21]; slide 30.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-reading"}
+### An index with a life of its own
+
+A commodity index also moves for its own reasons: a strike in one mine, a rumour. So it shows the news plus **noise**:
+
+**index = z + noise**
+
+The news is z = 3. But a rumour pushes the index down: noise = −3.
+
+[What does the index show?]{.task}
+
+```{ojs}
+numberBox("g3-reading", 0, 0.004, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "The noise is negative: 3 − 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is the news. Add the noise."],
+          [(x) => Math.abs(x + 3) < 0.01, "That is the noise. Add the news."]],
+  hint: "3 + (−3).",
+  explain: "3 − 3 = <b>0</b>.",
+  ok: "The index says “no news”, the bank knows better and raises its rate. For the VAR this looks like a policy shock again."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-noisy"}
+### Smaller, but not gone
+
+Put different indexes into the regression, in the same economy (news of size 3, the bank's own shocks of size 1):
+
+```{ojs}
+dataTable(["in the VAR", "noise", "rate's coefficient"], [["no index", "", "+0.50"], ["a noisy index", 3, "+0.42"], ["a better one", 1, "+0.07"], ["the news itself", 0, "−0.40"]])
+```
+
+[A researcher uses the index with noise of size 3 and gets +0.42 in place of +0.50. What should she conclude?]{.task}
+
+```{ojs}
+choice("g3-noisy", [
+  {label: "Missing news explains only a small part of the puzzle", msg: "In this economy it explains all of it. The last row shows what a perfect index would do."},
+  {label: "Commodity prices do not belong in a VAR", msg: "The index helps a little. The better the index, the more it helps: compare the rows."},
+  {label: "The index takes out some of the news; how much is left she cannot know", ok: true, msg: "Yes. A small improvement may mean a poor index or an unimportant variable. From +0.42 alone nobody can tell."}
+], {explain: "<b>She cannot know how much news is left.</b> With a noise-free index the coefficient would be −0.40."})
+```
+<small>Computed from the example economy. A regressor measured with noise gets a coefficient too close to zero: attenuation bias [@hansen2022, ch. 12, p. 333].</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-indexnoise"}
+### How good must the index be?
+
+The curve shows the coefficient on the rate for every amount of noise in the index. The news has size 3.
+
+```{ojs}
+sliderGate("g3-indexnoise", {label: "noise in the index", min: 0, max: 4, step: 0.1, value: 3, digits: 1,
+  readout: (v) => `noise ${v.toFixed(1)}: coefficient on the rate <b>${noisyIndex(v, 9, 1, 0.4).toFixed(2).replace("-", "−")}</b>`,
+  plot: (v) => Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "noise in the index", domain: [0, 4]}, y: {label: "coefficient on the rate", domain: [-0.5, 0.6]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5}), Plot.ruleY([0.5], {stroke: "#e8590c", strokeDasharray: "6 4"}), Plot.ruleY([-0.4], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+              Plot.line(Array.from({length: 81}, (_, j) => [j / 20, noisyIndex(j / 20, 9, 1, 0.4)]), {stroke: "#2f9e44", strokeWidth: 3}),
+              Plot.dot([[v, noisyIndex(v, 9, 1, 0.4)]], {fill: "#2f9e44", r: 7})]}),
+  test: (v) => Math.abs(v - 0.8) < 0.001,
+  hint: (v) => (v > 0.8 ? "Still the puzzle: the coefficient is positive. Make the index better." : "Right sign, but a slightly noisier index gets it, too. Go up a little."),
+  ok: "0.8, about a quarter of the size of the news. A useful index has to be very good."})
+```
+<small>Orange dashes: no index (+0.5). Grey dashes: the truth (−0.4). Illustrative.</small>
+
+[Find the **largest** noise at which the coefficient still has the **right sign** (negative).]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-firm"}
+### A second idea: interest is a cost
+
+What if the VAR is right, and higher rates really do raise prices?
+
+A firm pays its workers **today** and sells the product **a year later**. It borrows €200 for the wages. At a rate of 4% it pays back 200 × 1.04 = €208.
+
+[The rate goes up to 7%. How much does the firm have to pay back, in €?]{.task}
+
+```{ojs}
+numberBox("g3-firm", 214, 0.01, {
+  hints: [[(x) => Math.abs(x - 14) < 0.01, "That is the interest. Add the 200 it borrowed."],
+          [(x) => Math.abs(x - 207) < 0.01, "7% of 200 is 14, not 7."],
+          [(x) => Math.abs(x - 222) < 0.01, "The rate is 7% in all, not 4% + 7%."]],
+  hint: "200 × 1.07.",
+  explain: "200 × 1.07 = <b>214</b>.",
+  ok: "The same product now costs 6 euros more to make. Interest is a cost, like flour, and part of it ends up in the price. The same holds for goods in storage (<b>inventories</b>)."})
+```
+<small>Illustrative.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-cost"}
+### The cost channel
+
+So a higher rate does two things to prices at once:
+
+- **demand:** people buy less, output falls. That lowers prices by 0.4% for each point.
+- **costs:** credit gets dearer. That raises prices by 0.9% for each point.
+
+The second force is the **cost channel** of monetary policy. This economy has *no* hidden news.
+
+[The rate goes up by 2 points. By how many % do prices change? One decimal, with sign if negative.]{.task}
+
+```{ojs}
+numberBox("g3-cost", 1, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.004, "That is for one point. The rate goes up by 2."],
+          [(x) => Math.abs(x + 1) < 0.004, "The cost side is stronger: 0.9 − 0.4 is positive."],
+          [(x) => Math.abs(x - 2.6) < 0.004, "Demand works against costs: 0.9 − 0.4, then times 2."]],
+  hint: "2 × (0.9 − 0.4).",
+  explain: "2 × 0.5 = <b>1</b>.",
+  ok: "Prices really go up, by 0.5% for each point. A VAR that reports +0.5 is telling the truth here."})
+```
+<small>Barth and Ramey [-@barth2002], in Walsh [-@walsh2017, ch. 1, p. 22]; slide 30. Numbers illustrative.</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-stories"}
+### Two stories
+
+You now have two economies in which a small VAR finds +0.5:
+
+- **missing news:** the bank raises its rate because it sees inflation coming;
+- **cost channel:** a higher rate makes production dearer.
+
+[Sort the statements: to which story do they belong?]{.task}
+
+```{ojs}
+sortItems("g3-stories", {
+  cats: ["missing news", "cost channel"],
+  items: [
+    {text: "The VAR's answer is wrong", cat: "missing news", why: "The true effect is −0.4.", hint: "In which economy is the true effect not +0.5?"},
+    {text: "A perfect commodity index would make the puzzle disappear", cat: "missing news", why: "It would show the VAR what the bank knew.", hint: "Where is something hidden from the VAR?"},
+    {text: "Adding forecasts of inflation changes nothing", cat: "cost channel", why: "Nothing was hidden, so nothing is gained.", hint: "Where does the VAR already know all it needs?"},
+    {text: "A rate rise makes prices higher than they would have been", cat: "cost channel", why: "Dearer credit outweighs weaker demand.", hint: "In the other story, prices would have been even higher without the rate rise."}
+  ],
+  ok: "Same number, opposite worlds. The second and the third statement tell you how to find out which one you are in."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-tell"}
+### Be the judge
+
+Real studies found three things [@walsh2017, ch. 1, pp. 21–22]:
+
+- With commodity prices and an exchange rate in the VAR the puzzle gets **smaller**, but in some countries it is still there.
+- The indicators that forecast prices best are **not** clearly the ones that shrink the puzzle most.
+- Data for single industries, combined with data for the whole economy, **support** the cost channel.
+
+[Which conclusion fits all three?]{.task}
+
+```{ojs}
+choice("g3-tell", [
+  {label: "Missing news explains everything", msg: "Then the best forecasters of prices should shrink the puzzle most. The second finding speaks against it."},
+  {label: "The cost channel explains everything", msg: "Then a commodity index should not help at all. The first finding speaks against it."},
+  {label: "Both seem to play a part; how much of each is open", ok: true, msg: "Yes. That is also how the slide leaves it: two explanations, and no winner."}
+], {explain: "<b>Both seem to play a part.</b> The first finding speaks for missing news, the second and third for something more."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-trap"}
+### A trap for researchers
+
+A researcher finds that prices rise after a rate rise. "That cannot be right", she says. She adds one variable after another, until prices fall. Then she stops and publishes.
+
+[What is the problem?]{.task}
+
+```{ojs}
+choice("g3-trap", [
+  {label: "She stops when the result fits her belief, so the result cannot test the belief", ok: true, msg: "Yes. If the cost channel is real, she has just thrown the truth away. Variables should go in because the bank looks at them, not because the sign improves."},
+  {label: "A VAR must never have more than four variables", msg: "There is no such rule. More variables cost observations, but the bank does look at many things."},
+  {label: "Nothing: prices must fall after a rate rise", msg: "Must they? With a strong cost channel they rise at first. That is what the data should decide."}
+], {explain: "<b>She stops when she likes the answer.</b> Then the answer was fixed before the data came in."})
+```
+<small>Walsh's warning about a "prior belief" [-@walsh2017, ch. 1, p. 23].</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: higher rates, higher prices?
+
+A narrated clip (4:56) of the whole argument: the news, the wrong sign, the two explanations.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t17-price-puzzle-poster.jpg" src="../../../media/t17-price-puzzle.mp4">
+Your browser cannot play this video. Narrated clip (4:56). Illustrative numbers, except the findings themselves. Transcript, step by step: (1) Puzzle: a central bank wants lower prices and surprises with a higher interest rate. Small VARs for five countries (Sims 1992: France, Germany, Japan, UK, US) find that output falls, as it should, but prices go up. (2) A drought: today the price of wheat jumps, weeks later flour costs more, months later bread does. So the wheat price is news about tomorrow. The central bank reads it and raises its rate before the bread price moves. (3) In numbers: the bank sets i = z + e, the news z plus its own policy shock e. A quarter later prices are p = z − 0.5i. The true effect of one point on the rate: prices 0.5% lower. (4) Four quarters: news z 2, 2, −2, −2; e 1, −1, 1, −1; so i = 3, 1, −1, −3 and p = 0.5, 1.5, −1.5, −0.5 (quarter A: 2 − 0.5 × 3 = 0.5). The researcher sees only i and p. The slope of p on i is 6/20 = +0.3: the puzzle. (5) The truth is −0.5. Pause and predict: what do the two dots on the right, A and B, have in common? (6) The same news, z = 2. From B to A the rate goes up by 2 and prices go down by 1: −1/2 = −0.5 per point. C and D say the same. (7) The plus comes from the news: the slope of z on i is 16/20 = 0.8, so each point of the rate brings 0.8 of news along. News +0.8, rate −0.5, together +0.3. The rate gets the blame. It is like umbrellas: many umbrellas, more rain, but they do not make the rain. (8) First solution: add a price that moves at once, such as commodity prices. If it showed the news exactly, the regression would compare quarters with the same news (B with A, D with C), and the rate's number would be −0.5. (9) An index with noise of +2 or −2 reads 4 or 0 when the news is 2. Over the eight quarters (A to D, each with both noises) the sums are i × p 12, index² 64, index × p 16, i × index 32, i² 40. The formula for two regressors gives (12 × 64 − 16 × 32)/(40 × 64 − 32²) = 256/1536 = +0.17: smaller than +0.3, but not gone. In real data (Sims) it is the same: without commodity prices and an exchange rate in the VAR, prices rise in all five countries; with them the rise tends to be smaller, but in some countries it is still there. (10) Second explanation: a firm pays its workers today and sells later. In between it needs credit, so interest is a cost. One point more on the rate: people buy less, −0.5; credit costs more, +0.8; together +0.3. Prices really go up. This is the cost channel (Barth and Ramey 2002). (11) Two stories, one number. Missing news: the VAR is wrong. Cost channel: it is right. Better news tells them apart: with it the number turns to −0.5 in the first story and stays at +0.3 in the second. In real data it shrinks, but not always to zero, so both may be at work. (12) So prices seem to rise after a higher rate because the bank saw inflation coming and the VAR did not, or because credit is a cost. Now you can read a price puzzle: ask what the bank knew and the VAR did not. Next: what else can go wrong when you estimate a VAR?
+</video>
+
+In the clip the news raises prices by **0.8** for each point of the rate, and the rate itself lowers them by **0.5**. Now take an economy with **both** stories at once: the same 0.8 from the news, the same −0.5 from demand, and a cost channel of **+0.2** for each point.
+
+[What slope does a small VAR without the news find? One decimal.]{.task}
+
+```{ojs}
+numberBox("g3-watch", 0.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.3) < 0.004, "That is the clip's first story alone. Add the cost channel, 0.2."],
+          [(x) => Math.abs(x + 0.3) < 0.004, "That is the true effect of the rate, −0.5 + 0.2. A VAR without the news adds 0.8 to it."],
+          [(x) => Math.abs(x - 1.5) < 0.004, "Demand lowers prices: 0.8 − 0.5 + 0.2."]],
+  hint: "0.8 − 0.5 + 0.2.",
+  explain: "0.8 − 0.5 + 0.2 = <b>0.5</b>.",
+  ok: "With the news in the VAR she would find the true −0.5 + 0.2 = −0.3. The puzzle would go, but the cost channel would still make policy look weak."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["The price puzzle: in small VARs prices rise after a surprise rate rise. Small, barely significant, but found in five countries.",
+  "Explanation 1, missing news: the bank raises its rate because it sees inflation coming. The VAR sees only the rate and blames it.",
+  "In numbers: 0.9 news per point, minus 0.4 from the rate, makes +0.5. This is omitted variable bias.",
+  "Compare quarters with the same news and the true effect, −0.4, is there.",
+  "Solution: add variables that look ahead, such as commodity prices and the exchange rate. A noisy index may only make the puzzle smaller.",
+  "Explanation 2, the cost channel (Barth and Ramey 2002): firms pay wages and hold inventories before they sell, so interest is a cost.",
+  "If dearer credit outweighs weaker demand, prices really go up: −0.4 + 0.9 = +0.5.",
+  "Better news tells the two apart: it removes the first kind of puzzle, not the second. In real data both seem to play a part.",
+  "Next: section 4 of the note. Then lesson 4: what else can go wrong in a VAR, and what a VAR cannot see."])
+```
+::::
+
+:::: {.screen lesson="4" ltitle="Issues and rules" gate="g4-predict"}
+### Predict: phones and coffee
+
+Suppose that in one country more people buy a mobile phone every year, for fifteen years. In the same years the price of a coffee goes up every year in another country, far away. Neither has anything to do with the other. (An invented example.)
+
+[You compute the correlation of the two, year by year. What do you expect?]{.task}
+
+```{ojs}
+choice("g4-predict", [
+  {label: "Near 0: they are unrelated", msg: "That is what most people say. But both go up, and that alone is enough. The next screens show why."},
+  {label: "Near 1: both go up", ok: true, msg: "Right. And it means nothing. The next screens take this trap apart."},
+  {label: "Near −1", msg: "For that, one would have to fall while the other rises. Both go up here, and that alone pushes the correlation towards 1."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-cycles"}
+### Two countries with nothing in common
+
+Output y in one country grows by 3 each quarter, money m in another by 2. Each also has a small **cycle** of its own, +1 or −1.
+
+| t | cycle of y | y | cycle of m | m | product of the cycles |
+|---|---|---|---|---|---|
+| 1 | 1 | 4 | 1 | 3 | 1 |
+| 2 | 1 | 7 | −1 | 3 | −1 |
+| 3 | −1 | 8 | −1 | 5 | 1 |
+| 4 | −1 | 11 | 1 | 9 | ? |
+
+[y = 3t + cycle, m = 2t + cycle. Illustrative.]{.small}
+
+[Fill in the missing product, then **add up all four**. What is the sum?]{.task}
+
+```{ojs}
+numberBox("g4-cycles", 0, 0.004, {
+  hints: [[(x) => Math.abs(x + 1) < 0.004, "That is the missing product, −1 × 1. Now add all four."],
+          [(x) => Math.abs(x - 1) < 0.004, "That is the sum of the first three. Add the last one, −1 × 1 = −1."],
+          [(x) => Math.abs(x - 2) < 0.004, "The last product is −1 × 1 = −1, not +1."]],
+  hint: "The last product is −1 × 1 = −1. Add 1 − 1 + 1 − 1.",
+  explain: "1 − 1 + 1 − 1 = <b>0</b>.",
+  ok: "Both cycles average 0, so a sum of 0 means a correlation of 0. The cycles share nothing."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-levels"}
+### Now the levels
+
+Take the same two series, with their growth: y = 4, 7, 8, 11 and m = 3, 3, 5, 9. Their averages are 7.5 and 5.
+
+| t | y − 7.5 | m − 5 | product |
+|---|---|---|---|
+| 1 | −3.5 | −2 | 7 |
+| 2 | −0.5 | −2 | 1 |
+| 3 | 0.5 | 0 | 0 |
+| 4 | 3.5 | 4 | 14 |
+| sum | | | **22** |
+
+The squares add up to 25 for y and 24 for m. The correlation is the sum of the products divided by the root of 25 × 24:
+
+$$
+\rho = \frac{22}{\sqrt{25 \times 24}} = \frac{22}{24.49}
+$$
+
+[What is the correlation of the levels? Two decimals.]{.task}
+
+```{ojs}
+numberBox("g4-levels", 0.9, 0.006, {
+  hints: [[(x) => Math.abs(x - 1.11) < 0.01, "That is upside down. A correlation is never above 1."],
+          [(x) => Math.abs(x - 0.04) < 0.004, "You divided by 600. Take its root first: 24.49."]],
+  hint: "22 divided by 24.49.",
+  explain: "22/24.49 = <b>0.90</b>.",
+  ok: "0.90, from two countries that share nothing. All it says is that quarter 4 comes after quarter 1."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-spurious"}
+### It has a name
+
+The cycles have a correlation of 0. The levels have 0.90. A regression of one on the other would find a strong link that is not there. This is called a **spurious regression** (spurious: false, but it looks real).
+
+[What created the 0.90?]{.task}
+
+```{ojs}
+choice("g4-spurious", [
+  {label: "The small sample of four quarters", msg: "More quarters make it worse: both series keep climbing, and the correlation gets closer to 1."},
+  {label: "The trends: both series are low early and high late", ok: true, msg: "Yes. A trend is the smooth long-run path of a series. Two trends in the same direction are enough."},
+  {label: "The cycles", msg: "The products of the cycles add up to 0. They add nothing."}
+], {explain: "<b>The trends.</b> Both series are low early and high late, whatever their cycles do."})
+```
+<small>Definition: Verbeek [-@verbeek2017, ch. 9, p. 352].</small>
+::::
+
+:::: {.screen lesson="4" gate="g4-diff"}
+### Way out: changes
+
+Look at the change from one quarter to the next, Δ ("delta"). A steady trend turns into a constant and drops out of the comparison.
+
+| t | y | Δy | m | Δm |
+|---|---|---|---|---|
+| 1 | 4 | | 3 | |
+| 2 | 7 | 3 | 3 | 0 |
+| 3 | 8 | 1 | 5 | 2 |
+| 4 | 11 | 3 | 9 | ? |
+
+[What is the missing Δm?]{.task}
+
+```{ojs}
+numberBox("g4-diff", 4, 0.004, {
+  hints: [[(x) => Math.abs(x + 4) < 0.004, "New minus old: 9 − 5."],
+          [(x) => Math.abs(x - 9) < 0.004, "That is the level. Subtract last quarter's 5."],
+          [(x) => Math.abs(x - 6) < 0.004, "That is the change since quarter 1. Compare with quarter 3."]],
+  hint: "m in quarter 4 minus m in quarter 3.",
+  explain: "9 − 5 = <b>4</b>.",
+  ok: "Δm is 0, 2, 4, on average 2. Its distances from 2 are −2, 0, 2. Times Δy: −6, 0, 6. The sum is 0: no correlation. The false link is gone."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-wander"}
+### Wandering is enough
+
+A series does not have to grow steadily. Here each quarter's value is the last one plus a random step. Every pair below consists of two series that share nothing.
+
+```{ojs}
+sliderGate("g4-wander", {label: "pair number", min: 1, max: 20, step: 1, value: 1, digits: 0,
+  readout: (v) => { const d = wanderPair(v), f = (x) => (Math.abs(x) < 0.005 ? 0 : x).toFixed(2).replace("-", "−"); return `pair ${v}: correlation of the levels <b>${f(d.levels)}</b>, of the changes <b>${f(d.changes)}</b>`; },
+  plot: (v) => { const d = wanderPair(v);
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarter", domain: [0, 80]}, y: {label: "value"},
+      marks: [Plot.line(d.rows, {x: "t", y: "y", stroke: "#4c6ef5", strokeWidth: 2.5}),
+              Plot.line(d.rows, {x: "t", y: "m", stroke: "#e8590c", strokeWidth: 2.5})]}); },
+  test: (v) => v === 11,
+  hint: () => "Not above 0.8. Try the next pair, and keep an eye on the second number, too.",
+  ok: "Pair 11: 0.91 for the levels, −0.05 for the changes. Did you notice? The changes were never far from 0, in any pair."})
+```
+<small>Simulated data, 80 quarters.</small>
+
+[Find the pair whose **levels** have a correlation above **0.8**.]{.task}
+::::
+
+:::: {.screen lesson="4" gate="g4-cure"}
+### What helps, and what does not
+
+A classmate finds a correlation of 0.93 between the levels of wages and house prices, 1970 to 2020. Both series grow at a steady pace, with small cycles around it.
+
+[Does each step protect against a false link from the trends?]{.task}
+
+```{ojs}
+sortItems("g4-cure", {
+  cats: ["helps", "does not"],
+  items: [
+    {text: "Use growth rates", cat: "helps", why: "A steady trend becomes a constant.", hint: "What happens to a steady trend when you take changes?"},
+    {text: "Add ten more years of data", cat: "does not", why: "Both keep growing, so the levels look even more alike.", hint: "Will the two series stop growing in the new years?"},
+    {text: "Subtract a trend line from each series", cat: "helps", why: "The growth is steady, so only the cycles are left. For a series that wanders (last screen) a line is not enough: use changes.", hint: "What is left of a series when its trend is gone?"},
+    {text: "Let the VAR contain each variable's own past", cat: "helps", why: "The own past already explains most of the growth. A VAR does this anyway.", hint: "Last year's wages explain this year's wages well. How much is left for house prices to explain?"},
+    {text: "Measure house prices in cents instead of euros", cat: "does not", why: "Units never change a correlation.", hint: "Does the shape of the curve change?"}
+  ],
+  ok: "Slide 13 notes that some works use log levels and others log first differences. The two need not agree, so say what you did, and check that the result survives the other way."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-month"}
+### The calendar trap
+
+Now the second trap. The usual assumption **θ = 0** says: output does not react to the interest rate *within the period*. Take a world where that is true **month by month**. The rate goes up by 1 point and stays there. In that month output does nothing. From the next month on it is **0.9%** lower.
+
+Your data are quarterly: averages of three months. The surprise can come in any month of the quarter:
+
+| in month | rate | avg. | output | avg. |
+|---|---|---|---|---|
+| 1 | 1, 1, 1 | 1 | 0, −0.9, −0.9 | −0.6 |
+| 2 | 0, 1, 1 | 2/3 | 0, 0, −0.9 | ? |
+| 3 | 0, 0, 1 | 1/3 | 0, 0, 0 | 0 |
+
+[First column: the month of the surprise. Rate and output: month by month. Avg. = average of the three months. Illustrative.]{.small}
+
+[What is the missing average of output, in %? With sign.]{.task}
+
+```{ojs}
+numberBox("g4-month", -0.3, 0.004, {
+  hints: [[(x) => Math.abs(x + 0.9) < 0.004, "That is the last month alone. Average over three months."],
+          [(x) => Math.abs(x + 0.45) < 0.004, "Divide by all three months of the quarter, also the ones with 0."],
+          [(x) => Math.abs(x - 0.3) < 0.004, "Output falls: mind the sign."]],
+  hint: "(0 + 0 − 0.9)/3.",
+  explain: "−0.9/3 = <b>−0.3</b>.",
+  ok: "In the quarterly averages output falls in the same quarter as the rate rises. The monthly data say the opposite."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-theta"}
+### θ in quarterly data
+
+How strong is this reaction, per point of the rate? Take the slope: the sum of x × y divided by the sum of x² (x: average rate, y: average output). Every cut mirrors a rise, so all averages are 0.
+
+| surprise in | x | y | x × y | x² |
+|---|---|---|---|---|
+| month 1 | 1 | −0.6 | −0.6 | 1 |
+| month 2 | 2/3 | −0.3 | −0.2 | 0.44 |
+| month 3 | 1/3 | 0 | 0 | 0.11 |
+| sum | | | **−0.8** | **1.56** |
+
+[What is θ in quarterly data? Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g4-theta", -0.51, 0.006, {
+  hints: [[(x) => Math.abs(x + 1.95) < 0.02, "That is upside down: divide −0.8 by 1.56."],
+          [(x) => Math.abs(x - 0.51) < 0.006, "The sum on top is negative."],
+          [(x) => Math.abs(x) < 0.004, "That holds month by month. Compute the slope from the table."]],
+  hint: "−0.8/1.56.",
+  explain: "−0.8/1.56 = <b>−0.51</b>.",
+  ok: "Nobody in this economy behaves differently. Only the clock of the data ticks more slowly, and θ = 0 has become false."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-period"}
+### How long may a period be?
+
+The same economy: output reacts one month late, by −0.9% per point. You choose how many months one period of the data has.
+
+```{ojs}
+sliderGate("g4-period", {label: "months in a period", min: 1, max: 12, step: 1, value: 1, digits: 0,
+  readout: (v) => `periods of ${v} month${v === 1 ? "" : "s"}: true θ = <b>${periodTheta(v, -0.9).slope.toFixed(2).replace("-", "−").replace("−0.00", "0.00")}</b>`,
+  plot: (v) => { const pts = Array.from({length: 12}, (_, j) => [j + 1, periodTheta(j + 1, -0.9).slope]);
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "months in one period", domain: [0.5, 12.5], ticks: [1, 3, 6, 9, 12]}, y: {label: "θ, % per point", domain: [-1, 0.1]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5}),
+              Plot.ruleY([-0.9], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+              Plot.line(pts, {stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot(pts, {fill: "#4c6ef5", r: 3}),
+              Plot.dot([[v, periodTheta(v, -0.9).slope]], {fill: "#e8590c", r: 7})]}); },
+  test: (v) => v === 4,
+  hint: (v) => (v < 4 ? "Less than two thirds. Make the period longer." : "More than two thirds. Make the period shorter."),
+  ok: "With four months, θ = −0.60. The longer the period, the more of the effect falls inside it, and the worse the assumption θ = 0."})
+```
+<small>Dashed: the full effect, −0.9. Computed as on the last screen. Illustrative.</small>
+
+[At which length does exactly **two thirds** of the effect, −0.60, fall inside one period?]{.task}
+::::
+
+:::: {.screen lesson="4" gate="g4-falsezero"}
+### What a false zero does
+
+The quarterly researcher assumes θ = 0 anyway. In her data the surprises of output and the rate have a covariance of **−0.27**. Output's surprises have a variance of **1.15**.
+
+With θ = 0 policy cannot be the reason. So everything is put down to φ, the *bank's reaction to output* (u<sub>y</sub>: the surprises of output):
+
+$$
+\phi = \frac{\text{covariance}}{\text{variance of } u_y}
+$$
+
+In truth, this bank does not react to output at all: φ = 0.
+
+[What φ does she find? Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g4-falsezero", -0.23, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.23) < 0.006, "The covariance is negative."],
+          [(x) => Math.abs(x) < 0.004, "That is the truth. She does not know it: divide the covariance by the variance."],
+          [(x) => Math.abs(x + 4.26) < 0.05, "That is upside down: divide −0.27 by 1.15."]],
+  hint: "−0.27/1.15.",
+  explain: "−0.27/1.15 = <b>−0.23</b>.",
+  ok: "She reads: “the bank cuts its rate when output is high”. A strange habit, and it does not exist. It is the effect of policy, booked in the wrong place."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-quarterly"}
+### Then why not always monthly data?
+
+"The time period cannot be large", says slide 32 [@lagoa2025]. Most studies use quarterly data all the same.
+
+[What is the main reason?]{.task}
+
+```{ojs}
+choice("g4-quarterly", [
+  {label: "GDP is published by quarter, and in real economies output probably needs longer than a month to react", ok: true, msg: "Yes. If firms plan months ahead, little happens inside the quarter. Those who want monthly data must replace GDP, as Sims did with industrial production."},
+  {label: "Quarterly data have more observations", msg: "The other way round: a year has 12 months but only 4 quarters."},
+  {label: "θ = 0 is always true in quarterly data", msg: "The last screens showed an economy where it is false. It depends on how fast output reacts."}
+], {explain: "<b>GDP is published by quarter</b>, and output probably needs longer than a month to react. So quarterly data are a compromise."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-count"}
+### The price of a variable
+
+If the bank looks at something the VAR does not contain, the results go wrong (lesson 3). So why not put in everything? Because every variable costs coefficients. With k variables and p lags, **each equation** has
+
+$$
+1 + k \times p
+$$
+
+of them: a constant, and p lags of each variable.
+
+[A VAR has **5** variables and **4** lags. How many coefficients does each equation have?]{.task}
+
+```{ojs}
+numberBox("g4-count", 21, 0.01, {
+  hints: [[(x) => Math.abs(x - 20) < 0.01, "Almost: add the constant."],
+          [(x) => Math.abs(x - 105) < 0.01, "That is the whole system, 5 × 21. The question is about one equation."],
+          [(x) => Math.abs(x - 10) < 0.01, "Multiply: each of the 5 variables comes with 4 lags."]],
+  hint: "1 + 5 × 4.",
+  explain: "1 + 20 = <b>21</b>.",
+  ok: "With 84 quarters that leaves 84/21 = 4 quarters for each number to be estimated. Not much. With 10 variables it would be 84/41, about 2."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-fewmany"}
+### Too few or too many?
+
+[Sort each symptom: does it come from too **few** variables or from too **many**?]{.task}
+
+```{ojs}
+sortItems("g4-fewmany", {
+  cats: ["too few", "too many"],
+  items: [
+    {text: "Prices seem to rise after a rate rise, because the bank saw something that the VAR does not contain", cat: "too few", why: "That is omitted variable bias, the first story of lesson 3.", hint: "The VAR lacks something. Is it too small or too large?"},
+    {text: "The error bands are so wide that every answer fits", cat: "too many", why: "Too many coefficients for the data.", hint: "What happens when 40 numbers are estimated from 80 quarters?"},
+    {text: "The answer is wrong, and more data do not help", cat: "too few", why: "A bias does not go away with more data.", hint: "Noise shrinks with more data. This does not. So is it noise?"},
+    {text: "The answer is right on average, but jumps around from sample to sample", cat: "too many", why: "That is noise, not bias.", hint: "Right on average means no bias. So nothing important is missing."}
+  ],
+  ok: "Too few: a wrong answer. Too many: a noisy one. To choose, ask what the central bank looks at when it decides."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-instrument"}
+### What does the bank set?
+
+Slide 32 names three candidates for the policy variable: the money supply, **total reserves** (all the reserves that banks hold at the central bank, borrowed or not) and an interest rate.
+
+A central bank holds its interest rate fixed at 3%. This month the commercial banks want more reserves. To keep the rate at 3%, the central bank supplies them.
+
+[A researcher uses total reserves as the policy variable. What does the VAR conclude?]{.task}
+
+```{ojs}
+choice("g4-instrument", [
+  {label: "Policy became easier, although the central bank has not changed its mind about anything", ok: true, msg: "Yes. Reserves moved because of demand. It is the same weakness as with money in lesson 2. That is a reason to use the interest rate."},
+  {label: "Policy did not change", msg: "That is the truth. But this VAR looks only at reserves, and they went up."},
+  {label: "Policy became tighter", msg: "More reserves look like easier policy, not tighter."}
+], {explain: "<b>Policy seems easier.</b> The VAR sees more reserves and cannot know that the banks asked for them."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-still"}
+### A rate that stands still
+
+The interest rate usually works best. But not always. From December 2008 to December 2015 the target of the Fed, the US central bank, stood at 25 **basis points** (1 basis point = 0.01 percentage points, so 0.25%). The Fed used other instruments instead [@walsh2017, ch. 1, p. 22].
+
+The slope of output y on the rate's surprises x is the sum of x × y divided by the sum of x².
+
+[If the rate never moves, what does the slope say?]{.task}
+
+```{ojs}
+choice("g4-still", [
+  {label: "It is 0: policy had no effect", msg: "Be careful: both sums are 0. The result is 0/0, not 0."},
+  {label: "Nothing: it is 0/0", ok: true, msg: "Yes. Without surprises there is nothing to learn from. That does not mean that policy was asleep, only that this VAR cannot see it."},
+  {label: "It is very large, because the Fed did a lot", msg: "What the Fed did with other instruments is not in x."}
+], {explain: "<b>Nothing.</b> Every x is 0, so both sums are 0, and 0/0 has no value."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-pooled"}
+### One economy or two?
+
+Third trap: the effect of policy may change over time. Suppose one point on the rate costs **0.5%** of output in the early years and only **0.2%** in the late years. The early surprises are also larger:
+
+| | x | y | sum of x × y | sum of x² |
+|---|---|---|---|---|
+| early | 3, −3 | −1.5, 1.5 | −9 | 18 |
+| late | 1, −1 | −0.2, 0.2 | −0.4 | 2 |
+| all | | | **−9.4** | **20** |
+
+[Illustrative.]{.small}
+
+[One regression for all the years: what slope does it find? Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g4-pooled", -0.47, 0.004, {
+  hints: [[(x) => Math.abs(x + 0.35) < 0.004, "That is the middle of −0.5 and −0.2. A regression does not take the middle: use the last row."],
+          [(x) => Math.abs(x - 0.47) < 0.004, "Output falls when the rate rises: mind the sign."],
+          [(x) => Math.abs(x + 2.13) < 0.01, "That is upside down: −9.4 divided by 20."]],
+  hint: "−9.4/20.",
+  explain: "−9.4/20 = <b>−0.47</b>.",
+  ok: "True in neither period. Whoever uses −0.47 today expects more than twice the effect that policy now has."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-weight"}
+### The louder years win
+
+The middle of −0.5 and −0.2 would be −0.35. The regression found −0.47, almost the early value. Why? Each period counts in proportion to its sum of x²: **18** for the early years, **2** for the late ones, **20** in all.
+
+[What is the weight of the early years, in %?]{.task}
+
+```{ojs}
+numberBox("g4-weight", 90, 0.1, {
+  hints: [[(x) => Math.abs(x - 50) < 0.1, "Both periods have two quarters, but the surprises differ in size. Use the sums of x²."],
+          [(x) => Math.abs(x - 0.9) < 0.004, "Right share. In % please: times 100."],
+          [(x) => Math.abs(x - 10) < 0.1, "That is the weight of the late years."]],
+  hint: "18/20, in %.",
+  explain: "18/20 = <b>90%</b>.",
+  ok: "Check: 0.9 × (−0.5) + 0.1 × (−0.2) = −0.45 − 0.02 = −0.47. The years with the largest surprises decide."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-changed"}
+### Did it happen?
+
+Boivin, Kiley and Mishkin [-@boivin2010] compare the US before 1980 with 1984–2008. They find a smaller impact of policy on GDP in the later years. Other studies let the effect drift slowly and do not agree. Walsh calls it "an open empirical issue" [@walsh2017, ch. 1, p. 22].
+
+[You have US data for 1960–2008. What is the most sensible thing to do?]{.task}
+
+```{ojs}
+choice("g4-changed", [
+  {label: "Use all the years: more data are always better", msg: "More data make the noise smaller. But if there are two regimes, you estimate a mixture very precisely."},
+  {label: "Test for a break, or estimate the two periods separately and compare", ok: true, msg: "Yes. The price is that each half has fewer quarters, so the error bands are wider."},
+  {label: "Use only the period with the nicer result", msg: "That is the trap of lesson 3 again: then the answer is fixed before the data speak."}
+], {explain: "<b>Test or split.</b> If the two halves agree, you can use them together with a good conscience."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-watch"}
+### Watch: three traps in a VAR
+
+A narrated clip (3:45) about trends, the calendar and change over time.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t17-issues-poster.jpg" src="../../../media/t17-issues.mp4">
+Your browser cannot play this video. Narrated clip (3:45). Illustrative numbers. Transcript, step by step: (1) Puzzle: output in one country and money in another, with nothing in common, have a correlation of 0.97. (2) Each series is a trend plus a small cycle: output = 2t + cycle, money = 3t + cycle. In quarter 4: 8 − 1 = 7 and 12 + 1 = 13. (3) The products of the two cycles are 1, −1, 1, −1, and so on; their sum is 0. The cycles are unrelated. The trends did it: both series are low early and high late. This is a spurious regression. (4) The way out: take the trend away, for example with the change from quarter to quarter (quarter 5: 11 − 7 = 4 and 16 − 13 = 3). The correlation of the changes is 0. (5) Second trap, the calendar. The bank raises its rate by one point. In that month output does nothing; from the next month on it is 0.6% lower. In monthly data θ = 0 is true. (6) Pause and predict: what do quarterly averages show? (7) Surprise in month 1: average rate 1, output −0.4. Month 2: 2/3 and −0.2. Month 3: 1/3 and 0. Products −0.4 − 0.13 + 0 = −0.53, squares 1 + 0.44 + 0.11 = 1.56, so θ = −0.53/1.56 = −0.34. The same economy, but θ is no longer 0. (8) Whoever still assumes θ = 0 must blame the bank: it seems to cut its rate when output is high. The bank never did this. True θ: monthly 0, quarterly −0.34, yearly −0.53. The shorter the period, the safer the zero. (9) Third trap, change over time. Early years: rate 2, −2, 2, −2, each point costs 0.75% of output. Late years: rate 1, −1, 1, −1, each point costs 0.25%. One regression for all: products −12 − 1 = −13, squares 16 + 4 = 20, slope −13/20 = −0.65. (10) True in neither period, and not the middle (−0.5) either: the early surprises were large and hold 16/20 = 80% of the weight. Split the sample, or test for a break. (11) So the two countries looked like twins because both were growing, nothing else. Now you can question a VAR: Are there trends? How long is a period? Is it one economy, or two? Next: a central bank that does everything right, and a VAR that does not notice.
+</video>
+
+In the clip, the early years give x × y = −12 and x² = 16. Four late quarters give −1 and 4. Now suppose there are **eight** late quarters of the same kind. They give **−2** and **8**.
+
+[What slope does one regression for all the quarters find? Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g4-watch", -0.58, 0.006, {
+  hints: [[(x) => Math.abs(x + 0.65) < 0.004, "That is the clip's −13/20. With twice as many late quarters: (−12 − 2)/(16 + 8)."],
+          [(x) => Math.abs(x + 0.5) < 0.004, "That is the middle of −0.75 and −0.25. Add up the sums: (−12 − 2)/(16 + 8)."],
+          [(x) => Math.abs(x - 0.58) < 0.006, "The top is negative."]],
+  hint: "(−12 − 2)/(16 + 8).",
+  explain: "−14/24 = <b>−0.58</b>.",
+  ok: "The early years still hold 16/24 = 67% of the weight, although there are only four of them against eight."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-clinic"}
+### Clinic for sick VARs
+
+You now know the main issues on slide 32. The rest of its list you met earlier: the **lag length** (topic 1.5) and the **ordering** (topic 1.6).
+
+[What is wrong? Name the main issue of each study.]{.task}
+
+```{ojs}
+sortItems("g4-clinic", {
+  cats: ["trend", "period", "variables", "instrument"],
+  items: [
+    {text: "Yearly data, and output is assumed not to react to policy within the period", cat: "period", why: "In a whole year output has time to react.", hint: "How long is the time in which output is supposed to stand still?"},
+    {text: "The levels of GDP and money, 1950–2020, correlated with each other", cat: "trend", why: "Both grow, so they look related in any case.", hint: "What do both series do between 1950 and 2020?"},
+    {text: "Only output and the rate, although the bank watches oil prices closely", cat: "variables", why: "The bank's answer to oil prices looks like a policy shock.", hint: "Is everything the bank looks at in the VAR?"},
+    {text: "Money measures policy, but the bank sets the interest rate and supplies whatever people ask for", cat: "instrument", why: "Then money moves with demand.", hint: "What does this bank decide: money or the rate?"}
+  ],
+  ok: "One check is missing here: change over time, from the last screens. With lag length and ordering, you now have all of slide 32."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-perfect"}
+### Predict: the perfect central bank
+
+Now suppose that every choice in the VAR was right. A central bank answers every piece of news exactly as it should. It **never** surprises anybody. Output never leaves its normal path.
+
+[How important is monetary policy, according to the VAR?]{.task}
+
+```{ojs}
+choice("g4-perfect", [
+  {label: "Very important", msg: "In truth, yes. But a VAR learns only from surprises, and here there are none. It will say: not important."},
+  {label: "Not important at all", ok: true, msg: "Right. A VAR learns from surprises. Without them it sees nothing, and reports nothing. The next screens show it in numbers."},
+  {label: "It depends on the sample", msg: "However long the sample, it contains no surprise. The VAR will say: not important."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-rule"}
+### A bank with a rule
+
+News **z** moves output **y**, and the interest rate **x** works against it:
+
+$$
+y = z - 0.4\,x \qquad\qquad x = c\,z + e
+$$
+
+- **c** is the **rule**: by how many points the bank moves the rate per unit of news.
+- **e** is the policy **shock**, the part of the rate that nobody could foresee. This bank never surprises: **e = 0**.
+
+[The rule is c = 1, and news of z = 3 arrives. Where does output end up, in % from normal?]{.task}
+
+```{ojs}
+numberBox("g4-rule", 1.8, 0.004, {
+  hints: [[(x) => Math.abs(x - 3) < 0.004, "That is output without the bank. The rate goes up by 3: subtract 0.4 × 3."],
+          [(x) => Math.abs(x - 2.6) < 0.004, "The rate goes up by 1 × 3 = 3, not by 1."],
+          [(x) => Math.abs(x - 1.2) < 0.004, "That is what the bank takes away, 0.4 × 3. Subtract it from 3."]],
+  hint: "x = 1 × 3 = 3. Then y = 3 − 0.4 × 3.",
+  explain: "3 − 1.2 = <b>1.8</b>.",
+  ok: "In general y = z − 0.4cz = (1 − 0.4c)z. With c = 1, 60% of the news reaches output."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-rulevar"}
+### Three banks, the same news
+
+With e = 0, output is y = (1 − 0.4c) × z. Four quarters of news, and three rules:
+
+| news z | c = 0 | c = 1 | c = 2 |
+|---|---|---|---|
+| 3 | 3 | 1.8 | 0.6 |
+| −3 | −3 | −1.8 | −0.6 |
+| 1 | 1 | 0.6 | 0.2 |
+| −1 | −1 | −0.6 | −0.2 |
+| average of y² | 5 | 1.8 | ? |
+
+The last row is output's **variance**: how much it moves. For c = 1: (3.24 + 3.24 + 0.36 + 0.36)/4 = 1.8.
+
+[What is the average of y² for c = 2? One decimal.]{.task}
+
+```{ojs}
+numberBox("g4-rulevar", 0.2, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.004, "That is the sum of the squares. Divide by 4."],
+          [(x) => Math.abs(x - 0.4) < 0.004, "Square before you average: 0.36, 0.36, 0.04, 0.04."],
+          [(x) => Math.abs(x) < 0.004, "Squares are never negative, so they do not cancel: 0.36 + 0.36 + 0.04 + 0.04."]],
+  hint: "(0.36 + 0.36 + 0.04 + 0.04)/4.",
+  explain: "0.8/4 = <b>0.2</b>.",
+  ok: "From 5 to 0.2: the third bank removes 96% of output's ups and downs. Its policy matters a great deal."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-varsays"}
+### Now ask the VAR
+
+The same three banks. All of them have e = 0 in every quarter. The variance of output is 5 with c = 0, 1.8 with c = 1, and 0.2 with c = 2.
+
+A VAR reports the **share of policy shocks**: how much of output's variance comes from e.
+
+[What does it report for the three banks?]{.task}
+
+```{ojs}
+choice("g4-varsays", [
+  {label: "0%, 64% and 96%", msg: "That is how much each <i>rule</i> removes. The VAR asks about the shocks e, and they are all 0."},
+  {label: "0%, 0% and 0%", ok: true, msg: "Yes. The bank that does nothing and the bank that does almost everything look the same. Slide 33 warns of exactly this: the model may conclude that policy is unimportant."},
+  {label: "100%, 36% and 4%", msg: "That is how much of the news is left under each rule. None of it comes from the shocks e."}
+], {explain: "<b>0% for all three.</b> No shocks, no share."})
+```
+<small>Slide 33 [@lagoa2025]; Walsh says the same [-@walsh2017, ch. 1, p. 25].</small>
+::::
+
+:::: {.screen lesson="4" gate="g4-share"}
+### With a few surprises
+
+Real banks do surprise sometimes. Give every bank shocks of the same size, so that they add **0.8** to output's variance:
+
+| rule | news | shocks | total | share |
+|---|---|---|---|---|
+| c = 0 | 5 | 0.8 | 5.8 | 14% |
+| c = 1 | 1.8 | 0.8 | 2.6 | 31% |
+| c = 2 | 0.2 | 0.8 | ? | ? |
+
+[News, shocks: what each adds to the variance. Share = shocks divided by total. Illustrative.]{.small}
+
+[What is the share for the best bank, c = 2, in %?]{.task}
+
+```{ojs}
+numberBox("g4-share", 80, 0.1, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.004, "Right share. In % please: times 100."],
+          [(x) => Math.abs(x - 20) < 0.1, "That is the share of the news. The shocks are 0.8 of 1."],
+          [(x) => Math.abs(x - 400) < 1, "Divide by the total, 0.2 + 0.8, not by the news."]],
+  hint: "The total is 0.2 + 0.8 = 1.",
+  explain: "0.8/1 = <b>80%</b>.",
+  ok: "The best rule has the largest share, although the shocks are the same everywhere. When the news no longer reaches output, only the shocks are left."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-ruleslider"}
+### Turn the rule yourself
+
+The same economy: y = z − 0.4x, the news has a variance of 5, and the bank's shocks always add 0.8. You choose the rule.
+
+```{ojs}
+sliderGate("g4-ruleslider", {label: "rule c", min: 0, max: 2.5, step: 0.25, value: 0, digits: 2,
+  readout: (v) => { const d = ruleShare(v, Math.sqrt(5), 5, 0.4); return `variance of output <b>${d.total.toFixed(2)}</b>, share of shocks <b>${d.share.toFixed(0)}%</b>`; },
+  plot: (v) => { const d = ruleShare(v, Math.sqrt(5), 5, 0.4);
+    return Plot.plot({width: 340, height: 220, marginLeft: 45, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: null, domain: ["news", "shocks"]}, y: {label: "part of output's variance", domain: [0, 5.2], grid: true},
+      marks: [Plot.barY([{k: "news", v: d.news}, {k: "shocks", v: d.shock}], {x: "k", y: "v", fill: (q) => q.k === "news" ? "#4c6ef5" : "#e8590c"}),
+              Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.6})]}); },
+  test: (v) => Math.abs(v - 1.5) < 0.001,
+  hint: (v) => (v < 1.5 ? "The news bar is still the taller one. A stronger rule." : "Now the shocks dominate. A weaker rule."),
+  ok: "At c = 1.5 news and shocks add 0.8 each: 50%. The orange bar never moved. The share changed only because the rule did."})
+```
+<small>Illustrative.</small>
+
+[Find the rule at which the share of shocks is exactly **50%**.]{.task}
+::::
+
+:::: {.screen lesson="4" gate="g4-ask"}
+### What may you ask a VAR?
+
+A VAR traces **surprises**. The rule is something else. Sims writes that most changes in the policy instruments are "responses of policy to the state of the economy, not … random disturbances" (quoted in Walsh [-@walsh2017, ch. 1, p. 25]).
+
+[Can a VAR alone answer each question?]{.task}
+
+```{ojs}
+sortItems("g4-ask", {
+  cats: ["yes", "no"],
+  items: [
+    {text: "What happens to output after a surprise rate rise?", cat: "yes", why: "That is the impulse response.", hint: "This is about a surprise. What is a VAR made for?"},
+    {text: "Is the central bank's rule a good one?", cat: "no", why: "A perfect rule and no rule at all looked the same: 0%.", hint: "Think of the three banks without shocks. Did the VAR tell them apart?"},
+    {text: "How much of output's ups and downs comes from policy surprises?", cat: "yes", why: "That is the share of policy shocks.", hint: "This asks about surprises, not about the rule."},
+    {text: "Country B has a larger share of policy shocks. Is its bank worse?", cat: "no", why: "The best of the three banks had the largest share.", hint: "In the table with 14%, 31% and 80%: which bank was best?"}
+  ],
+  ok: "So “the VAR literature shows that monetary policy is unimportant” is a mistake. It shows something about shocks, nothing about rules."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-anticipated"}
+### Where is the anticipated part?
+
+Here is the output equation of a VAR (y: output, x: the rate, t − 1: last quarter):
+
+$$
+y_t = 0.6\,y_{t-1} - 0.4\,x_{t-1} + u_{yt}
+$$
+
+When quarter t begins, everybody already knows last quarter's rate.
+
+[Which part shows the effect of policy that was **known in advance**?]{.task}
+
+```{ojs}
+choice("g4-anticipated", [
+  {label: "0.6: the coefficient on last quarter's output", msg: "That is output's own momentum. Look for the term with the rate."},
+  {label: "−0.4: the coefficient on last quarter's rate", ok: true, msg: "Yes. Slide 33: for the anticipated part, look at the coefficients of the lagged interest rate or money supply."},
+  {label: "u: the surprise in output", msg: "A surprise is by definition not known in advance."}
+], {explain: "<b>−0.4</b>, the coefficient on last quarter's rate."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-readings"}
+### One path, two readings
+
+Take the same equation: y<sub>t</sub> = 0.6 y<sub>t−1</sub> − 0.4 x<sub>t−1</sub>. In quarter 0 the rate surprises with +1 point. In the data it then stays up for a while: 1, 0.5. Output: −0.4 in quarter 1 and −0.44 in quarter 2.
+
+Why is quarter 2 so low? Perhaps the economy digests the surprise slowly (**only surprises matter**). Or perhaps the rate that is *still high* hurts, although everybody saw it coming (**all policy matters**).
+
+The two readings part ways if the bank takes the rate back **at once**: 1, 0. If only surprises matter, quarter 2 is still −0.44.
+
+[And if all policy matters? Use the equation with x = 0 in quarter 1. Two decimals, with sign.]{.task}
+
+```{ojs}
+numberBox("g4-readings", -0.24, 0.004, {
+  hints: [[(x) => Math.abs(x + 0.44) < 0.004, "That includes −0.4 × 0.5 from a rate that stays up. Now the rate is back at 0."],
+          [(x) => Math.abs(x - 0.24) < 0.004, "Output is below normal: mind the sign."],
+          [(x) => Math.abs(x + 0.4) < 0.004, "That is quarter 1. For quarter 2, multiply by 0.6."]],
+  hint: "0.6 × (−0.4) − 0.4 × 0.",
+  explain: "0.6 × (−0.4) = <b>−0.24</b>.",
+  ok: "−0.44 or −0.24: a big difference for policy. But the data show only the path where the rate stays up, and it fits both readings. This is Cochrane's (1998) point."})
+```
+<small>Cochrane [-@cochrane1998], as told by Walsh [-@walsh2017, ch. 1, p. 25].</small>
+::::
+
+:::: {.screen lesson="4" gate="g4-forms"}
+### Behind the VAR: three behaviours
+
+Slide 33 says that a VAR can be seen as the **reduced form** of a model.
+
+- **Structural form:** one equation for each behaviour (how people spend, how firms set prices, what the bank does). Variables of the *same* quarter may stand on the right.
+- **Reduced form:** the same model, solved. On the right stand only the *past* and shocks.
+
+[Structural or reduced? π is inflation, y output, i the interest rate.]{.task}
+
+```{ojs}
+sortItems("g4-forms", {
+  cats: ["structural", "reduced"],
+  items: [
+    {text: "The bank's rule: i<sub>t</sub> = 2 π<sub>t</sub> + 1 y<sub>t</sub> + shock", cat: "structural", why: "A behaviour, with this quarter's inflation and output on the right.", hint: "Are π and y on the right from this quarter or from the last one?"},
+    {text: "A VAR equation: i<sub>t</sub> = a y<sub>t−1</sub> + b π<sub>t−1</sub> + c i<sub>t−1</sub> + surprise (a, b, c: numbers)", cat: "reduced", why: "Only the past on the right.", hint: "Look at the small letters: all t − 1."},
+    {text: "It tells you how the bank decides", cat: "structural", why: "The rule is a behaviour.", hint: "Which form has one equation for each behaviour?"},
+    {text: "It tells you what usually follows what", cat: "reduced", why: "Good for forecasting. The behaviour behind it is hidden.", hint: "Which form explains everything by the past?"}
+  ],
+  ok: "The two equations for i belong to the same model. The next two screens turn the first into the second and find the numbers a and b."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-reduce1"}
+### From the rule to the VAR, step 1
+
+A small model. The first equation is demand (the **IS curve**: a high real rate i − π means less spending). The second is the Phillips curve. The third is the bank's rule.
+
+$$
+\begin{aligned}
+y_t &= 0.5\,y_{t-1} - 0.4\,(i_{t-1} - \pi_{t-1})\\
+&\quad + e_{yt}\\
+\pi_t &= \pi_{t-1} + 0.3\,y_{t-1} + e_{\pi t}\\
+i_t &= 2\,\pi_t + 1\,y_t + e_{it}
+\end{aligned}
+$$
+
+Put the first two equations into the third. How does last quarter's **output** get into today's rate?
+
+- Through inflation: 2 × 0.3
+- Through output: 1 × 0.5
+
+[What is the coefficient on $y_{t-1}$ in the rate's VAR equation? One decimal.]{.task}
+
+```{ojs}
+numberBox("g4-reduce1", 1.1, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.004, "You left out the 2: the bank answers inflation with 2, so 2 × 0.3."],
+          [(x) => Math.abs(x - 0.6) < 0.004, "That is only the way through inflation. Add 1 × 0.5."],
+          [(x) => Math.abs(x - 0.5) < 0.004, "That is only the way through output. Add 2 × 0.3."]],
+  hint: "2 × 0.3 + 1 × 0.5.",
+  explain: "0.6 + 0.5 = <b>1.1</b>.",
+  ok: "That is the number a of the last screen. It mixes the rule (2 and 1) with how firms and buyers behave (0.3 and 0.5)."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-reduce2"}
+### Step 2: a tougher bank
+
+The same model. Last quarter's **inflation** gets into today's rate in two ways:
+
+- Through inflation, which carries over one for one: rule × 1
+- Through output: 1 × 0.4, as higher π lowers the real rate i − π and lifts spending
+
+With the rule 2 the coefficient on $\pi_{t-1}$ (the number b) is 2 × 1 + 1 × 0.4 = **2.4**.
+
+Now the bank gets tougher. It answers inflation with **3** in place of 2.
+
+[What is the new coefficient? One decimal.]{.task}
+
+```{ojs}
+numberBox("g4-reduce2", 3.4, 0.004, {
+  hints: [[(x) => Math.abs(x - 3) < 0.004, "Add the way through output, 1 × 0.4."],
+          [(x) => Math.abs(x - 2.4) < 0.004, "That is the old rule. Replace 2 by 3."],
+          [(x) => Math.abs(x - 3.6) < 0.004, "Only the first part contains the rule for inflation: 3 × 1 + 1 × 0.4."]],
+  hint: "3 × 1 + 1 × 0.4.",
+  explain: "3 + 0.4 = <b>3.4</b>.",
+  ok: "A new rule, a new VAR. Whoever forecasts with the old 2.4 gets the rate wrong. This is the Lucas critique of topic 1.4."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-rows"}
+### Which rows move?
+
+When the rule goes from 2 to 3, the rate's equation changes. The equations for output and inflation contain only the past of the model's own variables, and no number of the rule. They stay the same.
+
+[In which world would the equations for output and inflation change as well?]{.task}
+
+```{ojs}
+choice("g4-rows", [
+  {label: "If people look ahead: whoever expects a tougher bank spends and sets prices differently today", ok: true, msg: "Yes. Then the rule is hidden in every equation. The anticipated part of policy is subject to the Lucas critique, says slide 33."},
+  {label: "If the shocks get larger", msg: "Larger shocks make the surprises larger. The coefficients stay."},
+  {label: "If the sample gets longer", msg: "A longer sample estimates the same numbers more precisely."}
+], {explain: "<b>If people look ahead.</b> Their behaviour today then depends on the rule they expect."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-size"}
+### So is every old VAR useless?
+
+That depends on the size of the damage. Rudebusch [-@rudebusch2005] studied it. The slide sums up: VARs "are not much affected by the Lucas critique given the shifts in historical policy rules" [@lagoa2025, slide 33]. It adds that you should test for structural changes anyway.
+
+[A central bank wants to try a rule that no country has ever had. May it rely on a VAR?]{.task}
+
+```{ojs}
+choice("g4-size", [
+  {label: "Yes: Rudebusch showed that the Lucas critique does not matter", msg: "Read it again: “given the shifts in <i>historical</i> policy rules”. This rule is not among them."},
+  {label: "No: the finding is about changes that did happen, and this one is new", ok: true, msg: "Yes. To compare rules nobody has tried, you need a structural model in which people look ahead."},
+  {label: "No: a VAR is never good for anything", msg: "Too harsh. It is good for the effect of surprises, and for forecasts while the rule stays the same."}
+], {explain: "<b>No.</b> The finding covers the changes of the past. A rule nobody has tried needs a structural model."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-watch2"}
+### Watch: the perfect central bank
+
+A narrated clip (3:34): three banks, a VAR that cannot tell them apart, and where the rule hides.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t17-rules-poster.jpg" src="../../../media/t17-rules.mp4">
+Your browser cannot play this video. Narrated clip (3:34). Illustrative numbers. Transcript, step by step: (1) Puzzle: a perfect central bank answers all news and never surprises. Output is always normal. The VAR says: policy is not important. What went wrong? (2) A small economy: output y = z − 0.5x and the bank x = cz + e. z is news about the economy, x the rate in points, c the rule, e the policy shock. This bank never adds a shock: e = 0. (3) Three banks, the same news 2, −2, 1, −1. With c = 0 output moves like the news. With c = 1 and news 2, the rate goes up by 2 and output is 2 − 0.5 × 2 = 1. With c = 2 the rate goes up by 4 and output is 2 − 0.5 × 4 = 0. (4) Average of y²: (4 + 4 + 1 + 1)/4 = 2.5; (1 + 1 + 1/4 + 1/4)/4 = 0.625, one quarter of 2.5; and 0. That is what policy really does. (5) Pause and predict: what share of output's variance does a VAR put down to policy shocks, for each bank? (6) Nothing, for any of the three: e = 0, so there is nothing to trace. The first two get a share of 0%. The third has no variance left to share out: 0/0. The bank that does nothing and the bank that does everything get the same credit: none. (7) Now give each bank shocks of the same size, which add 0.25: shares 0.25/2.75 = 9%, 0.25/0.875 = 29% and 0.25/0.25 = 100%. The best bank has the largest share, because nothing else is left. A share is not a grade. (8) Where is the rule? Inside the coefficients. The rule is i = 1.5π + 0.5y + e (i the rate, π inflation, y output). A VAR explains the rate by the past only. Replace today's inflation and output by last quarter's numbers: the coefficient on last quarter's inflation is 1.5 + 0.5 × 0.5 = 1.75. (9) A tougher bank answers inflation with 2: the coefficient becomes 2 + 0.25 = 2.25. New rule, new coefficients: the Lucas critique. For past changes of the rule the damage seems small (Rudebusch 2005, slide 33). For a rule nobody has tried, a VAR cannot tell. (10) So the perfect bank looks useless because it never gives the VAR a surprise to learn from. A VAR measures the shocks; it does not grade the rule. Next: models that can compare one rule with another.
+</video>
+
+In the clip the rate takes off 0.5% per point, the news has a variance of 2.5, and the shocks add 0.25. A fourth bank uses **c = 1.5**. One quarter of the news still reaches output (1 − 0.5 × 1.5 = 0.25), so the news adds 0.25² × 2.5 = **0.156** to output's variance.
+
+[What is this bank's share of policy shocks, in %? Whole number.]{.task}
+
+```{ojs}
+numberBox("g4-watch2", 62, 0.7, {
+  hints: [[(x) => Math.abs(x - 0.62) < 0.007, "Right share. In % please: times 100."],
+          [(x) => Math.abs(x - 38) < 0.7, "That is the share of the news. The shocks are 0.25 of the total."],
+          [(x) => Math.abs(x - 160) < 1, "Divide by the total, 0.156 + 0.25, not by the news alone."]],
+  hint: "0.25 divided by (0.156 + 0.25).",
+  explain: "0.25/0.406 = <b>62%</b>.",
+  ok: "It fits between the clip's 29% (c = 1) and 100% (c = 2). The better the rule, the larger the share. A share is not a grade."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4
+
+```{ojs}
+recap(["Trends: two unrelated growing series have a correlation near 1 (0.90 in our four quarters). Use growth rates, or subtract a trend line if the growth is steady.",
+  "Frequency: θ = 0 must hold within one period. Output that reacts after a month gives θ = −0.51 in quarterly data.",
+  "A false zero books the effect of policy as a habit of the bank.",
+  "Variables: too few give a wrong answer, too many a noisy one. Each equation has 1 + k × p coefficients.",
+  "Instrument: the interest rate, as long as it moves. A rate that stands still gives 0/0.",
+  "Change over time: one regression for two periods describes neither. The years with large surprises win. Split or test.",
+  "A VAR sees surprises, not rules. A bank that never surprises gets no credit, however good it is.",
+  "With equal shocks, the better rule has the larger share. A share is not a grade.",
+  "The anticipated part is in the coefficients on the lagged rate, and they depend on the rule (Lucas critique). For past changes the damage seems small (Rudebusch 2005).",
+  "Next: sections 5 to 7 of the note, with the exam questions. Then topic 1.8, structural models and DSGE."])
+```
+::::
+
+:::::::::

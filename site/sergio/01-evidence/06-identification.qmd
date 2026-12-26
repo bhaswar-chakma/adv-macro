@@ -14,12 +14,12 @@ shock. **How do you find the bank's own decisions inside the surprises?** That p
 :::
 
 This page follows the slides on identification [@lagoa2025, slides 21–23 and 25–26] and fills them in from @walsh2017 [ch. 1, §1.3.4, pp. 17–20], with the basics from
-@mankiw2013 [chs. 1 and 18], @chiang2005 [chs. 3 and 4], @verbeek2017 [App. B] and @hansen2022 [ch. 15]. It is being built section by section: sections 1 to 4 are ready.
+@mankiw2013 [chs. 1 and 18], @chiang2005 [chs. 3 and 4], @verbeek2017 [App. B] and @hansen2022 [ch. 15]. Section 6 answers the questions of the 2018 exercise sheet.
 
 **What you'll learn in this part:** the difference between a surprise and a shock; how two shocks mix into the two surprises of a VAR (slide 21); how to undo the mix when you
 know the recipe; when a surprise in the rate *is* the policy shock; what output's true response to policy looks like;
 why the data alone cannot give you the recipe (slide 22); and how one restriction from outside does (slide 23): ordering the variables, choosing between two orders, and
-splitting the forecast errors by shock.
+splitting the forecast errors by shock; and two newer approaches (slides 25–26): restrictions on signs only, and beliefs updated by data (Bayesian VARs).
 
 ::::: {.step}
 ## 1. Predict first
@@ -1447,7 +1447,7 @@ Notice that **shorter periods make both restrictions easier to believe**. Hansen
 
 [From @walsh2017, ch. 1, pp. 19–20.]{.small}
 
-**A check on the result.** Ann's story says that a rate rise *raises* output at once ($\theta = +0.5$). Economic theory expects zero or a fall. There is a simple suspicion: the bank did answer the good news of the quarter, Ann assumed that it did not, and so she counted "good news, and the bank's answer to it" as "a rate rise, and the good output that follows". A strange sign does not prove a restriction wrong, but it is a reason to look at it again. Section 5 (not on the site yet) turns this idea into a method.
+**A check on the result.** Ann's story says that a rate rise *raises* output at once ($\theta = +0.5$). Economic theory expects zero or a fall. There is a simple suspicion: the bank did answer the good news of the quarter, Ann assumed that it did not, and so she counted "good news, and the bank's answer to it" as "a rate rise, and the good output that follows". A strange sign does not prove a restriction wrong, but it is a reason to look at it again. [Section 5](#sign-restrictions) turns this idea into a method.
 
 @fig-which-restriction puts the questions in order.
 
@@ -1658,7 +1658,680 @@ One restriction from outside: Ben's regression, the order of the variables, the 
 - **Variance decomposition:** the share of the forecast errors that comes from each shock. Ben: 0%, 15%, 32%, 42% from policy. The total is data, the split depends on the restriction, and only policy *shocks* are counted.
 :::
 
-*Coming next on this page: section 5, newer approaches: restrictions on signs, and Bayesian VARs. (Not on the site yet.)*
+*Next: what if you do not want to set anything to zero?*
+:::::
+
+::::: {.step}
+## 5. Newer approaches: signs and beliefs {#newer-approaches}
+
+Ann and Ben each set an effect to **exactly zero**. That is a strong thing to say. Slide 25 lists two newer ways to add outside information [@lagoa2025, slide 25]:
+
+| approach | what you add from outside |
+|---|---|
+| sign restrictions | only the **direction** of an effect: "not positive" |
+| Bayesian VAR | a **belief** about a number, with how sure you are |
+
+::: {.mcq answer="3" data-kind="Predict"}
+You are sure of one thing only: a higher rate does **not raise** output at once ($\theta \le 0$). Is that enough to compute the effect of policy, as $\theta = 0$ was for Ben?
+
+- Yes: one restriction closes the gap, whatever it looks like
+- No: it tells us nothing, because it is not an equation
+- It narrows the answer down to a range, but not to one number
+
+::: {.explain}
+$\theta = 0$ picks one point. $\theta \le 0$ only cuts off a part of the possible stories and keeps the rest. You get a range. Section 5.1 does it with our eight quarters.
+:::
+:::
+
+### 5.1 Restrict the sign, not the size {#sign-restrictions}
+
+A **sign restriction** says in which direction a shock may push a variable, and leaves the size open. For our two shocks:
+
+| restriction | in words |
+|---|---|
+| $\theta \le 0$ | a rate rise does not raise output within the quarter |
+| $\phi \ge 0$ | the bank does not cut its rate when output jumps |
+
+The method has four steps, and none needs new mathematics:
+
+1. **Propose** a story that fits the data. [Section 3.8](#all-stories) gave us the recipe: pick any $\phi$, and $\theta = (2 - 4\phi)/(4 - 2\phi)$.
+2. **Check** its signs.
+3. **Keep** it if they are right, throw it away if not.
+4. Repeat many times, and look at **all** the stories you kept.
+
+By hand, with five candidates. The last column is output one quarter after a policy shock of 1, $0.5\,\theta - 0.5 \times 1$:
+
+| $\phi$ | $\theta$ | $\theta \le 0$? | output, next quarter |
+|---|---|---|---|
+| 0 (Ann) | 0.5 | no | ~~−0.25~~ |
+| 0.25 | 0.29 | no | ~~−0.36~~ |
+| 0.5 (Ben) | 0 | yes | −0.5 |
+| 0.75 | −0.4 | yes | −0.7 |
+| 1 (Carla) | −1 | yes | −1 |
+
+[Illustrative economy of section 3. All five fit $\Sigma_u$ exactly.]{.small}
+
+Two stories go, three stay. So among these candidates output falls by **0 to 1** at once, and by **0.5 to 1** one quarter later. That is less precise than Ben's "0, then −0.5". It is also harder to attack.
+
+**Where did $\phi \ge 0$ go?** All five candidates pass it. But look at which ones pass $\theta \le 0$: only those with $\phi \ge 0.5$. The reason is the covariance. In our data the rate and output are surprised in the *same* direction (+2). If policy does not push output up, then the bank's answers must be what makes them move together. One sign restriction has told us something about the other effect.
+
+::: {.numq answer="-0.7" tol="0.004"}
+Check the row $\phi = 0.75$. With $\theta = -0.4$, what is output one quarter after a policy shock of 1? (The VAR: $y_t = 0.5\,y_{t-1} - 0.5\,x_{t-1}$.)
+
+::: {.explain}
+In quarter 0 output is $\theta = -0.4$ and the rate is 1. One quarter later: $0.5 \times (-0.4) - 0.5 \times 1 = -0.2 - 0.5 =$ **−0.7**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.2 The answer is a range {#sign-range}
+
+@fig-signs does the same with 21 candidates, $\phi$ from −1 to 1.5. Tick the restrictions one at a time.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {signStories} from "../../js/helpers.js"
+viewof sgR = Inputs.checkbox(["θ ≤ 0", "φ ≥ 0", "φ ≤ 1"], {label: "Restrictions"})
+sgAll = signStories(sgR.includes("θ ≤ 0"), sgR.includes("φ ≥ 0"), sgR.includes("φ ≤ 1"))
+sgKept = sgAll.filter(d => d.keep)
+sgF = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+sgRange = h => { const v = sgKept.map(d => d.rows[h].y); return `${sgF(Math.min(...v))} to ${sgF(Math.max(...v))}`; }
+```
+
+```{ojs}
+//| echo: false
+html`<p>Stories kept: <strong>${sgKept.length}</strong> of 21<br>
+Output at once: <strong>${sgRange(0)}</strong> · one quarter later: <strong>${sgRange(1)}</strong></p>`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-signs
+//| fig-cap: "Output after a policy shock of 1 point, in %, in 21 stories that all fit the data exactly. Blue: kept by the ticked restrictions. Grey: thrown away. Computed from the illustrative economy, not from data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "quarters since the policy shock, h →", domain: [0, 8]}, y: {label: "↑ output, % from normal", domain: [-4.2, 1.2]},
+  marks: [
+    Plot.line(sgAll.filter(d => !d.keep).flatMap(d => d.rows.slice(0, 9).map(r => ({...r, phi: d.phi}))), {x: "h", y: "y", z: "phi", stroke: "#868e96", strokeOpacity: 0.35, strokeWidth: 1.2}),
+    Plot.line(sgKept.flatMap(d => d.rows.slice(0, 9).map(r => ({...r, phi: d.phi}))), {x: "h", y: "y", z: "phi", stroke: "#4c6ef5", strokeWidth: 2}),
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5})
+  ]
+})
+```
+:::
+
+Things to look for:
+
+- **No box ticked:** output at once runs from −4 to +1, and both ends are only where our list of candidates stops ($\phi = 1.5$ and $\phi = -1$). That is what "not identified" looks like.
+- **$\theta \le 0$ alone** cuts off the top. The bottom stays wide open: with $\phi$ closer to 2, $\theta$ falls without limit.
+- **Add $\phi \le 1$,** "the bank adds at most one point for each % of output shock". This is a bound on a size, not a sign, and it needs its own argument. Now the range is −1 to 0 at once, and −1 to −0.5 one quarter later.
+
+So the honest report of a sign-restricted VAR is a **band**, not a line. The width of the band is not statistical noise: with ten times as many quarters it would be just as wide. It shows how much your restrictions leave open.
+
+::: {.mcq answer="1"}
+Two teams use the same data. Team A reports a narrow band, team B a wide one. Both used sign restrictions. What is the most likely reason?
+
+- Team A imposed more, or stronger, restrictions
+- Team A has more data
+- Team B made a mistake
+
+::: {.explain}
+Same data, so the difference comes from outside: more restrictions throw away more stories. A narrow band is not better by itself. It is only as good as the restrictions that made it narrow.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.3 Do not assume your own answer {#agnostic}
+
+There is a trap in section 5.1. We wanted to know what policy does to output. We *assumed* that it does not raise output. If we now announce "a rate rise does not raise output!", we have only repeated our assumption.
+
+Uhlig [-@uhlig2005] saw the way out: **put the signs on the other variables, and leave output free.** The slides cite his paper [@lagoa2025, slide 25]; its title asks "What are the effects of monetary policy on output?", and he calls the procedure *agnostic*: about output it claims to know nothing.
+
+::: {.callout-note}
+## Basics: nonborrowed reserves
+
+Banks hold **reserves**, partly as deposits at the central bank (topic 1.3, [section 3.1](03-granger.qmd#banks-money)). Some of them they have borrowed from the central bank. The rest are **nonborrowed reserves**: total reserves minus borrowed reserves [@walsh2017, ch. 12, p. 562].
+
+The central bank controls this number closely. When it **sells** government bonds, banks pay with reserves, and nonborrowed reserves fall [@walsh2017, ch. 12, p. 583]. So a tightening goes with *fewer* nonborrowed reserves, not more.
+:::
+
+His restrictions for a contractionary (tightening) policy shock [@walsh2017, ch. 1, p. 19]:
+
+| variable | restriction | why it is plausible |
+|---|---|---|
+| interest rate | does not fall | that is what tightening means |
+| prices | do not rise | less demand |
+| nonborrowed reserves | do not rise | the bank sells bonds |
+| **output** | **none** | it is the question |
+
+[Restrictions from Walsh; the reasons are ours.]{.small}
+
+A small version by hand. Five candidate shocks, each fitting the data, with their effects in the first quarter (invented numbers):
+
+| | rate | prices | reserv. | output |
+|---|---|---|---|---|
+| 1 | +1.0 | −0.2 | −0.5 | −0.4 |
+| 2 | +1.0 | **+0.3** | −0.4 | ~~−0.6~~ |
+| 3 | +0.8 | −0.1 | −0.3 | +0.2 |
+| 4 | +0.9 | −0.3 | **+0.4** | ~~−0.3~~ |
+| 5 | +1.0 | −0.4 | −0.2 | −0.1 |
+
+[reserv. = nonborrowed reserves. Bold: the sign that breaks a restriction. Struck out: that candidate is thrown away.]{.small}
+
+Candidates 1, 3 and 5 stay. For output they say −0.4, +0.2 and −0.1. The range contains zero, so **even the sign of the effect is open**.
+
+That is also what Uhlig found with real data: the contractionary shocks he identified had *ambiguous* effects on output [@walsh2017, ch. 1, p. 19]. This does not show that policy has no effect. It shows that these three signs alone are too weak to settle the matter, and that sharper results in other studies owe something to their sharper assumptions.
+
+::: {.mcq answer="2"}
+A study assumes that a tightening does not raise output and does not raise prices. It concludes: "We find that a tightening does not raise prices." What is wrong?
+
+- Nothing: the result agrees with theory
+- The conclusion was one of the assumptions, so the data had no chance to reject it
+- Sign restrictions may only be used for the interest rate
+
+::: {.explain}
+Every story in which prices rise was thrown away before the authors looked. The result was certain in advance. What such a study *can* report as a finding is the **size**, or the response of a variable that was left free.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.4 From symptom to cause: Bayes' theorem {#bayes}
+
+The second approach on slide 25 is the **Bayesian VAR**. It rests on one formula about probabilities [@lagoa2025, slide 25]:
+
+$$
+\Pr(A|B) = \frac{\Pr(A \cap B)}{\Pr(B)}
+$$ {#eq-bayes}
+
+::: {.callout-note}
+## Basics: conditional probability, by counting
+
+A **probability** is a share: 0.2 means "20 times out of 100". Look at 100 quarters (invented numbers). Call
+
+- $A$: the bank tightened by its own decision;
+- $B$: output fell.
+
+| | output fell ($B$) | did not fall | sum |
+|---|---|---|---|
+| tightened ($A$) | 15 | 5 | **20** |
+| did not | 20 | 60 | **80** |
+| sum | **35** | **65** | **100** |
+
+- $\Pr(A) = 20/100 = 0.20$ and $\Pr(B) = 35/100 = 0.35$.
+- $\Pr(A \cap B) = 15/100 = 0.15$: both happened. $\cap$ is read "and".
+- $\Pr(A|B)$ is the probability of $A$ **given** that we know $B$ happened. The bar is read "given".
+:::
+
+Now a quarter arrives in which output fell. How likely is it that the bank had tightened? Knowing $B$, only the 35 quarters of the first column still count. In 15 of them the bank had tightened:
+
+$$
+\begin{aligned}
+\Pr(A|B) &= \frac{15}{35}\\
+&= \frac{0.15}{0.35} = 0.43
+\end{aligned}
+$$
+
+That is @eq-bayes: "both", as a share of "$B$". Before we saw output the probability was 0.20, now it is 0.43. The news has **updated** our belief:
+
+- $\Pr(A) = 0.20$ is the **prior**: what you believe before you see the data;
+- $\Pr(A|B) = 0.43$ is the **posterior**: what you believe after.
+
+:::::
+
+::::: {.step}
+### Turning the question around {#bayes-turn}
+
+**The form everybody uses.** From the 100 quarters: 20 tightenings, 35 falls in output, 15 quarters with both. @eq-bayes divides "both" by "$B$". The numerator can be counted another way. Of the 20 tightenings, 15 were followed by a fall: $\Pr(B|A) = 15/20 = 0.75$. So "both" is 75% of 20%, $0.75 \times 0.20 = 0.15$. In general $\Pr(A \cap B) = \Pr(B|A)\,\Pr(A)$, and
+
+$$
+\begin{aligned}
+&\Pr(A|B)\\
+&\;= \frac{\Pr(B|A)\,\Pr(A)}{\Pr(B)}
+\end{aligned}
+$$ {#eq-bayes2}
+
+This is **Bayes' theorem**. It turns the question around. On the right stands "how often does the cause produce the symptom?" ($\Pr(B|A)$, which a model can tell). On the left stands "how likely is the cause, now that I see the symptom?", which is what you want to know.
+
+::: {.numq answer="0.6" tol="0.005"}
+In another country the bank tightens in 30 of 100 quarters. Output falls in 24 of those 30, and in 16 of the other 70. Output has just fallen. What is the probability that the bank had tightened?
+
+::: {.explain}
+Output fell in $24 + 16 = 40$ quarters. In 24 of them the bank had tightened: $24/40 =$ **0.6**. (A common slip: $24/30 = 0.8$. That is $\Pr(B|A)$, the share of tightenings followed by a fall, the same question the wrong way round.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.5 A belief about a coefficient {#prior-coefficient}
+
+Now let $A$ be "the coefficient has this value", and $B$ "we see these data". Then Bayes' theorem turns data into beliefs about a coefficient. In words, for every possible value:
+
+$$
+\begin{aligned}
+&\text{posterior}\\
+&\;= \frac{\text{likelihood} \times \text{prior}}{\text{sum of products}}
+\end{aligned}
+$$ {#eq-post}
+
+The **likelihood** is $\Pr(\text{data}\,|\,\text{value})$: how probable the data we saw would be if this value were the true one.
+
+**The slide's example** is a coefficient $\beta$ in $\pi_t = \beta E_t\pi_{t+1} + \theta x_t$ [@lagoa2025, slide 25]: inflation depends on the inflation people expect for next quarter, and on $x_t$. (This is the New Keynesian Phillips curve of Part 2, where $x_t$ is the output gap; its $\theta$ is a slope, *not* our $\theta$.) Theory says that $\beta$ is close to 1. That is a belief one may hold **before** looking at any data.
+
+To begin with, allow only three values (invented numbers):
+
+| $\beta$ | prior | likel. | product | post. |
+|---|---|---|---|---|
+| 0.5 | 0.2 | 0.4 | 0.08 | **0.32** |
+| 0.75 | 0.3 | 0.4 | 0.12 | **0.48** |
+| 1 | 0.5 | 0.1 | 0.05 | **0.20** |
+| sum | 1 | | 0.25 | 1 |
+
+[likel. = likelihood, post. = posterior. Product = prior × likelihood. Posterior = product/0.25.]{.small}
+
+Read it row by row. Before the data, $\beta = 1$ was the favourite (0.5). But data like ours are rare if $\beta = 1$ (likelihood 0.1) and four times as common if it is smaller (0.4). So the belief in 1 shrinks to 0.20. The new favourite is 0.75: the data like it as much as 0.5, and the prior likes it better.
+
+The sum 0.25 is $\Pr(B)$, the probability of seeing these data at all. Dividing by it only makes the posteriors add up to 1. It does not change which value is ahead.
+
+::: {.numq answer="0.72" tol="0.003"}
+What is the **posterior mean** of $\beta$: each value times its posterior probability, added up?
+
+::: {.explain}
+$0.5 \times 0.32 + 0.75 \times 0.48 + 1 \times 0.20 = 0.16 + 0.36 + 0.20 =$ **0.72**. (The prior mean was $0.10 + 0.225 + 0.5 = 0.825$. The data have pulled it down.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.6 Prior and data as two bells {#two-bells}
+
+In truth $\beta$ can be any number, not just one of three. So the belief is a curve. Slide 25 takes a normal distribution as the prior, $\beta \sim N(1;\ 0.5)$: centred on 1, with variance 0.5. (The bell and its two numbers are from topic 1.3, [section 5.2](03-granger.qmd#std-error). The slide does not say whether 0.5 is a variance or a standard deviation; we read it as the variance, the usual meaning of $N(\mu, \sigma^2)$ [@verbeek2017, App. B.6, p. 463]. Slide 26 draws another prior, $N(0, 1)$, for a coefficient $\alpha$.)
+
+Suppose least squares gives the estimate $\hat\beta = 0.6$, and the square of its standard error is 0.5 too (invented). So the prior says "1, give or take", and the data say "0.6, give or take", and both are equally unsure.
+
+::: {.mcq answer="2" data-kind="Predict"}
+Where will the posterior sit?
+
+- At 1: a belief from theory beats an estimate
+- Halfway, at 0.8
+- At 0.6: data beat a belief
+
+::: {.explain}
+Both sources are equally sure, so neither has a reason to win: **0.8**. The next step derives the rule, which also covers sources that are not equally sure.
+:::
+:::
+:::::
+
+::::: {.step}
+### The rule for two bells {#two-bells-rule}
+
+**Give the four numbers names.** Prior mean $m_0 = 1$ and variance $v_0 = 0.5$; estimate $\hat\beta = 0.6$ and variance $v_1 = 0.5$.
+
+**Step 1: the two bells.** The height of a normal curve is a constant times $e$ to a power [@verbeek2017, App. B.6, p. 463]. Leaving out the constants, which do not depend on $\beta$:
+
+$$
+\begin{aligned}
+\text{prior:}\quad & e^{-(\beta - m_0)^2/(2v_0)}\\[2pt]
+\text{likelihood:}\quad & e^{-(\hat\beta - \beta)^2/(2v_1)}
+\end{aligned}
+$$
+
+The likelihood is high for values of $\beta$ near the estimate, and low far away from it.
+
+**Step 2: multiply** (@eq-post). Multiplying powers of $e$ adds the exponents. So the logarithm of the posterior is, up to a constant,
+
+$$
+\ell(\beta) = -\frac{(\beta - m_0)^2}{2v_0} - \frac{(\hat\beta - \beta)^2}{2v_1}
+$$
+
+Both terms are penalties: one for being far from the prior mean, one for being far from the estimate.
+
+**Step 3: find the top.** Set the derivative $\ell'(\beta)$ to zero (the 2 of the square cancels the 2 below):
+
+$$
+\begin{aligned}
+&-\frac{\beta - m_0}{v_0} + \frac{\hat\beta - \beta}{v_1} = 0\\[4pt]
+&-\frac{\beta}{v_0} + \frac{m_0}{v_0} + \frac{\hat\beta}{v_1} - \frac{\beta}{v_1} = 0\\[4pt]
+&\frac{m_0}{v_0} + \frac{\hat\beta}{v_1} = \beta\left(\frac{1}{v_0} + \frac{1}{v_1}\right)
+\end{aligned}
+$$
+
+(The second line splits the two fractions. The third moves everything with $\beta$ to the right.) Divide by the bracket:
+
+$$
+m = \frac{m_0/v_0 + \hat\beta/v_1}{1/v_0 + 1/v_1}
+$$ {#eq-post-mean}
+
+**Step 4: how wide is it?** $\ell$ is a quadratic function of $\beta$, so the posterior is a bell again. For a bell with variance $v$ the exponent is $-(\beta - m)^2/(2v)$. Its first derivative is $-(\beta - m)/v$, its second $-1/v$. Differentiate the first line of step 3 once more: the second derivative of our $\ell$ is $-1/v_0 - 1/v_1$. So
+
+$$
+\frac{1}{v} = \frac{1}{v_0} + \frac{1}{v_1}
+$$ {#eq-post-var}
+
+**In words.** Call $1/\text{variance}$ the **precision**: how sure a source is. Then @eq-post-var says that **precisions add up**, and @eq-post-mean says that the posterior mean is an **average of prior and estimate, weighted by their precisions**.
+
+**With the numbers:**
+
+| source | mean | var. | prec. | product |
+|---|---|---|---|---|
+| prior | 1 | 0.5 | 2 | 2 |
+| data | 0.6 | 0.5 | 2 | 1.2 |
+| both | **0.8** | **0.25** | 4 | 3.2 |
+
+[var. = variance, prec. = precision = 1/variance, product = precision × mean. Both together = the posterior: precision 2 + 2 = 4, mean 3.2/4, variance 1/4.]{.small}
+
+Equally sure, so they meet in the middle: 0.8. And the posterior variance, 0.25, is smaller than either of the two: two sources together know more than one.
+
+::: {.numq answer="0.68" tol="0.003"}
+More data arrive. The estimate is still 0.6, but its variance is now 0.125. What is the posterior mean?
+
+::: {.explain}
+The precision of the data is $1/0.125 = 8$, that of the prior is 2. So $(2 \times 1 + 8 \times 0.6)/(2 + 8) = 6.8/10 =$ **0.68**. The better the data, the closer the posterior sits to the estimate. (A common slip: 0.8 again, which needs equal precisions.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.7 Who wins? {#who-wins}
+
+@fig-posterior shows the three bells. Slide the two variances.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {normalPost} from "../../js/helpers.js"
+viewof poV0 = Inputs.range([0.05, 2], {value: 0.5, step: 0.05, label: "Prior variance v₀"})
+viewof poV1 = Inputs.range([0.05, 2], {value: 0.5, step: 0.05, label: "Data variance v₁"})
+poR = normalPost(1, poV0, 0.6, poV1)
+poPdf = (b, m, v) => Math.exp(-((b - m) ** 2) / (2 * v)) / Math.sqrt(2 * Math.PI * v)
+poPts = d3.range(-1.5, 3.501, 0.025).flatMap(b => [["prior", 1, poV0], ["data", 0.6, poV1], ["posterior", poR.m, poR.v]].map(([k, m, v]) => ({b, k, f: poPdf(b, m, v)})))
+```
+
+```{ojs}
+//| echo: false
+html`<p>Posterior mean <strong>${poR.m.toFixed(2)}</strong>, variance <strong>${poR.v.toFixed(3)}</strong><br>
+Weight on the prior <strong>${(100 * poR.w).toFixed(0)}%</strong>, on the data <strong>${(100 * (1 - poR.w)).toFixed(0)}%</strong></p>`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-posterior
+//| fig-cap: "Beliefs about β: the prior (orange, dashed, centred on 1), what the data say (green, dotted, centred on 0.6) and the posterior (blue). Illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "β →", domain: [-1.5, 3.5]}, y: {label: "↑ density", grid: true},
+  color: {domain: ["prior", "data", "posterior"], range: ["#e8590c", "#2f9e44", "#4c6ef5"], legend: true},
+  marks: [
+    Plot.line(poPts.filter(d => d.k === "prior"), {x: "b", y: "f", stroke: "k", strokeWidth: 2.5, strokeDasharray: "7 4"}),
+    Plot.line(poPts.filter(d => d.k === "data"), {x: "b", y: "f", stroke: "k", strokeWidth: 2.5, strokeDasharray: "2 4"}),
+    Plot.line(poPts.filter(d => d.k === "posterior"), {x: "b", y: "f", stroke: "k", strokeWidth: 3}),
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.6})
+  ]
+})
+```
+:::
+
+| you are … | variance | posterior mean |
+|---|---|---|
+| almost certain beforehand | $v_0$ tiny | stays at the prior, 1 |
+| without any opinion | $v_0$ huge | goes to the estimate, 0.6 |
+| rich in data | $v_1$ tiny | goes to the estimate, 0.6 |
+
+The second row says that least squares is a special case: it is what a Bayesian with no opinion reports. The third says that a prior is not a prison: with enough good data, people who started from different priors end up in the same place. (Section 5.9 shows the important exception.)
+
+::: {.mcq answer="2"}
+Slide the prior variance down to 0.05 and leave the data variance at 0.5. Where is the posterior, and why?
+
+- Near 0.6, because the data always win
+- Near 1, because the prior is ten times as precise as the data
+- At 0.8, because the average of 1 and 0.6 is 0.8
+
+::: {.explain}
+Precisions 20 and 2: the prior gets 91% of the weight, and the mean is 0.96. The plain average 0.8 is right only when the two are equally precise.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.8 What a Bayesian VAR does {#bvar}
+
+A **Bayesian VAR** does this for the coefficients of a VAR: each of them gets a prior distribution, and the data turn it into a posterior distribution [@lagoa2025, slide 25].
+
+**Why bother?** Because a VAR has so many coefficients. In topic 1.5, [section 3.7](05-var.qmd#count), six variables with four lags needed 25 coefficients *per equation*, with 76 quarters to estimate them. Some estimates are then large by pure luck. A prior such as slide 26's $N(0, 1)$ says "I expect this coefficient to be near 0, unless the data insist". See what it does to two estimates of 0.9:
+
+| | var. | prec. | weight | post. |
+|---|---|---|---|---|
+| noisy 0.9 | 1 | 1 | 1/2 | **0.45** |
+| precise 0.9 | 0.01 | 100 | 100/101 | **0.89** |
+
+[var. = variance, prec. = precision, weight = weight on the data, post. = posterior mean. Prior $N(0, 1)$, so its precision is 1 and precision × mean is 0. Posterior mean = 0.9 × weight on the data.]{.small}
+
+The noisy estimate is pulled halfway to zero. The precise one hardly moves. So the prior damps exactly those coefficients that the data know little about. This pull is called **shrinkage**.
+
+**The price** is the same as before: the prior comes from outside the data, and another researcher may choose another one. Two good habits: say which prior you used, and show how the results change with a different one.
+
+::: {.mcq answer="3"}
+Which coefficient of a Bayesian VAR will end up closest to its prior?
+
+- One with a large estimate
+- One with a small standard error
+- One with a large standard error
+
+::: {.explain}
+A large standard error means a large variance, hence a small precision and a small weight on the data. How *large* the estimate is does not matter for the weights.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.9 Where the data cannot help {#prior-identification}
+
+Does a Bayesian VAR solve *our* problem, finding $\phi$ and $\theta$? Try it. Ann, Ben and Carla are three possible values of $B$. You believe most in Ben:
+
+| story | prior | likel. | product | post. |
+|---|---|---|---|---|
+| Ann | 0.2 | 0.1 | 0.02 | **0.2** |
+| Ben | 0.6 | 0.1 | 0.06 | **0.6** |
+| Carla | 0.2 | 0.1 | 0.02 | **0.2** |
+| sum | 1 | | 0.10 | 1 |
+
+[likel. = likelihood, post. = posterior = product/0.10.]{.small}
+
+The likelihood is the **same** for all three, because all three fit the data exactly ([section 3.7](#three-stories)). (0.1 is invented; any other common number gives the same result.) So it cancels, and the posterior *equals* the prior. You learn nothing, today or after a thousand quarters.
+
+That is the exception announced in section 5.7. Data can correct a prior about something they speak about, like the VAR's own coefficients $a_1, a_2, b_1, b_2$. Between stories that fit equally well, the data are silent, and **the prior is the answer**.
+
+This puts all the approaches of this page in one line. Each says something about $B$ from outside, and they differ only in how firmly:
+
+| approach | belief about $\theta$ | result |
+|---|---|---|
+| exclusion ($\theta = 0$) | exactly 0 | one number |
+| sign restriction | any value ≤ 0, none above | a range |
+| prior on $\theta$ | near 0, probably | a distribution |
+
+So slide 25 can list priors among the "identifying approaches": a prior **on $\phi$ or $\theta$** is a soft restriction, "near 0" instead of "exactly 0". A prior on the VAR's coefficients alone can make the forecasts better, but to get from surprises to policy shocks you still need a restriction. Slide 23's warning covers them all: "Any identifying restriction is somehow subjective" [@lagoa2025, slide 23].
+
+::: {.mcq answer="1"}
+Dora believes in Ann with probability 0.7 and in Ben with 0.3. She collects 40 more years of data of the same kind, and both stories still fit exactly. What does she believe now?
+
+- Still 0.7 and 0.3
+- 0.5 and 0.5, because the data treat both alike
+- Closer to the truth, because more data always help
+
+::: {.explain}
+Equal likelihoods multiply both numbers by the same factor, and dividing by the sum brings back **0.7 and 0.3**. "The data treat both alike" is true, and that is exactly why they leave the belief where it was.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 5 in brief {#newer-brief}
+
+@fig-t16-signs-bayes walks through section 5 with the same numbers (without the 21 stories of 5.2, the five candidate shocks of 5.3, the three values of β in 5.5, the derivation of 5.6 and the noisy VAR coefficients of 5.8).
+
+::: {#fig-t16-signs-bayes}
+<video controls playsinline preload="metadata" poster="../../media/t16-signs-bayes-poster.jpg" src="../../media/t16-signs-bayes.mp4">
+Your browser cannot play this video. Narrated clip (4:40), illustrative numbers. Transcript, step by step: (1) Puzzle: Ann sets φ to exactly 0, Ben sets θ to exactly 0. Suppose you only want to say that a higher rate does not raise output at once, θ ≤ 0. That is a direction, not a number. How far does it get you? (2) Propose: five stories that all fit the data exactly, from θ = (2 − 4φ)/(4 − 2φ). φ = 0 (Ann), 0.25, 0.5 (Ben), 0.75, 1 (Carla) go with θ = 0.5, 0.29, 0, −0.4, −1. The VAR from before, y_t = 0.5y_{t−1} − 0.5x_{t−1} and x_t = 0.8x_{t−1}, gives output one quarter after a policy shock of 1 (at once, output is θ and the rate 1): 0.5θ − 0.5 × 1 = −0.25, −0.36, −0.5, −0.7, −1. (3) Check the sign: 0.5 and 0.29 are positive, so these two stories go. 0, −0.4 and −1 stay. That is a sign restriction: keep what goes in the right direction. (4) The same VAR carries each story forward. What is left is a range: at once −1 to 0, one quarter later −1 to −0.5. More data do not make the band narrower, because all three stories fit exactly. (5) Can you announce "a higher rate does not raise output"? No, you assumed it: every story with θ above 0 was thrown away, so the data had no chance to disagree. (6) Uhlig (2005) put the signs on the other variables. After a tightening the interest rate does not fall, prices do not rise, and nonborrowed reserves (reserves that banks have not borrowed from the central bank) do not rise. Output is left free, because it is the question. His result: the effect on output was ambiguous. (7) The second idea of slide 25: start from a belief. In 20 of 100 quarters the bank tightened by its own decision. Call that A: Pr(A) = 0.20. That is the prior. (8) Output fell (call that B) in 35 quarters, and only these still count. In 15 of them the bank had tightened: the probability of A given B is Pr(A|B) = 15/35 = 0.43 (the bar means "given"). The general rule is Bayes' theorem, Pr(A|B) = Pr(A ∩ B)/Pr(B): the probability of A and B together (∩ means "and"), divided by the probability of B. The new belief is the posterior: 0.20 → 0.43. (9) The same for a coefficient, β, the weight on expected inflation: the prior is a bell N(1; 0.5), the data say 0.6 with variance 0.5. (10) Pause and predict: both are equally sure. Where will the posterior sit? (11) In the middle, at 0.8. Precision = 1/variance: 2 for the prior, 2 for the data. Posterior mean = (2 × 1 + 2 × 0.6)/4 = 3.2/4 = 0.8. The precisions add up to 4, so the variance is 1/4: the new bell is narrower than both. (12) Better data: the same estimate with variance 1/8, so precision 8. Posterior mean = (2 × 1 + 8 × 0.6)/10 = 0.68, much closer to the data. With enough data the prior hardly matters. (13) One exception: Ann, Ben and Carla fit equally well. Priors 0.2, 0.6, 0.2 give posteriors 0.2, 0.6, 0.2: your belief stays where it was. So every VAR needs something from outside: a zero (θ = 0, one number), a sign (θ ≤ 0, a range) or a belief (θ ≈ 0, a bell). Now you can say how much each of them claims, and what it buys. Next: what do VARs find about monetary policy?
+</video>
+
+Only signs, only beliefs: keep the stories with the right sign, update a belief with Bayes' theorem, and see where the data are silent (4:40, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **Sign restrictions** (slide 25): keep every story whose effects go in the right direction. The answer is a **range**, and its width does not shrink with more data.
+- **Do not restrict what you want to find out.** Uhlig (2005) put signs on the rate, prices and nonborrowed reserves and left output free. The effect on output was ambiguous.
+- **Bayes' theorem:** $\Pr(A|B) = \Pr(A \cap B)/\Pr(B)$. Posterior = likelihood × prior, divided by the sum of these products.
+- **Two bells:** the posterior mean is the average of prior mean and estimate, weighted by their precisions (1/variance), and precisions add up. $N(1;\ 0.5)$ and an estimate of 0.6 with variance 0.5 give $N(0.8;\ 0.25)$.
+- **A Bayesian VAR** pulls noisy coefficients towards the prior and leaves precise ones alone.
+- **Between stories that fit equally well the posterior is the prior.** Data cannot replace an identifying assumption.
+:::
+:::::
+
+::::: {.step}
+## 6. Exam link: structural shocks and restrictions {#exam}
+
+::: {.examlink}
+**Exercises 2018, topic 1.** The sheet gives the VAR of slide 19, the mix $\mathbf u = B\mathbf e$ of slide 21 and $\Sigma_u = B\Sigma_eB'$, and asks:
+
+1. "Explain the difference between structural shocks and $u_{it}$."
+2. "Explain why we need restrictions on $B$ to identify the structural shocks. Give an example of a restriction."
+
+The two questions after these are on the liquidity and Fisher effects (topic 1.2, [section 6.3](02-money-output.qmd#liquidity)) and on the main issues in estimating a VAR (topic 1.7, [section 7](07-var-evidence.qmd#exam)). (The 2018 exam itself has no VAR question.)
+:::
+
+Write your own answers first. Then open the solutions.
+
+::: {.callout-tip collapse="true"}
+## Solution to question 1 (open after answering)
+
+1. **$u_{it}$ is a forecast error.** It is the part of variable $i$ in quarter $t$ that the past of all the variables did not predict. We can compute it: it is the residual of a VAR equation.
+2. **A structural shock $e$ is a cause.** $e_{yt}$ is an output shock, $e_{xt}$ a monetary policy shock: "the shock with economic meaning" [@lagoa2025, slide 21]. We do not observe it.
+3. **How they are related.** Each $u$ mixes both shocks:
+
+$$
+\begin{aligned}
+u_{yt} &= e_{yt} + \theta e_{xt}\\
+u_{xt} &= \phi e_{yt} + e_{xt}
+\end{aligned}
+$$
+
+   $\theta$ is what policy does to output in the same quarter, $\phi$ the bank's answer to output in the same quarter.
+
+4. **Correlated or not.** The $e$'s are uncorrelated with each other; the $u$'s are correlated as soon as $\theta$ or $\phi$ is not zero.
+5. **Why it matters.** The effect of monetary policy is the effect of $e_{xt}$. The rate's residual $u_{xt}$ is the policy shock only if $\phi = 0$. Otherwise it contains the bank's usual answer to output.
+
+*For full credit, add an example:* output jumps by 2, and the bank answers with $\phi = 0.5$. Then $u_x = 1$ although $e_x = 0$: a surprise without a policy shock.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to question 2 (open after answering)
+
+1. **Why the variances?** The errors have mean zero, so their averages say nothing about $\phi$ and $\theta$. The information is in the variances and the covariance (slide 22).
+2. **Write out $\Sigma_u = B\Sigma_eB'$:**
+
+$$
+\begin{aligned}
+V\{u_y\} &= V\{e_y\} + \theta^2 V\{e_x\}\\
+V\{u_x\} &= \phi^2 V\{e_y\} + V\{e_x\}\\
+\text{cov}\{u_y, u_x\} &= \phi V\{e_y\} + \theta V\{e_x\}
+\end{aligned}
+$$
+
+3. **Count.** Three numbers from the data on the left. Four unknowns on the right: $\phi$, $\theta$, $V\{e_y\}$, $V\{e_x\}$. Many combinations fit exactly, so the shocks are **not identified**. More data do not help.
+4. **One restriction closes the gap.** Example: $\theta = 0$, output does not respond to policy in $t$, only in $t+1$. Then
+
+$$
+\begin{aligned}
+V\{e_y\} &= V\{u_y\}\\
+\phi &= \frac{\text{cov}\{u_y, u_x\}}{V\{u_y\}}\\
+e_{xt} &= u_{xt} - \phi u_{yt}
+\end{aligned}
+$$
+
+5. **Defend it.** Firms plan ahead, so policy takes about six months to reach output [@mankiw2013, ch. 18, p. 523]. With quarterly or monthly data $\theta = 0$ is arguable. The other example is $\phi = 0$, the bank does not respond to output in $t$, only in $t+1$.
+
+*For full credit, add:* the restriction comes from economic theory, not from the data, and is "somehow subjective" (slide 23). So report another one as well, for example the other order, or only signs.
+
+*Trap:* the sheet says that $\Sigma_u$ "is a diagonal matrix". It is $\Sigma_e$ that is diagonal: the $e$'s are uncorrelated, the $u$'s are not ([section 3.3](#sigma-e)). If $\Sigma_u$ were diagonal, its covariance would be 0 and there would be little left to identify.
+:::
+
+**Practice (exam-style, written for this page).** A VAR for another country gives $V\{u_y\} = 10$, $V\{u_x\} = 4$ and a covariance of **−2**.
+
+(a) Find $\phi$ and $V\{e_x\}$ under $\theta = 0$.
+(b) Find $\theta$ and $V\{e_y\}$ under $\phi = 0$.
+(c) Which of the two answers has signs that you would expect?
+(d) Use only the sign restriction $\phi \ge 0$. What can you say about $\theta$?
+
+::: {.numq answer="3.6" tol="0.005"}
+Check yourself on (a): $V\{e_x\}$ under $\theta = 0$.
+
+::: {.explain}
+$\phi = -2/10 = -0.2$, and $V\{e_x\} = 4 - (-2)^2/10 = 4 - 0.4 =$ **3.6**. (A common slip: 4.4, from adding instead of subtracting. The square is positive whatever the sign of the covariance.)
+:::
+:::
+
+::: {.numq answer="-0.5" tol="0.003"}
+Check yourself on (b): $\theta$ under $\phi = 0$.
+
+::: {.explain}
+$\theta = \text{cov}/V\{u_x\} = -2/4 =$ **−0.5**. (−0.2 is the answer to (a): it divides by output's variance.)
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to (a)–(d) (open after answering)
+
+**(a)** With $\theta = 0$: $V\{e_y\} = V\{u_y\} = 10$, so $\phi = -2/10 = -0.2$ and
+
+$$
+\begin{aligned}
+V\{e_x\} &= V\{u_x\} - \phi^2 V\{e_y\}\\
+&= 4 - 0.04 \times 10 = 3.6
+\end{aligned}
+$$
+
+**(b)** With $\phi = 0$: $V\{e_x\} = V\{u_x\} = 4$, so $\theta = -2/4 = -0.5$ and
+
+$$
+\begin{aligned}
+V\{e_y\} &= V\{u_y\} - \theta^2 V\{e_x\}\\
+&= 10 - 0.25 \times 4 = 9
+\end{aligned}
+$$
+
+**(c)** We expect $\theta \le 0$ and $\phi \ge 0$. In (b) $\theta = -0.5$ and $\phi = 0$: both fine. In (a) $\phi = -0.2$: the bank would *cut* its rate when output jumps, which is strange for a bank that leans against booms. Here the signs speak for (b). (In the economy of sections 3 and 4, with a positive covariance, they spoke for Ben.)
+
+**(d)** All the stories that fit are, from [section 3.8](#all-stories),
+
+$$
+\theta = \frac{-2 - 10\phi}{4 + 2\phi}
+$$
+
+At $\phi = 0$ this is $-0.5$. A larger $\phi$ makes the numerator more negative: at $\phi = 0.5$ it is $-7/5 = -1.4$, at $\phi = 1$ it is $-12/6 = -2$. So $\phi \ge 0$ alone gives $\theta \le -0.5$: a policy shock of 1 point lowers output by **at least half a percent at once**. Nobody assumed anything about output, so this *is* a finding. The answer is still a range, not a number.
+
+*Is $\theta$ always falling in $\phi$?* The derivative (quotient rule) has the numerator $-10(4 + 2\phi) - 2(-2 - 10\phi) = -40 - 20\phi + 4 + 20\phi = -36$, negative for every $\phi$. Yes.
+:::
+:::::
+
+::::: {.step}
+## Topic 1.6 in one view {#one-view}
+
+::: {.takeaways}
+- **Surprise and shock** (slide 21): the VAR's errors $u$ are forecast errors; the structural shocks $e$ are causes. $u_{yt} = e_{yt} + \theta e_{xt}$, $\;u_{xt} = \phi e_{yt} + e_{xt}$.
+- **The rate's surprise is the policy shock only if $\phi = 0$.**
+- **Not identified** (slide 22): $\Sigma_u = B\Sigma_eB'$ gives three equations for four unknowns. Many stories fit exactly, with opposite advice. More data do not help.
+- **One restriction** (slide 23): $\theta = 0$ (output waits; $\phi = \text{cov}/V\{u_y\}$) or $\phi = 0$ (the bank waits; $\theta = \text{cov}/V\{u_x\}$). In software: the order of the variables. Defend it with an argument about time.
+- **Variance decomposition** (slide 21): whose shocks cause the forecast errors. It depends on the restriction and counts policy *shocks* only.
+- **Signs** (slide 25): restrict directions only, and leave the variable of interest free. The result is a range.
+- **Bayes** (slide 25): posterior = prior updated by the data, weighted by precision. Good for VARs with many coefficients. Where the data are silent, the prior is the answer.
+:::
+
+*Sources for section 6:* the 2018 exercise sheet, topic 1 (course material, not a book); @lagoa2025 [slides 21–23 and 25]; @mankiw2013 [ch. 18, p. 523].
+
+*Next: [topic 1.7](07-var-evidence.qmd), what VARs find about monetary policy, and their puzzles.*
 
 ## References
 

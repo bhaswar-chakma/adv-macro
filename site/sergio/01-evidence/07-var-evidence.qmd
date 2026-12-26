@@ -1,0 +1,2398 @@
+---
+title: "1.7 What VARs find, and their puzzles"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 1.7 →](lecture/07-var-evidence.qmd) · [Lab 1.7 →](lab/07-var-evidence.qmd)
+:::
+
+::: {.hook}
+A central bank surprises everybody and raises its interest rate by two thirds of a point. You run a shop. **When will you feel it in your sales, and when will you see it in your prices?** Next month? Next year? In three years?
+Topics 1.5 and 1.6 built the tool that can answer this. Now we use it on real data. The answer has a famous shape, and two famous puzzles.
+:::
+
+This page follows the slides on the results of VARs [@lagoa2025, slides 27–33] and fills them in from @walsh2017 [ch. 1, §1.3.4, pp. 20–25], with
+the statistics from @verbeek2017 [ch. 2, 3 and 9] and @hansen2022 [ch. 12, 15 and 16] and the money market and firms' costs from @mankiw2013 [ch. 10, 11 and 17].
+
+**What you'll learn in this part:** how to read the four charts of slide 31; how fast and how strongly output and prices react to a policy shock; what the dashed lines around an impulse response mean, and how to compute them; which
+results hold in other countries; how much of the ups and downs of output policy shocks explain; why a jump in *money* is such a poor sign of what the central bank did; why prices seem to *rise* after a rate rise;
+what else can go wrong when you estimate a VAR; and why a perfect central bank would look useless in one.
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="2" data-kind="Predict"}
+The central bank surprises with a higher interest rate. What do VARs on US data find?
+
+- Output and prices both fall within a quarter or two
+- Output falls first and is lowest after more than a year; prices hardly move until then
+- Prices fall first, and output follows once firms notice
+
+::: {.explain}
+Output is lowest about **five quarters** after the shock, and the price level only starts to fall at about that time. Section 2 reads both numbers off slide 31.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. What VARs find {#findings}
+
+### 2.1 The experiment on slide 31 {#experiment}
+
+Slide 31 shows the result of one well-known study, by Christiano, Eichenbaum and Evans [-@christiano1999]. Everything in it is a tool you have already built:
+
+| piece | in this study | where you met it |
+|---|---|---|
+| data | US, quarterly | |
+| policy variable $x$ | the federal funds rate | [1.5, §2.1](05-var.qmd#why-two) |
+| other variables shown | GDP, GDP deflator, M2 | [1.1](01-money-inflation.qmd) |
+| restriction | $\theta = 0$ | [1.6, §4.1](06-identification.qmd#two-restrictions) |
+| result | impulse responses | [1.5, §4](05-var.qmd#irf) |
+
+[GDP deflator: a price index for everything produced at home. M2: cash, deposits and similar assets. The slide shows these variables; it does not say whether the study's VAR holds more.]{.small}
+
+**The restriction in words.** The slide says: "Output does not react to money and interest rate in *t*" [@lagoa2025, slide 31]. That is $\theta = 0$, Ben's choice in topic 1.6: a policy shock needs at least one quarter to reach output. The
+slide's sentence is about output only. But its chart holds prices back in the same way: the deflator, too, starts at exactly 0.
+
+**The experiment in words.** Take the shock to the interest rate, the part of the rate's surprise that is *not* the bank's answer to the economy. Let it happen once, in quarter 0. Follow four variables for 15 quarters, almost four years.
+
+::: {.callout-warning}
+## Two zeros that nobody found
+
+On slide 31 GDP and the deflator are at 0 in quarter 0, and their dashed lines (section 2.4) meet there too. That is **not a result**. It is the restriction. What you put in cannot come out as a finding (topic 1.6, [section 5.3](06-identification.qmd#agnostic)).
+Everything from quarter 1 on is estimated.
+:::
+
+::: {.mcq answer="3"}
+Which statement about slide 31 is a *finding*?
+
+- GDP does not move in the quarter of the shock
+- The deflator does not move in the quarter of the shock
+- GDP is below its normal path one year after the shock
+
+::: {.explain}
+The first two are imposed ($\theta = 0$, and the same for prices). The third could have come out differently, so it is a **finding**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 Four charts, one story {#four-charts}
+
+Here is what the solid lines of slide 31 say. We read the numbers off the slide by eye, so they are good to about ±0.02:
+
+| $h$ | rate | GDP | prices | M2 |
+|---|---|---|---|---|
+| 0 | **0.66** | 0 | 0 | −0.24 |
+| 1 | 0.65 | −0.05 | 0.02 | −0.46 |
+| 2 | 0.21 | −0.24 | 0.02 | −0.57 |
+| 3 | 0.09 | −0.32 | 0.03 | −0.59 |
+| 5 | 0.03 | **−0.37** | 0.01 | −0.61 |
+| 8 | −0.12 | −0.29 | −0.10 | −0.57 |
+| 12 | −0.06 | −0.15 | −0.28 | −0.59 |
+| 15 | −0.03 | −0.09 | **−0.40** | −0.67 |
+
+[$h$ = quarters since the shock. All numbers are differences from the path without the shock. Rate: percentage points. GDP, prices (GDP deflator), M2: %. The slide prints no units; these are the usual ones for such charts. Read off slide 31.]{.small}
+
+Go through it column by column.
+
+1. **The rate jumps, and does not stay up.** It is two thirds of a point higher for two quarters. After three quarters almost all of it has gone.
+2. **GDP falls slowly, and in a hump.** Almost nothing in quarter 1, the low of −0.37% in **quarter 5**, then a slow return. In quarter 15 it is still 0.09% short.
+3. **Prices wait.** For five quarters the price level does not fall at all. It is even a touch *higher* (keep that in mind for section 4). Then it slides, and it is still sliding when the chart ends.
+4. **Money falls at once**, and stays about 0.6% lower. A higher rate goes with less money (keep that in mind for section 3).
+
+**The rate is back before output is at its worst.** In quarter 5 the rate is 0.03 above normal, practically nothing, and just then GDP is at its low. This is the momentum of topic 1.5 ([section 4.3](05-var.qmd#hump)): old drag is still working its way through.
+
+:::::
+
+::::: {.step}
+### Per point {#per-point}
+
+The shock on slide 31 is 0.66 points, not 1. A VAR's responses scale with the shock ([1.5, section 4.4](05-var.qmd#read-irf)), so divide by its size. GDP's low for a surprise of **1 point**, in %, is
+
+$$
+\frac{-0.37}{0.66} = -0.56
+$$ {#eq-per-point}
+
+- The top is GDP's response in quarter 5, in %.
+- The bottom is the size of the shock, in points.
+- The minus sign: a higher rate, a lower GDP.
+
+A surprise of one full point costs a bit more than half a percent of GDP at the worst moment. Always check the size of the shock before you compare two studies.
+
+Explore all sixteen quarters in @fig-slide31. (The shaded band is the subject of section 2.4.)
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {slide31, bandSim} from "../../js/helpers.js"
+viewof s31v = Inputs.radio(new Map([["rate", "rate"], ["GDP", "gdp"], ["prices", "prices"], ["M2", "m2"]]), {value: "gdp", label: "Variable"})
+viewof s31q = Inputs.range([0, 15], {value: 0, step: 1, label: "Quarter"})
+s31f = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`${slide31[s31v].name}, quarter ${s31q}: **${s31f(slide31[s31v].est[s31q])}**${slide31[s31v].unit} (dashed lines: ${s31f(slide31[s31v].lo[s31q])} to ${s31f(slide31[s31v].hi[s31q])})`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-slide31
+//| fig-cap: "Responses to a policy shock of 0.66 points in the US: the estimate (solid) and its error band (shaded, between the slide's dashed lines). Redrawn from slide 31 (Christiano, Eichenbaum and Evans 1999); values read off by eye, to about ±0.02."
+{
+  const d = slide31[s31v], R = d.est.map((v, h) => ({h, v, lo: d.lo[h], hi: d.hi[h]})), c = s31v === "rate" ? "#e8590c" : s31v === "gdp" ? "#4c6ef5" : s31v === "prices" ? "#2f9e44" : "#9c36b5";
+  return Plot.plot({
+    width: Math.max(300, Math.min(600, width)), height: 270, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+    x: {label: "quarters since the shock →", domain: [0, 15], ticks: [0, 3, 6, 9, 12, 15]}, y: {label: s31v === "rate" ? "↑ points" : "↑ %", domain: s31v === "rate" ? [-0.4, 0.8] : s31v === "m2" ? [-0.9, 0.2] : [-0.6, 0.2]},
+    marks: [
+      Plot.areaY(R, {x: "h", y1: "lo", y2: "hi", fill: c, fillOpacity: 0.15}),
+      Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5}),
+      Plot.line(R, {x: "h", y: "lo", stroke: c, strokeDasharray: "6 4"}),
+      Plot.line(R, {x: "h", y: "hi", stroke: c, strokeDasharray: "6 4"}),
+      Plot.line(R, {x: "h", y: "v", stroke: c, strokeWidth: 2.5}),
+      Plot.ruleX([R[s31q]], {x: "h", y1: "lo", y2: "hi", stroke: "var(--lab-ink)", strokeWidth: 2}),
+      Plot.dot([R[s31q]], {x: "h", y: "v", fill: c, r: 5})
+    ]
+  });
+}
+```
+:::
+
+::: {.numq answer="0.14" tol="0.006"}
+Use @eq-per-point: what does a surprise **cut** of 0.25 points do to GDP in quarter 5, in %? (Two decimals.)
+
+::: {.explain}
+$-0.25 \times (-0.56) =$ **0.14**: GDP is about 0.14% higher than it would have been. (A common slip: $-0.25 \times (-0.37) = 0.09$. But −0.37 belongs to a shock of 0.66, not of 1.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 A price level that falls is not deflation {#level-inflation}
+
+The deflator's response ends at −0.40%. Did the shock cause deflation? Not necessarily.
+
+::: {.callout-note}
+## Basics: the price level and inflation, once more
+
+The **price level** $P$ is a price index. **Inflation** is its growth rate, the change of $\ln P$ from one period to the next (topic 1.1). So if a chart shows how far the *price level* is from its normal path, then
+the **slope** of that chart shows how far *inflation* is from normal.
+
+| year | normal path | with shock | gap |
+|---|---|---|---|
+| 0 | 100.0 | 100.0 | 0 |
+| 1 | 102.0 | 102.0 | 0 |
+| 2 | 104.0 | 103.8 | −0.2 |
+| 3 | 106.1 | 105.7 | −0.4 |
+
+[Normal: inflation of 2% a year. With the shock: 2% in year 1, then 1.8%. Gap: with shock minus normal, in % of normal, rounded. Illustrative.]{.small}
+
+Prices rise in every year, in both columns. The gap grows although nobody lives through falling prices: inflation is 1.8% in place of 2%.
+:::
+
+Do the same with slide 31. Between quarter 5 and quarter 15, that is in 10 quarters or 2.5 years, the gap in the price level goes from 0.01 to −0.40:
+
+$$
+\begin{aligned}
+\text{change} &= -0.40 - 0.01 = -0.41\\
+\text{per year} &= \frac{-0.41}{2.5} = -0.16
+\end{aligned}
+$$
+
+So after the first five quarters inflation is about **0.16 points a year lower** than it would have been. That is what the falling line means.
+
+::: {.numq answer="-0.17" tol="0.006"}
+Between quarter 7 and quarter 15 the deflator's response goes from −0.06 to −0.40. By how many points a year is inflation different from normal in that stretch? (Two decimals, with sign.)
+
+::: {.explain}
+Change: $-0.40 - (-0.06) = -0.34$. Time: 8 quarters = 2 years. $-0.34/2 =$ **−0.17** points a year. (A common slip: $-0.34/8 = -0.04$, which is the change per *quarter*.)
+:::
+:::
+
+**Why do prices wait?** You know the reason from topic 1.2 ([section 2.3](02-money-output.qmd#sticky)): many prices are set in advance and stay where they are for a while. When demand falls, firms first sell less, so *output* moves. Only as they come to
+reset their prices does the *price level* follow. The general summary of the lecture says the same: the effect on output is hump-shaped, its peak comes with "some lag", "up to three years", and "The impact on prices takes even longer" [@lagoa2025, slide 43].
+
+::: {.mcq answer="1"}
+A newspaper writes one year after a surprise rate rise: "Growth has suffered and inflation has not moved. The policy has failed." What does slide 31 say?
+
+- One year is too early to judge: output reacts first, and the price level hardly moves for about five quarters
+- The newspaper is right: if prices have not reacted after a year, they never will
+- The newspaper is wrong: output cannot have reacted yet
+
+::: {.explain}
+After four quarters GDP is near its low (−0.35) and the deflator is at +0.03. That is just what **normally** happens on the way. Three years after the shock, prices are 0.28% lower.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 How sure are we? The error band {#error-bands}
+
+Slide 31 has a solid line and two dashed ones. The solid line is the estimate. Why does it need company?
+
+**Another history, another line.** The VAR's coefficients are estimated from one history of the US. With other surprises, history would have been different, and so would the estimates (topic 1.3, [section 5.2](03-granger.qmd#std-error)). The impulse
+response is computed from the coefficients, so it inherits their uncertainty. In Hansen's terms, the estimated impulse response is random because the estimated coefficients are [@hansen2022, ch. 15, p. 524].
+
+**See it happen.** Take our own economy from topic 1.5, where we *know* the truth: $y_t = 0.5y_{t-1} - 0.5x_{t-1} + u_{yt}$, $x_t = 0.8x_{t-1} + u_{xt}$. Let the computer write 200 different histories of it. In each, a researcher estimates a VAR and draws the impulse response. @fig-bands shows
+40 of these lines in grey, the truth in blue, and the band that holds the middle 95% of all 200 in each quarter.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof bnT = Inputs.range([40, 240], {value: 80, step: 20, label: "Quarters of data, T"})
+bnS = bandSim(7, bnT)
+bnF = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`With ${bnT} quarters (${bnT / 4} years), quarter 2: truth −0.65, band **${bnF(bnS.rows[2].lo)}** to **${bnF(bnS.rows[2].hi)}**. The band stays below zero up to quarter **${bnS.last}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-bands
+//| fig-cap: "Response of output to a 1-point surprise in the rate: 40 estimates from 40 simulated histories (grey), the truth (blue), and the band with the middle 95% of 200 estimates (dashed). Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "quarters since the surprise →", domain: [0, 16], ticks: [0, 4, 8, 12, 16]}, y: {label: "↑ output, % from normal", domain: [-1.2, 0.4], clip: true},
+  marks: [
+    Plot.line(bnS.paths.slice(0, 40).flatMap((p, i) => p.map((v, h) => ({i, h, v}))), {x: "h", y: "v", z: "i", stroke: "#868e96", strokeOpacity: 0.35, strokeWidth: 1, clip: true}),
+    Plot.areaY(bnS.rows, {x: "h", y1: "lo", y2: "hi", fill: "#4c6ef5", fillOpacity: 0.12}),
+    Plot.line(bnS.rows, {x: "h", y: "lo", stroke: "#e8590c", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(bnS.rows, {x: "h", y: "hi", stroke: "#e8590c", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(bnS.rows, {x: "h", y: "truth", stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5})
+  ]
+})
+```
+:::
+
+Move the slider. More quarters, a narrower band. (In topic 1.6 the range of a sign restriction did *not* shrink with more data. This one does: it is noise, not a missing assumption.)
+
+:::::
+
+::::: {.step}
+### A band from one history {#one-history}
+
+In real life there is one line, not 200. Then we estimate how far it would wander: a standard error for each quarter. The band is the confidence interval of topic 1.3 ([section 5.3](03-granger.qmd#t-test)), one per quarter. For large samples and 95% [@verbeek2017, ch. 2, eq. 2.52, p. 25]:
+
+$$
+\text{band}_h = \hat\psi_h \pm 1.96 \times \text{se}(\hat\psi_h)
+$$ {#eq-band}
+
+| symbol | meaning |
+|---|---|
+| $\hat\psi_h$ | the estimated response, $h$ quarters after the shock ("psi-hat") |
+| $\text{se}(\hat\psi_h)$ | its standard error: the typical distance between estimate and truth |
+| 1.96 | 95% of a bell curve lies within 1.96 standard deviations |
+
+**By hand.** Stay in our own economy, with 80 quarters of data. To keep the numbers familiar, suppose the researcher is lucky and the estimates equal the true responses. (A real researcher could not know that.) Then:
+
+| $h$ | $\hat\psi_h$ | se | lower | upper |
+|---|---|---|---|---|
+| 1 | −0.50 | 0.09 | −0.68 | −0.32 |
+| 2 | −0.65 | 0.11 | −0.87 | −0.43 |
+| 4 | −0.58 | 0.14 | −0.85 | −0.31 |
+| 8 | −0.27 | 0.12 | −0.51 | −0.03 |
+| 12 | −0.11 | 0.08 | −0.27 | **+0.05** |
+
+[Lower and upper: @eq-band. Quarter 2: $1.96 \times 0.11 = 0.22$, so $-0.65 \pm 0.22$. The standard errors are the spread of the simulated estimates with 80 quarters, rounded. Simulated economy, not US data.]{.small}
+
+- **Up to quarter 8 the whole band is below 0.** The fall in output is statistically significant: luck alone would rarely produce it.
+- **In quarter 12 the band contains 0.** The estimate is still negative, but no effect at all would fit the data as well.
+
+::: {.callout-note}
+## Where the bands in papers come from
+
+An impulse response is a complicated function of the coefficients (powers of $A_0$), so its standard error is hard to compute exactly, and the bell curve can be a poor approximation. Most papers therefore let the computer do what @fig-bands does: take the *estimated* VAR as if it were the truth, simulate many histories from
+it, re-estimate, and keep the middle 95% of the lines. This is called a **bootstrap** [@hansen2022, ch. 15, p. 524]. Such a band need not be symmetric around the estimate.
+:::
+
+::: {.numq answer="-0.01" tol="0.004"}
+Another study finds a response of −0.40 with a standard error of 0.20. What is the **upper** end of the 95% band? (Two decimals.)
+
+::: {.explain}
+$-0.40 + 1.96 \times 0.20 = -0.40 + 0.392 = -0.008 \approx$ **−0.01**. Just below zero, so just significant at the 5% level. (The lower end is −0.79.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 Slide 31 again, with its bands {#read-bands}
+
+Now go back to @fig-slide31 and ask, for each variable: in which quarters is the *whole* band on one side of zero?
+
+| variable | clear of zero | what we can say |
+|---|---|---|
+| rate | quarters 0–1 | higher for half a year, then unclear |
+| GDP | quarters 2–9 | lower for about two years |
+| prices | never | the line falls, but 0 stays inside |
+| M2 | quarters 0–7 | lower for about two years |
+
+[Read off slide 31, to within a quarter. The slide does not say what probability its dashed lines stand for.]{.small}
+
+**GDP: solid evidence for a fall.** At the low, quarter 5, the band runs from −0.42 to −0.14. The size is uncertain by a factor of three. The sign is not.
+
+**Prices: weaker evidence than the line suggests.** In quarter 15 the estimate is −0.40 but the band runs from −0.52 to +0.05. A careful sentence is: "The estimates point to lower prices after about two years, but they are not precise."
+
+**The bands are lopsided.** For GDP in quarter 5 the estimate −0.37 is 0.05 away from the lower line and 0.23 from the upper one. A band made as estimate ± 1.96 se would be symmetric, so this one was made differently, as a bootstrap band can be.
+
+::: {.callout-warning}
+## Common mistake: "zero is in the band, so there is no effect"
+
+The band says which values fit the data. For prices in quarter 15, 0 fits, but so do −0.2, −0.4 and −0.5. **Not significant means "we cannot tell", not "nothing happens"** [@verbeek2017, ch. 2, p. 31].
+:::
+
+::: {.mcq answer="2"}
+In quarter 12 GDP's response on slide 31 is −0.15, with a band from −0.24 to +0.09. Which sentence is right?
+
+- Three years after the shock output is back to normal
+- The best estimate is that output is still 0.15% lower, but no effect is also consistent with the data
+- Output is lower by between 0.09% and 0.24%
+
+::: {.explain}
+The estimate is −0.15 and 0 lies inside the band: **we cannot tell**. The third sentence loses a sign: the band runs from 0.24% *below* to 0.09% *above* the normal path.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 Only in America? {#five-countries}
+
+One study, one country, one restriction. Would another choice tell another story? Sims [-@sims1992] set up one VAR of his own and estimated it separately for each of five countries [@walsh2017, ch. 1, p. 20]. It differs from slide 31 in almost every way:
+
+| | slide 31 | Sims (1992) |
+|---|---|---|
+| countries | US | France, Germany, Japan, UK, US |
+| data | quarterly | monthly |
+| output | GDP | industrial production |
+| who waits | output: $\theta = 0$ | the bank: $\phi = 0$ |
+| output's path | hump | hump, in all five |
+
+[Sims also included consumer prices, a short-term interest rate, money, an exchange rate (the price of one currency in another, such as dollars per pound) and commodity prices (prices of raw materials such as oil, wheat and copper). Industrial production: the output of factories, mines and utilities, published every month.]{.small}
+
+- **Opposite restriction, same shape.** Sims put the interest rate *first*: policy may move everything at once, and nothing moves the rate within the month. That is Ann's $\phi = 0$. Slide 31 uses Ben's $\theta = 0$. Both get a hump.
+- **Why did the order matter so little for him?** His surprises were hardly correlated [@walsh2017, ch. 1, p. 20, note 19]. Then $\text{cov}\{u_y, u_x\} \approx 0$, and the order makes no difference (topic 1.6, [section 4.5](06-identification.qmd#order-matters)).
+- **Timing.** The fall in output builds "to a peak after several months" and then dies out [@walsh2017, ch. 1, p. 20].
+
+Walsh sums it up: researchers disagree about how to identify policy shocks, but there is "a surprising consensus" about what the shocks do [@walsh2017, ch. 1, p. 22]. This is the kind of evidence to look for. A result that survives other countries, other data and other assumptions says more than one small standard error.
+
+(Not every approach agrees, though. With signs only and output left free, Uhlig found an ambiguous effect: topic 1.6, [section 5.3](06-identification.qmd#agnostic).)
+
+::: {.mcq answer="3"}
+Why does it help that Sims used $\phi = 0$, while slide 31 uses $\theta = 0$?
+
+- Because one of the two must be true
+- Because $\phi = 0$ is the better restriction for monthly data
+- Because the hump then does not hang on one particular restriction
+
+::: {.explain}
+Neither can be tested with the data alone, and both may be wrong. But if two different assumptions lead to the same shape, the shape **does not depend** on which one you believe.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 Do policy shocks cause business cycles? {#how-important}
+
+A policy shock moves output. That does not yet say that policy shocks are behind most booms and slumps. For that we need the **variance decomposition** (topic 1.6, [section 4.7](06-identification.qmd#variance-decomposition)): of all the errors we make when we forecast output, which share is caused by policy shocks?
+
+With the funds rate as the measure of policy, Christiano, Eichenbaum and Evans find for US real GDP [@walsh2017, ch. 1, p. 23]:
+
+| forecast horizon | policy shocks' share |
+|---|---|
+| 4 quarters | 21% |
+| 12 quarters | 38% |
+
+The share grows with the horizon, because policy needs time to work. You saw the same in Ben's story of topic 1.6 ([section 4.9](06-identification.qmd#fevd-read)), which also has $\theta = 0$: 0% one quarter ahead, 15% two and 42% four quarters ahead.
+
+**What does 21% mean for a forecaster?** A variance is in squared units. For the typical *size* of an error take the square root. Let the error variance be 1. Without policy shocks 0.79 of it is left, so the typical error is
+
+$$
+\begin{aligned}
+\text{left} &= \sqrt{1 - 0.21} = \sqrt{0.79} = 0.89\\
+\text{saved} &= 1 - 0.89 = 0.11
+\end{aligned}
+$$
+
+If nobody were ever surprised by the central bank, forecasts of GDP one year ahead would be about 11% more accurate. Useful, but most of the uncertainty would remain.
+
+**The number is not settled.** The *shape* of the response is agreed; the *importance* of the shocks is not [@walsh2017, ch. 1, p. 23]:
+
+| study | finding |
+|---|---|
+| Christiano et al. [-@christiano1999] | 21% and 38% with the funds rate, less with money |
+| same study, price level | very little is due to policy shocks |
+| Leeper, Sims and Zha [-@leeper1996] | policy shocks relatively unimportant |
+| Romer and Romer [-@romer2004] | a larger role, with another measure of the shock |
+
+::: {.callout-warning}
+## Common mistake: "a small share, so monetary policy does not matter"
+
+The share counts policy **shocks** only, the bank's departures from its usual behaviour. A bank that never surprises has a share of 0%, and may still keep the economy steady with its *rule*. Topic 1.6 ([section 4.9](06-identification.qmd#fevd-read)) said so, and section 6 of this topic will come back to it (slide 33).
+:::
+
+::: {.numq answer="21" tol="0.6"}
+At 12 quarters the share is 38%. By how many percent would the typical forecast error fall without policy shocks? (Round to a whole number.)
+
+::: {.explain}
+$\sqrt{1 - 0.38} = \sqrt{0.62} = 0.787$, and $1 - 0.787 = 0.213$: about **21%**. (Not 38%: that is the fall in the *variance*. It is a coincidence that 21 also appears in the table above.)
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 2 in brief {#findings-brief}
+
+@fig-t17-findings walks through section 2 with the same numbers (without M2, the arithmetic of 2.3, the bootstrap and the five countries of 2.6).
+
+::: {#fig-t17-findings}
+<video controls playsinline preload="metadata" poster="../../media/t17-findings-poster.jpg" src="../../media/t17-findings.mp4">
+Your browser cannot play this video. Narrated clip (4:33). Responses read off slide 31 (about ±0.02); the simulated lines and the band by hand are illustrative. Transcript, step by step: (1) Puzzle: a central bank surprises everybody and raises its interest rate by 0.66 points, two thirds of a point. You run a shop. When will you feel it in your sales, and when in your prices? (2) The experiment on slide 31 (Christiano, Eichenbaum and Evans 1999): quarterly data for the United States. The policy rate gets one shock, in quarter 0. Assumed: output cannot react in the same quarter, θ = 0. Then the VAR runs for 15 quarters. (3) The rate itself: up by 0.66 points in quarter 0, only 0.09 left in quarter 3. (4) Pause and predict: after a year the rate is practically back to normal. When is GDP at its lowest? (5) In quarter 1 almost nothing happens. The low comes in quarter 5: −0.37%. The rate is then only 0.03 above normal; old drag is still working its way through. This shape is a hump. (6) Per point: the shock was 0.66, not 1, so divide: −0.37/0.66 = −0.56% of GDP for a surprise of one full point. (7) Prices (the GDP deflator) do not fall for five quarters, then they slide: −0.40% in quarter 15. Output first, prices later: many prices are set in advance, so firms sell less before they charge less. (8) How sure are we? The line comes from one history. In our own economy, y_t = 0.5y_{t−1} − 0.5x_{t−1} + u_yt and x_t = 0.8x_{t−1} + u_xt, we know the truth. 40 other simulated histories of 80 quarters give 40 different lines. In real life you see only one. (9) So draw a band: estimate ± 1.96 standard errors. The standard error says how far a line typically strays from the truth; in large samples such a band catches the truth 95% of the time. In our own economy (simulated, not US data), quarter 2: −0.65 ± 1.96 × 0.11 = −0.65 ± 0.22, from −0.87 to −0.43, all below zero. Quarter 12: −0.11 ± 1.96 × 0.08 = −0.11 ± 0.16, from −0.27 to +0.05: zero is inside, we cannot tell. (10) GDP on slide 31 with its band: from quarter 2 to quarter 9 all of it is below zero. The size is uncertain, the direction is not. (11) Prices: zero is inside the band in every quarter. "Prices do not react"? No: in quarter 15 zero fits, but −0.4 fits as well. We cannot tell is not the same as nothing happens. (12) How much of output's ups and downs comes from policy shocks? Of the variance of the errors in forecasting US GDP, 21% four quarters ahead and 38% twelve quarters ahead (Walsh, p. 23). This counts the shocks, not the bank's usual rule. (13) So for the shop: sales first, lowest after about five quarters; prices later, and with less certainty. Now you can read an impulse response, and say how sure it is. Next: when money jumps up, interest rates go up too. Why?
+</video>
+
+What a policy shock does, and how sure we are (4:33, narrated). Responses read off slide 31; the simulated lines are illustrative.
+:::
+
+::: {.takeaways}
+- **Slide 31** (US, quarterly, $\theta = 0$): after a policy shock of 0.66 points GDP falls in a **hump**, lowest at about −0.37% in quarter 5. Per point: −0.56%.
+- **Prices wait.** The price level hardly moves for five quarters, then slides. Output first, prices later, as sticky prices suggest.
+- **A falling price-level response means lower inflation**, not necessarily deflation: inflation is the slope.
+- **Error band:** estimate ± 1.96 standard errors, quarter by quarter, or a bootstrap. If 0 is inside, we cannot tell. That is not proof of no effect.
+- **GDP's fall is clear of zero for about two years. The fall in prices never is.**
+- **The hump is robust:** Sims finds it in five countries, with the opposite restriction.
+- **Policy shocks explain 21% (4 quarters) to 38% (12 quarters)** of the forecast error variance of US GDP in one study. Another finds less, another more. That counts shocks, not the rule.
+:::
+
+*Next: section 3. When money jumps, interest rates go up. Why?*
+:::::
+
+
+::::: {.step}
+## 3. The money puzzle {#money-puzzle}
+
+### 3.1 A jump in money {#m1-shock}
+
+Slide 31 measures policy by the interest rate. Older studies used the *amount of money*. That sounds just as good: a central bank that wants to help the economy supplies more money. So put money into a VAR and shock it. The measure here is **M1**, the narrow one: cash and deposits you can pay with at once. (M2, on slide 31, adds savings deposits and the like.)
+
+::: {.mcq answer="3" data-kind="Predict"}
+A VAR for the US has four variables: the price level, output, M1 and the federal funds rate. M1 suddenly jumps. What does the VAR say happens next to the rate and to output?
+
+- The rate falls and output rises
+- Neither moves
+- The rate rises and output falls
+
+::: {.explain}
+The **rate rises and output falls**. That is the opposite of what more money should do, and it is what this whole section is about.
+:::
+:::
+
+This is Eichenbaum's [-@eichenbaum1992] finding for the US [@lagoa2025, slide 27; @walsh2017, ch. 1, p. 21].
+
+| after a jump in M1 | expected | found |
+|---|---|---|
+| interest rate | falls | **rises** |
+| output | rises | **falls** |
+
+[Expected: if the jump were a policy shock that puts more money into the economy.]{.small}
+
+Both signs are wrong. Two years later Gordon and Leeper [-@gordon1994] saw the same with **total reserves**, the money that banks hold: when reserves jump, interest rates rise and unemployment goes up [@walsh2017, ch. 1, p. 21].
+
+The slides call it "puzzling", and it "gave rise to several studies looking for a liquidity effect of monetary policy on interest rate" [@lagoa2025, slide 27]. To see why it is a puzzle, we first need to know why more money *should* lower the rate. Then we look for the mistake.
+:::::
+
+::::: {.step}
+### 3.2 What should happen: the liquidity effect {#liquidity-effect}
+
+You met the liquidity effect in topic 1.2 ([section 6.3](02-money-output.qmd#liquidity)). Here we work it out with numbers.
+
+::: {.callout-note}
+## Basics: the interest rate is the price of holding money
+
+Your wealth can sit in **money** (cash, a current account) or in **bonds**. Money is handy, but it earns nothing. Bonds earn the interest rate $i$. So each euro you keep as money costs you $i$: the rate is the **opportunity cost** of holding money, "what you forgo by holding some of
+your assets as money" [@mankiw2013, ch. 11, p. 318].
+
+When something gets more expensive, people want less of it. At a high rate they keep little money, at a low rate more. This is **money demand**. Mankiw writes it $(M/P)^d = L(r, Y)$ [@mankiw2013, ch. 11, p. 320], the slide $L(i, Y)$:
+
+- $M/P$ is **real** money: what the money can buy.
+- $i$, the nominal rate, with a **negative** effect: the cost of holding money. (Mankiw writes $r$, but notes that it is the nominal rate that counts here [@mankiw2013, ch. 11, p. 318, n. 6].)
+- $Y$, income, with a **positive** effect: who buys more needs more money to pay.
+:::
+
+Take a money demand with numbers. Keep income fixed for now, and let people want
+
+$$
+\frac{M}{P} = 108 - 2i
+$$ {#eq-money-demand-num}
+
+- 108 is what they would hold if holding money cost nothing ($i = 0$).
+- $-2i$: each point of interest makes them hold 2 units less.
+
+| rate $i$ | money people want |
+|---|---|
+| 5 | 98 |
+| 4 | **100** |
+| 3 | **102** |
+| 2 | 104 |
+
+[Money wanted: @eq-money-demand-num. Real money, with a normal amount of 100; $i$ in % a year. Illustrative.]{.small}
+
+The **money market** is in balance when people want to hold exactly the money there is: $M/P = L(i, Y)$ [@lagoa2025, slide 28]. With a supply of 100, the rate must be 4%.
+
+**Now the central bank supplies 102.** Prices are fixed in the short run, so real money rises to 102 as well. Set the demand equal to the supply and solve for $i$:
+
+$$
+\begin{aligned}
+108 - 2i &= 102\\
+2i &= 108 - 102 = 6\\
+i &= 3
+\end{aligned}
+$$
+
+More money, a lower rate: 4% → 3%. This is the **liquidity effect**: "An increase in money supply, decreases nominal interest rate to maintain equilibrium in the money market" [@lagoa2025, slide 28].
+
+::: {.numq answer="1" tol="0.01"}
+The central bank supplies 106 instead. Which interest rate, in %, makes people want to hold all of it?
+
+::: {.explain}
+$108 - 2i = 106$, so $2i = 108 - 106 = 2$ and $i =$ **1**. The more money there is, the lower the rate has to go.
+:::
+:::
+:::::
+
+::::: {.step}
+### How the rate gets there {#bond-prices}
+
+An equation does not push a rate down. People do. At 4% they want 100, but 102 is around. They have more money than they like, so they try to swap the extra 2 for bonds.
+
+::: {.callout-note}
+## Basics: when bond prices rise, interest rates fall
+
+A one-year bond is a promise: it pays a fixed amount, say €104, in a year. What it earns you depends on what you pay for it today:
+
+| price today | paid in a year | interest earned |
+|---|---|---|
+| 99.05 | 104 | 5% |
+| 100.00 | 104 | 4% |
+| 100.97 | 104 | 3% |
+
+[Interest = paid/price − 1. Third row: $104/100.97 - 1 = 0.03$. The other way round, price $= 104/(1 + i)$; for a payment of 1 this is $P^b = 1/(1 + i)$ [@chugh2015, ch. 16, p. 247]. Illustrative.]{.small}
+
+The payment is fixed. If you pay more for it, you earn less. **A higher bond price *is* a lower interest rate.**
+:::
+
+So the chain runs:
+
+1. People hold 102 but want 100.
+2. They buy bonds with the rest.
+3. Bond prices go up, from 100 to 100.97.
+4. The interest rate falls, from 4% to 3%.
+5. At 3% money is cheaper to hold. People now want 102, and the buying stops.
+
+Banks do the same from the other side: with plenty of money around, they can offer lower rates [@mankiw2013, ch. 11, pp. 318–319].
+
+::: {.mcq answer="2"}
+The central bank *reduces* the money supply to 98, with prices fixed. What happens first, and what happens to the rate?
+
+- People buy bonds, bond prices rise, and the rate falls to 3%
+- People sell bonds to get money, bond prices fall, and the rate rises to 5%
+- Nothing: people simply hold less money
+
+::: {.explain}
+At 4% people want 100 but only 98 is there. They **sell bonds**, bond prices fall (to 99.05), and the rate rises until $108 - 2i = 98$, that is $i = 5$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.3 Money can jump for another reason {#money-demand-shock}
+
+So far only the *supply* moved. But the amount of money has two parents. Suppose people suddenly want to hold more money at every rate: a scare on the stock market, say, makes them want to have cash at hand. (Higher income does the same: that is the $Y$ in $L(i, Y)$.) Demand goes from $108 - 2i$ to $110 - 2i$. The supply is still 100:
+
+$$
+\begin{aligned}
+110 - 2i &= 100\\
+i &= 5
+\end{aligned}
+$$
+
+The rate **rises**, from 4% to 5%. Nobody at the central bank did anything.
+
+**Does the amount of money rise too?** Only if someone supplies it. A central bank that dislikes jumps in its rate will do just that: when the rate starts to climb, it lets some more money out. In topic 1.3 ([section 3.4](03-granger.qmd#rate-target)) the bank did it fully and held its rate fixed. The next step takes the case
+in between.
+
+::: {.numq answer="3" tol="0.01"}
+Now the other way round: people start to pay by phone and need less money, so demand falls to $106 - 2i$. The supply is still 100. What is the interest rate, in %?
+
+::: {.explain}
+$106 - 2i = 100$, so $2i = 6$ and $i =$ **3**. Less money wanted, a lower rate, and again the central bank did nothing.
+:::
+:::
+:::::
+
+::::: {.step}
+### Two shocks, two equations {#two-shocks}
+
+To follow both shocks at once, count everything as a difference from normal: $m$ is money in % from normal, $i$ the rate in points from normal. Then
+
+$$
+\begin{aligned}
+\text{demand:}\quad m &= e_d - 2i\\
+\text{supply:}\quad m &= e_s + i
+\end{aligned}
+$$ {#eq-money-market}
+
+| symbol | meaning |
+|---|---|
+| $e_d$ | demand shock: people want more money at the same rate |
+| $-2i$ | a higher rate makes money costly, so people want less |
+| $e_s$ | supply shock: the central bank puts more money out. **This is the policy shock** |
+| $+i$ | the bank leans against the rate: 1% more money for each point |
+
+[The signs are the economics; the sizes 2 and 1 are illustrative.]{.small}
+
+Both equations give the same $m$. Set them equal and solve, one line at a time:
+
+$$
+\begin{aligned}
+e_d - 2i &= e_s + i\\[4pt]
+e_d - e_s &= 3i\\[4pt]
+i &= \frac{e_d - e_s}{3}
+\end{aligned}
+$$ {#eq-i-solved}
+
+Put this $i$ into the supply equation:
+
+$$
+\begin{aligned}
+m &= e_s + \frac{e_d - e_s}{3}\\[4pt]
+&= \frac{3e_s + e_d - e_s}{3}\\[4pt]
+&= \frac{e_d + 2e_s}{3}
+\end{aligned}
+$$ {#eq-m-solved}
+
+Look at the signs. In $i$ the two shocks have **opposite** signs. In $m$ they have the **same** sign. Try a shock of 3, one at a time:
+
+| shock | money $m$ | rate $i$ |
+|---|---|---|
+| supply: $e_s = 3$ | +2 | **−1** |
+| demand: $e_d = 3$ | +1 | **+1** |
+
+[@eq-m-solved and @eq-i-solved. Supply: $m = (0 + 6)/3 = 2$, $i = (0 - 3)/3 = -1$. Demand: $m = 3/3 = 1$, $i = 3/3 = 1$.]{.small}
+
+**Money rises in both rows.** The rate tells them apart. A jump in money with a *falling* rate comes from the supply. A jump in money with a *rising* rate comes from the demand.
+
+::: {.numq answer="-1" tol="0.01"}
+A scare raises money demand by $e_d = 3$. In the same quarter the bank tightens: $e_s = -3$. What happens to money $m$, in %? (With sign.)
+
+::: {.explain}
+$m = (e_d + 2e_s)/3 = (3 - 6)/3 =$ **−1**. The rate rises twice over: $i = (3 - (-3))/3 = 2$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.4 Four quarters, and both puzzles {#mixed-money}
+
+A researcher does not see $e_d$ and $e_s$. She sees $m$ and $i$. (To keep it short, take $m$ and $i$ as the *surprises* of a VAR, the part the past could not predict.) Let both shocks hit, and let the demand shocks be the larger ones:
+
+| quarter | $e_d$ | $e_s$ | $m$ | $i$ |
+|---|---|---|---|---|
+| A | 6 | 3 | 4 | 1 |
+| B | 6 | −3 | 0 | 3 |
+| C | −6 | 3 | 0 | −3 |
+| D | −6 | −3 | −4 | −1 |
+
+[Quarter A: $m = (6 + 6)/3 = 4$, $i = (6 - 3)/3 = 1$. The first two columns are hidden from the researcher. Illustrative.]{.small}
+
+She asks: when money surprises by 1%, what does the rate do? That is the slope of a regression of $i$ on $m$ (topic 1.1, [section 9.1](01-money-inflation.qmd#slope)). All averages are 0, so she needs only products and squares:
+
+$$
+\begin{aligned}
+\text{slope} &= \frac{\sum m\,i}{\sum m^2}\\[4pt]
+&= \frac{4 + 0 + 0 + 4}{16 + 0 + 0 + 16}\\[4pt]
+&= \frac{8}{32} = 0.25
+\end{aligned}
+$$ {#eq-money-slope}
+
+**First puzzle:** money up by 1%, the rate **up** by 0.25 points.
+
+**And output?** Let a higher rate slow the economy a quarter later, by half a percent for each point: $y_{\text{next}} = -0.5\,i$. The four quarters give $-0.5$, $-1.5$, $1.5$, $0.5$. Regress this on $m$:
+
+$$
+\begin{aligned}
+&\frac{\sum m\,y_{\text{next}}}{\sum m^2}\\[4pt]
+&= \frac{4 \times (-0.5) + (-4) \times 0.5}{32}\\[4pt]
+&= \frac{-4}{32} = -0.125
+\end{aligned}
+$$
+
+**Second puzzle:** money up, output **down**.
+
+Both of Eichenbaum's results are there.
+:::::
+
+::::: {.step}
+### What went wrong {#what-went-wrong}
+
+Both signs are the wrong ones. Yet in this economy everything works as the textbook says. The central bank's own shock has a liquidity effect: a supply shock of 3 moves money by $+2$ and the rate by $-1$, so without demand shocks the slope would be $-1/2 = -0.5$. The regression finds +0.25 because **most jumps in money were not the central bank's**.
+
+::: {.callout-note}
+## The name for it: simultaneous equations bias
+
+Quantity and price are decided *together*, by demand and by supply. A regression of one on the other then finds neither the demand line nor the supply line, but a mixture of the two [@hansen2022, ch. 12, pp. 334–335]. Here money is the quantity and the interest rate is the price. The demand line alone has the slope
+$-0.5$ ($i$ falls by half a point when $m$ rises by 1), the supply line alone has the slope $+1$, and 0.25 lies between them.
+
+Why does the *demand* line show the effect of a *supply* shock? When the bank supplies more, people have not changed: the market slides **along** their demand line, to more money and a lower rate. A demand shock does the opposite: it slides the market along the supply line.
+
+It is the problem of topic 1.6 again: a surprise is a **mixture** of shocks ([section 2.2](06-identification.qmd#mix)).
+:::
+
+| Math | Economics |
+|---|---|
+| $e_s$ | what the central bank did on its own: the shock we are after |
+| $e_d$ | people's wish to hold money: noise for us |
+| $m$ | what the VAR sees and calls a "money shock" |
+| slope 0.25 | the answer to the wrong question |
+
+::: {.mcq answer="3"}
+Look at quarter A. The researcher sees money 4% up and the rate 1 point up. What did the central bank do?
+
+- It tightened: the rate is higher
+- Nothing: all of it was money demand
+- It eased: it supplied more money, but demand grew even more
+
+::: {.explain}
+$e_s = +3$: the bank **eased**. On its own that would have lowered the rate by 1. The demand shock of 6 raised it by 2. The sum is +1, and it hides the easing completely.
+:::
+:::
+
+**An honest warning.** This is *one* explanation that fits both signs, built here with invented numbers. It shows how the puzzle *can* arise without anything strange in the economy. The studies that followed looked for ways to separate the two shocks in real data.
+:::::
+
+::::: {.step}
+### 3.5 How much demand noise does it take? {#demand-noise}
+
+With only supply shocks the slope is $-0.5$, with our four quarters it is $+0.25$. Where does it change sign? Write the slope for *any* mix. Use @eq-m-solved and @eq-i-solved and multiply out:
+
+$$
+\begin{aligned}
+m\,i &= \frac{(e_d + 2e_s)(e_d - e_s)}{9}\\[4pt]
+&= \frac{e_d^2 - e_de_s + 2e_se_d - 2e_s^2}{9}\\[4pt]
+&= \frac{e_d^2 + e_de_s - 2e_s^2}{9}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+m^2 &= \frac{(e_d + 2e_s)^2}{9}\\[4pt]
+&= \frac{e_d^2 + 4e_de_s + 4e_s^2}{9}
+\end{aligned}
+$$
+
+Now average over many quarters. The two shocks are unrelated, so the average of $e_de_s$ is 0. The average of $e_d^2$ is the variance $V_d$, the average of $e_s^2$ is $V_s$. The 9s cancel:
+
+$$
+\text{slope of } i \text{ on } m = \frac{V_d - 2V_s}{V_d + 4V_s}
+$$ {#eq-slope-mix}
+
+- **Top:** demand shocks push the slope up, supply shocks pull it down.
+- **Bottom:** the variance of money (times 9). It is always positive, so the sign comes from the top.
+- **Only supply** ($V_d = 0$): $-2V_s/4V_s = -0.5$. **Only demand** ($V_s = 0$): $V_d/V_d = 1$.
+- **The sign flips at $V_d = 2V_s$.** With more demand noise than that, the liquidity effect is there but the regression shows its opposite.
+
+**Check** with the four quarters: $V_d = 36$, $V_s = 9$, so $(36 - 18)/(36 + 36) = 18/72 = 0.25$. ✓
+
+@fig-money-cloud draws 120 simulated quarters. Move the slider and watch the line turn over.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {moneyMarket, ratePath} from "../../js/helpers.js"
+viewof mmS = Inputs.range([0, 8], {value: 6, step: 1, label: "Demand shocks, sd"})
+mmD = moneyMarket(11, mmS)
+mmF = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Standard deviation of demand shocks: ${mmS}, of supply shocks: 3. Slope of the rate on money: rule **${mmF(mmD.rule)}**, in these 120 quarters **${mmF(mmD.slope)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-money-cloud
+//| fig-cap: "Surprises in money and in the interest rate, 120 simulated quarters. Blue: the supply shock is the larger one. Orange: the demand shock is. Solid line: the regression. Dashed: the liquidity effect alone (slope −0.5). Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "money m, % from normal →", domain: [-9, 9]}, y: {label: "↑ rate i, points from normal", domain: [-8, 8]},
+  marks: [
+    Plot.ruleX([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.dot(mmD.rows, {x: "m", y: "i", fill: d => d.demand ? "#e8590c" : "#4c6ef5", r: 3, fillOpacity: 0.7, clip: true}),
+    Plot.line([[-9, 4.5], [9, -4.5]], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line([[-9, mmD.icpt - 9 * mmD.slope], [9, mmD.icpt + 9 * mmD.slope]], {stroke: "#2f9e44", strokeWidth: 3, clip: true})
+  ]
+})
+```
+:::
+
+::: {.numq answer="-0.2" tol="0.005"}
+Demand and supply shocks have the same variance, $V_d = V_s = 9$. What slope does the regression find? (Use @eq-slope-mix; one decimal.)
+
+::: {.explain}
+$(9 - 18)/(9 + 36) = -9/45 =$ **−0.2**. The sign is right, but the liquidity effect of −0.5 looks less than half as large as it is.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 The rate over time: liquidity first, Fisher later {#liquidity-then-fisher}
+
+There is a second reason why more money and a higher rate can go together, and it needs no demand shock. It needs **time**.
+
+So far prices were fixed and the money supply rose *once*. Now let money **growth** rise for good, from 5% to 8% a year. Topic 1.2 ([section 6.3](02-money-output.qmd#liquidity)) gave the start (4%), the dip (3%) and the end (7%). Slide 29 draws the whole path. The Fisher equation tells us how to build it
+[@lagoa2025, slide 28]:
+
+$$
+i = r + \pi^e
+$$
+
+Two things move, in opposite directions and at different speeds:
+
+- **The real rate $r$ falls at once.** Prices are sticky, so the extra money is extra *real* money, and people buy bonds. Later prices catch up, the extra real money is gone, and $r$ is back at 2.
+- **Expected inflation $\pi^e$ rises slowly.** People expect more inflation as they see more of it (topic 1.2, [section 4](02-money-output.qmd#vertical)). In the end it has risen by the full 3 points.
+
+| year | $r$ | $\pi^e$ | $i = r + \pi^e$ |
+|---|---|---|---|
+| 0 | 2 | 2 | 4 |
+| 1 | 0.5 | 2.5 | **3** |
+| 2 | 0.5 | 3 | 3.5 |
+| 3 | 1 | 3.5 | 4.5 |
+| 4 | 1.5 | 4 | 5.5 |
+| 5 | 2 | 4.5 | 6.5 |
+| 6 | 2 | 5 | **7** |
+
+[Year 0: before the change. Money growth rises by 3 points in year 1. $\pi^e$ takes six equal steps of 0.5. The path of $r$ is invented to show the shape. All in % a year.]{.small}
+
+- **Years 1 and 2: the liquidity effect wins.** The real rate has lost 1.5 points, expected inflation has gained only 0.5 or 1.
+- **From year 3 on the Fisher effect wins.** The rate is above its old level, and it stays there: 3 points higher, one for one with money growth.
+
+::: {.numq answer="4.5" tol="0.01"}
+People catch on faster than in the table: in year 2 the real rate is 0.5, but expected inflation is already 4. What is the nominal rate, in %?
+
+::: {.explain}
+$i = r + \pi^e = 0.5 + 4 =$ **4.5**. It is above the old 4% already in year 2.
+:::
+:::
+
+How long the dip lasts depends on how fast people change what they expect. Try it in @fig-rate-path.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rpN = Inputs.range([1, 10], {value: 6, step: 1, label: "Years to catch on"})
+rpD = ratePath(rpN)
+rpBelow = rpD.filter(d => d.i < 4 - 1e-9).length
+```
+
+```{ojs}
+//| echo: false
+md`Expected inflation goes from 2 to 5 in ${rpN} ${rpN === 1 ? "year" : "years"}. Rate in year 1: **${rpD[1].i.toFixed(2)}%**. Years with a rate below the old 4%: **${rpBelow}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-rate-path
+//| fig-cap: "The nominal rate (solid) after money growth rises for good from 5% to 8% in year 1: the real rate (blue, dashed) plus expected inflation (orange, dashed). With six years this is the table, and the shape of slide 29. Illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "year →", domain: [0, 10], ticks: [0, 2, 4, 6, 8, 10]}, y: {label: "↑ % a year", domain: [0, 8]},
+  marks: [
+    Plot.ruleY([4], {stroke: "#868e96", strokeWidth: 1.5}),
+    Plot.line(rpD, {x: "t", y: "r", stroke: "#4c6ef5", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(rpD, {x: "t", y: "pe", stroke: "#e8590c", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(rpD, {x: "t", y: "i", stroke: "#2f9e44", strokeWidth: 3.5}),
+    Plot.dot(rpD, {x: "t", y: "i", fill: "#2f9e44", r: 3.5})
+  ]
+})
+```
+:::
+
+If people need only one or two years, the rate never falls below 4%. In a model with fully flexible prices there is no dip either: news of faster money growth raises expected inflation, and the nominal rate goes *up* at once [@walsh2017, ch. 2, p. 78].
+
+**Can this explain Eichenbaum's puzzle?** Only half of it. It can explain why the rate rises. It cannot explain why output *falls*: as long as the real rate is low, output should do well. The demand shocks of section 3.4 explain both.
+
+:::::
+
+::::: {.step}
+### The mirror image: Volcker {#volcker-rates}
+
+Turn everything around and you get a famous piece of history. In October 1979 the new chairman of the Federal Reserve, Paul Volcker, announced a fight against inflation, and money became tight (topic 1.4 followed its cost in output). Here is the rate on three-month Treasury bills, short loans to the US government [@mankiw2013, ch. 11, p. 320]:
+
+| when | T-bill rate |
+|---|---|
+| just before October 1979 | 10% |
+| 1980 | 12% |
+| 1981 | 14% |
+| 1986 | 6% |
+
+- **First the rate went up**, by 4 points in two years. Less real money, a higher rate: the liquidity effect in reverse.
+- **Then it fell far below the start.** Inflation came down from 11.3% in 1979 to about 3% in 1983, and expected inflation followed: the Fisher effect.
+
+Mankiw's lesson: tight money means "higher nominal interest rates in the short run and lower nominal interest rates in the long run" [@mankiw2013, ch. 11, p. 320].
+
+::: {.mcq answer="1"}
+A politician says: "Interest rates are at 14%. That proves money is too tight. Loosen it and rates will come down, for good." What is wrong?
+
+- Rates would come down at first, but faster money growth raises expected inflation, and later rates would be higher than now
+- Nothing: more money always means lower rates
+- Rates would not come down even at first
+
+::: {.explain}
+The liquidity effect gives the politician a **dip**. The Fisher effect takes it back, and more. Low rates *for good* need low inflation.
+:::
+:::
+
+@fig-t17-rate-path shows the path of section 3.6 and its mirror image.
+
+::: {#fig-t17-rate-path}
+<video controls playsinline preload="metadata" poster="../../media/t17-rate-path-poster.jpg" src="../../media/t17-rate-path.mp4">
+Your browser cannot play this video. Narrated clip (2:00). The path is illustrative; the Treasury bill rates are from Mankiw (ch. 11, p. 320). Transcript, step by step: (1) Puzzle: money growth is 3 points higher from now on. One expert says interest rates will fall, another says they will rise. Who is right? (2) The nominal rate has two parts, i = r + πᵉ: the real rate plus expected inflation (the Fisher equation). Before the change: 2 + 2 = 4%. (3) In the first year prices are sticky and the real rate falls to 0.5; expected inflation has only crept up to 2.5. Together 3: the rate has dropped, the liquidity effect. Pause and predict: does it go back to 4 and stay there? (4) It goes further. The real rate climbs back to 2, and people come to expect 5% inflation: 2 + 5 = 7, 3 points above the start, as much as money growth has risen. That is the Fisher effect. (5) The mirror image: in October 1979 the Fed began to fight inflation with tight money. The rate on Treasury bills went from 10% to 12% in 1980 and 14% in 1981, then down to 6% in 1986. (6) Both experts are right: the first about the early years, the second about the long run. Ask how long the change has been going on.
+</video>
+
+First liquidity, then Fisher (2:00, narrated). The path is illustrative; the bill rates are data.
+:::
+:::::
+
+::::: {.step}
+### 3.7 So watch the rate, not the money {#why-rate}
+
+If money surprises are mostly demand, what is a better sign of policy? Ask what the central bank actually sets. For most of the past 50 years that was the federal funds rate, so an unforecast change in it "may provide good estimates of policy shocks" [@walsh2017, ch. 1, p. 22].
+
+**Why it works.** A bank that sets the rate supplies whatever money people want at that rate. A demand shock then goes completely into money and does not touch the rate [@walsh2017, ch. 12, p. 589]. Our supply equation is gone. In its place: $i = e_i$, where $e_i$ is the bank's own shock to its rate. Demand is still
+$m = e_d - 2i$:
+
+| quarter | $e_d$ | $e_i$ | $i$ | $m$ |
+|---|---|---|---|---|
+| A | 6 | 1 | 1 | 4 |
+| B | 6 | −1 | −1 | 8 |
+| C | −6 | 1 | 1 | −8 |
+| D | −6 | −1 | −1 | −4 |
+
+[$i = e_i$; $m = e_d - 2i$. Quarter A: $6 - 2 = 4$. Quarter B: $6 + 2 = 8$. Illustrative.]{.small}
+
+- **The rate is the policy shock**, quarter by quarter. The columns $e_i$ and $i$ are the same.
+- **Money is mostly noise.** In quarter A the bank *tightens* and money is up by 4%. Money looks like easy policy, the rate shows the truth.
+
+With the rate as the measure of policy, Eichenbaum found no output puzzle: after a positive shock to the rate, output falls [@walsh2017, ch. 1, p. 21; @lagoa2025, slide 27]. Now you can also read the fourth chart of slide 31 ([section 2.2](#four-charts)): the rate goes up, people want less money, and M2 falls at once. That is
+the liquidity effect, seen from the side of the rate.
+
+::: {.callout-warning}
+## Three reasons to stay careful
+
+1. **It holds only while the bank really sets that rate.** From 1979 to 1982 the funds rate describes US policy less well. From December 2008 to December 2015 the Fed kept its target fixed at 0.25% and used other instruments [@walsh2017, ch. 1, p. 22]. A VAR that looks only at the rate then misses almost all of what the Fed did.
+2. **It was chosen partly because it gives the expected answer.** Eichenbaum himself argued that rate shocks are used because they produce the output responses "that economists expect" [@walsh2017, ch. 1, p. 23]. Throwing out every measure that gives a strange result is not a test of the theory.
+3. **The rate is not pure either.** The bank moves it in answer to news about the economy ($\phi$ in topic 1.6). That is where the next puzzle comes from ([section 4](#price-puzzle)): look at what *prices* do after a rate rise.
+:::
+
+::: {.mcq answer="2"}
+A central bank sets the interest rate. People suddenly want to hold more money. What does a VAR see that quarter?
+
+- A jump in the rate, and unchanged money
+- A jump in money, and an unchanged rate
+- A jump in both
+
+::: {.explain}
+The bank keeps its rate and supplies what people want: **money jumps, the rate does not**. A researcher who takes money surprises for policy would report an "easing" that never happened.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 3 in brief {#money-brief}
+
+@fig-t17-liquidity walks through sections 3.1–3.4 and 3.7 with the same numbers. (Two things are only here and in the lab: the general formula of 3.5 and the reasons to stay careful in 3.7. The path over time, 3.6, has its own clip, @fig-t17-rate-path.)
+
+::: {#fig-t17-liquidity}
+<video controls playsinline preload="metadata" poster="../../media/t17-liquidity-poster.jpg" src="../../media/t17-liquidity.mp4">
+Your browser cannot play this video. Narrated clip (5:02). Illustrative numbers, except the puzzle itself. Transcript, step by step: (1) Puzzle: put the amount of money into a VAR for the US and shock it. Money jumps up. The interest rate should fall and output should rise. Eichenbaum (1992) found the opposite: the rate goes up and output goes down. (2) The interest rate is the cost of holding money: cash earns nothing, a bond earns i. Say people want 108 − 2i: 98 at 5%, 100 at 4%, 102 at 3%. (3) The central bank supplies 100, so the rate is 4%. Then it supplies 102, with prices fixed. Nobody wants the extra 2 at 4%, so the rate falls to 3%. This is the liquidity effect. (4) Who pushes the rate down? People have too much money and buy bonds. A bond that pays 104 next year costs 100 today and earns 4%. Its price climbs to 100.97, and it earns 104/100.97 − 1 = 3%. A higher bond price is a lower interest rate. (5) Pause and predict: a scare makes everybody want 2 more at every rate; the supply is still 100. Where does the rate go? (6) Up: 110 − 2i = 100, so 2i = 10 and i = 5%. The central bank did nothing. (7) Both shocks at once, counted from normal: demand m = e_d − 2i, supply m = e_s + i (the bank dislikes jumps in its rate). Set them equal: e_d − e_s = 3i, so i = (e_d − e_s)/3 and m = e_s + (e_d − e_s)/3 = (3e_s + e_d − e_s)/3 = (e_d + 2e_s)/3. In the rate the shocks have opposite signs, in money the same sign. (8) A shock of 3: if the bank supplies more, money +2 and the rate −1; if people want more, money +1 and the rate +1. Money rises either way. Only the rate tells who did it. (9) Four quarters with large demand shocks: m 4, 0, 0, −4 and i 1, 3, −3, −1. The slope of i on m is 8/32 = +0.25: more money, a higher rate. (10) Next quarter's output is −0.5 × i: −0.5, −1.5, 1.5, 0.5. Its slope on m is −4/32 = −0.125: more money, less output. (11) "There is no liquidity effect"? Wrong. With supply shocks alone the slope is −1/2 = −0.5. The demand shocks hide it; the regression mixes the two. (12) Watch what the bank really sets: for most of the past 50 years, an interest rate. If people want 6 more and the bank raises its rate by 1, money is 6 − 2 = +4. Money says easy policy, the rate shows that the bank tightened. (13) So money can jump with a higher rate because people, not the central bank, are behind it. Now you can tell the two apart: look at the rate. Next: the bank raises its rate. What do prices do?
+</video>
+
+Why a jump in money misleads (5:02, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **The puzzle** (Eichenbaum 1992, slide 27): after a jump in M1 the interest rate *rises* and output *falls*.
+- **Liquidity effect:** with prices fixed, more money lowers the rate, because $M/P = L(i, Y)$ and people hold more money only when it is cheaper to hold. In numbers: $108 - 2i = 102$ gives $i = 3$, down from 4.
+- **Money has two parents.** Supply up: money up, rate *down*. Demand up: money up, rate *up*.
+- **A money surprise mixes the two.** The slope of $i$ on $m$ is $(V_d - 2V_s)/(V_d + 4V_s)$ in our example: 0.25 in place of −0.5. Output gets the wrong sign too.
+- **Over time** (slide 29): faster money growth lowers the rate first (liquidity) and raises it later (Fisher): 4 → 3 → 7. Volcker is the mirror image: 10 → 14 → 6.
+- **So VARs measure policy by the interest rate**, which the Fed has set for most of the past 50 years. With it output falls after a tightening. But that choice needs care, too.
+:::
+
+:::::
+
+::::: {.step}
+## 4. The price puzzle {#price-puzzle}
+
+### 4.1 A rate rise, and then? {#price-fact}
+
+Section 3 ended with good advice: measure policy by the interest rate, and output does what it should. So Eichenbaum shocked the rate in place of money. Output fell, as expected. Then he looked at prices.
+
+::: {.mcq answer="3" data-kind="Predict"}
+A central bank surprises with a *higher* interest rate. In a small VAR with prices, output, money and the rate, what does the price level do next?
+
+- It falls at once
+- It does not move at all
+- It rises
+
+::: {.explain}
+It **rises**. A policy that is meant to hold prices down seems to push them up. This is called the **price puzzle**.
+:::
+:::
+
+| after a surprise rate rise | expected | found |
+|---|---|---|
+| output | falls | falls |
+| price level | falls | **rises** |
+
+[Eichenbaum [-@eichenbaum1992], US; @lagoa2025, slide 27; @walsh2017, ch. 1, p. 21.]{.small}
+
+**How big is it?** Small. Walsh calls the effect "small and temporary (and barely statistically significant) but still puzzling" [@walsh2017, ch. 1, p. 21]. In the language of [section 2.4](#error-bands): the band around the response hardly clears zero.
+
+**Is it only America?** No. Sims's five countries (from [section 2.6](#five-countries): France, Germany, Japan, the UK and the US) all show it: in every one of them prices go up after a rate rise [@walsh2017, ch. 1, p. 21]. (That holds for a VAR without commodity prices and the exchange rate. Section 4.6 comes back to the version with them.)
+
+One odd estimate can be bad luck. The same odd sign in five countries asks for an explanation. The slides give two [@lagoa2025, slide 30], and they could hardly be more different:
+
+1. **The VAR knows too little.** The bank saw inflation coming, the VAR did not (sections 4.2–4.6).
+2. **The VAR is right.** Higher interest rates really do push some prices up (sections 4.7–4.8).
+:::::
+
+::::: {.step}
+### 4.2 What the bank sees and the VAR does not {#bank-news}
+
+::: {.callout-note}
+## Basics: commodity prices move first
+
+**Commodities** are raw materials: oil, wheat, copper. They are traded on world markets, and their prices change every minute. The prices in shops change rarely (they are *sticky*, topic 1.2, [section 2.3](02-money-output.qmd#sticky)).
+
+Take a drought that destroys crops. Mankiw's word for it is a **supply shock**: an event that "alters the cost of producing goods and services and, as a result, the prices that firms charge" [@mankiw2013, ch. 10, p. 296].
+
+| when | what moves |
+|---|---|
+| today | the price of wheat |
+| next weeks | the baker's costs |
+| next months | the price of bread, and with it the price index |
+
+[Illustrative timing.]{.small}
+
+So a jump in commodity prices today is **news about inflation tomorrow**. The slide calls such prices "forward looking" [@lagoa2025, slide 30].
+:::
+
+Now put a central bank into this story. It has a large staff and reads everything: wheat, oil, wages, exchange rates. When it sees higher prices coming, it raises its rate *before* they arrive. To write this down, count everything as a difference from normal. The first line is the bank, the second the prices a quarter later:
+
+$$
+\begin{aligned}
+i &= z + e\\
+p &= z - 0.5\,i
+\end{aligned}
+$$ {#eq-news-world}
+
+| symbol | meaning |
+|---|---|
+| $z$ | news: costs are rising, and will push next quarter's prices up by $z$% |
+| $i = z + \dots$ | the bank answers the news, one point for each percent |
+| $e$ | the bank's own shock: **this is the policy shock** ($e_x$ in topic 1.6) |
+| $-0.5\,i$ | what the rate does to prices: each point lowers them by half a percent |
+
+[$i$: the surprise in the rate, in points; $p$: the price level, in %. The numbers 1 and 0.5 are illustrative.]{.small}
+
+In this economy there is **no puzzle at all**. The true effect of the rate on prices is $-0.5$, with the right sign. But the bank does not wipe the news out completely: if $z = 2$ and the bank raises its rate by 2, prices still go up by $2 - 1 = 1$. That is the slide's condition, "if this is not completely successful" [@lagoa2025, slide 30].
+
+::: {.numq answer="2.5" tol="0.01"}
+News of $z = 3$ arrives. The bank answers it, and on top it eases a little on its own: $e = -2$. By how many % do prices change a quarter later?
+
+::: {.explain}
+First the rate: $i = 3 - 2 = 1$. Then prices: $p = 3 - 0.5 \times 1 =$ **2.5**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.3 Four quarters without the news {#four-price-quarters}
+
+A researcher estimates a VAR with prices, output, money and the rate. The news is not in it. She sees $i$ and $p$, but not $z$ and $e$:
+
+| quarter | $z$ | $e$ | $i$ | $p$ |
+|---|---|---|---|---|
+| A | 2 | 1 | 3 | 0.5 |
+| B | 2 | −1 | 1 | 1.5 |
+| C | −2 | 1 | −1 | −1.5 |
+| D | −2 | −1 | −3 | −0.5 |
+
+[@eq-news-world. Quarter A: $i = 2 + 1 = 3$, $p = 2 - 1.5 = 0.5$. The columns $z$ and $e$ are hidden from the researcher. $p$ belongs to the quarter after. Illustrative.]{.small}
+
+She asks: when the rate surprises by one point, what do prices do? That is the slope of $p$ on $i$. All averages are 0, so products and squares are enough. The product $i\,p$ happens to be 1.5 in every quarter:
+
+$$
+\begin{aligned}
+\sum i\,p &= 4 \times 1.5 = 6\\[4pt]
+\sum i^2 &= 2 \times (9 + 1) = 20\\[4pt]
+\frac{\sum i\,p}{\sum i^2} &= \frac{6}{20} = +0.3
+\end{aligned}
+$$ {#eq-price-slope}
+
+**The price puzzle:** one point more on the rate, and prices are 0.3% **higher**. The truth is 0.5% lower.
+
+::: {.mcq answer="2"}
+Compare quarters A and B in the table. The news is the same in both ($z = 2$). What do they say about the effect of the rate on prices?
+
+- Nothing: prices go up in both
+- The rate is 2 points higher in A and prices are 1% lower: −0.5 per point
+- The rate is higher in A and so are prices
+
+::: {.explain}
+From B to A the rate goes from 1 to 3 and prices from 1.5 to 0.5: $(0.5 - 1.5)/(3 - 1) = -1/2 =$ **−0.5**. With the news held fixed, the truth is right there in the table. C and D say the same.
+:::
+:::
+:::::
+
+::::: {.step}
+### Where the wrong sign comes from {#where-sign}
+
+Between A and B only the bank's own shock differs, and the slope is right. The trouble starts when we compare A and B with C and D. There the *news* differs too.
+
+High rates and bad news come together, because the bank makes them come together. So whoever looks at quarters with a high rate is also looking at quarters with bad news. How much news comes along with one point of the rate? Regress $z$ on $i$:
+
+$$
+\frac{\sum i\,z}{\sum i^2} = \frac{6 + 2 + 2 + 6}{20} = \frac{16}{20} = 0.8
+$$
+
+Now put the pieces together. A quarter with a rate one point higher has, on average,
+
+- 0.8 more news, which **raises** prices by 0.8;
+- one point more of the rate, which **lowers** prices by 0.5.
+
+$$
+\underbrace{0.8}_{\text{news}} - \underbrace{0.5}_{\text{rate}} = +0.3
+$$ {#eq-bias}
+
+The rate gets the blame for the news. You know this mistake: it is the **omitted variable bias** of topic 1.3 ([section 6.3](03-granger.qmd#adding-rate)) [@verbeek2017, ch. 3, pp. 65–66]. The missing variable is $z$.
+
+It is an everyday mistake, too. On days when many people carry umbrellas, it rains more. The umbrellas do not make the rain. People saw the forecast.
+
+| Math | Economics |
+|---|---|
+| $z$ | news about coming inflation, known to the bank |
+| $e$ | the policy shock: what we wanted |
+| $i = z + e$ | what a small VAR *calls* the policy shock |
+| $+0.3$ | the effect of news and policy together |
+
+In the words of topic 1.6 ([section 2.6](06-identification.qmd#when-policy)): the surprise in the rate is not the policy shock, because the bank reacts to something within the quarter. New here: that something is **not even in the VAR**. No ordering of its variables can take it out.
+:::::
+
+::::: {.step}
+### 4.4 When does the puzzle appear? {#when-puzzle}
+
+It depends on how the bank behaves. Let it answer one unit of news with $k$ points: $i = kz + e$. (So far $k = 1$.) Write the slope for any $k$. First the product, with $p = z - 0.5\,i$:
+
+$$
+\begin{aligned}
+i\,p &= i\,(z - 0.5\,i)\\
+&= i\,z - 0.5\,i^2
+\end{aligned}
+$$
+
+Then average over many quarters. News and the bank's own shock are unrelated, so the average of $z\,e$ is 0. $V_z$ and $V_e$ are the two variances, the averages of $z^2$ and $e^2$:
+
+- average of $i\,z$: the average of $kz^2 + e\,z$, which is $kV_z$;
+- average of $i^2$: the average of $k^2z^2 + 2kz\,e + e^2$, which is $k^2V_z + V_e$.
+
+Divide the average of $i\,p$ by the average of $i^2$:
+
+$$
+\text{slope} = \frac{kV_z}{k^2V_z + V_e} - 0.5
+$$ {#eq-puzzle-slope}
+
+- **The last term** is the truth.
+- **The fraction** is the news that comes along with one point of the rate. It is never negative (for $k \geq 0$), so it can only push the slope *up*.
+- **Check** with the four quarters of 4.3: $z^2$ is always 4 and $e^2$ always 1, so $V_z = 4$, $V_e = 1$. With $k = 1$ that gives $4/(4 + 1) - 0.5 = 0.3$. ✓
+
+::: {.numq answer="0" tol="0.005"}
+Suppose the news is small: $V_z = 1$, with $V_e = 1$ and $k = 1$. What slope does the regression find? (Use @eq-puzzle-slope.)
+
+::: {.explain}
+$1/(1 + 1) - 0.5 = 0.5 - 0.5 =$ **0**. The researcher would report that policy has no effect on prices. The two mistakes cancel exactly.
+:::
+:::
+:::::
+
+::::: {.step}
+### From a bank that sleeps to one that wins {#k-cases}
+
+What does @eq-puzzle-slope say about different central banks? Move the slider in @fig-price-cloud from a bank that ignores the news ($k = 0$) to one that wipes it out ($k = 2$).
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {pricePuzzle, noisyIndex} from "../../js/helpers.js"
+viewof ppK = Inputs.range([0, 2], {value: 1, step: 0.25, label: "Reaction to news, k"})
+ppD = pricePuzzle(11, ppK)
+ppF = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`The bank raises its rate by ${ppK} for each unit of news. Slope of prices on the rate: rule **${ppF(ppD.rule)}**, in these 120 quarters **${ppF(ppD.slope)}**. Truth: −0.50.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-price-cloud
+//| fig-cap: "Surprises in the rate, and prices a quarter later, 120 simulated quarters. Orange: news of higher costs (z above 0). Blue: news of lower costs. Solid line: the regression. Dashed: the true effect of the rate (slope −0.5). Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "rate i, points from normal →", domain: [-11, 11]}, y: {label: "↑ prices p next quarter, %", domain: [-6, 6]},
+  marks: [
+    Plot.ruleX([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.dot(ppD.rows, {x: "i", y: "p", fill: d => d.hot ? "#e8590c" : "#4c6ef5", r: 3, fillOpacity: 0.7, clip: true}),
+    Plot.line([[-11, 5.5], [11, -5.5]], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line([[-11, ppD.icpt - 11 * ppD.slope], [11, ppD.icpt + 11 * ppD.slope]], {stroke: "#2f9e44", strokeWidth: 3, clip: true})
+  ]
+})
+```
+:::
+
+Three cases are worth a look:
+
+- **$k = 0$: no puzzle.** The bank ignores the news, so its rate is pure policy shock. The slope is $-0.5$.
+- **$k = 0.5$: the worst case.** The bank reacts, but too little: high rates go with high prices. The slope is $+0.5$, the largest of all.
+- **$k = 2$: the news is wiped out.** Prices are $z - 0.5(2z + e) = -0.5e$: the news is gone from prices. The puzzle has gone too, but the slope is only about $-0.03$. A very good central bank makes its own policy look useless. That is the **thermostat** of topic 1.3 ([section 6.4](03-granger.qmd#thermostat)).
+
+Look at the colours in the figure. With $k = 1$ most orange dots are at the top right and most blue ones at the bottom left. It is the news that moves the rate and prices together.
+
+:::::
+
+::::: {.step}
+### 4.5 First solution: put the news into the VAR {#add-news}
+
+If the missing variable is the problem, add it. Suppose the researcher finds a variable that shows her exactly the news $z$, and regresses prices on the rate *and* the news. The formulas are those of topic 1.3 ([section 4.3](03-granger.qmd#two-regressors)). They need five sums from the table in 4.3:
+
+| sum | value |
+|---|---|
+| $S_{ii} = \sum i^2$ | 20 |
+| $S_{zz} = \sum z^2$ | 16 |
+| $S_{iz} = \sum i\,z$ | 16 |
+| $S_{i} = \sum i\,p$ | 6 |
+| $S_{z} = \sum z\,p$ | 8 |
+
+[$S_z = 2(0.5) + 2(1.5) + (-2)(-1.5) + (-2)(-0.5) = 1 + 3 + 3 + 1 = 8$.]{.small}
+
+The coefficient on the **rate**:
+
+$$
+\begin{aligned}
+&\frac{S_{i}S_{zz} - S_{z}S_{iz}}{S_{ii}S_{zz} - S_{iz}^2}\\[4pt]
+&= \frac{96 - 128}{320 - 256}\\[4pt]
+&= \frac{-32}{64} = -0.5
+\end{aligned}
+$$ {#eq-with-news}
+
+And the coefficient on the **news**:
+
+$$
+\begin{aligned}
+&\frac{S_{z}S_{ii} - S_{i}S_{iz}}{S_{ii}S_{zz} - S_{iz}^2}\\[4pt]
+&= \frac{160 - 96}{64} = 1
+\end{aligned}
+$$
+
+**The puzzle is gone.** Both numbers are exactly those of @eq-news-world: $-0.5$ for the rate, 1 for the news.
+
+**Why it works.** With $z$ in the regression, the coefficient on the rate answers a different question: what do prices do when the rate is higher *and the news is the same*? That is the comparison of A with B, and of C with D. In VAR language: put $z$ into the system and *before* the rate in the order (topic 1.6, [section 4.4](06-identification.qmd#ordering)). The part of the rate's surprise that answers $z$ is then taken out, and what is left is $e$, the policy shock.
+
+**Which variable shows the news?** Commodity prices, or other prices that look ahead, such as the exchange rate [@lagoa2025, slide 30]. They react to changing forecasts of inflation, so they stand in for some of what the bank knows [@walsh2017, ch. 1, p. 21].
+
+::: {.mcq answer="1"}
+Why commodity prices, and not one more lag of the price level?
+
+- Commodity prices move when the news arrives; the price level moves only later, when it is no longer news
+- Commodity prices are measured more precisely
+- Because more variables always improve a VAR
+
+::: {.explain}
+The VAR already knows the *past* of prices, and the news is by definition not in there yet. It needs a variable that moves **at the same time as the bank learns the news**. (More variables also cost observations: topic 1.5, [section 3.7](05-var.qmd#count).)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.6 A noisy index: smaller, but not gone {#noisy-index}
+
+In 4.5 the researcher saw the news exactly. Nobody does. A commodity index also moves for reasons of its own: a strike in one copper mine, a rumour, a speculator. So take an index $c$ that shows the news plus noise $w$:
+
+$$
+c = z + w
+$$
+
+Take our four quarters twice, once with noise $w = +2$ and once with $w = -2$. The index then reads
+
+| quarter | news $z$ | index, $w = 2$ | index, $w = -2$ |
+|---|---|---|---|
+| A, B | 2 | 4 | 0 |
+| C, D | −2 | 0 | −4 |
+
+[$c = z + w$. Half of the time the index shows 0 although there is news. Illustrative.]{.small}
+
+Put this index into the regression in place of $z$. Over the eight quarters the sums are $S_{ii} = 40$, $S_{cc} = 64$, $S_{ic} = 32$, $S_i = 12$ and $S_c = 16$. The coefficient on the rate is
+
+$$
+\begin{aligned}
+&\frac{S_{i}S_{cc} - S_{c}S_{ic}}{S_{ii}S_{cc} - S_{ic}^2}\\[4pt]
+&= \frac{768 - 512}{2560 - 1024}\\[4pt]
+&= \frac{256}{1536} = +0.17
+\end{aligned}
+$$ {#eq-noisy}
+
+| in the VAR | rate's coefficient |
+|---|---|
+| no news at all | +0.30 |
+| a noisy index | **+0.17** |
+| the news itself | −0.50 |
+
+**The puzzle is smaller, but it is still there.** The noisy index takes out part of the news. The rest still hides in the rate.
+
+::: {.callout-note}
+## Basics: measurement error
+
+A regressor measured with noise gets a coefficient that is too close to zero. This is **attenuation bias** [@hansen2022, ch. 12, p. 333]. Here the index gets 0.17, although the news it stands for has the effect 1. What the index fails to explain is left for the other regressor that knows about the news: the rate.
+:::
+
+::: {.mcq answer="2"}
+A researcher adds a commodity index. The price response shrinks from +0.30 to +0.17. A colleague says: "So the missing news explains less than half of the puzzle." Is that right?
+
+- Yes: 0.13 of 0.30 is less than half
+- No: in this example missing news explains all of it, and the index is just too noisy to show it
+- No: the index has nothing to do with the news
+
+::: {.explain}
+In this economy the news is the *only* reason for the puzzle. How far the number falls says how good the **index** is, not how important the news is.
+:::
+:::
+:::::
+
+::::: {.step}
+### How good must the index be? {#index-quality}
+
+The noise above was as large as the news itself: a standard deviation of 2 for both. @fig-noisy-index shows the rate's coefficient for every amount of noise.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof niW = Inputs.range([0, 6], {value: 2, step: 0.25, label: "Noise in the index, sd"})
+niB = noisyIndex(niW)
+```
+
+```{ojs}
+//| echo: false
+md`Noise with a standard deviation of ${niW} (the news has 2). Coefficient on the rate: **${ppF(niB)}**. **${niB < -0.495 ? "The truth." : niB < -0.005 ? "Right sign, but too weak." : "The price puzzle."}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-noisy-index
+//| fig-cap: "The coefficient on the rate when the VAR holds an index with noise. Left end: a perfect index, the true −0.5. Far right: a useless index, close to the +0.3 of a VAR without any. Computed from the economy of section 4.2 (news sd 2, policy shock sd 1). Illustrative."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "noise in the index, sd →", domain: [0, 6]}, y: {label: "↑ coefficient on the rate", domain: [-0.6, 0.4]},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5}),
+    Plot.ruleY([0.3], {stroke: "#e8590c", strokeDasharray: "6 4", strokeWidth: 2}), Plot.ruleY([-0.5], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(Array.from({length: 121}, (_, j) => [j / 20, noisyIndex(j / 20)]), {stroke: "#2f9e44", strokeWidth: 3}),
+    Plot.dot([[niW, niB]], {fill: "#2f9e44", r: 7}),
+    Plot.text([[4.6, 0.345]], {text: ["no index: +0.3"], fill: "#e8590c", fontSize: 13}), Plot.text([[4.6, -0.455]], {text: ["truth: −0.5"], fill: "#868e96", fontSize: 13})
+  ]
+})
+```
+:::
+
+The curve climbs fast. Even an index whose noise is only half as large as the news (sd 1 against 2) gives $-0.06$: the sign is right, but almost all of the effect is lost.
+
+**What happened in real data?** Much the same. Section 2.6 listed a commodity price index and an exchange rate among the variables of Sims's VARs. Walsh compares results without and with these two. Without them, prices rise in all five countries. With them, the rise tends to be smaller, but in some countries it is still there [@walsh2017, ch. 1, p. 21]. The slide says the same: the puzzle "decreases, but does not" disappear [@lagoa2025, slide 30].
+
+:::::
+
+::::: {.step}
+### 4.7 Second solution: the cost channel {#cost-channel}
+
+Barth and Ramey [-@barth2002] turned the question around. What if the VAR is right, and a higher interest rate really does raise prices?
+
+::: {.callout-note}
+## Basics: firms pay first and sell later
+
+A bakery pays its workers and its flour today. It sells the bread afterwards. To pay in the meantime it borrows, and it pays interest. Take a firm that needs €100 for wages and sells a year later:
+
+| interest rate | repay | cost |
+|---|---|---|
+| 4% | $100 \times 1.04$ | 104 |
+| 5% | $100 \times 1.05$ | 105 |
+
+[One point more on the rate raises the cost by $105/104 - 1 = 0.0096$, about 1%. If the firm sells after a quarter of a year, it pays interest for a quarter only, and the cost rises by about 0.25%. Illustrative.]{.small}
+
+Goods in storage (**inventories**) work the same way. A firm that keeps a good and sells it later "gives up the interest it could have earned" in the meantime [@mankiw2013, ch. 17, p. 515]. So interest is a cost even for a firm that borrows nothing: an *opportunity* cost, as with money in [section 3.2](#liquidity-effect). (Mankiw speaks of the *real* rate. With sticky prices a surprise in the rate moves both.)
+:::
+
+So interest is a cost of production, like flour. When the rate goes up, costs go up, and firms pass some of that on in their prices. This is the **cost channel** of monetary policy [@walsh2017, ch. 1, p. 22]. The slide names the same two costs: holding inventories, and paying wages in advance [@lagoa2025, slide 30].
+
+A rate rise then does two things at once. The first line is demand, the second is prices:
+
+$$
+\begin{aligned}
+x &= -i\\
+p &= 0.5\,x + 0.8\,i
+\end{aligned}
+$$ {#eq-cost-world}
+
+| term | meaning |
+|---|---|
+| ${x = -i}$ | people buy less: output falls by 1% for each point |
+| $0.5\,x$ | low sales hold prices down (the supply curve of topic 1.2, [section 2.4](02-money-output.qmd#split)) |
+| ${+0.8\,i}$ | the cost channel: dearer credit pushes prices up |
+
+[$x$: output, % from normal. The sizes 1, 0.5 and 0.8 are illustrative.]{.small}
+
+Put the first line into the second:
+
+$$
+\begin{aligned}
+p &= 0.5 \times (-i) + 0.8\,i\\
+&= (-0.5 + 0.8)\,i\\
+&= +0.3\,i
+\end{aligned}
+$$
+
+**Prices go up by 0.3% for each point, and output goes down by 1%.** There is no hidden news anywhere. The VAR reports the truth, and the truth looks like the puzzle.
+
+::: {.numq answer="-0.2" tol="0.005"}
+Firms in another country hold few inventories and pay wages at the end of the month, so the cost channel is weaker: $0.3\,i$ in place of $0.8\,i$. By how many % do prices change after a rate rise of 1 point? (With sign.)
+
+::: {.explain}
+$0.5 \times (-1) + 0.3 \times 1 = -0.5 + 0.3 =$ **−0.2**. The cost channel is there, but demand wins, and the puzzle does not show.
+:::
+:::
+
+**The evidence.** Barth and Ramey combined data for single industries with data for the whole economy in a VAR, and found support for the cost channel [@walsh2017, ch. 1, p. 22]. The idea comes back as a full model in Lecture 4, the New Keynesian model with the cost channel.
+:::::
+
+::::: {.step}
+### 4.8 Two stories, one number {#two-stories}
+
+Both economies give the researcher the same +0.3. Yet they are different worlds:
+
+| | missing news | cost channel |
+|---|---|---|
+| true effect of the rate on prices | −0.5 | +0.3 |
+| what a small VAR finds | +0.3 | +0.3 |
+| with the news in the VAR | −0.5 | +0.3 |
+| so the VAR is | wrong | right |
+
+[Columns: sections 4.2–4.5 and 4.7. Illustrative.]{.small}
+
+This is **observational equivalence** again (topic 1.4, [section 4](04-lucas.qmd#equivalence)): one regression, two worlds. And the advice is opposite. In the first world, a bank that wants lower prices next quarter should raise its rate. In the second, the rate rise makes prices higher at first.
+
+**Can we tell them apart?** The third row says how: give the VAR better information about the news. If the puzzle fades, the missing news was behind it. If it stays, look at costs.
+
+**What do we know?**
+
+- A better set of variables makes the puzzle *smaller*. That speaks for missing news. Walsh calls it "the most commonly accepted explanation" [@walsh2017, ch. 1, p. 21].
+- It does not always go away. That can mean noisy indicators (section 4.6), a cost channel, or both.
+- If the missing news were the whole story, the indicators that forecast prices best should also shrink the puzzle most. Hanson [-@hanson2004] found little sign of that [@walsh2017, ch. 1, pp. 21–22, where the name is printed "Hansen"].
+
+So both can be at work at once, and the question is how much of each.
+
+::: {.callout-warning}
+## Common mistake: "a puzzle means that the VAR is wrong"
+
+We call +0.3 a puzzle because we *expect* a minus. Walsh warns that whoever throws out a VAR for its puzzling results brings in a "prior belief" about what the right results look like [@walsh2017, ch. 1, p. 23]. Keep adding variables until the sign is the expected one, and you will get the expected sign, whatever the truth is. The sign restriction of topic 1.6
+([section 5.3](06-identification.qmd#agnostic)) goes one step further: it rules the puzzle out by assumption.
+:::
+
+::: {.mcq answer="3"}
+A researcher adds one good indicator of coming inflation after another. The rate's coefficient on prices stays at +0.3. Which story does this support?
+
+- Missing news: the bank must know even more
+- Neither: a coefficient that stays put says nothing
+- The cost channel: with better information the puzzle should have faded, and it did not
+
+::: {.explain}
+If hidden news were the cause, each good indicator would take a part of it out. A number that does not move points to a **real effect of the rate on costs**. (It is no proof: the bank may still know something that no indicator shows.)
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 4 in brief {#price-brief}
+
+@fig-t17-price-puzzle walks through this section with the same numbers. (Not in the clip: the general formula of 4.4 and the bakery's interest bill in 4.7, which are only here (the lab has the formula for $k = 1$ and a firm of its own), and Hanson's finding in 4.8, which is also in the lab.)
+
+::: {#fig-t17-price-puzzle}
+<video controls playsinline preload="metadata" poster="../../media/t17-price-puzzle-poster.jpg" src="../../media/t17-price-puzzle.mp4">
+Your browser cannot play this video. Narrated clip (4:56). Illustrative numbers, except the findings themselves. Transcript, step by step: (1) Puzzle: a central bank wants lower prices and surprises with a higher interest rate. Small VARs for five countries (Sims 1992: France, Germany, Japan, UK, US) find that output falls, as it should, but prices go up. (2) A drought: today the price of wheat jumps, weeks later flour costs more, months later bread does. So the wheat price is news about tomorrow. The central bank reads it and raises its rate before the bread price moves. (3) In numbers: the bank sets i = z + e, the news z plus its own policy shock e. A quarter later prices are p = z − 0.5i. The true effect of one point on the rate: prices 0.5% lower. (4) Four quarters: news z 2, 2, −2, −2; e 1, −1, 1, −1; so i = 3, 1, −1, −3 and p = 0.5, 1.5, −1.5, −0.5 (quarter A: 2 − 0.5 × 3 = 0.5). The researcher sees only i and p. The slope of p on i is 6/20 = +0.3: the puzzle. (5) The truth is −0.5. Pause and predict: what do the two dots on the right, A and B, have in common? (6) The same news, z = 2. From B to A the rate goes up by 2 and prices go down by 1: −1/2 = −0.5 per point. C and D say the same. (7) The plus comes from the news: the slope of z on i is 16/20 = 0.8, so each point of the rate brings 0.8 of news along. News +0.8, rate −0.5, together +0.3. The rate gets the blame. It is like umbrellas: many umbrellas, more rain, but they do not make the rain. (8) First solution: add a price that moves at once, such as commodity prices. If it showed the news exactly, the regression would compare quarters with the same news (B with A, D with C), and the rate's number would be −0.5. (9) An index with noise of +2 or −2 reads 4 or 0 when the news is 2. Over the eight quarters (A to D, each with both noises) the sums are i × p 12, index² 64, index × p 16, i × index 32, i² 40. The formula for two regressors gives (12 × 64 − 16 × 32)/(40 × 64 − 32²) = 256/1536 = +0.17: smaller than +0.3, but not gone. In real data (Sims) it is the same: without commodity prices and an exchange rate in the VAR, prices rise in all five countries; with them the rise tends to be smaller, but in some countries it is still there. (10) Second explanation: a firm pays its workers today and sells later. In between it needs credit, so interest is a cost. One point more on the rate: people buy less, −0.5; credit costs more, +0.8; together +0.3. Prices really go up. This is the cost channel (Barth and Ramey 2002). (11) Two stories, one number. Missing news: the VAR is wrong. Cost channel: it is right. Better news tells them apart: with it the number turns to −0.5 in the first story and stays at +0.3 in the second. In real data it shrinks, but not always to zero, so both may be at work. (12) So prices seem to rise after a higher rate because the bank saw inflation coming and the VAR did not, or because credit is a cost. Now you can read a price puzzle: ask what the bank knew and the VAR did not. Next: what else can go wrong when you estimate a VAR?
+</video>
+
+Why prices seem to rise after a rate rise (4:56, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **The price puzzle** (slides 27 and 30): in small VARs prices *rise* after a surprise rate rise. The effect is small and barely significant, but it shows up in all five of Sims's countries.
+- **Explanation 1, missing news.** The bank raises its rate because it sees inflation coming. The VAR does not see the news and blames the rate: $0.8 - 0.5 = +0.3$.
+- **It is omitted variable bias:** slope $= kV_z/(k^2V_z + V_e) - 0.5$ in our example. No ordering of the variables can repair it.
+- **Solution:** add variables that look ahead (commodity prices, the exchange rate). With the news itself the true $-0.5$ comes back. With an index as noisy as ours the puzzle only gets smaller: +0.17.
+- **Explanation 2, the cost channel** (Barth and Ramey 2002): firms pay wages and hold inventories before they sell, so interest is a cost. If it outweighs weak demand, prices really go up: $-0.5 + 0.8 = +0.3$.
+- **Same number, opposite worlds.** Better information about the news is what tells them apart.
+:::
+
+*Next: section 5. What else can go wrong when you estimate a VAR?*
+:::::
+
+::::: {.step}
+## 5. What can go wrong when you estimate a VAR {#var-issues}
+
+### 5.1 The list on slide 32 {#issue-list}
+
+You have now seen two puzzles. Both came from a **choice** the researcher made: which variable stands for policy, and which variables are left out. A VAR forces many such choices. The computer accepts all of them and always prints a result.
+
+::: {.mcq answer="2" data-kind="Predict"}
+Take two countries that have nothing to do with each other. Both grow. You correlate output in the first with money in the second, quarter by quarter, for twenty years. What do you expect?
+
+- A correlation near 0, because the two are unrelated
+- A correlation near 1, because both go up
+- It depends only on luck: anything can happen
+
+::: {.explain}
+Near **1**. Two series that both rise are high together (late in the sample) and low together (early). That is the first trap of this section, and section 5.2 takes it apart.
+:::
+:::
+
+Slide 32 lists the main issues. The first four are Cochrane's [-@cochrane1998]; the rest are the slide's own points [@lagoa2025, slide 32; @walsh2017, ch. 1, p. 25].
+
+| issue | the question | where |
+|---|---|---|
+| lag length | how much past to include? | [1.5, §3.8](05-var.qmd#lag-length) |
+| **detrending** | what to do about growth? | 5.2 |
+| ordering | who waits within the period? | [1.6, §4.4](06-identification.qmd#ordering) |
+| variables | which ones go in? | 4.5 and 5.4 |
+| instrument | what does the bank set? | 3.7 and 5.5 |
+| **frequency** | monthly, quarterly, yearly? | 5.3 |
+| **change over time** | is it one economy or two? | 5.6 |
+
+[In bold: new here. The others you know; sections 5.4 and 5.5 only add what was missing.]{.small}
+:::::
+
+::::: {.step}
+### 5.2 Trends: a correlation that means nothing {#detrending}
+
+**Two unrelated countries.** Output $y$ in the first grows by 2 every quarter, money $m$ in the second by 3. Each also has a small cycle of its own, +1 or −1:
+
+| $t$ | cycle of $y$ | $y$ | cycle of $m$ | $m$ |
+|---|---|---|---|---|
+| 1 | 1 | 3 | 1 | 4 |
+| 2 | 1 | 5 | −1 | 5 |
+| 3 | −1 | 5 | −1 | 8 |
+| 4 | −1 | 7 | 1 | 13 |
+| 5 | 1 | 11 | 1 | 16 |
+| 6 | 1 | 13 | −1 | 17 |
+| 7 | −1 | 13 | −1 | 20 |
+| 8 | −1 | 15 | 1 | 25 |
+
+[$y = 2t + \text{cycle}$, $m = 3t + \text{cycle}$. For example $t = 4$: $y = 8 - 1 = 7$, $m = 12 + 1 = 13$. In logs × 100. Illustrative.]{.small}
+
+**The cycles are unrelated.** Multiply them quarter by quarter: $1, -1, 1, -1, 1, -1, 1, -1$. The sum is 0, and so is the correlation (both cycles average 0).
+
+**The levels are not.** The correlation of $y$ and $m$ is **0.97**. A regression would call that overwhelming evidence. All it says is that $t = 8$ comes after $t = 1$.
+
+[By hand, as in topic 1.1 ([section 6.3](01-money-inflation.qmd#rho)): the averages are 9 and 13.5. The products of the distances from them add up to 228, the squares to 144 for $y$ and 386 for $m$. So $\rho = 228/\sqrt{144 \times 386} = 228/235.8 = 0.97$.]{.small}
+
+::: {.callout-note}
+## Basics: spurious regression
+
+A **trend** is the smooth long-run path of a series (topic 1.1, [section 8.3](01-money-inflation.qmd#moving-average)). When two unrelated series both have one, a regression of one on the other tends to show a strong and "significant" link. This is a **spurious** (or nonsense) **regression** [@verbeek2017, ch. 9, p. 352].
+
+It does not need steady growth. A series that simply *wanders*, each quarter's value being last quarter's plus a random step, does the same harm. Hansen shows two such series, made by a computer and unrelated. The slope has a $t$-ratio of 26 [@hansen2022, ch. 16, p. 574].
+:::
+
+:::::
+
+::::: {.step}
+### Two ways out {#trend-ways-out}
+
+Both take the trend away before asking about the link:
+
+1. **Subtract a trend line**, here $2t$ and $3t$. What is left are the cycles, and their correlation is 0. This works only if the growth is *steady*. A series that wanders has no such line.
+2. **Use changes** (first differences). This works for both kinds of series. A steady trend becomes a constant, here 2 and 3:
+
+| $t$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|
+| $\Delta y$ | 2 | 0 | 2 | 4 | 2 | 0 | 2 |
+| $\Delta m$ | 1 | 3 | 5 | 3 | 1 | 3 | 5 |
+
+[$\Delta y_t = y_t - y_{t-1}$, for example $t = 5$: $11 - 7 = 4$. With logs × 100 these are growth rates in %.]{.small}
+
+The average of $\Delta y$ is $12/7$, that of $\Delta m$ is 3. As the distances of $\Delta m$ from 3 are $-2, 0, 2, 0, -2, 0, 2$, the products with $\Delta y$ are $-4, 0, 4, 0, -4, 0, 4$. They add up to **0**: no correlation.
+
+::: {.numq answer="4" tol="0.01"}
+In quarter 9 both cycles are +1 again. What is $\Delta y$ in quarter 9? ($y = 2t + \text{cycle}$, and $y_8 = 15$.)
+
+::: {.explain}
+$y_9 = 2 \times 9 + 1 = 19$, so $\Delta y_9 = 19 - 15 =$ **4**: 2 from the trend, and 2 because the cycle goes from −1 to +1.
+:::
+:::
+:::::
+
+::::: {.step}
+### See it with wandering series {#wandering}
+
+Each pair in @fig-wander consists of two series that share nothing. Step through the pairs, and compare the correlation of the levels with that of the changes.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {wanderPair, periodTheta, ruleShare} from "../../js/helpers.js"
+viewof wpS = Inputs.range([1, 20], {value: 2, step: 1, label: "Pair number"})
+wpD = wanderPair(wpS)
+wpF = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Pair ${wpS}: correlation of the levels **${wpF(wpD.levels)}**, of the changes **${wpF(wpD.changes)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-wander
+//| fig-cap: "Two unrelated series over 80 quarters. Each quarter's value is the last one plus a random step of its own. Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 270, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "quarter →", domain: [0, 80]}, y: {label: "↑ value"},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}),
+    Plot.line(wpD.rows, {x: "t", y: "y", stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.line(wpD.rows, {x: "t", y: "m", stroke: "#e8590c", strokeWidth: 2.5})
+  ]
+})
+```
+:::
+
+Pair 11 looks like a law of nature: 0.91. In 1,000 such pairs, 407 had a correlation of the levels beyond ±0.5. After subtracting the best-fitting straight line from every series it was still 183: a line does not remove wandering. Of the changes, not one.
+
+**What does this mean for a VAR?** Three rules of thumb:
+
+- **Never regress a trending series on another trending series alone.** A VAR also contains the *own* past of each variable. That already solves many of the problems [@verbeek2017, ch. 9, p. 353].
+- **Say what you did.** Slide 13 notes that some studies use log levels and others log first differences. Others subtract a trend line or use a filter such as the HP filter. These choices do not ask the same question. Growth rates throw away the information about how far output is from its trend.
+- **Check that the result survives.** If it holds for growth rates only, or only with a trend line, report that.
+
+::: {.mcq answer="3"}
+A classmate finds a correlation of 0.95 between the *levels* of money and output in Portugal since 1960. Which next step is best?
+
+- Conclude that money drives output
+- Conclude that money and output are unrelated, since trends always mislead
+- Repeat it with growth rates, or with a VAR that contains each variable's own past
+
+::: {.explain}
+With trends the 0.95 would appear **either way**, linked or not. So it proves nothing, in neither direction. Remove the trend and look again.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.3 How long is a period? {#frequency}
+
+The restriction $\theta = 0$ says: output does not react to policy *within the period*. Whether that is true depends on how long the period is. Topic 1.6 ([section 4.6](06-identification.qmd#believe)) argued this in words. Here it is in numbers.
+
+**A world where $\theta = 0$ is right, month by month.** The bank surprises with a rate that is 1 point higher from some month on. Output does nothing in that month. From the *next* month on it is 0.6% lower.
+
+**The researcher has quarterly data:** averages of three months. The surprise can come in the first, second or third month of the quarter:
+
+| in month | rate | avg. | output | avg. |
+|---|---|---|---|---|
+| 1 | 1, 1, 1 | 1 | 0, −0.6, −0.6 | −0.4 |
+| 2 | 0, 1, 1 | 2/3 | 0, 0, −0.6 | −0.2 |
+| 3 | 0, 0, 1 | 1/3 | 0, 0, 0 | 0 |
+
+[First column: the month of the surprise. Rate and output: month by month. Avg. = average = sum of the three months, divided by 3. Rate in points, output in % from normal. Illustrative.]{.small}
+
+In the quarterly averages output *does* fall in the same quarter. By how much per point? Take the three cases as equally likely, and cuts as their mirror image, so that all averages are 0. The slope of output on the rate is
+
+$$
+\begin{aligned}
+\sum x\,y &= 1 \times (-0.4)\\
+&\quad + \tfrac{2}{3} \times (-0.2) + 0\\
+&= -0.4 - 0.133\\
+&= -0.533\\[4pt]
+\sum x^2 &= 1 + \tfrac{4}{9} + \tfrac{1}{9}\\
+&= 1.556
+\end{aligned}
+$$
+
+$$
+\theta = \frac{-0.533}{1.556} = -0.34
+$$ {#eq-theta-quarter}
+
+**The same economy, and $\theta$ is no longer 0.** Not because anybody behaves differently, but because the clock of the data ticks more slowly than the economy.
+
+::: {.numq answer="-0.24" tol="0.004"}
+Now take data for periods of **two** months. A surprise in month 1 gives a rate of 1, 1 and output 0, −0.6. A surprise in month 2 gives 0, 1 and 0, 0. What is $\theta$? (Two decimals.)
+
+::: {.explain}
+Averages: rate 1 and 0.5; output −0.3 and 0. $\sum xy = -0.3$, $\sum x^2 = 1 + 0.25 = 1.25$, so $\theta = -0.3/1.25 =$ **−0.24**. A shorter period, a smaller mistake.
+:::
+:::
+:::::
+
+::::: {.step}
+### What a false zero does {#false-zero}
+
+The quarterly researcher does not know the monthly story. She writes down $\theta = 0$ as usual. What goes wrong?
+
+Her data show that the surprises in output and in the rate move *together*, in opposite directions: their covariance is $-0.533/3 = -0.18$. With $\theta = 0$ there is only one place where that can come from, the bank's reaction $\phi$ (topic 1.6, [section 4.2](06-identification.qmd#solve)):
+
+$$
+\phi = \frac{\text{cov}\{u_y, u_x\}}{V\{u_y\}}
+$$
+
+Say output's surprises have a variance of 1.07: 1 from output's own shocks and 0.07 from policy, $(0.4^2 + 0.2^2 + 0)/3$. Then $\phi = -0.18/1.07 = -0.17$. In words: "the bank *lowers* its rate when output is high." In this economy the bank does not react to output at all. **The effect of policy on output has been booked as a strange habit of the bank.**
+
+@fig-period shows how the mistake grows with the length of the period.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof prN = Inputs.range([1, 12], {value: 3, step: 1, label: "Months in a period"})
+prD = periodTheta(prN)
+```
+
+```{ojs}
+//| echo: false
+md`Periods of ${prN} ${prN === 1 ? "month" : "months"}: true θ = **${wpF(prD.slope)}**. ${prN === 1 ? "The assumption θ = 0 is right." : "The assumption θ = 0 is wrong."}`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-period
+//| fig-cap: "The reaction of output to the rate within one period, for periods of 1 to 12 months. In every month output reacts one month late, by −0.6 (dashed). Computed as in the table of section 5.3. Illustrative."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 260, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "months in one period →", domain: [0.5, 12.5], ticks: [1, 3, 6, 9, 12]}, y: {label: "↑ θ, % per point", domain: [-0.7, 0.1]},
+  marks: [
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5}),
+    Plot.ruleY([-0.6], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(Array.from({length: 12}, (_, j) => [j + 1, periodTheta(j + 1).slope]), {stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.dot(Array.from({length: 12}, (_, j) => [j + 1, periodTheta(j + 1).slope]), {fill: "#4c6ef5", r: 3}),
+    Plot.dot([[prN, prD.slope]], {fill: "#e8590c", r: 7})
+  ]
+})
+```
+:::
+
+With yearly data most of the effect ($-0.53$ of $-0.6$) falls inside one period. This is the slide's point: if variables are assumed not to react within the period, "the time period cannot be large" [@lagoa2025, slide 32].
+
+**So why not always monthly data?** Because GDP is published by quarter. Sims used monthly data, but had to take industrial production in place of GDP ([section 2.6](#five-countries)). Quarterly data are the usual compromise.
+
+::: {.mcq answer="1"}
+In our example $\theta = 0$ is false in quarterly data. Yet slide 31 assumes it with US quarterly data. What would make the assumption acceptable?
+
+- Output needs clearly more than a quarter to react, so little of the effect falls inside the quarter
+- The sample is long enough
+- The variables are in logs
+
+::: {.explain}
+In the example output reacts after **one month**. If firms plan further ahead, as the outside lag of topic 1.6 ("about six months") suggests, almost nothing happens inside the quarter. A longer sample estimates the wrong number more precisely.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.4 Which variables? Too few and too many {#which-variables}
+
+"You have to introduce more variables than output and the monetary policy instrument" [@lagoa2025, slide 32]. You know why: whatever the bank looks at and the VAR does not know ends up in the "policy shock" ([section 4](#price-puzzle)). Variables that look ahead, such as commodity prices, make the price puzzle smaller.
+
+So why not put in everything? Because each variable costs coefficients. With $k$ variables and $p$ lags every equation has $1 + kp$ of them (topic 1.5, [section 3.7](05-var.qmd#count)). Take $p = 4$ and twenty years of quarterly data, which leave 76 quarters to fit:
+
+| VAR | $k$ | per equation | quarters per coefficient |
+|---|---|---|---|
+| output, rate | 2 | 9 | 8.4 |
+| + prices, money | 4 | 17 | 4.5 |
+| + commodity prices, exchange rate | 6 | 25 | 3.0 |
+| + six more | 12 | 49 | 1.6 |
+
+[Per equation: $1 + 4k$. Last column: 76 divided by it.]{.small}
+
+- **Too few variables:** the wrong answer. This is omitted variable bias, and more data do not cure it.
+- **Too many variables:** a noisy answer. The error bands get so wide that nothing can be seen. A Bayesian prior helps a little (topic 1.6, [section 5.8](06-identification.qmd#bvar)).
+
+**How to choose?** Ask what the *central bank* looks at when it decides, not which variable gives the nicest result ([section 4.8](#two-stories)).
+
+::: {.numq answer="29" tol="0.1"}
+A VAR has 7 variables and 4 lags, with constants. How many coefficients does **each equation** have?
+
+::: {.explain}
+$1 + 7 \times 4 =$ **29**. With 76 quarters that is only 2.6 quarters per coefficient. (A common slip: 28, without the constant.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.5 Which instrument? {#which-instrument}
+
+Slide 32 names three candidates for "monetary policy": the money supply, total reserves and an interest rate.
+
+::: {.callout-note}
+## Basics: total reserves, and basis points
+
+**Total reserves** are all the reserves that banks hold: those they borrowed from the central bank plus the nonborrowed ones (topic 1.6, [section 5.3](06-identification.qmd#agnostic)).
+
+A **basis point** is one hundredth of a percentage point. A rate rise "of 25 basis points" goes, for example, from 4.00% to 4.25%.
+:::
+
+Section 3 dealt with money: it moves when *people* want more of it. Total reserves have the same weakness. A bank that holds its interest rate fixed must supply whatever reserves the banks ask for, so a jump in reserves can be a jump in demand.
+
+The interest rate "has produced better results regarding its impact on output" [@lagoa2025, slide 32]. But the best measure can change when the central bank changes the way it works. For the US [@walsh2017, ch. 1, p. 22]:
+
+| period | the funds rate as a measure |
+|---|---|
+| before 1979 | good |
+| 1979–1982 | less good: the Fed aimed at money growth |
+| 1982–2008 | good |
+| Dec 2008 – Dec 2015 | useless: the target stood at 25 basis points |
+
+[Walsh adds that even for 1979–1982 the rate may do (note 20).]{.small}
+
+**Why useless?** An impulse response needs shocks. If the rate never moves, its surprises are all 0, and the slope of output on the rate is
+
+$$
+\frac{\sum x\,y}{\sum x^2} = \frac{0}{0}
+$$
+
+There is nothing to divide by. Yet policy was not asleep: the Fed used other instruments in those years [@walsh2017, ch. 1, p. 22]. A VAR with the funds rate cannot see them.
+
+::: {.mcq answer="2"}
+A researcher estimates a VAR for the US with the funds rate, on data from 2009 to 2015 only. What is the main problem?
+
+- The rate is the wrong variable for every period
+- The rate hardly moved, so there are no policy shocks from which to learn
+- Seven years are always enough for a VAR
+
+::: {.explain}
+The rate is a good measure *when the Fed moves it*. In those years it stood still, and what the Fed did with other instruments is **not in the VAR**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.6 One economy or two? {#one-or-two}
+
+A VAR gives one set of coefficients to the whole sample. What if the effect of policy has changed?
+
+**By hand.** In the early years the rate's surprises are large (±2) and each point costs 0.75% of output. In the late years they are small (±1) and each point costs 0.25%:
+
+| | $x$ | $y$ | $x\,y$ | $x^2$ |
+|---|---|---|---|---|
+| early | 2, −2, 2, −2 | −1.5, 1.5, −1.5, 1.5 | −12 | 16 |
+| late | 1, −1, 1, −1 | −0.25, 0.25, −0.25, 0.25 | −1 | 4 |
+| all | | | −13 | 20 |
+
+[$y = -0.75x$ early, $y = -0.25x$ late. Columns $xy$ and $x^2$: sums over the four quarters. Illustrative.]{.small}
+
+One regression for everything gives
+
+$$
+\frac{-13}{20} = -0.65
+$$ {#eq-pooled}
+
+This number is true in neither period. And it is not the middle ($-0.5$) either. It sits close to the early years, because the large surprises there carry the weight: $16/20 = 80\%$ of $\sum x^2$. Check: $0.8 \times (-0.75) + 0.2 \times (-0.25) = -0.6 - 0.05 = -0.65$. ✓
+
+Someone who uses $-0.65$ today expects more than twice the effect that policy really has.
+
+**Did it happen?** Boivin, Kiley and Mishkin [-@boivin2010] find a smaller impact on US GDP in 1984–2008 than before 1980. Other studies, with coefficients that may drift over time, do not agree. Walsh calls it "an open empirical issue" [@walsh2017, ch. 1, p. 22], and so does slide 32.
+
+**What to do?**
+
+- **Split the sample** at a date you can defend, such as a change in how the central bank works, and compare. The price: half the data, wider bands ([section 2.4](#error-bands)).
+- **Test for a break** with the Chow test (topic 1.4, [section 5.4](04-lucas.qmd#structural-break)).
+
+::: {.numq answer="-0.5" tol="0.004"}
+Suppose the late surprises had been as large as the early ones: $x = 2, -2, 2, -2$, still with $y = -0.25x$. What does one regression for all eight quarters find? (With sign.)
+
+::: {.explain}
+Late: $\sum xy = -0.25 \times 16 = -4$ and $\sum x^2 = 16$. All: $(-12 - 4)/(16 + 16) = -16/32 =$ **−0.5**. With equal weights it is the plain average. It still fits neither period.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.7 A checklist {#var-checklist}
+
+@fig-var-checklist puts the choices in order. Use it when you build a VAR, and when you read somebody else's.
+
+```{mermaid}
+%%| label: fig-var-checklist
+%%| fig-cap: "Questions to ask of any VAR on monetary policy (slide 32; sections 5.2–5.6)."
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 34, "padding": 9}}}%%
+flowchart TD
+  A("1. Did the bank set<br/>an interest rate, and<br/>did it move?")
+  A -- no --> A2["Other instrument,<br/>or another sample"]
+  A -- yes --> B("2. Does the VAR hold<br/>what the bank<br/>looks at?")
+  B -- no --> B2["Add variables that<br/>look ahead"]
+  B -- yes --> C("3. Any series<br/>with a trend?")
+  C -- yes --> C2["Growth rates. A trend<br/>line only if growth<br/>is steady"]
+  C -- no --> D("4. Is one period too<br/>short for output to<br/>react within it?")
+  C2 --> D
+  D -- no --> D2["Shorter periods, or<br/>another restriction"]
+  D -- yes --> E("5. Same coefficients<br/>in both halves?")
+  E -- no --> E2["Split the sample"]
+  E -- yes --> F["6. Lags by AIC/BIC,<br/>bands, other orders.<br/>Report all of it"]
+```
+
+::: {.mcq answer="3"}
+A study uses **yearly** data for 1960–2020: the *levels* of output, prices and money. The money surprise is the policy shock, with $\theta = 0$. Which list of objections is complete?
+
+- Only the order: money should come first
+- Trends and the order
+- Trends, the length of the period, the instrument, and a sample that mixes several policy regimes
+
+::: {.explain}
+Levels in three trending series; a whole year in which output is supposed not to react; money moves with demand; and sixty years in which central banks changed their ways. (And missing variables: nothing in it looks ahead.)
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 5 in brief {#issues-brief}
+
+@fig-t17-issues walks through 5.2, 5.3 and 5.6 with the same numbers. (Only here and in the lab: the count of coefficients in 5.4, the instrument in 5.5 and the wandering series.)
+
+::: {#fig-t17-issues}
+<video controls playsinline preload="metadata" poster="../../media/t17-issues-poster.jpg" src="../../media/t17-issues.mp4">
+Your browser cannot play this video. Narrated clip (3:45). Illustrative numbers. Transcript, step by step: (1) Puzzle: output in one country and money in another, with nothing in common, have a correlation of 0.97. (2) Each series is a trend plus a small cycle: output = 2t + cycle, money = 3t + cycle. In quarter 4: 8 − 1 = 7 and 12 + 1 = 13. (3) The products of the two cycles are 1, −1, 1, −1, and so on; their sum is 0. The cycles are unrelated. The trends did it: both series are low early and high late. This is a spurious regression. (4) The way out: take the trend away, for example with the change from quarter to quarter (quarter 5: 11 − 7 = 4 and 16 − 13 = 3). The correlation of the changes is 0. (5) Second trap, the calendar. The bank raises its rate by one point. In that month output does nothing; from the next month on it is 0.6% lower. In monthly data θ = 0 is true. (6) Pause and predict: what do quarterly averages show? (7) Surprise in month 1: average rate 1, output −0.4. Month 2: 2/3 and −0.2. Month 3: 1/3 and 0. Products −0.4 − 0.13 + 0 = −0.53, squares 1 + 0.44 + 0.11 = 1.56, so θ = −0.53/1.56 = −0.34. The same economy, but θ is no longer 0. (8) Whoever still assumes θ = 0 must blame the bank: it seems to cut its rate when output is high. The bank never did this. True θ: monthly 0, quarterly −0.34, yearly −0.53. The shorter the period, the safer the zero. (9) Third trap, change over time. Early years: rate 2, −2, 2, −2, each point costs 0.75% of output. Late years: rate 1, −1, 1, −1, each point costs 0.25%. One regression for all: products −12 − 1 = −13, squares 16 + 4 = 20, slope −13/20 = −0.65. (10) True in neither period, and not the middle (−0.5) either: the early surprises were large and hold 16/20 = 80% of the weight. Split the sample, or test for a break. (11) So the two countries looked like twins because both were growing, nothing else. Now you can question a VAR: Are there trends? How long is a period? Is it one economy, or two? Next: a central bank that does everything right, and a VAR that does not notice.
+</video>
+
+Trends, the length of a period, and an economy that changes (3:45, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **Slide 32's list:** lag length, detrending, ordering, variables; the instrument; data frequency; effects that change over time.
+- **Trends:** two unrelated growing series have a correlation near 1. Remove the trend (growth rates; a trend line only if the growth is steady), and check that the result survives.
+- **Frequency:** $\theta = 0$ must hold *within one period*. Output that reacts after a month makes $\theta = -0.34$ in quarterly and $-0.53$ in yearly data.
+- **Variables:** too few give a wrong answer, too many a noisy one: each equation has $1 + kp$ coefficients.
+- **Instrument:** the interest rate, as long as the bank moves it. A rate that stands still has no shocks.
+- **Change over time:** one regression for two regimes describes neither: $-0.65$ from $-0.75$ and $-0.25$. Split or test.
+:::
+
+:::::
+
+::::: {.step}
+## 6. Shocks are not the whole of policy {#shocks-rules}
+
+### 6.1 The bank that never surprises {#perfect-rule}
+
+Suppose you got every choice of section 5 right. Then the VAR measures the effect of policy **shocks**. Slide 33 warns that this can still miss the most important part of policy.
+
+::: {.mcq answer="2" data-kind="Predict"}
+A central bank follows a perfect rule and never surprises anybody. Thanks to it, output never leaves its normal path. How important is monetary policy, according to a VAR?
+
+- Very important: output is perfectly stable
+- Not important at all
+- The VAR reports the size of the rule
+
+::: {.explain}
+**Not important at all.** A VAR learns from surprises, and there are none. The next table shows it.
+:::
+:::
+
+**Three central banks.** Every quarter news $z$ hits output, and the rate $x$ works against it. (To keep it to one line, let the rate work within the quarter.)
+
+$$
+\begin{aligned}
+y &= z - 0.5\,x\\
+x &= c\,z + e
+\end{aligned}
+$$ {#eq-rule-world}
+
+| symbol | meaning |
+|---|---|
+| $z$ | news about the economy, not caused by the bank |
+| $c$ | the **rule**: how many points the bank answers per unit of news |
+| $e$ | the policy **shock**: here it is **0 in every quarter** |
+
+Four quarters with news 2, −2, 1, −1:
+
+| news $z$ | $c = 0$ | $c = 1$ | $c = 2$ |
+|---|---|---|---|
+| 2 | 2 | 1 | 0 |
+| −2 | −2 | −1 | 0 |
+| 1 | 1 | 0.5 | 0 |
+| −1 | −1 | −0.5 | 0 |
+| average of $y^2$ | **2.5** | **0.625** | **0** |
+
+[Entries: output $y = z - 0.5cz = (1 - 0.5c)z$. For example $c = 1$, $z = 2$: $2 - 1 = 1$. Average of $y^2$ for $c = 1$: $(1 + 1 + 0.25 + 0.25)/4 = 0.625$. Illustrative.]{.small}
+
+- **What policy really does:** the bank with $c = 1$ removes three quarters of output's variance ($0.625$ in place of $2.5$; the average of $y$ is 0, so the average of $y^2$ is the variance). The one with $c = 2$ removes all of it.
+- **What the VAR says:** the policy shock $e$ is 0 throughout, so none of output's variance is put down to policy. For $c = 0$ and $c = 1$ the share of policy shocks is **0%**. For $c = 2$ there is not even a variance left to share out ($0/0$, as in [section 5.5](#which-instrument)). Three very different banks, and the VAR gives none of them any credit.
+
+In the slide's words, the model "may conclude that it is unimportant ($e_x = 0$)" while the rule "helps stabilizing the economy" [@lagoa2025, slide 33]. Walsh says the same: if policy is only a rule, "the VAR methodology would conclude that monetary policy doesn't matter" [@walsh2017, ch. 1, p. 25].
+
+::: {.numq answer="0.156" tol="0.002"}
+A fourth bank uses $c = 1.5$. What is its average of $y^2$? (Three decimals. Without a rule it is 2.5.)
+
+::: {.explain}
+$y = (1 - 0.75)z = 0.25z$, so $y^2$ is $0.25^2 = 0.0625$ times as large: $0.0625 \times 2.5 =$ **0.156**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.2 What a share of shocks measures {#rule-share}
+
+In reality no bank is free of surprises. Let the shock $e$ have variance $V_e$. News and shocks are unrelated, so their contributions to the variance of $y = (1 - 0.5c)z - 0.5e$ add up:
+
+$$
+\begin{aligned}
+V_y &= \underbrace{(1 - 0.5c)^2\,V_z}_{\text{news}}\\
+&\quad + \underbrace{0.25\,V_e}_{\text{policy shocks}}
+\end{aligned}
+$$ {#eq-rule-variance}
+
+News reaches output with the factor $1 - 0.5c$, a shock with the factor $-0.5$. In a variance factors are squared: hence $(1 - 0.5c)^2$ and $0.5^2 = 0.25$. The rule $c$ stands only in the first term.
+
+With $V_z = 2.5$ and $V_e = 1$ for every bank:
+
+| rule | news | shocks | total | share of shocks |
+|---|---|---|---|---|
+| $c = 0$ | 2.5 | 0.25 | 2.75 | 9% |
+| $c = 1$ | 0.625 | 0.25 | 0.875 | 29% |
+| $c = 2$ | 0 | 0.25 | 0.25 | **100%** |
+
+[Share = shocks/total. All three banks make shocks of the same size.]{.small}
+
+The share rises from 9% to 100% although the shocks are the same. It rises because the *rule* gets better and the rest gets smaller. So the share answers neither "how good is this bank?" nor "how much can policy do?".
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rsC = Inputs.range([0, 2], {value: 1, step: 0.25, label: "Rule, c"})
+viewof rsE = Inputs.range([0, 2], {value: 1, step: 0.5, label: "Size of the shocks, sd"})
+rsD = ruleShare(rsC, rsE)
+rsBars = Array.from({length: 9}, (_, j) => j / 4).flatMap(c => { const r = ruleShare(c, rsE); return [{c, part: "news", v: r.news}, {c, part: "policy shocks", v: r.shock}]; })
+```
+
+```{ojs}
+//| echo: false
+md`Output's variance: **${rsD.total.toFixed(3)}** (no rule and no shocks: 2.500). Share of policy shocks: **${isNaN(rsD.share) ? "none: nothing left to explain" : rsD.share.toFixed(0) + "%"}**`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-rule-share
+//| fig-cap: "Where output's variance comes from, for different rules c. Blue: news the bank did not offset. Orange: its own shocks. The chosen rule is in full colour. Computed from the economy of section 6.1. Illustrative."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 270, style: {background: "transparent", color: "var(--lab-ink)"},
+  x: {label: "rule c: points per unit of news", type: "band", domain: Array.from({length: 9}, (_, j) => j / 4)}, y: {label: "↑ variance of output", domain: [0, 3.6], grid: true},
+  color: {domain: ["policy shocks", "news"], range: ["#e8590c", "#4c6ef5"], legend: true},
+  marks: [
+    Plot.barY(rsBars, {x: "c", y: "v", fill: "part", order: ["policy shocks", "news"], fillOpacity: d => (d.c === rsC ? 1 : 0.4)}),
+    Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.6})
+  ]
+})
+```
+:::
+
+Set the shocks to 0 in @fig-rule-share: the share is 0% for every rule short of the perfect one ($c = 2$), and there nothing is left to explain. Then watch the *height* of the bars. That is what the rule does.
+
+**Back to the 21% and 38%** of [section 2.7](#how-important). They count the Fed's surprises. About its rule they are silent. And the rule is most of policy: Sims writes that most changes in the instruments are "responses of policy to the state of the economy, not … random disturbances" (quoted in @walsh2017 [ch. 1, p. 25]).
+
+::: {.mcq answer="1"}
+Country A: policy shocks explain 5% of output's variance. Country B: 40%. Which conclusion is safe?
+
+- None about the quality of policy: a high share can come from big surprises or from a good rule
+- B's central bank is more erratic
+- Policy matters more in B
+
+::: {.explain}
+In the table above the best rule ($c = 2$) has the **highest** share. To compare banks you would have to compare the *rules* and the size of the shocks separately.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.3 Where is the anticipated part? {#anticipated-part}
+
+It is in the VAR, but not in the shocks. Look at the output equation on slide 33:
+
+$$
+y_t = a_0 + a_1 y_{t-1} + a_2 x_{t-1} + u_{yt}
+$$
+
+Last quarter's rate $x_{t-1}$ is **known** when quarter $t$ begins. So "for the anticipated part of the monetary policy we look at the coefficients of lagged money supply/interest rate" [@lagoa2025, slide 33]. In our economy of topic 1.5 that is $a_2 = -0.5$.
+
+**One path, two readings.** After a surprise of 1 point the rate stays high for a while: 1, 0.8, 0.64. Output falls by 0.5, 0.65, 0.645 (topic 1.5, [section 4.1](05-var.qmd#one-surprise)). What causes the long fall? Cochrane [-@cochrane1998] points out that there are two answers [@walsh2017, ch. 1, p. 25]:
+
+- **Only the surprise matters.** The later 0.8 and 0.64 were foreseeable, so they do nothing. The economy digests one surprise slowly.
+- **Anticipated policy matters, too.** Then the fall lasts because the *rate stays high*.
+
+The difference shows if the bank takes the rate back after one quarter:
+
+| quarter | rate stays high | back at once: only surprises matter | back at once: all policy matters |
+|---|---|---|---|
+| 1 | −0.5 | −0.5 | −0.5 |
+| 2 | −0.65 | −0.65 | −0.25 |
+| 3 | −0.645 | −0.645 | −0.125 |
+
+[Output, % from normal, after a surprise in quarter 0. Last column: $0.5 \times (-0.5) = -0.25$, then half of that: output's own momentum, no new drag. Illustrative.]{.small}
+
+The first column is all that the data show, and it fits both. This is the observational equivalence of topic 1.4 ([section 4](04-lucas.qmd#equivalence)). The VAR literature has "largely ignored" the question, says Walsh, following Cochrane [@walsh2017, ch. 1, p. 25].
+
+::: {.numq answer="-0.0625" tol="0.0005"}
+All policy matters, and the bank takes the rate back at once (last column). Where is output in quarter **4**? (Four decimals, with sign.)
+
+::: {.explain}
+Half of quarter 3: $0.5 \times (-0.125) =$ **−0.0625**. Without new drag the effect fades fast. The hump is gone.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.4 Three equations behind a VAR {#three-equations-behind}
+
+Why would the coefficient on the lagged rate change when the rule does? Because a VAR is what is left of a *model* after some algebra. Slide 33: a VAR with inflation, output and the interest rate "can be seen as a reduced form of New Keynesian models" [@lagoa2025, slide 33].
+
+::: {.callout-note}
+## Basics: structural form and reduced form
+
+The **structural form** has one equation per *behaviour*: how people spend, how firms set prices, how the bank sets its rate. Variables of the same quarter may appear on the right-hand side.
+
+The **reduced form** is the same model, solved: every variable is explained by the *past* and by shocks only. A VAR is a reduced form.
+:::
+
+Here is a simple relative of the model of Part 2. Three behaviours, with output $y$, inflation $\pi$ and the rate $i$ (so far called $x$), all as distances from normal:
+
+$$
+\begin{aligned}
+y_t &= 0.5\,y_{t-1}\\
+&\quad - 0.5\,(i_{t-1} - \pi_{t-1})\\
+&\quad + e_{yt}\\
+\pi_t &= \pi_{t-1} + 0.4\,y_{t-1} + e_{\pi t}\\
+i_t &= 1.5\,\pi_t + 0.5\,y_t + e_{it}
+\end{aligned}
+$$ {#eq-three}
+
+| equation | name | in words |
+|---|---|---|
+| first | IS curve | a high *real* rate, $i - \pi$, means less spending |
+| second | Phillips curve | high output pushes inflation up (topic 1.2) |
+| third | Taylor rule | the bank answers inflation and output (topic 1.4) |
+
+[IS: "investment = saving", the demand side. All sizes illustrative. In the full New Keynesian model people also look *ahead*; here they look only back.]{.small}
+
+:::::
+
+::::: {.step}
+### The rule moves into the past {#rule-into-past}
+
+The first two equations of @eq-three already contain only the past. The rule does not: $\pi_t$ and $y_t$ are of the same quarter. So put the first two lines into it, one at a time:
+
+$$
+\begin{aligned}
+1.5\,\pi_t &= 1.5\,\pi_{t-1} + 0.6\,y_{t-1} + 1.5\,e_{\pi t}\\
+0.5\,y_t &= 0.25\,y_{t-1} - 0.25\,i_{t-1}\\
+&\quad + 0.25\,\pi_{t-1} + 0.5\,e_{yt}
+\end{aligned}
+$$
+
+Add them, collect the terms, and add the bank's own shock:
+
+$$
+\begin{aligned}
+i_t &= 0.85\,y_{t-1}\\
+&\;\; + 1.75\,\pi_{t-1} - 0.25\,i_{t-1}\\
+&\;\; + u_{it}\\[4pt]
+u_{it} &= 1.5\,e_{\pi t}\\
+&\quad + 0.5\,e_{yt} + e_{it}
+\end{aligned}
+$$ {#eq-rate-row}
+
+Now all three lines are a VAR with one lag:
+
+| | $y_{t-1}$ | $\pi_{t-1}$ | $i_{t-1}$ |
+|---|---|---|---|
+| $y_t$ | 0.5 | 0.5 | −0.5 |
+| $\pi_t$ | 0.4 | 1 | 0 |
+| $i_t$ | 0.85 | 1.75 | −0.25 |
+
+[The coefficient matrix $A_0$ of topic 1.5, now 3 × 3. First row: $-0.5(i_{t-1} - \pi_{t-1})$ gives −0.5 on $i$ and +0.5 on $\pi$.]{.small}
+
+Three things you have met before come together here:
+
+- **The rate's surprise $u_i$ is a mixture** of three shocks, as in topic 1.6.
+- **Output and inflation do not react to the rate within the quarter.** That is slide 31's restriction. In this model it is true.
+- **The rule's numbers 1.5 and 0.5 are hidden** in the last row.
+
+::: {.numq answer="2.25" tol="0.004"}
+The bank gets tougher: $i_t = 2\,\pi_t + 0.5\,y_t + e_{it}$. What is the new coefficient on $\pi_{t-1}$ in the rate's row of the VAR?
+
+::: {.explain}
+$2\,\pi_t$ brings $2\,\pi_{t-1}$, and $0.5\,y_t$ still brings $0.5 \times 0.5 = 0.25$. Together **2.25**, up from 1.75.
+:::
+:::
+:::::
+
+::::: {.step}
+### 6.5 How much does the Lucas critique hurt? {#critique-size}
+
+With the tougher rule only one row of the VAR changes:
+
+| coefficients of | rule 1.5 | rule 2 |
+|---|---|---|
+| $y_t$ | 0.5, 0.5, −0.5 | the same |
+| $\pi_t$ | 0.4, 1, 0 | the same |
+| $i_t$ | 0.85, 1.75, −0.25 | 1.05, 2.25, −0.25 |
+
+[Order: on $y_{t-1}$, $\pi_{t-1}$, $i_{t-1}$. New first number: $2 \times 0.4 + 0.5 \times 0.5 = 1.05$.]{.small}
+
+The rows for output and inflation stay put, because in this model people look only *back*. **If people look ahead, all rows move:** whoever expects a tougher bank spends and sets prices differently today. That is the Lucas critique (topic 1.4, [section 5](04-lucas.qmd#lucas-critique)), and "the anticipated part of monetary policy is subject to" it [@lagoa2025, slide 33].
+
+**So is every VAR useless after a change of policy?** That is a question about size. Rudebusch [-@rudebusch2005] put it to the data. The slide reports his finding: VARs "are not much affected by the Lucas critique given the shifts in historical policy rules" [@lagoa2025, slide 33]. Read it carefully: it is about the changes that *did* happen. A rule nobody has ever tried is another matter.
+
+**The slide's advice:** "Anyway, you should test for structural changes when using a VAR" [@lagoa2025, slide 33]. The tool is the Chow test (topic 1.4, [section 5.4](04-lucas.qmd#structural-break)): one VAR for the whole sample against one for each regime.
+
+**And if you want to compare rules?** Then you need equations that stay put when the rule changes: a structural model with people who look ahead. That is [topic 1.8](08-structural-models.qmd).
+
+::: {.mcq answer="3"}
+A central bank wants to know what happens if it answers inflation with 3 in place of 1.5, a rule its country has never had. It asks for a VAR forecast. What is the best advice?
+
+- Fine: Rudebusch showed that the Lucas critique does not matter
+- A VAR can never be used for anything
+- Not with a VAR alone: the finding covers past shifts of policy, not one this large and new. Use a structural model
+
+::: {.explain}
+The VAR is good for the effects of surprises, and for forecasts while the regime lasts. A **new rule** changes how people form expectations, and no past data show it.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "the VAR literature shows that monetary policy is not important"
+
+Three different statements hide in this sentence. (1) Policy *shocks* explain a modest part of output's ups and downs: true in some studies. (2) A shock has only a small *effect*: a different question, answered by the impulse response. (3) The *rule* does not matter: a VAR has nothing to say about this.
+:::
+:::::
+
+::::: {.step}
+### Section 6 in brief {#rules-brief}
+
+@fig-t17-rules walks through 6.1 and 6.2 and, in short, 6.4 and 6.5 with the same numbers. (Only here and in the lab: Cochrane's two readings in 6.3, and the other coefficients of 6.4.)
+
+::: {#fig-t17-rules}
+<video controls playsinline preload="metadata" poster="../../media/t17-rules-poster.jpg" src="../../media/t17-rules.mp4">
+Your browser cannot play this video. Narrated clip (3:34). Illustrative numbers. Transcript, step by step: (1) Puzzle: a perfect central bank answers all news and never surprises. Output is always normal. The VAR says: policy is not important. What went wrong? (2) A small economy: output y = z − 0.5x and the bank x = cz + e. z is news about the economy, x the rate in points, c the rule, e the policy shock. This bank never adds a shock: e = 0. (3) Three banks, the same news 2, −2, 1, −1. With c = 0 output moves like the news. With c = 1 and news 2, the rate goes up by 2 and output is 2 − 0.5 × 2 = 1. With c = 2 the rate goes up by 4 and output is 2 − 0.5 × 4 = 0. (4) Average of y²: (4 + 4 + 1 + 1)/4 = 2.5; (1 + 1 + 1/4 + 1/4)/4 = 0.625, one quarter of 2.5; and 0. That is what policy really does. (5) Pause and predict: what share of output's variance does a VAR put down to policy shocks, for each bank? (6) Nothing, for any of the three: e = 0, so there is nothing to trace. The first two get a share of 0%. The third has no variance left to share out: 0/0. The bank that does nothing and the bank that does everything get the same credit: none. (7) Now give each bank shocks of the same size, which add 0.25: shares 0.25/2.75 = 9%, 0.25/0.875 = 29% and 0.25/0.25 = 100%. The best bank has the largest share, because nothing else is left. A share is not a grade. (8) Where is the rule? Inside the coefficients. The rule is i = 1.5π + 0.5y + e (i the rate, π inflation, y output). A VAR explains the rate by the past only. Replace today's inflation and output by last quarter's numbers: the coefficient on last quarter's inflation is 1.5 + 0.5 × 0.5 = 1.75. (9) A tougher bank answers inflation with 2: the coefficient becomes 2 + 0.25 = 2.25. New rule, new coefficients: the Lucas critique. For past changes of the rule the damage seems small (Rudebusch 2005, slide 33). For a rule nobody has tried, a VAR cannot tell. (10) So the perfect bank looks useless because it never gives the VAR a surprise to learn from. A VAR measures the shocks; it does not grade the rule. Next: models that can compare one rule with another.
+</video>
+
+The perfect central bank: a VAR measures shocks, not rules (3:34, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+- **A VAR sees surprises.** A bank with a perfect rule has $e_x = 0$, and the VAR calls its policy unimportant, although output's variance falls from 2.5 to 0.
+- **The share of policy shocks is no grade for a central bank.** With the same shocks it rises from 9% to 100% as the rule improves.
+- **The anticipated part** sits in the coefficients on the *lagged* rate. One and the same impulse response fits "only surprises matter" and "all policy matters" (Cochrane 1998).
+- **A VAR is a reduced form** of a model with an IS curve, a Phillips curve and a Taylor rule. The rule's numbers are hidden in its coefficients.
+- **Lucas critique:** a new rule changes the coefficients. For the shifts in US history the damage seems small (Rudebusch 2005). Test for breaks anyway.
+:::
+
+:::::
+
+::::: {.step}
+## 7. Exam link: two questions from the exercise sheet {#exam}
+
+::: {.examlink}
+**Exercises 2018, topic 1.** The last two questions of the sheet belong to this topic:
+
+1. "Explain the liquidity and Fisher effects of money supply."
+2. "Describe the main issues normally found in estimating a VAR to assess monetary policy."
+
+(The 2018 exam itself has no question on VARs.)
+:::
+
+Write your own answers first. Then open the solutions.
+
+::: {.callout-tip collapse="true"}
+## Solution to question 1 (open after answering)
+
+1. **Start from the money market.** In equilibrium $M/P = L(i, Y)$. Money demand $L$ falls when $i$ rises, because interest is what you give up by holding money.
+2. **Liquidity effect (short run).** Prices are fixed. A larger $M$ raises $M/P$. People hold more money than they want at the old rate and buy bonds. Bond prices rise, which means that **$i$ falls**, until people are content to hold the larger amount.
+3. **Fisher effect (long run).** The Fisher equation is $i = r + \pi^e$. If the *growth rate* of money rises for good, inflation and then expected inflation rise by the same number of points. In the long run money does not change the real rate $r$. So **$i$ rises one for one**.
+4. **Together over time.** The rate first falls, then climbs back, and ends higher. In our example money growth goes from 5% to 8%: $i$ goes $4 \to 3 \to 7$, with $r = 2$ before and after and $\pi^e$ from 2 to 5.
+5. **A distinction worth a mark.** A *one-time* rise in $M$ gives only the liquidity effect: once prices have risen in proportion, $i$ is back where it was. The lasting Fisher effect needs faster money *growth*.
+
+*For full credit, link it to the evidence:* VARs that measure policy by money find a **higher** rate after a jump in money (Eichenbaum 1992). One explanation: many jumps in money are jumps in demand. That is a reason to use the interest rate as the instrument.
+
+*In detail:* [section 3.2](#liquidity-effect), [section 3.6](#liquidity-then-fisher), topic 1.2 [section 6](02-money-output.qmd#liquidity).
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to question 2 (open after answering)
+
+Name each issue, say *why* it matters, and give the remedy:
+
+1. **Lag length.** Too few lags leave predictable errors; too many waste data. Choose with AIC or BIC.
+2. **Detrending.** Trending series look related even when they are not (spurious regression). Use growth rates, or a trend line if the growth is steady; check that the results agree.
+3. **Ordering (identification).** The errors $u$ are mixtures of structural shocks. We must say which variables do not react within the period, for example $\theta = 0$. The results can depend on it.
+4. **Variables.** Output and the instrument are not enough. If the bank reacts to news that is not in the VAR, its answer looks like a shock: hence the **price puzzle**. Variables that look ahead (commodity prices, the exchange rate) reduce it. Too many variables cost precision.
+5. **Policy instrument.** Money, total reserves or an interest rate? Money also moves with demand. The interest rate gives more plausible effects on output, but it fails when it does not move (US 2008–2015).
+6. **Frequency.** A restriction such as "output does not react within the period" is credible only for short periods. Quarterly data are usual.
+7. **Stability.** The effects of policy may have changed over time. Test for a structural break or split the sample.
+8. **Shocks are not all of policy.** A VAR measures unanticipated policy. If policy follows a rule, $e_x = 0$ and policy *looks* unimportant although it stabilises the economy. And the coefficients depend on the rule (Lucas critique).
+
+*For full credit:* give one example in numbers or from a study, such as Eichenbaum (1992) for issues 4 and 5.
+
+*In detail:* sections [5](#var-issues) and [6](#shocks-rules).
+:::
+
+**One more for practice.** A student writes: "I estimate a VAR with yearly data, 1974–2023, for a country that joined the euro in 1999. Variables: log GDP and log M2, in levels. Money comes last. Policy shocks explain 3% of GDP, so the central bank had no influence." Find **five** weaknesses and say what each could do to the result.
+
+::: {.callout-tip collapse="true"}
+## Solution to the practice question (open after answering)
+
+1. **Yearly data with $\theta = 0$** (money last: output does not react within the year). A year is long enough for output to react. The effect inside the year is booked as the bank's reaction to output.
+2. **Levels.** GDP and M2 both grow. The VAR contains their own lags, which helps, but the student should check growth rates, too.
+3. **Money as the instrument.** M2 also moves when people want more money. The "policy shock" is then partly a demand shock.
+4. **Only two variables.** Prices, the interest rate and anything that looks ahead are missing.
+5. **1999.** The country gave up its own monetary policy. Two regimes in one sample: test for a break or start in 1999.
+6. **The conclusion.** 3% is the share of policy *shocks*. It says nothing about the rule. A bank that rarely surprises can have a small share whether its rule is good or bad ([section 6.2](#rule-share)).
+
+(Six, in fact. Any five will do.)
+:::
+:::::
+
+::::: {.step}
+## Topic 1.7 in one view {#one-view}
+
+::: {.takeaways}
+- **What VARs find** (slide 31): after a surprise rate rise output falls in a hump, lowest after about five quarters. Prices move later, and with less certainty.
+- **The money puzzle** (slides 27–29): a jump in money comes with a *higher* rate and *lower* output, because money also moves with demand. Liquidity effect first, Fisher effect later. So measure policy by the interest rate.
+- **The price puzzle** (slide 30): prices seem to *rise* after a rate rise. Either the bank knew something that the VAR did not, or credit is a cost for firms.
+- **Issues** (slide 32): lags, trends, order, variables, instrument, frequency, change over time. Each choice can create or hide a result.
+- **Shocks are not the rule** (slide 33): a VAR is silent about systematic policy. A perfect rule looks useless.
+- **To compare rules** you need a structural model.
+:::
+
+*Sources for section 7:* the 2018 exercise sheet, topic 1 (course material, not a book); @lagoa2025 [slides 27–33]; @walsh2017 [ch. 1, pp. 20–25].
+
+*Next: [topic 1.8, structural models and DSGE](08-structural-models.qmd).*
+
+## References
+
+::: {#refs}
+:::
+:::::

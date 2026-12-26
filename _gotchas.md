@@ -247,3 +247,36 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - A one-off script that uses `cdp.mjs` must end with `await page.close(); process.exit(0)`, or it hangs until the command times out.
 - `cueaudit.py` runs through manim, not python (see its header), and needs `AUD=`.
 - Mermaid on phones: boxes `("…")` instead of diamonds, about 20 characters per line, and `%%{init: {"flowchart": {"nodeSpacing": 18, "padding": 9}}}%%` keep a chart readable at 390 px. Dark-mode arrows and yes/no labels are set in `styles.css`.
+
+## Added 2026-12-25 (1.6 s4)
+- Tables at 390 px: five columns fit only with short headers and row labels ("likel.", "post.", "var.", "prec."; explain them in the small note). Six do not fit.
+- `checks/lib/sheet.mjs` takes pictures of one lab lesson, or of a note from a given heading to the end, in about 20 s.
+- `|` inside math in a markdown table splits the cell: write `\mid`.
+
+## Added 2026-12-25 (1.7 s1)
+- **Manim chunks in parallel** (`-n a,b` in several processes, then one assembling run from the cache) cut a render to under a minute, but the chunks
+  collide while writing the shared `texts/` and `Tex/` caches (ParseError, FileNotFoundError in chunk logs). Fill the caches with a draft first and copy them to
+  the HD media folder. Judge success by the assembling run's exit code and the final duration, not by the chunk logs.
+- **Display math at 390 px:** `\\text{…}` labels in front of a fraction overflow quickly. Put the words in the sentence before, only the sum in the equation.
+
+## Added 2026-12-25 (1.7 s2)
+- `quarto render` of one page can fail with `NotFound … site_libs/…` when the running preview renders the same page at that moment. Render again after a few
+  seconds and look for `ERROR` in the output before starting checks: a check on a half-written `_site` fails (or crashes) for no real reason.
+- `checks/part1-lab.mjs` takes a shard as its last argument (`… <base> i/n`): screens are split, earlier gates unlocked. Four walks × 3 shards of a 49-screen lab: 90 s.
+- BSD `sed` has no `\b`: use `perl -pi -e`.
+- `pickSet` gates with one correct row, or with all rows on one source line, are now handled by the lab walker.
+- Equations at 390 px: one `=` per line in `aligned`, with `\\[4pt]` between lines that hold fractions. Lab tables: five columns only with one-word headers.
+- A numbered equation (`{#eq-…}`) loses about 60 px to its number, so at 390 px a multi-line `aligned` that fits without a number sticks out with one. Put the sums in an unnumbered display and number only the result.
+- `clipped.mjs` lists cut equations in a lab but not a table wider than its card: look at the 390 px sheet for tables. `par.mjs` output: read the whole `clip` log, not only its last line ("done … errors 0" also appears when something is cut).
+- Manim: the pointer box (`self.point`) lies under filled shapes that are added after it (it shines through at 90% opacity and looks faint). Give the bars `set_z_index(-1)`. (2026-12-25)
+- `sheet.mjs note` on a cold browser can shoot the page before MathJax and OJS have run (raw `\[ … \]`, empty widgets): run it again, not next to five other browsers. (2026-12-25)
+
+## Added 2026-12-25 (1.8 s1 review)
+- Mermaid inside a `.step` that is hidden with `display: none` draws "Syntax error" (it cannot measure text). `styles.css` lays such steps out unseen instead.
+  Checks that open a note with `?all` cannot see this: also load a note with a chart without `?all`, click Continue to the chart and look for the chart.
+  `node checks/lib/hidden-chart.mjs <base> <slug> <width>` does this.
+
+## Added 2026-12-26 (1.8 s3)
+- **`var(--lab-ink)` exists only in `lab.css`.** In a note chart it is undefined, so the line is not drawn at all (zero lines, the exact-posterior ticks).
+  In notes use `stroke: "currentColor"` and `color: "var(--bs-body-color)"`. The notes 1.1–1.7 still have it on their zero lines.
+- Manim charts: a frame is 14.2 units wide (±7.1). Keep axis labels right of −6.7 and text left of 6.7, and look at the frames for cut words.

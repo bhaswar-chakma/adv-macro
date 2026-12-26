@@ -540,3 +540,163 @@ export function fevd(phi, theta, vey, vex, H = 12, A = [[0.5, -0.5], [0, 0.8]]) 
   }
   return rows;
 }
+
+// 1.6 §5.2: 21 stories that fit Σ_u = (4, 2; 2, 4) exactly, phi = −1 … 1.5, each marked keep = passes the ticked sign restrictions.
+export function signStories(thetaNeg, phiPos, phiMax1) {
+  return Array.from({length: 21}, (_, i) => storyFit(-1 + i / 8)).map(s => ({...s,
+    keep: (!thetaNeg || s.theta <= 1e-9) && (!phiPos || s.phi >= -1e-9) && (!phiMax1 || s.phi <= 1 + 1e-9)}));
+}
+
+// 1.6 §5.6: normal prior N(m0, v0) and an estimate b with variance v1 → normal posterior. Precisions (1/variance) add up;
+// the mean is the precision-weighted average. w: weight on the prior.
+export function normalPost(m0, v0, b, v1) {
+  const p0 = 1 / v0, p1 = 1 / v1;
+  return {m: (p0 * m0 + p1 * b) / (p0 + p1), v: 1 / (p0 + p1), w: p0 / (p0 + p1)};
+}
+
+// 1.7 §2: slide 31 (Christiano, Eichenbaum and Evans 1999), read off the slide's figure at each quarter 0..15, to about ±0.02.
+// est: solid line, lo / hi: dashed lines. rate in points, the others in %.
+export const slide31 = {
+  rate: {name: "federal funds rate", unit: " points",
+    est: [0.66, 0.65, 0.21, 0.09, 0.08, 0.03, 0, -0.06, -0.12, -0.09, -0.07, -0.07, -0.06, -0.04, -0.04, -0.03],
+    lo: [0.48, 0.33, -0.02, -0.17, -0.17, -0.21, -0.24, -0.3, -0.31, -0.28, -0.26, -0.24, -0.21, -0.19, -0.17, -0.16],
+    hi: [0.69, 0.68, 0.32, 0.24, 0.24, 0.22, 0.2, 0.13, 0.08, 0.1, 0.11, 0.11, 0.11, 0.11, 0.12, 0.12]},
+  gdp: {name: "GDP", unit: "%",
+    est: [0, -0.05, -0.24, -0.32, -0.35, -0.37, -0.36, -0.33, -0.29, -0.25, -0.21, -0.18, -0.15, -0.12, -0.1, -0.09],
+    lo: [0, -0.14, -0.34, -0.38, -0.41, -0.42, -0.42, -0.38, -0.35, -0.32, -0.29, -0.26, -0.24, -0.22, -0.2, -0.19],
+    hi: [0, 0.03, -0.08, -0.14, -0.14, -0.14, -0.13, -0.09, -0.05, -0.02, 0.02, 0.06, 0.09, 0.1, 0.11, 0.11]},
+  prices: {name: "GDP deflator", unit: "%",
+    est: [0, 0.02, 0.02, 0.03, 0.03, 0.01, -0.03, -0.06, -0.1, -0.14, -0.19, -0.23, -0.28, -0.32, -0.36, -0.4],
+    lo: [0, -0.03, -0.05, -0.06, -0.09, -0.11, -0.15, -0.21, -0.25, -0.29, -0.32, -0.36, -0.4, -0.44, -0.49, -0.52],
+    hi: [0, 0.06, 0.09, 0.11, 0.13, 0.13, 0.12, 0.11, 0.09, 0.08, 0.07, 0.07, 0.07, 0.07, 0.06, 0.05]},
+  m2: {name: "M2", unit: "%",
+    est: [-0.24, -0.46, -0.57, -0.59, -0.61, -0.61, -0.6, -0.59, -0.57, -0.56, -0.56, -0.58, -0.59, -0.61, -0.64, -0.67],
+    lo: [-0.26, -0.48, -0.62, -0.68, -0.7, -0.7, -0.69, -0.69, -0.69, -0.69, -0.69, -0.7, -0.72, -0.74, -0.8, -0.83],
+    hi: [-0.11, -0.22, -0.24, -0.19, -0.13, -0.08, -0.04, -0.02, 0.01, 0.04, 0.05, 0.06, 0.07, 0.08, 0.08, 0.08]}
+};
+
+// 1.7 §2.4: how far an estimated impulse response wanders. reps samples of n quarters from y = a1 y₋₁ + a2 x₋₁ + u_y, x = b2 x₋₁ + u_x,
+// each re-estimated by least squares; response of y to u_x = 1. lo, hi: 2.5th and 97.5th percentiles; last: the last quarter up to which
+// the band stays below 0 without a break from quarter 1.
+export function bandSim(seed, n, reps = 200, a1 = 0.5, a2 = -0.5, b2 = 0.8, H = 16) {
+  const g = randn(rng(seed)), paths = [], burn = 50;
+  for (let r = 0; r < reps; r++) {
+    let y = 0, x = 0; const Z = [], Y = [], X = [];
+    for (let t = 0; t < n + burn; t++) {
+      const yN = a1 * y + a2 * x + g(), xN = b2 * x + g();
+      if (t >= burn) { Z.push([y, x]); Y.push(yN); X.push(xN); }
+      y = yN; x = xN;
+    }
+    const p = ols(Y, Z), q = ols(X, Z);
+    paths.push(irf2([[p[1], p[2]], [q[1], q[2]]], [[1, 0], [0, 1]], 1, H).map(d => d.y));
+  }
+  const truth = irf2([[a1, a2], [0, b2]], [[1, 0], [0, 1]], 1, H).map(d => d.y);
+  const rows = truth.map((v, h) => {
+    const s = paths.map(p => p[h]).sort((a, b) => a - b), q = f => { const k = f * (s.length - 1), i = Math.floor(k); return s[i] + (k - i) * ((s[i + 1] ?? s[i]) - s[i]); };
+    return {h, truth: v, lo: q(0.025), hi: q(0.975)};
+  });
+  let last = 0; while (last < H && rows[last + 1].hi < 0) last++;
+  return {rows, paths, last};
+}
+
+// 1.7 §3: money market in deviations from normal: demand m = ed − b·i, supply m = es + i → i = (ed − es)/(b + 1), m = (ed + b·es)/(b + 1).
+// n quarters of independent normal shocks (sdD, sdS). slope: least squares of i on m; rule: (Vd − b·Vs)/(Vd + b²·Vs). Note: b = 2, lab: b = 3.
+export function moneyMarket(seed, sdD, sdS = 3, n = 120, k = 2) {
+  const g = randn(rng(seed));
+  const rows = Array.from({length: n}, () => { const a = g(), b = g(), ed = sdD * a, es = sdS * b; return {ed, es, i: (ed - es) / (k + 1), m: (ed + k * es) / (k + 1), demand: Math.abs(ed) > Math.abs(es)}; });
+  const mm = mean(rows.map(r => r.m)), mi = mean(rows.map(r => r.i));
+  let a = 0, b = 0; for (const r of rows) { a += (r.m - mm) * (r.i - mi); b += (r.m - mm) ** 2; }
+  return {rows, slope: a / b, rule: (sdD ** 2 - k * sdS ** 2) / (sdD ** 2 + k * k * sdS ** 2), icpt: mi - a / b * mm};
+}
+
+// 1.7 §3.6: the nominal rate after money growth rises for good from 5 to 8 (illustrative). r: real rate, low while prices are sticky;
+// pe: expected inflation, 2 → 5 in N equal yearly steps; i = r + pe.
+export function ratePath(N, T = 10) {
+  const r = [2, 0.5, 0.5, 1, 1.5];
+  return Array.from({length: T + 1}, (_, t) => { const rt = r[t] ?? 2, pe = Math.min(5, 2 + 3 * t / N); return {t, r: rt, pe, i: rt + pe}; });
+}
+
+// 1.7 §4: price puzzle. The bank sees news z about coming inflation and sets i = k·z + e; next quarter's prices p = z − b·i.
+// n quarters, sd of z and e. slope: least squares of p on i alone; rule: k·Vz/(k²·Vz + Ve) − b.
+export function pricePuzzle(seed, k, sdZ = 2, sdE = 1, b = 0.5, n = 120) {
+  const g = randn(rng(seed));
+  const rows = Array.from({length: n}, () => { const z = sdZ * g(), i = k * z + sdE * g(); return {z, i, p: z - b * i, hot: z > 0}; });
+  const mi = mean(rows.map(r => r.i)), mp = mean(rows.map(r => r.p));
+  let a = 0, c = 0; for (const r of rows) { a += (r.i - mi) * (r.p - mp); c += (r.i - mi) ** 2; }
+  return {rows, slope: a / c, rule: k * sdZ ** 2 / (k * k * sdZ ** 2 + sdE ** 2) - b, icpt: mp - a / c * mi};
+}
+
+// 1.7 §4: same economy with k = 1, but the VAR holds an index c = z + w (var Vw) in place of z. Coefficient on the rate in p on (i, c):
+// Vz·Vw/(Vz·Ve + Vw·(Vz + Ve)) − b, which is −b for a perfect index and Vz/(Vz + Ve) − b for a useless one.
+export function noisyIndex(sdW, vz = 4, ve = 1, b = 0.5) {
+  const vw = sdW ** 2;
+  return vz * vw / (vz * ve + vw * (vz + ve)) - b;
+}
+
+// 1.7 §5.2: two unrelated series that wander (independent random walks, n quarters). levels, changes: their correlations.
+export function wanderPair(seed, n = 80) {
+  const g = randn(rng(seed * 7919 + 13)); let y = 0, m = 0; const rows = [{t: 0, y, m}];
+  for (let t = 1; t <= n; t++) { y += g(); m += g(); rows.push({t, y, m}); }
+  const d = k => rows.slice(1).map((r, i) => r[k] - rows[i][k]);
+  return {rows, levels: corr(rows.map(r => r.y), rows.map(r => r.m)), changes: corr(d("y"), d("m"))};
+}
+
+// 1.7 §5.3: a policy shock raises the rate by 1 from its month on; output is b lower from the month after. Data are averages over
+// periods of n months; the shock is equally likely in every month. rows: one per shock month; slope: average output on average rate.
+export function periodTheta(n, b = -0.6) {
+  const rows = Array.from({length: n}, (_, j) => ({month: j + 1, rate: (n - j) / n, out: b * (n - j - 1) / n}));
+  return {rows, slope: rows.reduce((s, r) => s + r.rate * r.out, 0) / rows.reduce((s, r) => s + r.rate ** 2, 0)};
+}
+
+// 1.7 §6: output y = z − b·x, rate x = c·z + e. Variance of output from the news z (vz) and from policy shocks e (sd sdE); share of the shocks, %.
+export function ruleShare(c, sdE, vz = 2.5, b = 0.5) {
+  const news = (1 - b * c) ** 2 * vz, shock = b * b * sdE ** 2;
+  return {news, shock, total: news + shock, share: news + shock > 1e-9 ? 100 * shock / (news + shock) : NaN};
+}
+
+// 1.8 §2.2: a two-equation model of the old kind, C = c0 + mpc·Y, I = a − b·i, Y = C + I. Solution Y = (c0 + a − b·i)/(1 − mpc).
+export function smallModel(i, c0 = 20, mpc = 0.6, a = 30, b = 2) {
+  const I = a - b * i, Y = (c0 + I) / (1 - mpc);
+  return {i, I, Y, C: c0 + mpc * Y};
+}
+
+// 1.8 §2.4: the bank removes the share k of last year's excess inflation, π_t = (1 − k)·π_{t−1}. The old formula expects φ·π_{t−1}; people who
+// know the rule expect (1 − k)·π_{t−1}. gap: output gap the old model forecasts, from the Phillips curve π = πᵉ + λx.
+export function ruleChange(k, phi = 0.8, pi0 = 5, lam = 2 / 3, T = 4) {
+  const rows = [{t: 0, pi: pi0, formula: null, gap: 0}];
+  for (let t = 1; t <= T; t++) { const last = rows[t - 1].pi, pi = (1 - k) * last, formula = phi * last; rows.push({t, pi, formula, gap: (pi - formula) / lam}); }
+  return rows;
+}
+
+// 1.8 §3: E π_{t+1} = i_t − r_t (flexible prices), rule i_t = β·π_t, r_t = g·r_{t−1}. Solution π_t = M·r_t with M = 1/(β − g).
+// Everything in points from normal. rows: r, inflation, rate, for a real-rate shock r0 in year 0.
+export function twoRules(beta, r0 = 1, g = 0.5, T = 5) {
+  const M = 1 / (beta - g);
+  return Array.from({length: T + 1}, (_, t) => { const r = r0 * g ** t; return {t, r, pi: M * r, i: beta * M * r}; });
+}
+
+// 1.8 §3.9: no shock at all, inflation starts at `start` only because people expect it; then E π_{t+1} = β·π_t.
+export function selfPath(beta, start = 1, T = 6) {
+  return Array.from({length: T + 1}, (_, t) => ({t, pi: start * beta ** t}));
+}
+
+// 1.8 §4: the model y_t = h·y_{t−1} − b·i_{t−1} after a rate surprise, against a measured (VAR) response. y0 = 0; rate[t] is the rate in quarter t.
+export function matchIrf(h, vr = [0, -0.5, -0.65, -0.65, -0.55], rate = [1, 0.8, 0.64, 0.512], b = 0.5) {
+  const y = [0]; rate.forEach((i, t) => y.push(h * y[t] - b * i));
+  const rows = vr.map((v, t) => ({t, model: y[t], vr: v, gap: y[t] - v}));
+  return {rows, sse: rows.reduce((s, r) => s + r.gap ** 2, 0)};
+}
+
+// 1.8 §4.5: beliefs about h on a small grid. Likelihood e^(−SSE/(2σ²)) from the gaps, posterior = prior × likelihood / sum.
+export function postGrid(sses, prior, sd) {
+  const like = sses.map(s => Math.exp(-s / (2 * sd * sd))), prod = like.map((l, k) => l * prior[k]), sum = prod.reduce((a, b) => a + b, 0);
+  return {like, prod, sum, post: prod.map(p => p / sum)};
+}
+
+// 1.8 §4.6: the same posterior by draws: draw h from the prior, keep the draw with probability = likelihood.
+export function drawPost(seed, n, sses, prior, sd) {
+  const u = rng(seed), {like, post} = postGrid(sses, prior, sd), drawn = prior.map(() => 0), kept = prior.map(() => 0);
+  for (let k = 0; k < n; k++) { let x = u(), j = 0; while (j < prior.length - 1 && x >= prior[j]) { x -= prior[j]; j++; } drawn[j]++; if (u() < like[j]) kept[j]++; }
+  const total = kept.reduce((a, b) => a + b, 0);
+  return {drawn, kept, total, share: kept.map(k => total ? k / total : 0), post};
+}

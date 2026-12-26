@@ -12,9 +12,9 @@ One small step per screen. **Continue** unlocks when the task is done, and your 
 Study order: [Lecture 1.6](../lecture/06-identification.qmd) (the narrated clips), then this lab, then the full written note, [1.6 Identification](../06-identification.qmd).
 
 ```{ojs}
-import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder} from "../../../lab.js"
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
-import {mixSim, storyFit, irf2, fevd} from "../../../js/helpers.js"
+import {mixSim, storyFit, irf2, fevd, normalPost} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -1792,7 +1792,547 @@ recap(["One restriction from outside identifies the shocks: φ = 0 (the bank wai
   "In software it is an order (a recursive VAR, Cholesky): a variable reacts at once to those before it, never to those after it.",
   "If the surprises do not move together, the order does not matter. If they do, argue about time: the bank is fast, output is slow, and short periods help.",
   "A variance decomposition says which shock the forecast errors come from. It counts policy shocks only, not the bank's usual reaction.",
-  "Next lesson (not on the site yet): what if you do not want to set anything to zero? Restrictions on signs, and Bayesian VARs."])
+  "Next lesson: what if you do not want to set anything to zero? Restrictions on signs, and Bayesian VARs."])
+```
+::::
+
+:::: {.screen lesson="4" ltitle="Signs and beliefs" gate="g4-predict"}
+### Predict first
+
+Ann set φ to exactly 0. Ben set θ to exactly 0 (θ: what a policy shock does to output in the same quarter). Suppose you want to claim less: only that a higher rate does **not raise** output at once, **θ ≤ 0**.
+
+[What will you get?]{.task}
+
+```{ojs}
+choice("g4-predict", [
+  {label: "One number, as Ben did", msg: "Ben fixed one point. “Zero or negative” leaves many values open."},
+  {label: "Nothing at all: it is not an equation", msg: "It does rule something out: every story in which θ is positive."},
+  {label: "A range of answers", ok: true, msg: "Right. Some stories go, several stay. In this lesson you find out which."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-signs"}
+### Restrict the sign, not the size
+
+A **sign restriction** says in which direction a shock may push a variable, and leaves the size open [@lagoa2025, slide 25]. The mix once more: u~y~ = e~y~ + θe~x~ and u~x~ = φe~y~ + e~x~. θ is policy's effect on output, φ the bank's answer to output, both in the same quarter.
+
+[Sort each claim: sign restriction, or exact restriction?]{.task}
+
+```{ojs}
+sortItems("g4-signs", {
+  cats: ["sign only", "exact"],
+  items: [
+    {text: "θ ≤ 0: a higher rate does not raise output at once", cat: "sign only", why: "Any size is allowed, only the direction is fixed.", hint: "Does this fix one value, or only a side of zero?"},
+    {text: "θ = 0: output does not react within the quarter", cat: "exact", why: "One value, Ben's.", hint: "How many values of θ are left?"},
+    {text: "φ ≥ 0: the bank does not cut its rate when output jumps", cat: "sign only", why: "It may do nothing, a little or a lot.", hint: "Does this fix one value, or only a side of zero?"},
+    {text: "φ = 0: the bank does not answer within the quarter", cat: "exact", why: "One value, Ann's.", hint: "How many values of φ are left?"}
+  ],
+  ok: "“=” picks one value. “≤” and “≥” only close one side."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-theta"}
+### Propose a story
+
+First you need stories that fit the data. Our data are V{u~y~} = 2, V{u~x~} = 5 and covariance 1. Lesson 2 found that for every φ exactly one θ fits:
+
+**θ = (1 − 2φ)/(5 − φ)**
+
+[Take φ = 2, a bank that answers strongly. Type θ.]{.task}
+
+```{ojs}
+numberBox("g4-theta", -1, 0.003, {
+  hints: [[(x) => Math.abs(x - 1) < 0.003, "Mind the sign: 1 − 4 = −3."],
+          [(x) => Math.abs(x + 3) < 0.003, "−3 is the top. Divide by 5 − 2 = 3."],
+          [(x) => Math.abs(x + 0.6) < 0.003, "The bottom is 5 − φ = 3, not 5."]],
+  hint: "(1 − 4)/(5 − 2).",
+  explain: "−3/3 = <b>−1</b>.",
+  ok: "A strong answer by the bank goes with a strong effect of policy on output."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-keep"}
+### Check and keep
+
+Four stories, all from θ = (1 − 2φ)/(5 − φ), so all fit the data exactly. θ is what a policy shock does to output at once:
+
+[Pick every story that passes **θ ≤ 0**. Click the rows, then Check.]{.task}
+
+```{ojs}
+pickSet("g4-keep", {
+  columns: ["story", "φ", "θ"],
+  rows: [
+    ["Ann", 0, 0.2],
+    ["Ben", 0.5, 0],
+    ["Carla", 1, -0.25],
+    ["Eve", 2, -1]
+  ],
+  correct: [1, 2, 3],
+  hint: (p) => (p.has(0) ? "Ann's θ is +0.2: in her story a higher rate raises output. That is what the restriction rules out." : !p.has(1) ? "Ben's θ is 0, and ≤ 0 means “zero or negative”." : "Look for every θ that is zero or negative. There are three."),
+  explain: "<b>Ben, Carla and Eve</b>: θ = 0, −0.25 and −1. Only Ann's is positive.",
+  ok: "Three stories stay. The method is no more than this: propose, check, keep or throw away."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-next"}
+### One quarter later
+
+The three stories that stayed have θ = 0 (Ben), −0.25 (Carla) and −1 (Eve). After a policy shock of 1, output is θ in quarter 0 and the rate is 1. The VAR says yₜ = 0.6 yₜ₋₁ − 0.4 xₜ₋₁, so one quarter later output is **0.6 θ − 0.4**:
+
+```{ojs}
+dataTable(["story", "θ", "next quarter"], [["Ben", 0, -0.4], ["Carla", -0.25, -0.55], ["Eve", -1, "?"]])
+```
+
+[Type Eve's output one quarter later.]{.task}
+
+```{ojs}
+numberBox("g4-next", -1, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.6) < 0.003, "−0.6 is what is left of the first fall. Add last quarter's rate: −0.4 more."],
+          [(x) => Math.abs(x - 0.2) < 0.003, "0.6 × (−1) is negative: −0.6 − 0.4."],
+          [(x) => Math.abs(x + 1.4) < 0.003, "Only 0.6 of the −1 is left after a quarter, not all of it."]],
+  hint: "0.6 × (−1) − 0.4.",
+  explain: "−0.6 − 0.4 = <b>−1</b>.",
+  ok: "So among these stories output is down by between 0.4 and 1 one quarter later. A range, not a number."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-tight"}
+### How wide is the range?
+
+Blue: every story that passes θ ≤ 0 and has φ up to your limit. A limit on φ says "the bank adds at most this many points for each % of output shock". That is an extra assumption.
+
+```{ojs}
+sliderGate("g4-tight", {label: "φ at most", min: 0.5, max: 2, step: 0.25, value: 2, digits: 2,
+  readout: (m) => { const lo = storyFit(m, 2, 1, 5).theta; return `Output at once: from <b>${lo.toFixed(2).replace("-0.00", "0.00").replace("-", "−")}</b> to <b>0.00</b>`; },
+  plot: (m) => { const V = [[0.6, -0.4], [0, 0.5]], P = []; for (let p = 0; p <= 2.001; p += 0.125) { const s = storyFit(p, 2, 1, 5); irf2(V, [[1, s.theta], [p, 1]], 1, 8).forEach((r) => P.push({h: r.h, y: r.y, p, keep: s.theta <= 1e-9 && p <= m + 1e-9})); }
+    return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"},
+      x: {label: "quarters after a policy shock of 1", domain: [0, 8]}, y: {label: "output, %", domain: [-1.1, 0.3]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.line(P.filter((d) => !d.keep), {x: "h", y: "y", z: "p", stroke: "#868e96", strokeOpacity: 0.35}), Plot.line(P.filter((d) => d.keep), {x: "h", y: "y", z: "p", stroke: "#4c6ef5", strokeWidth: 2})]}); },
+  test: (m) => Math.abs(m - 1) < 1e-9,
+  hint: (m) => (m > 1 ? "The range still goes below −0.25. Tighten the limit." : "Too tight: now the range ends above −0.25. Loosen the limit a little."),
+  ok: "With φ ≤ 1 the range is −0.25 to 0. A narrower range is not free: it was bought with a stronger assumption, not with more data."})
+```
+
+[Find the limit at which output at once lies between **−0.25** and 0.]{.task}
+::::
+
+:::: {.screen lesson="4" gate="g4-moredata"}
+### Would more data help?
+
+You report a range, −0.25 to 0. A colleague offers ten times as many quarters of the same economy.
+
+Remember where the range comes from: every story in it reproduces V{u~y~}, V{u~x~} and the covariance **exactly**.
+
+[What happens to the range?]{.task}
+
+```{ojs}
+choice("g4-moredata", [
+  {label: "It shrinks to one number", msg: "More data make the three numbers V, V and cov more precise. But all the stories in the range share the same three numbers."},
+  {label: "It becomes ten times narrower", msg: "The range is not sampling noise. Every story in it fits perfectly already."},
+  {label: "It stays about as wide", ok: true, msg: "Yes. The width shows what your restrictions leave open. Only a stronger restriction makes it narrower."}
+], {explain: "<b>It stays about as wide</b>: all the stories in it fit any amount of data from this economy equally well."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-circular"}
+### A trap
+
+A student imposes θ ≤ 0, throws away every story with a positive θ, and writes: "**We find** that a higher rate does not raise output at once."
+
+[What is wrong with the sentence?]{.task}
+
+```{ojs}
+choice("g4-circular", [
+  {label: "It should say “output falls”", msg: "Ben's story, with an effect of 0, also stayed. But there is a deeper problem: where did the claim come from?"},
+  {label: "It is the assumption, not a finding", ok: true, msg: "Yes. The stories that say otherwise were thrown away first. The data had no chance to disagree."},
+  {label: "Nothing, it is a correct finding", msg: "Could the student have found anything else, after throwing away all the stories with θ above 0?"}
+], {explain: "<b>It is the assumption.</b> What you put in as a restriction cannot come out as a result."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-uhlig"}
+### Uhlig's way out
+
+Uhlig [-@uhlig2005] wanted to know what policy does to **output**, without assuming the answer. The way out: put signs only on variables whose reaction to a tightening is hardly in doubt.
+
+In a **tightening** the central bank sells bonds. Banks pay for them with reserves they own, their **nonborrowed reserves** (reserves not borrowed from the central bank). Money becomes scarcer and dearer, and people spend less.
+
+[What would you assume about each variable after a tightening? Sort them.]{.task}
+
+```{ojs}
+sortItems("g4-uhlig", {
+  cats: ["does not fall", "does not rise", "left free"],
+  items: [
+    {text: "Interest rate", cat: "does not fall", why: "That is what tightening means.", hint: "A tightening pushes this one up, or leaves it."},
+    {text: "Prices", cat: "does not rise", why: "Less demand.", hint: "When people spend less, can firms charge more?"},
+    {text: "Nonborrowed reserves", cat: "does not rise", why: "The bank sells bonds, and banks pay with reserves.", hint: "Banks pay for the bonds with these. Do they have more of them afterwards, or fewer?"},
+    {text: "Output", cat: "left free", why: "It is the question.", hint: "Which variable is the study about? What you assume, you cannot find out."}
+  ],
+  ok: "These are Uhlig's own restrictions (Walsh, ch. 1, p. 19): three signs, and none on the variable of interest."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-candidates"}
+### Do it by hand
+
+Five candidate shocks, with their effects in the first quarter (invented numbers). Keep a candidate if **rate ≥ 0, prices ≤ 0 and reserves ≤ 0**.
+
+[Pick every candidate that passes all three. Click the rows, then Check.]{.task}
+
+```{ojs}
+pickSet("g4-candidates", {
+  columns: ["", "rate", "prices", "reserves", "output"],
+  rows: [
+    ["1", 1.0, -0.3, -0.4, -0.5],
+    ["2", 0.9, 0.2, -0.3, -0.7],
+    ["3", 1.0, -0.1, -0.2, 0.3],
+    ["4", -0.4, -0.2, -0.1, 0.1],
+    ["5", 0.8, -0.2, -0.5, -0.2]
+  ],
+  correct: [0, 2, 4],
+  hint: (p) => (p.has(1) ? "In candidate 2 prices rise by 0.2. That breaks a restriction." : p.has(3) ? "In candidate 4 the rate falls by 0.4. That is no tightening." : !p.has(2) ? "Candidate 3 passes all three. That its output rises is no reason to drop it: output is free." : "Check three columns only: rate, prices, reserves."),
+  explain: "<b>1, 3 and 5.</b> In 2 prices rise, in 4 the rate falls.",
+  ok: "Output played no part in the choice. So what it does among the ones you kept is a real result."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-ambiguous"}
+### Read the result
+
+The candidates you kept say this about output in the first quarter: **−0.5, +0.3 and −0.2**.
+
+[What can you report about output?]{.task}
+
+```{ojs}
+choice("g4-ambiguous", [
+  {label: "It falls, by 0.13 on average", msg: "The average hides that one admissible story says it rises. All three passed the same test."},
+  {label: "Policy has no effect on output", msg: "None of the three says 0. Not knowing the sign is not the same as knowing that the effect is zero."},
+  {label: "The sign is open: between −0.5 and +0.3", ok: true, msg: "Yes. That is also what Uhlig found with real data: an ambiguous effect on output (Walsh, ch. 1, p. 19)."}
+], {explain: "<b>The sign is open.</b> The three signs are too weak to decide. That is not evidence for a zero effect."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-cond"}
+### From symptom to cause
+
+The second approach on slide 25 starts from probabilities. A probability is a share: 0.2 means 20 times out of 100. Here are 50 quarters (invented numbers). *Tightened* means: by the bank's own decision.
+
+```{ojs}
+dataTable(["", "output fell", "did not fall", "sum"], [["tightened", 8, 2, 10], ["did not", 12, 28, 40], ["sum", 20, 30, 50]])
+```
+
+Output has just fallen. So only the quarters of the column "output fell" still count.
+
+[What is the probability that the bank had tightened, **given** that output fell?]{.task}
+
+```{ojs}
+numberBox("g4-cond", 0.4, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.003, "8/10 is the share of tightenings that were followed by a fall. You need the share of falls that came with a tightening."],
+          [(x) => Math.abs(x - 0.2) < 0.003, "10/50 is the probability before you know that output fell. Now use only the column “output fell”."],
+          [(x) => Math.abs(x - 0.16) < 0.003, "8/50 is the probability of both. But only the 20 quarters with a fall still count."],
+          [(x) => Math.abs(x - 40) < 0.05, "Right in %. Type it as a share, between 0 and 1."]],
+  hint: "8 of the 20 quarters with a fall.",
+  explain: "8/20 = <b>0.4</b>.",
+  ok: "Before you saw output it was 10/50 = 0.2, the <b>prior</b>. Now it is 0.4, the <b>posterior</b>. The news has doubled it."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-bayes"}
+### Bayes' theorem
+
+What you just did is the formula of slide 25 [@lagoa2025, slide 25]:
+
+$$
+\Pr(A|B) = \frac{\Pr(A \cap B)}{\Pr(B)}
+$$
+
+The bar | is read "given", and ∩ is read "and". A: the bank tightened. B: output fell.
+
+[Match each expression to the counts of the 50 quarters (8 both, 20 falls, 10 tightenings).]{.task}
+
+```{ojs}
+sortItems("g4-bayes", {
+  cats: ["10/50", "8/50", "20/50", "8/20"],
+  items: [
+    {text: "Pr(A), the prior", cat: "10/50", why: "All tightenings, out of all quarters.", hint: "How often does the bank tighten, whatever output does?"},
+    {text: "Pr(A ∩ B), both together", cat: "8/50", why: "Both happened, out of all quarters.", hint: "Both happened in 8 quarters. Out of how many quarters in all?"},
+    {text: "Pr(B), the symptom", cat: "20/50", why: "All falls, out of all quarters.", hint: "How often does output fall, whatever the bank does?"},
+    {text: "Pr(A|B), the posterior", cat: "8/20", why: "(8/50)/(20/50) = 8/20.", hint: "Given B, only the 20 quarters with a fall still count."}
+  ],
+  ok: "0.16/0.40 = 0.4: the formula and the counting agree."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-product"}
+### Three values for a coefficient
+
+The same works for a belief about a coefficient. How strongly does last quarter's rate move output? You allow three values of a₂. The **likelihood** says how probable our data would be if that value were true. Then
+
+posterior = prior × likelihood, divided by the sum of these products.
+
+```{ojs}
+dataTable(["a₂", "prior", "likelihood", "product"], [["0", 0.5, 0.1, 0.05], ["−0.4", 0.3, 0.5, 0.15], ["−0.8", 0.2, 0.25, 0.05], ["sum", 1, "", 0.25]])
+```
+
+[Type the posterior probability of a₂ = −0.4.]{.task}
+
+```{ojs}
+numberBox("g4-product", 0.6, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.15) < 0.003, "0.15 is the product. Divide it by the sum of the products, 0.25."],
+          [(x) => Math.abs(x - 0.5) < 0.003, "0.5 is the likelihood. Take prior × likelihood = 0.15 and divide by 0.25."],
+          [(x) => Math.abs(x - 0.3) < 0.003, "0.3 is the prior. Take prior × likelihood = 0.15 and divide by 0.25."]],
+  hint: "0.15/0.25.",
+  explain: "0.15/0.25 = <b>0.6</b>.",
+  ok: "Before the data, a₂ = 0 was your favourite (0.5). After it, −0.4 is (0.6), and 0 has dropped to 0.05/0.25 = 0.2."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-precision"}
+### How sure is a source?
+
+A coefficient can be any number, so a belief is usually a **bell curve**, N(mean, variance). Slide 26 draws the prior N(0, 1) for a coefficient α: centred on 0, with variance 1.
+
+A small variance means a sure source. So define the **precision** = 1/variance.
+
+Least squares gives α = 0.8 with variance **0.25**.
+
+[Type the precision of the data.]{.task}
+
+```{ojs}
+numberBox("g4-precision", 4, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.25) < 0.003, "0.25 is the variance. The precision is one divided by it."],
+          [(x) => Math.abs(x - 2) < 0.005, "No square root needed: 1/0.25."],
+          [(x) => Math.abs(x - 1) < 0.005, "1 is the precision of the prior, 1/1. For the data it is 1/0.25."]],
+  hint: "1/0.25.",
+  explain: "1/0.25 = <b>4</b>.",
+  ok: "The prior has precision 1/1 = 1. So here the data are four times as sure as the prior."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-mean"}
+### Prior and data meet
+
+The posterior is again a bell. Its mean is the average of the two means, weighted by their precisions (note, section 5.6, derives it):
+
+posterior mean = (precision × mean of the prior + precision × estimate) / (sum of the precisions)
+
+```{ojs}
+dataTable(["source", "mean", "precision"], [["prior", 0, 1], ["data", 0.8, 4]])
+```
+
+[Type the posterior mean.]{.task}
+
+```{ojs}
+numberBox("g4-mean", 0.64, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.4) < 0.003, "That is the plain average. The data are four times as sure, so they count four times."],
+          [(x) => Math.abs(x - 3.2) < 0.003, "3.2 is the top, 1 × 0 + 4 × 0.8. Divide by 1 + 4 = 5."],
+          [(x) => Math.abs(x - 0.8) < 0.003, "0.8 is what the data say alone. The prior pulls it towards 0. Divide 3.2 by 5, not by 4."],
+          [(x) => Math.abs(x - 0.16) < 0.003, "The weights are the wrong way round: 4 goes with the data."]],
+  hint: "(1 × 0 + 4 × 0.8)/(1 + 4).",
+  explain: "3.2/5 = <b>0.64</b>.",
+  ok: "The estimate 0.8 has been pulled a little towards the prior mean 0. This pull is called <b>shrinkage</b>."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-var"}
+### Two sources are surer than one
+
+Precision = 1/variance, so variance = 1/precision. The prior N(0, 1) has variance 1 and precision 1. The data have variance 0.25 and precision 4.
+
+Precisions add up: the posterior has precision 1 + 4 = **5**.
+
+[Type the posterior variance.]{.task}
+
+```{ojs}
+numberBox("g4-var", 0.2, 0.003, {
+  hints: [[(x) => Math.abs(x - 5) < 0.005, "5 is the precision. The variance is one divided by it."],
+          [(x) => Math.abs(x - 1.25) < 0.005, "The variances do not add up, the precisions do: 1/5."],
+          [(x) => Math.abs(x - 0.625) < 0.003, "Not the average of the variances. Take one divided by the total precision."]],
+  hint: "1/5.",
+  explain: "1/5 = <b>0.2</b>.",
+  ok: "Smaller than the prior's 1 and smaller than the data's 0.25: together they know more than each alone."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-who"}
+### Who wins?
+
+Prior N(0, 1) in orange (dashed), data centred on 0.8 in green (dotted), posterior in blue. Slide the variance of the data: a long, clean sample has a small one.
+
+```{ojs}
+sliderGate("g4-who", {label: "variance of the data", min: 0.25, max: 4, step: 0.25, value: 0.25, digits: 2,
+  readout: (v) => { const r = normalPost(0, 1, 0.8, v); return `posterior mean <b>${r.m.toFixed(2)}</b><br>weight on the data <b>${(100 * (1 - r.w)).toFixed(0)}%</b>`; },
+  plot: (v) => { const r = normalPost(0, 1, 0.8, v), f = (b, m, s) => Math.exp(-((b - m) ** 2) / (2 * s)) / Math.sqrt(2 * Math.PI * s), X = d3.range(-3, 4.01, 0.05), L = (m, s) => X.map((b) => ({b, f: f(b, m, s)}));
+    return Plot.plot({width: 340, height: 220, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "α", domain: [-3, 4]}, y: {label: "density", domain: [0, 1], grid: true},
+      marks: [Plot.line(L(0, 1), {x: "b", y: "f", stroke: "#e8590c", strokeWidth: 2.5, strokeDasharray: "7 4"}), Plot.line(L(0.8, v), {x: "b", y: "f", stroke: "#2f9e44", strokeWidth: 2.5, strokeDasharray: "2 4"}), Plot.line(L(r.m, r.v), {x: "b", y: "f", stroke: "#4c6ef5", strokeWidth: 3}), Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.6})]}); },
+  test: (v) => Math.abs(v - 1) < 1e-9,
+  hint: (v) => (v < 1 ? "The data still count for more than the prior. Make them noisier." : "Now the prior counts for more than the data. Go back a little."),
+  ok: "Variance 1, the same as the prior's: each side gets 50%, and the mean is halfway, 0.4. Noisy data leave you near your prior, clean data move you."})
+```
+
+[Find the variance at which prior and data count **equally**.]{.task}
+::::
+
+:::: {.screen lesson="4" gate="g4-bvar"}
+### Why a VAR likes a prior
+
+A VAR has many coefficients: with 6 variables and 4 lags, 25 in *each* equation, for perhaps 76 quarters of data. Many estimates are then noisy. A **Bayesian VAR** gives each coefficient a prior, such as N(0, 1), and lets the data update it.
+
+Two coefficients are both estimated at 0.9. The first has variance 0.01, the second variance 1. The posterior mean weighs the prior mean (0) and the estimate (0.9) by their precisions, 1/variance.
+
+[What happens to them?]{.task}
+
+```{ojs}
+choice("g4-bvar", [
+  {label: "Both are pulled to 0 by the same amount", msg: "The pull depends on how sure the data are. Precisions: 100 for the first, 1 for the second. The prior has 1."},
+  {label: "The first hardly moves, the second is pulled halfway to 0", ok: true, msg: "Yes: 0.9 × 100/101 = 0.89, and 0.9 × 1/2 = 0.45. The prior damps the coefficients the data know little about."},
+  {label: "The second hardly moves, the first is pulled halfway to 0", msg: "The other way round: a small variance means that the data are sure, so they resist the prior."}
+], {explain: "<b>The first hardly moves (0.89), the second goes to 0.45.</b> The weight on the data is 100/101 and 1/2."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-silent"}
+### Where the data are silent
+
+Does this find φ and θ for us? Put a prior on the three stories of lesson 2. All three fit the data exactly, so the likelihood is the **same** for each. As before, posterior = product/sum of the products:
+
+```{ojs}
+dataTable(["story", "prior", "likelihood", "product"], [["Ann", 0.1, 0.2, 0.02], ["Ben", 0.7, 0.2, 0.14], ["Carla", 0.2, 0.2, 0.04], ["sum", 1, "", 0.2]])
+```
+
+[Type the posterior probability of Ben's story.]{.task}
+
+```{ojs}
+numberBox("g4-silent", 0.7, 0.003, {
+  hints: [[(x) => Math.abs(x - 0.14) < 0.003, "0.14 is the product. Divide it by the sum, 0.2."],
+          [(x) => Math.abs(x - 0.33) < 0.006, "The likelihoods are equal, but the priors are not. Take 0.14/0.2."],
+          [(x) => Math.abs(x - 1) < 0.003, "Ben is the favourite, but the others have not been ruled out: 0.14/0.2."]],
+  hint: "0.14/0.2.",
+  explain: "0.14/0.2 = <b>0.7</b>.",
+  ok: "Exactly the prior. Between stories that fit equally well the data are silent, and your belief stays where it was, with any amount of data."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-three"}
+### Three ways to say something from outside
+
+Every approach adds something the data do not contain. They differ in how firmly they speak about θ.
+
+[Match each approach to what you get.]{.task}
+
+```{ojs}
+sortItems("g4-three", {
+  cats: ["one number", "a range", "a distribution"],
+  items: [
+    {text: "θ = 0, exactly", cat: "one number", why: "One restriction, one answer.", hint: "Three equations and now three unknowns. What do you get?"},
+    {text: "θ ≤ 0, only the sign", cat: "a range", why: "Several stories pass.", hint: "How many stories passed this test earlier in the lesson?"},
+    {text: "A prior: θ is probably near 0", cat: "a distribution", why: "Every value gets a probability.", hint: "A belief that is spread out like a bell. What comes out after the update?"}
+  ],
+  ok: "The less you claim, the less you get, and the easier it is to defend. Slide 23 holds for all three: “Any identifying restriction is somehow subjective.”"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-exam1"}
+### Exam practice: shock or surprise?
+
+From the exercise sheet of 2018: "Explain the difference between structural shocks and u~it~."
+
+[Sort the points of a good answer: about the surprise u, or about the structural shock e?]{.task}
+
+```{ojs}
+sortItems("g4-exam1", {
+  cats: ["surprise u", "structural shock e"],
+  items: [
+    {text: "It is the forecast error of a VAR equation", cat: "surprise u", why: "The part the past did not predict.", hint: "Which of the two does the VAR compute?"},
+    {text: "It has an economic meaning of its own", cat: "structural shock e", why: "Slide 21: “the shock with economic meaning”.", hint: "Which one is a cause, for example the bank's own decision?"},
+    {text: "We can compute it from the data", cat: "surprise u", why: "It is a residual.", hint: "Which of the two is observed?"},
+    {text: "The two of them are uncorrelated with each other", cat: "structural shock e", why: "One source each.", hint: "The mixtures usually move together. The causes do not."},
+    {text: "It usually mixes several causes", cat: "surprise u", why: "uₓ = φeᵧ + eₓ.", hint: "Which one is a mixture?"}
+  ],
+  ok: "Add the link, <b>u</b> = B<b>e</b>, and the consequence: uₓ is the policy shock only if φ = 0."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-exam2"}
+### Exam practice: why restrictions?
+
+"Explain why we need restrictions on B to identify the structural shocks. Give an example of a restriction."
+
+[Put the steps of a full answer in order.]{.task}
+
+```{ojs}
+clickOrder("g4-exam2", {
+  items: [
+    {label: "So many combinations fit exactly: not identified", hint: "This is the conclusion of the count. First say what you have and what you want.", why: "Yes: four unknowns, three equations."},
+    {label: "Example: θ = 0, output reacts to policy only next quarter", hint: "The example comes last, once the reader knows why it is needed."},
+    {label: "Σᵤ gives three numbers: two variances and a covariance", hint: "", why: "Yes: start with what the data give."},
+    {label: "One restriction from outside closes the gap", hint: "Which gap? First count.", why: "Yes: one unknown fewer, and the equations can be solved."},
+    {label: "They depend on four unknowns: φ, θ and two shock variances", hint: "\"They\" are the numbers from the data. Name those first.", why: "Yes: next, what we want to know."}
+  ],
+  order: ["Σᵤ gives three numbers: two variances and a covariance", "They depend on four unknowns: φ, θ and two shock variances", "So many combinations fit exactly: not identified", "One restriction from outside closes the gap", "Example: θ = 0, output reacts to policy only next quarter"],
+  ok: "What we have, what we want, the gap, the way out, an example. Then defend the example: policy needs about six months to reach output."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-exam3"}
+### Exam practice: a new country
+
+Another VAR gives V{u~y~} = 5, V{u~x~} = 2 and a **negative** covariance, −1. Two candidates:
+
+- θ = 0 gives φ = cov/V{u~y~}: the bank's answer to output;
+- φ = 0 gives θ = cov/V{u~x~}: policy's effect on output.
+
+[Type θ under φ = 0.]{.task}
+
+```{ojs}
+numberBox("g4-exam3", -0.5, 0.003, {
+  hints: [[(x) => Math.abs(x + 0.2) < 0.003, "That is φ under θ = 0, −1/5. For θ divide by the variance of the rate's surprise, 2."],
+          [(x) => Math.abs(x - 0.5) < 0.003, "Mind the sign: the covariance is −1."],
+          [(x) => Math.abs(x + 2) < 0.003, "The covariance goes on top: −1/2."]],
+  hint: "−1/2.",
+  explain: "−1/2 = <b>−0.5</b>.",
+  ok: "A fall, as theory expects. Under θ = 0 instead φ = −0.2: the bank would cut its rate when output jumps, which is strange. Here the signs speak for φ = 0."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-watch"}
+### Watch: only signs, only beliefs
+
+A narrated clip (4:40) with the note's numbers: signs first, then Bayes.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t16-signs-bayes-poster.jpg" src="../../../media/t16-signs-bayes.mp4">
+Your browser cannot play this video. Narrated clip (4:40), illustrative numbers. Transcript, step by step: (1) Puzzle: Ann sets φ to exactly 0, Ben sets θ to exactly 0. Suppose you only want to say that a higher rate does not raise output at once, θ ≤ 0. That is a direction, not a number. How far does it get you? (2) Propose: five stories that all fit the data exactly, from θ = (2 − 4φ)/(4 − 2φ). φ = 0 (Ann), 0.25, 0.5 (Ben), 0.75, 1 (Carla) go with θ = 0.5, 0.29, 0, −0.4, −1. The VAR from before, y_t = 0.5y_{t−1} − 0.5x_{t−1} and x_t = 0.8x_{t−1}, gives output one quarter after a policy shock of 1 (at once, output is θ and the rate 1): 0.5θ − 0.5 × 1 = −0.25, −0.36, −0.5, −0.7, −1. (3) Check the sign: 0.5 and 0.29 are positive, so these two stories go. 0, −0.4 and −1 stay. That is a sign restriction: keep what goes in the right direction. (4) The same VAR carries each story forward. What is left is a range: at once −1 to 0, one quarter later −1 to −0.5. More data do not make the band narrower, because all three stories fit exactly. (5) Can you announce "a higher rate does not raise output"? No, you assumed it: every story with θ above 0 was thrown away, so the data had no chance to disagree. (6) Uhlig (2005) put the signs on the other variables. After a tightening the interest rate does not fall, prices do not rise, and nonborrowed reserves (reserves that banks have not borrowed from the central bank) do not rise. Output is left free, because it is the question. His result: the effect on output was ambiguous. (7) The second idea of slide 25: start from a belief. In 20 of 100 quarters the bank tightened by its own decision. Call that A: Pr(A) = 0.20. That is the prior. (8) Output fell (call that B) in 35 quarters, and only these still count. In 15 of them the bank had tightened: the probability of A given B is Pr(A|B) = 15/35 = 0.43 (the bar means "given"). The general rule is Bayes' theorem, Pr(A|B) = Pr(A ∩ B)/Pr(B): the probability of A and B together (∩ means "and"), divided by the probability of B. The new belief is the posterior: 0.20 → 0.43. (9) The same for a coefficient, β, the weight on expected inflation: the prior is a bell N(1; 0.5), the data say 0.6 with variance 0.5. (10) Pause and predict: both are equally sure. Where will the posterior sit? (11) In the middle, at 0.8. Precision = 1/variance: 2 for the prior, 2 for the data. Posterior mean = (2 × 1 + 2 × 0.6)/4 = 3.2/4 = 0.8. The precisions add up to 4, so the variance is 1/4: the new bell is narrower than both. (12) Better data: the same estimate with variance 1/8, so precision 8. Posterior mean = (2 × 1 + 8 × 0.6)/10 = 0.68, much closer to the data. With enough data the prior hardly matters. (13) One exception: Ann, Ben and Carla fit equally well. Priors 0.2, 0.6, 0.2 give posteriors 0.2, 0.6, 0.2: your belief stays where it was. So every VAR needs something from outside: a zero (θ = 0, one number), a sign (θ ≤ 0, a range) or a belief (θ ≈ 0, a bell). Now you can say how much each of them claims, and what it buys. Next: what do VARs find about monetary policy?
+</video>
+
+In the clip the prior for β has mean 1 and precision 2, and the estimate is 0.6. Suppose the estimate has variance **0.25**. The rule: multiply each mean by its precision (1/variance), add up, and divide by the sum of the precisions.
+
+[Type the posterior mean (two decimals).]{.task}
+
+```{ojs}
+numberBox("g4-watch", 0.7333, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.005, "That is for equally sure sources. The precision of the data is now 1/0.25 = 4."],
+          [(x) => Math.abs(x - 0.68) < 0.005, "That was for variance 1/8. Here the variance is 1/4, so the precision is 4."],
+          [(x) => Math.abs(x - 4.4) < 0.005, "4.4 is the top, 2 × 1 + 4 × 0.6. Divide by 2 + 4."],
+          [(x) => Math.abs(x - 0.87) < 0.005, "The weights are the wrong way round: 2 for the prior, 4 for the data."]],
+  hint: "(2 × 1 + 4 × 0.6)/(2 + 4).",
+  explain: "4.4/6 = <b>0.73</b>.",
+  ok: "Between the clip's two cases, 0.8 and 0.68, as it should be."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4, and topic 1.6
+
+```{ojs}
+recap(["Sign restrictions: propose stories that fit, keep those with the right signs. The answer is a range, and more data do not narrow it.",
+  "Never restrict what you want to find out. Uhlig left output free, and its sign stayed open.",
+  "Bayes: posterior = prior × likelihood, divided by the sum. It turns “how often does the cause give the symptom” into “how likely is the cause”.",
+  "With two bells: weigh the means by precision (1/variance); precisions add up.",
+  "A Bayesian VAR pulls noisy coefficients towards the prior and leaves precise ones alone.",
+  "Between stories that fit equally well, the posterior is the prior.",
+  "The whole topic: a VAR shows surprises, policy shocks hide inside them, and only something from outside (a zero, a sign or a belief) brings them out.",
+  "Next: the full note 1.6. Then topic 1.7, what VARs find."])
 ```
 ::::
 

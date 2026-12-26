@@ -32,6 +32,8 @@ main.content { max-width: 780px; }
 .numq input { width: 9rem; padding: .35rem .6rem; border: 2px solid var(--c-line); border-radius: 8px; background: var(--c-card); color: inherit; }
 
 .step.hidden-step { display: none; }
+/* Mermaid cannot measure text inside display: none (it draws "Syntax error" instead of the chart): a hidden step with a chart is laid out, unseen, at no height */
+.step.hidden-step:has(.mermaid-js, .mermaid) { display: block; visibility: hidden; height: 0; overflow: hidden; margin: 0; padding: 0; border: 0; }
 .step-btn, .num-btn { background: var(--c-accent); color: #fff; border: none; border-radius: 999px; padding: .5rem 1.4rem; font-weight: 600; margin: 1rem 0 .5rem; cursor: pointer; }
 .step-btn:hover, .num-btn:hover { filter: brightness(1.1); }
 .show-all { font-size: .85rem; float: right; cursor: pointer; color: var(--c-soft); text-decoration: underline; }

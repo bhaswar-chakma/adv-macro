@@ -961,3 +961,269 @@ class Ordering(Lesson):
         p1 = at(T("Now you can ask of any VAR: what is the order, and why?", 32, OK), 0, -1.4); self.until("Now"); self.unpoint(); self.play(FadeIn(p1), run_time=0.3)
         p2 = at(T("Next: nothing set to zero, only signs.", 32, ACCENT), 0, -2.4); self.until("Next"); self.play(FadeIn(p2), run_time=0.3)
         self.hold(0.8)
+
+
+class SignsBayes(Lesson):
+    """C4 (note §5.1, 5.3–5.7, 5.9; lab lesson 4 Watch screen, lecture 1.6 clip 4). Illustrative: Σ_u (4, 2; 2, 4); stories φ 0, .25, .5, .75, 1 →
+    θ .5, .29, 0, −.4, −1; next quarter .5θ − .5. 100 quarters: A 20, B 35, both 15. β: prior N(1, .5), estimate .6 (variance .5) → N(.8, .25);
+    variance .125 → N(.68, .1). Sources: slide 25; Walsh ch. 1 p. 19 (Uhlig 2005)."""
+    TITLE = "Only signs, only beliefs"
+    REF = "1.6 c4"
+    STEPS = [
+        "Puzzle: you only know a direction. How far does that get you?",
+        "Propose: five stories that all fit the data exactly.",
+        "Check the sign: keep θ ≤ 0, throw the rest away.",
+        "What is left is a range, not a number.",
+        "\"We find that output does not rise\"? No: that was assumed.",
+        "Uhlig (2005): signs on the other variables, output left free.",
+        "The other way: start from a belief, and let the data update it.",
+        "Bayes' theorem: count only the quarters in which output fell.",
+        "The same for a coefficient: a prior bell and a data bell.",
+        "Pause: both are equally sure. Where does the new belief sit?",
+        "In the middle: each side counts by its precision.",
+        "Better data pull the belief towards the estimate.",
+        "But where the data are silent, the prior is the answer.",
+    ]
+    SAY = [
+        "Ann set one effect to exactly zero. Ben set another one to exactly zero. That's a lot to claim. Suppose you only want to say this. A higher rate doesn't raise output at once. Theta is zero or negative. That's a direction, not a number. How far does it get you?",
+        "First, propose some stories. Here are five. Each picks a value for fie, the bank's answer in the same quarter. Then the data tell us which theta goes with it. You know Ann, Ben and Carla from before, and two more stand in between. All five fit the data exactly. The last column shows output one quarter after a policy shock of one. It comes from the VAR you know. Half of output the quarter before, minus half of the rate the quarter before. So half of theta, minus one half.",
+        "Now check the sign. Ann says plus one half. That's positive, so she's out. The next one is positive too. Out. Ben says zero. That's allowed. And the last two are negative. So three stories stay. That's a sign restriction. You keep what goes in the right direction.",
+        "So what do you report? Let the same VAR carry each story forward. You get not one line, but a band. At once, output changes by something between zero and minus one. One quarter later, it's down by one half to one. More data won't make this band narrower. All three stories fit exactly.",
+        "Now be careful. Can you announce that a higher rate doesn't raise output? No. You assumed it. You threw away every story that said otherwise. So the data had no chance to disagree.",
+        "Harald Uhlig found a way out. Put the signs on the other variables. After a tightening, the interest rate doesn't fall. Prices don't rise. And nonborrowed reserves, the reserves that banks haven't borrowed from the central bank, don't rise either. But output is left free, because output is the question. And his answer? The effect on output was ambiguous. It could go either way.",
+        "Slide twenty five has a second idea. Start from a belief. Take one hundred quarters. In twenty of them, the bank tightened by its own decision. Call that ay. So before you look at output, you believe in a tightening with probability zero point two. That's called the prior.",
+        "Now you see that output fell. Call that bee. That happened in thirty five quarters. Only these still count. In fifteen of them, the bank had tightened. So fifteen divided by thirty five. Zero point four three. That's the probability of ay given bee. The bar means given. And the general rule is Bayes' theorem. The probability of ay and bee together, divided by the probability of bee. The new belief is called the posterior.",
+        "The same works for a coefficient. Slide twenty five takes beta, the weight on expected inflation. The prior is a bell around one, with variance one half. Then the data come in. Least squares says zero point six, also with variance one half.",
+        "Your turn. The prior says one. The data say zero point six. And both are equally sure. Where will the posterior sit? Think for three seconds.",
+        "In the middle. Zero point eight. Here's the rule. Precision is one divided by the variance. Two for the prior, and two for the data. The posterior mean is the average, weighted by these precisions. Two times one, plus two times zero point six, divided by four. And the precisions add up to four. So the variance is one quarter. The new bell is narrower than both.",
+        "Now suppose the data get better. Same estimate, but its variance is only one eighth. So its precision is eight. The posterior moves to zero point six eight. Much closer to the data. With enough data, the prior hardly matters.",
+        "With one big exception. Take Ann, Ben and Carla again. All three fit the data equally well. So the data favor nobody, and your belief stays exactly where it was. That's why every VAR needs something from outside. A zero, a sign, or a belief. Now you can say how much each of them claims, and what it buys. Next: what do VARs find about monetary policy?",
+    ]
+
+    def construct(self):
+        self.begin()
+        PH = [0, .25, .5, .75, 1]; TH = [(2 - 4 * p) / (4 - 2 * p) for p in PH]; NX = [.5 * t - .5 for t in TH]
+        assert np.allclose(TH, [.5, 2 / 7, 0, -.4, -1]) and np.allclose(NX, [-.25, -.357, -.5, -.7, -1], atol=1e-3)
+        post = lambda m0, v0, b, v1: ((m0 / v0 + b / v1) / (1 / v0 + 1 / v1), 1 / (1 / v0 + 1 / v1))
+        assert np.allclose(post(1, .5, .6, .5), (.8, .25)) and np.allclose(post(1, .5, .6, .125), (.68, .1)) and round(15 / 35, 2) == .43
+        A = np.array([[.5, -.5], [0, .8]])
+        pth = lambda th, n=7: [(np.linalg.matrix_power(A, h) @ [th, 1])[0] for h in range(n)]
+
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=0.6)
+        def who(n, r, col, px):
+            b = RoundedRectangle(width=4.4, height=1.9, corner_radius=0.18, color=col, fill_color=PANEL, fill_opacity=1, stroke_width=3)
+            return at(VGroup(b, VGroup(T(n, 32, col), M(r, size=60)).arrange(DOWN, buff=0.28).move_to(b)), px, 0.9)
+        a, b = who("Ann", "\\phi = 0", ACCENT, -3.2), who("Ben", "\\theta = 0", OK, 3.2)
+        self.until("Ann"); self.play(FadeIn(a), run_time=0.3); self.point(a[1][1])
+        self.until("Ben"); self.play(FadeIn(b), run_time=0.3); self.point(b[1][1])
+        y = VGroup(T("you", 32, WARM), M("\\theta \\le 0", size=72, color=WARM)).arrange(RIGHT, buff=0.7); at(y, 0, -1.3)
+        w = T("a higher rate does not raise output at once", 28, SOFT).next_to(y, DOWN, buff=0.35)
+        self.until("higher", offset=-0.2); self.unpoint(run_time=0.15); self.play(FadeIn(y[0]), FadeIn(w), run_time=0.3)
+        self.until("Theta"); self.play(FadeIn(y[1]), run_time=0.3); self.point(y[1])
+        self.hold()
+
+        # ---- 2. five stories ----
+        self.play(*self.step(2), *self.clear_but(), run_time=0.5)
+        g = lambda v: f"{v:.2f}".rstrip("0").rstrip(".") if abs(v) > 1e-9 else "0"
+        rows = [["", "\\phi", "\\theta", "\\text{output, next quarter}"]] + [["", g(p), g(t), g(n)] for p, t, n in zip(PH, TH, NX)]
+        tb = Table(rows, widths=[1.4, 1.3, 1.4, 3.6], row_h=0.68, size=42, head_size=34); at(tb, -2.75, -0.75)
+        C = tb.cells
+        nm = VGroup(*[T(s, 30, c).move_to([C[r][0].get_x(), C[r][1].get_y(), 0]) for s, r, c in (("Ann", 1, ACCENT), ("Ben", 3, OK), ("Carla", 5, WARM))])
+        for r in range(6):
+            for c in (2, 3): C[r][c].set_opacity(0)
+        rec = self.card("theta that fits (clip 2's data)", M("\\theta = \\frac{2 - 4\\phi}{4 - 2\\phi}", size=46)); at(rec, 4.1, 1.15)
+        self.until("five", offset=-0.2); self.play(FadeIn(tb), run_time=0.3)
+        self.until("fie"); self.point(tb.column(1, range(1, 6)))
+        self.until("theta"); self.play(FadeIn(rec), *show(*[C[r][2] for r in range(6)]), run_time=0.3); self.point(tb.column(2, range(1, 6)), inputs=(rec[1][1],))
+        for i, n_ in enumerate(("Ann", "Ben", "Carla")): self.until(n_); self.play(FadeIn(nm[i]), run_time=0.15); self.point(nm[i], run_time=0.2)
+        fit = at(T("all five fit the data exactly", 28, OK), 4.1, -0.12)
+        self.until("All"); self.unpoint(run_time=0.15); self.play(FadeIn(fit), run_time=0.2)
+        var = lambda: self.card("the VAR from before: y output, x rate", VGroup(M("y_t = 0.5\\,y_{t-1} - 0.5\\,x_{t-1}", size=36), M("x_t = 0.8\\,x_{t-1}", size=36)).arrange(DOWN, buff=0.15, aligned_edge=LEFT))
+        vc = at(var(), 4.1, -1.3)
+        eq = VGroup(M("y_1 = 0.5\\,\\theta - 0.5 \\times 1", size=40), T("at once: output θ, rate 1", 24, SOFT)).arrange(DOWN, buff=0.18); at(eq, 4.1, -2.85)
+        self.until("last"); self.play(*show(*[C[r][3] for r in range(6)]), run_time=0.3); self.point(tb.column(3, range(1, 6)))
+        self.until("comes"); self.play(FadeIn(vc), run_time=0.2); self.until("half"); self.point(vc[1][1][0])
+        self.until("half", 3); self.play(FadeIn(eq), run_time=0.2); self.point(eq[0], inputs=(tb.column(2, range(1, 6)), vc[1][1][0]))
+        self.hold()
+
+        # ---- 3. check ----
+        self.unpoint(run_time=0.15)
+        rl = at(M("\\theta \\le 0\\;?", size=64, color=WARM), 4.1, 0.9)
+        self.play(*self.step(3), FadeOut(rec), FadeOut(fit), FadeOut(eq), FadeOut(vc), FadeIn(rl), run_time=0.4)
+        def out(r):
+            ln = Line([C[r][0].get_x() - 0.7, C[r][1].get_y(), 0], [C[r][3].get_x() + 0.6, C[r][1].get_y(), 0], color=BAD, stroke_width=5)
+            grp = [C[r][c] for c in (1, 2, 3)] + ([nm[0]] if r == 1 else [])
+            self.play(Create(ln), *[m.animate.set_opacity(0.35) for m in grp], run_time=0.3); return ln
+        self.until("half"); self.point(C[1][2]); self.until("out"); l1 = out(1)
+        self.until("next"); self.point(C[2][2]); self.until("Out", 2); l2 = out(2)
+        self.until("zero"); self.point(C[3][2], color=OK)
+        self.until("last"); self.point(VGroup(C[4][2], C[5][2]), color=OK)
+        kp = VGroup(T("3 stories stay", 32, OK), T("a sign restriction", 30, INK), T("keep what has the right sign", 26, SOFT)).arrange(DOWN, buff=0.25); at(kp, 4.1, -0.9)
+        self.until("three"); self.play(FadeIn(kp[0]), run_time=0.2); self.point(VGroup(*[C[r][2] for r in (3, 4, 5)]), color=OK, inputs=(kp[0],))
+        self.until("sign", 2); self.play(FadeIn(kp[1]), run_time=0.2); self.until("keep"); self.play(FadeIn(kp[2]), run_time=0.2); self.point(kp[1:], run_time=0.3)
+        self.hold()
+
+        # ---- 4. a range ----
+        self.play(*self.step(4), *self.clear_but(), run_time=0.5)
+        ax = Axes(x_range=[0, 6, 1], y_range=[-1.2, 0.6, 0.2], x_length=6.8, y_length=4.1, tips=False, axis_config={"color": SOFT, "include_ticks": False}); at(ax, -2.6, -0.7); ax.x_axis.set_opacity(0)
+        z = Line(ax.c2p(0, 0), ax.c2p(6, 0), color=SOFT, stroke_width=2)
+        yl = VGroup(*[T(s, 24, SOFT).next_to(ax.c2p(0, v), LEFT, buff=0.2) for v, s in ((.5, "0.5"), (0, "0"), (-.5, "−0.5"), (-1, "−1"))]); xl = VGroup(*[T(str(t), 24, SOFT).next_to(ax.c2p(t, -1.2), DOWN, buff=0.15) for t in range(7)])
+        gx = VGroup(ax, z, yl, xl, T("quarters after the policy shock", 24, SOFT).next_to(xl, DOWN, buff=0.1), T("output, % from normal", 26, SOFT).next_to(ax, UP, buff=0.12).align_to(ax, RIGHT))
+        def ln(v, c, w_=4, o=1): return VMobject(color=c, stroke_width=w_, stroke_opacity=o).set_points_as_corners([ax.c2p(h, q) for h, q in enumerate(v)])
+        Ls = [ln(pth(t), SOFT, 3, 0.35) for t in TH[:2]] + [ln(pth(t), c) for t, c in zip(TH[2:], (OK, ACCENT, WARM))]
+        band = Polygon(*[ax.c2p(h, q) for h, q in enumerate(pth(0))], *[ax.c2p(h, q) for h, q in reversed(list(enumerate(pth(-1))))], stroke_width=0, fill_color=ACCENT, fill_opacity=0.22)
+        lb = VGroup(T("Ben", 24, OK).next_to(ax.c2p(0, 0), UR, buff=0.08).shift(RIGHT * 0.95), T("Carla", 24, WARM).next_to(ax.c2p(0.1, -1.0), DR, buff=0.08))
+        self.play(FadeIn(gx), run_time=0.3)
+        v4 = at(var(), 4.2, -2.5)
+        self.until("same", offset=-0.2); self.play(FadeIn(v4), run_time=0.2); self.point(v4)
+        self.until("carry"); self.unpoint(run_time=0.1); self.play(*[Create(l) for l in Ls], FadeIn(lb), run_time=1.2)
+        self.until("band"); self.play(FadeIn(band), run_time=0.4)
+        def rng(h): return Line(ax.c2p(h, pth(0)[h]), ax.c2p(h, pth(-1)[h]), color=WARM, stroke_width=9)
+        r0, r1 = rng(0), rng(1)
+        c0 = VGroup(T("at once", 26, SOFT), M("-1 \\;\\text{ to }\\; 0", size=48)).arrange(DOWN, buff=0.28); c1 = VGroup(T("one quarter later", 26, SOFT), M("-1", "\\;\\text{ to }\\;", "-0.5", size=48)).arrange(DOWN, buff=0.28)
+        at(c0, 4.2, 1.65); at(c1, 4.2, 0.45)
+        self.until("zero"); self.play(Create(r0), FadeIn(c0), run_time=0.3); self.point(c0[1], inputs=(r0,))
+        self.until("later"); self.play(Create(r1), FadeIn(c1), run_time=0.3); self.point(c1[1], inputs=(r1,))
+        nd = at(VGroup(T("more data:", 28), T("the same band", 28)).arrange(DOWN, buff=0.12), 4.2, -0.75)
+        self.until("More"); self.play(FadeIn(nd), run_time=0.2); self.point(nd)
+        self.hold()
+
+        # ---- 5. circular ----
+        self.play(*self.step(5), *self.clear_but(), run_time=0.5)
+        q1 = at(T("\"We find: a higher rate does not raise output.\"", 34), 0, 1.2)
+        self.until("announce"); self.play(FadeIn(q1), run_time=0.3); self.point(q1)
+        cr = Cross(q1, stroke_color=BAD, stroke_width=6); self.until("No"); self.unpoint(run_time=0.1); self.play(Create(cr), run_time=0.3)
+        q2 = VGroup(T("assumed:", 30, SOFT), M("\\theta \\le 0", size=54, color=WARM)).arrange(RIGHT, buff=0.4); at(q2, 0, -0.3)
+        self.until("assumed"); self.play(FadeIn(q2), run_time=0.2); self.point(q2[1])
+        q3 = at(T("thrown away: every story with θ above 0", 30, BAD), 0, -1.4); self.until("threw"); self.play(FadeIn(q3), run_time=0.2); self.point(q3)
+        q4 = at(T("the data had no chance to disagree", 30), 0, -2.4); self.until("chance", offset=-0.6); self.play(FadeIn(q4), run_time=0.2); self.point(q4)
+        self.hold()
+
+        # ---- 6. Uhlig ----
+        self.play(*self.step(6), *self.clear_but(), run_time=0.5)
+        hd = at(T("after a tightening (Uhlig 2005)", 28, SOFT), 0, 1.75)
+        L = [("interest rate", "does not fall", ACCENT), ("prices", "do not rise", ACCENT), ("nonborrowed reserves", "do not rise", ACCENT), ("output", "free: no restriction", OK)]
+        R = VGroup()
+        for i, (n_, s_, c_) in enumerate(L):
+            t1 = T(n_, 32); t2 = T(s_, 32, c_); yy = 0.95 - 0.8 * i
+            t1.move_to([0, yy, 0]).align_to([-4.8, 0, 0], LEFT); t2.move_to([0, yy, 0]).align_to([0.6, 0, 0], LEFT); R.add(VGroup(t1, t2))
+        self.until("signs"); self.play(FadeIn(hd), run_time=0.2)
+        for w_, oc, i in (("interest", 1, 0), ("Prices", 1, 1), ("nonborrowed", 1, 2), ("output", 1, 3)):
+            self.until(w_, oc); self.play(FadeIn(R[i][0]), run_time=0.15); self.point(R[i][0], run_time=0.25)
+            self.until({0: "fall", 1: "rise", 2: "rise", 3: "free"}[i], 2 if i == 2 else 1, offset=-0.2); self.play(FadeIn(R[i][1]), run_time=0.15); self.point(R[i][1], run_time=0.25)
+        an = at(T("his result for output: ambiguous", 34, WARM), 0, -2.75)
+        self.until("ambiguous", offset=-1.0); self.play(FadeIn(an), run_time=0.2); self.point(an)
+        self.hold()
+
+        # ---- 7. belief ----
+        self.play(*self.step(7), *self.clear_but(), run_time=0.5)
+        sq = VGroup()
+        for i in range(100):
+            r, c = divmod(i, 20); sq.add(Square(0.3, stroke_width=0, fill_color="#3a3d49", fill_opacity=1).move_to([-6.0 + c * 0.36, 0.85 - r * 0.36, 0]))
+        # columns = quarters; A (tightened): first 4 columns × 5 rows = 20; both: 15 of them; B without A: 20 more
+        Aset = [r * 20 + c for c in range(4) for r in range(5)]; both = Aset[:15]; Bonly = [r * 20 + c for c in range(4, 8) for r in range(5)]
+        lg = at(T("100 quarters (illustrative)", 26, SOFT), -2.6, 1.45)
+        self.until("hundred", offset=-0.3); self.play(FadeIn(sq), FadeIn(lg), run_time=0.4)
+        brA = Brace(VGroup(*[sq[i] for i in Aset]), DOWN, color=ACCENT); tA = T("A, the bank tightened: 20", 26, ACCENT).next_to(brA, DOWN, buff=0.12).align_to(sq, LEFT)
+        self.until("twenty", 2); self.play(*[sq[i].animate.set_fill(ACCENT) for i in Aset], FadeIn(brA), FadeIn(tA), run_time=0.4)
+        pr = VGroup(T("prior", 32, ACCENT), M("\\Pr(A) = \\tfrac{20}{100} = 0.20", size=44), T("A: the bank tightened", 24, SOFT)).arrange(DOWN, buff=0.2); at(pr, 4.4, 1.0)
+        self.until("believe"); self.play(FadeIn(pr[1:]), run_time=0.2); self.point(pr[1], inputs=(tA,))
+        self.until("prior"); self.play(FadeIn(pr[0]), run_time=0.2); self.point(pr[0])
+        self.hold()
+
+        # ---- 8. Bayes ----
+        self.unpoint(run_time=0.15)
+        self.play(*self.step(8), run_time=0.4)
+        B = both + Bonly; rest = [i for i in range(100) if i not in B]
+        self.until("fell"); self.play(*[sq[i].animate.set_stroke(WARM, 3) for i in B], run_time=0.4)
+        tB = T("B, output fell: 35 (yellow frames)", 26, WARM).next_to(tA, DOWN, buff=0.22).align_to(sq, LEFT)
+        self.until("thirty"); self.play(FadeIn(tB), run_time=0.2); self.point(tB)
+        self.until("Only"); self.play(*[sq[i].animate.set_opacity(0.15) for i in rest], FadeOut(brA), run_time=0.4)
+        tC = T("A and B, both: 15", 26, OK).next_to(tB, DOWN, buff=0.22).align_to(sq, LEFT)
+        self.until("fifteen"); self.play(FadeIn(tC), *[sq[i].animate.set_fill(OK) for i in both], run_time=0.3); self.point(VGroup(*[sq[i] for i in both]), color=OK, inputs=(tC,))
+        e1 = M("\\Pr(A|B)", "=", "\\frac{15}{35}", "=", "0.43", size=44); at(e1, 4.4, -0.55)
+        self.until("fifteen", 2); self.play(FadeIn(e1[2]), run_time=0.2); self.point(e1[2], inputs=(tC, tB))
+        self.until("three"); self.play(FadeIn(e1[3:]), run_time=0.2); self.point(e1[4], inputs=(e1[2],))
+        self.until("probability"); self.play(FadeIn(e1[:2]), run_time=0.2); self.point(e1[0], inputs=(e1[4],))
+        e2 = M("\\Pr(A|B)", "=", "{\\Pr(A \\cap B)", "\\over", "\\Pr(B)}", size=42); rd = VGroup(M("|", size=34, color=WARM), T("given", 24, SOFT), M("\\cap", size=34, color=WARM), T("and", 24, SOFT)).arrange(RIGHT, buff=0.18); rd[2:].shift(RIGHT * 0.3)
+        cd = self.card("Bayes' theorem (slide 25)", VGroup(e2, rd).arrange(DOWN, buff=0.15, aligned_edge=LEFT)); at(cd, 4.35, -2.35)
+        rd.set_opacity(0); self.until("bar"); self.point(e1[0][3], buff=0.06)
+        self.until("general"); self.play(FadeIn(cd[0]), FadeIn(cd[1][0]), FadeIn(e2), run_time=0.2); self.play(rd.animate.set_opacity(1), run_time=0.2); self.point(cd)
+        self.until("together", offset=-0.8); self.point(e2[2]); self.until("divided", 2); self.point(e2[4], buff=0.07)
+        po = T("posterior: 0.20 → 0.43", 28, OK).next_to(tC, DOWN, buff=0.35).align_to(sq, LEFT)
+        self.until("new"); self.play(FadeIn(po), run_time=0.2); self.point(po, inputs=(pr[1], e1[4]))
+        self.hold()
+
+        # ---- 9. bells ----
+        self.play(*self.step(9), *self.clear_but(), run_time=0.5)
+        bx = Axes(x_range=[-1.2, 3.0, 0.5], y_range=[0, 1.4, 0.5], x_length=7.6, y_length=3.9, tips=False, axis_config={"color": SOFT, "include_ticks": False}); at(bx, -2.7, -0.85); bx.y_axis.set_opacity(0)
+        bl = VGroup(*[T(s, 24, SOFT).next_to(bx.c2p(v, 0), DOWN, buff=0.15) for v, s in ((-1, "−1"), (0, "0"), (1, "1"), (2, "2"), (3, "3"))], T("β", 28, SOFT).next_to(bx.c2p(3, 0), UR, buff=0.12))
+        pdf = lambda m, v: (lambda x: np.exp(-(x - m) ** 2 / (2 * v)) / np.sqrt(2 * np.pi * v))
+        def bell(m, v, c, w_=5): return bx.plot(pdf(m, v), x_range=[-1.2, 3.0, 0.02], color=c, stroke_width=w_)
+        def mark(m, v, c): return DashedLine(bx.c2p(m, 0), bx.c2p(m, pdf(m, v)(m)), color=c, stroke_width=3)
+        P, D = bell(1, .5, WARM), bell(.6, .5, OK); mP, mD = mark(1, .5, WARM), mark(.6, .5, OK)
+        tP = VGroup(T("prior", 30, WARM), M("N(1;\\ 0.5)", size=44)).arrange(RIGHT, buff=0.35); tD = VGroup(T("data", 30, OK), M("0.6,\\ \\text{variance } 0.5", size=44)).arrange(RIGHT, buff=0.35)
+        at(tP, 4.4, 1.55); at(tD, 4.4, 0.8); tD.align_to(tP, LEFT).shift(LEFT * 0.5); tP.align_to(tD, LEFT)
+        sl = at(M("\\pi_t = \\beta\\,E_t\\pi_{t+1} + \\dots", size=44), -2.7, 1.55); 
+        self.until("beta", offset=-0.2); self.play(FadeIn(bx), FadeIn(bl), FadeIn(sl), run_time=0.3); self.point(sl)
+        self.until("prior"); self.unpoint(run_time=0.1); self.play(FadeOut(sl), Create(P), FadeIn(tP), run_time=0.7)
+        self.until("one", offset=-0.1); self.play(Create(mP), run_time=0.2); self.point(tP[1])
+        self.until("Least"); self.unpoint(run_time=0.1); self.play(Create(D), Create(mD), FadeIn(tD), run_time=0.7); self.point(tD[1])
+        self.hold()
+
+        # ---- 10. pause ----
+        self.play(*self.step(10), run_time=0.4)
+        self.until("prior"); self.point(tP); self.until("data"); self.point(tD)
+        qm = T("?", 64, WARM).move_to([4.4, -0.9, 0]); self.until("posterior"); self.unpoint(run_time=0.1); self.play(FadeIn(qm), run_time=0.2)
+        self.hold(-0.3)
+        self.countdown(3, where=np.array([4.4, -2.3, 0]))
+
+        # ---- 11. middle ----
+        self.play(*self.step(11), FadeOut(qm), run_time=0.4)
+        Q, mQ = bell(.8, .25, ACCENT, 7), mark(.8, .25, ACCENT); t8 = T("posterior", 28, ACCENT).next_to(bx.c2p(.8, pdf(.8, .25)(.8)), UP, buff=0.1)
+        self.until("Zero", offset=-0.2); self.play(Create(Q), Create(mQ), FadeIn(t8), run_time=0.6)
+        pt = Table([["", "\\text{precision}", "\\text{mean}"], ["", "2", "1"], ["", "2", "0.6"], ["", "4", "0.8"]], widths=[1.7, 1.7, 1.4], row_h=0.5, size=38, head_size=30); at(pt, 4.4, -0.75)
+        PC = pt.cells; pn = VGroup(*[T(s, 26, c).move_to([PC[r][0].get_x(), PC[r][1].get_y(), 0]) for r, s, c in ((1, "prior", WARM), (2, "data", OK), (3, "posterior", ACCENT))])
+        for r in (1, 2, 3): PC[r][1].set_opacity(0)
+        PC[3][2].set_opacity(0); pn[2].set_opacity(0)
+        pr_ = M("\\text{precision} = 1/\\text{variance}", size=34, color=SOFT); at(pr_, 4.4, -2.05)
+        self.until("Precision"); self.play(FadeIn(pt), FadeIn(pn), FadeIn(pr_), run_time=0.3); self.point(pr_)
+        self.until("Two"); self.play(*show(PC[1][1]), run_time=0.2); self.point(PC[1][1], inputs=(tP[1],))
+        self.until("two", 2); self.play(*show(PC[2][1]), run_time=0.2); self.point(PC[2][1], inputs=(tD[1],))
+        ws = M("\\frac{2 \\times 1 + 2 \\times 0.6}{4}", "=", "\\frac{3.2}{4}", "=", "0.8", size=38); at(ws, 4.5, -2.95)
+        self.until("Two", 3); self.play(FadeIn(ws[0]), run_time=0.2); self.point(ws[0], buff=0.07, inputs=(VGroup(PC[1][1], PC[1][2]), VGroup(PC[2][1], PC[2][2])))
+        self.until("divided", 2); self.play(FadeIn(ws[1:]), *show(PC[3][2], pn[2]), run_time=0.2)
+        self.until("add"); self.play(*show(PC[3][1]), run_time=0.2); self.point(PC[3][1], inputs=(PC[1][1], PC[2][1]))
+        vq = T("variance 1/4", 26, ACCENT); vq.next_to(t8, RIGHT, buff=0.35)
+        self.until("quarter"); self.play(FadeIn(vq), run_time=0.2); self.point(vq, inputs=(PC[3][1],))
+        self.until("narrower"); self.unpoint(run_time=0.1); self.play(Q.animate.set_stroke(width=11), run_time=0.3); self.play(Q.animate.set_stroke(width=7), run_time=0.3)
+        self.hold()
+
+        # ---- 12. better data ----
+        self.unpoint(run_time=0.1)
+        self.play(*self.step(12), FadeOut(ws), FadeOut(vq), FadeOut(Q), FadeOut(mQ), FadeOut(t8), FadeOut(PC[3][1]), FadeOut(PC[3][2]), run_time=0.4)
+        D2, mD2 = bell(.6, .125, OK), mark(.6, .125, OK); nd_ = M("0.6,\\ \\text{variance } \\tfrac18", size=44).move_to(tD[1]).align_to(tD[1], LEFT)
+        self.until("eighth", offset=-0.4); self.play(Transform(D, D2), Transform(mD, mD2), Transform(tD[1], nd_), run_time=0.7); self.point(tD[1])
+        n8 = M("8", size=38).move_to(PC[2][1]); self.until("eight"); self.play(FadeOut(PC[2][1]), FadeIn(n8), run_time=0.2); self.point(n8, inputs=(tD[1],))
+        n10, n68 = M("10", size=38).move_to(PC[3][1]), M("0.68", size=38).move_to(PC[3][2]); w2 = M("\\frac{2 \\times 1 + 8 \\times 0.6}{10}", "=", "0.68", size=42); at(w2, 4.3, -2.95)
+        Q2, mQ2 = bell(.68, .1, ACCENT, 7), mark(.68, .1, ACCENT)
+        self.until("moves"); self.play(Create(Q2), Create(mQ2), FadeIn(n10), FadeIn(n68), FadeIn(w2), run_time=0.5); self.point(n68, inputs=(w2[0],))
+        self.until("enough"); self.unpoint(run_time=0.1)
+        e = at(T("more data: the prior matters less", 26, OK), -2.7, 1.62)
+        self.play(FadeIn(e), run_time=0.2); self.point(e)
+        self.hold()
+
+        # ---- 13. payoff ----
+        self.play(*self.step(13), *self.clear_but(), run_time=0.5)
+        ft = Table([["", "\\text{prior}", "\\text{fit}", "\\text{posterior}"], ["", "0.2", "\\text{same}", "0.2"], ["", "0.6", "\\text{same}", "0.6"], ["", "0.2", "\\text{same}", "0.2"]], widths=[1.5, 1.6, 1.6, 2.0], row_h=0.6, size=40, head_size=32); at(ft, 0, 0.75)
+        F = ft.cells; fn = VGroup(*[T(s, 30, c).move_to([F[r][0].get_x(), F[r][1].get_y(), 0]) for r, s, c in ((1, "Ann", ACCENT), (2, "Ben", OK), (3, "Carla", WARM))])
+        for r in range(4): F[r][3].set_opacity(0); F[r][2].set_opacity(0)
+        self.until("Ann", offset=-0.2); self.play(FadeIn(ft), FadeIn(fn), run_time=0.3)
+        self.until("equally"); self.play(*show(*[F[r][2] for r in range(4)]), run_time=0.2); self.point(ft.column(2, range(1, 4)))
+        self.until("stays"); self.play(*show(*[F[r][3] for r in range(4)]), run_time=0.2); self.point(ft.column(3, range(1, 4)), inputs=(ft.column(1, range(1, 4)),))
+        k3 = VGroup(*[VGroup(M(m_, size=44, color=WARM), T(s_, 26)).arrange(DOWN, buff=0.15) for m_, s_ in (("\\theta = 0", "a zero: one number"), ("\\theta \\le 0", "a sign: a range"), ("\\theta \\approx 0", "a belief: a bell"))]).arrange(RIGHT, buff=1.1); at(k3, 0, -1.5)
+        for w_, i in (("zero", 0), ("sign", 1), ("belief", 2)): self.until(w_, 2 if w_ == "belief" else 1, offset=-0.1); self.play(FadeIn(k3[i]), run_time=0.15); self.point(k3[i], run_time=0.2)
+        p1 = at(T("Now you can say what each restriction claims, and what it buys.", 30, OK), 0, -2.6); self.until("Now"); self.unpoint(run_time=0.1); self.play(FadeIn(p1), run_time=0.3)
+        p2 = at(T("Next: what do VARs find about monetary policy?", 30, ACCENT), 0, -3.25); self.until("Next"); self.play(FadeIn(p2), run_time=0.3)
+        self.hold(0.8)
