@@ -700,3 +700,96 @@ export function drawPost(seed, n, sses, prior, sd) {
   const total = kept.reduce((a, b) => a + b, 0);
   return {drawn, kept, total, share: kept.map(k => total ? k / total : 0), post};
 }
+
+// 1.9 §2.5: simulated meetings. A share `known` of the variance of the bank's changes is foreseen by markets, the rest is a surprise; the bond yield
+// moves by b times the surprise plus other news. The three random parts are made exactly uncorrelated, so slope on actual = b·(1 − known).
+export function meetingSim(known, seed = 9, n = 60, b = 0.4, sd = 20, noise = 2) {
+  const draw = randn(rng(seed)), dot = (a, c) => a.reduce((s, v, i) => s + v * c[i], 0), Z = [];
+  for (let k = 0; k < 3; k++) {
+    let z = Array.from({length: n}, draw); const m = z.reduce((s, v) => s + v, 0) / n; z = z.map(v => v - m);
+    for (const q of Z) { const c = dot(z, q) / n; z = z.map((v, i) => v - c * q[i]); }
+    const s = Math.sqrt(dot(z, z) / n); Z.push(z.map(v => v / s));
+  }
+  const rows = Z[0].map((_, i) => { const e = sd * Math.sqrt(known) * Z[0][i], s = sd * Math.sqrt(1 - known) * Z[1][i]; return {expected: e, surprise: s, actual: e + s, y: b * s + noise * Z[2][i]}; });
+  const slope = k => { const d = rows.reduce((s, r) => s + r[k] ** 2, 0); return d > 1e-6 ? rows.reduce((s, r) => s + r[k] * r.y, 0) / d : NaN; };
+  return {rows, onActual: slope("actual"), onSurprise: slope("surprise")};
+}
+
+// 1.9 §2.6: change of the yield of an n-year bond (average of expected short rates) when this year's rate is `now` higher than expected and
+// the rates expected for years 2, 3, … change by `later`. Basis points.
+export function pathYields(now, later, N = 5) {
+  return Array.from({length: N}, (_, k) => ({n: k + 1, dy: (now + k * later) / (k + 1)}));
+}
+
+// 1.9 §3: event studies. `n` meetings with rate surprises x (sd 0.1 points); other news moves shares by sd 1% each day.
+// Window of T days: Δa = al·x + the news of T days. Returns one entry per T = 1..Tmax: least-squares slope, se, band, and the points.
+export function windowSim(seed = 5, al = -5, n = 100, Tmax = 25) {
+  const g = randn(rng(seed));
+  let x = Array.from({length: n}, () => g()); const m = mean(x); x = x.map(v => v - m);
+  const s = Math.sqrt(x.reduce((q, v) => q + v * v, 0) / n); x = x.map(v => 0.1 * v / s);
+  const news = x.map(() => Array.from({length: Tmax}, () => g())), sxx = x.reduce((q, v) => q + v * v, 0);
+  return Array.from({length: Tmax}, (_, k) => {
+    const T = k + 1, a = x.map((v, i) => al * v + news[i].slice(0, T).reduce((q, w) => q + w, 0)), ma = mean(a);
+    const slope = x.reduce((q, v, i) => q + v * (a[i] - ma), 0) / sxx;
+    const se = Math.sqrt(x.reduce((q, v, i) => q + (a[i] - ma - slope * v) ** 2, 0) / (n - 2) / sxx);
+    return {T, slope, se, lo: slope - 1.96 * se, hi: slope + 1.96 * se, icpt: ma, rows: x.map((v, i) => ({x: v, a: a[i]}))};
+  });
+}
+
+// 1.9 §3: the bank answers share prices inside the window: a = al·x + u, x = e + k·a. The simulated e and u are exactly uncorrelated with
+// variances sdE², sdU², so the least-squares slope equals the rule (al·Ve + k·Vu)/(Ve + k²·Vu).
+export function reactionSim(k, seed = 4, al = -5, sdE = 0.4, sdU = 2, n = 100) {
+  const g = randn(rng(seed)), dot = (p, q) => p.reduce((s, v, i) => s + v * q[i], 0), unit = z => { const s = Math.sqrt(dot(z, z) / n); return z.map(v => v / s); };
+  const center = z => { const m = mean(z); return z.map(v => v - m); };
+  const A = unit(center(Array.from({length: n}, () => g()))); let B = center(Array.from({length: n}, () => g())); const c = dot(A, B) / n; B = unit(B.map((v, i) => v - c * A[i]));
+  const rows = A.map((v, i) => { const e = sdE * v, u = sdU * B[i]; return {e, u, x: (e + k * u) / (1 - al * k), a: (u + al * e) / (1 - al * k)}; });
+  return {rows, slope: dot(rows.map(r => r.x), rows.map(r => r.a)) / rows.reduce((s, r) => s + r.x ** 2, 0), rule: (al * sdE ** 2 + k * sdU ** 2) / (sdE ** 2 + k * k * sdU ** 2)};
+}
+
+// 1.9 §4: an announcement dummy. `n` days of changes in expected inflation (basis points), other news with sd `s`; on the first k days there is an
+// announcement worth `beta`. One entry per k = kmin..kmax: difference of the two means (= least-squares slope), its standard error and 95% band.
+export function dummySim(seed = 14, beta = 3, s = 4, n = 1305, kmin = 2, kmax = 60) {
+  const g = randn(rng(seed)); let z = Array.from({length: n}, () => g()); const m = mean(z); z = z.map(v => v - m);
+  const sd = Math.sqrt(z.reduce((q, v) => q + v * v, 0) / n); z = z.map(v => s * v / sd);
+  return Array.from({length: kmax - kmin + 1}, (_, i) => {
+    const k = kmin + i, on = z.slice(0, k).map(v => v + beta), off = z.slice(k), quiet = mean(off), ann = mean(on), slope = ann - quiet;
+    const sse = on.reduce((q, v) => q + (v - ann) ** 2, 0) + off.reduce((q, v) => q + (v - quiet) ** 2, 0), se = Math.sqrt(sse / (n - 2) * (1 / k + 1 / (n - k)));
+    return {k, quiet, ann, slope, se, lo: slope - 1.96 * se, hi: slope + 1.96 * se, on, off};
+  });
+}
+
+// 1.10 §2: money growth moves for good. Two rules of topic 1.2: output line x = x₋₁ + target − π (money growth = π + g + Δx, velocity constant; target = μ − g) and the
+// Phillips curve π = πᵉ + λx with πᵉ = c·target + (1 − c)·π₋₁ (c: how far people believe an announcement). Years 0..n, starting at rest at inflation p0.
+export function storyPath(target, c = 0, n = 10, lam = 2 / 3, p0 = 2) {
+  const rows = [{t: 0, pe: p0, pi: p0, x: 0}];
+  for (let t = 1; t <= n; t++) {
+    const q = rows[t - 1], pe = c * target + (1 - c) * q.pi, pi = (pe + lam * (q.x + target)) / (1 + lam);
+    rows.push({t, pe, pi, x: q.x + target - pi});
+  }
+  return rows;
+}
+
+// 1.10 §3.3: start the sample in `year`, data end in 2022, break in 1999. The effect of money is `before` until 1998 and `now` from 1999 on; every year carries the same
+// weight, so the estimate from the mixed sample misses `now` by (old years / all years)·(before − now). Error and money have the same spread: se = 1/√n.
+export function startYear(year, before = 1, now = 0.4) {
+  const n = 2023 - year, old = Math.max(0, 1999 - year), bias = old / n * (before - now), se = 1 / Math.sqrt(n);
+  return {year, n, old, est: now + bias, bias, se, miss: Math.sqrt(bias * bias + se * se)};
+}
+// 1.10 §3.6: chance that a Chow test (K coefficients per regime, 5% level) finds a break of size d in one slope, nA and nB years; error and money have the same spread.
+// Noncentral F: Poisson mixture of beta tails, noncentrality d²·(nA−1)(nB−1)/(nA+nB−2). Holds for money with exactly this spread in each period; with normally distributed money 60,000 simulated samples give 0.59 (not 0.62) at d = 1.2 and 0.93 (not 0.98) at d = 2, and the same 0.18 at 0.6 (9 and 24 years).
+export function chowPower(d, nA, nB, K = 3) {
+  const df = nA + nB - 2 * K, f = fcrit(K, df), h = d * d * (nA - 1) * (nB - 1) / (nA + nB - 2) / 2, x = df / (df + K * f);
+  let w = Math.exp(-h), p = 0; for (let j = 0; j < 200; j++) { p += w * ibeta(df / 2, K / 2 + j, x); w *= h / (j + 1); }
+  return p;
+}
+
+// 1.10 §4: the dots of slide 45, [GDP growth, inflation (GDP deflator)] in %, Portugal 1954–2022, read off the vector graph on the slide and rounded to 0.1. 67 of the 69 years are
+// visible; the other two lie above the slide's top edge (about 24.5%). The slide's line for all years: 0.0617x + 7.046, R² 0.0007.
+export const portugalDots = [[-8.3,2.0],[-4.1,-0.4],[-3.3,19.3],[-3.1,1.1],[-1.7,-0.3],[-1.7,6.0],[-1.3,24.2],[-0.9,3.4],[-0.9,2.2],[0.1,18.5],[0.3,1.7],[0.8,4.2],[0.8,3.3],[0.8,0.7],[0.9,21.3],[1.3,19.1],[1.5,1.9],[1.6,3.2],[1.7,18.0],[1.7,10.3],[1.7,0.6],[1.8,2.0],[1.8,6.4],[1.8,2.4],[1.9,3.7],[2.0,1.7],[2.3,4.6],[2.4,5.4],[2.5,17.3],[2.5,2.9],[2.7,1.7],[2.8,1.7],[2.9,1.8],[2.9,11.3],[2.9,4.1],[3.1,18.2],[3.4,19.5],[3.5,2.4],[3.5,2.5],[3.5,1.5],[3.5,4.3],[3.8,1.9],[3.8,3.4],[3.9,2.8],[3.9,3.4],[4.4,3.9],[4.4,0.1],[4.8,1.6],[4.8,3.8],[5.0,6.5],[5.3,0.6],[5.4,20.5],[5.4,3.1],[5.5,0.7],[5.5,1.4],[5.6,11.8],[5.7,11.5],[6.2,13.0],[6.3,9.1],[6.4,12.3],[6.7,4.4],[6.8,10.6],[6.8,22.0],[7.3,5.4],[9.5,6.3],[9.7,7.5],[10.2,1.5]];
+// 1.10 §4.6: two periods of three years with slope 1 in each (inflation = expected + growth − the period's average growth). Expected inflation is D points higher in period B,
+// average growth G points lower. Overall averages stay at growth 3 and inflation 10. slope = (36 − 1.5GD)/(36 + 1.5G²).
+export function twoPeriods(D = 12, G = 2) {
+  const rows = ["A", "B"].flatMap((p, j) => [-3, 0, 3].map(u => ({p, g: 3 + (j ? -G : G) / 2 + u, pe: 10 + (j ? D : -D) / 2, pi: 10 + (j ? D : -D) / 2 + u})));
+  const sxy = rows.reduce((s, r) => s + (r.g - 3) * (r.pi - 10), 0), sxx = rows.reduce((s, r) => s + (r.g - 3) ** 2, 0), syy = rows.reduce((s, r) => s + (r.pi - 10) ** 2, 0);
+  return {rows, slope: sxy / sxx, r2: sxy * sxy / sxx / syy};
+}
