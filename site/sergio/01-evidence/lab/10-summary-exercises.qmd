@@ -1,0 +1,1677 @@
+---
+title: "Lab 1.10: Summary and exercises"
+subtitle: "A hands-on version of note 1.10, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.10](../lecture/10-summary-exercises.qmd) (the narrated clip), then this lab, then the full written note, [1.10 Summary and exercises](../10-summary-exercises.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {storyPath, chowPower, portugalDots, twoPeriods} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Part 1 in one story" gate="g1-who"}
+### Two economists
+
+A central bank lets money grow faster, for good. Nobody is told. **Two years** later Ana writes: "It created output." **Thirty years** later Ben writes: "It created nothing but inflation."
+
+[Who is right?]{.task}
+
+```{ojs}
+choice("g1-who", [
+  {label: "Ana: more money means more spending", msg: "In year 2 that may be all there is to see. In this lesson you will follow the same decision for longer."},
+  {label: "Ben: in the end only prices react", msg: "In the end, yes. But this lesson starts at the beginning."},
+  {label: "Both: they looked at different times", ok: true, msg: "That is the story of this lesson. You will compute it, year by year."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-slide43"}
+### What the summary slide says
+
+Slide 43 sums up the whole of Part 1 [@lagoa2025, slide 43]. The **long run** is the time after everything has settled. The **short run** is the way there.
+
+[Sort the statements.]{.task}
+
+```{ojs}
+sortItems("g1-slide43", {
+  cats: ["long run", "short run"],
+  items: [
+    {text: "Policy affects essentially prices, not output.", cat: "long run", why: "Topics 1.1 and 1.2: more money growth ends as inflation.", hint: "Is this about the way, or about the end?"},
+    {text: "Output reacts in a hump: up, then back.", cat: "short run", why: "The effect on output comes and goes, so it belongs to the way.", hint: "A hump ends at zero. So when can you see it?"},
+    {text: "The peak in output takes up to three years.", cat: "short run", why: "“Short” can mean years.", hint: "What happens to output after its peak?"},
+    {text: "Prices react even later than output.", cat: "short run", why: "It is about the order of events on the way.", hint: "“Later than” is about timing on the way."}
+  ],
+  ok: "The slide adds a fourth statement: to judge a new policy “we need theory”. You will see why at the end of this lesson."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-longrun"}
+### The end of the story
+
+Money growth is **5%** a year, normal output growth is **3%**, and inflation is **2%**. Now money grows by **7%** a year, for good.
+
+In the long run output grows at its normal rate again. The rest of the money growth ends up in prices:
+
+**inflation = money growth − normal output growth**
+
+[What is inflation in the long run, in %?]{.task}
+
+```{ojs}
+numberBox("g1-longrun", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "3 of the 7 points are needed for the growing output."],
+          [(x) => Math.abs(x - 2) < 0.01, "That was before: 5 − 3. Now money grows by 7."],
+          [(x) => Math.abs(x - 10) < 0.01, "Subtract normal output growth, do not add it."]],
+  hint: "7 − 3.",
+  explain: "7 − 3 = <b>4</b>.",
+  ok: "From 2 to 4: two points more money growth, two points more inflation. This is what Ben sees after thirty years."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-where"}
+### Where does the money go?
+
+On the way to the long run, inflation is not yet 4. The new policy brings money for **4%** more spending every year, on top of normal output growth. What prices do not use up goes into output.
+
+The **output gap** says how many percent output is above its normal level. So
+
+**gap now = gap last year + 4 − inflation**
+
+[Last year the gap was 0.5. Inflation this year is 2.5. What is the gap now, in %?]{.task}
+
+```{ojs}
+numberBox("g1-where", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "That is what is added this year. Last year's 0.5 is still there."],
+          [(x) => Math.abs(x + 1) < 0.01, "0.5 + 4 comes first. Then take away 2.5."],
+          [(x) => Math.abs(x - 7) < 0.01, "Inflation uses money up: subtract it."]],
+  hint: "0.5 + 4 − 2.5.",
+  explain: "0.5 + 4 − 2.5 = <b>2</b>.",
+  ok: "While inflation is below 4, the gap grows. When inflation is above 4, the gap shrinks."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-prices"}
+### Why prices do not jump
+
+Nobody was told about the new policy. People expect the inflation of last year again (**adaptive expectations**). Prices rise faster than that only when firms are busy, that is, in a boom:
+
+**inflation now = inflation last year + gap now**
+
+This is the Phillips curve of topic 1.2. There the gap is multiplied by a number λ, which says how strongly a boom pushes prices up. Here **λ = 1**, to keep the sums easy; the note and the clip use 2/3.
+
+[Inflation was 3 last year. In which case does it stay at 3?]{.task}
+
+```{ojs}
+choice("g1-prices", [
+  {label: "When the gap is 0", ok: true, msg: "3 + 0 = 3. Without a boom nothing pushes inflation up. So the road to higher inflation leads through a boom."},
+  {label: "When money growth stays the same", msg: "Money growth is not in this equation. It works through the gap."},
+  {label: "When the gap is 3", msg: "Then inflation is 3 + 3 = 6. What must be added so that nothing changes?"}
+], {explain: "<b>Gap = 0.</b> 3 + 0 = 3."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-yearone"}
+### Year 1: inflation
+
+The two rules need each other. The gap needs inflation: gap = last gap + 4 − inflation. And inflation needs the gap: inflation = last inflation + gap. Put the first into the second:
+
+- inflation = last inflation + (last gap + 4 − inflation)
+- 2 × inflation = last inflation + last gap + 4
+
+**inflation now = (last inflation + last gap + 4) / 2**
+
+**4** is the money for more spending each year, in %: 7 of money growth minus 3 of normal output growth. Before the change inflation is **2** and the gap is **0**.
+
+[What is inflation in year 1, in %?]{.task}
+
+```{ojs}
+numberBox("g1-yearone", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "That is 2 + 0 + 4. Divide by 2."],
+          [(x) => Math.abs(x - 4) < 0.01, "4 is the long run. The first year only goes part of the way."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is the old inflation. Use (2 + 0 + 4)/2."]],
+  hint: "(2 + 0 + 4)/2.",
+  explain: "6/2 = <b>3</b>.",
+  ok: "Half of the way from 2 to 4. And the rest of the money?"})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-gapone"}
+### Year 1: output
+
+The output gap says how many percent output is above normal. It takes what prices leave over:
+
+**gap now = gap last year + 4 − inflation**
+
+**4** is the money for more spending each year, in %: 7 of money growth minus 3 of normal output growth.
+
+```{ojs}
+dataTable(["year", "inflation", "gap"], [[0, 2, 0], [1, 3, "?"]])
+```
+
+[What is the output gap in year 1, in %?]{.task}
+
+```{ojs}
+numberBox("g1-gapone", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "That would be all of the money. Prices take 3 of the 4."],
+          [(x) => Math.abs(x + 1) < 0.01, "The other way round: 0 + 4 − 3."],
+          [(x) => Math.abs(x) < 0.01, "0 was last year. Now 0 + 4 − 3."]],
+  hint: "0 + 4 − 3.",
+  explain: "0 + 4 − 3 = <b>1</b>.",
+  ok: "Check with the other rule: last inflation 2 + gap 1 = 3 ✓. In the first year the two extra points of money split evenly: one into prices, one into output."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-yeartwo"}
+### Year 2
+
+Put the numbers of year 1 into the same rule, which combines both equations:
+
+**inflation now = (last inflation + last gap + 4) / 2**
+
+**4** is the money for more spending each year, in %: 7 of money growth minus 3 of normal output growth.
+
+```{ojs}
+dataTable(["year", "inflation", "gap"], [[0, 2, 0], [1, 3, 1], [2, "?", ""]])
+```
+
+[What is inflation in year 2, in %?]{.task}
+
+```{ojs}
+numberBox("g1-yeartwo", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 3.5) < 0.01, "You left out the gap of year 1: 3 + 1 + 4."],
+          [(x) => Math.abs(x - 8) < 0.01, "Divide by 2."],
+          [(x) => Math.abs(x - 3) < 0.01, "Start from year 1, not from year 0: inflation 3, gap 1."]],
+  hint: "(3 + 1 + 4)/2.",
+  explain: "8/2 = <b>4</b>.",
+  ok: "Inflation is already at its long-run value, and the gap is 1 + 4 − 4 = 1. Everything settled now? The next screen asks."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-stop"}
+### Is this the end?
+
+In year 2 inflation is 4, exactly its long-run value. The gap is still 1, a boom.
+
+**inflation now = inflation last year + gap now**
+
+[What happens in year 3?]{.task}
+
+```{ojs}
+choice("g1-stop", [
+  {label: "Nothing changes any more: inflation is where it belongs", msg: "The economy is still in a boom, and in a boom prices speed up."},
+  {label: "Inflation goes above 4", ok: true, msg: "Yes: (4 + 1 + 4)/2 = 4.5. Then prices eat more than the new money brings, and the gap falls to 1 + 4 − 4.5 = 0.5."},
+  {label: "Inflation falls back towards 2", msg: "For that the gap would have to be negative. It is +1."}
+], {explain: "<b>Above 4.</b> The boom still pushes prices: (4 + 1 + 4)/2 = 4.5."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-order"}
+### Who comes first?
+
+The first six years:
+
+```{ojs}
+dataTable(["year", "inflation", "gap"], [[0, 2, 0], [1, 3, 1], [2, 4, 1], [3, "4.5", "0.5"], [4, "4.5", 0], [5, "4.25", "−0.25"], [6, 4, "−0.25"]])
+```
+
+Later both numbers only make small waves that die out, around 4 and around 0.
+
+[Click the events in the order in which they happen for the first time.]{.task}
+
+```{ojs}
+clickOrder("g1-order", {
+  items: [
+    {label: "inflation at its highest", why: "Yes, 4.5 in year 3.", hint: "The highest inflation is 4.5, in year 3. Is there something before that?"},
+    {label: "output back to normal", hint: "The gap is 0 in year 4. Two other things happen before."},
+    {label: "output at its highest", why: "Yes, a gap of 1. It is reached in year 1, and year 2 is just as high."}
+  ],
+  order: ["output at its highest", "inflation at its highest", "output back to normal"],
+  explain: "<b>Output peak (first in year 1), inflation peak (first in year 3), output normal (year 4).</b>",
+  ok: "Output first, in a hump. Prices later. This is the order on slide 43, and in the VAR of slide 31."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-overshoot"}
+### Why above 4?
+
+In years 3 to 5 inflation is 4.5, 4.5 and 4.25: higher than the 4 it will have in the end.
+
+**gap now = gap last year + 4 − inflation**
+
+**4** is the money for more spending each year, in %: 7 of money growth minus 3 of normal output growth.
+
+[The gap has to come back from 1 to 0. For which inflation does it fall?]{.task}
+
+```{ojs}
+choice("g1-overshoot", [
+  {label: "Only for inflation below 4", msg: "Try 3: the gap changes by 4 − 3 = +1. It grows."},
+  {label: "For any inflation, booms end by themselves", msg: "Try 4: the gap changes by 4 − 4 = 0. It stays where it is."},
+  {label: "Only for inflation above 4", ok: true, msg: "Yes: the change of the gap is 4 − inflation, which must be negative. So after a boom, inflation has to overshoot for a while."}
+], {explain: "<b>Only above 4.</b> The gap changes by 4 − inflation."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-total"}
+### The bill
+
+inflation now = inflation last year + gap now, so
+
+**gap now = rise in inflation this year**
+
+Add up all years: the gaps together equal the total rise in inflation.
+
+[Inflation goes from 2 to 4 in the end. How many percent of one year's output does the bank gain in total, booms minus slumps?]{.task}
+
+```{ojs}
+numberBox("g1-total", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "4 is the new inflation. You need the rise."],
+          [(x) => Math.abs(x - 2.5) < 0.01, "Those are the gaps up to year 4. Slumps follow."]],
+  hint: "4 − 2.",
+  explain: "4 − 2 = <b>2</b>.",
+  ok: "A gain of 2% of one year's output, once. The price: 2 points more inflation every year. And to go back to 2, the bank would have to pay the same 2% in a slump (the sacrifice ratio of topic 1.4)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-believed"}
+### Now everybody knows
+
+The same decision, but this time the bank announces it, and everybody believes it. People no longer look at last year. They **expect 4%** at once:
+
+- inflation = expected inflation + gap = 4 + gap
+- gap = last gap + 4 − inflation
+
+The 4 in the second rule is the money for more spending: 7 of money growth minus 3 of normal output growth. Try inflation = 4 there. The last gap is 0.
+
+[What is the gap in year 1?]{.task}
+
+```{ojs}
+numberBox("g1-believed", 0, 0.004, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "That was the gap without the announcement, with inflation 3. Now inflation is 4."],
+          [(x) => Math.abs(x - 4) < 0.01, "Take away inflation: 0 + 4 − 4."]],
+  hint: "0 + 4 − 4.",
+  explain: "0 + 4 − 4 = <b>0</b>.",
+  ok: "And the first rule fits as well: 4 + 0 = 4. Inflation jumps to 4 and output does not move. Same money, no boom at all."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-half"}
+### Half of them believe it
+
+Let people give the announcement (4) a weight of **0.5** and last year's inflation (2) a weight of 0.5.
+
+- expected inflation = 0.5 × 4 + 0.5 × 2 = **3**
+- inflation = (expected inflation + last gap + 4) / 2
+- gap = last gap + 4 − inflation
+
+The 4 in the last two rules is the money for more spending: 7 of money growth minus 3 of normal output growth. The last gap is 0.
+
+[What is the gap in year 1?]{.task}
+
+```{ojs}
+numberBox("g1-half", 0.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 3.5) < 0.01, "That is inflation, (3 + 0 + 4)/2. Now the gap: 0 + 4 − 3.5."],
+          [(x) => Math.abs(x - 1) < 0.01, "That was without any belief. With expected inflation 3, inflation is 3.5."],
+          [(x) => Math.abs(x) < 0.004, "That was with full belief. Here inflation is (3 + 0 + 4)/2."]],
+  hint: "Inflation is (3 + 0 + 4)/2 = 3.5. The gap is 0 + 4 − 3.5.",
+  explain: "Inflation 3.5, so the gap is 4 − 3.5 = <b>0.5</b>.",
+  ok: "Half the belief, half the first-year boom."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-believe"}
+### Choose how much they believe
+
+The slider sets the weight **c** that people give to the announcement: 0 means that nobody believes it, 1 that all do. The gap in year 1 is **1 − c**.
+
+```{ojs}
+sliderGate("g1-believe", {label: "belief c", min: 0, max: 1, step: 0.05, value: 0, digits: 2,
+  readout: (c) => { const r = storyPath(4, c, 10, 1), f = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−"); return `gap in year 1: <b>${f(r[1].x)}</b>, highest inflation: <b>${f(Math.max(...r.map((d) => d.pi)))}</b>`; },
+  plot: (c) => Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "year", domain: [0, 10]}, y: {label: "%", domain: [-0.6, 5]},
+    marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.5}), Plot.ruleY([4], {stroke: "#4c6ef5", strokeDasharray: "5,4"}),
+      Plot.line(storyPath(4, c, 10, 1), {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.line(storyPath(4, c, 10, 1), {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 2.5})]}),
+  test: (c) => Math.abs(c - 0.75) < 0.001,
+  hint: (c) => (c < 0.75 ? "The first-year boom is still larger than 0.25. People must believe more." : "The boom is now smaller than 0.25. That is too much belief."),
+  ok: "1 − 0.75 = 0.25. The more people believe the bank, the less output moves, and the less inflation overshoots."})
+```
+<small>Blue: inflation. Orange: output gap. Dashed: the new long-run inflation. Illustrative.</small>
+
+[Find the belief for which the gap in year 1 is **0.25**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-oldnumber"}
+### An old number, a new policy
+
+Without an announcement, 2 points more money growth raised output by **1%** in year 1. With an announcement that everybody believed, by **0%**.
+
+An economist only knows the first case. They put a rule into a model: "2 points more money growth → 1% more output."
+
+[When does this rule mislead a central bank?]{.task}
+
+```{ojs}
+choice("g1-oldnumber", [
+  {label: "When the bank changes how it works, for example by announcing its policy", ok: true, msg: "Yes, the Lucas critique of topic 1.4. The 1% came from what people expected. If expectations change, so does the number."},
+  {label: "Never: it was measured correctly", msg: "It was measured correctly, for people who did not know. With people who know, the answer was 0."},
+  {label: "Always: money never moves output", msg: "In the first case it did, by 1%. The rule is right for one situation and wrong for the other."}
+], {explain: "<b>When policy, and with it expectations, change.</b> The 1% is not a constant of the economy."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-hidden"}
+### Would you see it in data?
+
+Take the ten years without an announcement. Somebody computes the correlation between inflation and the gap **of the same year**, and then with the gap of 1, 2 and 3 years earlier:
+
+```{ojs}
+dataTable(["gap of …", "correlation"], [["same year", "−0.13"], ["1 year earlier", "0.45"], ["2 years earlier", "1.00"], ["3 years earlier", "0.59"]])
+```
+<small>Years 0 to 10 of our small economy. Correlation: −1 to 1, 0 = no link on a straight line.</small>
+
+[In this economy the gap is the *only* thing that moves inflation. Why is the first number about zero?]{.task}
+
+```{ojs}
+choice("g1-hidden", [
+  {label: "Because the boom comes first and inflation builds up behind it", ok: true, msg: "Yes. When inflation is highest, the boom is already ending. Two years apart the link is perfect."},
+  {label: "Because the gap does not really matter for inflation", msg: "It is the only cause here. Look at the third row of the table."},
+  {label: "Because ten years are too few", msg: "There is no noise in these numbers, and with 2 years between them the correlation is 1.00 in the same ten years."}
+], {explain: "<b>Timing.</b> The boom comes first, and inflation follows with a delay."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-difficult"}
+### Why real data are harder
+
+Our economy had one change of policy and nothing else. Real data have three more difficulties:
+
+- **Reverse cause:** output also moves money.
+- **Other shocks:** something else moves output or prices at the same time.
+- **New rules:** the bank changed the way it works.
+
+[Which difficulty is it?]{.task}
+
+```{ojs}
+sortItems("g1-difficult", {
+  cats: ["reverse cause", "other shocks", "new rules"],
+  items: [
+    {text: "Banks lend more, and so create money, because they see a boom coming.", cat: "reverse cause", why: "Topic 1.3: money moves first, but output is the reason.", hint: "What is the reason for the extra money here?"},
+    {text: "Oil becomes expensive: prices rise and output falls.", cat: "other shocks", why: "Topic 1.2: a supply shock hides the effect of booms on prices.", hint: "Did the central bank do anything?"},
+    {text: "From 1979 on the US central bank fights inflation much harder than before.", cat: "new rules", why: "Topics 1.4 and 1.8: estimates from before may no longer hold.", hint: "What changed: an event, or the way the bank decides?"},
+    {text: "The bank supplies more money because rising output needs it.", cat: "reverse cause", why: "Topic 1.3: with a target for the interest rate, money follows output.", hint: "Which came first, output or money?"}
+  ],
+  ok: "The methods of Part 1 (Granger tests, VARs, identification, event studies, structural models) are answers to these difficulties."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-careful"}
+### How sure are we?
+
+Two findings from slide 31, for a surprise rise of the US interest rate:
+
+```{ojs}
+dataTable(["", "estimate", "error band"], [["output, quarter 5", "−0.37%", "−0.42 to −0.14"], ["prices, quarter 15", "−0.40%", "−0.52 to +0.05"]])
+```
+<small>Read off slide 31, about ±0.02. The error band shows which values fit the data. If 0 is inside, "no effect" fits too.</small>
+
+[Which sentence is careful enough?]{.task}
+
+```{ojs}
+choice("g1-careful", [
+  {label: "Both output and prices clearly fall", msg: "For output, yes. For prices, look at the band: it reaches +0.05, so 0 is inside."},
+  {label: "Output falls. Prices probably fall later, but this estimate cannot rule out zero", ok: true, msg: "Yes: say what was found, and how sure it is."},
+  {label: "Prices do not react", msg: "0 fits the data, but so do −0.2 and −0.5. “Not sure” is not the same as “no”."}
+], {explain: "<b>Output falls; prices probably later.</b> Only the band of prices contains 0."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-tools"}
+### Which tool?
+
+- **Long averages:** decades of data for many countries. For the long run.
+- **VAR:** follows a policy *shock* through the next years. It needs an identifying restriction.
+- **Event study:** the reaction of markets in the hours or days around an announcement.
+- **Structural model:** people who decide and look ahead. For a new policy *rule*.
+
+[Which tool fits each question?]{.task}
+
+```{ojs}
+sortItems("g1-tools", {
+  cats: ["averages", "VAR", "event study", "model"],
+  items: [
+    {text: "Do countries with more money growth have more inflation?", cat: "averages", why: "A question about the long run.", hint: "Is this about a single decision, or about decades?"},
+    {text: "What happens to output in the three years after a surprise rate rise?", cat: "VAR", why: "One shock, followed over time.", hint: "One surprise, and then the next years."},
+    {text: "Did yesterday's statement move bond yields?", cat: "event study", why: "One announcement, one short window.", hint: "How long does the question look: years, or a day?"},
+    {text: "What if the bank reacted twice as strongly to inflation from now on?", cat: "model", why: "A new rule: people will expect different things.", hint: "This is not one more shock. The bank would behave differently from now on."}
+  ],
+  ok: "Only the last question needs a model in which people react to the new rule."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-theory"}
+### "We need theory"
+
+In our small economy we simply *assumed* three things. In Part 2, the New Keynesian model, decisions of people replace them [@walsh2017, ch. 8, pp. 331 and 334]:
+
+- **IS curve:** households choose how much to spend, given the real interest rate.
+- **New Phillips curve:** firms choose prices, looking ahead.
+- **Taylor rule:** the central bank sets its interest rate.
+
+[Which part of the new model replaces each assumption?]{.task}
+
+```{ojs}
+sortItems("g1-theory", {
+  cats: ["IS curve", "Phillips curve", "Taylor rule"],
+  items: [
+    {text: "“Inflation rises by the gap, because it always did.”", cat: "Phillips curve", why: "Now firms have a reason for the prices they set.", hint: "Who sets prices?"},
+    {text: "“Money that prices do not use up is spent.”", cat: "IS curve", why: "Now households decide how much they spend.", hint: "Who decides about spending?"},
+    {text: "“The bank picks some money growth.”", cat: "Taylor rule", why: "Now it sets an interest rate, and it reacts to the economy.", hint: "Whose behaviour is this?"}
+  ],
+  ok: "That is the last line of slide 43, “we need theory”, and the start of Part 2."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: one decision, ten years
+
+A narrated clip (4:16): Ana, Ben, and the same decision year by year, with other numbers than in this lab.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t110-story-poster.jpg" src="../../../media/t110-story.mp4">
+Your browser cannot play this video. Narrated clip (4:16). Illustrative numbers. Transcript, step by step: (1) Puzzle: a central bank lets money grow faster, for good, and tells nobody. After 2 years Ana writes: "It created output." After 30 years Ben writes: "It created nothing but inflation." Who is right? (2) The long run: inflation = money growth − normal output growth. Before 5 − 3 = 2, after 8 − 3 = 5. That is Ben's report. (3) Rule 1: of the 8% money growth, 3 go into normal growth and 5 are left. What prices do not use up goes into extra output: gap = last gap + 5 − inflation. (4) Rule 2, the Phillips curve: people expect last year's inflation, so inflation = last inflation + 2/3 × gap. It needs a boom to climb. (5) Year 1: inflation 3.20 and gap 1.80 fit both rules: 0 + 5 − 3.20 = 1.80 and 2 + 2/3 × 1.80 = 3.20. (6) Pause: does the boom shrink or grow in year 2? (7) It grows: inflation 4.64 is still less than 5, so the gap is 1.80 + 5 − 4.64 = 2.16. Rule 2 fits, too: 3.20 + 2/3 × 2.16 = 4.64. Ana writes her report now. But in a boom prices speed up. (8) Year 3: inflation 5.65, gap 2.16 + 5 − 5.65 = 1.51, and 4.64 + 2/3 × 1.51 = 5.65. Year 4: inflation peaks at 5.99, gap 1.51 + 5 − 5.99 = 0.52. Inflation has to go above 5, or output would not come back. (9) After some small waves the gap is 0 and inflation is 5. Output peaks in year 2, prices in year 4, and in the end only prices are left. Ana and Ben are both right, at different times. (10) The same decision, announced and believed: people expect 5 at once, inflation is 5 at once, and the gap is 0 + 5 − 5 = 0. Ana's 2.16 was true only for people who did not know. (11) In the data of the first story the correlation of inflation with the gap of the same year is −0.14, with the gap two years earlier 0.95. Real data also have other shocks, and banks that react. (12) The summary slide: short run, output in a hump; prices later; long run, only prices; new policy, old numbers can fail. "We need theory." Next: the exercises, then the New Keynesian model.
+</video>
+
+In the clip money brings 5% more spending each year, so **gap now = gap last year + 5 − inflation**. Imagine a year in which inflation is **5.8** and last year's gap was **0.5**.
+
+[What is the gap now, in %?]{.task}
+
+```{ojs}
+numberBox("g1-watch", -0.3, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.3) < 0.004, "Mind the sign: 5.5 − 5.8."],
+          [(x) => Math.abs(x + 0.8) < 0.004, "That is the change, 5 − 5.8. Add last year's 0.5."],
+          [(x) => Math.abs(x + 1.3) < 0.004, "In this lab it was 4. In the clip money brings 5."]],
+  hint: "0.5 + 5 − 5.8.",
+  explain: "0.5 + 5 − 5.8 = <b>−0.3</b>.",
+  ok: "Year 5 of the clip: a small slump. Inflation above 5 has used up the boom, and a little more."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["Long run: inflation = money growth − normal output growth. Output is back to normal.",
+  "Short run: money that prices do not use up goes into output, and prices speed up only in a boom. So output comes first, in a hump, and inflation later.",
+  "Output can only come back while inflation is above its long-run value: inflation overshoots.",
+  "If the change is announced and believed, inflation moves at once and output does not. An effect measured under one policy is not a constant.",
+  "The same-year correlation hides all this. Real data add reverse cause, other shocks and new rules.",
+  "Averages for the long run, a VAR for a shock, an event study for news, a structural model for a new rule.",
+  "Slide 43 ends: “we need theory”. That is Part 2.",
+  "Next: the note, section 2, with every step of the algebra. The exercises of slides 44–46 follow in lessons 2 to 4."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Which start year?" gate="g2-start"}
+### The question of the exercise
+
+Slide 44: you study what money does to output in Portugal with the equation yₜ = α + βmₜ + γmₜ₋₁. Will you start in **1990** or in **1999**, when the euro was created [@lagoa2025, slide 44]?
+
+y is output growth and m is money growth, both in %. The equation is **not derived from micro-foundations**: it does not come from decisions of people and firms, but only describes how money and output moved together. The data end in 2022.
+
+[What is your first idea?]{.task}
+
+```{ojs}
+choice("g2-start", [
+  {label: "1990: more data are always better", msg: "More data make an estimate steadier. Whether they also make it better is the topic of this lesson."},
+  {label: "1999: a new central bank, a new world", msg: "That will turn out to be a strong argument. But it has a price, 9 years of data."},
+  {label: "It depends on whether money worked in the same way before 1999", msg: "Yes, that is the question behind the question. This lesson shows how to answer it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-union"}
+### What changed in 1999
+
+Portugal joined a **monetary union**: a group of countries with one common currency. Such countries "are no longer able to conduct their own monetary policies" [@mankiw2013, ch. 13, p. 379]. The European Central Bank (ECB) sets one policy for all of them.
+
+[Before 1999, or from 1999 on?]{.task}
+
+```{ojs}
+sortItems("g2-union", {
+  cats: ["before 1999", "from 1999 on"],
+  items: [
+    {text: "Portugal's central bank decides about money in Portugal.", cat: "before 1999", why: "With its own currency, a country can have its own monetary policy.", hint: "Who issued the escudo?"},
+    {text: "A slump only in Portugal hardly changes monetary policy.", cat: "from 1999 on", why: "The ECB looks at the whole euro area, and Portugal is a small part of it.", hint: "Which central bank would hardly notice it?"},
+    {text: "People in Portugal must guess what the ECB will do.", cat: "from 1999 on", why: "Expectations are now about another central bank.", hint: "When did the ECB take over?"},
+    {text: "The amount of money in Portugal is a policy decision made in Lisbon.", cat: "before 1999", why: "In the euro area, money moves freely between countries, and no central bank sets Portugal's amount.", hint: "Is there still a central bank that sets it for Portugal alone?"}
+  ],
+  ok: "The rule, the expectations and even the meaning of “Portugal's money” changed. So the coefficients α, β and γ may have changed, too (the Lucas critique, topic 1.4)."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-share"}
+### Why can β change, if people are the same?
+
+Take an economy in which only **surprises** in money move output: a surprise of 1 point raises output growth by 2 points. A regression sees money, but not which part of it was a surprise. It finds
+
+**β = 2 × share of surprises in the movements of money**
+
+With the old bank half of the movements were surprises, so β = 2 × 0.5 = 1. The new bank is easier to predict: only **one eighth** (0.125) are surprises.
+
+[What is β now?]{.task}
+
+```{ojs}
+numberBox("g2-share", 0.25, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.125) < 0.002, "That is the share. A surprise of 1 point has an effect of 2."],
+          [(x) => Math.abs(x - 1) < 0.002, "That was the old β, with a share of 0.5."],
+          [(x) => Math.abs(x - 2) < 0.002, "2 is the effect of a surprise. But only a part of the money is a surprise."]],
+  hint: "2 × 0.125.",
+  explain: "2 × 0.125 = <b>0.25</b>.",
+  ok: "From 1 to 0.25. People react to a surprise as before. Only policy has changed, and the number in the regression with it."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-mix"}
+### What a mixed sample finds
+
+A small country joined a monetary union some years ago. A study has **9 old** years, in which the effect of money was **1**, and **16 new** years, in which it is **0.25**. We want to know today's effect, 0.25.
+
+If money moves equally much in all years, a regression on all of them finds the average over the years:
+
+**estimate = (9 × 1 + 16 × 0.25) / 25**
+
+[What does it find?]{.task}
+
+```{ojs}
+numberBox("g2-mix", 0.52, 0.002, {
+  hints: [[(x) => Math.abs(x - 13) < 0.01, "That is the sum, 9 + 4. Divide by the 25 years."],
+          [(x) => Math.abs(x - 0.625) < 0.004, "That is the average of 1 and 0.25. But there are more new years than old ones."],
+          [(x) => Math.abs(x - 0.25) < 0.002, "That is what we would like to find. The old years pull the estimate up."]],
+  hint: "9 × 1 = 9, and 16 × 0.25 = 4. Then divide by 25.",
+  explain: "(9 + 4)/25 = <b>0.52</b>.",
+  ok: "More than twice today's effect. It describes neither the old world nor the new one."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-bias"}
+### The bias
+
+An error that stays, however often you repeat a study, is called a **bias**. Here it is the estimate of all years minus the truth of today: 0.52 − 0.25 = **0.27**. There is a shortcut:
+
+**bias = share of old years × size of the break**
+
+The share is 9/25 = 0.36, the break is 1 − 0.25 = 0.75, and 0.36 × 0.75 = 0.27 ✓.
+
+[Another country has 5 old and 20 new years, and its effect fell from 1 to 0.5. What is the bias?]{.task}
+
+```{ojs}
+numberBox("g2-bias", 0.1, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.125) < 0.001, "The share is 5 out of all 25 years, not 5/20."],
+          [(x) => Math.abs(x - 0.6) < 0.001, "That is the estimate itself, 0.5 + 0.1. The bias is only the error."],
+          [(x) => Math.abs(x - 0.2) < 0.001, "That is the share of old years. Multiply it by the size of the break, 0.5."]],
+  hint: "Share: 5/25 = 0.2. Break: 1 − 0.5 = 0.5.",
+  explain: "0.2 × 0.5 = <b>0.1</b>.",
+  ok: "No old years: no bias. No break: no bias, either."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-se"}
+### What the old years are good for
+
+Even without a bias an estimate has luck in it. The **standard error** says how far it typically lands from its own average. In this lesson it is simply
+
+**standard error = 1 / √(number of years)**
+
+(In general it also depends on how large the other shocks are, and on how much money moves. Here both have the same size.)
+
+- All 25 years: 1/√25 = 0.2
+- Only the new years: there are 16 of them
+
+[What is the standard error with only the new years?]{.task}
+
+```{ojs}
+numberBox("g2-se", 0.25, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.0625) < 0.002, "Take the square root of 16 first: 4."],
+          [(x) => Math.abs(x - 4) < 0.01, "That is √16. Now 1 divided by it."],
+          [(x) => Math.abs(x - 0.33) < 0.005, "That is 1/√9, for the old years alone."]],
+  hint: "√16 = 4.",
+  explain: "1/√16 = 1/4 = <b>0.25</b>.",
+  ok: "0.25 against 0.2. The old years make the estimate steadier. That is what speaks for the long sample."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-miss"}
+### Both errors in one number
+
+```{ojs}
+dataTable(["sample", "bias", "standard error"], [["all 25 years", 0.27, 0.2], ["only 16 new", 0, 0.25]])
+```
+
+The **typical miss** puts both together:
+
+**typical miss = √(bias² + standard error²)**
+
+For all years: √(0.27² + 0.2²) = √(0.0729 + 0.04) = **0.34**.
+
+[What is the typical miss with only the new years?]{.task}
+
+```{ojs}
+numberBox("g2-miss", 0.25, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.0625) < 0.002, "Do not forget the square root."],
+          [(x) => Math.abs(x) < 0.002, "The bias is 0, but there is still luck in the estimate."],
+          [(x) => Math.abs(x - 0.34) < 0.005, "That is the miss with all years. Now use the second row."]],
+  hint: "√(0² + 0.25²).",
+  explain: "√(0 + 0.0625) = <b>0.25</b>.",
+  ok: "0.25 against 0.34: the shorter sample is better here, although it has 9 years less."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-nobreak"}
+### And without a break?
+
+Now suppose the monetary union changed nothing, and the effect of money is 0.25 in all years.
+
+```{ojs}
+dataTable(["sample", "bias", "standard error"], [["all 25 years", 0, 0.2], ["only 16 new", 0, 0.25]])
+```
+
+[Which sample is better now?]{.task}
+
+```{ojs}
+choice("g2-nobreak", [
+  {label: "Only the new years: it is always safer", msg: "It is safe against a bias. But here there is none, and its typical miss is 0.25 instead of 0.2."},
+  {label: "All years: the old ones bring no bias, only a smaller standard error", ok: true, msg: "Yes: 0.2 against 0.25. So the answer to the exercise depends on whether there was a break, and how large it was."},
+  {label: "Both are the same, since both have no bias", msg: "Look at the last column: the luck is different."}
+], {explain: "<b>All years.</b> Without a break the typical miss is 0.2 with all years and 0.25 with the new ones."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-breakeven"}
+### How large must the break be?
+
+The slider sets the size of the break. There are 9 old and 16 new years.
+
+- **Only the 16 new years:** no bias, standard error 0.25, so the typical miss is always **0.25** (blue line).
+- **All 25 years:** the share of old years is 9/25 = 0.36, so the bias is 0.36 × size of the break. The standard error is 0.2. Typical miss = √(bias² + 0.2²) (orange line).
+
+```{ojs}
+sliderGate("g2-breakeven", {label: "size of the break", min: 0, max: 1, step: 0.05, value: 0, digits: 2,
+  readout: (d) => `bias: 0.36 × ${d.toFixed(2)} = <b>${(0.36 * d).toFixed(2)}</b>, typical miss with all years: <b>${Math.sqrt((0.36 * d) ** 2 + 0.04).toFixed(3)}</b>`,
+  plot: (d) => Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "size of the break", domain: [0, 1]}, y: {label: "typical miss", domain: [0, 0.45]},
+    marks: [Plot.ruleY([0.25], {stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.line(d3.range(0, 1.01, 0.05).map((v) => ({v, m: Math.sqrt((0.36 * v) ** 2 + 0.04)})), {x: "v", y: "m", stroke: "#e8590c", strokeWidth: 2.5}),
+      Plot.dot([{v: d, m: Math.sqrt((0.36 * d) ** 2 + 0.04)}], {x: "v", y: "m", fill: "#e8590c", r: 6})]}),
+  test: (d) => Math.abs(d - 0.45) < 0.001,
+  hint: (d) => (d < 0.45 ? "The long sample is still the better one here. Make the break larger." : "The long sample is already worse here. Is there a smaller break for which that is true?"),
+  ok: "From 0.45 on, the long sample is the worse one. For smaller breaks the old years help more than they harm."})
+```
+<small>Blue: only the 16 new years. Orange: all 25 years. Illustrative.</small>
+
+[Find the **smallest** break on the slider for which the long sample is worse than the short one.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-more"}
+### Can more data repair it?
+
+Somebody finds *monthly* data for the same 25 years: twelve times as many observations, old and new.
+
+- **bias = share of old data × size of the break**
+- **standard error** falls when the number of observations grows
+
+[What happens to the two errors of the long sample?]{.task}
+
+```{ojs}
+choice("g2-more", [
+  {label: "Both shrink", msg: "The luck does. But what share of the monthly data is old?"},
+  {label: "Only the standard error shrinks. The bias stays", ok: true, msg: "The share of old data is still 9/25. You would get a very precise estimate of the wrong number."},
+  {label: "Only the bias shrinks", msg: "The other way round. The share of old data is still 9/25."}
+], {explain: "<b>Only the standard error shrinks.</b> The share of old data does not change."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-chow"}
+### The test: three regressions
+
+In real life nobody tells you the size of the break. If you start early, you must test for it, with the **Chow test** [@verbeek2017, ch. 3, p. 75]. The null hypothesis: all coefficients are the same in both periods.
+
+Run the regression three times and add up its squared errors (**SSE**) each time:
+
+```{ojs}
+dataTable(["regression", "years", "SSE"], [["all years", 25, 62], ["old years alone", 9, 12], ["new years alone", 16, 26]])
+```
+
+[By how much do the errors fall when each period gets its own regression?]{.task}
+
+```{ojs}
+numberBox("g2-chow", 24, 0.01, {
+  hints: [[(x) => Math.abs(x - 38) < 0.01, "That is what is left with two regressions, 12 + 26. How much less than 62 is it?"],
+          [(x) => Math.abs(x - 50) < 0.01, "Take away both, 12 and 26."],
+          [(x) => Math.abs(x - 36) < 0.01, "Take away both, 12 and 26."]],
+  hint: "62 − (12 + 26).",
+  explain: "62 − 38 = <b>24</b>.",
+  ok: "The errors always fall when you allow two regressions, even without any break. So is 24 a lot?"})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-f"}
+### Compare with luck
+
+**F = gain per extra coefficient / luck per observation left**
+
+- **Top:** the errors fell by 24, from 62 to 38. The equation has 3 coefficients (α, β, γ), so a second regression costs 3 more. 24/3 = **8**
+- **Bottom:** the errors left are 38. There are 25 years, minus 2 × 3 coefficients: 19. 38/19 = **2**
+
+[What is F?]{.task}
+
+```{ojs}
+numberBox("g2-f", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 12) < 0.01, "That is 24/2. The gain has to be shared by 3 coefficients first: 8."],
+          [(x) => Math.abs(x - 0.25) < 0.01, "The gain goes on top: 8/2."],
+          [(x) => Math.abs(x - 16) < 0.01, "Divide by 2, do not multiply."]],
+  hint: "8/2.",
+  explain: "8/2 = <b>4</b>.",
+  ok: "Each extra coefficient removes four times as much as luck would. The critical value is 3.13: only 5% of samples without a break give more. 4 > 3.13, so “no break” is rejected."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-after"}
+### After a rejection
+
+F = 4 is above 3.13. The test says that the coefficients are not the same in both periods.
+
+[What should you do now?]{.task}
+
+```{ojs}
+choice("g2-after", [
+  {label: "Use all years anyway: more data", msg: "Then you get an average of two worlds, such as 0.52, that describes neither."},
+  {label: "Start at the break, or give each period its own coefficients", ok: true, msg: "Yes. For the second way you add a dummy variable (0 before the break, 1 after it) and multiply it with money. Then you also see what has changed."},
+  {label: "Give up: the equation is useless", msg: "It is useless for both periods together. For the new period alone you can still estimate it."}
+], {explain: "<b>Do not mix the periods.</b> Start at the break, or let the coefficients differ."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-weak"}
+### Another country: F = 2
+
+In another country the same test gives **F = 2**, below 3.13. "No break" is not rejected. That country also has 9 old and 16 new years. How often would the test find a break that is really there?
+
+```{ojs}
+dataTable(["true break in β", "found in … of 100 samples"], [["0 (none)", 5], ["0.6", 16], ["0.9", 31], ["1.5", 74]])
+```
+<small>Calculated, for a 5% test. Errors and money growth have the same spread, in both periods. In the first row the 5 are false alarms.</small>
+
+[What does F = 2 tell you?]{.task}
+
+```{ojs}
+choice("g2-weak", [
+  {label: "There was no break", msg: "Look at the second row: a break of 0.6 is overlooked in 84 of 100 samples."},
+  {label: "The data do not show a break, but there may still be one", ok: true, msg: "Yes. With 9 old years the test sees only very large breaks. So use what you know as well: did the way of making policy change?"},
+  {label: "There was a small break", msg: "The test does not say that. F = 2 can also come from pure luck."}
+], {explain: "<b>Not rejected is not “no break”.</b> The test overlooks most breaks when there are few old years."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-power"}
+### What would help the test?
+
+The break is 0.6, and there are 16 new observations. The slider sets the number of **old** observations.
+
+```{ojs}
+sliderGate("g2-power", {label: "old observations", min: 5, max: 60, step: 1, value: 9, digits: 0,
+  readout: (n) => `found in <b>${(100 * chowPower(0.6, n, 16)).toFixed(0)}</b> of 100 samples`,
+  plot: (n) => Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "old observations", domain: [5, 60]}, y: {label: "found, of 100", domain: [0, 100]},
+    marks: [Plot.line(d3.range(5, 61).map((v) => ({v, p: 100 * chowPower(0.6, v, 16)})), {x: "v", y: "p", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot([{v: n, p: 100 * chowPower(0.6, n, 16)}], {x: "v", y: "p", fill: "#e8590c", r: 6})]}),
+  test: (n) => n === 60,
+  hint: (n) => "Go all the way to 60.",
+  ok: "Even with 60 old observations the test finds this break in only about a third of the samples, because the new period is still short. A test for a break needs many observations on both sides."})
+```
+
+[Move the slider to 60 old observations.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-signif"}
+### The other exercise
+
+Slide 44 asks about a second equation. It has money, last period's money, and news z about the economy, now and before:
+
+yₜ = y₀ + d₀mₜ − d₁mₜ₋₁ + d₂zₜ + d₃zₜ₋₁ + uₜ
+
+**mₜ is significant:** its coefficient d₀ is too far from zero to be only luck. Does that mean that *anticipated* policy moves output?
+
+The bank follows a rule: it sets money by looking at mₜ₋₁ and zₜ₋₁. The rest of mₜ is the **surprise**. People know the rule, so they can predict the first part.
+
+[The regression already contains mₜ₋₁ and zₜ₋₁. What does the coefficient on mₜ measure then?]{.task}
+
+```{ojs}
+choice("g2-signif", [
+  {label: "The effect of the predictable part of money", msg: "That part is made of mₜ₋₁ and zₜ₋₁, and the regression holds both fixed."},
+  {label: "The effect of the surprise", ok: true, msg: "Yes. With mₜ₋₁ and zₜ₋₁ held fixed, the predictable part is the same. Only the surprise can still differ. So the answer to the exercise is no."},
+  {label: "The effect of all money, predictable or not", msg: "The regression compares periods with the same mₜ₋₁ and zₜ₋₁. What is the same in those periods?"}
+], {explain: "<b>The effect of the surprise.</b> The predictable part is held fixed by mₜ₋₁ and zₜ₋₁."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-hold"}
+### See it in four quarters
+
+In this economy output is **3 × surprise**, and nothing else. Money is the part that people expected plus the surprise.
+
+```{ojs}
+dataTable(["", "expected", "surprise", "money", "output"], [["Q1", 1, 1, 2, 3], ["Q2", 1, "−1", 0, "−3"], ["Q3", "−1", 1, 0, 3], ["Q4", "−1", "−1", "−2", "−3"]])
+```
+
+Hold the expected part fixed: compare quarter 2 (Q2) with quarter 1 (Q1). The expected part is 1 in both.
+
+**slope = change of output / change of money**
+
+[What is the slope from quarter 2 to quarter 1?]{.task}
+
+```{ojs}
+numberBox("g2-hold", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "Output changes by 3 − (−3) = 6. Money also changes by 2."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "That is the slope without holding the expected part fixed. Here: 6 divided by 2."],
+          [(x) => Math.abs(x) < 0.01, "Output goes from −3 to 3, so it changes by 6."]],
+  hint: "Output changes by 6, money by 2.",
+  explain: "6/2 = <b>3</b>.",
+  ok: "Exactly the effect of a surprise. Quarters 4 and 3 give 3 as well. And the expected part does nothing: quarters 1 and 3 have opposite values of it and the same output."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-lag"}
+### And last period's money?
+
+Suppose only surprises move output, with effect 3. The rule says: money now = π₁ × last period's money + surprise. So surprise = money now − π₁ × last period's money, and
+
+output = 3 × money now **− 3π₁** × last period's money
+
+(π₁ is a number in the rule, not inflation.)
+
+[The bank's rule has π₁ = 0.2. What coefficient on last period's money does the regression find?]{.task}
+
+```{ojs}
+numberBox("g2-lag", -0.6, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.002, "Mind the sign: minus 3 times 0.2."],
+          [(x) => Math.abs(x - 0.2) < 0.002, "That is the number in the rule. Multiply it by −3."],
+          [(x) => Math.abs(x) < 0.002, "Last period's money has no effect of its own. But it is part of the surprise, so it does appear."]],
+  hint: "−3 × 0.2.",
+  explain: "−3 × 0.2 = <b>−0.6</b>.",
+  ok: "Not zero, although last period's money does nothing by itself. So a significant mₜ₋₁ is no proof for anticipated policy, either."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-tell"}
+### A break can help
+
+Two economies had the same regression under the old rule, π₁ = 0.2. Now the rule changes to π₁ = 0.6. If only surprises matter, the coefficient on last period's money is −3π₁. If all money matters, it is a fixed number.
+
+```{ojs}
+dataTable(["economy", "old rule", "new rule"], [["X", "−0.6", "−0.6"], ["Y", "−0.6", "−1.8"]])
+```
+<small>Coefficient on last period's money. Illustrative.</small>
+
+[In which economy do only surprises matter?]{.task}
+
+```{ojs}
+choice("g2-tell", [
+  {label: "X", msg: "Its coefficient did not move with the rule. If only surprises matter, it must be −3 × 0.6 under the new rule."},
+  {label: "Y", ok: true, msg: "−3 × 0.2 = −0.6 and −3 × 0.6 = −1.8. The coefficient moves with the rule, because it contains the rule."},
+  {label: "You can never tell", msg: "Under one rule, no. But now you have data from two rules."}
+], {explain: "<b>Y.</b> −3π₁ goes from −0.6 to −1.8 when the rule changes."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-essay"}
+### Your answer to the exercises
+
+[Which sentences belong in a good answer, and which do not?]{.task}
+
+```{ojs}
+sortItems("g2-essay", {
+  cats: ["good answer", "wrong"],
+  items: [
+    {text: "“1999, because the policy regime changed and the equation has no micro-foundations.”", cat: "good answer", why: "That is the Lucas critique, applied.", hint: "What can change when the policy regime changes?"},
+    {text: "“1990, because more data always reduce the error.”", cat: "wrong", why: "More data reduce the luck, not the bias.", hint: "Which of the two errors stays?"},
+    {text: "“If I start in 1990, I do a Chow test for a break in 1999.”", cat: "good answer", why: "This is the test the exercise asks for.", hint: "Which test asks whether the coefficients are the same in two periods?"},
+    {text: "“The test did not reject, so there was no break.”", cat: "wrong", why: "With 9 old years it overlooks most breaks.", hint: "How often does the test find a true break of 0.6?"},
+    {text: "“mₜ is significant, so anticipated policy works.”", cat: "wrong", why: "It is significant because it contains the surprise.", hint: "What does the coefficient on mₜ measure when mₜ₋₁ and zₜ₋₁ are held fixed?"}
+  ],
+  ok: "The note has both answers written out in full."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: 1990 or 1999?
+
+A narrated clip (5:02): Ana starts in 1990 and Ben in 1999, with other numbers than in this lab.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t110-break-poster.jpg" src="../../../media/t110-break.mp4">
+Your browser cannot play this video. Narrated clip (5:02). Illustrative numbers. Transcript, step by step: (1) Puzzle: Ana and Ben study what money does to output in Portugal today. Their data end in 2022. Ana starts in 1990 and has 33 years. Ben starts in 1999, when the euro began, and has 24. Who gets the better answer? (2) Before 1999 Portugal's own central bank decided about money in Portugal. Since then the European Central Bank decides, for the whole euro area. When the rule changes, the numbers in an estimated equation can change, too. (3) Suppose we knew the truth: 1 more point of money growth raised output growth by 1.0 before 1999, and by 0.4 today. The goal is to find 0.4. (4) Ana's regression finds the average over all her years: (9 × 1.0 + 24 × 0.4)/33 = 18.6/33 = 0.56, which is 0.16 too high. This miss does not go away when the study is repeated: a bias. (5) Ben hits 0.4 on average, but luck moves his estimate more. Standard error = 1/√years: Ana 0.17, Ben 0.20. (6) Pause: who is typically closer to 0.4? (7) Typical miss = √(bias² + se²). Ana: √(0.027 + 0.030) = 0.24. Ben: 0.20. Ben wins, with nine years less. (8) If the euro had changed nothing, Ana would have no bias and a typical miss of 0.17, against 0.20 for Ben. So the size of the break decides, and nobody tells you that. (9) The Chow test: squared errors of the regression for all years 60; old years alone 8; new years alone 28; together 36. Is the fall from 60 to 36 more than luck? (10) The errors fell by 24, with 3 extra coefficients: 24/3 = 8 for each. Pure luck: 33 − 6 = 27 observations left, 36/27 = 1.33. F = 8/1.33 = 6, above the critical value 2.96: there is a break. (11) "Not rejected, so there was no break" is wrong: with 9 old and 24 new years the test finds a break from 1.0 to 0.4 in only 18 of 100 studies. (12) A break is also information. Take a country with its own central bank and the rule: money = π₁ × last year's money + surprise. If only surprises matter, and 1 point of surprise raises output growth by 2 points, then output growth = 2 × surprise = 2 × money − 2π₁ × last year's money. When π₁ moves from 0.5 to 0.9, the coefficient on last year's money goes from −1 to −1.8. If all money matters, it is −1 under both rules. (13) Start where today's rule starts. If you go back further, test for a break. If the test finds nothing, remember how little it can see with a few old years. Next: Portugal's inflation and growth in one graph.
+</video>
+
+In the clip there are 9 old and 24 new years, and the effect of money fell from 1.0 to 0.4. Now imagine that it had fallen only from **0.95** to 0.4.
+
+**bias = share of old years × size of the break**
+
+[What would Ana's bias be? Round to two decimals.]{.task}
+
+```{ojs}
+numberBox("g2-watch", 0.15, 0.0051, {
+  hints: [[(x) => Math.abs(x - 0.55) < 0.005, "That is the size of the break. Multiply it by the share of old years, 9/33."],
+          [(x) => Math.abs(x - 0.27) < 0.005, "That is the share of old years, 9/33. Multiply it by the break, 0.95 − 0.4."],
+          [(x) => Math.abs(x - 0.21) < 0.004, "The share is 9 out of all 33 years, not 9/24."]],
+  hint: "9/33 = 0.27, and 0.95 − 0.4 = 0.55.",
+  explain: "0.27 × 0.55 = <b>0.15</b>.",
+  ok: "A little less than the 0.16 of the clip, because the break is a little smaller."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["An estimated equation without micro-foundations belongs to its policy regime. In 1999 Portugal's regime changed.",
+  "Old years add a bias: the share of old years × the size of the break. They also make the estimate steadier.",
+  "Typical miss = √(bias² + standard error²). More data shrink the luck, never the bias.",
+  "If you start before the break, do a Chow test: F = gain per extra coefficient / luck per observation left.",
+  "“Not rejected” is not “no break”: with few old years the test overlooks most breaks.",
+  "A significant mₜ measures the effect of the surprise when mₜ₋₁ and zₜ₋₁ are in the regression. It says nothing about anticipated policy.",
+  "If only surprises matter, the coefficient on mₜ₋₁ moves when the rule changes. So a break can tell the two stories apart.",
+  "Next: the note, section 3, with every step and both answers written out. Slides 45 and 46 follow in lessons 3 and 4."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Portugal in one graph" gate="g3-expectpt"}
+### One dot per year
+
+Slide 45 shows Portugal from 1954 to 2022 [@lagoa2025, slide 45]. Each year is one dot. To the right: **growth**, how much more the country produced than the year before, in %. Upwards: **inflation**, how much prices rose, in %.
+
+You have learned that a boom brings inflation (the Phillips curve, topic 1.2).
+
+[Before you see it: what do you expect?]{.task}
+
+```{ojs}
+choice("g3-expectpt", [
+  {label: "The dots climb from left to right", msg: "That is what a boom that brings inflation would draw. The next screen shows the graph."},
+  {label: "The dots fall from left to right", msg: "That would mean that inflation comes with weak growth. The next screen shows the graph."},
+  {label: "Many things moved both, so a clear line is not certain", msg: "A careful answer. The next screen shows the graph."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-lineat"}
+### The line on the slide
+
+```{ojs}
+Plot.plot({width: 340, height: 250, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "growth, %", domain: [-10, 12]}, y: {label: "inflation, %", domain: [-2, 26]},
+  marks: [Plot.dot(portugalDots, {x: (d) => d[0], y: (d) => d[1], r: 2.6, fill: "#4c6ef5", fillOpacity: 0.75}), Plot.line([-8.3, 10.2].map((g) => [g, 7.046 + 0.0617 * g]), {stroke: "#e8590c", strokeWidth: 3})]})
+```
+<small>Real data, read off the graph on slide 45. 67 of the 69 years are visible.</small>
+
+The slide prints the line: **inflation = 0.0617 × growth + 7.046**. With growth of 10% it gives 0.617 + 7.046 = 7.66.
+
+[What inflation does the line give for a slump, with growth of −5%? Two decimals.]{.task}
+
+```{ojs}
+numberBox("g3-lineat", 6.74, 0.011, {
+  hints: [[(x) => Math.abs(x - 7.35) < 0.011, "That is for growth of plus 5. In a slump, growth is −5, so the first part is negative."],
+          [(x) => Math.abs(x + 0.31) < 0.011, "That is 0.0617 × (−5). Now add 7.046."],
+          [(x) => Math.abs(x - 7.05) < 0.011, "That is the line at growth 0."]],
+  hint: "0.0617 × (−5) = −0.31. Then add 7.046.",
+  explain: "7.046 − 0.3085 = <b>6.74</b>.",
+  ok: "From −5 to 10 the line climbs by less than 1 point. It is almost flat, and the dots do not follow it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-total"}
+### How well does a line fit? Step 1
+
+The slide also prints **R²**. To see what it is, take three invented years:
+
+```{ojs}
+dataTable(["year", "growth", "inflation"], [[1, 1, 2], [2, 2, 8], [3, 3, 8]])
+```
+
+Average inflation is (2 + 8 + 8)/3 = 6. **Without any line** your best guess for every year is this average. You then miss by −4, 2 and 2.
+
+[Add up the **squares** of the three misses.]{.task}
+
+```{ojs}
+numberBox("g3-total", 24, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "That is the sum of the misses themselves. Square each one first."],
+          [(x) => Math.abs(x - 8) < 0.01, "Do not leave out year 1: (−4)² = 16."],
+          [(x) => Math.abs(x - 16) < 0.01, "That is year 1 alone. Add 2² twice."]],
+  hint: "16 + 4 + 4.",
+  explain: "(−4)² + 2² + 2² = 16 + 4 + 4 = <b>24</b>.",
+  ok: "24 is all the variation in inflation. Now let the line try to explain it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-rsq"}
+### How well does a line fit? Step 2
+
+The best line for the same three years is **line = 3 × growth**:
+
+```{ojs}
+dataTable(["growth", "inflation", "line", "miss"], [[1, 2, 3, "−1"], [2, 8, 6, 2], [3, 8, 9, "−1"]])
+```
+
+Its squared misses are 1 + 4 + 1 = **6**. Without the line they were **24**.
+
+**R² = 1 − (squared misses with the line) / (squared misses without it)**
+
+[What is R²?]{.task}
+
+```{ojs}
+numberBox("g3-rsq", 0.75, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.25) < 0.002, "That is the share that the line does not explain. Take 1 minus it."],
+          [(x) => Math.abs(x - 18) < 0.01, "The line removes 18 of the 24. Which share is that?"],
+          [(x) => Math.abs(x - 4) < 0.01, "Divide 6 by 24, not the other way round."]],
+  hint: "1 − 6/24.",
+  explain: "1 − 0.25 = <b>0.75</b>.",
+  ok: "The line explains 75% of the variation. R² is always between 0 (no better than the average) and 1 (all dots on the line)."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-sign"}
+### R² and the correlation
+
+With one variable on the right-hand side, **R² = correlation²**. In the last example the correlation was √0.75 = 0.87.
+
+A square has no sign. The line tells you the sign: if it rises, the correlation is positive; if it falls, negative.
+
+[A line **falls**, and R² = 0.49. What is the correlation?]{.task}
+
+```{ojs}
+numberBox("g3-sign", -0.7, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.7) < 0.002, "The size is right. But the line falls."],
+          [(x) => Math.abs(x + 0.24) < 0.002, "You squared 0.49. Go the other way: take the root."],
+          [(x) => Math.abs(x + 0.49) < 0.002, "0.49 is the square of the correlation."]],
+  hint: "√0.49 = 0.7, and the line falls.",
+  explain: "<b>−0.7</b>.",
+  ok: "For Portugal R² = 0.0007, and the line rises a little, so the correlation is +0.026. Growth explains 0.07% of the variation in inflation."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-tfrom"}
+### Could the slope be luck?
+
+You can test the slope without the data. You need only R² and the number of years n:
+
+**F = R² / ((1 − R²) / (n − 2))** and **t = √F**
+
+(n − 2, because the line has two coefficients.) **t** is the slope divided by its standard error, the typical size of its luck. A slope is more than luck if t is above about 2.
+
+An invented country has **18** years and R² = **0.36**. So F = 0.36 / (0.64/16) = 0.36/0.04 = 9.
+
+[What is t?]{.task}
+
+```{ojs}
+numberBox("g3-tfrom", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 9) < 0.01, "That is F. t is its square root."],
+          [(x) => Math.abs(x - 81) < 0.01, "You squared F. Take the root."],
+          [(x) => Math.abs(x - 0.6) < 0.01, "That is the root of R², the correlation. Take the root of F."]],
+  hint: "√9.",
+  explain: "√9 = <b>3</b>.",
+  ok: "3 is above 2 (the exact border with 16 degrees of freedom is 2.12), so this slope is significant."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-meaning"}
+### The test for Portugal
+
+The slope is 0.0617. R² = 0.0007 and 69 years give F = 0.0007/(0.9993/67) = 0.047 and **t = 0.22**. (t is the slope divided by its standard error, the typical size of its luck.) To be more than luck, t must be above 2.00.
+
+The **95% interval** for the slope goes from **−0.51 to 0.63**. These are the slopes that the data do not reject at the 5% level.
+
+[What do you conclude?]{.task}
+
+```{ojs}
+choice("g3-meaning", [
+  {label: "Growth and inflation have nothing to do with each other in Portugal", msg: "“Not significant” is not “zero”. The interval also contains 0.6: then 5 points more growth come with 3 points more inflation."},
+  {label: "One line for all years finds no clear link, but the data allow quite large slopes", ok: true, msg: "Right. And one line for 69 years is a mixture of many different years. The next screens look inside."},
+  {label: "The slope is positive, so a boom brings inflation", msg: "0.0617 with t = 0.22 is easily explained by luck."}
+], {explain: "<b>No clear link, but large slopes are still possible.</b> The interval −0.51 to 0.63 contains 0 and much else."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-horizons"}
+### Is it as expected?
+
+The answer depends on the theory you hold against the graph. There are two: the **short-run** theory with sticky prices, and the **long-run** theory, which is about averages over many years. Portugal's line is flat, and each dot is a single year.
+
+[Does the statement belong to the short-run or to the long-run theory?]{.task}
+
+```{ojs}
+sortItems("g3-horizons", {
+  cats: ["short run", "long run"],
+  items: [
+    {text: "Many prices are fixed for a while. More spending raises output and inflation.", cat: "short run", why: "Sticky prices: the dots should climb.", hint: "When are prices still fixed?"},
+    {text: "Growth comes from people, machines and technology. Money moves only prices.", cat: "long run", why: "Then growth and inflation have no link, and the line is flat.", hint: "What decides about growth after decades?"},
+    {text: "Growth and inflation have no link, so the line through the dots is flat.", cat: "long run", why: "No link between growth and inflation: a flat line.", hint: "In which theory does money move only prices, and not growth?"},
+    {text: "It is the natural theory to hold against dots that are single years.", cat: "short run", why: "Within a year many prices, wages and plans stay fixed.", hint: "Is one year a long time for the economy?"}
+  ],
+  ok: "So the flat line is not what the short-run theory suggests, and you owe the reader two reasons. It does not contradict the long-run theory, but single years are no test of it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-hiddenparts"}
+### What is not on the axes?
+
+The Phillips curve of topic 1.2:
+
+**inflation = expected inflation + push of the boom + supply shock**
+
+On the graph, inflation is the height, and growth stands in for the boom. The slope would show up if everything else stood still.
+
+[Which of these can hide the slope, because the graph does not show them?]{.task}
+
+```{ojs}
+sortItems("g3-hiddenparts", {
+  cats: ["on the graph", "not on the graph"],
+  items: [
+    {text: "Inflation went from 3% to 5%.", cat: "on the graph", why: "The dot lies higher.", hint: "What is on the vertical axis?"},
+    {text: "Oil became much dearer.", cat: "not on the graph", why: "A supply shock. You see its effect, but not that oil was the reason.", hint: "Is there an axis for oil?"},
+    {text: "People expect 15% inflation instead of 4%.", cat: "not on the graph", why: "Expected inflation is not on an axis, but it lifts inflation.", hint: "Does the graph show what people expect, or what happened?"},
+    {text: "The economy grew by 6% instead of 2%.", cat: "on the graph", why: "The dot lies further to the right.", hint: "What is on the horizontal axis?"}
+  ],
+  ok: "The two hidden parts are the two reasons: supply shocks and expected inflation."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-foursum"}
+### Reason 1: supply shocks
+
+A **demand** shock moves growth and inflation the same way: people spend more, so firms sell more and raise prices. A **supply** shock moves them in opposite ways: dearer oil raises costs, so prices rise and firms produce less.
+
+Four invented years, each with its own shock. Average growth is 4, average inflation is 4. The product is (growth − 4) × (inflation − 4):
+
+```{ojs}
+dataTable(["shock", "growth", "inflation", "product"], [["weak demand", 3, 3, 1], ["strong demand", 5, 5, 1], ["cheap oil", 6, 2, "−4"], ["dear oil", 2, 6, "?"]])
+```
+
+The line rises if the products add up to more than 0, and falls if they add up to less.
+
+[What is the sum of all four products?]{.task}
+
+```{ojs}
+numberBox("g3-foursum", -6, 0.01, {
+  hints: [[(x) => Math.abs(x + 4) < 0.01, "That is the product of one oil year: (−2) × 2. Add up all four."],
+          [(x) => Math.abs(x - 2) < 0.01, "Dear oil: growth is 2 below average, inflation 2 above. So the product is negative."],
+          [(x) => Math.abs(x + 2) < 0.01, "That is without the year of dear oil. Its product is (2 − 4) × (6 − 4)."]],
+  hint: "Dear oil: (−2) × 2 = −4. Then 1 + 1 − 4 − 4.",
+  explain: "1 + 1 − 4 − 4 = <b>−6</b>.",
+  ok: "The line falls (slope −6/10 = −0.6), although the demand years follow the Phillips curve exactly. Big supply shocks have drowned it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-shockslope"}
+### Who wins?
+
+If demand shocks move growth and inflation by the same number of points in the same direction, and supply shocks by the same number in opposite directions:
+
+**slope = (Vd − Vs) / (Vd + Vs)**
+
+Vd and Vs are the variances of the demand and the supply shocks: how strongly each kind moves the economy.
+
+[Vd = 4 and Vs = 1. What slope does the graph show?]{.task}
+
+```{ojs}
+numberBox("g3-shockslope", 0.6, 0.002, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is the top, 4 − 1. Divide by 4 + 1."],
+          [(x) => Math.abs(x - 0.75) < 0.002, "Divide by the sum of the two, 5, not by 4."],
+          [(x) => Math.abs(x - 1) < 0.002, "That is the slope without supply shocks."]],
+  hint: "Top: 4 − 1. Bottom: 4 + 1.",
+  explain: "3/5 = <b>0.6</b>.",
+  ok: "Below the 1 that demand alone would give. If both are equally strong, the line is exactly flat."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-twoguess"}
+### Reason 2: two periods
+
+In period **A** people expect 2% inflation, in period **B** 10%. There are no supply shocks. Inside each period 1 more point of growth brings 1 more point of inflation: the slope is 1.
+
+```{ojs}
+Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "growth, %", domain: [-2, 8]}, y: {label: "inflation, %", domain: [0, 13]},
+  marks: [Plot.line([[4, 1], [6, 3]], {stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.line([[0, 9], [2, 11]], {stroke: "#e8590c", strokeWidth: 2.5}),
+    Plot.dot([[4, 1], [6, 3]], {r: 6, fill: "#4c6ef5"}), Plot.dot([[0, 9], [2, 11]], {r: 6, fill: "#e8590c"}), Plot.text([[7, 3.2, "A"], [3, 11.2, "B"]], {text: (d) => d[2], fontSize: 16, fontWeight: 700})]})
+```
+<small>Illustrative.</small>
+
+[Someone draws **one** line through all four dots, without knowing about the periods. Which way does it go?]{.task}
+
+```{ojs}
+choice("g3-twoguess", [
+  {label: "It rises with a slope of 1, as in both periods", msg: "Let us see. The next screen computes it."},
+  {label: "It is flat", msg: "Let us see. The next screen computes it."},
+  {label: "It falls", msg: "Let us see. The next screen computes it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-twosum"}
+### Compute the line
+
+The averages of all four years: growth 3, inflation 6. The products of the distances:
+
+```{ojs}
+dataTable(["period", "growth", "inflation", "product"], [["A", 4, 1, "1 × (−5) = −5"], ["A", 6, 3, "3 × (−3) = −9"], ["B", 0, 9, "(−3) × 3 = −9"], ["B", 2, 11, "?"]])
+```
+
+[What is the last product, (growth − 3) × (inflation − 6)?]{.task}
+
+```{ojs}
+numberBox("g3-twosum", -5, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "The size is right. Growth of 2 is below the average of 3, so one factor is negative."],
+          [(x) => Math.abs(x - 22) < 0.01, "Take the distances from the averages, not the numbers themselves."],
+          [(x) => Math.abs(x + 9) < 0.01, "That is the row above. Here: (2 − 3) × (11 − 6)."]],
+  hint: "(2 − 3) = −1 and (11 − 6) = 5.",
+  explain: "(−1) × 5 = <b>−5</b>.",
+  ok: "The sum is −28, so the line falls (slope −28/20 = −1.4). A slope of 1 inside each period, and −1.4 in both together!"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-flatg"}
+### Two ways to move
+
+From period A to period B two things can happen: expected inflation jumps **up**, and average growth falls, so the dots move **left**. Here expected inflation always jumps by **8** points. The slider sets how much average growth falls.
+
+```{ojs}
+sliderGate("g3-flatg", {label: "fall in average growth", min: 0, max: 4, step: 0.5, value: 0, digits: 1,
+  readout: (g) => { const r = twoPeriods(8, g); return `slope of the one line: <b>${(Math.abs(r.slope) < 0.005 ? 0 : r.slope).toFixed(2)}</b>, slope inside each period: 1, R²: ${r.r2.toFixed(2)}`; },
+  plot: (g) => { const r = twoPeriods(8, g), c = (p) => p === "A" ? "#4c6ef5" : "#e8590c"; return Plot.plot({width: 340, height: 240, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "growth, %", domain: [-3, 9]}, y: {label: "inflation, %", domain: [0, 20]},
+    marks: [Plot.line(r.rows, {x: "g", y: "pi", z: "p", stroke: (d) => c(d.p), strokeWidth: 2}), Plot.dot(r.rows, {x: "g", y: "pi", r: 5, fill: (d) => c(d.p)}),
+      Plot.line([-3, 9].map((v) => [v, 10 + r.slope * (v - 3)]), {stroke: "#f08c00", strokeWidth: 4, strokeDasharray: "7 5"})]}); },
+  test: (g) => Math.abs(g - 3) < 0.001,
+  hint: (g) => (g === 0 ? "Growth is the same in both periods, and the slope is still 1, although expected inflation jumped. Move the slider." : g < 3 ? "The line still rises. Let growth fall more." : "Now the line falls. That is too much."),
+  ok: "With a jump of 8 and a fall of 3 the line is exactly flat. It took both: more expected inflation and less growth."})
+```
+<small>Blue: period A. Orange: period B. Dashed: one line for all. Illustrative.</small>
+
+[Find the fall in growth that makes the one line **exactly flat**.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-jumponly"}
+### A common half-answer
+
+A student writes: "Expected inflation went from 3% to 15%, so the slope disappears." Average growth was the same in both periods, and inside each period the slope was 1.
+
+[What does one line through all years show?]{.task}
+
+```{ojs}
+choice("g3-jumponly", [
+  {label: "A slope of 0", msg: "On the last screen, with a fall in growth of 0, the slope was still 1. A jump straight up does not tilt the line."},
+  {label: "A slope of 1, but with a low R²", ok: true, msg: "Right. The jump goes straight up. It adds noise around the line, but does not tilt it."},
+  {label: "A slope of 12, the size of the jump", msg: "The jump goes straight up, not up and to the right."}
+], {explain: "<b>A slope of 1 and a low R².</b> For a flat line, growth must be lower when expected inflation is high."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-sorttime"}
+### Back to Portugal
+
+Of the 67 visible years, 48 have inflation below 8%, and 11 have more than 17%. That may be two different periods. But the graph shows no dates.
+
+[How should you split the years to test this idea?]{.task}
+
+```{ojs}
+choice("g3-sorttime", [
+  {label: "Take the 11 high dots as one group and draw a line through them", msg: "Then you choose the years by inflation, the very thing you want to explain. In a thin horizontal slice every line looks flat."},
+  {label: "Get the dates and split by time, for example by policy regime", ok: true, msg: "Yes. Choose the periods for a reason that you know before looking at inflation, such as a change of the central bank's rule."},
+  {label: "Leave out the high years as outliers", msg: "They are real years. Perhaps they are the most interesting ones."}
+], {explain: "<b>Split by time.</b> Choosing the years by their inflation distorts the slope."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-answerpt"}
+### Your answer to slide 45
+
+"Is the relationship as expected? Indicate two possible reasons for your answer." [@lagoa2025, slide 45]
+
+[Which sentences belong in a good answer, and which do not?]{.task}
+
+```{ojs}
+sortItems("g3-answerpt", {
+  cats: ["good answer", "wrong"],
+  items: [
+    {text: "“For single years a rising line was expected. The graph shows a flat one, with R² = 0.0007.”", cat: "good answer", why: "It says what was expected, and gives the number.", hint: "What does the short-run Phillips curve suggest?"},
+    {text: "“R² is almost 0, so the regression is wrong.”", cat: "wrong", why: "R² only says that growth explains little. That is a finding.", hint: "What does R² measure?"},
+    {text: "“Supply shocks, such as dearer oil, raise inflation and lower growth.”", cat: "good answer", why: "Reason 1. They draw a falling line.", hint: "Is this one of the parts that the graph does not show?"},
+    {text: "“Expected inflation was higher in some periods, in which growth was lower.”", cat: "good answer", why: "Reason 2, with the half that is often forgotten.", hint: "Does it name both moves, up and to the left?"},
+    {text: "“The graph proves that the Phillips curve does not exist in Portugal.”", cat: "wrong", why: "A flat line for a mixture says little about its parts.", hint: "What was the slope inside each period in the invented example?"}
+  ],
+  ok: "The note has a model answer written out in full."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-watchpt"}
+### Watch: Portugal in one graph
+
+A narrated clip (4:34): the real dots, and the two reasons with other numbers than in this lab.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t110-cloud-poster.jpg" src="../../../media/t110-cloud.mp4">
+Your browser cannot play this video. Narrated clip (4:34). The dots of Portugal are real data, read off slide 45; the other numbers are illustrative. Transcript, step by step: (1) Puzzle: Portugal, 1954–2022, one dot per year, growth to the right and inflation upwards. A boom should bring inflation. Do the dots climb? (2) The line on the slide, 0.0617 × growth + 7.046, gives 6.6 at a growth of −8, 7.0 at 0 and 7.7 at 10. It climbs by about 1 point. (3) R² = 0.0007: growth explains less than a tenth of a percent of the ups and downs in inflation. With 69 years t, the slope divided by its typical error, is √(0.0007/(0.9993/67)) = 0.22. It should be above 2. (4) As expected? In the short run more demand raises output and prices: a rising line. In the long run money moves only prices: a flat line. The dots are single years, so a rising line was expected. (5) Inflation = expected inflation + push of a boom + supply shocks. Expected inflation and supply shocks are not on the axes. These are the two reasons. (6) Reason 1, four invented years with averages 3 and 3: weak demand (growth 1, inflation 1) and strong demand (5, 5) give the products +4 and +4, a rising line. (7) Cheap oil (5, 1) and dear oil (1, 5) give −4 and −4. The sum is 0: a flat line. (8) Pause: two periods with expected inflation 4 (A) and 16 (B), slope 1 in each. What is the slope of one line? (9) Zero. From A to B the economy jumps up and to the left: average growth is 4 in A and 2 in B. (10) Careful: with the same average growth, 3, in both periods the slope is 1 again and only R² is low, 0.14. A flat line needs both: more expected inflation and less growth. (11) Portugal: 48 years below 8%, 11 of the visible years above 17%. Perhaps two different periods, but the graph has no dates. Split by time, not by the height of the dots. (12) For the short run the graph is not as expected. Reason 1: supply shocks push the other way. Reason 2: expected inflation moved. A flat line can hide a lot. Next: Mozambique.
+</video>
+
+In a third country expected inflation is 3% in period A and 11% in period B. Average growth is 5% in A and 1% in B. Inside each period the slope is 1.
+
+[Compared with 1, the slope of one line through both periods is …]{.task}
+
+```{ojs}
+choice("g3-watchpt", [
+  {label: "smaller", ok: true, msg: "The jump goes up and to the left: 8 points more expected inflation, 4 points less growth. That pulls the line down."},
+  {label: "the same", msg: "It would be the same if average growth had not changed. Here it falls from 5 to 1."},
+  {label: "larger", msg: "It would be larger if growth were higher when expected inflation is high. Here it is lower."}
+], {explain: "<b>Smaller.</b> From A to B the dots move up and to the left."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["R² = 1 − squared misses with the line / squared misses without it: the share of the variation that the line explains.",
+  "With one variable R² is the square of the correlation, and F = R² / ((1 − R²)/(n − 2)), t = √F.",
+  "Portugal, 1954–2022: R² = 0.0007 and t = 0.22. One line for all years finds no clear link. That is not a proof of “no link”.",
+  "Short-run theory expects a rising line. Long-run theory expects no link, but it is about averages over many years, and these dots are single years.",
+  "Reason 1: supply shocks move growth and inflation in opposite directions.",
+  "Reason 2: expected inflation moved. The line becomes flat only if growth was also lower when expected inflation was high.",
+  "Split the years by time, never by the height of the dots.",
+  "Next: the note, section 4, with every step and a model answer. Slide 46 follows in the next lesson."])
+```
+::::
+
+:::: {.screen lesson="4" ltitle="Mozambique, and all of Part 1" gate="g4-mzidea"}
+### The question of slide 46
+
+You get quarterly data for Mozambique, 1997–2015: output, money, prices and an interest rate. "Test if money Granger Causes output or inflation. Use the variables in first differences, and 4 lags" [@lagoa2025, slide 46].
+
+**Granger-causes** (topic 1.3): the past of money improves a forecast that already uses the past of the other variable.
+
+This lesson prepares the test. It does not show results for the data file, because that work is yours.
+
+[A friend with data for another country finds: "Money Granger-causes output." What is shown?]{.task}
+
+```{ojs}
+choice("g4-mzidea", [
+  {label: "More money makes output grow", msg: "Perhaps, but the test does not show it. Banks may lend more because they see growth coming."},
+  {label: "Past money helps to forecast output", ok: true, msg: "Exactly this, and nothing more."},
+  {label: "Output has no influence on money", msg: "That is another test, in the other direction."}
+], {explain: "<b>Past money helps to forecast output.</b> Granger causality is about forecasting."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-diff"}
+### First differences
+
+A **first difference** is this quarter's value minus last quarter's. The difference of a **log** is a growth rate: 0.02 means about 2%.
+
+```{ojs}
+dataTable(["quarter", "log of prices", "difference"], [[1, "4.60", ""], [2, "4.62", "0.02"], [3, "4.67", "?"]])
+```
+<small>Illustrative.</small>
+
+[How high is inflation in quarter 3, in %?]{.task}
+
+```{ojs}
+numberBox("g4-diff", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.05) < 0.001, "That is the difference. In percent it is 100 times as much."],
+          [(x) => Math.abs(x - 7) < 0.01, "That is the change over two quarters. Compare with quarter 2 only."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is how much inflation rose, from 2% to 5%. The question is about its level."]],
+  hint: "4.67 − 4.62 = 0.05.",
+  explain: "0.05, so about <b>5%</b>.",
+  ok: "Quarter 1 has no difference, because it has no predecessor. So differencing costs one quarter."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-diffkind"}
+### What does each difference mean?
+
+In the data file, output, money and prices are in **logs**. The interest rate is in **percent**, without a log.
+
+[What is the first difference of each?]{.task}
+
+```{ojs}
+sortItems("g4-diffkind", {
+  cats: ["growth rate", "change in points"],
+  items: [
+    {text: "log of real GDP", cat: "growth rate", why: "Output growth.", hint: "Is it in logs?"},
+    {text: "interest rate, from 12% to 11%", cat: "change in points", why: "−1 percentage point.", hint: "Is it in logs? What is 11 − 12?"},
+    {text: "log of consumer prices", cat: "growth rate", why: "Inflation.", hint: "Is it in logs?"},
+    {text: "log of the money stock M2", cat: "growth rate", why: "Money growth.", hint: "Is it in logs?"}
+  ],
+  ok: "Why not the levels? Output, money and prices all have trends. Two trending series look related even if they are not (topic 1.7)."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-used"}
+### Count the quarters
+
+- Mozambique: 19 years × 4 = **76** quarters. Differencing costs 1, four lags cost 4. That leaves 76 − 1 − 4 = **71**.
+
+Another country has data from 2000 to 2009, ten years. You use first differences and 4 lags, too.
+
+[How many quarters can the regression use?]{.task}
+
+```{ojs}
+numberBox("g4-used", 35, 0.01, {
+  hints: [[(x) => Math.abs(x - 40) < 0.01, "That is all quarters. Differencing and the lags cost some."],
+          [(x) => Math.abs(x - 36) < 0.01, "You took off the 4 lags. Differencing costs one more."],
+          [(x) => Math.abs(x - 39) < 0.01, "You took off 1 for differencing. The first 4 differences have no complete past."]],
+  hint: "10 × 4 = 40. Then take off 1 and 4.",
+  explain: "40 − 1 − 4 = <b>35</b>.",
+  ok: "Short samples pay a high price for every lag."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-dfcount"}
+### Count the coefficients
+
+Every equation has a constant and 4 lags of **each** variable.
+
+- Mozambique, four variables: 1 + 4 × 4 = **17** coefficients. Degrees of freedom: 71 − 17 = **54**.
+
+The other country has 35 usable quarters and only **three** variables: output, money and prices.
+
+[How many degrees of freedom are left there?]{.task}
+
+```{ojs}
+numberBox("g4-dfcount", 22, 0.01, {
+  hints: [[(x) => Math.abs(x - 13) < 0.01, "That is the number of coefficients. Subtract it from 35."],
+          [(x) => Math.abs(x - 23) < 0.01, "Do not forget the constant."],
+          [(x) => Math.abs(x - 18) < 0.01, "That is with four variables. Here there are three."]],
+  hint: "Coefficients: 1 + 3 × 4 = 13.",
+  explain: "35 − 13 = <b>22</b>.",
+  ok: "Few degrees of freedom mean low power: the test overlooks many true effects."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-null"}
+### The null hypothesis
+
+"Does money Granger-cause **inflation**?" is a test in the equation that predicts **inflation**. That equation contains the last four quarters of all variables.
+
+[What is the null hypothesis?]{.task}
+
+```{ojs}
+choice("g4-null", [
+  {label: "The four money coefficients in the inflation equation are all 0", ok: true, msg: "Yes: money does not help. A small p-value speaks against this, and so for Granger causality."},
+  {label: "The four inflation coefficients in the money equation are all 0", msg: "That is the opposite direction: does inflation help to predict money?"},
+  {label: "The four money coefficients in the inflation equation are not 0", msg: "The null hypothesis is always the “no help” side. The test tries to reject it."}
+], {explain: "<b>All four money coefficients in the inflation equation are 0.</b>"})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-chisq"}
+### F or χ²?
+
+Some programs report **F**, others **χ²** (chi-squared). With the same measure of the noise, χ² = number of tested coefficients × F.
+
+Here four coefficients are tested. The 5% border of χ² is then **9.49**.
+
+[A test gives F = 2. What is χ²?]{.task}
+
+```{ojs}
+numberBox("g4-chisq", 8, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "Multiply by 4, do not divide."],
+          [(x) => Math.abs(x - 4) < 0.01, "That is F squared. Multiply F by the number of tested coefficients."],
+          [(x) => Math.abs(x - 34) < 0.01, "17 is the number of all coefficients. Only the four of money are tested."]],
+  hint: "4 × 2.",
+  explain: "4 × 2 = <b>8</b>.",
+  ok: "8 is below 9.49, so “does not Granger-cause” is not rejected. The border for F is 2.54 with 54 degrees of freedom, and 2 is below it, too."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-readtable"}
+### Read the table
+
+A program prints for an invented country:
+
+```{ojs}
+dataTable(["Equation", "Excluded", "χ²", "p"], [["output", "money", "4.1", "0.39"], ["prices", "money", "12.9", "0.012"], ["money", "prices", "3.7", "0.45"]])
+```
+
+**Equation:** the variable that is predicted. **Excluded:** the variable whose past is left out.
+
+[What does the table say at the 5% level?]{.task}
+
+```{ojs}
+choice("g4-readtable", [
+  {label: "Prices Granger-cause money", msg: "That is the last row: equation money, excluded prices. p = 0.45, so no."},
+  {label: "Money Granger-causes prices, but there is no evidence that it helps to predict output", ok: true, msg: "Row 2: 0.012 is below 0.05. Row 1: 0.39 is not."},
+  {label: "Money Granger-causes both, since both χ² values are above 0", msg: "Compare with the border 9.49, or p with 0.05."}
+], {explain: "<b>Money → prices.</b> Only row 2 has p below 0.05."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-wording"}
+### Write it down
+
+The result: money helps to predict prices (p = 0.012), and for output there is no evidence (p = 0.39).
+
+[Which sentences may you write?]{.task}
+
+```{ojs}
+sortItems("g4-wording", {
+  cats: ["fine", "too strong"],
+  items: [
+    {text: "“Past money growth helps to predict inflation.”", cat: "fine", why: "This is what the test shows.", hint: "Is it about forecasting?"},
+    {text: "“Money has no effect on output.”", cat: "too strong", why: "“Not rejected” is not “zero”. The sample may be too small, or the central bank may offset shocks.", hint: "What does a high p-value show?"},
+    {text: "“The result fits the long run, in which money moves only prices.”", cat: "fine", why: "“Fits” is careful: other stories fit as well.", hint: "Does “fits” claim a proof?"},
+    {text: "“Money is the cause of inflation in this country.”", cat: "too strong", why: "The test is about forecasting. A third variable may drive both.", hint: "Does the test show a cause?"}
+  ],
+  ok: "That finishes the exercises of the slides. The rest of this lesson mixes all of Part 1."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-longrun"}
+### Mixed: the long run
+
+Two rules for the long run:
+
+- inflation = money growth − output growth (topic 1.1; velocity constant)
+- nominal rate = real rate + expected inflation (topic 1.2)
+
+Money grows by 8%, output by 3%, and the real rate is 2%. The bank then lowers money growth to **6%** for good.
+
+[What is the nominal rate in the new long run, in %?]{.task}
+
+```{ojs}
+numberBox("g4-longrun", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "That was before the change: 2 + (8 − 3)."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is the new inflation. Add the real rate."],
+          [(x) => Math.abs(x - 8) < 0.01, "Inflation is money growth minus output growth, 6 − 3, not 6."]],
+  hint: "New inflation: 6 − 3 = 3. Then add 2.",
+  explain: "2 + 3 = <b>5</b>.",
+  ok: "Less money growth, a lower nominal rate in the end. In the first weeks it is the other way round: less money makes the rate rise (the liquidity effect)."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-order"}
+### Mixed: an identifying restriction
+
+In a VAR the surprise in output is a mixture: **u_y = e_y + θ e_x**, where e_x is the policy shock. If the bank does not react within the quarter, the rate surprise **is** the policy shock, and
+
+**θ = cov(u_y, u_x) / V(u_x)** (topic 1.6)
+
+[The covariance is −1 and V(u_x) = 5. What is θ, the effect of a policy shock on output in the same quarter?]{.task}
+
+```{ojs}
+numberBox("g4-order", -0.2, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.2) < 0.002, "Mind the sign: the covariance is negative."],
+          [(x) => Math.abs(x + 5) < 0.01, "Divide −1 by 5, not 5 by −1."]],
+  hint: "−1/5.",
+  explain: "−1/5 = <b>−0.2</b>.",
+  ok: "It holds only with the assumption. With another restriction the same data give another θ, and the data cannot choose."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-tools"}
+### Mixed: which tool?
+
+[Which tool answers which question?]{.task}
+
+```{ojs}
+sortItems("g4-tools", {
+  cats: ["Granger test", "VAR", "event study", "model"],
+  items: [
+    {text: "How does output move in the 12 quarters after a policy shock?", cat: "VAR", why: "With an identifying restriction, it gives an impulse response.", hint: "Which tool follows a shock over time?"},
+    {text: "Did last week's announcement move bond yields?", cat: "event study", why: "A short window around the news.", hint: "Which tool looks at a short window?"},
+    {text: "Does the past of money improve a forecast of prices?", cat: "Granger test", why: "This is its definition.", hint: "Which tool is about forecasts?"},
+    {text: "What happens under a rule that was never tried before?", cat: "model", why: "Estimated coefficients belong to the old rule (the Lucas critique).", hint: "Data from the old rule do not answer this."}
+  ],
+  ok: "“Model” means a structural model, with people's decisions and expectations in it (topic 1.8)."})
+```
+::::
+
+:::: {.screen lesson="4" gate="g4-essayplan"}
+### Mixed: plan an essay
+
+"An adviser uses an old regression of output on money to judge a **new** policy rule. Comment." A good answer goes from what is wrong to what would help.
+
+[Click the steps in this order: what the regression measures, why it fails for a new rule, what to use instead, what one can say already.]{.task}
+
+```{ojs}
+clickOrder("g4-essayplan", {
+  items: [
+    {label: "A new rule changes expectations, and with them the coefficients", why: "The Lucas critique.", hint: "This explains why it fails. First say what the regression measures."},
+    {label: "In the long run the rule decides about inflation, hardly about output", why: "The part you can say today.", hint: "This is what one can say already. It is a good ending."},
+    {label: "The regression shows how money and output moved together under the old rules", why: "Start with what it measures."},
+    {label: "Use a model of decisions and expectations, checked against a VAR", why: "This would help.", hint: "This is the way out. First explain the problem."}
+  ],
+  order: ["The regression shows how money and output moved together under the old rules", "A new rule changes expectations, and with them the coefficients", "Use a model of decisions and expectations, checked against a VAR", "In the long run the rule decides about inflation, hardly about output"],
+  start: "Your plan:",
+  explain: "<b>Measures → fails → instead → already known.</b>",
+  ok: "Problem, reason, way out, and an ending that says what you do know. The note has this essay as question D, with a full plan."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: lesson 4, and Part 1
+
+```{ojs}
+recap(["First differences of logs are growth rates. They take out trends, and cost one quarter.",
+  "Mozambique: 76 − 1 − 4 = 71 quarters, 17 coefficients, 54 degrees of freedom.",
+  "Null hypothesis: the money coefficients in the equation of the other variable are all 0. Small p: past money helps to predict it.",
+  "Granger causality is help in forecasting. “Not rejected” is not “no effect”.",
+  "Part 1, long run: money growth decides about inflation, not about output.",
+  "Part 1, short run: policy moves output first and prices later, but reverse cause, mixed shocks and changing expectations hide it in the data.",
+  "Estimated equations belong to their regime. For a new rule you need a model of what people want and expect.",
+  "Next: the note, sections 5 and 6, with longer practice questions. After that comes Part 2, the New Keynesian model (not on the site yet)."])
+```
+::::
+
+:::::::::
+
+## References
+
+::: {#refs}
+:::

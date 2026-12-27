@@ -280,3 +280,32 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - **`var(--lab-ink)` exists only in `lab.css`.** In a note chart it is undefined, so the line is not drawn at all (zero lines, the exact-posterior ticks).
   In notes use `stroke: "currentColor"` and `color: "var(--bs-body-color)"`. The notes 1.1–1.7 still have it on their zero lines.
 - Manim charts: a frame is 14.2 units wide (±7.1). Keep axis labels right of −6.7 and text left of 6.7, and look at the frames for cut words.
+
+## Added 2026-12-26 (1.9 s1)
+- **`randn(u)` returns a generator, not a number.** Write `const draw = randn(rng(seed))` and call `draw()`; `() => randn(u)` fills the data with functions and every slope is NaN.
+  Checkers miss it: `Math.abs(NaN - x) > 1e-9` is false, and a widget showing "NaN" equals the helper's "NaN". Test `Number.isFinite` first.
+  `clipped.mjs` now reports NaN / undefined / Infinity on any lab screen.
+- `cueaudit.py`: `AUD` is its **output** file. Pointing it at `manim/_build/audio/<Scene>.json` destroys the cue sheet (get it back with a draft render).
+- At 390 px a numbered equation has room for about 26 characters: the number takes the rest. Break it with `aligned`. Five-column tables need short headers ("no.", "yield").
+
+## Added 2026-12-26 (1.9 s2)
+- Manim: `set_opacity` on an open path (a curve) also fills it. Use `set_stroke(opacity=…)` to dim a line.
+- A 4-minute HD clip renders in one go in about 40 s once the draft has filled the cache. Do not split it into parallel chunks: they collide in the shared cache.
+- A single frame can show a pointer box off its text: that is the fade between two boxes. Look at the frames around it before changing the scene.
+
+## Added 2026-12-26 (1.9 s3)
+- Stars in Markdown tables and lists (`3.0*`, `2.6**`) must be escaped (`3.0\*`), or they turn into italics and swallow text.
+- No long `\text{…}` labels inside display math: at 390 px they overflow. Put the names in the sentence before and keep only the sums.
+- `checks/lib/par.mjs` does not create its output folder: `mkdir -p` it first.
+- Do not write he/she for the author of a study unless a source says so: write "the study".
+
+## Added 2026-12-27 (1.10 s2)
+- `checks/part1-lab.mjs` looks gates up by name in `SLIDER` first: a new gate of another kind must not reuse a name listed there (`g2-answer` did).
+- Compare a displayed rounded number with a tolerance (0.005 + 1e-9), not as a string: ties such as 0.225 round differently in JS and in the checker.
+- A pooled-sample example must take its standard error from the same story as its slope (here se = 1/√n fits the d₀ economy; 0.75/√n did not).
+- `clipped.mjs` exits 0 even when it lists a cut table: read its log, do not count FAIL lines.
+- A preview server that has run for a day can answer "Quarto Render Error" (empty message) for every page although `quarto render` works: restart it.
+- A graph on a slide can be vector: `pdftocairo -svg` gives the coordinates of every dot, so real data can be read off it (say so in the caption).
+- `quarto render` of the whole site while preview runs failed with a rename error and left `.html` files and `site_libs` next to the sources. Render in a copy instead: rsync `site/` (without `_site`) to the scratchpad, render and check there, then copy its `_site` back. 45 s, no race.
+- Lab hint tests must be one simple `Math.abs(x − V) < tol`: the walker cannot derive a value from nested `Math.abs(Math.abs(x) − V)`.
+- `checks/lib/cuestatic.py manim/tNN.py Scene` finds missing or out-of-order cue words in a second, before any render.

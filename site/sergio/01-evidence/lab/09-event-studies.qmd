@@ -1,0 +1,1403 @@
+---
+title: "Lab 1.9: Announcements and event studies"
+subtitle: "A hands-on version of note 1.9, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 1.9](../lecture/09-event-studies.qmd) (the narrated clips), then this lab, then the full written note, [1.9 Announcements and event studies](../09-event-studies.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {meetingSim, pathYields, reactionSim} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Only the surprise" gate="g1-predict"}
+### Predict first
+
+A central bank raises its interest rate, and bond markets **do not react at all**. A few weeks later it leaves the rate alone, and bond markets **jump**.
+
+[What is going on?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Markets are slow: the jump is the late answer to the rise", msg: "Traders are paid to be fast. This lesson looks for a better reason."},
+  {label: "Bonds have nothing to do with the bank's rate", msg: "Then why the jump on the day of a meeting? This lesson finds the link."},
+  {label: "The rise was expected, and “no change” was not", ok: true, msg: "That is the idea of this lesson. Next you will measure it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-statement"}
+### Two kinds of news
+
+After each meeting the US central bank (the Fed) publishes a statement. The slides say that it contains two things [@lagoa2025, slide 38]: the change in the rate **now**, and guidance about the **future**.
+
+[Which of the two is each sentence?]{.task}
+
+```{ojs}
+sortItems("g1-statement", {
+  cats: ["now", "future"],
+  items: [
+    {text: "“We raise the rate from 3.00% to 3.25%.”", cat: "now", why: "The rate changes today.", hint: "When does this change happen?"},
+    {text: "“Further rises may be needed.”", cat: "future", why: "Nothing changes today, but people learn about later.", hint: "Is the rate different today because of this sentence?"},
+    {text: "“We leave the rate at 3.00%.”", cat: "now", why: "A decision about today, even if it is no change.", hint: "It is a decision about today's rate."},
+    {text: "“We can be patient before we raise it.”", cat: "future", why: "It tells people that rises will come late.", hint: "Which rate is this about, today's or a later one?"}
+  ],
+  ok: "Both kinds can move markets. We start with the first and come back to the second."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-bp"}
+### Basis points
+
+Interest rates move in small steps, so people count them in **basis points**: 1 basis point = 0.01 percentage points.
+
+For example, from 3.00% to 3.10% is 0.10 points, or 10 basis points.
+
+[The bank raises its rate from 3.00% to 3.25%. How many basis points is that?]{.task}
+
+```{ojs}
+numberBox("g1-bp", 25, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.25) < 0.001, "That is in percentage points. Multiply by 100."],
+          [(x) => Math.abs(x - 2.5) < 0.01, "One basis point is 0.01, not 0.1. How many hundredths are in 0.25?"]],
+  hint: "0.25 divided by 0.01.",
+  explain: "0.25/0.01 = <b>25</b>.",
+  ok: "25 basis points is the usual size of one step."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-share"}
+### A price before the news
+
+A firm will hear on Friday whether it wins a contract. With the contract one share is worth **120**, without it **100**. On Thursday everybody thinks the chance is **50%**.
+
+People pay the **expected value**: each possible value times its chance, added up. (We ignore interest and risk.)
+
+[What is the price on Thursday?]{.task}
+
+```{ojs}
+numberBox("g1-share", 110, 0.01, {
+  hints: [[(x) => Math.abs(x - 120) < 0.01, "Nobody pays the full 120 while it may still fail. Take half of each."],
+          [(x) => Math.abs(x - 100) < 0.01, "There is a good chance of 120. Take half of each."],
+          [(x) => Math.abs(x - 60) < 0.01, "That is only half of 120. Add half of 100."]],
+  hint: "0.5 × 120 + 0.5 × 100.",
+  explain: "60 + 50 = <b>110</b>.",
+  ok: "The price already contains half of the good news, before it has happened."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-news"}
+### Friday
+
+The share is worth 120 with the contract and 100 without it. Three possible Thursdays, and in all three **the firm wins** on Friday:
+
+| chance on Thursday | price on Thursday | price on Friday |
+|---|---|---|
+| 0% | 100 | 120 |
+| 50% | 110 | 120 |
+| 100% | 120 | 120 |
+
+[What decides how much the price jumps on Friday?]{.task}
+
+```{ojs}
+choice("g1-news", [
+  {label: "How good the news is", msg: "The news is the same in all three rows, a contract worth 20. But the jumps are 20, 10 and 0."},
+  {label: "How surprised people are", ok: true, msg: "Yes. The jumps are 20, 10 and 0. A price moves on news, and what everybody knows is not news. This is the idea of efficient markets: the price already reflects the available information."},
+  {label: "How many shares there are", msg: "Nothing in the table is about the number of shares. Compare the first column with the jump."}
+], {explain: "<b>How surprised people are.</b> Same event, jumps of 20, 10 and 0."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-roll"}
+### Why a long bond cares
+
+The bank sets the rate for very short loans, the **short rate**. The rate on a loan for many years is a **long rate**. You want to save for two years. Two ways:
+
+- **Roll over:** lend for a year at today's 2%, then again at next year's rate. You expect **4%**.
+- **Lock in:** buy a two-year bond, which pays the same rate in both years.
+
+If nobody wants a bond, its price falls. You then pay less for the same payments, so it earns you a **higher** rate.
+
+[A two-year bond pays only 2% a year. What happens?]{.task}
+
+```{ojs}
+choice("g1-roll", [
+  {label: "Nobody wants it, so its price falls and its rate rises", ok: true, msg: "Rolling over earns about (2 + 4)/2 = 3% a year, so nobody wants 2%. The bond's price falls until it pays about 3% too. Then both ways are equally good."},
+  {label: "People buy it, because a fixed rate is safe", msg: "It is safe, but it pays 2% a year, and rolling over is expected to pay 2% and then 4%, more in total. We leave risk aside here."},
+  {label: "Nothing: the short rate today is also 2%", msg: "Today it is. But the money is tied up next year too, when people expect 4%."}
+], {explain: "<b>It must pay about (2 + 4)/2 = 3%.</b> Otherwise everybody would choose the other way."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-average"}
+### The long rate is an average
+
+So a long rate is roughly the **average of the short rates that people expect** over the life of the bond (the expectations theory) [@walsh2017, ch. 10, p. 463].
+
+The short rate now is 3%. People expect 4% next year and 5% in the year after:
+
+```{ojs}
+dataTable(["", "now", "year 2", "year 3"], [["short rate, %", 3, 4, 5]])
+```
+
+[What does a three-year bond pay, in % a year?]{.task}
+
+```{ojs}
+numberBox("g1-average", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 12) < 0.01, "That is the sum. Divide by the 3 years."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is only today's rate. The bond runs for three years."],
+          [(x) => Math.abs(x - 5) < 0.01, "That is only the last year. Take the average of all three."]],
+  hint: "(3 + 4 + 5)/3.",
+  explain: "12/3 = <b>4</b>.",
+  ok: "Two of the three numbers are expectations. That is why bonds react to news about the bank's future."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-futures"}
+### Seeing what people expect
+
+"Expected" sounds like something hidden in people's heads. But there is a market where people bet on the bank's rate: **federal funds futures**. The contract fixes a rate *today*. Whoever thinks that the rate will turn out higher takes one side, whoever thinks lower takes the other.
+If too many people think the number is too low, it goes up. So the number in the contract is roughly **the market's forecast**.
+
+The bank's rate is **3.00%**. The futures contract for the time after the meeting says **3.15%**.
+
+[Which change do markets expect, in basis points?]{.task}
+
+```{ojs}
+numberBox("g1-futures", 15, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.15) < 0.001, "In percentage points, yes. In basis points, multiply by 100."],
+          [(x) => Math.abs(x + 15) < 0.01, "The forecast is above today's rate, so people expect a rise: plus."],
+          [(x) => Math.abs(x - 25) < 0.01, "25 would be a futures rate of 3.25%. Here it is 3.15%."]],
+  hint: "3.15 − 3.00 = 0.15.",
+  explain: "0.15 points = <b>15</b> basis points.",
+  ok: "15 is between 0 and 25. The market thinks a rise of 25 is likely, but not certain: a chance of 60%, because 0.6 × 25 = 15."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-split"}
+### Split the change
+
+The day before the meeting: rate **3.00%**, futures **3.15%**. Then the bank announces **3.25%**.
+
+**actual change = expected part + surprise**
+
+- actual: 3.00 → 3.25, that is 25
+- expected: 3.00 → 3.15, that is 15
+
+[How large is the surprise, in basis points?]{.task}
+
+```{ojs}
+numberBox("g1-split", 10, 0.01, {
+  hints: [[(x) => Math.abs(x - 25) < 0.01, "That is the whole change. People already expected 15 of it."],
+          [(x) => Math.abs(x - 15) < 0.01, "That is the expected part. What is left of the 25?"],
+          [(x) => Math.abs(x - 40) < 0.01, "Subtract, do not add: actual minus expected."],
+          [(x) => Math.abs(x + 10) < 0.01, "Take actual minus expected, 25 − 15. The rate came out higher than people thought: plus."]],
+  hint: "25 − 15.",
+  explain: "25 − 15 = <b>10</b>.",
+  ok: "The surprise is the rate that came minus the rate in the futures contract: 3.25 − 3.15 = 0.10."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-hold"}
+### Doing nothing can be a surprise
+
+At another meeting the rate is **3.00%** and the futures contract says **2.80%**: people lean towards a cut. The bank leaves its rate at **3.00%**.
+
+**surprise = actual change − expected change**
+
+[How large is the surprise, in basis points? With sign.]{.task}
+
+```{ojs}
+numberBox("g1-hold", 20, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "0 is the actual change. But people expected −20."],
+          [(x) => Math.abs(x + 20) < 0.01, "−20 is what people expected. The surprise is 0 − (−20)."]],
+  hint: "0 − (−20).",
+  explain: "0 − (−20) = <b>+20</b>.",
+  ok: "For the market, “no change” was a rise of 20. This is the second meeting of the opening question."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-sign"}
+### The sign on the slide
+
+We use **surprise = actual rate − futures rate**. Slide 38 writes it the other way round: **futures rate − actual rate**, F − i.
+
+Suppose the slide's formula gives **−10** basis points.
+
+[What happened at that meeting?]{.task}
+
+```{ojs}
+choice("g1-sign", [
+  {label: "The bank cut its rate by 10", msg: "The formula compares the rate with the forecast, not with yesterday's rate."},
+  {label: "The rate came out 10 lower than people expected", msg: "F − i = −10 means that i is larger than F."},
+  {label: "The rate came out 10 higher than people expected", ok: true, msg: "Yes: F − i = −10, so i = F + 10. With our sign the same surprise is +10. Same thing, opposite sign. In an exam, say which one you use."}
+], {explain: "<b>10 higher.</b> F − i = −10 means i = F + 10."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-table"}
+### Four meetings
+
+Here are four meetings, all in basis points. **Yield** is the interest rate that long government bonds pay; the column shows its change on the day.
+
+```{ojs}
+dataTable(["meeting", "actual", "expected", "surprise", "yield"], [[1, 25, 25, 0, 1], [2, 25, 5, 20, 9], [3, 0, 0, 0, "−1"], [4, 0, "−20", "?", 11]])
+```
+<small>Surprise = actual − expected. Illustrative numbers.</small>
+
+[What is the surprise at meeting 4?]{.task}
+
+```{ojs}
+numberBox("g1-table", 20, 0.01, {
+  hints: [[(x) => Math.abs(x + 20) < 0.01, "0 − (−20): minus a minus gives plus."],
+          [(x) => Math.abs(x) < 0.01, "The bank did nothing, but people expected −20."]],
+  hint: "0 − (−20).",
+  explain: "0 − (−20) = <b>20</b>.",
+  ok: "Look at the yield column again: it moves a lot in meetings 2 and 4 only. The next two screens compare two ways to explain it."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-actual"}
+### First try: the actual change
+
+A regression of the yield change on the **actual** change. The averages are 12.5 (actual) and 5 (yield). Slope = sum of the products of deviations, divided by the sum of the squares.
+
+```{ojs}
+dataTable(["meeting", "actual − 12.5", "yield − 5", "product"], [[1, 12.5, "−4", "−50"], [2, 12.5, 4, 50], [3, "−12.5", "−6", 75], [4, "−12.5", 6, "−75"]])
+```
+The squares of the first column add up to 625.
+
+[What is the slope?]{.task}
+
+```{ojs}
+numberBox("g1-actual", 0, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.4) < 0.004, "Mind the minus signs: −50 + 50 + 75 − 75."],
+          [(x) => Math.abs(x - 0.2) < 0.004, "All four products count: −50 + 50 + 75 − 75."]],
+  hint: "The products: −50 + 50 + 75 − 75.",
+  explain: "0/625 = <b>0</b>.",
+  ok: "Zero! According to this regression the bank has no influence on bonds at all. Do you believe it?"})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-surprise"}
+### Second try: the surprise
+
+The same four yield changes, now on the **surprise** (0, 20, 0, 20). The averages are 10 (surprise) and 5 (yield).
+
+```{ojs}
+dataTable(["meeting", "surprise − 10", "yield − 5", "product"], [[1, "−10", "−4", 40], [2, 10, 4, 40], [3, "−10", "−6", 60], [4, 10, 6, 60]])
+```
+The squares of the first column add up to 400.
+
+[What is the slope?]{.task}
+
+```{ojs}
+numberBox("g1-surprise", 0.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 200) < 0.1, "That is the sum of the products. Divide it by 400."],
+          [(x) => Math.abs(x - 2) < 0.01, "Upside down: products on top, squares below."],
+          [(x) => Math.abs(x - 0.32) < 0.004, "625 was for the actual change. Here the squares add up to 400."]],
+  hint: "(40 + 40 + 60 + 60)/400.",
+  explain: "200/400 = <b>0.5</b>.",
+  ok: "A surprise rise of 20 moves bond yields by 10. Same meetings, same bonds, a completely different answer."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-kuttner"}
+### What Kuttner found
+
+The four meetings gave a slope of **0** on the actual change and **0.5** on the surprise. @kuttner2001 used real futures prices to split the Fed's changes into the expected and the unexpected part, and looked at the yields of US government bonds (**Treasury** yields).
+
+[What do you think he found?]{.task}
+
+```{ojs}
+choice("g1-kuttner", [
+  {label: "Both parts move Treasury yields", msg: "Look at meeting 1 of our table: fully expected, and the yield hardly moved."},
+  {label: "Only the unexpected part moves Treasury yields", ok: true, msg: "Yes: significant effects of the unanticipated part, but not of the anticipated one (Walsh, ch. 1, p. 28)."},
+  {label: "Only the expected part moves Treasury yields", msg: "The expected part is already in the price before the meeting."}
+], {explain: "<b>Only the unexpected part.</b> The expected part was in the price already."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-known"}
+### The better the forecast, the weaker the bank looks
+
+60 simulated meetings. A surprise moves the yield by **0.5** of its size. The slider sets how much of the variation in the bank's moves markets know in advance. The figure shows the yield change against the **actual** change. The known part moves the dots left and right, but not up and down. So if half of the variation (the variance) of the bank's moves is known, only the other half is news, and the slope is halved:
+
+**slope on actual = 0.5 × (share of the variance that is a surprise)**
+
+```{ojs}
+sliderGate("g1-known", {label: "known in advance, %", min: 0, max: 90, step: 10, value: 20, digits: 0,
+  readout: (k) => { const s = meetingSim(k / 100, 9, 60, 0.5); return `a surprise: <b>${100 - k}%</b>. Slope on the actual change: <b>${s.onActual.toFixed(2)}</b>, on the surprise: <b>${s.onSurprise.toFixed(2)}</b>`; },
+  plot: (k) => { const s = meetingSim(k / 100, 9, 60, 0.5), m = Math.max(...s.rows.map((d) => Math.abs(d.actual)));
+    return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "actual change, basis points", domain: [-65, 65]}, y: {label: "yield change", domain: [-34, 34]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.dot(s.rows, {x: "actual", y: "y", r: 3.5, fill: "#e8590c", fillOpacity: 0.75}), Plot.line([-m, m].map((x) => ({x, y: s.onActual * x})), {x: "x", y: "y", stroke: "var(--lab-ink)", strokeWidth: 2.5})]}); },
+  test: (k) => k === 60,
+  hint: (k) => (k < 60 ? "The slope is still above 0.20. Let markets know more in advance." : "Now the slope is below 0.20. Markets know a little too much."),
+  ok: "60% known, 40% surprise: 0.5 × 0.4 = 0.20. The effect of a surprise is still 0.5. Only the wrong regression makes the bank look weak."})
+```
+<small>Simulated data, true effect 0.5.</small>
+
+[Find the share for which the slope on the actual change is **0.20**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-path"}
+### Words alone
+
+Back to the second kind of news. The rate is 3%, everybody expected 3%, and the bank announces 3%. No surprise about today. But the statement hints at rises later:
+
+```{ojs}
+dataTable(["", "now", "year 2", "year 3", "average"], [["before", 3, 3, 3, 3], ["after", 3, "3.5", 4, "?"]])
+```
+<small>Expected short rates in %, before and after the statement. Average = the rate on a three-year bond.</small>
+
+[By how many **basis points** does the three-year rate rise?]{.task}
+
+```{ojs}
+numberBox("g1-path", 50, 0.1, {
+  hints: [[(x) => Math.abs(x) < 0.01, "Today's rate did not change. But the average of 3, 3.5 and 4 did."],
+          [(x) => Math.abs(x - 0.5) < 0.001, "In percentage points, yes. In basis points, multiply by 100."],
+          [(x) => Math.abs(x - 3.5) < 0.001, "That is the new average. How far is it from 3, in basis points?"],
+          [(x) => Math.abs(x - 150) < 0.1, "Divide the total rise by the three years."]],
+  hint: "The new average is 10.5/3 = 3.5. The old one was 3.",
+  explain: "3.5 − 3 = 0.5 points = <b>50</b> basis points.",
+  ok: "The bank did nothing, and bonds moved by half a point. In January 2004 something like this really happened: the Fed only changed its language, and long rates jumped (Walsh, ch. 1, p. 28)."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-twofactors"}
+### Two kinds of surprise
+
+@gurkaynak2005 studied 15 years of Fed announcements. Asset prices reacted to **two** surprises: one in the **current rate**, one in its expected **future path**.
+
+[What was the surprise in each case?]{.task}
+
+```{ojs}
+sortItems("g1-twofactors", {
+  cats: ["current rate", "path", "none"],
+  items: [
+    {text: "Futures said 3.00%. The rate is now 3.25%. The statement is the usual one.", cat: "current rate", why: "Today's rate is 25 higher than expected.", hint: "Compare the futures rate with the rate that came."},
+    {text: "Futures said 3.00%, and it is 3.00%. New: “Rates will rise next year.”", cat: "path", why: "Today's rate is as expected; the future is not.", hint: "Today's rate is as expected. What is new?"},
+    {text: "Futures said 3.25%, and it is 3.25%. The statement is the usual one.", cat: "none", why: "A rise, but fully expected.", hint: "The rate went up. Did anybody not know it?"},
+    {text: "Futures said 3.25%, and it is 3.25%. New: “This was the last rise.”", cat: "path", why: "People expected more rises. The path is lower now, so long rates fall.", hint: "Today's rate is as expected. What do people now think about next year?"}
+  ],
+  ok: "In the last case long rates fall on a day when the bank raises its rate. Without the word “path” that would look like madness."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-pathslider"}
+### Move the path
+
+Today's rate is exactly as expected. The slider sets by how much people change the rate they expect for each **later** year (basis points). The bars show the change in the yield of bonds that run 1 to 5 years. An n-year bond has one year "now" (change 0) and n − 1 later years:
+
+**change = (n − 1) × later / n**
+
+```{ojs}
+sliderGate("g1-pathslider", {label: "change in later years", min: -40, max: 40, step: 5, value: 0, digits: 0,
+  readout: (p) => { const r = pathYields(0, p), f = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "−"); return `1-year: <b>${f(r[0].dy)}</b>, 4-year: <b>${f(r[3].dy)}</b>, 5-year: <b>${f(r[4].dy)}</b>`; },
+  plot: (p) => Plot.plot({width: 340, height: 210, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "years the bond runs", domain: [1, 2, 3, 4, 5], padding: 0.35}, y: {label: "yield change, basis points", domain: [-36, 36], grid: true},
+    marks: [Plot.barY(pathYields(0, p), {x: "n", y: "dy", fill: "#4c6ef5"}), Plot.ruleY([0], {stroke: "var(--lab-ink)"})]}),
+  test: (p) => p === 20,
+  hint: (p) => (p < 0 ? "Yields fall when people expect lower rates. We need a rise." : p < 20 ? "The four-year yield rises by less than 15. Expect more." : "The four-year yield rises by more than 15. Expect less."),
+  ok: "3 × 20/4 = 15. And the longer the bond, the more it moves, because more of its years are “later”. The one-year bond does not move at all."})
+```
+<small>Illustrative.</small>
+
+[Find the change in later years for which the **four-year** yield rises by **15**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-var"}
+### And the VAR?
+
+A VAR (topics 1.5–1.7) also looks for the unexpected part of policy. The two methods subtract different forecasts:
+
+- **VAR:** actual rate − the forecast of an **estimated equation**, which knows only the variables in the VAR.
+- **Futures:** actual rate − the forecast of the **market**, which knows all the public news.
+
+The oil price jumps. Everybody understands that the bank will react, and futures move at once. The bank then raises its rate by just that much. The VAR contains no oil price.
+
+[Which method reports a policy surprise?]{.task}
+
+```{ojs}
+choice("g1-var", [
+  {label: "Both", msg: "The futures had it right before the meeting. Actual minus futures is 0."},
+  {label: "Only the futures method", msg: "It is the other way round. Who knew about the oil price?"},
+  {label: "Only the VAR", ok: true, msg: "Yes. The equation did not see the oil price, so it is “surprised”. That is the story behind the price puzzle of topic 1.7. On the other hand, a VAR can follow output for years after a shock, and the futures method only sees the day."},
+  {label: "Neither", msg: "The market is not surprised. But the VAR's equation knows nothing about oil."}
+], {explain: "<b>Only the VAR.</b> The market's forecast contained the oil price, the equation's did not."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: why nothing can be news
+
+A narrated clip (4:10): two meetings, one puzzle, and how futures solve it.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t19-surprise-poster.jpg" src="../../../media/t19-surprise.mp4">
+Your browser cannot play this video. Narrated clip (4:10). Illustrative numbers, except January 2004 and the two studies. Transcript, step by step: (1) Puzzle: at meeting A the bank raises its rate by 25 basis points (a quarter of a point) and bond yields do not move. At meeting B it does nothing and bond yields jump by 8. How can nothing be news? (2) A simpler price: a share is worth 110 if the firm wins a contract on Friday, 100 if not. With a chance of 50% people pay 0.5 × 110 + 0.5 × 100 = 105 on Thursday, and winning brings +5. If everybody is sure, they already pay 110, and winning brings 0. A price moves only on news. (3) Futures are bets on the bank's rate. The rate is 4.00%, futures say 4.15%, the bank announces 4.25%. Actual change 25, expected 15, surprise 10. (4) Five meetings (actual, expected, surprise, yield): (25, 25, 0, 0), (25, 0, 25, 12), (0, 0, 0, −2), (−25, −25, 0, 2), (0, −25, 25, 8). The first is meeting A, the last is meeting B: 0 − (−25) = +25. (5) First try, yields on the actual change: slope = sum of products over sum of squares (deviations from the averages) = (−80 + 160 + 30 + 60 − 20)/(400 + 400 + 25 + 900 + 25) = 150/1750 = 0.09. A rise of 25 seems to move yields by only about 2. (6) Pause and predict: replace the actual change by the surprise. Does the line get flatter, steeper, or stay the same? (7) Meetings 1 and 4 slide to zero, meeting 5 moves to the right. Slope = (40 + 120 + 60 + 20 + 60)/(100 + 225 + 100 + 100 + 225) = 300/750 = 0.4: a surprise of 25 moves yields by 10. (8) Both in one regression: 0 for the expected part, 0.4 for the surprise. Kuttner (2001), with real futures: only the surprise had a significant effect on the yields of government bonds. (9) Why a long bond cares: its yield is an average. Short rate 2% now, 2% expected next year and the year after: a three-year bond pays (2 + 2 + 2)/3 = 2%. (10) The bank keeps 2%, as expected, but its statement hints at rises. People expect 2.5% and 3%. The average goes to (2 + 2.5 + 3)/3 = 2.5%: the long rate rises by half a point. (11) January 2004: the Fed left its rate alone but changed its words, and long rates jumped. A study of 15 years of announcements (Gürkaynak, Sack and Swanson 2005) found two kinds of surprise: the rate today and the path ahead. (12) Nothing is news when people expected something. Now you can split any decision: actual = expected + surprise. Next: was it really the announcement that moved the price?
+</video>
+
+In the clip a surprise moves the bond yield by **0.4** of its size. At a new meeting the rate is 4.00% and futures say 3.90%. The bank **raises** its rate to 4.25%.
+
+[By how many basis points does the line in the clip say the yield will rise? (0.4 × surprise)]{.task}
+
+```{ojs}
+numberBox("g1-watch", 14, 0.01, {
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "That is 0.4 × 25, the actual change. The surprise is larger: people expected a cut."],
+          [(x) => Math.abs(x - 35) < 0.01, "That is the surprise, 4.25 − 3.90. Multiply it by 0.4."],
+          [(x) => Math.abs(x - 6) < 0.01, "People expected 10 lower, so the surprise is 25 + 10, not 25 − 10."]],
+  hint: "Surprise: 4.25 − 3.90 = 0.35, that is 35 basis points. Then 0.4 × 35.",
+  explain: "0.4 × 35 = <b>14</b>.",
+  ok: "The rise was 25, the surprise 35. Markets react to the 35."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: lesson 1
+
+```{ojs}
+recap(["A price already contains what people expect. On the day of an announcement it moves only with the surprise.",
+  "A long rate is roughly the average of the short rates people expect. So it depends on today's rate and on the expected path.",
+  "Futures show the market's forecast F. Surprise = actual rate − F. (Slide 38 writes F − actual: the opposite sign.)",
+  "Four meetings: the slope was 0 on the actual change and 0.5 on the surprise. Kuttner (2001): only the unexpected part moves Treasury yields.",
+  "The more markets know in advance, the weaker the bank looks in a regression on actual changes.",
+  "Gürkaynak, Sack and Swanson (2005): two surprises, in the current rate and in its future path. Words alone can move long rates.",
+  "A VAR subtracts the forecast of an equation, futures the forecast of the market.",
+  "Next: sections 1 and 2 of the note. Then lesson 2, the event study."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The event study" gate="g2-predict"}
+### Lesson 2: whose fault was it?
+
+In March a central bank cuts its rate, and nobody expected it. At the end of March share prices are **lower** than at the beginning.
+
+[What can you conclude?]{.task}
+
+```{ojs}
+choice("g2-predict", [
+  {label: "Rate cuts are bad for share prices", msg: "Perhaps something else pushed them down. This lesson shows how to find out."},
+  {label: "Not much: many things happen in a month", ok: true, msg: "Right. This lesson looks only at the short time around the announcement."},
+  {label: "The bank has no influence on share prices", msg: "Perhaps it had, and something larger hid it. This lesson shows how to find out."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-window"}
+### Before and after
+
+An **event study** compares the price just **before** an event with the price just **after** it. The time between the two is the **window**.
+
+**change in % = 100 × (after − before) / before**
+
+```{ojs}
+dataTable(["share index", "value"], [["evening before the meeting", 250], ["evening of the meeting", 245]])
+```
+
+[How large is the reaction in this one-day window, in %? With sign.]{.task}
+
+```{ojs}
+numberBox("g2-window", -2, 0.01, {
+  hints: [[(x) => Math.abs(x + 5) < 0.01, "That is the change in index points. Divide by 250 and multiply by 100."],
+          [(x) => Math.abs(x - 2) < 0.01, "The size is right. The index fell, so the sign is minus."],
+          [(x) => Math.abs(x + 2.04) < 0.005, "Divide by the value before the event, 250, not by the one after it."]],
+  hint: "100 × (245 − 250)/250.",
+  explain: "100 × (−5)/250 = <b>−2</b>.",
+  ok: "Share prices fell by 2% in the window."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-present"}
+### Why a higher rate hurts shares
+
+A share pays you a part of the company's **future** profits. What is future money worth today? Its **present value**: the payment divided by 1 + the interest rate (for a payment in one year).
+
+€105 in one year are worth 105/1.05 = €100 today if the interest rate is 5%.
+
+[What are €105 in one year worth today if the rate rises to 6%?]{.task}
+
+```{ojs}
+choice("g2-present", [
+  {label: "€99.06", ok: true, msg: "105/1.06 = 99.06. A higher rate makes future money worth less today. That is one reason why share prices fall when the rate rises. The other: a higher rate slows sales."},
+  {label: "€100.94", msg: "That is more than 100. If money earns 6% elsewhere, would you pay more for the same €105?"},
+  {label: "Still €100, the payment is the same", msg: "The payment is the same. But €100 in the bank now grow to €106. So €105 in a year are worth less than €100."}
+], {explain: "<b>€99.06</b> = 105/1.06."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-terms"}
+### The equation on slide 39
+
+With many events we can run a regression [@lagoa2025, slide 39]:
+
+$$\Delta a_t = \alpha\,\Delta x_t + z_t + \varepsilon_t$$
+
+- Δa: change of the asset price in the window
+- Δx: the event, only its **unexpected** part. α is the reaction to it
+- z: other news that we **can** measure
+- ε: other news that we **cannot** measure
+
+We study how share prices react to the bank's rate.
+
+[Where does each piece belong?]{.task}
+
+```{ojs}
+sortItems("g2-terms", {
+  cats: ["Δa", "Δx", "z", "ε"],
+  items: [
+    {text: "Share prices fell by 2% that day", cat: "Δa", why: "The change we want to explain.", hint: "Is this the news, or the reaction to it?"},
+    {text: "The rate came out 0.1 points above the futures rate", cat: "Δx", why: "Actual minus expected: the surprise.", hint: "This is about the bank. Which term is the bank's surprise?"},
+    {text: "The jobs report of that day was worse than forecast, by a known number", cat: "z", why: "Other news with a number: we can put it into the regression.", hint: "It is other news. Do we have a number for it?"},
+    {text: "A rumour about a large company, which nobody wrote down", cat: "ε", why: "We cannot measure it, so it stays in the error term.", hint: "It is other news. Do we have a number for it?"}
+  ],
+  ok: "On the slide z has no coefficient. In a regression it gets one: γz."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-day"}
+### One day, piece by piece
+
+In this lesson a surprise of one point lowers share prices by 4%: **α = −4**. One unit of news about jobs moves them by 0.5%: **γ = 0.5**.
+
+On a meeting day the surprise is **Δx = +0.5** points, and the jobs report is bad: **z = −2**. Nothing else happens.
+
+**Δa = α × Δx + γ × z**
+
+[By how many % do share prices change? With sign.]{.task}
+
+```{ojs}
+numberBox("g2-day", -3, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.01, "That is only the bank's part, −4 × 0.5. Add the part of the jobs report."],
+          [(x) => Math.abs(x + 1) < 0.01, "The two parts have the same sign here: −2 and −1. Add them."],
+          [(x) => Math.abs(x - 3) < 0.01, "The size is right. Both parts are negative."]],
+  hint: "−4 × 0.5 + 0.5 × (−2).",
+  explain: "−2 − 1 = <b>−3</b>.",
+  ok: "One third of the fall had nothing to do with the bank."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-omit"}
+### Forget the jobs report
+
+Four meetings. The true reaction is still **α = −4**, but the researcher does not look at the jobs reports. She regresses share prices on the surprise alone.
+
+```{ojs}
+dataTable(["no.", "surprise Δx", "shares Δa", "Δx · Δa"], [[1, 0.5, "−3", "−1.5"], [2, 0.5, "−2", "−1"], [3, "−0.5", 3, "−1.5"], [4, "−0.5", 2, "−1"]])
+```
+<small>All averages are 0. Slope = sum of the products / sum of the squares of Δx. The squares are 0.25 each. In meetings 1 and 3 there was a jobs report: bad in 1, good in 3.</small>
+
+[What slope does she find?]{.task}
+
+```{ojs}
+numberBox("g2-omit", -5, 0.01, {
+  hints: [[(x) => Math.abs(x + 4) < 0.01, "That is the truth. Work out what the regression says: add the last column, divide by 4 × 0.25."],
+          [(x) => Math.abs(x - 5) < 0.01, "All products are negative."],
+          [(x) => Math.abs(x + 20) < 0.01, "Add all four squares: 4 × 0.25 = 1."]],
+  hint: "(−1.5 − 1 − 1.5 − 1)/(4 × 0.25).",
+  explain: "−5/1 = <b>−5</b>.",
+  ok: "Not −4. The bank gets the blame for the jobs reports: an omitted variable. With z in the regression, least squares finds −4 and 0.5."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-two"}
+### Other news piles up
+
+News that we cannot measure stays in ε. Think of one day's news as a coin: share prices go up 1% or down 1%. Two days are two coins:
+
+```{ojs}
+dataTable(["day 1", "day 2", "together", "squared"], [["+1", "+1", 2, 4], ["+1", "−1", 0, 0], ["−1", "+1", 0, 0], ["−1", "−1", "−2", 4]])
+```
+<small>The four cases are equally likely. The average square is the variance. For one day it is 1.</small>
+
+[What is the variance for two days?]{.task}
+
+```{ojs}
+numberBox("g2-two", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "That is the sum of the squares. Divide it by the four cases."],
+          [(x) => Math.abs(x - 4) < 0.01, "Two of the four cases have a square of 0. Take the average over all four."],
+          [(x) => Math.abs(x) < 0.01, "That is the average of the changes themselves. Take the average of their squares."]],
+  hint: "(4 + 0 + 0 + 4)/4.",
+  explain: "8/4 = <b>2</b>.",
+  ok: "The variances add up: T days have T times the variance of one day. The standard deviation is the square root of that, √T."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-tvalue"}
+### Can we still hear the bank?
+
+The effect does not pile up: it is −4 in every window. But the noise does. With 100 meetings and typical surprises of 0.1 points, the standard error (se) of the estimate is just √T for a window of T days, when other news has a standard deviation of 1% a day.
+
+**t = effect / standard error**. Beyond ±1.96 the effect is significant at 5%.
+
+```{ojs}
+dataTable(["window", "se", "t"], [["1 day", 1, "−4"], ["4 days", 2, "−2"], ["16 days", 4, "?"]])
+```
+
+[What is t for a window of 16 days?]{.task}
+
+```{ojs}
+numberBox("g2-tvalue", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "The size is right. The effect is negative."],
+          [(x) => Math.abs(x + 0.25) < 0.01, "The standard error is √16 = 4, not 16."],
+          [(x) => Math.abs(x + 4) < 0.01, "That is for one day. Divide −4 by √16."]],
+  hint: "−4/√16.",
+  explain: "−4/4 = <b>−1</b>.",
+  ok: "Not significant. The effect is as large as before, but the noise is four times as large."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-trumpet"}
+### How long can the window be?
+
+The figure shows the 95% interval for every window: **−4 ± 1.96 × √T**. (We put the estimate at the truth. In practice it wanders inside such an interval.)
+
+```{ojs}
+sliderGate("g2-trumpet", {label: "window T, days", min: 1, max: 25, step: 1, value: 1, digits: 0,
+  readout: (T) => { const f = (v) => v.toFixed(2).replace("-", "−"), h = 1.96 * Math.sqrt(T); return `se <b>${f(Math.sqrt(T))}</b>, interval from <b>${f(-4 - h)}</b> to <b>${f(-4 + h)}</b>`; },
+  plot: (T) => { const D = Array.from({length: 25}, (_, i) => ({T: i + 1, lo: -4 - 1.96 * Math.sqrt(i + 1), hi: -4 + 1.96 * Math.sqrt(i + 1)}));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "window, days", domain: [0, 26]}, y: {label: "effect, %", domain: [-15, 7]},
+      marks: [Plot.areaY(D, {x: "T", y1: "lo", y2: "hi", fill: "#e8590c", fillOpacity: 0.18}), Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.ruleY([-4], {stroke: "#868e96", strokeDasharray: "6 4"}),
+        Plot.ruleX([D[T - 1]], {x: "T", y1: "lo", y2: "hi", stroke: "#e8590c", strokeWidth: 4}), Plot.dot([{T, y: -4}], {x: "T", y: "y", r: 5, fill: "#e8590c"})]}); },
+  test: (T) => T === 4,
+  hint: (T) => (T < 4 ? "Zero is outside. Can you make the window longer and keep it outside?" : "Zero is inside the interval: we could not tell the effect from nothing."),
+  ok: "4 days: −4 + 1.96 × 2 = −0.08, just below zero. One day more, and zero is inside."})
+```
+<small>Illustrative.</small>
+
+[Find the **longest** window for which the whole interval is still below zero.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-story"}
+### More data?
+
+A long window makes the estimate noisy. With thousands of months the noise would average out. But look at this story:
+
+- On the 3rd of the month share prices crash.
+- On the 20th the central bank cuts its rate **because** of the crash.
+
+A researcher uses the changes over whole months. In this month she sees: rate down, share prices down.
+
+[What do many such months do to her regression?]{.task}
+
+```{ojs}
+choice("g2-story", [
+  {label: "Nothing: with many months the errors average out", msg: "Noise averages out. But here each crash brings a cut, again and again, always in the same direction."},
+  {label: "It suggests that cuts push share prices down", ok: true, msg: "Yes. The rate and share prices move together, so the slope is pushed up, towards plus. The cause runs the other way: from share prices to the rate. More data do not help."},
+  {label: "It shows the true effect of a cut", msg: "The true effect of a cut is to raise share prices. In this month they are down."}
+], {explain: "<b>Cuts seem to push share prices down.</b> The crash caused the cut, not the other way round."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-month"}
+### Four months
+
+Let the bank answer: if share prices rise by 1%, it raises its rate by 0.25 points. Two equations hold at the same time:
+
+- market: **a = −4x + u** (u: other news)
+- bank: **x = e + 0.25a** (e: the bank's own move)
+
+Put the bank's equation into the market's: a = −4e − a + u, so 2a = u − 4e, and
+
+**a = (u − 4e) / 2**
+
+```{ojs}
+dataTable(["month", "e", "u", "x", "a"], [[1, 0.5, 2, 0.5, 0], [2, 0.5, "−2", 0, "?"], [3, "−0.5", 2, 0, 2], [4, "−0.5", "−2", "−0.5", 0]])
+```
+<small>a: change of share prices in %. x: change of the bank's rate in points. Illustrative.</small>
+
+[What is a in month 2? With sign.]{.task}
+
+```{ojs}
+numberBox("g2-month", -2, 0.01, {
+  hints: [[(x) => Math.abs(x + 4) < 0.01, "That is u − 4e. Divide it by 2."],
+          [(x) => Math.abs(x) < 0.01, "u is minus 2 here: −2 − 4 × 0.5."],
+          [(x) => Math.abs(x - 2) < 0.01, "Mind the signs: u = −2 and −4e = −2."]],
+  hint: "(−2 − 4 × 0.5)/2.",
+  explain: "(−2 − 2)/2 = <b>−2</b>.",
+  ok: "And x = 0.5 + 0.25 × (−2) = 0: the bank wanted to raise the rate by 0.5, saw share prices fall, and did nothing."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-monthslope"}
+### What the months say
+
+The same four months. The researcher sees only **x**, the change of the bank's rate (points), and **a**, the change of share prices (%). True effect: **−4**.
+
+```{ojs}
+dataTable(["month", "x", "a", "x · a", "x²"], [[1, 0.5, 0, 0, 0.25], [2, 0, "−2", 0, 0], [3, 0, 2, 0, 0], [4, "−0.5", 0, 0, 0.25]])
+```
+<small>Averages are 0. Slope = sum of x · a / sum of x².</small>
+
+[What slope does she find?]{.task}
+
+```{ojs}
+numberBox("g2-monthslope", 0, 0.004, {
+  hints: [[(x) => Math.abs(x + 4) < 0.01, "That is the truth, but not what these four months say. Add the column x · a."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "That is the sum of the squares. It goes below the line."]],
+  hint: "All four products are 0.",
+  explain: "0/0.5 = <b>0</b>.",
+  ok: "Zero, and a thousand months of the same kind would say zero as well. This is not noise. It is bias, because the bank answered the market."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-dayslope"}
+### The same shocks, on the day
+
+Now a one-day window. The bank announces, *then* share prices move. There is no time for the bank to answer, so **x = e** and **a = −4e + u**, with the same e and u as in the four months:
+
+```{ojs}
+dataTable(["day", "x", "a", "x · a", "x²"], [[1, 0.5, 0, 0, 0.25], [2, 0.5, "−4", "−2", 0.25], [3, "−0.5", 4, "−2", 0.25], [4, "−0.5", 0, 0, 0.25]])
+```
+<small>x: change of the bank's rate, points. a: change of share prices, %. e: the bank's own move. u: other news, here 2, −2, 2, −2. Day 2: a = −4 × 0.5 − 2 = −4. Slope = sum of x · a / sum of x².</small>
+
+[What is the slope now?]{.task}
+
+```{ojs}
+numberBox("g2-dayslope", -4, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "The size is right. The products are negative."],
+          [(x) => Math.abs(x + 8) < 0.01, "Add all four squares: 4 × 0.25 = 1."],
+          [(x) => Math.abs(x + 16) < 0.01, "Add all four squares: 4 × 0.25 = 1."],
+          [(x) => Math.abs(x) < 0.01, "Two of the products are not 0 any more: −2 and −2."]],
+  hint: "(−2 − 2)/(4 × 0.25).",
+  explain: "−4/1 = <b>−4</b>.",
+  ok: "The truth, with the same noise u as before. Only the bank's answer is gone."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-notime"}
+### Its name
+
+We regress **a**, the change of share prices, on **x**, the change of the bank's rate. All other news is in the error term **u**. When x is correlated with u, x is called **endogenous**, and the slope is biased.
+
+Slide 40 says that high-frequency data (daily, or minute by minute) reduce this risk: "there is no time" for x to respond to a [@lagoa2025, slide 40].
+
+[Which case is **still** endogenous, even in a one-day window?]{.task}
+
+```{ojs}
+choice("g2-notime", [
+  {label: "The decision was fixed last night and is announced at 14:15. At 15:00 a storm hits share prices.", msg: "The storm came after the decision, so it cannot have changed it. It is only noise, part of u."},
+  {label: "At 10:00 a bank fails and share prices crash. At 14:15 the central bank announces a cut, because of the failure.", ok: true, msg: "The failure moves both, x and a, within the window. That is why the slide says “reduces” and not “removes”. A window of half an hour around 14:15 would not contain the crash."},
+  {label: "The announcement at 14:15 is a surprise, and share prices jump at 14:16.", msg: "This is the case we want: the announcement moves share prices, and nothing runs the other way."}
+], {explain: "<b>The bank failure.</b> It moves share prices and the decision inside the same window."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-answer"}
+### How strong an answer?
+
+100 simulated months. The slider sets the bank's answer **k**: by how many points it moves its rate when share prices change by 1%. Dashed: the true line, slope −4. Solid: the regression.
+
+**slope = (−4V<sub>e</sub> + k V<sub>u</sub>) / (V<sub>e</sub> + k² V<sub>u</sub>)**, with V<sub>e</sub> = 0.25 (variance of the bank's own moves) and V<sub>u</sub> = 4 (variance of other news)
+
+```{ojs}
+sliderGate("g2-answer", {label: "answer k", min: 0, max: 0.6, step: 0.05, value: 0, digits: 2,
+  readout: (k) => `slope <b>${(Math.abs(reactionSim(k, 4, -4, 0.5, 2).slope) < 0.005 ? 0 : reactionSim(k, 4, -4, 0.5, 2).slope).toFixed(2).replace("-", "−")}</b> (truth: −4)`,
+  plot: (k) => { const s = reactionSim(k, 4, -4, 0.5, 2);
+    return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "change of the bank's rate, points", domain: [-1.4, 1.4]}, y: {label: "share prices, %", domain: [-9, 9]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)", strokeOpacity: 0.4}), Plot.dot(s.rows, {x: "x", y: "a", r: 3, fill: "#4c6ef5", fillOpacity: 0.7}), Plot.line([[-1.4, 5.6], [1.4, -5.6]], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+        Plot.line([-1.4, 1.4].map((x) => [x, s.slope * x]), {stroke: "#e8590c", strokeWidth: 3, clip: true})]}); },
+  test: (k) => Math.abs(k - 0.25) < 0.001,
+  hint: (k) => (k < 0.25 ? "The slope is still negative. Let the bank answer more." : "Now the slope is positive: a higher rate looks good for shares. Answer a little less."),
+  ok: "k = 0.25: on top −4 × 0.25 + 0.25 × 4 = 0. The two directions cancel exactly, and the bank looks powerless."})
+```
+<small>Simulated data.</small>
+
+[Find the answer k for which the regression says that the bank has **no effect** (slope 0).]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-leak"}
+### Too early: the news leaks
+
+A short window has a weakness as well: the event may be **anticipated** [@lagoa2025, slide 40].
+
+A decision is worth **−2%** for share prices. Two days earlier a newspaper reports it as likely, and **70%** of the reaction comes at once. The rest comes on the day of the announcement.
+
+[What does a one-day window around the announcement find, in %? With sign.]{.task}
+
+```{ojs}
+numberBox("g2-leak", -0.6, 0.004, {
+  hints: [[(x) => Math.abs(x + 1.4) < 0.004, "That is what came out two days before. What is left for the day?"],
+          [(x) => Math.abs(x + 2) < 0.004, "That is the whole effect. 70% of it came before the window opened."],
+          [(x) => Math.abs(x - 0.6) < 0.004, "The size is right. Share prices fall."]],
+  hint: "30% of −2.",
+  explain: "0.3 × (−2) = <b>−0.6</b>.",
+  ok: "Less than a third of the truth. If everybody had known, the window would show 0. Two remedies: use only the surprise as Δx, or open the window before the leak."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-tradeoff"}
+### Shorter or longer?
+
+Moessner lists arguments for both sides in a study of the European Central Bank [@moessner2015, p. 485].
+
+[Which window helps against each problem?]{.task}
+
+```{ojs}
+sortItems("g2-tradeoff", {
+  cats: ["shorter", "longer"],
+  items: [
+    {text: "Other news in the window hides the effect", cat: "shorter", why: "Less time, less other news.", hint: "Does other news pile up in a longer or in a shorter window?"},
+    {text: "Share prices fall at once, but win everything back within four days", cat: "longer", why: "Only a longer window sees the way back.", hint: "Which window would show that the fall did not last?"},
+    {text: "The bank answers share prices", cat: "shorter", why: "No time to answer.", hint: "When does the bank have no time to answer?"},
+    {text: "The market needs some days to understand the news", cat: "longer", why: "A short window misses a part of the reaction.", hint: "Which window catches the whole of a slow reaction?"}
+  ],
+  ok: "That is why Moessner shows two windows, one day and five days."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: one announcement in a noisy month
+
+A narrated clip (4:19): why a month shows nothing and a day shows the truth.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t19-window-poster.jpg" src="../../../media/t19-window.mp4">
+Your browser cannot play this video. Narrated clip (4:19). Illustrative numbers. Transcript, step by step: (1) Puzzle: a central bank raises its rate by 0.4 points and nobody saw it coming. At the end of the month share prices are exactly where they started. Yet in this story each point of surprise costs share prices 5%. Why can't we see it? (2) Look at the moment, not at the month: the price just before the announcement and the price just after. The time between them is the window. This is an event study. The index goes from 500 to 490: 100 × (490 − 500)/500 = −2%. (3) A different meeting, with a surprise of only 0.2 points. Share prices fall by 2% again. Three parts, Δa = αΔx + z + ε. Surprise: −5 × 0.2 = −1. Other news that we can measure, a jobs report two units worse than expected, half a percent per unit: 0.5 × (−2) = −1. The rest: 0 today. Only half of the fall was the bank. (4) Every day brings other news, and it piles up: typical size 1% over 1 day, 2% over 4 days, 3% over 9, 5% over 25, the square root of the number of days. The effect of the announcement stays the same (0.5% for a surprise of 0.1 points). (5) An estimate with 100 meetings and surprises of ±0.1 points: the standard error is √days. Truth −5, band −5 ± 1.96 × √days. One day: −7.0 to −3.0, clearly below zero. 25 days: −14.8 to +4.8, zero is inside. (6) Pause and predict: with thousands of months the noise would average out. Would the long window then find −5? (7) No. In a month the bank can answer: when share prices fall by 1%, this bank lowers its rate by 0.2 points. The rate moves share prices, and share prices move the rate. The name: endogeneity. (8) Four months. The bank's own move (0.4, 0.4, −0.4, −0.4) and other news (2, −2, 2, −2) are hidden. We see the rate (0.4, 0, 0, −0.4) and share prices (0, −2, 2, 0). Month 1 is the puzzle: −5 × 0.4 = −2 and good news of +2 give 0. Every product of rate and share prices is 0, so the slope is 0/0.32 = 0, and a thousand such months would say the same. (9) The same shocks on the day: no time to answer, so the rate is the bank's own move. Share prices: 0, −4, 4, 0. Products: 0, −1.6, −1.6, 0. Slope = −3.2/0.64 = −5, the truth. (10) Shorter is not always better. A decision is worth −2%, but three days before a newspaper writes about it and share prices fall by 1.2. On the day only −0.8 is left. If everybody had known, the day would show 0. (11) Prices can also come back: −2 on the day, −0.8 after five days. A longer window sees that, but catches more other news. Good studies show both. (12) Why couldn't we see the rise? A month is long enough for other news, and for the bank to answer. In a day there is little other news and no time to answer. Now you can check any event study: how long is the window, and was it really news? Next: a real one, the European Central Bank and expected inflation.
+</video>
+
+In the clip the true effect of one point is **−5%**, and the band is **−5 ± 1.96 × se**, with se = √T for a window of T days.
+
+[Up to which value does the band reach for a window of **4 days**? (The upper end, one decimal.)]{.task}
+
+```{ojs}
+numberBox("g2-watch", -1.1, 0.03, {
+  hints: [[(x) => Math.abs(x + 8.9) < 0.05, "That is the lower end. For the upper end add 1.96 × 2."],
+          [(x) => Math.abs(x - 2.8) < 0.05, "The standard error is √4 = 2, not 4."],
+          [(x) => Math.abs(x + 3) < 0.05, "That is for one day. For 4 days the standard error is 2."]],
+  hint: "−5 + 1.96 × 2.",
+  explain: "−5 + 3.92 = <b>−1.08</b>, about −1.1.",
+  ok: "Still below zero, so four days would do in the clip's economy. Nine days would not: −5 + 5.88 is above zero."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: lesson 2
+
+```{ojs}
+recap(["Event study: the price just before and just after an event. The time in between is the window.",
+  "Slide 39: Δa = αΔx + z + ε. Δx is the surprise, z other news with a number, ε all the rest. OLS estimates α.",
+  "A higher rate lowers share prices: future profits are worth less today, and sales slow down.",
+  "Leave out news that comes on the same days, and the bank gets the blame for it: −5 instead of −4.",
+  "Other news piles up: over T days the standard error grows with √T, the effect does not grow.",
+  "In a month the bank can answer the market. Then the slope is biased: 0 instead of −4, with any number of months. On the day there is no time to answer.",
+  "A short window can miss news that leaked before, a slow reaction, or a reversal. So look at a longer one too.",
+  "Next: lesson 3, a real event study: the ECB and expected inflation."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The ECB study" gate="g3-predict"}
+### Lesson 3: did the ECB scare people?
+
+After the crisis of 2008 the European Central Bank (**ECB**) announced that it would buy bonds. A central bank can pay for bonds with money that it creates, so some people feared: now everybody will expect high inflation.
+
+[How would you find out, **within a day**, whether people expect more inflation?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "Wait and see how much prices rise", msg: "That takes years, and it shows actual inflation, not what people expected on that day."},
+  {label: "Look at the price of a bet on future inflation", ok: true, msg: "Yes. As with the futures in lesson 1, a price tells what the market expects. This lesson uses it."},
+  {label: "Ask the people in the street", msg: "Surveys help, but nobody runs one every day. This lesson uses something with a new value each day."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-buy"}
+### Buying bonds
+
+Normally a central bank moves a short interest rate. When that rate is already close to zero, it can **buy bonds** in large amounts. In the United States this was "called quantitative easing" [@mankiw2013, ch. 4, p. 96].
+
+Remember: a bond pays fixed amounts. If you pay **more** for it today, you earn **less** on it.
+
+[The bank buys many bonds. What happens to them?]{.task}
+
+```{ojs}
+choice("g3-buy", [
+  {label: "Price up, yield up", msg: "More demand does push the price up. But the payments are fixed, so who pays more earns less."},
+  {label: "Price up, yield down", ok: true, msg: "Yes. That is the aim: lower long rates, although the short rate cannot fall any more."},
+  {label: "Price down, yield up", msg: "A large buyer enters the market. That does not push prices down."}
+], {explain: "<b>Price up, yield down.</b> More demand raises the price, and the fixed payments are then a smaller return."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-trust"}
+### Good rise, bad rise
+
+The ECB wanted inflation of about **2%** [@moessner2015, p. 487]. If people trust that goal, they expect about 2% in the long run. The goal is then called **credible**.
+
+So a rise in expected inflation can be good news (back to the goal) or bad news (away from it).
+
+[Which is it?]{.task}
+
+```{ojs}
+sortItems("g3-trust", {
+  cats: ["towards the goal", "away from it"],
+  items: [
+    {text: "expected inflation goes from 0.8% to 1.3%", cat: "towards the goal", why: "It was too low, and comes closer to 2%.", hint: "Is 1.3% closer to 2% than 0.8% was?"},
+    {text: "from 2.0% to 2.9%", cat: "away from it", why: "It was at the goal and left it.", hint: "Where was it before? At the goal."},
+    {text: "from −0.2% to 1.0%", cat: "towards the goal", why: "People had expected falling prices. Now they expect 1%.", hint: "How far from 2% was it before, and how far is it now?"},
+    {text: "from 2.4% to 3.1%", cat: "away from it", why: "It was already too high and rises more.", hint: "It was above 2% already."}
+  ],
+  ok: "The study asks about the bad kind: did the announcements damage trust in the goal?"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-swap"}
+### A bet on inflation
+
+In an **inflation swap** two people make a deal, here for one year on €100:
+
+- **Ana** pays a fixed rate, agreed today: 2%.
+- **Bruno** pays whatever inflation turns out to be.
+
+At the end only the difference is paid.
+
+[Prices rise by **5%**. How many € does Bruno pay to Ana?]{.task}
+
+```{ojs}
+numberBox("g3-swap", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "That is what Bruno owes. Ana owes something, too."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is what Ana owes. Take the difference."],
+          [(x) => Math.abs(x - 7) < 0.01, "They pay in opposite directions: subtract."]],
+  hint: "5 − 2.",
+  explain: "Bruno owes 5, Ana owes 2: 5 − 2 = <b>3</b>.",
+  ok: "If most people expected 5%, everybody would want to be Ana, and the fixed rate would go up. So the fixed rate shows, roughly, what the market expects."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-change"}
+### One day, one change
+
+The fixed rate of a swap has a new value every day. We call it **πᵉ**, expected inflation. The change of one day is
+
+**Δπᵉ = πᵉ today − πᵉ yesterday**
+
+One **basis point** is 0.01 percentage points.
+
+[Yesterday πᵉ was 1.90%, today it is 1.94%. What is Δπᵉ in basis points?]{.task}
+
+```{ojs}
+numberBox("g3-change", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.04) < 0.001, "That is the change in percentage points. How many hundredths is it?"],
+          [(x) => Math.abs(x - 40) < 0.01, "0.04 points are 4 hundredths, not 40."],
+          [(x) => Math.abs(x + 4) < 0.01, "It went up: today minus yesterday."]],
+  hint: "1.94 − 1.90 = 0.04 points.",
+  explain: "0.04 points = <b>4</b> basis points.",
+  ok: "This will be the left-hand side of the regression."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-far"}
+### The far future
+
+What people expect for the *next* years can be low just because of the crisis. For a test of trust, look at the years after that. Ten years are two halves, so
+
+**average over 10 years = (years 1–5 + years 6–10) / 2**, and therefore
+
+**years 6–10 = 2 × (10-year rate) − (5-year rate)**
+
+```{ojs}
+dataTable(["swap for", "rate, % a year"], [["5 years", "1.0"], ["10 years", "1.6"]])
+```
+
+[What do people expect for years 6 to 10, in %?]{.task}
+
+```{ojs}
+numberBox("g3-far", 2.2, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.01, "Double the 10-year rate first: 2 × 1.6."],
+          [(x) => Math.abs(x - 1.3) < 0.01, "That is the average of the two rates. Use the second formula."],
+          [(x) => Math.abs(x - 3.2) < 0.01, "That is 2 × 1.6. Now take away the 5-year rate."]],
+  hint: "2 × 1.6 − 1.0.",
+  explain: "3.2 − 1.0 = <b>2.2</b>. Check: (1.0 + 2.2)/2 = 1.6.",
+  ok: "Low now, about 2% later: people still trust the goal. In the study this column is called “5y/5y forward”."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-terms"}
+### The equation on slide 41
+
+The regression [@lagoa2025, slide 41]:
+
+$$\Delta\pi^e_t = \alpha + \beta A_t + \gamma Z_t + \varepsilon_t$$
+
+"We will buy bonds" has no size in basis points. So the event **A** is only a yes or no: **1** on days with an announcement, **0** on all others. That is a **dummy variable**.
+
+[Where does each piece belong?]{.task}
+
+```{ojs}
+sortItems("g3-terms", {
+  cats: ["α", "β", "γZ", "ε"],
+  items: [
+    {text: "How much expected inflation changes on a normal day", cat: "α", why: "On a normal day A = 0 and Z = 0, so only α is left.", hint: "Set A = 0 and Z = 0. What is left, apart from the error?"},
+    {text: "What an announcement adds", cat: "β", why: "It counts only when A = 1.", hint: "Which term is there only on announcement days?"},
+    {text: "The effect of a surprise in the report on jobs", cat: "γZ", why: "Other news with a number.", hint: "This news can be measured."},
+    {text: "A rumour that nobody measured", cat: "ε", why: "Everything else.", hint: "We have no number for it."}
+  ],
+  ok: "β is what we want. (On slide 39 the reaction was called α. Here α is the constant.)"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-dummy"}
+### A dummy by hand
+
+Six days, two of them with an announcement:
+
+```{ojs}
+dataTable(["day", "A", "Δπᵉ"], [[1, 0, 2], [2, 1, 5], [3, 0, 0], [4, 0, 1], [5, 1, 7], [6, 0, 1]])
+```
+<small>Δπᵉ in basis points. Illustrative.</small>
+
+With a dummy, least squares gives simple answers:
+
+- **α** = average of the quiet days (A = 0)
+- **β** = average of the announcement days − average of the quiet days
+
+[What is β?]{.task}
+
+```{ojs}
+numberBox("g3-dummy", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "That is the average of the announcement days. Take away what is normal, the average of the quiet days."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is α, the average of the quiet days: (2 + 0 + 1 + 1)/4."],
+          [(x) => Math.abs(x - 12) < 0.01, "Take the average of 5 and 7, not the sum."]],
+  hint: "Announcement days: (5 + 7)/2. Quiet days: (2 + 0 + 1 + 1)/4.",
+  explain: "6 − 1 = <b>5</b>.",
+  ok: "And α = 1: expected inflation rises by 1 on a normal day anyway."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-average"}
+### Why the average?
+
+Least squares wants the **sum of squared errors** to be as small as possible. For the two announcement days (5 and 7) the prediction is one single number, m = α + β. The errors are 5 − m and 7 − m.
+
+```{ojs}
+sliderGate("g3-average", {label: "prediction m", min: 2, max: 9, step: 0.5, value: 3, digits: 1,
+  readout: (m) => `(5 − ${m})² + (7 − ${m})² = ${((5 - m) ** 2).toFixed(2)} + ${((7 - m) ** 2).toFixed(2)} = <b>${((5 - m) ** 2 + (7 - m) ** 2).toFixed(2)}</b>`,
+  plot: (m) => { const D = Array.from({length: 71}, (_, i) => 2 + i / 10).map((x) => ({x, y: (5 - x) ** 2 + (7 - x) ** 2}));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "prediction m", domain: [2, 9]}, y: {label: "sum of squared errors", domain: [0, 35]},
+      marks: [Plot.line(D, {x: "x", y: "y", stroke: "#4c6ef5", strokeWidth: 3}), Plot.ruleX([5, 7], {stroke: "#868e96", strokeDasharray: "4 4"}), Plot.dot([{x: m, y: (5 - m) ** 2 + (7 - m) ** 2}], {x: "x", y: "y", r: 6, fill: "#e8590c"})]}); },
+  test: (m) => Math.abs(m - 6) < 0.001,
+  hint: (m) => (m < 6 ? "Still on the way down. Move m to the right." : "Too far: the sum rises again. Move m to the left."),
+  ok: "m = 6, the average of 5 and 7. The same holds for the quiet days, with their own average. So the slope of a dummy is a difference of two averages."})
+```
+<small>Dashed lines: the two values, 5 and 7.</small>
+
+[Find the m with the smallest sum.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-quiet"}
+### Why keep the quiet days?
+
+Slide 41 says that **all days** are used, not only the days with an announcement. A colleague wants to save work. She keeps only days 2 and 5, the announcement days:
+
+```{ojs}
+dataTable(["day", "A", "Δπᵉ"], [[2, 1, 5], [5, 1, 7]])
+```
+
+[What can the regression Δπᵉ = α + βA tell her now?]{.task}
+
+```{ojs}
+choice("g3-quiet", [
+  {label: "β = 5, as before", msg: "For β you must take away what is normal. Which days show what is normal?"},
+  {label: "β = 6, because now nothing is taken away", msg: "6 is α + β together. Without quiet days she cannot say how much of it is normal."},
+  {label: "Only that α + β = 6, not how it splits", ok: true, msg: "Right. It could be 1 + 5, or 6 + 0. A is always 1, so it never varies, and a slope needs a regressor that varies."}
+], {explain: "<b>Only α + β = 6.</b> With A = 1 on every day, α and β cannot be told apart."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-othernews"}
+### Two pieces of news on one day
+
+Quiet days have a second job. Most reports on the economy come out on quiet days, so there the regression learns how expected inflation reacts to them.
+
+Say that it learned: a surprise of 1 unit in the price report moves expected inflation by **γ = 3** basis points. On day 5 there was an announcement **and** such a report, with **Z = 1**. The change of that day was 7. The normal change is α = 1.
+
+**7 = α + (announcement) + γ × Z**
+
+[How much of the 7 is left for the announcement?]{.task}
+
+```{ojs}
+numberBox("g3-othernews", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "You took away the report. Take away the normal change as well."],
+          [(x) => Math.abs(x - 6) < 0.01, "You took away the normal change. Take away the report as well: 3 × 1."],
+          [(x) => Math.abs(x - 7) < 0.01, "That is the whole day. Take away α and γ × Z."]],
+  hint: "7 − 1 − 3 × 1.",
+  explain: "7 − 1 − 3 = <b>3</b>.",
+  ok: "Without Z in the regression, the announcement would get the credit for the report. The study has 28 such variables."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-se"}
+### How sure can we be?
+
+The standard error of a dummy's coefficient is
+
+**se = s × √(1/n₁ + 1/n₀)**
+
+- s: the noise of a normal day
+- n₁: number of announcement days
+- n₀: number of quiet days
+
+A study has s = 6 basis points, **n₁ = 9** announcement days, and so many quiet days that 1/n₀ is practically 0.
+
+[What is the standard error?]{.task}
+
+```{ojs}
+numberBox("g3-se", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.667) < 0.01, "Take the square root: √(1/9) = 1/3, not 1/9."],
+          [(x) => Math.abs(x - 6) < 0.01, "That is s, the noise of a single day. An average of 9 days is less noisy."],
+          [(x) => Math.abs(x - 18) < 0.01, "Divide by √9, do not multiply."]],
+  hint: "6 × √(1/9).",
+  explain: "6 × 1/3 = <b>2</b>.",
+  ok: "A million more quiet days would change nothing: 1/n₀ is already 0. Only more announcements help."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-events"}
+### How many announcements do we need?
+
+A study has 1,305 days. The true effect is **3** basis points, the noise of a day is **s = 4**. The figure shows the band **3 ± 1.96 × se**, with se = 4 × √(1/n₁ + 1/n₀) for n₁ announcement days.
+
+```{ojs}
+sliderGate("g3-events", {label: "announcement days n₁", min: 2, max: 40, step: 1, value: 2, digits: 0,
+  readout: (k) => { const f = (v) => v.toFixed(2).replace("-", "−"), s = 4 * Math.sqrt(1 / k + 1 / (1305 - k)); return `se <b>${f(s)}</b>, band from <b>${f(3 - 1.96 * s)}</b> to <b>${f(3 + 1.96 * s)}</b>`; },
+  plot: (k) => { const D = Array.from({length: 39}, (_, i) => { const n = i + 2, h = 1.96 * 4 * Math.sqrt(1 / n + 1 / (1305 - n)); return {n, lo: 3 - h, hi: 3 + h}; });
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "announcement days", domain: [0, 41]}, y: {label: "effect, basis points", domain: [-3, 9]},
+      marks: [Plot.areaY(D, {x: "n", y1: "lo", y2: "hi", fill: "#e8590c", fillOpacity: 0.18}), Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.ruleY([3], {stroke: "#868e96", strokeDasharray: "6 4"}),
+        Plot.ruleX([D[k - 2]], {x: "n", y1: "lo", y2: "hi", stroke: "#e8590c", strokeWidth: 4}), Plot.dot([{n: k, y: 3}], {x: "n", y: "y", r: 5, fill: "#e8590c"})]}); },
+  test: (k) => k === 7,
+  hint: (k) => (k < 7 ? "Zero is still inside the band. More announcements." : "Zero is outside. Can you do it with fewer?"),
+  ok: "7 announcements, if the estimate hits the truth exactly. In practice it wanders, so 7 would often not be enough. The ECB study has 10."})
+```
+<small>Illustrative.</small>
+
+[Find the **smallest** number of announcement days for which the whole band is above zero.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-stars"}
+### Reading slide 42
+
+The real study [@moessner2015, Table 2, p. 485]: 1,305 days from 2008 to 2012, ten days with an announcement. β in basis points:
+
+```{ojs}
+dataTable(["expected inflation", "1 day", "5 days"], [["next 5 years", "2.2", "3.0*"], ["next 10 years", "1.7", "2.6**"]])
+```
+<small>**Real data**, rounded. 1 day: the day of the announcement. 5 days: the day of the announcement and the four after it. Stars: * significant at 10%, ** at 5%, *** at 1%.</small>
+
+[What does **2.6\*\*** say?]{.task}
+
+```{ojs}
+choice("g3-stars", [
+  {label: "Ten-year inflation rose by 2.6% after an announcement", msg: "Two slips: these are basis points, and it is expected inflation, not actual inflation."},
+  {label: "Over the five days that start with an announcement, expected inflation rose by 2.6 basis points more than normal. Zero is ruled out at 5%.", ok: true, msg: "Yes: size, unit, window and significance, all in one sentence."},
+  {label: "With a chance of 2.6% the announcement had an effect", msg: "2.6 is the size of the effect. The stars speak about chance."}
+], {explain: "<b>+2.6 basis points of expected inflation over five days, significant at 5%.</b>"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-size"}
+### Is it large?
+
+The largest number with a star is **+3.0 basis points**. Suppose that people expected inflation of **1.80%** before an announcement.
+
+One basis point is 0.01 percentage points.
+
+[What do they expect after it, in %?]{.task}
+
+```{ojs}
+numberBox("g3-size", 1.83, 0.001, {
+  hints: [[(x) => Math.abs(x - 4.8) < 0.01, "3 basis points are 0.03 points, not 3 points."],
+          [(x) => Math.abs(x - 2.1) < 0.01, "3 basis points are 0.03 points, not 0.3."],
+          [(x) => Math.abs(x - 1.77) < 0.001, "The effect is positive: add it."]],
+  hint: "1.80 + 0.03.",
+  explain: "1.80 + 0.03 = <b>1.83</b>.",
+  ok: "Significant, but tiny. A star says “probably not luck”. It does not say “large”. The study concludes that trust in the ECB was not harmed."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-nostar"}
+### No star
+
+On the day itself the effect at five years is 2.2 basis points, **without** a star. We do not see the standard error. But we know how stars are given: **t** is the estimate divided by its standard error (se), and one star needs |t| above 1.64. No star means that 2.2/se is below 1.64, so se is above 2.2/1.64 = 1.3.
+
+[Which conclusion is right?]{.task}
+
+```{ojs}
+choice("g3-nostar", [
+  {label: "The effect on the day is zero", msg: "The estimate is 2.2. We only cannot rule out zero. With ten events the band is wide."},
+  {label: "The effect may be zero, and it may just as well be 4", ok: true, msg: "Yes. With se = 1.4, for example, the band 2.2 ± 1.96 × 1.4 goes from −0.5 to 4.9. Both are inside."},
+  {label: "The effect is exactly 2.2", msg: "That is the best guess, not the truth. The standard error says how far it can be off."}
+], {explain: "<b>Zero is possible, and 4 is possible, too.</b> No star means “we cannot tell”, not “no effect”."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-overlap"}
+### Windows that overlap
+
+The five-day window is measured for every day of the sample. The change that starts on Monday contains the news of **Mon, Tue, Wed, Thu, Fri**. The change that starts on Tuesday contains **Tue, Wed, Thu, Fri, Mon**.
+
+[How many days of news do these two changes share?]{.task}
+
+```{ojs}
+numberBox("g3-overlap", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "The first Monday is only in the first one, the next Monday only in the second."],
+          [(x) => Math.abs(x) < 0.01, "Compare the two lists: is Wednesday in both?"],
+          [(x) => Math.abs(x - 3) < 0.01, "Count the days that are in both lists: Tue, Wed, Thu, Fri."]],
+  hint: "Tue, Wed, Thu, Fri.",
+  explain: "Tue, Wed, Thu and Fri: <b>4</b>.",
+  ok: "So neighbouring errors are alike, and the usual standard error would be wrong. The study uses Newey–West standard errors, which take that into account. The estimates themselves stay the same."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-mix"}
+### News and no news
+
+A dummy treats all announcements alike. But lesson 1 said: only **surprises** move prices.
+
+A bank makes 8 announcements. **2** are really new, and each moves expected inflation by **6** basis points. The other **6** were expected and move it by **0**.
+
+[What β does one dummy for all 8 find?]{.task}
+
+```{ojs}
+numberBox("g3-mix", 1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "That is the effect of real news. The dummy takes the average over all 8 days."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is the average of 6 and 0. But there are 2 of one kind and 6 of the other."],
+          [(x) => Math.abs(x - 12) < 0.01, "That is the sum. Divide by 8."]],
+  hint: "(2 × 6 + 6 × 0)/8.",
+  explain: "12/8 = <b>1.5</b>.",
+  ok: "A quarter of the true effect of news. Remedy: two dummies, one for first announcements and one for the others."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-first"}
+### The same trick with the real data
+
+A programme is most likely to be news when it is announced for the first time. So Moessner split the ten days: 4 **first** announcements of a new purchase programme, and 6 **others** (follow-ups, and long loans to banks) [@moessner2015, Table 3, p. 486]. Effect on the day, in basis points:
+
+```{ojs}
+dataTable(["expected inflation", "first", "other"], [["next year", "5.9**", "0.3"], ["next 5 years", "5.0**", "0.2"], ["next 10 years", "4.7***", "−0.3"]])
+```
+<small>**Real data**, rounded. * 10%, ** 5%, *** 1%.</small>
+
+[Which sentence fits the table best?]{.task}
+
+```{ojs}
+choice("g3-first", [
+  {label: "Markets react to every announcement by about 2 basis points", msg: "That is what the single dummy showed. Here you see that it mixed two very different groups."},
+  {label: "Markets reacted to the first announcements. For the others no effect can be seen.", ok: true, msg: "Yes. It fits lesson 1: only the surprise counts, and first announcements are the most likely surprises. The single dummy's 2.2 is about the average of the ten days. With two decimals: (4 × 5.05 + 6 × 0.22)/10 = 2.15."},
+  {label: "Later announcements were stronger, because people had learned", msg: "Compare the columns: the others are close to 0."}
+], {explain: "<b>First announcements moved expected inflation. For the others we cannot see an effect.</b>"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-limits"}
+### What the study can and cannot say
+
+[Can this event study answer the question?]{.task}
+
+```{ojs}
+sortItems("g3-limits", {
+  cats: ["yes", "no"],
+  items: [
+    {text: "Did expected inflation move when the ECB made an announcement?", cat: "yes", why: "That is β.", hint: "This is exactly what β measures."},
+    {text: "Did output grow because of the bond purchases?", cat: "no", why: "Output moves over years. A window of days cannot show it.", hint: "Is output measured every day?"},
+    {text: "Were the first announcements different from the others?", cat: "yes", why: "Two dummies instead of one.", hint: "What did the split into two dummies show?"},
+    {text: "Did inflation itself rise in the years after?", cat: "no", why: "The study looks at expected inflation, on the day and after five days.", hint: "Expected inflation is not actual inflation."}
+  ],
+  ok: "For output and prices over years we need a VAR or a model, with their own assumptions."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-guidance"}
+### Exam question: a promise of low rates
+
+Slide 44 asks about **forward guidance**: in 2018 the ECB announced that its rate would stay low for a long time. Today's rate did not change. What does that do to share prices [@lagoa2025, slide 44]?
+
+[Build the answer: click the four steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("g3-guidance", {
+  items: [
+    {label: "long rates fall", why: "Yes: a long rate is the average of the expected short rates.", hint: "Long rates follow from expected short rates. What happens to those first?"},
+    {label: "share prices rise", hint: "That is the end of the chain. What makes shares worth more?"},
+    {label: "people expect low short rates for longer", why: "Yes: news about the path."},
+    {label: "future profits are worth more today", why: "Yes: they are divided by a smaller 1 + rate.", hint: "Present value needs a long interest rate. What happens to it?"}
+  ],
+  order: ["people expect low short rates for longer", "long rates fall", "future profits are worth more today", "share prices rise"],
+  explain: "<b>Path, long rates, present value, share prices.</b>",
+  ok: "And lower rates raise spending, so future profits themselves may grow, too."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-butonly"}
+### But only if …
+
+The chain of the last screen: people expect low rates for longer → long rates fall → future profits are worth more today → **share prices rise**.
+
+[In which case would share prices **fall** on the day of such an announcement?]{.task}
+
+```{ojs}
+choice("g3-butonly", [
+  {label: "Everybody had expected the announcement", msg: "Then there is no news, and the reaction on the day is about zero. Not a fall."},
+  {label: "People read it as a sign that the bank sees a weak economy ahead", ok: true, msg: "Yes. Then they expect lower profits. Walsh calls this reading “Delphic”: the bank tells what it sees. In the other, “Odyssean” reading the bank ties its own hands (Walsh, ch. 1, p. 33)."},
+  {label: "Nobody believes the promise", msg: "Then the expected path does not move, and neither do share prices. Not a fall."}
+], {explain: "<b>When it is read as bad news about the economy.</b> Expected or unbelieved promises give about zero."})
+```
+<small>Source: @walsh2017 [ch. 1, p. 33].</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: did the ECB scare people?
+
+A narrated clip (4:36): from a bet on inflation to the real numbers.
+
+<video class="lab-video" controls playsinline preload="metadata" poster="../../../media/t19-ecb-poster.jpg" src="../../../media/t19-ecb.mp4">
+Your browser cannot play this video. Narrated clip (4:36). Steps 2 to 8: illustrative numbers. Steps 9 to 11: real estimates of Moessner (2015). Transcript, step by step: (1) Puzzle: in 2009 the European Central Bank (ECB) began to announce that it would buy bonds with newly created money. Do people still believe in about 2% inflation? Nobody can look into people's heads. (2) An inflation swap is a bet. Ana pays a fixed 2% a year for 5 years on €100: 100 × 1.02⁵ − 100 = 10.41. Bruno pays what inflation turns out to be: prices rise by 12%, so 12.00. Ana wins 1.59. If most people expected more than 2%, everybody would want to be Ana and the fixed rate would rise. So the fixed rate shows what the market expects. (3) It has a new value every day. From 2.00% to 2.03% is a change of 0.03 points, or 3 basis points. (4) “We will buy bonds” has no size. So the event is a dummy variable A: 1 on the days of an announcement, 0 on quiet days. Δπᵉ = α + βA + other news. α is the change on a normal day, β what an announcement adds. (5) Eight days: A = 0, 0, 1, 0, 0, 1, 0, 0; changes 1, −1, 4, 0, 1, 2, −1, 0 basis points. Announcement days: (4 + 2)/2 = 3. Quiet days: (1 − 1 + 0 + 1 − 1 + 0)/6 = 0. Difference 3 − 0 = 3. (6) Least squares: on each side the best single number is the average, so the line joins the two averages. α = 0, β = 3 − 0 = 3. A dummy's coefficient is a difference of two averages. (7) Pause and predict: the real study has 1,305 days and 10 announcements. What happens if we throw the quiet days away? (8) Then every day has A = 1, and any line through that point fits: we would not know what is normal. The uncertainty: standard error = noise of one day × √(1/10 + 1/1295) = √(0.1 + 0.0008) = 0.317. Almost all of it comes from the ten announcements. (9) The real numbers, basis points per announcement. On the day: 2.2 (next 5 years) and 1.7 (next 10 years), no stars, so zero is not ruled out. In the five-day window (the day of the announcement and the four after it): 3.0 with one star (significant at 10%) and 2.6 with two stars (5%). (10) Three basis points turn 2.00% into 2.03%. That is tiny. A star says that it is probably not luck, not that it is large. (11) Only surprises count, and a programme is most likely to be news when it is announced for the first time. Four announcements were the first of a new purchase programme: +5.0 on the day, two stars. The other six were follow-ups or other measures, such as long loans to banks: +0.2. Before rounding to one decimal: (4 × 5.05 + 6 × 0.22)/10 = 2.15, about the 2.2 of the single dummy, which mixed two very different groups. (12) Did the bank scare people about inflation? Hardly: a few hundredths of a point, and mostly when a purchase programme was announced for the first time. Now you can read a table with a dummy: what does the 0 stand for, how many 1s are there, and were they news? Next: a promise of low rates, and share prices.
+</video>
+
+In the clip the standard error is the noise of one day times √(1/10 + 1/1295) = 0.317. Imagine a study with **40** announcements, and still so many quiet days that 1/n₀ is practically 0.
+
+[What is the square root now? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("g3-watch", 0.16, 0.0051, {
+  hints: [[(x) => Math.abs(x - 0.025) < 0.002, "That is 1/40. Take the square root."],
+          [(x) => Math.abs(x - 0.08) < 0.004, "Four times as many announcements halve the standard error. They do not divide it by four."],
+          [(x) => Math.abs(x - 0.32) < 0.006, "That is for 10 announcements. Put 1/40 in place of 1/10."]],
+  hint: "√(1/40) = √0.025.",
+  explain: "√0.025 = <b>0.16</b>.",
+  ok: "Half of 0.317: four times as many events, half the uncertainty."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: lesson 3
+
+```{ojs}
+recap(["An inflation swap is a bet on inflation. Its fixed rate shows, roughly, what the market expects, with a new value every day.",
+  "Slide 41: Δπᵉ = α + βA + γZ + ε. An announcement has no size, so A is a dummy: 1 on those days, 0 on the others.",
+  "A dummy's coefficient is the average of the announcement days minus the average of the quiet days.",
+  "Keep the quiet days: they show what is normal, how noisy a day is, and how other news works.",
+  "Precision comes from the number of events: se = s√(1/n₁ + 1/n₀).",
+  "Slide 42: about +3 basis points in five days. Significant, but tiny: trust in the ECB was not harmed.",
+  "Only news counts: the first announcements of a programme moved expected inflation by about 5 basis points on the day, for the others no effect can be seen.",
+  "Forward guidance: low rates for longer → lower long rates → higher share prices, if it is news, if people believe it, and if they do not read it as bad news.",
+  "Next: the note, sections 4 and 5, with the full derivations and an exam-style exercise."])
+```
+::::
+
+:::::::::
+
+## References
+
+::: {#refs}
+:::

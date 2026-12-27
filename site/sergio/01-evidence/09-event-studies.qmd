@@ -1,0 +1,1915 @@
+---
+title: "1.9 Announcements and event studies"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 1.9 →](lecture/09-event-studies.qmd) · [Lab 1.9 →](lab/09-event-studies.qmd)
+:::
+
+::: {.hook}
+A central bank raises its rate by a quarter of a point. Bond yields **do not move at all**. At a later meeting it does **nothing**, and bond yields jump the same day.
+**Has the market lost its mind?**
+:::
+
+This page follows the slides on announcements [@lagoa2025, slides 38–42] and fills them in from @walsh2017 [ch. 1, §1.3.6, p. 28, and ch. 10, §10.3.1, p. 463] and @moessner2015, with the basics from @mankiw2013 [ch. 3, 4, 16 and 17] and @verbeek2017 [ch. 2 and 4].
+
+**What you'll learn in this part:** why markets react to news and not to actions; what a long interest rate has to do with future decisions of the bank; how to split a rate change into an expected part and a surprise with the help of futures; why the wrong
+regression makes monetary policy look powerless; how a few words can move bonds when the rate stays put; how this measure of a policy shock compares with the VAR's; how an event study isolates one announcement, why its window is short, and when that goes wrong; and how to read a real event study with a dummy variable, the ECB's bond purchases and expected inflation.
+
+::::: {.step}
+## 1. Predict first
+
+Two meetings of the same (invented) central bank. A **basis point** is one hundredth of a percentage point (topic 1.7, [section 5.5](07-var-evidence.qmd#which-instrument)), so 25 basis points are 0.25 points. A **bond yield** is the interest rate you earn if you buy the bond today and keep it to the end.
+
+| meeting | change in the bank's rate | change in bond yields |
+|---|---|---|
+| A | +25 | 0 |
+| B | 0 | +8 |
+
+[Basis points. Illustrative numbers.]{.small}
+
+::: {.mcq answer="3" data-kind="Predict"}
+What could explain both rows?
+
+- Bond yields have nothing to do with the bank's rate
+- Bond markets react with a delay, so row B is the late effect of row A
+- Markets expected the rise at meeting A, and expected a *cut* at meeting B
+
+::: {.explain}
+If everybody knew that the rise was coming, yields had already moved **before** meeting A. On the day there was no news. At meeting B the bank did nothing, but people had counted on a cut. "No cut" was news. The next section turns this idea into a measurement.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. Only the surprise moves markets {#surprise}
+
+### 2.1 What is already in the price {#in-the-price}
+
+In the United States the bank's rate is the **federal funds rate**. It is set at the meetings of the Federal Open Market Committee, the **FOMC**. After each meeting there is an announcement. Slide 38 says what is in it [@lagoa2025, slide 38]:
+
+1. the change in the rate **now**;
+2. guidance about **future** changes.
+
+To see what an announcement can do to a price, start with the simplest asset there is, a share in one company.
+
+::: {.callout-note}
+## Basics: prices react to news, not to events
+
+A company may win a big contract. The decision comes on Friday. With the contract a share is worth 110, without it 100. What will people pay on Thursday?
+
+| Thursday: chance of winning | price on Thursday | it wins: Friday's change |
+|---|---|---|
+| 0% | 100 | +10 |
+| 50% | 105 | +5 |
+| 100% | 110 | **0** |
+
+[Price on Thursday = expected value (topic 1.4, [section 2.1](04-lucas.qmd#expectations)), for example $0.5 \times 110 + 0.5 \times 100 = 105$. Illustrative; we ignore interest and any reward for risk.]{.small}
+
+Look down the last column. The event is the same in all three rows: the company wins. The price change depends on **how surprised people are**.
+
+This is the idea behind the **efficient markets hypothesis**: the price already "reflects all available information", so it changes "when information changes" [@mankiw2013, ch. 17, p. 508]. Not all economists believe that markets are so rational [@mankiw2013, ch. 17, p. 508].
+But for a scheduled announcement that thousands of professionals wait for, it is a good place to start.
+:::
+
+Now replace "wins the contract" by "raises the rate". If a rise is certain, bond prices have adjusted days or weeks earlier. On the day of the meeting nothing happens.
+
+::: {.callout-warning}
+## Common mistake: "an expected change has no effect"
+
+It has no effect **on the day of the announcement**. It had its effect earlier, on the day people began to expect it. If you only look at the meeting day, you miss it. We come back to this weakness in [section 3.7](#too-short).
+:::
+
+::: {.numq answer="8" tol="0.05"}
+With the contract the share is worth 110, without it 100. On Thursday the chance of winning is thought to be 20%. On Friday the company wins. By how much does the price change?
+
+::: {.explain}
+Thursday's price is $0.2 \times 110 + 0.8 \times 100 = 102$. On Friday it goes to 110, a change of **8**. The less likely the event, the bigger the jump.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 Why bonds care about the bank's rate {#long-rate}
+
+The bank sets a rate for very short loans. Why should a ten-year bond care?
+
+::: {.callout-note}
+## Basics: short rates and long rates
+
+A loan has a **term**, the time until it is paid back. "Some loans in the economy are for short periods of time, even as short as overnight. Other loans are for thirty years or even longer" [@mankiw2013, ch. 3, p. 67].
+
+- **Short rate:** the interest rate on a loan for a short time. The central bank sets the shortest one, for a loan overnight. To keep the numbers simple, our short rate runs for one year, and we let the bank set it.
+- **Long rate:** the yearly interest rate on a loan for many years, for example the yield of a ten-year government bond.
+
+In the United States, bonds of the government are called **Treasury** bonds, and their yields are Treasury yields.
+:::
+
+Suppose you want to save for two years. There are two ways:
+
+- **Roll over.** Lend for one year at today's short rate, 2%. Then lend again at next year's rate. You expect it to be 3%.
+- **Lock in.** Buy a two-year bond that pays a fixed yearly rate, $i_2$.
+
+If the bond paid only 2%, nobody would buy it: rolling over is better. Its price would fall, and so its yield would rise (topic 1.7, [bond prices](07-var-evidence.qmd#bond-prices)). If it paid 3%, everybody would want it: its price would rise and its yield would fall. The two ways are equally good when
+
+$$
+\begin{aligned}
+(1 + i_2)^2 &= (1 + 0.02)(1 + 0.03)\\
+i_2 &\approx \frac{2 + 3}{2} = 2.5\%
+\end{aligned}
+$$
+
+The step from the first line to the second uses logs (topic 1.1, [section 3](01-money-inflation.qmd#logs)): $2\ln(1 + i_2) = \ln 1.02 + \ln 1.03$, and $\ln(1 + x) \approx x$ for small $x$. The exact answer is 2.499%.
+:::::
+
+::::: {.step}
+### A long rate is an average {#long-average}
+
+Two years gave the average of two short rates. For a bond of $n$ years the same argument gives an average of $n$ short rates [@walsh2017, ch. 10, p. 463]:
+
+$$
+\begin{aligned}
+i_{n,t} \approx \tfrac{1}{n}\big(&i_t + E_t i_{t+1} + \dots\\
+&+ E_t i_{t+n-1}\big)
+\end{aligned}
+$$ {#eq-long-rate}
+
+| symbol | meaning |
+|---|---|
+| $i_{n,t}$ | yield today, in year $t$, of a bond that runs $n$ years |
+| $i_t$ | today's short rate, set by the bank |
+| $E_t i_{t+1}$ | the short rate people now expect for next year |
+
+[Walsh writes the actual future rates $i_{t+1}, \dots$, for a world without uncertainty; we put the expected ones in their place.]{.small}
+
+This is the **expectations theory** of long rates. Walsh puts the message in one sentence: "expectations about future policy play an important role" in determining the shape of the term structure, that is, in how rates differ by term [@walsh2017, ch. 10, p. 463]. In reality a long bond usually pays a
+little extra for the risk of waiting so long. We leave that out.
+
+| short rate now | expected, year 2 | expected, year 3 | 3-year yield |
+|---|---|---|---|
+| 2 | 2 | 2 | 2 |
+| 2 | 2.5 | 3 | **2.5** |
+
+[In %. Last column: the average of the three rates, $(2 + 2.5 + 3)/3 = 7.5/3 = 2.5$. Illustrative.]{.small}
+
+**Look at the first column.** The bank's rate today is 2% in both rows. Only what people expect is different, and that is enough to move the long rate by half a point.
+
+::: {.numq answer="3" tol="0.005"}
+Today's short rate is 4%. People expect 3% next year and 2% in the year after. What is the yield of a three-year bond, in %?
+
+::: {.explain}
+$(4 + 3 + 2)/3 = 9/3 =$ **3**. The long rate is below the short rate when people expect cuts.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 How to see an expectation: futures {#futures}
+
+"Surprise" means actual minus expected. The actual change is in the newspaper. But how do we know what people expected? @kuttner2001 found a neat answer: look at the price of a bet.
+
+::: {.callout-note}
+## Basics: a futures contract on the bank's rate
+
+A **futures contract** is a deal made today about something that is settled later, at a price fixed today. For **federal funds futures** that "something" is the bank's rate. Think of it as a bet:
+
+- The market says 4.15% for the time after the meeting.
+- You think the rate will be higher? Then you take one side. If the rate turns out above 4.15%, you win the difference. If it is below, you lose it.
+- If many people thought 4.15% was too low, they would all take that side, and the number would go up until the two sides are balanced.
+
+So the number in the contract, $F$, is roughly **the market's forecast of the rate**. (Roughly, because some people pay a little extra to be insured.)
+:::
+
+[We simplify. A real federal funds futures contract is settled on the *average* rate of a whole month. A meeting in the middle of the month changes only the days that are left, so @kuttner2001 scales the change in the futures rate up. The idea is the same.]{.small}
+
+One meeting, step by step. The day before, the rate is 4.00% and the futures contract says 4.15%. Then the bank announces 4.25%.
+
+| | from → to | basis points |
+|---|---|---|
+| actual change | 4.00 → 4.25 | **25** |
+| expected part | 4.00 → 4.15 | **15** |
+| surprise | 4.15 → 4.25 | **10** |
+
+[Illustrative numbers.]{.small}
+:::::
+
+::::: {.step}
+### The split for any meeting {#split}
+
+The example was: actual 25 = expected 15 + surprise 10. In general, for meeting $t$:
+
+$$
+\begin{aligned}
+\underbrace{i_t - i_{t-1}}_{\text{actual}} = {}&\underbrace{F_{t-1,t} - i_{t-1}}_{\text{expected}}\\
+&+ \underbrace{i_t - F_{t-1,t}}_{\text{surprise}}
+\end{aligned}
+$$ {#eq-split}
+
+| symbol | meaning |
+|---|---|
+| $i_{t-1}$, $i_t$ | the bank's rate before and after the meeting |
+| $F_{t-1,t}$ | the rate for after the meeting, as the futures contract says the day before |
+
+The equation is true whatever happens: $F_{t-1,t}$ is added once and taken away once.
+
+**Why 4.15 and not 4.25?** The bank moves in steps of 25. If people think that a rise of 25 has a chance of 60% and "no change" a chance of 40%, the expected change is $0.6 \times 25 + 0.4 \times 0 = 15$. So a futures price in between tells you that the market is not sure.
+
+::: {.callout-note}
+## Notation: the sign on slide 38
+
+Slide 38 writes the unexpected change as $F_{t-1,t} - i_t$, forecast minus actual [@lagoa2025, slide 38]. In our example that is $4.15 - 4.25 = -0.10$. It is the same surprise with the opposite sign: **negative** when the rate is higher than people thought. On this page a surprise is always
+**actual minus expected**, as in topic 1.4, so that a positive number means "higher than expected".
+:::
+
+::: {.numq answer="15" tol="0.05"}
+The rate is 4.00% and the futures contract says 3.85%: markets lean towards a cut. The bank leaves its rate at 4.00%. How large is the surprise, in basis points? (With our sign: actual minus expected.)
+
+::: {.explain}
+$4.00 - 3.85 = 0.15$, which is **15** basis points. The actual change is 0 and the expected change is −15, so the surprise is $0 - (-15) = 15$. For the market, "nothing" was a rise.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 Five meetings {#five-meetings}
+
+Now collect several meetings. Meetings 1 and 5 are A and B from the opening puzzle.
+
+::: {.tight}
+| no. | actual | expected | surprise | yield |
+|---|---|---|---|---|
+| 1 | 25 | 25 | 0 | 0 |
+| 2 | 25 | 0 | 25 | 12 |
+| 3 | 0 | 0 | 0 | −2 |
+| 4 | −25 | −25 | 0 | 2 |
+| 5 | 0 | −25 | 25 | 8 |
+:::
+
+[No.: meeting. Changes in basis points; surprise = actual − expected. Yield: change of the bond yield on the day of the meeting. Illustrative.]{.small}
+
+Compare meetings 1 and 2. The bank does the same thing, +25. Yields move by 0 and by 12. The bank's *action* cannot explain that. The *surprise* can: 0 and 25.
+
+**First try: yields on the actual change.** This is what you would do without the futures data. The slope is the sum of products of deviations over the sum of squares (topic 1.1, [section 9](01-money-inflation.qmd#slope)). The averages are 5 (actual) and 4 (yield).
+
+::: {.tight}
+| no. | actual − 5 | yield − 4 | product | square |
+|---|---|---|---|---|
+| 1 | 20 | −4 | −80 | 400 |
+| 2 | 20 | 8 | 160 | 400 |
+| 3 | −5 | −6 | 30 | 25 |
+| 4 | −30 | −2 | 60 | 900 |
+| 5 | −5 | 4 | −20 | 25 |
+| sum | | | **150** | **1750** |
+:::
+
+[No.: meeting. Square: of the first column of deviations.]{.small}
+
+$$
+\text{slope on actual} = \frac{150}{1750} = 0.09
+$$
+
+A rise of 25 basis points seems to move bond yields by only about 2. Conclusion: "monetary policy hardly matters for bonds." That conclusion is wrong.
+:::::
+
+::::: {.step}
+### The right regressor {#right-regressor}
+
+**Second try: yields on the surprise.** The average surprise is 10, and the average yield change is again 4.
+
+::: {.tight}
+| no. | surprise − 10 | yield − 4 | product | square |
+|---|---|---|---|---|
+| 1 | −10 | −4 | 40 | 100 |
+| 2 | 15 | 8 | 120 | 225 |
+| 3 | −10 | −6 | 60 | 100 |
+| 4 | −10 | −2 | 20 | 100 |
+| 5 | 15 | 4 | 60 | 225 |
+| sum | | | **300** | **750** |
+:::
+
+$$
+\text{slope on surprise} = \frac{300}{750} = 0.4
+$$
+
+The constant is $4 - 0.4 \times 10 = 0$. So a surprise rise of 25 moves bond yields by $0.4 \times 25 = 10$. Same meetings, same yields, and an effect more than four times as large.
+
+**Third try: give the regression both parts** and let it choose. Write $\Delta y$ for the change in the yield:
+
+$$
+\begin{aligned}
+\Delta y = c &+ \beta_e \times \text{expected}\\
+&+ \beta_u \times \text{surprise}\\
+&+ \text{rest}
+\end{aligned}
+$$ {#eq-kuttner}
+
+The answer is $c = 0$, $\beta_e = 0$, $\beta_u = 0.4$. You can check it without a computer. Take 0.4 × surprise as the forecast and look at what is left over:
+
+| meeting | 0.4 × surprise | yield | left over |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+| 2 | 10 | 12 | 2 |
+| 3 | 0 | −2 | −2 |
+| 4 | 0 | 2 | 2 |
+| 5 | 10 | 8 | −2 |
+
+The leftovers are the "rest" in @eq-kuttner: other news of that day. Least squares is finished when the leftovers have nothing to do with the regressors any more: they add up to 0, and so do their products with each regressor (the normal equations of topic 1.3, [section 4](03-granger.qmd#two-regressors)).
+
+- Sum: $0 + 2 - 2 + 2 - 2 = 0$.
+- With the surprise (25 in meetings 2 and 5): $2 \times 25 - 2 \times 25 = 0$.
+- With the expected part (25 in meeting 1, −25 in meetings 4 and 5): $0 \times 25 + 2 \times (-25) - 2 \times (-25) = 0$.
+
+So the expected part gets a coefficient of **zero**. That is also the pattern in the real data. Kuttner used futures to separate the two parts and "found significant effects on Treasury yields of the latter but not the former" [@walsh2017, ch. 1, p. 28]. The latter is the unanticipated part, the former the
+anticipated one.
+
+::: {.mcq answer="2"}
+A newspaper writes: "The bank raised its rate by 25 points, but bond yields did not move. Monetary policy has lost its power over bonds." What is the best reply?
+
+- True, because long bonds depend only on inflation
+- Look at the futures: if the rise was fully expected, a zero reaction on the day is what a powerful policy looks like, too
+- True, but only until the next meeting
+
+::: {.explain}
+Meeting 1 of the table: actual 25, surprise 0, reaction 0. It sits exactly on the line with slope 0.4. **No news, no reaction**, however strong the effect of news is.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 Why the wrong regression finds so little {#why-small}
+
+The regression on the actual change found 0.09 instead of 0.4. Is there a rule behind it? Yes. Suppose that yields follow the surprise only, plus other news $\varepsilon$ that has nothing to do with the bank:
+
+$$
+\Delta y = \beta\,u + \varepsilon, \qquad \text{actual} = e + u
+$$
+
+Here $u$ is the surprise and $e$ the expected part (in this section, $e$ is *not* a structural shock). The slope on the actual change is its covariance with $\Delta y$ over its variance. Take the top first:
+
+$$
+\begin{aligned}
+\text{cov}(e + u,\ &\beta u + \varepsilon)\\
+&= \beta\,\text{cov}(e, u) + \beta\,V_u\\
+&= \beta\,V_u
+\end{aligned}
+$$
+
+$\varepsilon$ drops out because it is unrelated to $e$ and $u$. In the second line $\text{cov}(e, u) = 0$: if people use all available information, what they expected must not help to foretell the surprise. (Otherwise they could have expected better.) For the same reason the variance at the bottom is $V_e + V_u$. Together, for the slope on the actual change:
+
+$$
+\text{slope} = \beta \times \frac{V_u}{V_e + V_u}
+$$ {#eq-attenuation}
+
+In words: **the true effect, times the share of the variation (variance) in the bank's moves that came as a surprise.** The expected part is dead weight. It makes the regressor move, and yields do not follow. You met this shrinking in topic 1.7: a badly measured regressor pulls its coefficient towards zero ([section 4.6](07-var-evidence.qmd#noisy-index)).
+
+@fig-meetings shows 60 simulated meetings. The slider sets how much of the *variation* in the bank's moves is known in advance, $V_e/(V_e + V_u)$ in percent.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {meetingSim, pathYields} from "../../js/helpers.js"
+viewof msK = Inputs.range([0, 90], {value: 60, step: 10, label: "Known in advance, %"})
+msS = meetingSim(msK / 100)
+msF = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Slope on the actual change **${msF(msS.onActual)}**, slope on the surprise **${msF(msS.onSurprise)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-meetings
+//| fig-cap: "The same 60 simulated meetings twice. Top: yield change against the actual change in the bank's rate. Bottom: against the surprise only. True effect 0.4. Basis points, simulated data."
+{
+  const R = msS.rows.flatMap(r => [{p: "actual change", x: r.actual, y: r.y}, {p: "surprise", x: r.surprise, y: r.y}]),
+    L = [["actual change", msS.onActual], ["surprise", msS.onSurprise]].flatMap(([p, b]) => { const m = Math.max(...R.filter(d => d.p === p).map(d => Math.abs(d.x))); return [-m, m].map(x => ({p, x, y: b * x})); });
+  return Plot.plot({
+    width: Math.max(300, Math.min(560, width)), height: 420, grid: true, marginRight: 20, style: {background: "transparent", color: "var(--bs-body-color)"},
+    x: {label: "basis points →", domain: [-65, 65]}, y: {label: "↑ yield change", domain: [-28, 28]}, fy: {label: null, axis: null},
+    marks: [
+      Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.4}), Plot.ruleX([0], {stroke: "currentColor", strokeOpacity: 0.4}),
+      Plot.dot(R, {x: "x", y: "y", fy: "p", r: 3.5, fill: d => d.p === "surprise" ? "#4c6ef5" : "#e8590c", fillOpacity: 0.75}),
+      Plot.line(L, {x: "x", y: "y", fy: "p", z: "p", stroke: "currentColor", strokeWidth: 2.5}),
+      Plot.text(["actual change", "surprise"].map(p => ({p})), {fy: "p", text: "p", frameAnchor: "top-left", dx: 6, dy: 6, fontSize: 14, fontWeight: 700, fill: d => d.p === "surprise" ? "#4c6ef5" : "#e8590c"})
+    ]
+  });
+}
+```
+:::
+
+- At **0%** every move is a surprise. The two panels are the same.
+- The more is known, the flatter the upper line. The lower one keeps its slope of 0.4, although its dots move closer together.
+
+[Our five meetings have $V_u = 150$ and $V_e = 350$, so @eq-attenuation says $0.4 \times 150/500 = 0.12$. The table gave 0.09: with so few meetings the two parts happen to be correlated ($\text{cov}(e, u) = -75$, not 0). In the simulation we made them uncorrelated.]{.small}
+
+::: {.numq answer="0.1" tol="0.004"}
+The true effect of a surprise is $\beta = 0.5$. Markets are good at guessing the bank: $V_e = 400$ and $V_u = 100$. What slope will a regression on the *actual* change find?
+
+::: {.explain}
+$0.5 \times 100/(400 + 100) = 0.5 \times 0.2 =$ **0.1**. The better the market knows the bank, the weaker monetary policy looks in this regression.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 Nothing happened, and bonds jumped: news about the path {#path}
+
+Slide 38 lists two things in the announcement: the change now, and guidance about the future. So far we used only the first. But @eq-long-rate says that a long yield is an average over *many* years. News about any of them moves it.
+
+**A meeting with no change at all.** The rate is 2%, everybody expected 2%, and the bank announces 2%. The surprise about today is 0. But the statement sounds stricter than before:
+
+| | now | year 2 | year 3 | 3-year yield |
+|---|---|---|---|---|
+| before the statement | 2 | 2 | 2 | 2 |
+| after the statement | 2 | 2.5 | 3 | 2.5 |
+| change | **0** | +0.5 | +1 | **+0.5** |
+
+[Expected short rates in %, and their average. Illustrative.]{.small}
+
+This is not a textbook trick. In January 2004 the Fed left its rate alone, as Walsh reports, and yet long-term interest rates "jumped", because "the Fed changed its language about future conditions, which led market participants to anticipate a future rise in the policy rate" [@walsh2017, ch. 1, p. 28].
+
+@gurkaynak2005 studied the Fed's announcements over 15 years. One surprise was not enough to describe how asset prices reacted. They needed **two** [@lagoa2025, slide 38; @walsh2017, ch. 1, p. 28]:
+
+1. the surprise in the **current** rate;
+2. the surprise in the **expected future path** of the rate.
+:::::
+
+::::: {.step}
+### One formula for both surprises {#both-surprises}
+
+A long yield is the average of today's short rate and the expected later ones (@eq-long-rate). So take changes on both sides. Let today's rate be $s$ higher than expected, and let the rates expected for each later year change by $p$. Over $n$ years there is one "now" and $n - 1$ "later":
+
+$$
+\Delta i_n = \frac{s + (n - 1)\,p}{n}
+$$ {#eq-path}
+
+Try the two sliders of @fig-path. Can you make long yields move more than short ones? Can you make them *fall* while the bank raises its rate?
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof ptS = Inputs.range([-50, 50], {value: 0, step: 5, label: "Surprise now, s"})
+viewof ptP = Inputs.range([-50, 50], {value: 25, step: 5, label: "Change in later years, p"})
+ptR = pathYields(ptS, ptP)
+ptF = v => (Math.abs(v) < 5e-2 ? 0 : v).toFixed(1).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`One-year yield: **${ptF(ptR[0].dy)}**. Five-year yield: **${ptF(ptR[4].dy)}** basis points.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-path
+//| fig-cap: "Change of the yield of bonds that run 1 to 5 years, when today's rate surprises by s and the rates expected for later years change by p. Basis points, illustrative."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 280, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "years the bond runs →", domain: [1, 2, 3, 4, 5], padding: 0.35}, y: {label: "↑ yield change, basis points", domain: [-58, 58], grid: true},
+  marks: [
+    Plot.barY(ptR, {x: "n", y: "dy", fill: "#4c6ef5"}),
+    Plot.text(ptR.filter(d => d.dy >= 0), {x: "n", y: "dy", text: d => ptF(d.dy), dy: -9, fontSize: 13, fontWeight: 700, fill: "currentColor"}),
+    Plot.text(ptR.filter(d => d.dy < 0), {x: "n", y: "dy", text: d => ptF(d.dy), dy: 10, fontSize: 13, fontWeight: 700, fill: "currentColor"}),
+    Plot.ruleY([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+**Where the 0.4 may come from.** @eq-long-rate also explains why a surprise of 25 does not move long yields by 25. Suppose it is a five-year bond, and people think that the surprise will last for 2 of the 5 years. Then the average rises by $(25 + 25 + 0 + 0 + 0)/5 = 10$, and $10/25 = 0.4$. The slope in the last sections is large when people expect a surprise to
+**last**, and small when they think it will soon be undone.
+
+::: {.numq answer="15" tol="0.05"}
+The bank does exactly what everybody expected ($s = 0$). But its statement makes people expect a rate 20 basis points higher in each later year ($p = 20$). By how many basis points does the yield of a **four-year** bond rise?
+
+::: {.explain}
+$(0 + 3 \times 20)/4 = 60/4 =$ **15**. One year of four is unchanged, three are 20 higher.
+:::
+:::
+
+::: {.mcq answer="1"}
+The bank raises its rate by 25, as expected. Its statement adds: "We think that no further rises will be needed." Until then people had expected several more. What do long yields do on the day?
+
+- They fall
+- They do not move: there was no surprise
+- They rise by a part of the 25
+
+::: {.explain}
+The surprise about **today** is 0, but the **path** is lower than people thought: $s = 0$, $p < 0$. So long yields **fall**, on a day when the bank *raised* its rate.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 Two ways to measure a policy shock {#vs-var}
+
+Slide 38 calls futures "a different way from VAR of measuring policy shocks" and adds: "the VAR policy shocks are unexpected" [@lagoa2025, slide 38]. So the two have the same goal, the unexpected part of policy. They differ in **whose expectation** they subtract.
+
+| | VAR (topics 1.5–1.7) | futures |
+|---|---|---|
+| expected by | an estimated equation | people who bet money |
+| information used | the few variables in the VAR | everything the market knows |
+| assumptions | an ordering or another restriction (1.6) | prices show what people expect |
+| data | months or quarters | the day of the meeting |
+| tells us about | output, prices, over years | asset prices, on the day |
+
+Two consequences:
+
+- **Remember the price puzzle** (topic 1.7, [section 4](07-var-evidence.qmd#price-puzzle)): the bank saw news about future inflation that the VAR did not contain, and the VAR took the bank's answer for a shock. Traders read that news too. If they expected the rise, the futures method counts no surprise.
+- **It answers a smaller question.** We learn what a surprise does to bonds that day, not what it does to output two years later. For that, slide 31's hump-shaped responses are still needed.
+
+::: {.mcq answer="3"}
+Commodity prices jump. Everybody understands that the bank will react, and at the next meeting it raises the rate by exactly as much as futures said. The VAR in use has no commodity prices. What do the two methods report?
+
+- Both report a policy shock
+- Both report no policy shock
+- The VAR reports a shock, the futures method does not
+
+::: {.explain}
+The VAR's equation did not see the commodity prices, so it is "surprised" by the rise. The market was not: $i_t = F_{t-1,t}$, surprise **0**.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 2 in brief {#surprise-brief}
+
+@fig-t19-surprise tells the story of sections 2.1–2.6 with the same numbers. (Only in this note and the lab: why the wrong regression finds so little, [2.5](#why-small), and the comparison with the VAR, [2.7](#vs-var).)
+
+::: {#fig-t19-surprise}
+<video controls playsinline preload="metadata" poster="../../media/t19-surprise-poster.jpg" src="../../media/t19-surprise.mp4">
+Your browser cannot play this video. Narrated clip (4:10). Illustrative numbers, except January 2004 and the two studies. Transcript, step by step: (1) Puzzle: at meeting A the bank raises its rate by 25 basis points (a quarter of a point) and bond yields do not move. At meeting B it does nothing and bond yields jump by 8. How can nothing be news? (2) A simpler price: a share is worth 110 if the firm wins a contract on Friday, 100 if not. With a chance of 50% people pay 0.5 × 110 + 0.5 × 100 = 105 on Thursday, and winning brings +5. If everybody is sure, they already pay 110, and winning brings 0. A price moves only on news. (3) Futures are bets on the bank's rate. The rate is 4.00%, futures say 4.15%, the bank announces 4.25%. Actual change 25, expected 15, surprise 10. (4) Five meetings (actual, expected, surprise, yield): (25, 25, 0, 0), (25, 0, 25, 12), (0, 0, 0, −2), (−25, −25, 0, 2), (0, −25, 25, 8). The first is meeting A, the last is meeting B: 0 − (−25) = +25. (5) First try, yields on the actual change: slope = sum of products over sum of squares (deviations from the averages) = (−80 + 160 + 30 + 60 − 20)/(400 + 400 + 25 + 900 + 25) = 150/1750 = 0.09. A rise of 25 seems to move yields by only about 2. (6) Pause and predict: replace the actual change by the surprise. Does the line get flatter, steeper, or stay the same? (7) Meetings 1 and 4 slide to zero, meeting 5 moves to the right. Slope = (40 + 120 + 60 + 20 + 60)/(100 + 225 + 100 + 100 + 225) = 300/750 = 0.4: a surprise of 25 moves yields by 10. (8) Both in one regression: 0 for the expected part, 0.4 for the surprise. Kuttner (2001), with real futures: only the surprise had a significant effect on the yields of government bonds. (9) Why a long bond cares: its yield is an average. Short rate 2% now, 2% expected next year and the year after: a three-year bond pays (2 + 2 + 2)/3 = 2%. (10) The bank keeps 2%, as expected, but its statement hints at rises. People expect 2.5% and 3%. The average goes to (2 + 2.5 + 3)/3 = 2.5%: the long rate rises by half a point. (11) January 2004: the Fed left its rate alone but changed its words, and long rates jumped. A study of 15 years of announcements (Gürkaynak, Sack and Swanson 2005) found two kinds of surprise: the rate today and the path ahead. (12) Nothing is news when people expected something. Now you can split any decision: actual = expected + surprise. Next: was it really the announcement that moved the price?
+</video>
+
+Why nothing can be news (4:10, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+**Section 2 in brief**
+
+- A price already contains what people expect. On the day of an announcement it moves only with the **surprise**.
+- A **long rate** is roughly the average of the short rates expected over its life. So it depends on what the bank does now *and* on what people think it will do later.
+- **Kuttner (2001):** futures show the market's forecast $F$. Surprise $= i_t - F_{t-1,t}$ (slide 38 has the opposite sign). Only the surprise moves Treasury yields.
+- Regress yields on the *actual* change and policy looks weak: in our five meetings 0.09 instead of 0.4. In general, when the expected part and the surprise are uncorrelated, the slope is $\beta V_u/(V_e + V_u)$, the true effect times the surprise share of the variance.
+- **Gürkaynak, Sack and Swanson (2005):** two surprises, one in the current rate and one in its expected path. In January 2004 words alone moved long rates.
+- Futures and VARs both look for the unexpected part of policy. The first subtracts the market's forecast, the second the forecast of an equation.
+:::
+
+*Next: [section 3](#event-study), the event study (slides 39–40): how to be sure that it was the announcement that moved the price.*
+:::::
+
+::::: {.step}
+## 3. The event study {#event-study}
+
+A new story. In one month a central bank raises its rate, and nobody saw it coming. At the end of the month share prices are **exactly where they were** at the beginning.
+
+::: {.mcq answer="4" data-kind="Predict"}
+A journalist concludes: "Surprise rises do not hurt share prices." What do you say?
+
+- Right: the month is the proof
+- Right, but only for small rises
+- Wrong: share prices always react with a delay of more than a month
+- We cannot tell: a lot can happen to share prices in a month
+
+::: {.explain}
+A month is full of other news. Maybe good news about sales lifted share prices by just as much as the rise pushed them down. Maybe the bank even raised its rate *because* share prices were booming. This section shows how to look at the announcement alone.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.1 An event and a window {#event-window}
+
+An **event study** asks how financial markets react to an event [@lagoa2025, slide 39]. The recipe has three lines:
+
+1. Write down the price just **before** the event.
+2. Write down the price just **after** it.
+3. The difference is the reaction.
+
+The time between the two prices is called the **window**. For central bank announcements, Walsh describes the same idea: data "from immediately before a policy announcement and immediately after the announcement can provide evidence on the impact of policy actions on financial markets"
+[@walsh2017, ch. 1, p. 28].
+
+| | share index | 
+|---|---|
+| evening before the meeting | 500 |
+| evening of the meeting | 490 |
+| change, in % | **−2** |
+
+[Change in %: $100 \times (490 - 500)/500 = -2$. This window is one day long. Illustrative.]{.small}
+
+::: {.callout-note}
+## Basics: why a higher rate pushes share prices down
+
+A **share** is a piece of a company. Its owner gets a part of the company's future profits [@mankiw2013, ch. 17, p. 505]. So what is a *future* euro worth today? Its **present value**: the amount you would need today to end up with that euro later, given the interest rate [@mankiw2013, ch. 16, p. 472].
+
+At 5%, €100 become €105 in a year. Turn it round: €105 in one year are worth $105/1.05 =$ €100 today. Now let the interest rate rise to 6%:
+
+| payment | today, at 5% | today, at 6% | change |
+|---|---|---|---|
+| €105 in 1 year | 100.0 | 99.1 | −0.9% |
+| €105 in 10 years | 64.5 | 58.6 | −9.0% |
+
+[Payment divided by $1.05$ or $1.06$; for ten years by $1.05^{10} = 1.629$ or $1.06^{10} = 1.791$. Illustrative, with a rate that stays higher for all the years.]{.small}
+
+A higher rate makes future money worth less today, and most of a company's profits lie in the future. There is a second reason: a higher rate slows down the economy (topic 1.7, [section 2](07-var-evidence.qmd#findings)), so future profits themselves may be smaller. Both push the price **down**.
+:::
+
+::: {.numq answer="-3" tol="0.01"}
+A share index stands at 400 just before an announcement and at 388 just after it. What is the reaction, in %? (With sign.)
+
+::: {.explain}
+$100 \times (388 - 400)/400 = 100 \times (-12)/400 =$ **−3**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 The equation on slide 39 {#event-equation}
+
+One event is one number. With many events we can run a regression. Slide 39 gives the typical equation [@lagoa2025, slide 39]:
+
+$$
+\Delta a_t = \alpha\,\Delta x_t + z_t + \varepsilon_t
+$$ {#eq-event}
+
+| term | meaning | in our example |
+|---|---|---|
+| $\Delta a_t$ | change of the asset price in the window | share index, in % |
+| $\Delta x_t$ | the event: its **unexpected** part | surprise in the bank's rate, in points |
+| $\alpha$ | reaction to a surprise of 1 | we want to know this |
+| $z_t$ | other news that we can measure | a report on jobs, the same day |
+| $\varepsilon_t$ | other news that we cannot measure | everything else |
+
+**Why these signs and shapes?**
+
+- $\alpha$ is **negative** for shares: a higher rate lowers their price. For bond *yields* it was positive (0.4 in [section 2.4](#right-regressor)).
+- $\Delta x_t$ is the surprise, not the rise itself. That is the lesson of section 2: only news can move the price.
+- $z_t$ has no coefficient on the slide. In a regression each variable in it gets its own: $\gamma z_t$. (Slide 41 writes it that way.)
+- $\varepsilon_t$ is there because other things happen, even on the day of a meeting.
+
+Slide 39 adds that the equation can be estimated by OLS (**ordinary least squares**, the method of topic 1.1, [section 9](01-money-inflation.qmd#slope)).
+
+**One day, piece by piece.** Say $\alpha = -5$: a surprise of one whole point lowers share prices by 5%. The bank surprises by $+0.2$ points. On the same day a bad report on jobs comes out. We measure it by $z = -2$ (minus: worse than expected), and one unit of $z$ moves share prices by $\gamma = 0.5$:
+
+$$
+\begin{aligned}
+\alpha\,\Delta x &= -5 \times 0.2 = -1\\
+\gamma\,z &= 0.5 \times (-2) = -1\\
+\Delta a &= -1 - 1 + \varepsilon\\
+&= -2 + \varepsilon
+\end{aligned}
+$$
+
+If shares fell by 2% that day and $\varepsilon = 0$, only **half** of the fall was the bank's.
+
+::: {.numq answer="-1.5" tol="0.005"}
+Use $\alpha = -5$ and $\gamma = 0.5$. The bank surprises by $+0.4$ points, and the report on jobs is good, $z = +1$. Nothing else happens ($\varepsilon = 0$). By how many % do share prices change? (With sign.)
+
+::: {.explain}
+$-5 \times 0.4 + 0.5 \times 1 = -2 + 0.5 =$ **−1.5**.
+:::
+:::
+:::::
+
+::::: {.step}
+### What z is for {#event-controls}
+
+Here are four meetings with the same $\alpha = -5$ and $\gamma = 0.5$. To keep the sums short, $\varepsilon = 0$ in all of them.
+
+::: {.tight}
+| no. | surprise | jobs | shares |
+|---|---|---|---|
+| 1 | 0.2 | −2 | −2 |
+| 2 | 0.2 | 0 | −1 |
+| 3 | −0.2 | 2 | 2 |
+| 4 | −0.2 | 0 | 1 |
+:::
+
+[No.: meeting. Surprise: $\Delta x$, in points. Jobs: $z$, the surprise in the report. Shares: $\Delta a = -5\Delta x + 0.5z$, in %. Meeting 1: $-1 - 1 = -2$. Illustrative.]{.small}
+
+**Leave out the jobs report** and regress shares on the surprise alone. All averages are 0, so the slope is the sum of products over the sum of squares:
+
+$$
+\begin{aligned}
+&\frac{0.2(-2) + 0.2(-1) - 0.2(2) - 0.2(1)}{4 \times 0.04}\\[4pt]
+&= \frac{-0.4 - 0.2 - 0.4 - 0.2}{0.16}\\[4pt]
+&= \frac{-1.2}{0.16} = -7.5
+\end{aligned}
+$$
+
+The truth is $-5$. The bank gets the blame for the bad news about jobs, because in these four meetings bad reports came on days of surprise rises. This is an **omitted variable** (topic 1.3, [section 6.3](03-granger.qmd#adding-rate)).
+
+**Put it in**, and least squares finds $\alpha = -5$ and $\gamma = 0.5$. You can see why: with these two numbers the equation fits all four meetings without any error, and no other pair does.
+
+So $z$ takes care of other news *that we can measure*. For the rest, $\varepsilon$, we need something else.
+:::::
+
+::::: {.step}
+### 3.3 Other news piles up {#news-piles-up}
+
+Slide 39 says: use daily data, so that the window does "not include other events" [@lagoa2025, slide 39]. Why does the length matter so much?
+
+Think of the other news of one day as a coin: shares go up 1% or down 1%, whatever the bank does. Two days are two coins:
+
+| day 1 | day 2 | together | squared |
+|---|---|---|---|
+| +1 | +1 | 2 | 4 |
+| +1 | −1 | 0 | 0 |
+| −1 | +1 | 0 | 0 |
+| −1 | −1 | −2 | 4 |
+| | | average | **2** |
+
+[In %. The four cases are equally likely. Average of the squares: $(4 + 0 + 0 + 4)/4 = 2$.]{.small}
+
+The average square is the **variance** (topic 1.4, [section 3.1](04-lucas.qmd#variance-goal)). One day has a variance of 1. Two days have a variance of 2. In general, if the news of one day tells you nothing about the news of the next, **the variances add up**:
+
+$$
+\begin{aligned}
+V_T &= T \times V_1\\
+\text{sd}_T &= \sqrt{T} \times \text{sd}_1
+\end{aligned}
+$$ {#eq-news-variance}
+
+Here $V_1$ is the variance of one day's news, $V_T$ that of a window of $T$ days, and sd is the standard deviation, the square root of the variance.
+
+The effect of the announcement does **not** pile up. It is the same $-5 \times$ surprise in every window. So the longer the window, the more the bank's voice is drowned out by the crowd.
+
+::: {.numq answer="3" tol="0.01"}
+On a normal day, other news moves share prices with a standard deviation of 1%. What is the standard deviation, in %, over a window of 9 days?
+
+::: {.explain}
+The variance is $9 \times 1 = 9$, so the standard deviation is $\sqrt 9 =$ **3**. Not 9: good and bad days partly cancel.
+:::
+:::
+:::::
+
+::::: {.step}
+### What that does to the estimate {#window-precision}
+
+Take 100 meetings. The surprises $\Delta x$ have an average of 0 and a standard deviation of 0.1 points. Other news has a standard deviation of 1% a day. How precisely can we estimate $\alpha$?
+
+The standard error of a slope is $s/\sqrt{S_{xx}}$ (topic 1.3, [section 5.2](03-granger.qmd#std-error), with a single regressor). Here $s$ is the standard deviation of the other news in the window, $\sqrt T$, and $S_{xx}$ is the sum of the squared surprises:
+
+$$
+\begin{aligned}
+S_{xx} &= 100 \times 0.1^2 = 1\\[4pt]
+\text{se} &= \frac{\sqrt T}{\sqrt 1} = \sqrt T
+\end{aligned}
+$$ {#eq-window-se}
+
+True effect $-5$. What will a typical study say?
+
+| window | se | t | 95% interval |
+|---|---|---|---|
+| 1 day | 1 | −5 | −7.0 to −3.0 |
+| 4 days | 2 | −2.5 | −8.9 to −1.1 |
+| 9 days | 3 | −1.7 | −10.9 to **+0.9** |
+| 25 days | 5 | −1 | −14.8 to **+4.8** |
+
+[$t = -5/\text{se}$; interval: $-5 \pm 1.96\,\text{se}$, as if the estimate hit the truth exactly. 25 trading days are five weeks. Illustrative.]{.small}
+
+With one day the effect is clear. With five weeks zero is well inside the interval, and we would write "no significant effect", although the effect is there and is as large as before. This is a problem of **precision**: a longer window does not push the estimate in one direction, it makes it wander.
+
+@fig-window shows one simulated study. Move the window from 1 to 25 days.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {windowSim, reactionSim} from "../../js/helpers.js"
+viewof wsT = Inputs.range([1, 25], {value: 1, step: 1, label: "Window, days"})
+wsAll = windowSim()
+wsR = wsAll[wsT - 1]
+wsF = (v, d = 1) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Estimate **${wsF(wsR.slope)}**, standard error **${wsF(wsR.se)}**, 95% interval from ${wsF(wsR.lo)} to ${wsF(wsR.hi)}. Zero is **${wsR.lo < 0 && wsR.hi > 0 ? "inside" : "outside"}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-window
+//| fig-cap: "100 simulated meetings: change in share prices over the window against the surprise. Dashed: the true line, slope −5. Solid: the estimate. Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "surprise, points →", domain: [-0.28, 0.28], ticks: 5}, y: {label: "↑ share prices, %", domain: [-13, 13]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.4}), Plot.ruleX([0], {stroke: "currentColor", strokeOpacity: 0.4}),
+    Plot.dot(wsR.rows, {x: "x", y: "a", r: 3, fill: "#4c6ef5", fillOpacity: 0.7}),
+    Plot.line([[-0.28, 1.4], [0.28, -1.4]], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2.5}),
+    Plot.line([-0.28, 0.28].map(x => [x, wsR.icpt + wsR.slope * x]), {stroke: "#e8590c", strokeWidth: 3})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-window-band
+//| fig-cap: "The same study for every window: estimate (line) and 95% interval (shaded). Dashed: the true effect, −5. The dot marks the window you chose. Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 240, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "window, days →", domain: [1, 25], ticks: [1, 5, 10, 15, 20, 25]}, y: {label: "↑ estimated effect", domain: [-12, 12]},
+  marks: [
+    Plot.areaY(wsAll, {x: "T", y1: "lo", y2: "hi", fill: "#e8590c", fillOpacity: 0.18}),
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleY([-5], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(wsAll, {x: "T", y: "slope", stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot([wsR], {x: "T", y: "slope", r: 6, fill: "#e8590c", stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+- In the upper figure the cloud grows taller, not wider: the surprises are the same, the other news grows.
+- In the lower figure the shaded band opens like a trumpet. At first it lies below zero. From day 7 on, zero is inside.
+- The estimate itself drifts. With 25 days it is even slightly positive, just by bad luck.
+
+::: {.numq answer="-2.5" tol="0.01"}
+The true effect is $-5$ and the standard error is $\sqrt T$. What is the t-value for a window of 4 days?
+
+::: {.explain}
+$\text{se} = \sqrt 4 = 2$, so $t = -5/2 =$ **−2.5**. That is still beyond −1.96, so the effect is significant at 5%. With 9 days it is not: $-5/3 = -1.67$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.4 Worse than noise: the bank answers {#bank-answers}
+
+Noise can be beaten with more data. Would thousands of months give the right answer? Not if the bank **reacts to share prices** within the window.
+
+Suppose we take whole months, and measure the change in the bank's rate over the month. Two things now happen at the same time:
+
+$$
+\begin{aligned}
+\text{market:}\quad a &= -5x + u\\
+\text{bank:}\quad x &= e + 0.2a
+\end{aligned}
+$$ {#eq-two-way}
+
+| symbol | meaning |
+|---|---|
+| $a$ | change of share prices in the month, in % (short for $\Delta a$) |
+| $x$ | change of the bank's rate in the month, in points (short for $\Delta x$) |
+| $u$ | other news that moves share prices |
+| $e$ | the part of the bank's move that has nothing to do with shares |
+| $0.2a$ | the bank's answer: if shares fall by 1%, it lowers the rate by 0.2 points |
+
+[Why would a bank answer? Falling share prices make people poorer and can announce a weak economy. The bank wants to support it. $-5$ and 0.2 are illustrative, and 0.2 is large.]{.small}
+
+Each equation contains the other's variable. Put the bank's equation into the market's, one line at a time:
+
+$$
+\begin{aligned}
+a &= -5(e + 0.2a) + u\\
+a &= -5e - a + u\\
+2a &= u - 5e\\
+a &= \frac{u - 5e}{2}
+\end{aligned}
+$$ {#eq-a-month}
+
+And then $x$:
+
+$$
+\begin{aligned}
+x &= e + 0.2 \times \frac{u - 5e}{2}\\[4pt]
+&= \frac{2e + 0.2u - e}{2}\\[4pt]
+&= \frac{e + 0.2u}{2}
+\end{aligned}
+$$ {#eq-x-month}
+
+So both shocks, $e$ and $u$, sit in $a$ **and** in $x$. That will be the problem.
+:::::
+
+::::: {.step}
+### Four months {#four-months}
+
+What does a regression make of this? Take four months, with $e = \pm 0.4$ and $u = \pm 2$ in every combination:
+
+::: {.tight}
+| no. | $e$ | $u$ | $x$ | $a$ |
+|---|---|---|---|---|
+| 1 | 0.4 | 2 | 0.4 | 0 |
+| 2 | 0.4 | −2 | 0 | −2 |
+| 3 | −0.4 | 2 | 0 | 2 |
+| 4 | −0.4 | −2 | −0.4 | 0 |
+:::
+
+[No.: month. Month 1: $a = (2 - 2)/2 = 0$ and $x = (0.4 + 0.4)/2 = 0.4$. Month 2: $a = (-2 - 2)/2 = -2$ and $x = (0.4 - 0.4)/2 = 0$. The researcher sees only the last two columns. Illustrative.]{.small}
+
+**Month 1 is the story from the beginning of this section.** The rate rose by 0.4, which alone costs $5 \times 0.4 = 2$%. Good news of $+2$% hid it. Share prices end the month unchanged, so the bank has nothing to answer: the whole 0.4 is its own move.
+
+**Months 2 and 3 show the answer.** In month 2 the bank wants to raise its rate by 0.4. But share prices fall by 2%, and it takes $0.2 \times 2 = 0.4$ back. The researcher sees falling share prices and *no* change in the rate.
+
+The slope of $a$ on $x$ (all averages are 0):
+
+$$
+\begin{aligned}
+&\frac{0.4 \times 0 + 0 + 0 - 0.4 \times 0}{0.16 + 0 + 0 + 0.16}\\[4pt]
+&= \frac{0}{0.32} = 0
+\end{aligned}
+$$
+
+**Zero.** Not by bad luck: a thousand months with the same mix of shocks would say zero, too. This is no longer noise but **bias**.
+
+::: {.numq answer="-0.4" tol="0.005"}
+Month 4: $e = -0.4$ and $u = -2$. By how many points does the bank's rate change? Use @eq-x-month. (With sign.)
+
+::: {.explain}
+$(-0.4 + 0.2 \times (-2))/2 = (-0.4 - 0.4)/2 =$ **−0.4**. Check with the bank's equation: the cut lifts share prices by $5 \times 0.4 = 2$%, the bad news takes 2% away, so $a = 0$ and $x = e + 0.2 \times 0 = -0.4$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.5 The same shocks, on the day {#no-time}
+
+Now use a window of one day around the announcement. The decision is made in a meeting. The announcement is written. *Then* share prices move. If they fall, the bank cannot take the announcement back.
+
+This is the example on slide 40: with high-frequency data "there is no time" for the explanatory variable to respond to the explained one [@lagoa2025, slide 40]. (**High frequency** means many observations in a short time: daily, or even minute by minute.)
+
+In the equations the bank's answer disappears, 0.2 becomes 0:
+
+$$
+\begin{aligned}
+x &= e\\
+a &= -5e + u
+\end{aligned}
+$$
+
+The same four combinations of shocks:
+
+::: {.tight}
+| no. | $e$ | $u$ | $x$ | $a$ | $x \cdot a$ |
+|---|---|---|---|---|---|
+| 1 | 0.4 | 2 | 0.4 | 0 | 0 |
+| 2 | 0.4 | −2 | 0.4 | −4 | −1.6 |
+| 3 | −0.4 | 2 | −0.4 | 4 | −1.6 |
+| 4 | −0.4 | −2 | −0.4 | 0 | 0 |
+| sum | | | | | **−3.2** |
+:::
+
+[Day 1: $a = -5 \times 0.4 + 2 = 0$. Day 2: $a = -2 - 2 = -4$. In truth $u$ would also be smaller on a single day (section 3.3). We keep it the same, to change one thing at a time.]{.small}
+
+$$
+\begin{aligned}
+\text{slope} &= \frac{-3.2}{4 \times 0.16}\\[4pt]
+&= \frac{-3.2}{0.64} = -5
+\end{aligned}
+$$
+
+The truth, although the noise $u$ is as large as before. In the month, the bank's answer mixed the two shocks. On the day, $x$ contains only $e$.
+
+::: {.callout-note}
+## The name for it: endogeneity
+
+A regressor is **endogenous** when it is correlated with the error term, here $x$ with $u$. The slope then misses the truth, however many data you have. This is **endogeneity bias**; when the reason is that two variables decide each other, it is also called **simultaneous equations bias** [@hayashi2000, ch. 3, p. 188].
+You met it in topic 1.7, where money and the interest rate decided each other ([section 3.4](07-var-evidence.qmd#what-went-wrong)).
+
+Slide 40 is careful: high-frequency data "reduces the possibility" of endogeneity [@lagoa2025, slide 40]. Reduces, not removes. If some news hits the markets in the window and also shapes the announcement, the problem is back.
+:::
+
+| Math | Economics |
+|---|---|
+| $e$ | the bank's own move, which we would like to study |
+| $u$ in the equation for $x$ | the bank reading the stock market pages |
+| 0.2 → 0 | the window is too short for an answer |
+| slope 0 → −5 | from "no effect" to the true effect |
+
+::: {.mcq answer="2"}
+Share prices crash on the 3rd of the month. On the 20th the bank cuts its rate, as an answer. A researcher uses *monthly* changes. In this month she sees a lower rate and lower share prices. What does the month suggest to her?
+
+- That cuts raise share prices, as they should
+- That cuts *lower* share prices
+- Nothing: one of the two changes is zero
+
+::: {.explain}
+Both went down together, so the month pulls her slope **up**, towards a positive number. The crash caused the cut, not the other way round. A window around the 20th would not contain the crash.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 How strong an answer does it take? {#answer-strength}
+
+With an answer of 0.2 the slope was 0, with no answer it was $-5$. What about others? Call the answer $k$, so $x = e + k\,a$. The same steps as before, first for $a$:
+
+$$
+\begin{aligned}
+a &= -5(e + k\,a) + u\\
+a + 5k\,a &= u - 5e\\
+a &= \frac{u - 5e}{1 + 5k}
+\end{aligned}
+$$
+
+And then for $x$:
+
+$$
+\begin{aligned}
+x &= e + k \times \frac{u - 5e}{1 + 5k}\\[4pt]
+&= \frac{e + 5k\,e + k\,u - 5k\,e}{1 + 5k}\\[4pt]
+&= \frac{e + k\,u}{1 + 5k}
+\end{aligned}
+$$
+
+[Check with $k = 0.2$: the bottom is $1 + 1 = 2$. ✓]{.small}
+
+The slope is the average of $x\,a$ over the average of $x^2$. The bottoms, $(1 + 5k)^2$, are the same in both and cancel. What is left on top:
+
+$$
+\begin{aligned}
+&(e + k\,u)(u - 5e)\\
+&= eu - 5e^2 + k\,u^2 - 5k\,eu
+\end{aligned}
+$$
+
+Average over many months. $e$ and $u$ are unrelated, so the average of $eu$ is 0. The average of $e^2$ is the variance $V_e$, the average of $u^2$ is $V_u$. The bottom of the slope works the same way: $(e + k\,u)^2 = e^2 + 2k\,eu + k^2u^2$ has the average $V_e + k^2V_u$. So
+
+$$
+\text{slope} = \frac{-5V_e + k\,V_u}{V_e + k^2\,V_u}
+$$ {#eq-answer-slope}
+:::::
+
+::::: {.step}
+### Reading the formula {#answer-formula}
+
+$$
+\text{slope} = \frac{-5V_e + k\,V_u}{V_e + k^2\,V_u}
+$$
+
+- **First part on top**, $-5V_e$: the bank's own moves, which show the true effect.
+- **Second part**, $+k\,V_u$: the bank's answers. Shares up, rate up: a *positive* link.
+- **Bottom:** how much the bank's rate moves, because of its own moves ($V_e$) and because of its answers ($k^2V_u$). It is always positive, so the top decides the sign.
+- **No answer**, $k = 0$: $-5V_e/V_e = -5$. The truth.
+
+**Check** with our four months: $V_e = 0.16$, $V_u = 4$, $k = 0.2$. The top is $-0.8 + 0.8 = 0$. ✓
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rsK = Inputs.range([0, 0.6], {value: 0, step: 0.05, label: "Bank's answer, k"})
+rsR = reactionSim(rsK)
+```
+
+```{ojs}
+//| echo: false
+md`True effect −5. Slope of the regression: **${wsF(rsR.slope, 2)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-answer
+//| fig-cap: "100 simulated months in which the bank answers a 1% change of share prices with k points. Dashed: the true line, slope −5. Solid: the regression. Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "change of the bank's rate, points →", domain: [-1.4, 1.4]}, y: {label: "↑ share prices, %", domain: [-9, 9]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.4}), Plot.ruleX([0], {stroke: "currentColor", strokeOpacity: 0.4}),
+    Plot.dot(rsR.rows, {x: "x", y: "a", r: 3, fill: "#4c6ef5", fillOpacity: 0.7}),
+    Plot.line([[-1.4, 7], [1.4, -7]], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2.5}),
+    Plot.line([-1.4, 1.4].map(x => [x, rsR.slope * x]), {stroke: "#e8590c", strokeWidth: 3, clip: true})
+  ]
+})
+```
+:::
+
+Move the slider in @fig-answer. A small answer is enough to spoil the result: at $k = 0.1$ the slope is already $-2$. At 0.2 it is 0. Beyond that the regression says that a higher rate is *good* for shares.
+
+::: {.numq answer="-2" tol="0.01"}
+Check the slider by hand: $V_e = 0.16$, $V_u = 4$ and $k = 0.1$. What is the slope?
+
+::: {.explain}
+Top: $-5 \times 0.16 + 0.1 \times 4 = -0.8 + 0.4 = -0.4$. Bottom: $0.16 + 0.01 \times 4 = 0.2$. Slope: $-0.4/0.2 =$ **−2**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.7 Too short is a risk, too {#too-short}
+
+So the shorter, the better? Not always. Slide 40 names one disadvantage: the event may be **anticipated**, "and so the impact on the day is non-existent" [@lagoa2025, slide 40]. (The slide writes "antecipation".)
+
+**The news leaks out.** A decision is worth $-2$% for share prices. Three days before the announcement a newspaper reports that it is likely. Shares fall by 1.2% at once. On the day itself only the rest is news:
+
+| | 3 days before | on the day | total |
+|---|---|---|---|
+| no leak | 0 | −2 | −2 |
+| leak | −1.2 | **−0.8** | −2 |
+| everybody knew | −2 | **0** | −2 |
+
+[Change of share prices in %. The "leak" row: 60% of the news is out, $0.6 \times 2 = 1.2$. Illustrative.]{.small}
+
+A one-day window reads the bold numbers. In the last row it finds nothing at all, although the decision cost 2%. Two remedies:
+
+1. **Use the surprise** as $\Delta x$, not the decision (section 2). In the last row the surprise on the day is 0, and a reaction of 0 is just what @eq-event predicts.
+2. **Open the window earlier**, before the leak. The price is more noise.
+
+**The market changes its mind.** A short window can also close too early. In a study of the European Central Bank (section 4), Moessner lists the arguments on both sides [@moessner2015, p. 485]:
+
+| | a short window | a longer window |
+|---|---|---|
+| for | little other news in it | shows if the reaction lasts; catches a slow one |
+| against | may catch a move that is reversed later, or miss a part of it | more other news in it |
+
+For example, shares fall by 2% on the day and win back 1.2% in the next four days. The one-day window says $-2$, the five-day window $-0.8$. The second number is the one that matters for a saver or a firm.
+
+Moessner's answer is to show **both** windows, one day and five days. If they agree, good. If not, that is a result as well.
+
+::: {.numq answer="-0.5" tol="0.005"}
+A decision is worth $-2$% for share prices. Before the day of the announcement 75% of the news has leaked out. Which change, in %, does a one-day window find? (With sign.)
+
+::: {.explain}
+What is left on the day is $1 - 0.75 = 25\%$ of the news: $0.25 \times (-2) =$ **−0.5**. A quarter of the truth.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.8 A checklist for event studies {#event-checklist}
+
+@fig-event-checklist puts the questions in order.
+
+```{mermaid}
+%%| label: fig-event-checklist
+%%| fig-cap: "Questions to ask of an event study (slides 39–40; sections 3.2–3.7)."
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 34, "padding": 9}}}%%
+flowchart TD
+  A("1. Is the time of the<br/>event known?")
+  A -- no --> A2["No event study:<br/>no before and after"]
+  A -- yes --> B("2. Was it expected,<br/>all or in part?")
+  B -- yes --> B2["Use the surprise,<br/>or start the<br/>window earlier"]
+  B -- no --> C("3. Can the event<br/>answer the price in<br/>the window?")
+  B2 --> C
+  C -- yes --> C2["Shorten the window"]
+  C -- no --> D("4. Other news<br/>in the window?")
+  C2 --> D
+  D -- yes --> D2["Measured: add it as z.<br/>Not measured:<br/>shorten the window"]
+  D -- no --> E["5. Try a longer window<br/>too: does the<br/>reaction last?"]
+  D2 --> E
+```
+
+**What an event study cannot tell.** It shows the reaction of *asset prices*, in hours or days. Output and consumer prices move over years (topic 1.7), and in such a long window everything else happens as well. For them we still need a VAR or a model.
+
+::: {.mcq answer="3"}
+A study regresses the **monthly** change of share prices on the **actual** monthly change of the bank's rate, with no other variables. It finds a slope of about 0. Which list of objections is complete?
+
+- The month is too long
+- The month is too long, and other news is left out
+- The month is too long, other news is left out, the bank may have answered share prices, and the actual change is not the surprise
+
+::: {.explain}
+Noise, omitted news, endogeneity, and anticipation. Each of them alone can hide a true effect of $-5$. A slope of 0 from this study tells us very little about monetary policy.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 3 in brief {#event-brief}
+
+@fig-t19-window tells the story of sections 3.1–3.7 with the same numbers. (Not in the clip: the formula for any answer $k$, [3.6](#answer-strength), and the checklist, [3.8](#event-checklist).)
+
+::: {#fig-t19-window}
+<video controls playsinline preload="metadata" poster="../../media/t19-window-poster.jpg" src="../../media/t19-window.mp4">
+Your browser cannot play this video. Narrated clip (4:19). Illustrative numbers. Transcript, step by step: (1) Puzzle: a central bank raises its rate by 0.4 points and nobody saw it coming. At the end of the month share prices are exactly where they started. Yet in this story each point of surprise costs share prices 5%. Why can't we see it? (2) Look at the moment, not at the month: the price just before the announcement and the price just after. The time between them is the window. This is an event study. The index goes from 500 to 490: 100 × (490 − 500)/500 = −2%. (3) A different meeting, with a surprise of only 0.2 points. Share prices fall by 2% again. Three parts, Δa = αΔx + z + ε. Surprise: −5 × 0.2 = −1. Other news that we can measure, a jobs report two units worse than expected, half a percent per unit: 0.5 × (−2) = −1. The rest: 0 today. Only half of the fall was the bank. (4) Every day brings other news, and it piles up: typical size 1% over 1 day, 2% over 4 days, 3% over 9, 5% over 25, the square root of the number of days. The effect of the announcement stays the same (0.5% for a surprise of 0.1 points). (5) An estimate with 100 meetings and surprises of ±0.1 points: the standard error is √days. Truth −5, band −5 ± 1.96 × √days. One day: −7.0 to −3.0, clearly below zero. 25 days: −14.8 to +4.8, zero is inside. (6) Pause and predict: with thousands of months the noise would average out. Would the long window then find −5? (7) No. In a month the bank can answer: when share prices fall by 1%, this bank lowers its rate by 0.2 points. The rate moves share prices, and share prices move the rate. The name: endogeneity. (8) Four months. The bank's own move (0.4, 0.4, −0.4, −0.4) and other news (2, −2, 2, −2) are hidden. We see the rate (0.4, 0, 0, −0.4) and share prices (0, −2, 2, 0). Month 1 is the puzzle: −5 × 0.4 = −2 and good news of +2 give 0. Every product of rate and share prices is 0, so the slope is 0/0.32 = 0, and a thousand such months would say the same. (9) The same shocks on the day: no time to answer, so the rate is the bank's own move. Share prices: 0, −4, 4, 0. Products: 0, −1.6, −1.6, 0. Slope = −3.2/0.64 = −5, the truth. (10) Shorter is not always better. A decision is worth −2%, but three days before a newspaper writes about it and share prices fall by 1.2. On the day only −0.8 is left. If everybody had known, the day would show 0. (11) Prices can also come back: −2 on the day, −0.8 after five days. A longer window sees that, but catches more other news. Good studies show both. (12) Why couldn't we see the rise? A month is long enough for other news, and for the bank to answer. In a day there is little other news and no time to answer. Now you can check any event study: how long is the window, and was it really news? Next: a real one, the European Central Bank and expected inflation.
+</video>
+
+How to hear one announcement in a noisy month (4:19, narrated). Illustrative numbers.
+:::
+
+::: {.takeaways}
+**Section 3 in brief**
+
+- **Event study:** the price just before and just after an event. The time in between is the **window**.
+- **Equation:** $\Delta a_t = \alpha\Delta x_t + z_t + \varepsilon_t$, estimated by OLS. $\Delta x_t$ is the *surprise*, $z_t$ other news that we can measure, $\varepsilon_t$ the rest.
+- **Why a short window, 1: less noise.** Other news piles up, the effect does not. Over $T$ days the standard error grows with $\sqrt T$.
+- **Why a short window, 2: less endogeneity.** In a month the bank can answer the market. In our example the slope is then 0 instead of $-5$, however many months we have. On the day there is no time to answer.
+- **Disadvantages:** if the event was anticipated, the reaction came before the window. A short window may also catch a move that is reversed later, or miss a slow one. So report a longer window, too.
+- Event studies speak about asset prices over days, not about output over years.
+:::
+
+*Next: [section 4](#ecb), a real event study (slides 41–42): did the ECB's asset purchases change what people expect of inflation?*
+:::::
+
+::::: {.step}
+## 4. A real event study: the ECB and expected inflation {#ecb}
+
+In May 2009, in the middle of the financial crisis, the European Central Bank (**ECB**) began to announce large purchases of bonds and very long loans to banks. Imagine a newspaper that writes: "They are creating money. Soon nobody will believe in 2% inflation any more."
+
+::: {.mcq answer="1" data-kind="Predict"}
+Suppose we can see, day by day, how much inflation people expect over the next ten years. By how much did it rise after a typical announcement?
+
+- By a few **hundredths** of a percentage point
+- By a few **tenths** of a percentage point
+- By one or two **whole** percentage points
+
+::: {.explain}
+A few hundredths. That is what @moessner2015 found, the study on slides 41 and 42. This section shows how the study measured it, how to read its table, and how sure we can be.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.1 The question {#ecb-question}
+
+::: {.callout-note}
+## Basics: asset purchases
+
+Normally a central bank steers a very short interest rate ([section 2.2](#long-rate)). In a deep crisis that rate may already be close to zero [@mankiw2013, ch. 12, p. 350]. Then the bank can do something else: **buy bonds** in large amounts, with money that it creates. That holds the prices of these bonds up and their yields down
+(topic 1.7, [bond prices](07-var-evidence.qmd#bond-prices)). In the United States this policy was "called quantitative easing" [@mankiw2013, ch. 4, p. 96].
+
+How well it works for output is a topic of its own (Part 4). Here we only ask what it did to **expected inflation**.
+:::
+
+Why look at expected inflation? Because it is a test of trust. The ECB wanted inflation of about 2% [@moessner2015, p. 487]. If people believe in that goal, they expect about 2% in the long run, whatever happens this year. The goal is **credible** (topic 1.4, [section 6.5](04-lucas.qmd#credibility)).
+
+A rise in expected inflation can therefore mean two things:
+
+| before the announcement | a rise means |
+|---|---|
+| far below 2% | good news: people come back to the goal |
+| about 2% | bad news: people begin to doubt the goal |
+:::::
+
+::::: {.step}
+### Ten days {#ecb-days}
+
+Moessner asks whether the announcements damaged the ECB's credibility [@moessner2015, p. 483]. The events are **ten days** [@moessner2015, Table 1, p. 484]:
+
+| what the ECB announced | days | first day |
+|---|---|---|
+| covered bonds, 1st programme | 3 | 7 May 2009 |
+| securities markets programme | 2 | 10 May 2010 |
+| covered bonds, 2nd programme | 2 | 6 Oct 2011 |
+| three-year loans to banks | 1 | 8 Dec 2011 |
+| outright monetary transactions | 2 | 2 Aug 2012 |
+
+[A *covered bond* is a bond issued by a bank and backed by a pool of its loans. *Outright monetary transactions*: purchases of government bonds; on 2 August only the possibility was announced. Slide 41 speaks of asset purchases only; the study also counts long loans to banks.]{.small}
+
+Did all this leave more money in the economy? Not always. In the securities markets programme the ECB bought government bonds, and at the same time it took the same amount of money back from the banks with other operations. This is called **sterilisation** [@lane2012, p. 60]. So for this programme the newspaper's fear had little ground: the bank did not leave extra money behind.
+
+One detail shows how an event study thinks. The securities markets programme was announced on **Sunday**, 9 May 2010. Markets were closed, so the event day is Monday the 10th, the first day on which a price could react.
+:::::
+
+::::: {.step}
+### 4.2 How to see what people expect: inflation swaps {#inflation-swap}
+
+For the bank's rate we used futures ([section 2.3](#futures)). For inflation there is a similar bet.
+
+::: {.callout-note}
+## Basics: an inflation swap
+
+Two people make a deal about the next 5 years, on an amount of €100:
+
+- **Ana** will pay a fixed rate, agreed today: 2% a year.
+- **Bruno** will pay whatever inflation turns out to be.
+
+Nothing is paid until the end. (That is the "zero coupon" on slide 41: no payments on the way.) After 5 years:
+
+| | calculation | pays |
+|---|---|---|
+| Ana | $100 \times 1.02^5 - 100$ | 10.41 |
+| Bruno, if prices rose by 12% | $112 - 100$ | 12.00 |
+| difference, Bruno to Ana | $12.00 - 10.41$ | **1.59** |
+
+[In €. Illustrative.]{.small}
+
+If inflation is higher than the fixed rate, Ana wins. If it is lower, Bruno wins.
+
+Now think of today, when the fixed rate is agreed. If most people expected 3%, everybody would want to be Ana, and nobody Bruno. The fixed rate would have to rise until both sides are attractive. So the fixed rate, the **swap rate**, is roughly **the inflation that the market expects**.
+:::
+
+[Roughly, because some people pay a little extra to be safe from inflation. If that extra changes on the day of an announcement, the swap rate moves although expectations did not. The ECB swaps use a price index without tobacco [@moessner2015, p. 484].]{.small}
+
+Asking forecasters is another way, but they answer only now and then. The swap rate has a value every day, and an event study needs that. Write $\pi^e_t$ for the swap rate on day $t$. On the slide, the change is [@lagoa2025, slide 41]
+
+$$
+\Delta\pi^e_t = \pi^e_t - \pi^e_{t-1}
+$$
+
+If the rate goes from 2.00% to 2.03%, then $\Delta\pi^e_t = 0.03$ points, or 3 basis points.
+
+::: {.numq answer="2" tol="0.02"}
+Ana and Bruno agree on 2% a year for **one** year, on €100. Prices rise by 4%. How many € does Bruno pay to Ana at the end?
+
+::: {.explain}
+Bruno owes $104 - 100 = 4$, Ana owes $102 - 100 = 2$. The difference is $4 - 2 =$ **2**.
+:::
+:::
+:::::
+
+::::: {.step}
+### Far-away inflation {#forward-inflation}
+
+The ten-year swap rate mixes the next years, when a crisis still weighs on prices, with the years after that. For the test of trust we want only the later ones. We can get them, because a ten-year average is made of two five-year averages:
+
+$$
+\pi_{10} = \frac{\pi_{5} + \pi_{5,5}}{2}
+$$
+
+| symbol | meaning |
+|---|---|
+| $\pi_{5}$ | expected yearly inflation over the next 5 years |
+| $\pi_{10}$ | the same over the next 10 years |
+| $\pi_{5,5}$ | the same over the 5 years that start in 5 years |
+
+Multiply by 2 and take $\pi_5$ to the other side:
+
+$$
+\pi_{5,5} = 2\,\pi_{10} - \pi_5
+$$ {#eq-forward}
+
+*Example:* people expect 1.6% a year for the next 5 years and 1.9% for the next 10. Then they expect $2 \times 1.9 - 1.6 = 2.2$% for years 6 to 10. In the study this is the column "5y/5y forward". It is commonly used as a measure of credibility [@moessner2015, p. 484].
+
+This is the same idea as in [section 2.2](#long-average): a long rate is an average of short ones.
+
+::: {.numq answer="1.6" tol="0.005"}
+On one day the 5-year swap rate rises by 2.0 basis points and the 10-year rate by 1.8. By how many basis points does the rate for years 6 to 10 rise?
+
+::: {.explain}
+@eq-forward holds for changes, too: $2 \times 1.8 - 2.0 = 3.6 - 2.0 =$ **1.6**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.3 The equation on slide 41 {#ecb-equation}
+
+Slide 41 gives the regression [@lagoa2025, slide 41]:
+
+$$
+\begin{aligned}
+\Delta\pi^e_t = \alpha &+ \beta A_t\\
+&+ \gamma Z_t + \varepsilon_t
+\end{aligned}
+$$ {#eq-ecb}
+
+| term | meaning |
+|---|---|
+| $\Delta\pi^e_t$ | change of expected inflation on day $t$, basis points |
+| $\alpha$ | the change on a normal day |
+| $A_t$ | 1 on the days of an announcement, 0 on all others |
+| $\beta$ | what an announcement adds. **This is the number we want** |
+| $Z_t$ | other news of the day that we can measure |
+| $\gamma$ | reaction to that news |
+| $\varepsilon_t$ | everything else |
+
+It has the shape of slide 39's equation ([section 3.2](#event-equation)). Three things are new:
+
+1. **$\alpha$ has a new job.** On slide 39, $\alpha$ was the reaction to the event. Here it is the constant, and the reaction is called $\beta$. The study itself writes $c$ for the constant and $a$ for the reaction [@moessner2015, eq. 1, p. 485].
+2. **$Z_t$ has its coefficient now.** The study uses the surprises in 27 reports on the economy (16 from the euro area, 11 from the US) and the surprise in the ECB's own rate [@moessner2015, p. 485]. Each is 0 on the days when it was not published.
+3. **The event is only a 0 or a 1.** Such a variable is called a **dummy variable** [@verbeek2017, ch. 2, p. 11].
+
+Why a dummy? In section 2 a surprise had a size: 10 basis points, 25 basis points. But how big is "We will buy covered bonds"? And how much of it had people expected? There are no futures on bond programmes. Slide 41 says it in short: the announcements are "not quantified". So the equation only asks: **was there an announcement, yes or no?**
+
+::: {.callout-warning}
+## What the dummy costs
+
+A dummy treats all announcements as equal, a huge surprise and an expected one alike. If half of them were expected, $\beta$ is an average of real reactions and zeros. We come back to this in [section 4.8](#first-announcements).
+:::
+:::::
+
+::::: {.step}
+### 4.4 A dummy by hand {#dummy-hand}
+
+Take eight days. On days 3 and 6 there was an announcement.
+
+::: {.tight}
+| day | $A_t$ | $\Delta\pi^e_t$ |
+|---|---|---|
+| 1 | 0 | 1 |
+| 2 | 0 | −1 |
+| 3 | **1** | **4** |
+| 4 | 0 | 0 |
+| 5 | 0 | 1 |
+| 6 | **1** | **2** |
+| 7 | 0 | −1 |
+| 8 | 0 | 0 |
+:::
+
+[$\Delta\pi^e_t$ in basis points. Illustrative. No $Z$ for now.]{.small}
+
+**The simple way.** Compare the averages of the two groups, first the announcement days, then the quiet days:
+
+$$
+\begin{aligned}
+&\frac{4 + 2}{2} = 3\\[4pt]
+&\frac{1 - 1 + 0 + 1 - 1 + 0}{6} = 0
+\end{aligned}
+$$
+
+The difference is $3 - 0 = 3$ basis points.
+
+**The regression way.** The average of $A$ is $2/8 = 0.25$, the average of $\Delta\pi^e$ is $6/8 = 0.75$. The slope is, as always, the sum of products of deviations over the sum of squares:
+
+::: {.tight}
+| days | $A - 0.25$ | $\Delta\pi^e - 0.75$ | product | square |
+|---|---|---|---|---|
+| 3 | 0.75 | 3.25 | 2.4375 | 0.5625 |
+| 6 | 0.75 | 1.25 | 0.9375 | 0.5625 |
+| other six | −0.25 | sum −4.5 | 1.125 | 0.375 |
+| sum | | | **4.5** | **1.5** |
+:::
+
+[Other six days: the deviations of $\Delta\pi^e$ add up to $0 - 6 \times 0.75 = -4.5$; all have the same $A - 0.25 = -0.25$, so their products add up to $-0.25 \times (-4.5) = 1.125$, and their squares to $6 \times 0.0625 = 0.375$.]{.small}
+
+$$
+\begin{aligned}
+\beta &= \frac{4.5}{1.5} = 3\\[4pt]
+\alpha &= 0.75 - 3 \times 0.25 = 0
+\end{aligned}
+$$
+
+Exactly the same: $\alpha$ is the average of the quiet days, and $\beta$ is the **difference** between the two averages.
+
+::: {.numq answer="4" tol="0.01"}
+Five other days: the changes on three quiet days are 1, 2 and 0. On two announcement days they are 6 and 4. What is $\beta$?
+
+::: {.explain}
+Quiet: $(1 + 2 + 0)/3 = 1$, which is $\alpha$. Announcement: $(6 + 4)/2 = 5$. So $\beta = 5 - 1 =$ **4**. (Not 5: one basis point is normal.)
+:::
+:::
+:::::
+
+::::: {.step}
+### Why it must be the difference of averages {#dummy-why}
+
+Least squares chooses $\alpha$ and $\beta$ so that the sum of squared errors is as small as possible. With a dummy the prediction can take only **two** values:
+
+| day | $A_t$ | prediction $\alpha + \beta A_t$ |
+|---|---|---|
+| quiet | 0 | $\alpha$ |
+| announcement | 1 | $\alpha + \beta$ |
+
+So the regression picks one number for each group of days, and the two choices do not disturb each other. Which single number $m$ has the smallest squared distance to the values of a group? For the announcement days, 4 and 2:
+
+$$
+\begin{aligned}
+S(m) &= (4 - m)^2 + (2 - m)^2\\
+S'(m) &= -2(4 - m) - 2(2 - m) = 0\\
+2m &= 4 + 2\\
+m &= 3
+\end{aligned}
+$$
+
+The **average** of the group. That holds for any number of values: setting the derivative to zero always gives (number of values) × $m$ = sum of the values. Therefore
+
+$$
+\begin{aligned}
+\alpha &= m_0\\
+\alpha + \beta &= m_1\\
+\beta &= m_1 - m_0
+\end{aligned}
+$$ {#eq-dummy}
+
+with $m_0$ the average of the quiet days ($A = 0$) and $m_1$ the average of the announcement days ($A = 1$).
+
+Verbeek shows the same with wages in the United States: the average is \$5.15 an hour for women and \$6.31 for men. A regression on a dummy for men gives a constant of 5.15 and a slope equal to the difference of the two averages [@verbeek2017, ch. 2, p. 11].
+
+| Math | Economics |
+|---|---|
+| the line at $A = 0$ | a normal day without an announcement |
+| the line at $A = 1$ | a typical day with one |
+| slope of the line | what the announcement added |
+
+With $Z_t$ in the regression the idea stays the same: $\beta$ compares announcement days and quiet days **with the same other news**.
+:::::
+
+::::: {.step}
+### 4.5 Why keep the quiet days? {#quiet-days}
+
+Slide 41 adds: "All days in the sample are used and not only the days of the announcements." The study has 1,305 days, and 1,295 of them are quiet. Why not throw them away?
+
+::: {.mcq answer="2" data-kind="Predict"}
+Take only the announcement days, 3 and 6 of our table, and run the regression with the dummy again. What happens?
+
+- We get $\beta = 3$ again, with less work
+- The computer cannot find $\alpha$ and $\beta$
+- $\beta$ becomes larger, because the quiet days no longer pull it down
+
+::: {.explain}
+$A_t = 1$ on both days, so $A_t$ never moves away from its average. The sum of squares is $0$, and so is the sum of products: the slope would be $0/0$. All we see is $\alpha + \beta = 3$. That could be $0 + 3$, but also $2 + 1$.
+:::
+:::
+
+The quiet days do three jobs:
+
+1. **They tell what is normal.** Suppose that expected inflation is creeping up anyway, by 1 basis point every day. Then a rise of 3 on the announcement days contains 1 that would have happened without any announcement, and $\beta = 3 - 1 = 2$.
+2. **They tell how noisy a day is.** Is a move of 3 basis points large? Only if normal days move by much less. The quiet days measure that, and it goes into the standard error.
+3. **They teach us $\gamma$.** Most reports on the economy come out on quiet days. From those days the regression learns how strongly expected inflation reacts to such news, and can then take that part out of the announcement days.
+
+*Example for job 3.* Say a report on prices came out on day 3, the same day as the announcement, and other days show that such a report moves expected inflation by 2. Then only $4 - 2 = 2$ is left for the announcement, and the average of the two announcement days is $(2 + 2)/2 = 2$ instead of 3.
+:::::
+
+::::: {.step}
+### 4.6 Ten days are not many {#ten-days}
+
+1,305 observations sound like a lot of data. But how many of them tell us something about announcements?
+
+Start from the standard error of a slope, $s/\sqrt{S_{AA}}$ (topic 1.3, [section 5.2](03-granger.qmd#std-error)). Here $s$ is the size of a normal day's noise, and $S_{AA}$ is the sum of squared deviations of the dummy. For $n_1$ announcement days, $n_0$ quiet days and $n = n_0 + n_1$:
+
+$$
+\begin{aligned}
+S_{AA} &= \sum A_t^2 - n\,\bar A^2\\
+&= n_1 - n\Big(\frac{n_1}{n}\Big)^2\\
+&= n_1\Big(1 - \frac{n_1}{n}\Big) = \frac{n_1 n_0}{n}
+\end{aligned}
+$$
+
+[First line: the usual shortcut for a sum of squared deviations. Second: $A_t^2$ is 0 or 1, so the sum just counts the announcement days, and $\bar A = n_1/n$. Check with the eight days: $2 \times 6/8 = 1.5$. ✓]{.small}
+
+Turn it upside down: $\dfrac{n}{n_1 n_0} = \dfrac{n_0 + n_1}{n_1 n_0} = \dfrac{1}{n_1} + \dfrac{1}{n_0}$. So
+
+$$
+\text{se}(\beta) = s\sqrt{\frac{1}{n_1} + \frac{1}{n_0}}
+$$ {#eq-dummy-se}
+
+In words: each average has its own uncertainty, and the difference has both. For the study:
+
+$$
+\begin{aligned}
+\sqrt{\tfrac{1}{10} + \tfrac{1}{1295}} &= \sqrt{0.1 + 0.0008}\\
+&= 0.317
+\end{aligned}
+$$
+
+Without the quiet days' part it would be $\sqrt{0.1} = 0.316$. **The 1,295 quiet days have almost done their job completely. The uncertainty comes from the ten.** To cut it in half we would need 40 announcements, not 5,000 days.
+:::::
+
+::::: {.step}
+### Choose the number of announcements {#dummy-number}
+
+@fig-dummy lets you choose the number of announcements in a simulated sample of 1,305 days.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {dummySim} from "../../js/helpers.js"
+viewof dsK = Inputs.range([2, 60], {value: 10, step: 1, label: "Announcement days"})
+dsAll = dummySim()
+dsR = dsAll[dsK - 2]
+dsF = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Estimate **${dsF(dsR.slope)}**, standard error **${dsF(dsR.se)}**, 95% interval from ${dsF(dsR.lo)} to ${dsF(dsR.hi)}. Zero is **${dsR.lo < 0 && dsR.hi > 0 ? "inside" : "outside"}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-dummy
+//| fig-cap: "Daily changes of expected inflation, basis points: quiet days (left) and announcement days (right). The line joins the two averages; its slope is the estimate. True effect 3, noise 4 a day. Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: null, domain: [-0.45, 1.45], ticks: [0, 1], tickFormat: d => d === 0 ? "A = 0, quiet" : "A = 1, announcement"}, y: {label: "↑ change, basis points", domain: [-15, 19]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.4}),
+    Plot.dot(dsR.off, {x: (d, i) => 0.32 * Math.sin(i * 12.9898), y: d => d, r: 1.4, fill: "#868e96", fillOpacity: 0.55}),
+    Plot.dot(dsR.on, {x: (d, i) => 1 + 0.22 * Math.sin(i * 12.9898), y: d => d, r: 4, fill: "#4c6ef5", fillOpacity: 0.8}),
+    Plot.line([[0, dsR.quiet], [1, dsR.ann]], {stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot([[0, dsR.quiet], [1, dsR.ann]], {r: 6, fill: "#e8590c", stroke: "currentColor"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-dummy-band
+//| fig-cap: "The estimate (line) and its 95% interval (shaded) for every number of announcement days. Dashed: the true effect, 3. The dot marks your choice. Simulated data."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 230, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "announcement days →", domain: [2, 60], ticks: [2, 10, 20, 30, 40, 50, 60]}, y: {label: "↑ estimated effect", domain: [-8, 8]},
+  marks: [
+    Plot.areaY(dsAll, {x: "k", y1: "lo", y2: "hi", fill: "#e8590c", fillOpacity: 0.18}),
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleY([3], {stroke: "#868e96", strokeDasharray: "6 4", strokeWidth: 2}),
+    Plot.line(dsAll, {x: "k", y: "slope", stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot([dsR], {x: "k", y: "slope", r: 6, fill: "#e8590c", stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+- With **10** announcements the interval just touches zero in this sample, although the true effect is 3.
+- With **40** the standard error is half as large, and zero is far outside.
+- The number of quiet days hardly changes. The number of *events* decides.
+
+::: {.numq answer="2" tol="0.01"}
+A normal day's noise is $s = 4$ basis points. A study has 4 announcement days and very many quiet days, so many that $1/n_0$ is practically 0. What is the standard error of $\beta$?
+
+::: {.explain}
+$4 \times \sqrt{1/4} = 4 \times 0.5 =$ **2**. An effect of 3 would then have $t = 3/2 = 1.5$: not significant.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.7 Reading the table on slide 42 {#ecb-table}
+
+::: {.callout-note}
+## Basics: stars in a table
+
+Papers mark how surprising an estimate would be if the true effect were zero (topic 1.3, [section 5.4](03-granger.qmd#p-value)). In this study [@moessner2015, p. 485]:
+
+| stars | significant at | means $\lvert t\rvert$ above |
+|---|---|---|
+| none | not at 10% | |
+| \* | 10% | 1.64 |
+| \*\* | 5% | 1.96 |
+| \*\*\* | 1% | 2.58 |
+
+[Critical values of the normal distribution, two-sided. Some papers give one star for 5%: always read the note under the table.]{.small}
+:::
+
+Here is the row that matters, $\beta$, from slide 42 [@lagoa2025, slide 42; @moessner2015, Table 2, p. 485]. On the slide it is called $d_{BS}$ (BS for balance sheet).
+
+::: {.tight}
+| expected inflation | 1-day window | 5-day window |
+|---|---|---|
+| next year | 2.6 | −0.6 |
+| next 2 years | 0.1 | 1.6 |
+| next 5 years | 2.2 | **3.0\*** |
+| next 10 years | 1.7 | **2.6\*\*** |
+| years 6 to 10 | 1.2 | 2.1 |
+:::
+
+[**Real data**: euro area, January 2008 to December 2012, 1,305 days, 10 announcement days. Effect of one announcement in basis points, rounded to one decimal. The five-day window compares day $t + 4$ with day $t - 1$: it contains the news of the announcement day and of the four trading days after it.]{.small}
+
+**Read one number aloud.** 2.6\*\*, ten years, five days: "Over the five trading days that start with an announcement, expected inflation over the next ten years rose by 2.6 basis points more than normal, and that is significant at 5%."
+
+**Two checks that the table hangs together:**
+
+- *Years 6 to 10.* @eq-forward says $2 \times 2.587 - 3.022 = 2.15$. The table says 2.149. ✓
+- *The standard error is not printed, but the stars give it away.* Two stars mean that $2.587/\text{se}$ lies between 1.96 and 2.58. So se lies between $2.587/2.58 = 1.00$ and $2.587/1.96 = 1.32$.
+
+**What about $R^2$?** The table on the slide also has a row $R^2$, with values of about 0.03 to 0.06. $R^2$ is the share of the variation in $\Delta\pi^e_t$ that the regression explains [@verbeek2017, ch. 2, p. 20]. So all announcements and all 28 surprises together explain only 3 to 6% of the ups and downs. The rest is
+$\varepsilon$, the other news of section 3.3. That does not make $\beta$ wrong. It shows how noisy days are.
+
+::: {.mcq answer="3"}
+In the one-day window the effect at 5 years is 2.2, without a star. What does that tell us?
+
+- The announcements had no effect on the day
+- The study made a mistake, because 2.2 is not zero
+- The estimate is 2.2, but an effect of zero is also compatible with the data
+
+::: {.explain}
+No star means: we cannot rule out zero. It does **not** mean that zero is proven. With only ten events the standard error is large (it must be above $2.177/1.64 = 1.3$), so an effect of 2 is hard to tell from nothing.
+:::
+:::
+:::::
+
+::::: {.step}
+### One day or five? {#ecb-windows}
+
+At 5 and 10 years the five-day window has the larger numbers and the stars. Two readings, both from section 3.7:
+
+- The reaction was **slow**: markets needed some days to understand a new kind of policy.
+- It was **not undone** at once. A one-day jump that disappears by Friday would show the opposite pattern.
+
+There is a price for the longer window. Look at what the change on two neighbouring days is made of:
+
+| day $t$ | the five-day change contains the news of |
+|---|---|
+| Monday | Mon, Tue, Wed, Thu, Fri |
+| Tuesday | Tue, Wed, Thu, Fri, next Mon |
+
+Four of five days are the same. So the errors of neighbouring days are **not independent**: if Monday's five-day change is high, Tuesday's probably is, too. The usual formula for the standard error assumes that each day brings new information. Here it would give a wrong answer [@verbeek2017, ch. 4, p. 135, on overlapping samples].
+The study uses **Newey–West standard errors**, a formula that takes correlation between neighbouring errors into account [@moessner2015, p. 485; @verbeek2017, ch. 4, p. 128]. The estimates themselves do not change, only their standard errors and stars.
+
+::: {.numq answer="3" tol="0.01"}
+Two five-day changes start **two** days apart, one on Monday and one on Wednesday. How many days of news do they share?
+
+::: {.explain}
+Monday's change contains Mon to Fri. Wednesday's contains Wed, Thu, Fri, Mon, Tue. They share Wed, Thu and Fri: **3**. From five days apart on they share nothing.
+:::
+:::
+:::::
+
+::::: {.step}
+### Significant is not the same as large {#ecb-size}
+
+Take the largest starred number, 3.0 basis points. If expected inflation was 2.00% before an announcement, it was
+
+$$
+2.00 + 0.03 = 2.03\%
+$$
+
+after it. Nobody would notice that when shopping. Even if all ten announcements had this effect and none of it faded, that would be $10 \times 0.03 = 0.3$ points.
+
+And the column that measures long-run trust best, years 6 to 10, has no star in either window. So Moessner concludes that the announcements led only to a "slight increase" in long-term expected inflation, and that the ECB's credibility was not harmed [@moessner2015, p. 487].
+
+::: {.callout-warning}
+## Common mistake: counting only the stars
+
+Stars answer "could this be luck?". They do not answer "is it large enough to matter?". Always ask both, and say the size in words: *three hundredths of a point*.
+:::
+:::::
+
+::::: {.step}
+### 4.8 Were they news at all? The first announcements {#first-announcements}
+
+One objection is left, the most important one from section 2: **only surprises count**. A programme is most likely to be news when it is announced for the first time. When the bank speaks about it again, much is already known. But the dummy counts every announcement the same.
+
+Moessner's answer, "to better capture the surprise components": split the dummy into two [@moessner2015, eq. 2, p. 486].
+
+- $A^{first}_t = 1$ on the **4** days when a *new* programme to buy assets was announced;
+- $A^{other}_t = 1$ on the other **6** announcement days: follow-ups on programmes that were already known, and the three-year loans to banks.
+
+Slide 42 shows only the single dummy. This is the next table of the paper [@moessner2015, Table 3, p. 486]:
+
+::: {.tight}
+| expected inflation, 1-day window | first | other |
+|---|---|---|
+| next year | **5.9\*\*** | 0.3 |
+| next 5 years | **5.0\*\*** | 0.2 |
+| next 10 years | **4.7\*\*\*** | −0.3 |
+| years 6 to 10 | **4.4\*\*\*** | −0.9 |
+:::
+
+[**Real data**, basis points, rounded. The two-year rate is left out: 3.5 and −2.2, both without a star.]{.small}
+
+This looks like section 2 in real data. First announcements move expected inflation **on the day**, clearly. For the others we cannot tell the effect from zero.
+
+[Two cautions. The study did not measure what people expected, so "first" is only a stand-in for "surprise". And in the five-day window the picture is less clean: at two years the first announcements get 10.9\*\*\*, the other six −4.8\*\*.]{.small}
+:::::
+
+::::: {.step}
+### Where the 2.2 came from {#ecb-mix}
+
+On slide 42 the effect on the day at five years was 2.2, without a star. The table with two dummies explains it. The single dummy is an average over all ten days, 4 with a reaction of about 5 and 6 with a reaction of about 0. Before rounding to one decimal the two numbers are 5.05 and 0.22:
+
+$$
+\begin{aligned}
+&\frac{4 \times 5.05 + 6 \times 0.22}{10}\\[4pt]
+&= \frac{20.2 + 1.3}{10} = 2.15
+\end{aligned}
+$$
+
+Table 2 says 2.18. (Not exactly the same, because of the other news $Z$.) So the weak result on slide 42 does not mean that the ECB was not heard. It mixes two very different groups.
+
+**Does that change the verdict?** Not much. 5 basis points are still only 0.05 points, and even the largest number in the study, 10.9, is only 0.11. And the strong reaction at *one* year is probably the good kind: after the crash of 2008, short-term expected inflation had become very low and even negative. The first announcements helped to bring it back towards normal
+[@moessner2015, p. 487].
+
+::: {.numq answer="2" tol="0.01"}
+A bank makes 3 announcements that are news, each worth 8 basis points, and 9 that everybody expected, each worth 0. What $\beta$ does a single dummy for all 12 find?
+
+::: {.explain}
+The average: $(3 \times 8 + 9 \times 0)/12 = 24/12 =$ **2**. A quarter of the true effect of news.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.9 How far can we trust it? {#ecb-limits}
+
+Put the study through the checklist of [section 3.8](#event-checklist):
+
+| question | the study |
+|---|---|
+| time of the event known? | yes, ten dates; Sundays moved to Monday |
+| expected? | not measured; the split into first and other helps |
+| can the ECB answer within the window? | hardly, in a day or five |
+| other news? | 28 surprises as $Z$, the rest in $\varepsilon$ |
+| does it last? | five-day window as well |
+
+What it cannot tell:
+
+- **Few events.** Four first announcements carry the strongest result.
+- **Swap rate or expectation?** The swap rate also contains the extra that people pay for safety. A part of the 5 basis points could be that.
+- **Only the day of the news.** The purchases themselves, over months, may do something else than the announcement did.
+- **Expected is not actual.** Whether inflation itself rose is a different question, for a VAR or a model.
+
+::: {.mcq answer="2"}
+A friend reads slide 42 and says: "Most numbers have no star, so the ECB's purchases did nothing." What is the best reply?
+
+- True, a missing star proves that there is no effect
+- The study is about announcements and *expected inflation*. There the effect is small on average, and clear for announcements that were news
+- Wrong, because 3.0 basis points is a very large effect
+
+::: {.explain}
+Three things at once: no star is not "no effect" ([4.7](#ecb-table)), the average hides the news ([4.8](#first-announcements)), and output or bond yields were not even studied here.
+:::
+:::
+:::::
+
+::::: {.step}
+### Section 4 in brief {#ecb-brief}
+
+@fig-t19-ecb tells the story of sections 4.2–4.8 with the same numbers. (Not in the clip: far-away inflation, [4.2](#forward-inflation), Newey–West standard errors and $R^2$, [4.7](#ecb-table), and the limits, [4.9](#ecb-limits).)
+
+::: {#fig-t19-ecb}
+<video controls playsinline preload="metadata" poster="../../media/t19-ecb-poster.jpg" src="../../media/t19-ecb.mp4">
+Your browser cannot play this video. Narrated clip (4:36). Steps 2 to 8: illustrative numbers. Steps 9 to 11: real estimates of Moessner (2015). Transcript, step by step: (1) Puzzle: in 2009 the European Central Bank (ECB) began to announce that it would buy bonds with newly created money. Do people still believe in about 2% inflation? Nobody can look into people's heads. (2) An inflation swap is a bet. Ana pays a fixed 2% a year for 5 years on €100: 100 × 1.02⁵ − 100 = 10.41. Bruno pays what inflation turns out to be: prices rise by 12%, so 12.00. Ana wins 1.59. If most people expected more than 2%, everybody would want to be Ana and the fixed rate would rise. So the fixed rate shows what the market expects. (3) It has a new value every day. From 2.00% to 2.03% is a change of 0.03 points, or 3 basis points. (4) “We will buy bonds” has no size. So the event is a dummy variable A: 1 on the days of an announcement, 0 on quiet days. Δπᵉ = α + βA + other news. α is the change on a normal day, β what an announcement adds. (5) Eight days: A = 0, 0, 1, 0, 0, 1, 0, 0; changes 1, −1, 4, 0, 1, 2, −1, 0 basis points. Announcement days: (4 + 2)/2 = 3. Quiet days: (1 − 1 + 0 + 1 − 1 + 0)/6 = 0. Difference 3 − 0 = 3. (6) Least squares: on each side the best single number is the average, so the line joins the two averages. α = 0, β = 3 − 0 = 3. A dummy's coefficient is a difference of two averages. (7) Pause and predict: the real study has 1,305 days and 10 announcements. What happens if we throw the quiet days away? (8) Then every day has A = 1, and any line through that point fits: we would not know what is normal. The uncertainty: standard error = noise of one day × √(1/10 + 1/1295) = √(0.1 + 0.0008) = 0.317. Almost all of it comes from the ten announcements. (9) The real numbers, basis points per announcement. On the day: 2.2 (next 5 years) and 1.7 (next 10 years), no stars, so zero is not ruled out. In the five-day window (the day of the announcement and the four after it): 3.0 with one star (significant at 10%) and 2.6 with two stars (5%). (10) Three basis points turn 2.00% into 2.03%. That is tiny. A star says that it is probably not luck, not that it is large. (11) Only surprises count, and a programme is most likely to be news when it is announced for the first time. Four announcements were the first of a new purchase programme: +5.0 on the day, two stars. The other six were follow-ups or other measures, such as long loans to banks: +0.2. Before rounding to one decimal: (4 × 5.05 + 6 × 0.22)/10 = 2.15, about the 2.2 of the single dummy, which mixed two very different groups. (12) Did the bank scare people about inflation? Hardly: a few hundredths of a point, and mostly when a purchase programme was announced for the first time. Now you can read a table with a dummy: what does the 0 stand for, how many 1s are there, and were they news? Next: a promise of low rates, and share prices.
+</video>
+
+Did the ECB's bond purchases scare people about inflation? (4:36, narrated). Illustrative numbers, then the real estimates.
+:::
+
+::: {.takeaways}
+**Section 4 in brief**
+
+- **Expected inflation, every day:** the fixed rate of an inflation swap, roughly what the market expects.
+- **Slide 41:** $\Delta\pi^e_t = \alpha + \beta A_t + \gamma Z_t + \varepsilon_t$. The announcement has no size, so $A_t$ is a **dummy**: 1 on announcement days, 0 on the others.
+- **A dummy's coefficient is a difference of averages:** announcement days minus quiet days.
+- **All days are used** because the quiet days show what is normal, how noisy a day is, and how other news works. But precision comes from the number of *events*: 10 here.
+- **Slide 42:** in five days +3.0 basis points at 5 years (one star) and +2.6 at 10 years (two stars), no stars on the day itself. Tiny: 2.00% becomes 2.03%. The ECB's credibility was not harmed.
+- **Probably only news counts, again:** the four *first* announcements of a purchase programme moved expected inflation by about 5 basis points on the day, the other six by about 0.
+:::
+:::::
+
+::::: {.step}
+## 5. Exam link: forward guidance and share prices {#exam}
+
+::: {.examlink}
+**Slide 44, second exercise.** The ECB has "adopted a forward guidance approach to monetary policy, in which it announced it will maintain the interest rate at low levels for a long period until inflation returns to the goal" (2018). "What impact do you expect the forward guidance had on stock prices?" [@lagoa2025, slide 44]
+:::
+
+**Forward guidance** means statements of the central bank that inform people about its *future* policy [@walsh2017, ch. 11, p. 525]. In the words of section 2: news about the **path**, not about today's rate. Write your own answer first. Four links are enough: path, long rate, share prices, and "but only if".
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**In one sentence.** Share prices should **rise** on the day of the announcement, if it was a surprise and if people read it as easier policy.
+
+**The chain:**
+
+1. **Path.** Today's rate does not change, $s = 0$. But people now expect low rates for longer than before, $p < 0$. This is the second surprise of Gürkaynak, Sack and Swanson (slide 38).
+2. **Long rates fall.** A long rate is the average of expected short rates, so $\Delta i_n = (n - 1)p/n < 0$ (@eq-path).
+3. **Share prices rise,** for two reasons ([section 3.1](#event-window)). Future profits are divided by a smaller $1 + i$, so their present value is higher. And cheaper loans raise spending, so future profits themselves are higher. If expected inflation rises towards the goal, the real rate falls even more (topic 1.2,
+   [Fisher equation](02-money-output.qmd#fisher-eq)).
+
+**But only if:**
+
+- **It was news.** If the markets had expected the statement, the reaction came earlier, and the day shows 0 (slide 40).
+- **It was credible.** The bank promises low rates *later*. If people think that it will change its mind, the path does not move.
+- **It was not read as bad news.** "Low rates for long" can also mean: the bank sees a weak economy ahead. Then people expect lower profits, and share prices may *fall*. Walsh reports both readings: the first is called Odyssean (the bank ties its own hands), the second Delphic (the bank tells what it sees)
+  [@walsh2017, ch. 1, p. 33].
+
+**How to test it.** An event study: $\Delta a_t = \alpha + \beta A_t + \gamma Z_t + \varepsilon_t$ with $\Delta a_t$ the daily change of a share index in % and $A_t = 1$ on the days of forward guidance. Use all days, show a one-day and a five-day window, and treat first announcements separately. Better still: replace $A_t$ by the size of the surprise, for
+example the change of a two-year interest rate in the minutes around the statement.
+:::
+
+**Practice (exam-style, written for this page).** A central bank keeps its rate at 0% and announces that it will stay there for three years. Before, people expected short rates of 0, 1, 2, 2, 2% for the next five years. Now they expect 0, 0, 0, 2, 2%.
+
+(a) By how many basis points does the five-year yield change?
+(b) A company will pay €100 per share in five years. What is that worth today, before and after? Use the five-year yield.
+(c) A study has 96 quiet days with an average change of share prices of +0.1%, and 4 days with such announcements: +1.2, +0.4, +1.0 and −0.2%. Find $\alpha$ and $\beta$.
+(d) A normal day's noise is $s = 1$%. Is $\beta$ significant at 5%?
+(e) Give two reasons why the study may find less than the theory says.
+
+::: {.numq answer="0.5" tol="0.005"}
+Check yourself on (c): what is $\beta$, in %?
+
+::: {.explain}
+Announcement days: $(1.2 + 0.4 + 1.0 - 0.2)/4 = 2.4/4 = 0.6$. Minus the normal day: $0.6 - 0.1 =$ **0.5**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to (a)–(e) (open after answering)
+
+**(a)** Before: $(0 + 1 + 2 + 2 + 2)/5 = 7/5 = 1.4$%. After: $(0 + 0 + 0 + 2 + 2)/5 = 4/5 = 0.8$%. Change: $-0.6$ points, or **−60 basis points**, although today's rate did not move.
+
+**(b)** Before: $100/1.014^5 = 100/1.0720 = 93.28$. After: $100/1.008^5 = 100/1.0406 = 96.09$. The value rises by $2.81/93.28 = 3.0$%, only because of the lower rate. (Shares whose profits come sooner would gain less.)
+
+**(c)** $\alpha = 0.1$, the average of the quiet days. $\beta = 0.6 - 0.1 = 0.5$.
+
+**(d)** @eq-dummy-se gives
+
+$$
+\begin{aligned}
+\text{se} &= 1 \times \sqrt{\tfrac14 + \tfrac1{96}}\\
+&= \sqrt{0.2604} = 0.51\\[4pt]
+t &= 0.5/0.51 = 0.98
+\end{aligned}
+$$
+
+Below 1.96, so **not significant**. The sign fits the theory, but four events are too few to rule out zero. That is not proof of "no effect".
+
+**(e)** Two of these: some announcements were expected; people doubted the promise; people read it as bad news about the economy; the reaction was slower than the window; other news fell on the same days.
+:::
+:::::
+
+::::: {.step}
+## Topic 1.9 in one view {#one-view}
+
+::: {.takeaways}
+- **Only surprises move markets on the day** (slide 38). Futures tell what was expected: actual = expected + surprise. Only the surprise moves bond yields.
+- **Two surprises:** today's rate and the future path. A long rate is the average of expected short rates, so words alone can move it.
+- **Event study** (slides 39–40): $\Delta a_t = \alpha\Delta x_t + z_t + \varepsilon_t$ in a short window. Little other news, and no time for the bank to answer the price. The weakness: anticipation.
+- **When the event has no size,** use a dummy (slide 41). Its coefficient is the average of the event days minus the average of the quiet days.
+- **The ECB study** (slide 42): announcements of bond purchases raised expected inflation by about 3 basis points in five days. Significant, but tiny. The first announcements of a programme did more: they were the most likely to be news.
+- **VAR or event study?** The VAR follows output and prices over years, but needs an identifying assumption. The event study has a cleaner shock, but speaks only about asset prices over days.
+:::
+
+*Sources for section 5:* @lagoa2025 [slides 38–44]; @walsh2017 [ch. 1, p. 33, and ch. 11, p. 525].
+
+*Next: [topic 1.10](10-summary-exercises.qmd), Part 1 in one story, and the exercises of the last slides (43–46).*
+:::::
+
+## References
+
+::: {#refs}
+:::

@@ -1,0 +1,2104 @@
+---
+title: "1.10 Summary and exercises"
+subtitle: "Part 1 · Empirical evidence on monetary policy"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 1.10 →](lecture/10-summary-exercises.qmd) · [Lab 1.10 →](lab/10-summary-exercises.qmd)
+:::
+
+::: {.hook}
+A central bank lets money grow faster, for good. Two years later an economist writes: "**It created output.**" Thirty years later another one writes: "**It created nothing but inflation.**"
+**Who is right?**
+:::
+
+This page follows the last slides of the lecture [@lagoa2025, slides 43–46]. Section 2 puts the summary slide together from the nine topics before it. Section 3 solves two exercises of slide 44, section 4 the one on slide 45 and section 5 the one on slide 46. Section 6 has mixed practice for the whole of Part 1. The economics comes from topics 1.1–1.9, where every result is derived. The main book reference is @walsh2017 [ch. 1].
+
+**What you'll learn in this part:** how one story holds the whole of Part 1 together; why output moves first and inflation later; why inflation has to go *above* its new level for a while; what changes when people believe an announcement; why data hide all this so well; which tool answers which question; why the lecture ends with the words "we need theory"; from which year to start a regression when the policy regime has changed, and how to test for a break; what a significant coefficient on money does *not* show; how to read a graph with a flat line and an $R^2$ near zero, and what can hide behind it; and how to set up and read a Granger causality test.
+
+::::: {.step}
+## 1. Predict first
+
+A country has had 2% inflation for years. Its central bank now lets money grow 3 points faster every year, and keeps doing so. Nobody is told.
+
+::: {.mcq answer="3" data-kind="Predict"}
+What will happen to output and to inflation?
+
+- Inflation rises by 3 points at once, and output does not move
+- Output rises for good, because there is more money to spend
+- Output rises first and then comes back; inflation follows more slowly and stays higher
+
+::: {.explain}
+The first answer is the long run, told as if it came at once. The second is the short run, told as if it lasted. The third has both, in the right order. The next section works it out, year by year.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. Part 1 in one story {#one-story}
+
+### 2.1 What slide 43 says {#slide-43}
+
+The summary slide makes four statements [@lagoa2025, slide 43]:
+
+1. **Long run.** Monetary policy "affects essentially prices, and not output".
+2. **Short run, output.** Exogenous shocks to monetary policy "have a hump-shaped impact in output", and the peak comes "after some lag", "up to three years".
+3. **Short run, prices.** "The impact on prices takes even longer."
+4. **Policy changes.** Models without expectations and without micro-foundations "cannot be used to assess changes in policy". The conclusion: "we need theory".
+
+You have met each of them on its own:
+
+| statement | where |
+|---|---|
+| 1. long run | [1.1](01-money-inflation.qmd#qty-theory), [1.2](02-money-output.qmd#vertical) |
+| 2. output, a hump | [1.5](05-var.qmd#hump), [1.7](07-var-evidence.qmd#four-charts) |
+| 3. prices, later | [1.7](07-var-evidence.qmd#level-inflation) |
+| 4. we need theory | [1.4](04-lucas.qmd#lucas-critique), [1.8](08-structural-models.qmd#dsge) |
+
+What is new here is to see them **together**. One small economy is enough. It has only two equations, and you know both of them from topic 1.2.
+
+::: {.callout-note}
+## Three words from earlier topics
+
+- **Money growth** $\mu$: by how many percent the stock of money grows in a year.
+- **Inflation** $\pi$: by how many percent the price level rises in a year.
+- **Output gap** $x$: how many percent output is above its natural level, the level it would have if all prices were flexible (topic 1.2, [section 2.1](02-money-output.qmd#gap)). $x = 0$ is normal, $x > 0$ is a boom, $x < 0$ a slump.
+:::
+:::::
+
+::::: {.step}
+### 2.2 Start at the end: the long run {#long-run}
+
+Natural output grows by $g = 3$% a year. Money has grown by $\mu = 5$% a year for a long time. Then it grows by $\mu = 8$%, for good.
+
+In the long run output is back at its natural level, so it grows by $g$ again. With constant velocity (how often a euro is spent in a year), money growth is split between inflation and output growth (topic 1.1, [section 5.3](01-money-inflation.qmd#qty-theory)):
+
+$$
+\pi = \mu - g
+$$ {#eq-long-run}
+
+| | $\mu$ | $g$ | $\pi$ | $x$ |
+|---|---|---|---|---|
+| before | 5 | 3 | 2 | 0 |
+| after, long run | 8 | 3 | 5 | 0 |
+
+[In %. $\pi = \mu - g$: $5 - 3 = 2$ and $8 - 3 = 5$. Illustrative numbers, the ones of topic 1.2, [section 4.2](02-money-output.qmd#vertical-curve).]{.small}
+
+Three points more money growth, three points more inflation, no extra output. That is statement 1. Our second economist, who looks after thirty years, sees exactly this.
+
+::: {.numq answer="7" tol="0.01"}
+In another country natural output grows by 2% a year. Money growth goes from 4% to 9%. What is inflation in the long run, in %?
+
+::: {.explain}
+$\pi = \mu - g = 9 - 2 =$ **7**. Before, it was $4 - 2 = 2$. Money growth rose by 5 points, and so did inflation.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 The way there: two equations {#two-rules}
+
+**Rule 1: where the money goes.** With constant velocity this holds in *every* year, not only in the long run (topic 1.1, [section 5](01-money-inflation.qmd#mv-growth)):
+
+$$
+\begin{aligned}
+\text{money growth} &= \text{inflation}\\
+&\quad + \text{output growth}
+\end{aligned}
+$$
+
+Output growth has two parts: the normal growth $g$ and the change of the output gap, $x_t - x_{t-1}$. If the gap goes from 1 to 3, output has grown by 2 points more than normal. So
+
+$$
+\begin{aligned}
+\mu &= \pi_t + g + (x_t - x_{t-1})\\
+x_t &= x_{t-1} + (\mu - g) - \pi_t
+\end{aligned}
+$$
+
+The second line is the first one solved for $x_t$. With $\mu - g = 8 - 3 = 5$:
+
+$$
+x_t = x_{t-1} + 5 - \pi_t
+$$ {#eq-output-line}
+
+**In words:** there is new money for 5% more spending on top of normal growth. What inflation does not use up goes into output. **While inflation is below 5, the gap rises. While inflation is above 5, it falls.**
+
+**Rule 2: how prices react.** The Phillips curve (topic 1.2, [section 3](02-money-output.qmd#phillips)):
+
+$$
+\pi_t = \pi^e_t + \lambda x_t
+$$
+
+$\pi^e_t$ is the inflation that people expect, and $\lambda = 2/3$ says how strongly a boom pushes prices up. Supply shocks are left out. Nobody was told about the new policy, so people expect what they saw last year. These are **adaptive expectations**, $\pi^e_t = \pi_{t-1}$ (topic 1.2, [section 4.1](02-money-output.qmd#adaptive)):
+
+$$
+\pi_t = \pi_{t-1} + \tfrac23 x_t
+$$ {#eq-price-line}
+
+**In words:** inflation only rises while there is a boom. It cannot jump to 5 by itself. This is why the way to the long run takes time.
+
+::: {.mcq answer="2"}
+Suppose inflation is 4% this year and the gap was 1% last year. What does @eq-output-line say about output this year?
+
+- The gap falls, because inflation is already high
+- The gap rises to 2%, because inflation is still below 5
+- The gap stays at 1%, because money growth does not change any more
+
+::: {.explain}
+$x_t = 1 + 5 - 4 = 2$. There is money for 5% more spending and prices take only 4 of it. The last point goes into output.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 Year 1 by hand {#year-one}
+
+Before the change: $\pi_0 = 2$ and $x_0 = 0$. In year 1 each equation needs the answer of the other:
+
+$$
+\begin{aligned}
+x_1 &= 0 + 5 - \pi_1\\
+\pi_1 &= 2 + \tfrac23 x_1
+\end{aligned}
+$$
+
+Put the first into the second, and collect $\pi_1$ on the left:
+
+$$
+\begin{aligned}
+\pi_1 &= 2 + \tfrac23(5 - \pi_1)\\
+\pi_1 + \tfrac23\pi_1 &= 2 + \tfrac{10}{3}\\
+\tfrac53\pi_1 &= \tfrac{16}{3}\\
+\pi_1 &= \tfrac{16}{5} = 3.2
+\end{aligned}
+$$
+
+Then $x_1 = 5 - 3.2 = 1.8$. Check with the other equation: $2 + \tfrac23 \times 1.8 = 2 + 1.2 = 3.2$ ✓.
+
+**So in the first year,** of the 3 extra points of money growth 1.2 go into prices and 1.8 into output.
+
+:::::
+
+::::: {.step}
+### A shortcut for every year {#year-rule}
+
+Nobody wants to solve two equations again for each year. So do it once, with letters. Put @eq-output-line into @eq-price-line and multiply by 3:
+
+$$
+\begin{aligned}
+\pi_t &= \pi_{t-1} + \tfrac23(x_{t-1} + 5 - \pi_t)\\
+3\pi_t &= 3\pi_{t-1} + 2(x_{t-1} + 5) - 2\pi_t\\
+5\pi_t &= 3\pi_{t-1} + 2(x_{t-1} + 5)
+\end{aligned}
+$$
+
+Divide by 5:
+
+$$
+\begin{aligned}
+\pi_t &= 0.6\,\pi_{t-1} \\
+&\quad + 0.4\,(x_{t-1} + 5)
+\end{aligned}
+$$ {#eq-year-rule}
+
+Year 1 again: $0.6 \times 2 + 0.4 \times 5 = 1.2 + 2 = 3.2$ ✓. Inflation is an average of where it was (weight 0.6) and of where the money pushes it (weight 0.4).
+
+::: {.numq answer="3" tol="0.01"}
+Another bank starts from the same point, $\pi_0 = 2$ and $x_0 = 0$, but raises money growth to 10%, so $\mu - g = 7$. What is the output gap in year 1, in %? (First $\pi_1 = 0.6 \times 2 + 0.4 \times 7$.)
+
+::: {.explain}
+$\pi_1 = 1.2 + 2.8 = 4$. Then $x_1 = 0 + 7 - 4 =$ **3**. A larger push gives more output *and* more inflation in the first year.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 Ten years {#ten-years}
+
+Year after year, use @eq-year-rule for inflation and then @eq-output-line for the gap. Year 2:
+
+$$
+\begin{aligned}
+\pi_2 &= 0.6 \times 3.2 + 0.4 \times (1.8 + 5)\\
+&= 1.92 + 2.72 = 4.64\\
+x_2 &= 1.8 + 5 - 4.64 = 2.16
+\end{aligned}
+$$
+
+| year | $\pi$ | $x$ | change of $x$ |
+|---|---|---|---|
+| 0 | 2.00 | 0.00 | |
+| 1 | 3.20 | 1.80 | +1.80 |
+| 2 | 4.64 | **2.16** | +0.36 |
+| 3 | 5.65 | 1.51 | −0.65 |
+| 4 | **5.99** | 0.52 | −0.99 |
+| 5 | 5.80 | −0.29 | −0.80 |
+| 6 | 5.37 | −0.65 | −0.37 |
+
+[In %. Change of $x$ = $5 - \pi$ (@eq-output-line). Bold: the highest value. Illustrative; computed with unrounded numbers.]{.small}
+
+```{ojs}
+//| echo: false
+import {storyPath} from "../../js/helpers.js"
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-ten-years
+//| fig-cap: "One permanent rise in money growth, from 5% to 8% in year 1. Output gap (orange) and inflation (blue), in %. Dashed: the new long-run inflation, 5%. Illustrative numbers from the two equations of section 2.3."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "year →", domain: [0, 14], ticks: [0, 2, 4, 6, 8, 10, 12, 14]}, y: {label: "↑ %", domain: [-1, 6.6]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.ruleY([5], {stroke: "#4c6ef5", strokeDasharray: "5,4"}),
+    Plot.line(storyPath(5, 0, 14), {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot(storyPath(5, 0, 14), {x: "t", y: "pi", fill: "#4c6ef5", r: 3}),
+    Plot.line(storyPath(5, 0, 14), {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 2.5}), Plot.dot(storyPath(5, 0, 14), {x: "t", y: "x", fill: "#e8590c", r: 3}),
+    Plot.text([{x: 4, y: 6.35, s: "inflation: highest in year 4"}], {x: "x", y: "y", text: "s", fill: "#4c6ef5", fontWeight: 700, fontSize: 13, textAnchor: "start", dx: -40}),
+    Plot.text([{x: 2, y: 2.55, s: "output gap: highest in year 2"}], {x: "x", y: "y", text: "s", fill: "#e8590c", fontWeight: 700, fontSize: 13, textAnchor: "start", dx: 6})
+  ]
+})
+```
+
+@fig-ten-years holds the first three statements of slide 43:
+
+- **Output: a hump.** It rises, peaks in year 2 and comes back.
+- **Prices: later.** Inflation peaks in year 4, two years after output.
+- **Long run: only prices.** The gap ends at 0 and inflation at 5.
+
+**Both economists are right.** After two years output is 2.16% higher. After thirty years only the inflation is left. They looked at the same decision at different times.
+
+::: {.numq answer="4.76" tol="0.045"}
+In year 7 inflation is 5.0 and the gap is −0.6 (rounded). What is inflation in year 8? Use $\pi_t = 0.6\,\pi_{t-1} + 0.4\,(x_{t-1} + 5)$.
+
+::: {.explain}
+$0.6 \times 5.0 + 0.4 \times (-0.6 + 5) = 3.0 + 1.76 =$ **4.76** (4.73 with unrounded numbers). Inflation now goes a little *below* 5: the path arrives in small waves, which is what feedback between two variables can do (topic 1.5, [section 4.9](05-var.qmd#waves)).
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 Why inflation must overshoot {#overshoot}
+
+Inflation ends at 5 but climbs to almost 6 on the way. That is not an accident of our numbers.
+
+**The reason** is in @eq-output-line: the gap falls only while inflation is **above** 5. In years 1 and 2 output has risen above normal. To bring it back, there must be years in which prices eat more than the new money brings. So with this policy a boom is always followed by a time of *extra* inflation.
+
+:::::
+
+::::: {.step}
+### What the boom costs {#boom-cost}
+
+How much boom does the bank get in total? Rewrite @eq-price-line as $x_t = (\pi_t - \pi_{t-1})/\lambda$ and add up all years. In the sum of the changes everything between the first and the last year cancels:
+
+$$
+\begin{aligned}
+x_1 + x_2 + \dots &= \frac{\pi_{\text{end}} - \pi_0}{\lambda}\\
+&= \frac{5 - 2}{2/3} = 4.5
+\end{aligned}
+$$ {#eq-total-boom}
+
+All booms and slumps together leave 4.5% of one year's output. The price is 3 points more inflation, *every year, for ever*.
+
+**Going back costs the same.** To bring inflation down from 5 to 2, change all signs: a slump of 4.5% of a year's output in total, 1.5 for each point. That is the **sacrifice ratio** $1/\lambda = 1.5$ of topic 1.4 ([section 6.4](04-lucas.qmd#sacrifice-model)).
+
+::: {.callout-warning}
+## Common mistake: "in the long run money does nothing, so policy does not matter"
+
+Statement 1 says that policy cannot buy output *for good*. It can cause a boom or a slump of several years on the way, and it alone decides what inflation will be in the end. A central bank that chases booms again and again ends up with high inflation, as in the 1970s (topic 1.4, [section 6](04-lucas.qmd#history)).
+:::
+
+::: {.numq answer="8" tol="0.01"}
+In another country $\lambda = 0.5$. The bank wants to bring inflation down from 6% to 2%, and people have adaptive expectations. How much output is lost in total, in % of one year's output? (A positive number.)
+
+::: {.explain}
+$(2 - 6)/0.5 = -8$, so **8**% of one year's output is lost. Prices that react weakly to the gap (a small $\lambda$) make disinflation expensive.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 The same decision, announced and believed {#believed}
+
+Until now nobody was told. Now the bank says before year 1: "From now on money will grow by 8%." Suppose everybody understands what that means and believes it. Then people do not look back at last year. They expect the new long-run inflation at once: $\pi^e_1 = 5$.
+
+Try $\pi_1 = 5$ in both equations:
+
+- where the money goes: $x_1 = 0 + 5 - 5 = 0$ ✓
+- Phillips curve: $\pi_1 = 5 + \tfrac23 \times 0 = 5$ ✓
+
+It fits. **Inflation goes to 5 at once, and output does not move at all.** The same money, the same equations for money and prices, and a completely different effect.
+
+**In between.** Let $c$ be the weight that people give to the announcement, from 0 (nobody believes it) to 1 (all do). The rest of the weight goes to last year:
+
+$$
+\pi^e_t = c \times 5 + (1 - c)\,\pi_{t-1}
+$$ {#eq-belief}
+
+In @eq-year-rule $\pi_{t-1}$ stood for expected inflation, so now $\pi^e_t$ takes its place: $\pi_t = 0.6\,\pi^e_t + 0.4\,(x_{t-1} + 5)$.
+
+| $c$ | largest gap | year | highest inflation | year |
+|---|---|---|---|---|
+| 0 | 2.16 | 2 | 5.99 | 4 |
+| 0.5 | 0.90 | 1 | 5.35 | 3 |
+| 1 | 0 | | 5.00 | 1 |
+
+[In %. Illustrative.]{.small}
+
+This is topic 1.4 in three rows. In this economy it is the *unexpected* part of policy that moves output ([section 2](04-lucas.qmd#anticipated)). The third row is the extreme case. It needs full trust, and prices that can all move at once. And the evidence is mixed: Barro found that only the unexpected part moves output, later studies such as Mishkin's that the announced part matters, too ([topic 1.4, section 6.8](04-lucas.qmd#evidence-studies)).
+
+::: {.numq answer="0.9" tol="0.011"}
+Check the middle row. $c = 0.5$, $\pi_0 = 2$, $x_0 = 0$. What is the gap in year 1? (First $\pi^e_1$, then $\pi_1$, then $x_1$.)
+
+::: {.explain}
+$\pi^e_1 = 0.5 \times 5 + 0.5 \times 2 = 3.5$. $\pi_1 = 0.6 \times 3.5 + 0.4 \times 5 = 2.1 + 2 = 4.1$. $x_1 = 0 + 5 - 4.1 =$ **0.9**: half of the 1.8 without the announcement.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try your own policy {#try-policy}
+
+@fig-story lets you choose the new money growth and how much people believe the announcement. Money growth was 5% before, and inflation 2%.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof stM = Inputs.range([3, 11], {value: 8, step: 1, label: "New money growth, %"})
+viewof stC = Inputs.range([0, 1], {value: 0, step: 0.1, label: "Belief in it, c"})
+stR = storyPath(stM - 3, stC, 14)
+stPeak = stR.reduce((a, b) => Math.abs(b.x) > Math.abs(a.x) + 1e-9 ? b : a)
+stF = v => (Math.abs(v) < 5e-3 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Largest gap: **${stF(stPeak.x)}**${Math.abs(stPeak.x) < 5e-3 ? "" : ` in year ${stPeak.t}`}. Inflation in the long run: **${stF(stM - 3)}**%.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-story
+//| fig-cap: "Output gap (orange) and inflation (blue) after money growth changes from 5% to a new value in year 1. Dashed: the new long-run inflation. Illustrative."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "year →", domain: [0, 14], ticks: [0, 2, 4, 6, 8, 10, 12, 14]}, y: {label: "↑ %", domain: [-3.5, 10.5]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.ruleY([stM - 3], {stroke: "#4c6ef5", strokeDasharray: "5,4"}),
+    Plot.line(stR, {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot(stR, {x: "t", y: "pi", fill: "#4c6ef5", r: 3}),
+    Plot.line(stR, {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 2.5}), Plot.dot(stR, {x: "t", y: "x", fill: "#e8590c", r: 3})
+  ]
+})
+```
+:::
+
+Three things to try:
+
+1. **$c = 0$, money growth 3%.** Inflation goes to 0, and the way there is a slump. It is the mirror image of a boom.
+2. **$c = 0$, money growth 8%, then 11%.** The gap doubles, because the push doubles (from +3 to +6 points). The *timing* does not change.
+3. **Money growth 3%, then raise $c$ to 1.** The slump disappears. A bank that is believed can bring inflation down for free in this small economy. That is the promise of **credibility** (topic 1.4, [section 6.5](04-lucas.qmd#credibility)).
+
+::: {.mcq answer="1"}
+An economist measures in the first world ($c = 0$): "3 points more money growth raise output by 2.16% after two years." A new bank reads this, and announces 3 points more. Everybody believes it. What does the bank get?
+
+- Inflation of 5% and no extra output
+- 2.16% more output after two years, as measured
+- More than 2.16%, because the announcement adds confidence
+
+::: {.explain}
+The number 2.16 was true, but only for people who did not know. It is not a constant of the economy. Slide 43's fourth statement is about this: an estimated effect without expectations cannot tell what a *new* policy will do.
+:::
+:::
+:::::
+
+::::: {.step}
+### Watch it {#watch-story}
+
+::: {#fig-t110-story}
+<video controls playsinline preload="metadata" poster="../../media/t110-story-poster.jpg" src="../../media/t110-story.mp4">
+Your browser cannot play this video. Narrated clip (4:16). Illustrative numbers. Transcript, step by step: (1) Puzzle: a central bank lets money grow faster, for good, and tells nobody. After 2 years Ana writes: "It created output." After 30 years Ben writes: "It created nothing but inflation." Who is right? (2) The long run: inflation = money growth − normal output growth. Before 5 − 3 = 2, after 8 − 3 = 5. That is Ben's report. (3) Rule 1: of the 8% money growth, 3 go into normal growth and 5 are left. What prices do not use up goes into extra output: gap = last gap + 5 − inflation. (4) Rule 2, the Phillips curve: people expect last year's inflation, so inflation = last inflation + 2/3 × gap. It needs a boom to climb. (5) Year 1: inflation 3.20 and gap 1.80 fit both rules: 0 + 5 − 3.20 = 1.80 and 2 + 2/3 × 1.80 = 3.20. (6) Pause: does the boom shrink or grow in year 2? (7) It grows: inflation 4.64 is still less than 5, so the gap is 1.80 + 5 − 4.64 = 2.16. Rule 2 fits, too: 3.20 + 2/3 × 2.16 = 4.64. Ana writes her report now. But in a boom prices speed up. (8) Year 3: inflation 5.65, gap 2.16 + 5 − 5.65 = 1.51, and 4.64 + 2/3 × 1.51 = 5.65. Year 4: inflation peaks at 5.99, gap 1.51 + 5 − 5.99 = 0.52. Inflation has to go above 5, or output would not come back. (9) After some small waves the gap is 0 and inflation is 5. Output peaks in year 2, prices in year 4, and in the end only prices are left. Ana and Ben are both right, at different times. (10) The same decision, announced and believed: people expect 5 at once, inflation is 5 at once, and the gap is 0 + 5 − 5 = 0. Ana's 2.16 was true only for people who did not know. (11) In the data of the first story the correlation of inflation with the gap of the same year is −0.14, with the gap two years earlier 0.95. Real data also have other shocks, and banks that react. (12) The summary slide: short run, output in a hump; prices later; long run, only prices; new policy, old numbers can fail. "We need theory." Next: the exercises, then the New Keynesian model.
+</video>
+
+One decision, followed for ten years (narrated; illustrative numbers). Also on the [Lecture 1.10 page](lecture/10-summary-exercises.qmd).
+:::
+
+@fig-t110-story tells the story of sections 2.2–2.7 with the same numbers, and looks ahead to section 2.8. (Not in the clip: the total of the boom, [What the boom costs](#boom-cost), and belief between 0 and 1, [2.7](#believed).)
+:::::
+
+::::: {.step}
+### 2.8 Would you see it in the data? {#hidden-in-data}
+
+Imagine you only have the numbers of the first world, years 0 to 10, and you do not know the equations. You compute the correlation between inflation and the output gap **of the same year**:
+
+$$
+\rho(\pi_t, x_t) = -0.14
+$$
+
+Almost nothing, and with the wrong sign! In this economy there is no noise at all, and the gap is the *only* reason why inflation ever moves. Still, the obvious check finds no link.
+
+The reason is time. The boom comes first and inflation builds up behind it. So compare inflation with the gap of $k$ years *earlier*, as in topic 1.3 ([section 2.2](03-granger.qmd#lead-lag)):
+
+| lag $k$ | $\rho(\pi_t, x_{t-k})$ |
+|---|---|
+| 0 | −0.14 |
+| 1 | 0.39 |
+| 2 | **0.95** |
+| 3 | 0.82 |
+
+[Years 0–10 of @fig-ten-years; for lag $k$ the first $k$ years of inflation drop out.]{.small}
+
+Two years apart, the link is almost perfect.
+
+:::::
+
+::::: {.step}
+### Real data are much harder {#real-data}
+
+Here there was one change of policy and nothing else. In reality:
+
+| difficulty | what it does | topic |
+|---|---|---|
+| Output also moves money | who causes whom? | [1.3](03-granger.qmd#reverse) |
+| Demand *and* supply shocks | they cancel in a cloud of dots | [1.2](02-money-output.qmd#evidence-shocks) |
+| The bank reacts to news | a rate rise seems to *raise* prices | [1.7](07-var-evidence.qmd#price-puzzle) |
+| Surprises are mixtures | is it policy at all? | [1.6](06-identification.qmd#mixtures) |
+| Policy rules change | old estimates stop working | [1.4](04-lucas.qmd#lucas-critique) |
+
+Every method of Part 1 is an answer to one of these rows.
+
+::: {.mcq answer="3"}
+A newspaper compares inflation and growth of the same year, finds no correlation and concludes: "Booms do not cause inflation." What is the best reply?
+
+- The newspaper is right: a cause must show up as a correlation
+- The newspaper is wrong, because a correlation of zero is impossible
+- The effect may come later, or other shocks may hide it. A same-year correlation cannot decide
+
+::: {.explain}
+In our economy booms are the *only* cause of rising inflation, and the same-year correlation is −0.14. Timing alone can hide a true effect. In real data supply shocks do it as well.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.9 What the evidence says, and how sure it is {#scoreboard}
+
+Our small economy is a story. Do real data tell the same one? For each statement: the best evidence, and its weak point.
+
+**1. In the long run, prices.** Across 110 countries and 30 years, money growth and inflation have a correlation between 0.92 and 0.96 [@walsh2017, ch. 1, p. 1].
+*Weak point:* a correlation does not say who causes whom, and among countries with low inflation it is much weaker [@walsh2017, ch. 1, p. 2] (topic 1.1, [section 7.3](01-money-inflation.qmd#mw-spread)).
+
+**… and not output.** In the same countries output growth has no correlation with money growth or inflation [@walsh2017, ch. 1, p. 6]. Walsh sums up the consensus with Taylor's words: there is "no long-run trade-off between the rate of inflation and the rate of unemployment" [@walsh2017, ch. 1, p. 7]. Unemployment stands for output here: it is low in a boom and high in a slump (Okun's law, topic 1.2, [section 2.2](02-money-output.qmd#okun)).
+*Weak point:* single studies disagree, in both directions (topic 1.2, [section 5.3](02-money-output.qmd#evidence-long)). The slide's word "essentially" leaves room for that.
+
+**2. In the short run, output, in a hump.** Walsh calls it a "surprising consensus": VARs for many countries find a hump, with its peak several quarters after the shock [@walsh2017, ch. 1, pp. 22–23]. On slide 31 it comes after about five quarters (topic 1.7, [section 2.2](07-var-evidence.qmd#four-charts)). Slide 43 is more careful and says "up to three years".
+*Weak point:* every VAR needs an identifying assumption (topic 1.6).
+
+**3. Prices later.** On slide 31 the price level hardly moves for about a year and a half, and then it falls.
+*Weak point:* its error band contains 0 in every quarter ([section 2.5](07-var-evidence.qmd#read-bands)). And in some VARs prices first go the wrong way, the price puzzle.
+
+**4. Old equations fail when policy changes.** The Phillips curve of the 1960s broke down in the 1970s (topic 1.4, [section 6.1](04-lucas.qmd#stagflation)).
+*Weak point:* the size is debated. Rudebusch found that VARs were "not much affected" by the changes of rule that history offers [@lagoa2025, slide 33].
+
+::: {.callout-note}
+## A shock is not the same as a permanent change
+
+In our story money growth changes for good. The shock in a VAR is a *temporary* move, after which the policy rate returns to normal. The order is the same (output first, prices later), but the ends differ. After our change inflation stays higher for ever. After a VAR shock inflation goes back to normal, and what can stay different is the price *level* (topic 1.7, [section 2.3](07-var-evidence.qmd#level-inflation)).
+:::
+
+::: {.mcq answer="2"}
+Which sentence about slide 43 is the most careful one?
+
+- It has been proved that a rate rise lowers prices after three years
+- Output reacts in a hump; most studies agree on that. That prices follow later is likely, but estimated with less precision
+- Since the methods all have weak points, we know nothing about monetary policy
+
+::: {.explain}
+Say what is found *and* how sure it is. The first sentence is too strong. The third throws away what very different methods and countries agree on.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.10 Which tool for which question? {#which-tool}
+
+@fig-tools sorts the methods of Part 1 by the question they can answer.
+
+```{mermaid}
+%%| label: fig-tools
+%%| fig-cap: "Which method answers which question about monetary policy (topics 1.1–1.9)."
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 34, "padding": 9}}}%%
+flowchart TD
+  A("1. The long run?")
+  A -- yes --> A2["Averages over<br/>decades, many<br/>countries (1.1, 1.2)"]
+  A -- no --> B("2. Only a forecast,<br/>no cause?")
+  B -- no --> C("3. The reaction of<br/>markets to news?")
+  B -- yes --> B2["Granger regression,<br/>VAR (1.3, 1.5)"]
+  C -- yes --> C2["Event study (1.9)"]
+  C -- no --> D("4. The effect of a<br/>policy shock over<br/>the next years?")
+  D -- no --> E("5. A new policy rule?")
+  D -- yes --> D2["VAR with an<br/>identifying<br/>restriction (1.6, 1.7)"]
+  E -- yes --> E2["Structural model<br/>(1.4, 1.8)"]
+```
+
+Go down the questions with your own problem and stop at the first "yes". If every answer is "no", your question is not one of these five.
+
+- **Box 2 comes before box 4.** The same VAR can be used for both, but a forecast needs no restriction, and a cause does.
+- **Box 5 is the only one for a rule that nobody has tried.** The other tools describe what happened under the rules of the past.
+
+::: {.mcq answer="4"}
+A central bank wants to know what would happen to inflation and output if it reacted *twice as strongly* to inflation from now on. Which tool?
+
+- Averages across 110 countries
+- An event study of its last announcements
+- A VAR with a good identifying restriction
+- A structural model with expectations
+
+::: {.explain}
+This is a new **rule**, not one more shock under the old rule. People will learn the new rule and change what they expect. Only a model that contains their decisions can follow that (topic 1.8, [section 3](08-structural-models.qmd#two-rules)).
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.11 "We need theory" {#need-theory}
+
+So why does a lecture about *evidence* end by asking for *theory* [@lagoa2025, slide 43]? Look at what our small economy could not explain itself. We put three things in by hand:
+
+| we assumed | the open question |
+|---|---|
+| people expect last year's inflation, or believe a share $c$ | how do people really form expectations? |
+| a gap raises inflation by $\lambda = 2/3$ | why do firms set prices that way? |
+| the bank chooses money growth, and all of the new money is spent | how does a bank set its *interest rate*, and how does that rate move spending? |
+
+As long as they are assumptions, they may change when policy changes. In [section 2.7](#believed) one of them did, and the effect of policy changed from 2.16 to 0.
+
+**Theory replaces these assumptions by decisions:** households that choose how much to consume, firms that choose their prices, and a central bank that follows a rule for its interest rate. This is the **New Keynesian model**, Part 2 of the course [@walsh2017, ch. 8, pp. 331 and 334]. Its people look ahead: they have rational expectations (topic 1.4, [section 2.1](04-lucas.qmd#expectations)), which answers the first question. Its three equations answer the other two:
+
+- the **IS curve:** how the real interest rate moves spending;
+- the **New Keynesian Phillips curve:** why prices react to the gap. Firms look *ahead* when they set prices, so inflation depends on expected future inflation;
+- the **Taylor rule:** how the bank sets its rate.
+
+And the evidence does not become useless. It is the test: a model is good only if it can produce the hump and the late prices that you have seen here (topic 1.8, [section 4](08-structural-models.qmd#estimate)).
+:::::
+
+::::: {.step}
+## Section 2 in brief {#story-brief}
+
+::: {.takeaways}
+- **One decision, two answers** (slide 43): money growth from 5% to 8% raises output by up to 2.16% for a while, and inflation from 2% to 5% for good.
+- **Output first, inflation later:** output peaks in year 2, inflation in year 4. Two equations are enough: money that does not go into prices goes into output, and inflation rises only while there is a boom.
+- **Overshooting:** output can only come back while inflation is above its new long-run level.
+- **Believed, the same decision does nothing to output.** So an effect measured under one policy is not a constant.
+- **Data hide this:** same-year correlation −0.14, two years apart 0.95.
+- **Each question has its tool.** For a new rule only a structural model will do: "we need theory".
+:::
+
+**Key equations:** @eq-long-run, @eq-output-line and @eq-price-line.
+
+*Sources for section 2:* @lagoa2025 [slides 31, 33 and 43]; @walsh2017 [ch. 1, pp. 1–2, 6–7 and 22–23; ch. 8, pp. 331 and 334]. The economy with two equations is ours, built from topics 1.1 and 1.2; its numbers are illustrative and were computed with NumPy.
+
+*Next: section 3, two exercises about one estimated equation.*
+:::::
+
+::::: {.step}
+## 3. Two exercises about one estimated equation {#two-exercises}
+
+::: {.examlink}
+**Slide 44, first exercise.** "Suppose you are studying the impact of money in output in Portugal using an estimated equation not derived from microfoundations ($y_t = \alpha + \beta m_t + \gamma m_{t-1}$). You are planning to start in 1990 or in 1999 (the date of euro creation). Which one do you think is better? If you decide to start in 1990, what test should you do?" [@lagoa2025, slide 44]
+:::
+
+The third exercise on that slide is about a similar equation. We take both, and at the end you will see that they help each other. (The second one, on forward guidance and stock prices, is solved in topic 1.9, [section 5](09-event-studies.qmd#exam).)
+
+::: {.mcq answer="1" data-kind="Predict"}
+Your data end in 2022. Starting in 1990 gives 33 years, starting in 1999 gives 24. Which start tells you more about what money does *today*?
+
+- It depends: the extra 9 years help only if money worked in the same way back then
+- 1990, because more data are always better
+- 1999, because old data are always useless
+
+::: {.explain}
+More years make an estimate steadier. But years from a different world pull it to the wrong place. The next steps put numbers on both sides, and then use a test.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.1 What the equation says {#money-equation}
+
+$$
+y_t = \alpha + \beta m_t + \gamma m_{t-1}
+$$ {#eq-portugal}
+
+| symbol | meaning |
+|---|---|
+| $y_t$ | output growth in year $t$, in % |
+| $m_t$ | money growth in year $t$, in % |
+| $m_{t-1}$ | money growth the year before |
+| $\alpha$ | output growth when money does not grow |
+| $\beta$ | by how many points output growth is higher in the same year when money growth is 1 point higher |
+| $\gamma$ | the same for output growth one year later |
+
+[The slide does not say how $y$ and $m$ are measured. We read them as growth rates: the levels both trend upwards, and two trending series look related even when they are not (topic 1.7, [section 5.2](07-var-evidence.qmd#detrending)).]{.small}
+
+It is a regression, so in the data there is also an error term at the end: everything else that moves output. It has three coefficients to estimate, $\alpha$, $\beta$ and $\gamma$. We write $K = 3$.
+
+**"Not derived from microfoundations"** is the important part of the question. The equation does not come from decisions of households and firms. It only describes how money and output moved together *while the data were collected*. So its coefficients may change when policy changes. That is the Lucas critique (topic 1.4, [section 5](04-lucas.qmd#lucas-critique)).
+:::::
+
+::::: {.step}
+### 3.2 What changed in 1999 {#euro-1999}
+
+::: {.callout-note}
+## Basics: a monetary union
+
+A **monetary union** is a group of countries with one common currency. Exchange rates between them no longer exist, and neither do their own monetary policies. In the euro area the **European Central Bank** (ECB) "sets a single monetary policy for all of Europe", and the national central banks "have no control over the money supply or interest rates" [@mankiw2013, ch. 13, p. 379]. (Not all countries of Europe take part: Mankiw names the United Kingdom and Sweden.)
+
+| | before 1999 | from 1999 on |
+|---|---|---|
+| currency | escudo | euro |
+| who decides | Portugal's central bank | the ECB |
+| for whom | Portugal | the whole euro area |
+:::
+
+Three things about @eq-portugal change with this:
+
+1. **The rule.** The ECB reacts to the whole euro area. Portugal is a small part of it.
+2. **What people expect.** They now have to guess what the ECB will do, not what Lisbon will do.
+3. **What "Portugal's money" means.** Euros move freely between member countries. No central bank chooses the amount of money in Portugal any more, so $m_t$ is not a policy variable for Portugal as it was before.
+
+**Was 1999 the only change?** No. The escudo had been in the European **exchange rate mechanism** (ERM) since April 1992, and from then on Portugal's monetary policy worked within it [@emi1998, p. 217]. In the ERM the exchange rates between the member currencies could move only within limits. So Portugal's central bank was less free than the table suggests. The slide asks about 1999, and we follow it. Section 3.7 says what to do if the date of a break is not certain.
+
+:::::
+
+::::: {.step}
+### How a new rule moves $\beta$ {#rule-moves-beta}
+
+Why should $\beta$ change only because policy does? Take an economy in which only *surprises* in money move output, with $d_0 = 2$: a surprise of 1 point raises output growth by 2 points. A regression on money finds only a part of that, because it cannot see which part of $m_t$ was a surprise (topic 1.4, [section 4.7](04-lucas.qmd#slope-general)):
+
+$$
+\beta = d_0 \times \frac{V\{v\}}{V\{A\} + V\{v\}}
+$$
+
+$V$ is the variance, $A_t$ the part of money growth that people expected, and $v_t$ the surprise. The fraction is the share of the surprises in all movements of money.
+
+| | $V\{A\}$ | $V\{v\}$ | share | $\beta$ |
+|---|---|---|---|---|
+| before 1999 | 1 | 1 | 0.5 | **1.0** |
+| from 1999 on | 1.6 | 0.4 | 0.2 | **0.4** |
+
+[$\beta = 2 \times$ share. Illustrative numbers. $\gamma$ is 0 here if last year's money does not help to predict this year's.]{.small}
+
+People behave in the same way in both rows: $d_0$ is 2 all the time. Only policy has become easier to predict. Yet $\beta$ falls from 1.0 to 0.4.
+
+::: {.numq answer="0.6" tol="0.005"}
+Suppose the new policy is a little less predictable: $V\{A\} = 1.4$ and $V\{v\} = 0.6$. What is $\beta$ after 1999? ($d_0 = 2$.)
+
+::: {.explain}
+Share: $0.6/(1.4 + 0.6) = 0.3$. $\beta = 2 \times 0.3 =$ **0.6**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.3 What the old years do to the estimate {#old-years}
+
+From here on: $\beta$ was 1.0 before 1999 and is 0.4 today. **We want to know 0.4.** What does a regression find if it uses both periods?
+
+A small sample shows it. Two old years and four new ones, all in deviations from the average, without any error:
+
+| period | $m_t$ | $y_t$ | $m_t y_t$ | $m_t^2$ |
+|---|---|---|---|---|
+| old | 1 | 1.0 | 1.0 | 1 |
+| old | −1 | −1.0 | 1.0 | 1 |
+| new | 1 | 0.4 | 0.4 | 1 |
+| new | −1 | −0.4 | 0.4 | 1 |
+| new | 1 | 0.4 | 0.4 | 1 |
+| new | −1 | −0.4 | 0.4 | 1 |
+| sum | 0 | 0 | 3.6 | 6 |
+
+[$y_t = 1.0\,m_t$ in old years, $0.4\,m_t$ in new ones. Illustrative.]{.small}
+
+The slope is the sum of the products over the sum of the squares (topic 1.1, [section 9.2](01-money-inflation.qmd#slope-formula)): $3.6/6 = 0.6$. It is neither 1.0 nor 0.4. **It is the average over the years:** $(2 \times 1.0 + 4 \times 0.4)/6 = 0.6$.
+
+:::::
+
+::::: {.step}
+### The same for Portugal: the bias {#portugal-bias}
+
+Now with 9 old years (1990–1998) and 24 new ones (1999–2022), if money has the same spread in both periods. The effect was 1.0 and is now 0.4:
+
+$$
+\begin{aligned}
+\hat\beta &= \frac{9 \times 1.0 + 24 \times 0.4}{33}\\
+&= \frac{18.6}{33} = 0.56
+\end{aligned}
+$$ {#eq-mixed-beta}
+
+The estimate is on average $0.56 - 0.4 = 0.16$ too high. An error that does not average out, however often you repeat the study, is a **bias**. In general, with $n_{\text{old}}$ old years among $n$:
+
+$$
+\text{bias} = \frac{n_{\text{old}}}{n}\,(\beta_{\text{old}} - \beta_{\text{new}})
+$$ {#eq-break-bias}
+
+**In words:** the bias is the share of old years times the size of the break. Here $\tfrac{9}{33} \times 0.6 = 0.16$. No break, no bias. No old years, no bias.
+
+::: {.numq answer="0.25" tol="0.005"}
+Another study starts in 1984: 15 old years and 24 new ones. What is its bias, if the effect fell from 1.05 to 0.4?
+
+::: {.explain}
+$\tfrac{15}{39} \times (1.05 - 0.4) = 0.385 \times 0.65 =$ **0.25**. The estimate is around 0.65, although today's effect is 0.4.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.4 What the old years are good for {#precision}
+
+So why not simply throw them away? Because an estimate also has luck in it. Its **standard error** says how far it typically lands from its own average (topic 1.3, [section 5.2](03-granger.qmd#std-error)). With one regressor it is
+
+$$
+\text{se} = \frac{s}{\text{spread of } m \times \sqrt{n}}
+$$
+
+where $s$ is the typical size of the error term. To keep the numbers simple, let errors and money growth have the same spread. Then $\text{se} = 1/\sqrt n$:
+
+| start | $n$ | bias | se |
+|---|---|---|---|
+| 1990 | 33 | 0.16 | $1/\sqrt{33} = 0.17$ |
+| 1999 | 24 | 0 | $1/\sqrt{24} = 0.20$ |
+
+Each choice is better at one thing: **1999 aims at the right place, 1990 has the steadier hand.**
+
+:::::
+
+::::: {.step}
+### Both errors in one number {#typical-miss}
+
+The start in 1990 has a bias of 0.16 and a standard error of 0.17. The start in 1999 has no bias and a standard error of 0.20. To compare them, put both errors into one number. The average squared miss is the squared bias plus the variance of the luck (topic 1.4, [section 3.1](04-lucas.qmd#variance-goal)). Its square root is the **typical miss**:
+
+$$
+\text{miss} = \sqrt{\text{bias}^2 + \text{se}^2}
+$$ {#eq-typical-miss}
+
+- **Start in 1990:** $\sqrt{0.16^2 + 0.17^2} = \sqrt{0.0268 + 0.0303} = 0.24$
+- **Start in 1999:** $\sqrt{0^2 + 0.20^2} = 0.20$
+
+[Computed with unrounded numbers: 0.1636, 0.1741 and 0.2041.]{.small}
+
+With this break 1999 wins, although it has 9 years less.
+
+**Without a break** the bias is 0 in both, and 1990 wins: 0.17 against 0.20. **So the size of the break decides.** With our numbers the two are equally good when $\beta$ changed by 0.39.
+
+::: {.mcq answer="2"}
+Somebody finds *monthly* data, twelve times as many observations for both periods. The effect still fell from 1.0 to 0.4. What happens to the case for 1990?
+
+- It gets stronger, because there are more old data to use
+- It gets weaker: the luck shrinks, but the bias stays as it is
+- Nothing changes, because both samples grow by the same factor
+
+::: {.explain}
+The standard error falls with $\sqrt n$. The bias does not depend on $n$ but on the *share* of old data, which is still $\tfrac{9}{33}$. More data cannot repair a bias. (Neighbouring months are similar, so in practice twelve times the observations is less than twelve times the information.)
+:::
+:::
+:::::
+
+::::: {.step}
+### Choose the start year {#choose-start}
+
+@fig-start-year shows the two errors and the typical miss for every start year from 1980 to 2010. Choose how large the effect of money was before 1999. Today's effect is 0.4.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {startYear, chowPower} from "../../js/helpers.js"
+```
+
+```{ojs}
+//| echo: false
+viewof syB = Inputs.range([0.4, 1.6], {value: 1, step: 0.1, label: "Effect before 1999"})
+viewof syY = Inputs.range([1980, 2010], {value: 1990, step: 1, label: "Start year"})
+syAll = Array.from({length: 31}, (_, i) => startYear(1980 + i, syB))
+syR = startYear(syY, syB)
+syBest = syAll.reduce((a, b) => b.miss < a.miss - 1e-9 ? b : a)
+```
+
+```{ojs}
+//| echo: false
+md`Start in ${syY}: ${syR.n} years, ${syR.old} of them old. Bias **${syR.bias.toFixed(2)}**, standard error **${syR.se.toFixed(2)}**, typical miss **${syR.miss.toFixed(2)}**. Smallest typical miss: start in **${syBest.year}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-start-year
+//| fig-cap: "Bias (orange), standard error (blue) and typical miss (thick) of the estimated effect of money, by start year. Data end in 2022; the break is in 1999 (dashed). Dots: your start year. Illustrative: errors and money growth have the same spread."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "start year →", domain: [1980, 2010], tickFormat: (d) => String(d), ticks: [1980, 1985, 1990, 1995, 2000, 2005, 2010]}, y: {label: "↑ error in the estimate of β", domain: [0, 0.6]},
+  marks: [
+    Plot.ruleX([1999], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line(syAll, {x: "year", y: "bias", stroke: "#e8590c", strokeWidth: 2.5}),
+    Plot.line(syAll, {x: "year", y: "se", stroke: "#4c6ef5", strokeWidth: 2.5}),
+    Plot.line(syAll, {x: "year", y: "miss", stroke: "currentColor", strokeWidth: 3.5}),
+    Plot.dot([syR], {x: "year", y: "bias", fill: "#e8590c", r: 5}), Plot.dot([syR], {x: "year", y: "se", fill: "#4c6ef5", r: 5}), Plot.dot([syR], {x: "year", y: "miss", fill: "currentColor", r: 6})
+  ]
+})
+```
+:::
+
+Three things to try:
+
+1. **Effect before 1999: 0.4,** so there is no break. The bias is 0 everywhere, and the earliest start is the best.
+2. **Raise it to 1.0.** Now the best start is 1998. A single old year among 25 does almost no harm. But compare 1998 and 1999: 0.201 against 0.204. In practice that is the same.
+3. **Go to 1.6, and move the start year.** To the left of 1999 the bias takes over. To the right, you throw away good years and only the luck grows. Starting *after* the break is never better than starting at the break.
+:::::
+
+::::: {.step}
+### 3.5 Don't guess, test: the Chow test {#chow-portugal}
+
+In real life nobody tells you 1.0 and 0.4. If you start in 1990, you have to check whether the coefficients are the same in both periods. This is the second half of the question. The test is the **Chow test for a structural break** (topic 1.4, [section 5.4](04-lucas.qmd#structural-break)) [@verbeek2017, ch. 3, p. 75]. The date of the possible break is known: 1999.
+
+**The null hypothesis:** $\alpha$, $\beta$ and $\gamma$ are the same before and after. These are three statements, one for each coefficient.
+
+**Step 1.** Run three regressions of @eq-portugal and write down the sum of squared errors (SSE) of each:
+
+| regression | years | $n$ | SSE |
+|---|---|---|---|
+| all years | 1990–2022 | 33 | 60 |
+| only old | 1990–1998 | 9 | 8 |
+| only new | 1999–2022 | 24 | 28 |
+
+[Illustrative numbers, not real data for Portugal.]{.small}
+
+**Step 2.** Compare. With one line for all years the errors add up to 60. With a line for each period they add up to $8 + 28 = 36$. The sum always falls when each period gets its own line, even without a break, because more coefficients can follow more of the luck. The question is whether it falls by *more than luck*.
+
+**Step 3.** Compute the F statistic:
+
+$$
+\begin{aligned}
+F &= \frac{(60 - 36)/3}{36/(33 - 2 \times 3)}\\
+&= \frac{8}{36/27} = \frac{8}{1.33} = 6
+\end{aligned}
+$$ {#eq-chow-portugal}
+
+- **Top:** the errors fell by 24, and it took 3 extra coefficients. That is 8 for each.
+- **Bottom:** the squared error that pure luck leaves per observation. The two lines have $2 \times 3 = 6$ coefficients, so $33 - 6 = 27$ observations are left to measure the luck.
+- **6 means:** each extra coefficient removed six times as much as luck would.
+
+**Step 4.** Decide. If there were no break, $F(3, 27)$ would be above 2.96 in only 5% of all samples (computed with SciPy). $6 > 2.96$, so we reject "no break" ($p = 0.003$).
+
+::: {.numq answer="2.25" tol="0.01"}
+Another country, the same years and the same equation ($K = 3$). All years: SSE 45. Old: 6. New: 30. What is $F$?
+
+::: {.explain}
+$6 + 30 = 36$. Top: $(45 - 36)/3 = 3$. Bottom: $36/27 = 1.33$. $F = 3/1.33 =$ **2.25**. That is below 2.96, so here "no break" is *not* rejected. (Common slips: 6.75, forgetting to divide the top by 3; 2.5, dividing 36 by $33 - 3 = 30$.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 "Not rejected" is not "no break" {#not-rejected}
+
+Suppose the test does not reject. Is it then safe to start in 1990? Not necessarily. A test can overlook a break that is there. The chance that it finds a true break is its **power** (topic 1.3, [section 5.6](03-granger.qmd#size-power)).
+
+Take our break again, from 1.0 to 0.4. How often would a Chow test with 9 old and 24 new years find it?
+
+| break in $\beta$ | found in … of 100 samples |
+|---|---|
+| 0 (no break) | 5 |
+| 0.3 | 8 |
+| **0.6** | **18** |
+| 0.9 | 37 |
+| 1.2 | 62 |
+| 2.0 | 98 |
+
+[Calculated for errors and money growth of the same spread, with exactly that spread of money in both periods. If the spread of money also differs by luck from sample to sample, the test finds large breaks a little less often: 59 instead of 62 for a break of 1.2, 93 instead of 98 for 2.0, but still 18 for 0.6 (60,000 simulated samples). In the first row the 5 are false alarms.]{.small}
+
+Our break makes the start in 1990 the worse choice (typical miss 0.24 against 0.20). But the test finds it in only 18 of 100 samples! **Nine old years are too few to show clearly that they are different.**
+
+So read the two results differently:
+
+- **Rejected:** strong evidence for a break. Do not pool the two periods.
+- **Not rejected:** the data do not *show* a break. It may still be there. Look at the two separate estimates, too, and ask what you know from economics. Here we know a lot: the central bank itself was replaced.
+
+:::::
+
+::::: {.step}
+### How much can the test see? {#chow-power}
+
+Try other numbers of old observations and other breaks. The new period always has 24 observations.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof cpN = Inputs.range([5, 60], {value: 9, step: 1, label: "Observations before 1999"})
+viewof cpD = Inputs.range([0, 2], {value: 0.6, step: 0.1, label: "Size of the break"})
+cpP = chowPower(cpD, cpN, 24)
+```
+
+```{ojs}
+//| echo: false
+md`A Chow test finds this break in **${(100 * cpP).toFixed(0)}** of 100 samples and overlooks it in **${100 - +(100 * cpP).toFixed(0)}**.${cpD === 0 ? " (There is no break: the 5 are false alarms.)" : ""}`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-chow-power
+//| fig-cap: "Chance that a Chow test at the 5% level finds a break in β, by the size of the break. 24 observations after the break, K = 3. Dot: your choice. Calculated, for errors and money growth of the same spread in both periods."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 260, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "size of the break →", domain: [0, 2]}, y: {label: "↑ found, % of samples", domain: [0, 100]},
+  marks: [
+    Plot.ruleY([5], {stroke: "currentColor", strokeDasharray: "5,4", strokeOpacity: 0.6}),
+    Plot.line(Array.from({length: 41}, (_, i) => ({d: i / 20, p: 100 * chowPower(i / 20, cpN, 24)})), {x: "d", y: "p", stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot([{d: cpD, p: 100 * cpP}], {x: "d", y: "p", fill: "#e8590c", r: 6})
+  ]
+})
+```
+:::
+
+In @fig-chow-power, move the observations before 1999 from 9 to 60: the break of 0.6 is now found in about half of the samples. That is the irony of the exercise. **The fewer old years you have, the less they help you, and the less you can prove that they are different.**
+
+::: {.mcq answer="3"}
+Ana starts in 1990. Her Chow test gives $F = 1.4$, below 2.96. She writes: "The test proves that the euro changed nothing." What is wrong?
+
+- Nothing, that is what the test says
+- She should have used a higher critical value
+- A test that finds a break of 0.6 in only 18 of 100 cases cannot prove that there is none
+
+::: {.explain}
+"Not rejected" means that the data are compatible with no break. They are also compatible with a sizeable one. A higher critical value would make the test overlook even more.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.7 After the test: three ways to go on {#after-test}
+
+@fig-break-flow is the whole plan for the exercise.
+
+```{mermaid}
+%%| label: fig-break-flow
+%%| fig-cap: "Starting in 1990 or in 1999: what to check, and what to do."
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 34, "padding": 9}}}%%
+flowchart TD
+  A("1. Did policy<br/>change inside<br/>the sample?")
+  A -- no --> A2["Use all years"]
+  A -- yes --> B("2. Chow test at the<br/>known date: break?")
+  B -- yes --> C["Start at the break,<br/>or let the<br/>coefficients differ"]
+  B -- no --> D("3. Many years<br/>on both sides?")
+  D -- yes --> D2["Use all years, and<br/>report the test"]
+  D -- no --> D3["The test is weak:<br/>show both estimates"]
+```
+
+:::::
+
+::::: {.step}
+### Keep all years, but let them differ {#break-dummy}
+
+What does "let the coefficients differ" in @fig-break-flow mean? You can keep all 33 years and still not mix the periods. Take a **dummy variable** $D_t$, which is 0 before 1999 and 1 from 1999 on (topic 1.9, [section 4.3](09-event-studies.qmd#ecb-equation)), and give each coefficient its own change [@verbeek2017, ch. 3, eq. 3.32, p. 75]:
+
+$$
+\begin{aligned}
+y_t &= \alpha + \beta m_t + \gamma m_{t-1}\\
+&\quad + \delta_0 D_t + \delta_1 D_t m_t\\
+&\quad + \delta_2 D_t m_{t-1} + \varepsilon_t
+\end{aligned}
+$$ {#eq-break-dummy}
+
+| | before 1999 ($D_t = 0$) | from 1999 on ($D_t = 1$) |
+|---|---|---|
+| constant | $\alpha$ | $\alpha + \delta_0$ |
+| effect of $m_t$ | $\beta$ | $\beta + \delta_1$ |
+| effect of $m_{t-1}$ | $\gamma$ | $\gamma + \delta_2$ |
+
+In our example $\beta = 1.0$ and $\delta_1 = -0.6$, so today's effect is $1.0 - 0.6 = 0.4$. Each $\delta$ measures one part of the break. The Chow test is the F-test that all three are zero, $\delta_0 = \delta_1 = \delta_2 = 0$. The coefficients are the same as from two separate regressions [@verbeek2017, ch. 3, p. 75], so this way does not make today's estimate steadier. Its advantage is that you *see* what has changed.
+
+**And if you do not know the date?** People may have adapted before 1999, when they saw the euro coming, or already when the escudo joined the ERM in 1992. Then you can compute the Chow F for every possible date and take the largest one. But the largest of many is large by luck more often, so the usual critical value is too low for it [@verbeek2017, ch. 3, p. 75].
+
+:::::
+
+::::: {.step}
+### The answer to the first exercise {#answer-start}
+
+Try to write your own answer in five sentences first: which start, why, what speaks for the other one, which test, and how to read it.
+
+::: {.callout-tip collapse="true"}
+## Solution to slide 44, first exercise (open after answering)
+
+**1999 is the better start.** The equation is not derived from micro-foundations. Its coefficients describe how money and output moved together under one way of making policy. In 1999 that changed: the ECB took over from Portugal's central bank, with a new rule and for the whole euro area. By the Lucas critique $\alpha$, $\beta$ and $\gamma$ may be different since then. A sample from 1990 would mix two regimes, and the estimates would be averages that describe neither of them.
+
+**What speaks for 1990** is the larger number of observations, which makes the estimates more precise. That helps only if the coefficients did not change.
+
+**So the test for a start in 1990 is a test for a structural break in 1999, the Chow test.** Estimate the equation for all years ($\text{SSE}_R$), for 1990–1998 ($\text{SSE}_A$) and from 1999 on ($\text{SSE}_B$), and compute
+
+$$
+\begin{aligned}
+F &= \frac{(\text{SSE}_R - \text{SSE}_U)/3}{\text{SSE}_U/(n - 6)}\\
+\text{SSE}_U &= \text{SSE}_A + \text{SSE}_B
+\end{aligned}
+$$
+
+The null hypothesis is that all three coefficients are the same in both periods. If $F$ is above the critical value of $F(3, n - 6)$, reject it: start in 1999, or let the coefficients differ with a dummy variable. If it is not, 1990 can be defended. But with only 9 years before the break the test has little power, so say that, too.
+
+**For a very good answer, add:** even with the right start year, $\beta$ is not the *causal* effect of policy. Output may move money as well (topic 1.3), and after 1999 the amount of money in Portugal is not chosen by any central bank. And part of the change may be older than 1999, because the escudo was in the ERM from 1992 on.
+:::
+:::::
+
+::::: {.step}
+### 3.8 The other exercise: a significant $m_t$ {#significant-money}
+
+::: {.examlink}
+**Slide 44, third exercise.** "Suppose we estimate $y_t = y_0 + d_0 m_t - d_1 m_{t-1} + d_2 z_t + d_3 z_{t-1} + u_t$, and $m_t$ comes out statistically significant. Does this means that anticipated monetary policy affects output?" [@lagoa2025, slide 44]
+:::
+
+Here $z_t$ is news about the economy that the bank reacts to one period later, and $u_t$ is a shock to output. The 2018 exam asked the same without $m_{t-1}$ and the news (topic 1.4, [section 4.6](04-lucas.qmd#exam-proof)). So what is new?
+
+**Start with what the bank does.** Its rule is $m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t$ (topic 1.4, [section 2.2](04-lucas.qmd#rule)). The first two terms can be anticipated, $v_t$ is the surprise. ($\pi_1$ and $\pi_2$ are numbers in the rule, not inflation.)
+
+**Suppose only surprises matter,** with the output equation of slide 15:
+
+$$
+y_t = y_0 + d_0 v_t + a\,z_t + b\,z_{t-1} + u_t
+$$
+
+(We call the two effects of the news $a$ and $b$, because the exercise uses $d_2$ and $d_3$ for something else.) The surprise is $v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}$. Put it in and collect the terms:
+
+$$
+\begin{aligned}
+y_t &= y_0 + d_0 m_t\\
+&\quad - d_0\pi_1 m_{t-1} + a z_t\\
+&\quad + (b - d_0\pi_2) z_{t-1} + u_t
+\end{aligned}
+$$ {#eq-slide44-map}
+
+That is **exactly the equation of the exercise**, with
+
+| in the exercise | is really | with our numbers |
+|---|---|---|
+| $d_0$ | $d_0$ | 2 |
+| $d_1$ | $d_0\pi_1$ | $2 \times 0.5 = 1$ |
+| $d_2$ | $a$ | 1 |
+| $d_3$ | $b - d_0\pi_2$ | $0 - 2 \times (-1) = 2$ |
+
+[The numbers of topic 1.4: $d_0 = 2$, $\pi_1 = 0.5$, $\pi_2 = -1$, $a = 1$, $b = 0$. The minus sign in the exercise, $-d_1 m_{t-1}$, is a hint: it comes from this substitution.]{.small}
+
+So $m_t$ is significant, and even $m_{t-1}$ and $z_{t-1}$ are, in an economy where anticipated policy does **nothing**. The answer is **no**.
+:::::
+
+::::: {.step}
+### 3.9 What the coefficient on $m_t$ really measures {#what-d0-measures}
+
+In a regression with several variables, the coefficient on $m_t$ compares periods in which *the other variables are the same* (topic 1.3, [section 4.5](03-granger.qmd#holding-fixed)). The others here are $m_{t-1}$, $z_t$ and $z_{t-1}$. But $m_{t-1}$ and $z_{t-1}$ are all that the rule uses. If they are the same, the *anticipated* part of money is the same, too. **What is left of $m_t$ to compare is only the surprise.**
+
+See it in the four quarters of topic 1.4, [section 4.6](04-lucas.qmd#exam-proof), where output is 2 times the surprise. $A_t$ is the anticipated part:
+
+| quarter | $A_t$ | $v_t$ | $m_t$ | $y_t - y_0$ |
+|---|---|---|---|---|
+| 1 | 1 | 1 | 2 | 2 |
+| 2 | 1 | −1 | 0 | −2 |
+| 3 | −1 | 1 | 0 | 2 |
+| 4 | −1 | −1 | −2 | −2 |
+
+[$m_t = A_t + v_t$ and $y_t - y_0 = 2 v_t$. Illustrative.]{.small}
+
+- **All quarters together, without the other variables:** the slope is $8/8 = 1$, as in topic 1.4.
+- **Only quarters with the same anticipated part:** from quarter 2 to quarter 1 money rises by 2 and output by 4. Slope $4/2 = 2$. From quarter 4 to quarter 3 the same: 2.
+
+With the other variables in the regression, you get the full effect of a **surprise**, $d_0 = 2$. That is why the significant $m_t$ of this exercise says even less about anticipated policy than the one in the exam: here the anticipated part has been taken out completely.
+
+::: {.mcq answer="4"}
+A student says: "Then look at $m_{t-1}$. It is anticipated, because everybody knows last period's money. If $m_{t-1}$ is significant, anticipated money matters." In the economy of section 3.8, where only surprises matter, what does the regression find for $m_{t-1}$?
+
+- 0, so the student's test works
+- It cannot be estimated
+- 2, the same as for $m_t$
+- −1, although $m_{t-1}$ has no effect on output of its own
+
+::: {.explain}
+@eq-slide44-map: the coefficient on $m_{t-1}$ is $-d_0\pi_1 = -2 \times 0.5 = -1$. It only corrects $m_t$ for the part that could be anticipated. So a significant $m_{t-1}$ is no proof either.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.10 How a break can help with the other exercise {#break-helps}
+
+Under *one* rule nobody can tell the two stories apart. They are observationally equivalent (topic 1.4, [section 4](04-lucas.qmd#equivalence)). But what happens to the same regression when the **rule changes**?
+
+Think of a country with its own central bank, before and after a new rule. (Portugal in 1999 is a harder case: from then on there is no rule for Portugal's own money at all, see [section 3.2](#euro-1999).)
+
+Two economies have the same regression under the old rule. In one, only surprises matter. In the other, all money matters, with fixed effects: 2 for $m_t$ and −1 for $m_{t-1}$. Now the rule changes: money follows its own past more closely, $\pi_1$ goes from 0.5 to 0.9.
+
+| coefficient on $m_{t-1}$ | old rule | new rule |
+|---|---|---|
+| only surprises matter: $-d_0\pi_1$ | $-2 \times 0.5 = -1$ | $-2 \times 0.9 = -1.8$ |
+| all money matters | −1 | −1 |
+
+[The coefficient on $m_t$ is 2 in all four cases. Illustrative.]{.small}
+
+**Before the change both give −1. After it they differ.** If only surprises matter, the coefficient has to move together with the rule. So a structural break is not only a nuisance. It is also *information*: "information from several policy regimes might succeed" where one regime cannot [@walsh2017, ch. 1, p. 16].
+
+Two warnings. You need enough data under both rules to see the difference (section 3.6). And nothing else may change at the same time. In 1999 much more changed than one number in a rule, so Portugal's data alone would not settle the question.
+
+::: {.numq answer="-0.6" tol="0.005"}
+Only surprises matter, and $d_0 = 3$. The new rule has $\pi_1 = 0.2$. What coefficient on $m_{t-1}$ does the regression find under the new rule?
+
+::: {.explain}
+$-d_0\pi_1 = -3 \times 0.2 =$ **−0.6**. The coefficient on $m_t$ stays 3.
+:::
+:::
+:::::
+
+::::: {.step}
+### The answer to the third exercise {#answer-money}
+
+Try it first: say yes or no, then give an economy that proves it.
+
+::: {.callout-tip collapse="true"}
+## Solution to slide 44, third exercise (open after answering)
+
+**No.** *Proof by an example that cannot be excluded.* Suppose anticipated policy has no effect, and only the surprise $v_t$ moves output:
+
+$$
+y_t = y_0 + d_0 v_t + a z_t + b z_{t-1} + u_t
+$$
+
+The central bank follows $m_t = \pi_1 m_{t-1} + \pi_2 z_{t-1} + v_t$, so $v_t = m_t - \pi_1 m_{t-1} - \pi_2 z_{t-1}$. Substitute:
+
+$$
+\begin{aligned}
+y_t &= y_0 + d_0 m_t\\
+&\quad - d_0\pi_1 m_{t-1} + a z_t\\
+&\quad + (b - d_0\pi_2) z_{t-1} + u_t
+\end{aligned}
+$$
+
+This is the estimated equation, with $d_1 = d_0\pi_1$, $d_2 = a$ and $d_3 = b - d_0\pi_2$. The coefficient on $m_t$ is $d_0 \neq 0$, so $m_t$ is significant in a large enough sample, although anticipated money does nothing.
+
+**In words:** $m_{t-1}$ and $z_{t-1}$ are in the regression, and they contain everything that could be anticipated. The coefficient on $m_t$ therefore measures the effect of the *unanticipated* part. An economy in which all money matters gives a regression of the same form (Sargent's observational equivalence, slide 15).
+
+**What could help:** a theory, or data from more than one policy regime. If only surprises matter, the coefficients on $m_{t-1}$ and $z_{t-1}$ change when the rule changes.
+:::
+:::::
+
+::::: {.step}
+### Watch it {#watch-break}
+
+::: {#fig-t110-break}
+<video controls playsinline preload="metadata" poster="../../media/t110-break-poster.jpg" src="../../media/t110-break.mp4">
+Your browser cannot play this video. Narrated clip (5:02). Illustrative numbers. Transcript, step by step: (1) Puzzle: Ana and Ben study what money does to output in Portugal today. Their data end in 2022. Ana starts in 1990 and has 33 years. Ben starts in 1999, when the euro began, and has 24. Who gets the better answer? (2) Before 1999 Portugal's own central bank decided about money in Portugal. Since then the European Central Bank decides, for the whole euro area. When the rule changes, the numbers in an estimated equation can change, too. (3) Suppose we knew the truth: 1 more point of money growth raised output growth by 1.0 before 1999, and by 0.4 today. The goal is to find 0.4. (4) Ana's regression finds the average over all her years: (9 × 1.0 + 24 × 0.4)/33 = 18.6/33 = 0.56, which is 0.16 too high. This miss does not go away when the study is repeated: a bias. (5) Ben hits 0.4 on average, but luck moves his estimate more. Standard error = 1/√years: Ana 0.17, Ben 0.20. (6) Pause: who is typically closer to 0.4? (7) Typical miss = √(bias² + se²). Ana: √(0.027 + 0.030) = 0.24. Ben: 0.20. Ben wins, with nine years less. (8) If the euro had changed nothing, Ana would have no bias and a typical miss of 0.17, against 0.20 for Ben. So the size of the break decides, and nobody tells you that. (9) The Chow test: squared errors of the regression for all years 60; old years alone 8; new years alone 28; together 36. Is the fall from 60 to 36 more than luck? (10) The errors fell by 24, with 3 extra coefficients: 24/3 = 8 for each. Pure luck: 33 − 6 = 27 observations left, 36/27 = 1.33. F = 8/1.33 = 6, above the critical value 2.96: there is a break. (11) "Not rejected, so there was no break" is wrong: with 9 old and 24 new years the test finds a break from 1.0 to 0.4 in only 18 of 100 studies. (12) A break is also information. Take a country with its own central bank and the rule: money = π₁ × last year's money + surprise. If only surprises matter, and 1 point of surprise raises output growth by 2 points, then output growth = 2 × surprise = 2 × money − 2π₁ × last year's money. When π₁ moves from 0.5 to 0.9, the coefficient on last year's money goes from −1 to −1.8. If all money matters, it is −1 under both rules. (13) Start where today's rule starts. If you go back further, test for a break. If the test finds nothing, remember how little it can see with a few old years. Next: Portugal's inflation and growth in one graph.
+</video>
+
+One question, two start years (narrated; illustrative numbers). Also on the [Lecture 1.10 page](lecture/10-summary-exercises.qmd).
+:::
+
+@fig-t110-break follows sections 3.2–3.6 and 3.10 with the same numbers. (Not in the clip: the choice of any start year, [Choose the start year](#choose-start), the plan and the dummy variables, [3.7](#after-test), and the algebra of the other exercise, [3.8](#significant-money) and [3.9](#what-d0-measures).)
+:::::
+
+::::: {.step}
+## Section 3 in brief {#exercises-brief}
+
+::: {.takeaways}
+- **An equation without micro-foundations belongs to its policy regime.** In 1999 Portugal's regime changed, so its coefficients may have changed, too.
+- **Old years cost and help.** They add a bias, the share of old years times the size of the break, and they make the estimate steadier. More data shrink the luck, never the bias.
+- **The Chow test asks whether the coefficients are the same** before and after a known date: $F = 6$ against 2.96 in our example, so there is a break.
+- **"Not rejected" is not "no break".** With 9 old years the test finds a break of 0.6 in only 18 of 100 samples.
+- **A significant $m_t$ does not show that anticipated policy works.** With $m_{t-1}$ and $z_{t-1}$ in the regression it measures the effect of the surprise.
+- **A change of regime can tell the two stories apart:** if only surprises matter, the coefficient on $m_{t-1}$ moves with the rule.
+:::
+
+**Key equations:** @eq-break-bias, @eq-typical-miss, @eq-chow-portugal and @eq-slide44-map.
+
+*Sources for section 3:* @lagoa2025 [slides 15 and 44]; @verbeek2017 [ch. 3, p. 75]; @mankiw2013 [ch. 13, p. 379]; @emi1998 [p. 217]; @walsh2017 [ch. 1, pp. 15–16]. The numbers for Portugal are illustrative; critical values and the chances of finding a break were computed with SciPy.
+
+*Next: section 4, Portugal's inflation and growth in one graph.*
+:::::
+
+::::: {.step}
+## 4. Portugal in one graph {#portugal-graph}
+
+::: {.examlink}
+**Slide 45.** "Suppose the following graph about the relationship between inflation (Y-axis) and GDP growth (X-axis) in Portugal 1954–2022. Is the relationship as expected? Indicate two possible reasons for your answer." [@lagoa2025, slide 45]
+:::
+
+You will see the graph in the next step. First decide what you would expect.
+
+::: {.mcq answer="3" data-kind="Predict"}
+Each year is one dot: growth of real GDP to the right, inflation upwards. Which picture do you expect for 69 years?
+
+- A clear rising line, because a boom brings inflation
+- A clear falling line, because inflation is bad for growth
+- It depends on what moved the economy in those years, so a line is not guaranteed
+
+::: {.explain}
+The short-run Phillips curve does speak for a rising line. But it holds only if nothing else moves inflation. Over 69 years a lot else happens. This section works out what.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.1 Read the graph first {#read-graph}
+
+```{ojs}
+//| echo: false
+import {portugalDots, twoPeriods} from "../../js/helpers.js"
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-portugal
+//| fig-cap: "Portugal, 1954–2022: growth of real GDP and inflation (GDP deflator), one dot per year. Real data (SLEP, INE and Banco de Portugal, collected by Carlos Coimbra), read off the graph on slide 45 and rounded to 0.1. Two of the 69 years have such high inflation that they lie outside the slide's graph, so they are missing here, too. Orange: the line printed on the slide."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 340, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "GDP growth, % →", domain: [-10, 12]}, y: {label: "↑ inflation, %", domain: [-2, 26]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}), Plot.ruleX([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.dot(portugalDots, {x: "0", y: "1", fill: "#4c6ef5", fillOpacity: 0.75, r: 4, tip: true, channels: {}}),
+    Plot.line([[-8.3, 7.046 - 8.3 * 0.0617], [10.2, 7.046 + 10.2 * 0.0617]], {stroke: "#e8590c", strokeWidth: 2.5})
+  ]
+})
+```
+
+**Mind the axes.** In topic 1.2 ([section 5.1](02-money-output.qmd#evidence-us)) inflation was on the horizontal axis. Here it is on the vertical one.
+
+**The line** in @fig-portugal is a least-squares line (topic 1.1, [section 9.2](01-money-inflation.qmd#slope-formula)). The slide prints its equation:
+
+$$
+\pi_t = 0.0617\,\Delta y_t + 7.046
+$$ {#eq-portugal-line}
+
+- $\pi_t$ is inflation and $\Delta y_t$ the growth of real GDP in year $t$, both in %.
+- **7.046** is the height of the line in a year without growth.
+- **0.0617** is the slope. A year with 1 point more growth has, on the line, 0.06 points more inflation.
+
+| growth | inflation on the line |
+|---|---|
+| −8 | 6.55 |
+| 0 | 7.05 |
+| 10 | 7.66 |
+
+[$7.046 + 0.0617 \times$ growth.]{.small}
+
+From a deep slump to a strong boom the line rises by about 1 point. The dots go from below 0 to above 24. **The line is almost flat, and the dots do not follow it.**
+
+**The dots tell more than the line.** Of the 67 visible years, 48 have inflation below 8%, 8 lie roughly between 9% and 13%, and 11 lie above 17%. Keep that in mind for section 4.6.
+
+::: {.numq answer="7.35" tol="0.011"}
+What inflation does the line give for a year with 5% growth?
+
+::: {.explain}
+$7.046 + 0.0617 \times 5 = 7.046 + 0.3085 =$ **7.35**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 What is $R^2$? {#r-squared}
+
+The slide prints a second number, $R^2 = 0.0007$. It says how closely the dots follow the line. Three invented years are enough to see how it works. Growth is $x$, inflation is $y$, and the least-squares line is $\hat y = 2 + x$:
+
+| year | $x$ | $y$ | $\hat y$ | $y - \hat y$ | $y - \bar y$ |
+|---|---|---|---|---|---|
+| 1 | 1 | 2 | 3 | −1 | −2 |
+| 2 | 2 | 6 | 4 | 2 | 2 |
+| 3 | 3 | 4 | 5 | −1 | 0 |
+
+[Average inflation: $\bar y = 12/3 = 4$. $\hat y$: the height of the line. Illustrative.]{.small}
+
+**Without the line,** your best guess for every year is the average, 4. The squared misses add up to $4 + 4 + 0 = 8$.
+
+**With the line,** the squared misses add up to $1 + 4 + 1 = 6$.
+
+So the line removes 2 of the 8. That share is $R^2$:
+
+$$
+\begin{aligned}
+R^2 &= 1 - \frac{\sum (y - \hat y)^2}{\sum (y - \bar y)^2}\\
+&= 1 - \frac{6}{8} = 0.25
+\end{aligned}
+$$ {#eq-r-squared}
+
+**In words:** $R^2$ is the share of the variation in $y$ that the line explains [@verbeek2017, ch. 2, eqs 2.40 and 2.42, pp. 20–21]. It is 1 if all dots lie on the line. It is 0 if the line is no better than the average.
+
+**$R^2$ and the correlation.** With one explanatory variable, $R^2$ is the square of the correlation $\rho$ (topic 1.1, [section 6.3](01-money-inflation.qmd#rho)). Check it here. The products of the distances from the averages are $(-1)(-2) + 0 \times 2 + 1 \times 0 = 2$, and the squares add up to 2 for $x$ and 8 for $y$:
+
+$$
+\rho = \frac{2}{\sqrt{2 \times 8}} = 0.5, \qquad \rho^2 = 0.25
+$$
+
+The square loses the sign. You get it back from the slope: a rising line has $\rho > 0$, a falling one $\rho < 0$.
+:::::
+
+::::: {.step}
+### The $R^2$ of Portugal {#r2-portugal}
+
+For Portugal $R^2 = 0.0007$. Growth explains **0.07%** of the variation in inflation. The other 99.93% come from something else. The slope is positive, so
+
+$$
+\rho = \sqrt{0.0007} = 0.026
+$$
+
+::: {.numq answer="-0.6" tol="0.005"}
+Another country: the line falls, and $R^2 = 0.36$. What is the correlation?
+
+::: {.explain}
+$\sqrt{0.36} = 0.6$, and the line falls, so $\rho =$ **−0.6**.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake: "a low $R^2$ means that the regression is wrong"
+
+It means that this one variable explains little. That can be a correct and interesting finding. And a high $R^2$ does not prove that an equation is good: two unrelated growing series have a very high one (topic 1.7, [section 5.2](07-var-evidence.qmd#detrending)). There is no general border between "low" and "high" [@verbeek2017, ch. 2, p. 22].
+:::
+:::::
+
+::::: {.step}
+### 4.3 Could the slope be luck? From $R^2$ to a test {#r2-to-t}
+
+The slope is not exactly zero. Is it more than luck? You need no data to find out, only $R^2$ and the number of years.
+
+**Start from the F-test** (topic 1.3, [section 5.5](03-granger.qmd#f-test)). The null hypothesis is a slope of zero. Then only the average is left, so
+
+- the restricted sum of squared errors is the one around the average, 8 in the example;
+- the unrestricted one is the one around the line, 6.
+
+One restriction, and two coefficients in the line:
+
+$$
+F = \frac{(8 - 6)/1}{6/(3 - 2)} = 0.33
+$$
+
+**Now divide the top and the bottom by 8.** Then $2/8 = R^2$ and $6/8 = 1 - R^2$:
+
+$$
+F = \frac{R^2}{(1 - R^2)/(n - 2)}
+$$ {#eq-f-from-r2}
+
+In the example $0.25/(0.75/1) = 0.33$ ✓. This is Verbeek's equation 2.61 for one explanatory variable [@verbeek2017, ch. 2, p. 27]. With one restriction, $F = t^2$.
+
+**Portugal.** One dot per year from 1954 to 2022 makes $n = 69$:
+
+$$
+\begin{aligned}
+F &= \frac{0.0007}{0.9993/67} = 0.047\\
+t &= \sqrt{0.047} = 0.22
+\end{aligned}
+$$
+
+The critical value of $t$ with 67 degrees of freedom is 2.00. $0.22$ is far below it ($p = 0.83$). **The slope cannot be told apart from zero.**
+
+::: {.numq answer="2.5" tol="0.01"}
+Another country has 27 years and $R^2 = 0.2$. What is $t$?
+
+::: {.explain}
+$F = 0.2/(0.8/25) = 0.2/0.032 = 6.25$, and $t = \sqrt{6.25} =$ **2.5**. The critical value with 25 degrees of freedom is 2.06, so this slope is significant, although the line explains only a fifth of the variation.
+:::
+:::
+:::::
+
+::::: {.step}
+### How sure is "no link"? {#portugal-interval}
+
+"Not significant" is not "zero". So ask which slopes the data would still allow. Since $t = \text{slope}/\text{se}$, the standard error is
+
+$$
+\text{se} = \frac{0.0617}{0.217} = 0.28
+$$
+
+The 95% interval is the slope ± 2.00 standard errors (topic 1.3, [section 5.3](03-granger.qmd#t-test)):
+
+$$
+0.06 \pm 0.57 \;\Rightarrow\; -0.51 \text{ to } 0.63
+$$
+
+- At the upper end, a year with 5 points more growth has about 3 points *more* inflation.
+- At the lower end, it has about 2.5 points *less*.
+
+[Computed from the printed 0.0617 and 0.0007, with unrounded steps. $R^2$ is rounded, so the last digits are uncertain.]{.small}
+
+So the graph does not prove that growth and inflation have nothing to do with each other. It shows that **one line for all 69 years finds no clear link**. The interval is probably even too narrow: inflation in one year is similar to inflation in the next, so 69 years hold less information than 69 independent observations (topic 1.9, [section 4.7](09-event-studies.qmd#ecb-table)).
+
+::: {.mcq answer="2"}
+Which sentence about the graph is correct?
+
+- It proves that a boom never raises inflation in Portugal
+- One straight line for all years finds no link, but a positive short-run effect may be hidden in it
+- The slope is positive, so the graph confirms the Phillips curve
+
+::: {.explain}
+The interval contains 0 and also sizeable positive slopes. And a line through a mixture says little about its parts. That is what the two reasons are about.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.4 Is it as expected? {#as-expected}
+
+That depends on **which theory** you hold against it:
+
+| horizon | theory says | the graph |
+|---|---|---|
+| short run | rising | flat |
+| long run (averages over many years) | no link | flat, but the dots are single years |
+
+- **Short run.** Prices are sticky. If demand rises, output and prices rise together (topic 1.2, [section 2.3](02-money-output.qmd#sticky)). In this graph the dots should climb from the lower left to the upper right.
+- **Long run.** Output growth comes from people, machines and technology. Inflation comes from money. So growth should not depend on inflation (topic 1.2, [section 4.2](02-money-output.qmd#vertical-curve)). The long-run Phillips curve is *vertical* for the same reason: any inflation goes with normal output. In a cloud of dots, "no link" shows up as a *flat* least-squares line.
+
+**Which one applies?** The dots are single years. A year is short, so the first answer is the natural one: **no, the graph is not what the short-run Phillips curve suggests.** Then you owe the reader two reasons.
+:::::
+
+::::: {.step}
+### And the long run? {#portugal-long-run}
+
+A good answer has a second half: a flat line **does not contradict the long-run theory**. Be careful not to say more. The long run is about *averages over many years*, for example one dot per country with its average over 30 years (topic 1.1, [section 7.1](01-money-inflation.qmd#mw-data)). Here every dot is a single year, with all its booms, slumps and oil prices in it. Having 69 of them does not turn them into long-run averages. **So this graph is no test of the long run.**
+
+And Portugal is not special. The US cloud on slide 10 has no slope, either (topic 1.2, [section 5.1](02-money-output.qmd#evidence-us)).
+
+::: {.callout-note}
+## The logic of the next two steps
+
+The Phillips curve of topic 1.2 has three parts: $\pi_t = \pi^e_t + \lambda x_t + \varepsilon^s_t$. Inflation is expected inflation, plus the push of the output gap $x_t$, plus a supply shock.
+
+The graph shows only $\pi_t$ and something like $x_t$. A slope of $\lambda$ would show up if the other two parts stood still. So the two reasons are the two other parts: **supply shocks** $\varepsilon^s_t$ and **expected inflation** $\pi^e_t$.
+:::
+:::::
+
+::::: {.step}
+### 4.5 Reason 1: supply shocks push the other way {#reason-supply}
+
+A **demand** shock moves growth and inflation in the same direction. A **supply** shock, such as dearer oil, raises inflation and lowers growth. You know the example from topic 1.2 ([section 5.2](02-money-output.qmd#evidence-shocks)); here it is with the axes of slide 45. Average growth and average inflation are both 3:
+
+| year | shock | $\Delta y$ | $\pi$ | product |
+|---|---|---|---|---|
+| 1 | weak demand | 1 | 1 | 4 |
+| 2 | strong demand | 5 | 5 | 4 |
+| 3 | cheap oil | 5 | 1 | −4 |
+| 4 | dear oil | 1 | 5 | −4 |
+
+[Product: $(\Delta y - 3)(\pi - 3)$. Year 1: $(-2)(-2) = 4$. Illustrative.]{.small}
+
+The sum of the products is 0, so the slope is 0. In years 1 and 2 the Phillips curve works perfectly. In years 3 and 4 supply shocks draw the opposite line. **Together they look like nothing.**
+
+With more demand than supply shocks the line rises, with more supply shocks it falls:
+
+$$
+\text{slope} = \frac{V_d - V_s}{V_d + V_s}
+$$ {#eq-shock-slope}
+
+$V_d$ and $V_s$ are the variances of the demand and the supply shocks, if the two are unrelated and each moves growth and inflation by the same number of points.
+
+::: {.numq answer="0.5" tol="0.005"}
+Demand shocks have a variance of 6, supply shocks one of 2. What slope does the graph show?
+
+::: {.explain}
+$(6 - 2)/(6 + 2) = 4/8 =$ **0.5**. The demand shocks alone would give a slope of 1.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.6 Reason 2: expected inflation moved {#reason-expectations}
+
+The short-run curve holds *for given expected inflation*. If people expect 16% instead of 4%, the whole curve lies 12 points higher (topic 1.4, [section 5.3](04-lucas.qmd#pc-expectations)).
+
+Take two periods of three years, without any supply shock. In each of them
+
+inflation = expected inflation + (growth − average growth of the period)
+
+so the slope is exactly 1 in both.
+
+| period | $\pi^e$ | $\Delta y$ | $\pi$ |
+|---|---|---|---|
+| A | 4 | 1 | 1 |
+| A | 4 | 4 | 4 |
+| A | 4 | 7 | 7 |
+| B | 16 | −1 | 13 |
+| B | 16 | 2 | 16 |
+| B | 16 | 5 | 19 |
+
+[Average growth: 4 in A, 2 in B. Row 1: $4 + (1 - 4) = 1$. Row 4: $16 + (-1 - 2) = 13$. Illustrative.]{.small}
+
+Now forget the first two columns and draw one line through all six dots. Average growth is 3, average inflation 10. The products of the distances are
+
+$$
+\begin{aligned}
+\text{A:}\quad & 18 - 6 - 12 = 0\\
+\text{B:}\quad & -12 - 6 + 18 = 0
+\end{aligned}
+$$
+
+[A: $(-2)(-9)$, $(1)(-6)$, $(4)(-3)$. B: $(-4)(3)$, $(-1)(6)$, $(2)(9)$.]{.small}
+
+The sum is 0. **The slope is 1 in each period and 0 in both together.** Again a perfect Phillips curve is there, and the graph hides it.
+:::::
+
+::::: {.step}
+### Where did the slope go? {#within-between}
+
+Split each distance into two parts: from the dot to the average *of its period*, and from there to the average of all years.
+
+- **Inside the periods:** in A the products are $(-3)(-3) + 0 + 3 \times 3 = 18$, and in B the same. Together **+36**: the rising lines.
+- **Between the periods:** A's averages are 1 point above in growth (4 against 3) and 6 points below in inflation (4 against 10): $1 \times (-6) = -6$, for three years −18. For B $(-1) \times 6 = -6$, again −18. Together **−36**.
+
+$36 - 36 = 0$. The jump from A to B went **up and to the left**: more expected inflation, less growth. That cancels the slope inside the periods.
+
+Both parts matter. Let period B have $D$ points more expected inflation and $G$ points less average growth:
+
+$$
+\text{slope} = \frac{36 - 1.5\,G D}{36 + 1.5\,G^2}
+$$ {#eq-two-period-slope}
+
+[Between the periods: six dots, each $G/2$ away in growth and $D/2$ in inflation, so $6 \times \tfrac G2 \times \tfrac D2 = 1.5\,GD$. The bottom is the sum of the squared distances in growth: 36 inside, and $6 \times (\tfrac G2)^2 = 1.5\,G^2$ between.]{.small}
+
+With $G = 2$ and $D = 12$: $36 - 36 = 0$ on top ✓.
+:::::
+
+::::: {.step}
+### Move the periods yourself {#move-periods}
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof tpD = Inputs.range([0, 16], {value: 12, step: 1, label: "Expected inflation higher by D"})
+viewof tpG = Inputs.range([0, 4], {value: 2, step: 0.5, label: "Average growth lower by G"})
+tpR = twoPeriods(tpD, tpG)
+```
+
+```{ojs}
+//| echo: false
+md`Slope inside each period: 1. Slope of one line for all six years: **${(Math.abs(tpR.slope) < 0.005 ? 0 : tpR.slope).toFixed(2).replace("-", "−")}**. Its R²: **${tpR.r2.toFixed(2)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-two-periods
+//| fig-cap: "Two periods with a slope of 1 in each. Blue: period A. Orange: period B, with more expected inflation and less growth. Dashed: one line for all six years. Illustrative."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 320, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "growth, % →", domain: [-3, 9]}, y: {label: "↑ inflation, %", domain: [-2, 22]},
+  marks: [
+    Plot.line([-2, 8].map(g => ({g, y: 10 + tpR.slope * (g - 3)})), {x: "g", y: "y", stroke: "currentColor", strokeWidth: 3, strokeDasharray: "7,5"}),
+    Plot.line(tpR.rows, {x: "g", y: "pi", z: "p", stroke: d => d.p === "A" ? "#4c6ef5" : "#e8590c", strokeWidth: 3}),
+    Plot.dot(tpR.rows, {x: "g", y: "pi", fill: d => d.p === "A" ? "#4c6ef5" : "#e8590c", r: 6})
+  ]
+})
+```
+:::
+
+Three things to try in @fig-two-periods:
+
+1. **D = 12, G = 0.** Expected inflation jumps, but average growth is the same. The slope is still 1! Only $R^2$ falls, to 0.14. A jump in expectations alone does not bend the line. It scatters the dots and makes the line hard to see.
+2. **D = 12, G = 2.** The jump comes with lower growth. Now the slope is gone as well.
+3. **D = 12, G = 4.** The line falls. A reader would say "inflation is bad for growth", although in each period a boom raises inflation.
+
+::: {.mcq answer="1"}
+What do you need, so that a rise in expected inflation *hides* the slope completely?
+
+- Growth must be lower, on average, in the period with more expected inflation
+- Nothing else: any rise in expected inflation makes the slope zero
+- The short-run curve must be flat inside each period
+
+::: {.explain}
+See the first trial: with equal growth the slope stays 1, and only $R^2$ falls. In a real sample a low $R^2$ also means a large standard error, so the slope is there but no longer significant.
+:::
+:::
+:::::
+
+::::: {.step}
+### Which of the two is it in Portugal? {#which-reason}
+
+The graph cannot decide. But it gives a hint. The slope is $\rho$ times the spread of inflation over the spread of growth, so
+
+$$
+\frac{\text{spread of } \pi}{\text{spread of } \Delta y} = \frac{0.0617}{0.026} \approx 2.3
+$$
+
+[Topic 1.1: slope = cov/variance of $x$, and $\rho$ = cov/(both standard deviations). Divide the first by the second. Computed with $\sqrt{0.0007} = 0.0265$.]{.small}
+
+**Inflation varied more than twice as much as growth.** In the simple world of reason 1 both vary equally. So something moved inflation a lot, without moving growth as much. There are two candidates:
+
+- changes in expected inflation, which is reason 2;
+- shocks that move prices more than output. The equal size of the two moves in reason 1 was only an assumption, to keep the numbers simple.
+
+The ratio cannot tell them apart. The second hint is the dots themselves: @fig-portugal shows a group of years above 17% and a large group below 8%, with few in between. That *looks* like different periods, with different expectations. So reason 2 is a good guess, but no more than that, and supply shocks can be there as well.
+
+**To check it, you need the dates.** The slide does not show them. With them you could
+
+1. colour the dots by period and fit a line in each one;
+2. plot the *change* of inflation, $\pi_t - \pi_{t-1}$, instead of its level. If people expect last year's inflation, this takes $\pi^e_t$ out (topic 1.2, [section 4.1](02-money-output.qmd#adaptive));
+3. mark the years with large oil-price changes.
+
+::: {.callout-warning}
+## Common mistake: sorting the dots by their height
+
+It is tempting to call all dots above 17% "the high-inflation period" and to fit a line through them. Don't. You would be choosing the years *by the variable you want to explain*. Such a group is a flat band by construction, and its slope is pushed towards zero. Sort by **date**, or by something known before, never by the result.
+:::
+:::::
+
+::::: {.step}
+### 4.7 A third reason: growth is not the gap {#growth-not-gap}
+
+Two reasons are enough for the exercise. A third one shows that you have understood the axes. The Phillips curve has the output **gap** in it. The graph has output **growth**.
+
+Take natural growth of 3%, expected inflation of 2%, and $\lambda = 0.5$. A recession hits in year 1, and the economy recovers in years 2 and 3:
+
+| year | gap $x$ | growth | $\pi$ |
+|---|---|---|---|
+| 1 | −4 | −1 | 0 |
+| 2 | −2 | 5 | 1 |
+| 3 | 0 | 5 | 2 |
+| 4 | 0 | 3 | 2 |
+
+[Growth $= 3 + x_t - x_{t-1}$, with a gap of 0 before year 1. Year 2: $3 + (-2) - (-4) = 5$. $\pi = 2 + 0.5x$. Illustrative.]{.small}
+
+- Years 2 and 3 have the same growth, 5%, but different inflation.
+- Year 2 has high growth *and* low inflation, because output is still below normal. **Fast growth out of a deep hole is not a boom.**
+
+Against the gap, all four years lie on one line. Against growth, they do not.
+
+::: {.numq answer="6" tol="0.01"}
+Natural growth is 3%. Last year the gap was −5%, this year it is −2%. How fast does output grow this year, in %?
+
+::: {.explain}
+$3 + (-2) - (-5) = 3 + 3 =$ **6**. A very good year for growth, and still a negative gap. The Phillips curve says: inflation *below* what people expect.
+:::
+:::
+:::::
+
+::::: {.step}
+### The answer to slide 45 {#answer-portugal}
+
+Write your own answer first. Four parts: what the graph shows, is it as expected, reason 1, reason 2.
+
+::: {.callout-tip collapse="true"}
+## Solution to slide 45 (open after answering)
+
+**What it shows.** The line is almost flat: 1 point more growth goes with 0.06 points more inflation. $R^2 = 0.0007$, so growth explains less than 0.1% of the variation in inflation. With 69 years this gives $t \approx 0.2$, so the slope is not significant.
+
+**Is it as expected?** For the *short run*, no. With sticky prices a rise in demand raises both output and inflation, so we would expect a rising line. (A flat line does not contradict the *long-run* theory, in which growth is independent of inflation. But the dots are single years, not averages over many years, so the graph is no test of it.)
+
+**Reason 1: supply shocks.** Demand shocks move growth and inflation in the same direction, supply shocks, such as a rise in the oil price, in opposite directions. A sample with both kinds shows no clear slope.
+
+**Reason 2: expected inflation changed.** The short-run Phillips curve holds for given expectations. Between 1954 and 2022 Portugal had years with inflation near 0 and years with more than 20%. When expected inflation rises, the whole curve shifts up. If growth was also lower when expected inflation was high, a single line through several short-run curves can be flat, even if each curve rises.
+
+**For a very good answer, add one of these:** the graph has growth on the axis, not the output gap; the central bank reacts to inflation, which also hides the link (topic 1.1, [section 10](01-money-inflation.qmd#causality)); the monetary regime changed during the sample ([section 3.2](#euro-1999)), so one line for all years mixes regimes. And say how to check: split the sample by date, or explain the change of inflation instead of its level.
+:::
+:::::
+
+::::: {.step}
+### Watch it {#watch-cloud}
+
+::: {#fig-t110-cloud}
+<video controls playsinline preload="metadata" poster="../../media/t110-cloud-poster.jpg" src="../../media/t110-cloud.mp4">
+Your browser cannot play this video. Narrated clip (4:34). The dots of Portugal are real data, read off slide 45; the other numbers are illustrative. Transcript, step by step: (1) Puzzle: Portugal, 1954–2022, one dot per year, growth to the right and inflation upwards. A boom should bring inflation. Do the dots climb? (2) The line on the slide, 0.0617 × growth + 7.046, gives 6.6 at a growth of −8, 7.0 at 0 and 7.7 at 10. It climbs by about 1 point. (3) R² = 0.0007: growth explains less than a tenth of a percent of the ups and downs in inflation. With 69 years t, the slope divided by its typical error, is √(0.0007/(0.9993/67)) = 0.22. It should be above 2. (4) As expected? In the short run more demand raises output and prices: a rising line. In the long run money moves only prices: a flat line. The dots are single years, so a rising line was expected. (5) Inflation = expected inflation + push of a boom + supply shocks. Expected inflation and supply shocks are not on the axes. These are the two reasons. (6) Reason 1, four invented years with averages 3 and 3: weak demand (growth 1, inflation 1) and strong demand (5, 5) give the products +4 and +4, a rising line. (7) Cheap oil (5, 1) and dear oil (1, 5) give −4 and −4. The sum is 0: a flat line. (8) Pause: two periods with expected inflation 4 (A) and 16 (B), slope 1 in each. What is the slope of one line? (9) Zero. From A to B the economy jumps up and to the left: average growth is 4 in A and 2 in B. (10) Careful: with the same average growth, 3, in both periods the slope is 1 again and only R² is low, 0.14. A flat line needs both: more expected inflation and less growth. (11) Portugal: 48 years below 8%, 11 of the visible years above 17%. Perhaps two different periods, but the graph has no dates. Split by time, not by the height of the dots. (12) For the short run the graph is not as expected. Reason 1: supply shocks push the other way. Reason 2: expected inflation moved. A flat line can hide a lot. Next: Mozambique.
+</video>
+
+Portugal in one graph (narrated; real dots, illustrative examples). Also on the [Lecture 1.10 page](lecture/10-summary-exercises.qmd).
+:::
+
+@fig-t110-cloud follows sections 4.1 and 4.3–4.6 with the same numbers. (Not in the clip: how $R^2$ is computed by hand, [4.2](#r-squared), the confidence interval, [How sure is "no link"?](#portugal-interval), the split into inside and between, [Where did the slope go?](#within-between), and growth against the gap, [4.7](#growth-not-gap).)
+:::::
+
+::::: {.step}
+### Section 4 in brief {#portugal-brief}
+
+::: {.takeaways}
+- **The graph:** 69 years, a line with slope 0.06 and $R^2 = 0.0007$. No link that can be told apart from luck: $t = 0.22$.
+- **$R^2$** is the share of the variation that the line explains. With one variable it is $\rho^2$, and with $n$ it gives you the test: $F = R^2/[(1 - R^2)/(n - 2)]$.
+- **Not as the short-run Phillips curve suggests.** It does not contradict the long-run theory, but single years are no test of it.
+- **Reason 1:** supply shocks move growth and inflation in opposite directions and cancel the demand shocks.
+- **Reason 2:** expected inflation moved, so the short-run curve shifted. If growth was lower at the same time, the line can be flat: slope 1 in each of two periods, 0 in both together.
+- **Third:** growth is not the output gap. And never sort the dots by the variable you want to explain.
+:::
+
+**Key equations:** @eq-portugal-line, @eq-r-squared, @eq-f-from-r2, @eq-shock-slope and @eq-two-period-slope.
+
+*Sources for section 4:* @lagoa2025 [slides 10 and 45]; @verbeek2017 [ch. 2, pp. 20–22 and 27]. The test, the interval and the hint on the spreads are computed from the two numbers printed on the slide, for 69 years.
+
+*Next: section 5, money, output and inflation in Mozambique.*
+:::::
+
+::::: {.step}
+## 5. Mozambique: does money help to predict output or inflation? {#mozambique}
+
+::: {.examlink}
+**Slide 46.** Quarterly data for Mozambique, 1997:1–2015:4: a money market interest rate (TJ2), and the logs of real GDP, of the money stock M2 and of consumer prices (CPI). "Test if money Granger Causes output or inflation. Use the variables in first differences, and 4 lags." [@lagoa2025, slide 46]
+:::
+
+The software part is yours, and this page does not show results for the data file. What you find here is everything around it: what to put in, what the test compares, and how to read what comes out.
+
+**The question in one sentence** (topic 1.3, [section 4.2](03-granger.qmd#granger-eq)): if you already know the past of output, does the past of *money* improve your forecast of output? And the same for inflation. If yes, money **Granger-causes** the other variable.
+
+::: {.mcq answer="2" data-kind="Predict"}
+A classmate finds that money Granger-causes inflation in Mozambique. What have they shown?
+
+- That printing money is the cause of inflation in Mozambique
+- That past money growth helps to forecast inflation there
+- That inflation has no influence on money
+
+::: {.explain}
+Only the second one. "Granger causality does not imply causality in the more common sense of the term" [@verbeek2017, ch. 9, p. 363].
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.1 Why first differences? {#moz-differences}
+
+A **first difference** is this quarter's value minus last quarter's. Three of the four variables are in logs, and the change of a log is a growth rate (topic 1.1, [section 3.2](01-money-inflation.qmd#log-change)). With invented numbers:
+
+| quarter | $\ln$ M2 | difference | in % |
+|---|---|---|---|
+| 1 | 10.00 | | |
+| 2 | 10.04 | 0.04 | 4 |
+| 3 | 10.10 | 0.06 | 6 |
+
+[$10.10 - 10.04 = 0.06$: money grows by about 6% in quarter 3. Illustrative.]{.small}
+
+| variable | its first difference means |
+|---|---|
+| GDP (log) | output growth, $\Delta y_t$ |
+| M2 (log) | money growth, $\Delta m_t$ |
+| CPI (log) | inflation, $\Delta p_t$ |
+| TJ2 (a rate in %) | change of the interest rate in points, $\Delta r_t$ |
+
+The interest rate is not in logs. Its difference is a change in percentage points, not a growth rate.
+
+**Why not the levels?** Output, money and prices all grow over the years. Two growing series look related even if they have nothing to do with each other, and the usual tests cannot be trusted then (topic 1.7, [section 5.2](07-var-evidence.qmd#detrending)) [@verbeek2017, ch. 9, p. 352]. Growth rates usually have no trend.
+
+**What it costs:** one quarter, because the first one has no predecessor. The question changes a little, too: it is now about money *growth* and output *growth*.
+:::::
+
+::::: {.step}
+### 5.2 The equations {#moz-equations}
+
+"4 lags" means that each equation contains the last four quarters of every variable. This is a VAR (topic 1.5) with four variables. The equation for output growth:
+
+$$
+\begin{aligned}
+\Delta y_t = {} & c + \sum_{i=1}^{4} b_i\,\Delta y_{t-i}\\
+&+ \sum_{i=1}^{4} a_i\,\Delta m_{t-i}\\
+&+ \sum_{i=1}^{4} f_i\,\Delta p_{t-i}\\
+&+ \sum_{i=1}^{4} g_i\,\Delta r_{t-i}\\
+&+ u_t
+\end{aligned}
+$$ {#eq-moz}
+
+| term | what it is for |
+|---|---|
+| $c$ | a constant |
+| $b_i$ | output's own past: has to be there first |
+| **$a_i$** | **the past of money: this is what we test** |
+| $f_i, g_i$ | the past of inflation and of the interest rate |
+| $u_t$ | what the past cannot predict |
+
+The equation for inflation has the same right-hand side, with its own coefficients.
+
+**Why the interest rate is in there:** money growth may only stand in for the rate. In US data money lost much of its power to predict output when an interest rate was added (Sims 1980) [@walsh2017, ch. 1, p. 14]; see topic 1.3, [section 6.2](03-granger.qmd#third-variable).
+
+**Count before you test.** How many quarters are really used?
+
+$$
+\begin{aligned}
+\text{quarters} &= 19 \times 4 = 76\\
+\text{after differencing} &= 76 - 1 = 75\\
+\text{after 4 lags} &= 75 - 4 = 71
+\end{aligned}
+$$
+
+And the coefficients: 1 constant and $4 \times 4 = 16$ lags, so $K = 17$. That leaves $71 - 17 = \mathbf{54}$ **degrees of freedom**.
+
+::: {.numq answer="62" tol="0.01"}
+Suppose you use only output and money, still in first differences and with 4 lags. How many degrees of freedom are left?
+
+::: {.explain}
+Still 71 quarters. Coefficients: $1 + 2 \times 4 = 9$. $71 - 9 =$ **62**. Fewer variables leave more degrees of freedom, but then the interest rate is missing.
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.3 Two tests, not one {#moz-tests}
+
+"Output *or* inflation" means two separate tests, one in each equation.
+
+| test | equation for | null hypothesis |
+|---|---|---|
+| 1 | output growth | $a_1 = a_2 = a_3 = a_4 = 0$ |
+| 2 | inflation | the four money coefficients *there* are all 0 |
+
+In words, the null hypothesis is always **"money does *not* Granger-cause …"**. So a small p-value speaks *for* Granger causality.
+
+Each test runs the equation twice, with and without the four money terms, and compares the squared errors (topic 1.3, [section 5.5](03-granger.qmd#f-test)):
+
+$$
+F = \frac{(\text{SSE}_R - \text{SSE}_U)/4}{\text{SSE}_U/54}
+$$
+
+**Two versions of the same test.** Programs report either $F$ or $\chi^2$ (chi-squared). If both measure the noise in the same way, $\chi^2 = 4 \times F$, because there are four restrictions:
+
+| version | 5% critical value | divided by 4 |
+|---|---|---|
+| $\chi^2(4)$ | 9.49 | 2.37 |
+| $F(4, 54)$ | 2.54 | — |
+
+[Computed with SciPy.]{.small}
+
+The $F$ version is a little stricter: it takes into account that the noise itself is estimated from only 54 degrees of freedom. Near the border the two can disagree. $\chi^2 = 9.8$ is above 9.49 ($p = 0.044$), but $F = 9.8/4 = 2.45$ is below 2.54 ($p = 0.057$). Then do not write "proved" or "refuted". Write that it is a borderline case.
+:::::
+
+::::: {.step}
+### 5.4 Read a real table {#moz-read}
+
+This is the example in the manual of the program that the slide names: West Germany, 1960–1978, the growth of investment, income and consumption, with 2 lags [@stata2023vargranger, entry vargranger, p. 3]. We show the part on income and consumption:
+
+| Equation | Excluded | $F$ | p |
+|---|---|---|---|
+| income | invest. | 1.77 | 0.179 |
+| income | consum. | 1.72 | 0.187 |
+| consum. | invest. | 0.97 | 0.384 |
+| consum. | income | 6.15 | 0.004 |
+
+[**Real estimates**, rounded. invest.: investment; consum.: consumption. Each $F$ has 2 and 66 degrees of freedom; the 5% critical value is 3.14.]{.small}
+
+- **Equation:** the variable that is being predicted.
+- **Excluded:** the variable whose lags are left out in the restricted version. That is the one that may *cause* in Granger's sense.
+- **p:** below 0.05, reject "does not Granger-cause".
+
+So read the last row from right to left: leaving out income makes the forecast of **consumption** clearly worse. In short, **income Granger-causes consumption**. The second row is the other direction: $p = 0.187$, so there is no evidence that consumption helps to predict income. The test finds a link in one direction only.
+
+**Check the 66 with your counting rule.** The sample has 76 quarters here, too. One is lost by differencing and two by the lags: 73. Coefficients: $1 + 3 \times 2 = 7$. And $73 - 7 = 66$ ✓.
+
+::: {.mcq answer="3"}
+In a table for Mozambique, which row answers "Does money Granger-cause output?"
+
+- Equation: money. Excluded: output
+- Equation: money. Excluded: all
+- Equation: output. Excluded: money
+
+::: {.explain}
+The equation is the one for the variable you want to predict, output. The excluded variable is the one whose help you test, money. The first row answers the opposite question: does output help to predict money?
+:::
+:::
+:::::
+
+::::: {.step}
+### 5.5 What to write about the result {#moz-write}
+
+Four results are possible, and each has its reading:
+
+| money helps to predict | reading |
+|---|---|
+| only inflation | fits a long run in which money moves only prices |
+| only output | fits sticky prices, with slow inflation |
+| both | fits a short run with real effects, and prices as well |
+| neither | no evidence of help. **Not** "money does nothing" |
+
+"Fits" is not "proves". Three warnings from topic 1.3 belong in every answer:
+
+1. **Prediction is not cause.** Banks may create money *because* they expect growth (topic 1.3, [section 6.1](03-granger.qmd#same-f)).
+2. **A missing variable** can make money look useful. The interest rate is in the list. Others, such as the exchange rate, are not.
+3. **"Not rejected" can have two causes:** too little data for 17 coefficients (low power, topic 1.3, [section 5.6](03-granger.qmd#size-power)), or a central bank that uses money to offset shocks, so that its effect becomes invisible ([section 6.4](03-granger.qmd#thermostat)).
+
+::: {.mcq answer="4"}
+An invented result: in the equation for output the test for money gives $\chi^2(4) = 3.2$ ($p = 0.52$), in the equation for inflation $\chi^2(4) = 13.6$ ($p = 0.009$). What do you write?
+
+- Money Granger-causes output, but not inflation
+- Money causes inflation and has no effect on output
+- The test failed, because the two results contradict each other
+- At the 5% level, past money growth helps to predict inflation. For output there is no such evidence
+
+::: {.explain}
+$13.6 > 9.49$, so reject in the inflation equation. $3.2 < 9.49$, so do not reject in the output equation. The second answer says more than the test can: it turns "predicts" into "causes" and "no evidence" into "no effect".
+:::
+:::
+:::::
+
+::::: {.step}
+### A model answer without the numbers {#answer-moz}
+
+::: {.callout-tip collapse="true"}
+## How to write up slide 46 (open after trying it yourself)
+
+**Set-up.** Quarterly data for Mozambique, 1997:1–2015:4, 76 quarters. All variables are in first differences, because output, money and prices have trends, and trending series give spurious results. The differences of the logs are growth rates; the difference of TJ2 is a change in points.
+
+**Model.** A VAR with output growth, money growth, inflation and the change of the interest rate, 4 lags of each. 71 usable observations, 17 coefficients in each equation.
+
+**Hypotheses.** Test 1, in the output equation: the four coefficients on past money growth are zero ("money does not Granger-cause output"). Test 2: the same in the inflation equation.
+
+**Decision.** Report the statistic and the p-value of each test. If $p < 0.05$, reject: past money growth helps to predict the variable, beyond its own past and the other variables. If not, there is no evidence of this.
+
+**Interpretation.** Link it to theory: help for inflation fits the quantity theory, help for output fits sticky prices. Then the limits: Granger causality is about forecasting, not about cause; variables may be missing; with 71 observations and 17 coefficients the test has limited power; the result can depend on the number of lags.
+
+**A check that costs little:** look at the opposite direction as well (does output or inflation help to predict money?). If it does, the central bank or the banks react to the economy, and the simple story "money first, then the rest" is not enough.
+:::
+:::::
+
+::::: {.step}
+### Section 5 in brief {#moz-brief}
+
+::: {.takeaways}
+- **First differences** turn logs into growth rates and take out the trends that fake a link.
+- **Count:** $76 - 1 - 4 = 71$ observations, $1 + 4 \times 4 = 17$ coefficients, 54 degrees of freedom.
+- **Two tests:** the four money coefficients are zero in the equation for output, and in the one for inflation. The null hypothesis is "does *not* Granger-cause".
+- **Reading the table:** "Equation" is what is predicted, "Excluded" is what may help. Small p: it helps.
+- **Granger causality is help in forecasting,** nothing more. "Not rejected" is not "no effect".
+:::
+
+**Key equation:** @eq-moz.
+
+*Sources for section 5:* @lagoa2025 [slide 46]; @verbeek2017 [ch. 9, pp. 352 and 363]; @walsh2017 [ch. 1, p. 14]; @stata2023vargranger [entry vargranger, p. 3]. The numbers for Mozambique are invented for practice; critical values and p-values were computed with SciPy.
+
+*Next: section 6, practice for the whole of Part 1.*
+:::::
+
+::::: {.step}
+## 6. Practice for the whole of Part 1 {#practice}
+
+You have now solved all exercises of the slides. The questions on Part 1 in the exercise sheet and in the 2018 exam are solved in their topics:
+
+| question | where |
+|---|---|
+| surprise or anticipated money in a regression (exercise 1; exam 1a–c) | [1.4](04-lucas.qmd#exam) |
+| Lucas critique, and the models that answer it (exercise 2) | [1.4](04-lucas.qmd#exam-exercises), [1.8](08-structural-models.qmd#exam) |
+| the VAR and its innovations (exercise 3) | [1.5](05-var.qmd#exam) |
+| structural shocks and restrictions (exercise 3) | [1.6](06-identification.qmd#exam) |
+| liquidity and Fisher effects; issues with VARs (exercises 4 and 5) | [1.7](07-var-evidence.qmd#exam) |
+
+What follows is new and mixes the topics, as an exam can do. The questions were written for this page; they are not from an old exam. Write each answer on paper before you open the solution.
+:::::
+
+::::: {.step}
+### Question A: the long run in numbers {#practice-long-run}
+
+Money grows by 9% a year, output by 4%, and velocity is constant. The real interest rate is 3%. The central bank then raises money growth to 11% for good.
+
+(a) Find inflation and the nominal interest rate, before and after, in the long run.
+(b) What happens to the nominal rate in the first weeks? Why is that not a contradiction?
+(c) What happens to the output gap on the way, if nobody was told? And if everybody was told and believed it?
+
+::: {.numq answer="10" tol="0.01"}
+Check yourself on (a): what is the nominal interest rate after the change, in the long run, in %?
+
+::: {.explain}
+Inflation: $11 - 4 = 7$. Nominal rate: $3 + 7 =$ **10**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** Inflation is money growth minus output growth (topic 1.1, [section 5.3](01-money-inflation.qmd#qty-theory)): before $9 - 4 = 5$%, after $11 - 4 = 7$%. The nominal rate is the real rate plus expected inflation (topic 1.2, [section 6.1](02-money-output.qmd#fisher-eq)): before $3 + 5 = 8$%, after $3 + 7 = 10$%.
+
+**(b)** It falls first. With sticky prices more money means more *real* money, and people hold it only at a lower rate: the **liquidity effect**. Later output, prices and expected inflation rise and push the rate up, in the end by 2 points: the **Fisher effect**. The two belong to different horizons (topic 1.7, [section 3.6](07-var-evidence.qmd#liquidity-then-fisher)).
+
+**(c)** Nobody told: a boom, then a return to 0, with inflation above 7% for a while ([section 2.6](#overshoot)). Told and believed, with prices that can adjust at once: expected inflation jumps to 7%, and the gap stays at 0 ([section 2.7](#believed)).
+:::
+:::::
+
+::::: {.step}
+### Question B: one VAR, two orderings {#practice-var}
+
+An estimated VAR has the surprises $u_y$ (output) and $u_x$ (interest rate), with
+
+$$
+\begin{aligned}
+V\{u_y\} &= 5, \quad V\{u_x\} = 4\\
+\text{cov} &= -2
+\end{aligned}
+$$
+
+and $u_y = e_y + \theta e_x$, $u_x = \phi e_y + e_x$.
+
+(a) Assume that the bank does not react to output within the quarter. Find $\theta$ and the variance of the output shock $e_y$.
+(b) Assume instead that output does not react to the rate within the quarter. Find $\phi$. Does its sign make sense?
+(c) With (a), let the rate rise by a policy shock of 1. The lagged part of the VAR is $y_t = 0.5y_{t-1} - 0.4x_{t-1}$ and $x_t = 0.5x_{t-1}$. Find output in quarters 0, 1 and 2.
+
+::: {.numq answer="-0.5" tol="0.005"}
+Check yourself on (a): what is $\theta$?
+
+::: {.explain}
+With $\phi = 0$, $u_x = e_x$, so $\theta = \text{cov}/V\{u_x\} = -2/4 =$ **−0.5**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $\phi = 0$ means $u_x = e_x$ (topic 1.6, [section 4.2](06-identification.qmd#solve)). Then $\text{cov} = \theta V\{e_x\}$, so $\theta = -2/4 = -0.5$. And $V\{u_y\} = V\{e_y\} + \theta^2 V\{e_x\}$, so $V\{e_y\} = 5 - 0.25 \times 4 = 4$.
+
+**(b)** $\theta = 0$ means $u_y = e_y$. Then $\text{cov} = \phi V\{e_y\}$, so $\phi = -2/5 = -0.4$. The bank would *cut* the rate when output is surprisingly high. That is the opposite of leaning against the wind, so this ordering is hard to believe here. The data fit both equally well; only economics can choose.
+
+**(c)** Start with $x_0 = 1$ and $y_0 = \theta = -0.5$.
+
+- Quarter 1: $y_1 = 0.5(-0.5) - 0.4(1) = -0.25 - 0.4 = -0.65$, and $x_1 = 0.5$.
+- Quarter 2: $y_2 = 0.5(-0.65) - 0.4(0.5) = -0.325 - 0.2 = -0.525$.
+
+Output falls at once, reaches its low point one quarter later and then recovers.
+:::
+:::::
+
+::::: {.step}
+### Question C: right or wrong? {#practice-true-false}
+
+Say for each sentence whether it is right, and give the reason in one or two lines.
+
+1. "Money growth and inflation have a correlation near 1 across countries. So money causes inflation."
+2. "Money Granger-causes output in our sample. So the central bank can plan output with this equation."
+3. "The rate went up and prices went up after it. So a higher rate raises inflation."
+4. "Bond yields did not move on the day of the announcement. So the announcement had no effect."
+5. "A model with micro-foundations can be used for any new policy rule."
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+1. **Wrong as an argument.** A correlation does not show the direction. A central bank that lets money follow prices gives the same picture (topic 1.1, [section 10](01-money-inflation.qmd#causality)). Theory and history speak for money as the cause in the long run, but the correlation alone does not.
+2. **Wrong.** Granger causality is help in forecasting under the *old* rule. If the bank uses the equation to choose a new rule, expectations change, and so do the coefficients (the Lucas critique, topic 1.4, [section 5](04-lucas.qmd#lucas-critique)).
+3. **Wrong in general.** The bank may have raised the rate because it saw inflation coming: the price puzzle (topic 1.7, [section 4](07-var-evidence.qmd#price-puzzle)). (A cost channel is another possible reason.)
+4. **Wrong.** Perhaps it was expected. Then the reaction came earlier (topic 1.9, [section 2](09-event-studies.qmd#surprise)).
+5. **Too strong.** It survives a change of the rule only as far as its parameters are really about tastes and technology, and as far as the model is a good description of the economy (topic 1.8, [section 2](08-structural-models.qmd#dsge)).
+:::
+:::::
+
+::::: {.step}
+### Question D: a short essay {#practice-essay}
+
+"A minister wants to know what happens to output and inflation if the central bank follows a new rule. An adviser offers a regression of output on money, estimated with data from 1954 to 2022. What do you tell the minister?" (About 15 lines.)
+
+::: {.callout-tip collapse="true"}
+## A plan for the answer (open after writing yours)
+
+1. **What the regression measures.** How money and output moved together under the old rules. It mixes causes: money moves output, output moves money, and other shocks move both (topics 1.3 and 1.6).
+2. **Several regimes in one sample.** The coefficients are averages over periods with different policies. Test for a break, or split the sample ([section 3](#two-exercises)).
+3. **The Lucas critique.** Even a perfect estimate of the old relation would not carry over. People form expectations from the rule. A new rule changes them, and with them the coefficients (topic 1.4).
+4. **What would help.** A model with explicit decisions and expectations, whose parameters do not depend on the rule. Its size can be checked against the response to a *shock* from a VAR (topic 1.8).
+5. **What you can say already.** In the long run the rule decides about inflation, hardly about output. In the short run it matters how people learn about the rule and whether they believe it ([section 2.7](#believed)).
+
+A good essay names the problem, gives one small example with numbers, and ends with what one *can* do.
+:::
+:::::
+
+::::: {.step}
+## Part 1 in one view {#part-one-view}
+
+::: {.takeaways}
+- **Long run:** money growth decides about inflation, not about output (1.1, 1.2).
+- **Short run:** monetary policy moves output first, in a hump, and prices later (1.5, 1.7, 1.10).
+- **Seeing it in data is hard:** money can follow output (1.3), surprises are mixtures of shocks (1.6), supply shocks and changing expectations hide the Phillips curve (1.2, 1.10).
+- **Correlation, Granger test, VAR, event study:** each answers its own question. A VAR needs an identifying restriction, an event study needs a surprise (1.6, 1.9).
+- **Estimated equations belong to their regime** (1.4). For a new rule you need a model of what people want and expect (1.8).
+- **Testing:** "not rejected" is never "proved to be zero", and "significant" is never "large" (1.3, 1.9, 1.10).
+:::
+
+*Sources for section 6:* the 2018 exercise sheet and the 2018 exam (course material, not books). The questions A–D were written for this page, with illustrative numbers.
+
+**That was Part 1.** *Next: Part 2, the New Keynesian model: the theory that slide 43 asks for. It is not on the site yet.*
+:::::
+
+## References
+
+::: {#refs}
+:::

@@ -1440,3 +1440,398 @@ Entry format (newest at the bottom):
 - Suspicion: One reveal held two topics: the comparison of the methods and the test of a new rule.
 - Evidence: Read at 390 px.
 - Fix: New unnumbered step "Finish the recipe: test a new bank"; 43 steps in all.
+
+### R177 · 2026-12-26 · 1.9 s1 lab lesson 1 · status: fixed (073d6cb)
+- Where: site/sergio/01-evidence/lab/09-event-studies.qmd, gate g1-known
+- Suspicion: "If half of it is known, only half of each move is news" is not what the simulation or note 2.5 says: it is half of the variance of the bank's moves; a single move is not split half and half.
+- Evidence: meetingSim draws expected and surprise as uncorrelated series with variances in the ratio known : (1 − known); note eq. attenuation uses V_u/(V_e + V_u).
+- Confidence: medium
+- Suggested fix: Say: if half of the variation in the bank's moves is foreseen, only half of it is news, and the slope is halved.
+- Tier 2: Opus 5.6, 2026-12-26: fixed. The slider is a share of variance. Lab screen, its rule and note 2.5's slider sentence now say so, and the lab says why: the known part moves the dots left and right, not up and down.
+
+### R178 · 2026-12-26 · 1.9 s1 note brief · status: fixed (073d6cb)
+- Where: site/sergio/01-evidence/09-event-studies.qmd, Section 2 in brief, fourth bullet
+- Suspicion: The bullet puts the formula β V_u/(V_e + V_u) next to "In our five meetings 0.09 instead of 0.4", as if the formula gave 0.09.
+- Evidence: Recomputed: V_u = 150, V_e = 350, so the formula gives 0.4 × 0.3 = 0.12; 0.09 comes from cov(e, u) = −75 (note 2.5 says this in small print only).
+- Confidence: medium
+- Suggested fix: Drop the five-meetings sentence from that bullet or say that there the two parts are correlated, so 0.09 is not the formula's value.
+- Tier 2: Opus 5.6, 2026-12-26: fixed. Recomputed: V_u 150, V_e 350, formula 0.12, table 0.09, cov(e, u) = −75. The bullet no longer puts 0.09 next to the formula; the small print in 2.5 gives 0.12 against 0.09.
+
+### R179 · 2026-12-26 · 1.9 s1 lab lesson 1 · status: fixed (073d6cb)
+- Where: site/sergio/01-evidence/lab/09-event-studies.qmd, gate g1-roll
+- Suspicion: The screen says "On average about 3% a year" for rolling over and then asks what happens to a bond paying 2%, so the right option ("pays about 3%") is nearly given. Also "People sell it" assumes they already hold it (the note says nobody would buy it).
+- Evidence: Screen text and options read at 390 and 1280 px.
+- Confidence: low
+- Suggested fix: Leave the average for the learner to work out; word the option as "Nobody buys it, its price falls until it pays about 3%".
+- Tier 2: Opus 5.6, 2026-12-26: fixed. The average is no longer on the screen, the right option is now “Nobody wants it, so its price falls and its rate rises”, and 3% appears only in the feedback. The screen now teaches that a lower price means a higher rate before asking.
+
+### R180 · 2026-12-26 · 1.9 s1 note hook · status: fixed (073d6cb)
+- Where: site/sergio/01-evidence/09-event-studies.qmd hook and §1
+- Suspicion: The hook says yields jump "within the hour", while the page's tables and clip use the change over the day of the meeting; the short window is the event study of section 3, not built yet.
+- Evidence: Note §2.4 small print: "change of the bond yield on the day of the meeting".
+- Confidence: low
+- Suggested fix: "jump the same day".
+- Tier 2: Opus 5.6, 2026-12-26: fixed. Hook now says “the same day”; “that afternoon” in 2.7 is “that day”.
+
+### R181 · 2026-12-26 · 1.9 s1 note futures · status: fixed (073d6cb)
+- Where: site/sergio/01-evidence/09-event-studies.qmd §2.3 Basics: futures
+- Suspicion: The futures rate is presented as the forecast of the rate "for the time after the meeting". Real federal funds futures settle on the average rate of a month, and Kuttner (2001) rescales the change for the day of the month. The page does not say it simplifies.
+- Evidence: From general knowledge of Kuttner's method; not checkable in the course books (Walsh p. 28 gives no detail) or slide 38. Unverified.
+- Confidence: low
+- Suggested fix: Add "(simplified)" and one sentence, or leave it.
+- Tier 2: Opus 5.6, 2026-12-26: fixed. Checked by web search (Kuttner NY Fed staff report 99 and papers that use his method): the contract settles on the month's average rate and the change is scaled for the days affected. Not in the course books. One small-print sentence added under the Basics box; the example stays.
+
+### R182 · 2026-12-26 · 1.9 s1 clip t19-surprise · status: fixed (073d6cb)
+- Where: clip steps 5 and 7 (manim/t19.py)
+- Suspicion: 150/1750 and 300/750 appear without the products and squares behind them, although the lecture comes before the lab and note.
+- Evidence: Frames of both steps; `_manim-rules.md`, "Highlight the inputs with the result".
+- Confidence: high
+- Suggested fix: Show the sums.
+- Tier 2: Opus 5.6, 2026-12-26: found and fixed. Both sums are on screen and in the three transcripts; narration unchanged.
+
+### R183 · 2026-12-26 · 1.9 s2 clip t19-window · status: fixed (1b8c004)
+- Where: clip steps 1–3 and 8 (manim/t19.py class Window, manim/Window.txt); transcripts in note §3, lab g2-watch, lecture clip 2
+- Suspicion: The clip's one announcement has two sizes. Step 1 says the bank raises its rate by 0.4 points, and the chart keeps the label "surprise: +0.4 points" while step 2 reads 500 → 490 (−2%) off that day. Step 3 asks "Was all of that the bank?" and splits the same −2% with a surprise of 0.2 points (−1) plus a jobs report (−1). Step 8 returns to 0.4 ("Month one is our puzzle. The rise cost two percent"), where all of the −2% is the bank's. A learner cannot tell whether the surprise was 0.2 or 0.4.
+- Evidence: Frames of steps 1, 2, 3 and 8; narration paragraphs 1–3 and 8. The note keeps the two apart (its predict has no size; 3.2 is a separate "Say α = −5" example; 3.4 month 1 is 0.4).
+- Confidence: high (the two numbers), medium (how much it confuses)
+- Suggested fix: Make step 3 clearly another day ("Take another meeting, with a surprise of 0.2") and drop "Was all of that the bank?", or keep 0.4 throughout.
+- Tier 2: Opus 5.6, 2026-12-26: fixed. Step 3 is now "a different meeting" with its own line on screen (surprise +0.2 points, share prices −2%); 0.4 stays the puzzle of steps 1, 2 and 8. Voice, script and three transcripts changed.
+
+### R184 · 2026-12-26 · 1.9 s2 note §3.4, month 1 · status: fixed (1b8c004)
+- Where: site/sergio/01-evidence/09-event-studies.qmd §3.4, "Month 1 is the story from the beginning of this section"
+- Suspicion: "the good news is also one reason why the bank raised its rate". In month 1 share prices do not change (a = 0), so in the bank's equation x = e + 0.2a the answer is 0 and the whole 0.4 is the bank's own move. The sentence holds only against the reduced form, x = (e + 0.2u)/2 = 0.2 + 0.2 (without the good news shares would have fallen and the bank would have cut back its rise). The page does not say this, and a beginner will read the structural equation.
+- Evidence: Table in §3.4 (month 1: e 0.4, u 2, x 0.4, a 0) and both equations. Lab g2-month tells the mirror case (month 2) through the equation.
+- Confidence: medium
+- Suggested fix: "Without the good news shares would have fallen, and the bank would then have raised its rate by less (0.2, not 0.4)."
+- Tier 2: Opus 5.6, 2026-12-26: fixed. In month 1 share prices end unchanged, so the bank answers nothing and x = e = 0.4; the text now says so and shows the answer in month 2, where it really happens (0.4 taken back). The same error stood in the explanation of the month-4 question ("half of it is the bank's answer", but a = 0): fixed too.
+
+### R185 · 2026-12-26 · 1.9 s2 clip t19-window transcript, step 12 · status: fixed (1b8c004)
+- Where: transcript in note §3 (#fig-t19-window), lab g2-watch and lecture clip 2
+- Suspicion: Step 12 of the transcript leaves out the clip's answer to its own puzzle, which is both on screen and spoken: "a month: other news, and the bank answers / a day: little other news, no time to answer". The text fallback jumps to "Now you can check any event study".
+- Evidence: manim/Window.txt paragraph 12 and the frames of step 12 against the three transcripts.
+- Confidence: high
+- Suggested fix: Start step 12 with "Why couldn't we see the rise? A month is long enough for other news, and for the bank to answer; in a day there is little other news and no time to answer."
+- Tier 2: Opus 5.6, 2026-12-26: fixed. Step 12 of the three transcripts now gives the answer to the puzzle.
+
+### R186 · 2026-12-26 · 1.9 s2 lab lesson 2, symbols · status: fixed (1b8c004)
+- Where: site/sergio/01-evidence/lab/09-event-studies.qmd, gates g2-monthslope, g2-dayslope, g2-notime
+- Suspicion: These screens do not stand on their own (_lab-rules.md). g2-monthslope uses x and a ("The researcher sees only x and a") without saying what they are; g2-dayslope uses x, a, e and u the same way; g2-notime speaks of x responding to a without saying that a is the change of share prices. The meanings are given only on g2-month.
+- Evidence: Screens read at 390 px (dark).
+- Confidence: medium
+- Suggested fix: One small line on each: "x: change of the bank's rate (points); a: change of share prices (%); e: the bank's own move; u: other news".
+- Tier 2: Opus 5.6, 2026-12-26: fixed. x, a, e and u are explained on g2-monthslope, g2-dayslope and g2-notime; g2-dayslope also restates the slope rule.
+
+### R187 · 2026-12-26 · 1.9 s2 note §3.6 · status: fixed (1b8c004)
+- Where: note §3.6
+- Suspicion: "Bottom: the variance of the bank's moves" is not exact: V_e + k²V_u is that variance times (1 + 5k)², because the common bottoms were cancelled. The derivation also skipped the steps for a, x and (e + ku)².
+- Evidence: algebra redone; frames and page read.
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-26: found and fixed: reworded (what makes the rate move; always positive, so the top decides the sign) and all algebra lines added.
+
+### R188 · 2026-12-26 · 1.9 s2 clip t19-window, steps 3 and 5 · status: fixed (1b8c004)
+- Where: clip t19-window, steps 3 and 5
+- Suspicion: 0.5 × (−2) appeared with no source for 0.5 and −2, and the band used √days without saying why.
+- Evidence: algebra redone; frames and page read.
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-26: found and fixed: step 3 says two units, half a percent each; step 5 shows "100 meetings, surprises ±0.1 points: standard error √days". Clip 4:19.
+
+### R189 · 2026-12-26 · 1.9 s2 site/formulas.qmd, 1.9 · status: fixed (1b8c004)
+- Where: site/formulas.qmd, 1.9
+- Suspicion: The formula sheet gave the slope only for the illustrative −5.
+- Evidence: algebra redone; frames and page read.
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-26: found and fixed: now in general form with α; V_e and V_u defined.
+
+### R190 · 2026-12-26 · 1.9 s3 note §4.8, clip t19-ecb step 11 · status: fixed (231b660)
+- Where: site/sergio/01-evidence/09-event-studies.qmd, 4.8 (opening paragraph and "It mixes news with old stories"); clip step 11 ("Later ones are mostly old stories"); lab gate g3-mix title
+- Suspicion: the text reads the six "other" announcements as expected ones ("old stories"). Some were new measures: the group holds the 3-year loans of 8 Dec 2011 and the re-activation of the securities markets programme of 8 Aug 2011.
+- Evidence: Moessner Table 1 (p. 484) and p. 486: "other" means every announcement that was not the first of an asset purchase programme. The paper does not say that they were expected.
+- Confidence: medium
+- Suggested fix: say that the first announcements of a purchase programme are the ones most likely to be surprises, and that the other six mix follow-ups with other measures.
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed. Moessner p. 486 uses first announcements "to better capture the surprise components"; the study does not measure what was expected, and the six others include the three-year loans and the re-started securities markets programme. Note 4.8, its takeaway and the topic summary, lab (g3-mix title, g3-first, g3-limits, recap), clip steps 11–12, script and three transcripts now say "most likely to be news" and "follow-ups and long loans"; the note adds that "first" is only a stand-in for "surprise".
+
+### R191 · 2026-12-26 · 1.9 s3 note §4, lab gates g3-predict and lesson 3, clip step 1 · status: fixed (231b660)
+- Where: "buy bonds, with money that it creates" (note 4 and 4.1, lab, clip step 1 "new money")
+- Suspicion: the ECB offset (sterilised) the money created by the securities markets programme, and announced the same for outright monetary transactions, so "with newly created money" may be wrong for 4 of the 10 days.
+- Evidence: general knowledge only; neither the slides nor Moessner says it, and no course book page was checked.
+- Confidence: medium
+- Suggested fix: check a source; if confirmed, soften or add one sentence.
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed for the government bond programmes. Lane (2012, p. 60, in `sergio/Texts to analyse/`): the liquidity created is "canceled out through offsetting sterilization operations". Web search agrees: ECB Annual Report 2010 (securities markets programme fully sterilised) and ECB press release of 6 Sept 2012 (outright monetary transactions to be fully sterilised). For the covered bonds of 2009 no source says that the money was taken back. So "with newly created money" stays in clip step 1, which is about 2009; the note's new step "Ten days" explains sterilisation with a cite to Lane, and lab g3-predict now says that a central bank can pay with money that it creates.
+
+### R192 · 2026-12-26 · 1.9 s3 note §4.7 and brief, clip step 9, lab g3-stars · status: fixed (231b660)
+- Where: note "Read one number aloud" ("In the five days around an announcement"), brief ("in five days"); clip column "after 5 days" and "After five days"
+- Suspicion: the window is from day t − 1 to day t + 4: the event day and the four days after. "Around" and "after five days" suggest other windows.
+- Evidence: Moessner p. 485; the note's own small print under the table states t + 4 and t − 1.
+- Confidence: low
+- Suggested fix: "over the five days that start with the announcement"; clip column "5-day window".
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed (Moessner p. 485: y(t + 4) − y(t − 1)). Note 4.7, lab g3-stars, clip step 9 (caption, column "5-day window", voice) and the transcripts now say that the window is the announcement day and the four after it.
+
+### R193 · 2026-12-26 · 1.9 s3 lab gate g3-nostar · status: fixed (231b660)
+- Where: lab/09-event-studies.qmd, screen "No star"
+- Suspicion: the screen uses |t| = 2.2/se without saying what t is (lab rule: terms are defined on the screen).
+- Evidence: screen read at 390 and 1280 px; t was last taught in topic 1.3.
+- Confidence: low
+- Suggested fix: "t = estimate divided by its standard error".
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed. The screen now says that t is the estimate divided by its standard error and that one star needs |t| above 1.64.
+
+### R194 · 2026-12-26 · 1.9 s3 note §4.8, lab g3-first, clip step 11 · status: fixed (231b660)
+- Where: note and clip (4 × 5.05 + 6 × 0.22)/10 = 2.15; lab g3-first (4 × 5.0 + 6 × 0.2)/10 = 2.1
+- Suspicion: two results for the same sum, and the note and clip use 5.05 and 0.22 although their tables show 5.0 and 0.2.
+- Evidence: recomputed: 2.152 and 2.12; both right for their inputs. Table 3 has 5.049 and 0.222.
+- Confidence: low
+- Suggested fix: say "unrounded" beside 5.05 and 0.22, or use the same inputs in all three.
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed. All three use 5.05 and 0.22 (2.15) and say that these are the numbers before rounding to one decimal.
+
+### R195 · 2026-12-26 · 1.9 s3 glossary "Asset purchases" · status: fixed (231b660)
+- Where: site/glossary.qmd
+- Suspicion: the cite "Mankiw ch. 4, p. 96" closes a definition that includes "when its short rate is close to zero"; that page does not say this.
+- Evidence: pdftotext of PDF page 136 (printed 96): long-term bonds bought to keep prices up and long rates down; nothing about a zero short rate.
+- Confidence: low
+- Suggested fix: move the cite after "yields down", or cite a page on the lower bound.
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed. Mankiw p. 96 stays for the purchases and low yields; Mankiw ch. 12, p. 350 (PDF text read: rate cut to 0–0.25 percent, then quantitative easing) added for the short rate close to zero, in the glossary and in note 4.1.
+
+### R196 · 2026-12-26 · 1.9 s3 note §4 opening · status: fixed (231b660)
+- Where: site/sergio/01-evidence/09-event-studies.qmd, "A newspaper writes: ..."
+- Suspicion: an invented quotation from an unnamed newspaper is not marked as imagined (compare R158).
+- Evidence: no source given; the section is otherwise on real data.
+- Confidence: low
+- Suggested fix: "Imagine a newspaper that writes".
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed. "Imagine a newspaper that writes".
+
+### R197 · 2026-12-26 · 1.9 s3 note §5, practice solution (b) · status: fixed (231b660)
+- Where: "(A smaller part would remain for shares whose profits come sooner.)"
+- Suspicion: a beginner cannot tell what "a smaller part would remain" means. The intended point seems to be that shares with earlier profits gain less.
+- Evidence: page read.
+- Confidence: medium
+- Suggested fix: "Shares whose profits come sooner would gain less."
+- Tier 2: Opus 5.6, 2026-12-26: fixed; confirmed. "Shares whose profits come sooner would gain less."
+
+### R198 · 2026-12-26 · 1.9 s3 note §4.8, five-day window · status: fixed (231b660)
+- Where: note §4.8, five-day window
+- Suspicion: The verdict "5 basis points are still only 0.05 points" left out the largest numbers of the study, and the small print named only one of two significant negative numbers of the others.
+- Evidence: Moessner Table 3: five-day window, first 10.927*** at two years; others −6.130** (one year) and −4.765** (two years).
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-26: found and fixed: the small print now gives 10.9*** and −4.8** at two years, and the verdict says that even 10.9 is only 0.11 points.
+
+### R199 · 2026-12-26 · 1.9 s3 clip t19-ecb, step 4 · status: fixed (231b660)
+- Where: clip t19-ecb, step 4
+- Suspicion: Δπᵉ enters the equation without a word on screen for what it is; α and β have one.
+- Evidence: Frames of step 4.
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-26: found and fixed: label "change of expected inflation" above it.
+
+### R200 · 2026-12-27 · 1.10 s1 lab gates g1-prices, g1-gapone, g1-yeartwo, g1-overshoot · status: fixed (1b246b6)
+- Where: site/sergio/01-evidence/lab/10-summary-exercises.qmd
+- Suspicion: screens do not stand on their own. g1-gapone and g1-yeartwo show "+ 4" and "inflation now = (last inflation + last gap + 4)/2" without saying what the 4 is (the money growth left after normal output growth) or the units; g1-prices calls λ "its number" without saying what it measures.
+- Evidence: 390 px screenshots of the screens; _lab-rules.md "Every lab screen stands on its own" (terms and symbols defined where used).
+- Confidence: medium
+- Suggested fix: one line per screen: "4: the % more spending a year that new money brings on top of normal growth"; "λ: how strongly a boom pushes prices up".
+- Tier 2: Opus 5.6, 2026-12-27: fixed: g1-yearone, -gapone, -yeartwo, -overshoot, -believed and -half say what the 4 is (7 of money growth minus 3 of normal output growth, in %); g1-prices says what λ measures and that note and clip use 2/3; g1-yearone restates both rules.
+
+### R201 · 2026-12-27 · 1.10 s1 note §2.9, statement 1 "and not output" · status: fixed (1b246b6)
+- Where: note 10, §2.9
+- Suspicion: the Taylor quote is cut before its object. Under "and not output" the note writes that Walsh sums up the consensus with "no long-run trade-off"; Taylor's sentence is about "no long-run trade-off between the rate of inflation and the rate of unemployment", not output.
+- Evidence: walsh.pdf printed p. 7 (pdftotext). Walsh introduces it as the consensus on inflation and "real growth, and other measures of real economic activity such as unemployment".
+- Confidence: medium
+- Suggested fix: quote it whole, "no long-run trade-off between the rate of inflation and the rate of unemployment".
+- Tier 2: Opus 5.6, 2026-12-27: fixed: quoted whole (p. 7 reread), plus one sentence that unemployment stands for output (Okun's law, link to 1.2 §2.2).
+
+### R202 · 2026-12-27 · 1.10 s1 note §2.7, "Real data say that announced policy moves output, too" · status: fixed (1b246b6)
+- Where: note 10, §2.7, paragraph after the table of c
+- Suspicion: stated as settled; topic 1.4 §6.8 shows a mixed record (Barro: only the unanticipated part; Mishkin: anticipated money matters too).
+- Evidence: 04-lucas.qmd #evidence-studies; Walsh ch. 5, p. 199 as quoted there.
+- Confidence: low
+- Suggested fix: "Later studies (Mishkin) find that announced policy moves output, too".
+- Tier 2: Opus 5.6, 2026-12-27: fixed: now "the evidence is mixed": Barro only the unexpected part, Mishkin the announced part, too; agrees with 1.4 §6.8.
+
+### R203 · 2026-12-27 · 1.10 s1 lab gate g1-order (and g1-overshoot) · status: fixed (1b246b6)
+- Where: lab 10, "Who comes first?"
+- Suspicion: the table has the highest gap, 1, in both years 1 and 2, so "output at its highest" has no single year; the feedback says year 1, while the clip and note (other numbers) say output peaks in year 2. A learner may mix the two.
+- Evidence: storyPath(4, 0, n, 1): gap 1, 1, 0.5, 0 in years 1–4.
+- Confidence: low
+- Suggested fix: say in the screen or the feedback "1 in years 1 and 2; first reached in year 1".
+- Tier 2: Opus 5.6, 2026-12-27: fixed: feedback says the gap of 1 is reached in year 1 and year 2 is just as high; Show me says "first in year 1", "first in year 3"; g1-overshoot lists 4.5, 4.5, 4.25.
+
+### R204 · 2026-12-27 · 1.10 s1 note fig-tools (Mermaid) · status: fixed (1b246b6)
+- Where: note 10, §2.10
+- Suspicion: the text says "stop at the first yes", but box 5 is not a question: any "no" at box 4 lands on "a new policy rule: structural model", also for a question that is none of the five.
+- Evidence: the Mermaid source; screenshot at 390 and 1280 px.
+- Confidence: low
+- Suggested fix: add "otherwise" to the edge, or make box 5 a question with its answer box.
+- Tier 2: Opus 5.6, 2026-12-27: fixed: box 5 is now a question with its own answer box (Structural model); text adds that five times "no" means none of these five.
+
+### R205 · 2026-12-27 · 1.10 s1 clip t110-story, steps 7 and 8 · status: fixed (1b246b6)
+- Where: clip t110-story, steps 7 and 8
+- Suspicion: 4.64 and 5.65 appeared without their sum; only the gap's sum was shown (rule: highlight the inputs with the result).
+- Evidence: 3.20 + 2/3 × 2.16 = 4.64 and 4.64 + 2/3 × 1.51 = 5.65
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-27: found and fixed: both sums on screen under rule 2 with their inputs boxed, one spoken sentence each, transcripts updated. Year 4 has no such sum: with two decimals 5.65 + 2/3 × 0.52 gives 6.00, not 5.99.
+
+### R206 · 2026-12-27 · 1.10 s1 clip t110-story, step 9 · status: fixed (1b246b6)
+- Where: clip t110-story, step 9
+- Suspicion: "Ben" stood at year 12 of the axis, but Ben writes after 30 years.
+- Evidence: frame of step 9
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-27: found and fixed: label is now "Ben: year 30 →".
+
+### R207 · 2026-12-27 · 1.10 s1 note §2.11 · status: fixed (1b246b6)
+- Where: note §2.11
+- Suspicion: "Its three equations answer the three questions of the table" was not true: no equation answers how people form expectations, and the Taylor rule answered a question the table did not ask.
+- Evidence: table against the list below it
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-27: found and fixed: rational expectations answer the first question (link to 1.4 §2.1), the equations the other two; third row now asks how a bank sets its rate and how that moves spending; constant velocity (all new money is spent) named as an assumption, as in lab g1-theory.
+
+### R208 · 2026-12-27 · 1.10 s1 note §2.4, §2.6, §2.8 · status: fixed (1b246b6)
+- Where: note §2.4, §2.6, §2.8
+- Suspicion: each step held two ideas.
+- Evidence: read as a beginner
+- Confidence: high
+- Suggested fix: see decision.
+- Tier 2: Opus 5.6, 2026-12-27: found and fixed: split by unnumbered steps: A shortcut for every year; What the boom costs; Real data are much harder. 18 steps; links to the total of the boom point to the new step.
+
+### R209 · 2026-12-27 · 1.10 s2 note §3.6 table, fig-chow-power, lab g2-weak / g2-power · status: fixed (5e0aee7)
+- Where: `10-summary-exercises.qmd` §3.6 (table and its small note), fig-chow-power caption; lab `g2-weak` table; `site/js/helpers.js` chowPower comment
+- Suspicion: the power numbers for large breaks are too high for the economy the text describes ("errors and money growth have the same spread", money random). The small note says a simulation "gives the same picture (18 for 0.6)", which is true at 0.6 but not at the top of the table; the helper comment says "checked against 20,000 simulated samples per case".
+- Evidence: 200,000 samples per case (NumPy, standard normal money and errors, Chow F with K = 3). 9 old and 24 new: 0.6 → 18.0, 1.2 → 58.4 (table 62), 2.0 → 93.2 (table 98). 9 old and 16 new, 1.5 → 67.8 (lab table 74). Rescaling money to variance exactly 1 in each period gives 17.8, 60.1, 97.3 and 71.8, so the formula is close to the case "money has exactly this spread in every sample", not to random money. 18 (note, clip), 16 and "about a third" at 60 old (lab) hold in both designs.
+- Confidence: medium
+- Suggested fix: say that the calculation treats money's spread in each period as fixed (and that random money gives somewhat lower numbers for large breaks), or correct the helper comment and use simulated values in the two tables.
+- Tier 2: Simulated again (60,000 samples per case, K = 3 with m and its lag): random money 0.05/0.18/0.59/0.93 at breaks 0/0.6/1.2/2.0, fixed spread 0.60 and 0.97; lab 1.5: 0.68 random, 0.72 fixed. The numbers stay, because they are exact for the case the page now names (money has the same spread in both periods). The small note under the table gives the lower values for random money (59 and 93), and the fig-chow-power caption, the lab note and the helper comment name the assumption.
+
+### R210 · 2026-12-27 · 1.10 s2 clip t110-break, step 12 · status: fixed (5e0aee7)
+- Where: clip t110-break, step 12 ("A break is also information")
+- Suspicion: the step brings in "−2 × π₁" without saying what the 2 is (the effect of a surprise, d₀) or what "number in the bank's rule" means (money this year = π₁ × last year's money + …). A viewer who has just followed an effect of 1.0 and 0.4 cannot connect the 2, and "only surprises matter" is not explained on screen.
+- Evidence: `manim/t110.py` class Break, SAY[11]; frame at 4:12–4:22. Neither d₀ nor the rule appears in the clip; the lecture page plays the clip before the lab and note.
+- Confidence: medium
+- Suggested fix: one on-screen line with the rule and "a surprise of 1 point raises output growth by 2 points".
+- Tier 2: Step 12 rebuilt: the rule (money = π₁ × last year's money + surprise) and "output growth = 2 × surprise = 2 × money − 2π₁ × last year's money" are on screen and spoken before the table. Clip re-rendered, transcripts updated.
+
+### R211 · 2026-12-27 · 1.10 s2 note §3.10, clip step 12 · status: fixed (5e0aee7)
+- Where: `10-summary-exercises.qmd` §3.2 point 3 against §3.10
+- Suspicion: §3.2 says that after 1999 no central bank chooses the amount of money in Portugal, so m is not a policy variable for Portugal as before. §3.10 then treats 1999 as a change of π₁ from 0.5 to 0.9 in a money rule ("the rule changes, as in 1999"), after which the regression on Portugal's money is read in the same way. The warning at the end only says "it was not only π₁".
+- Evidence: text of the two sections; the clip (steps 2 and 12) has the same pairing.
+- Confidence: low
+- Suggested fix: call §3.10 an imagined change of rule, or say that after 1999 there is no Portuguese money rule, so the comparison would need another instrument or the euro area.
+- Tier 2: §3.10 now imagines a country with its own central bank, and says that Portugal in 1999 is a harder case because no rule for Portugal's own money is left; columns old rule / new rule; the clip says the same.
+
+### R212 · 2026-12-27 · 1.10 s2 note §3.2, lab g2-union, clip step 2 · status: fixed (5e0aee7)
+- Where: note §3.2 table ("before 1999: Portugal's central bank decides … for Portugal"), clip box "looks at Portugal", lab g2-union / g2-essay
+- Suspicion: 1990–1998 is presented as one regime with an independent national policy. The escudo joined the ERM in 1992 (from memory, no source in `books/` checked), so policy was tied to other currencies for most of those years, and a break may have come before 1999. The build log notes that this was left out for lack of a verified primary source. The note only says that people may have adapted before 1999 (§3.7).
+- Evidence: Mankiw ch. 13 p. 379 supports the euro-area side only; nothing cited says that Portugal's central bank looked only at Portugal in 1990–1998.
+- Confidence: medium (on the history), low (that the page must change)
+- Suggested fix: ask the user, or add one hedged sentence that the exchange rate was already tied to other European currencies in part of the 1990s, with a verified source.
+- Tier 2: Primary source found and read: European Monetary Institute, Convergence Report (March 1998), p. 217: in the ERM since 6 April 1992, monetary policy "within the context of the ERM" from spring 1992. New paragraph in §3.2, one clause each in §3.7 and in the model answer; emi1998 in references.bib. Clip box now "decides for Portugal". The lab statements stay: they are true of a country with its own currency.
+
+### R213 · 2026-12-27 · 1.10 s2 lab g2-breakeven · status: fixed (5e0aee7)
+- Where: lab lesson 2, screen `g2-breakeven`
+- Suspicion: the screen does not stand on its own: its readout computes "bias: 0.36 × size" and the screen never says that 0.36 is the share of old years, 9/25.
+- Evidence: screen text and 390 px picture; the share is explained two to four screens earlier (g2-bias).
+- Confidence: low
+- Suggested fix: "bias = share of old years (9/25 = 0.36) × size of the break" in the screen text.
+- Tier 2: The screen now gives the share 9/25 = 0.36, the standard errors 0.25 and 0.2 and the formula of the typical miss.
+
+### R214 · 2026-12-27 · 1.10 s2 note §3.4, clip step 5 · status: rejected
+- Where: note §3.4 table (se of the start in 1990 = 1/√33)
+- Suspicion: in the mixed sample the break itself is part of the regression's error, so the estimate from 1990 is a little noisier than 1/√33. The text does not name this simplification.
+- Evidence: with money variance 1, error variance 1 and a break of 0.6 in 9 of 33 years, the residual variance is about 1 + (9/33)(24/33)(0.6²) = 1.07: se 0.180 instead of 0.174, typical miss 0.244 instead of 0.239 (approximation). The conclusion (0.20 wins) is unchanged.
+- Confidence: low
+- Suggested fix: one line in the small note, or leave it.
+- Tier 2: Under the assumption of the text (money has the same spread in both periods) the standard error is exactly 1/√33: the break moves only the average. Simulated, 300,000 samples: se 0.1740, typical miss 0.2387. With random money both choices get noisier (0.254 against 0.219) and 1999 still wins. The text now says "the same spread in both periods".
+
+### R215 · 2026-12-27 · 1.10 s2 note §3.10, lecture page · status: fixed (5e0aee7)
+- Where: heading "How the first exercise helps the second"
+- Suspicion: slide 44's second exercise is the one on forward guidance; §3.10 is about the third.
+- Evidence: slide 44; the opening of section 3 says so itself.
+- Confidence: high
+- Tier 2: found in Tier 2. Heading and lecture page now "How a break can help with the other exercise".
+
+### R216 · 2026-12-27 · 1.10 s2 note §3.1, §3.5; lab g2-signif · status: fixed (5e0aee7)
+- Where: table of symbols (β "extra output growth from 1 point more money growth"); "what one observation costs in pure luck"; "mₜ is significant"
+- Suspicion: the first reads as cause, although the next paragraph says that the equation only describes; the second is hard to understand; the third is not explained on its screen.
+- Evidence: text of the page; `_lab-rules.md` (every screen stands on its own)
+- Confidence: medium
+- Tier 2: found in Tier 2. All three reworded.
+
+### R217 · 2026-12-27 · 1.10 s2 note §3.3, §3.4, §3.10 · status: fixed (5e0aee7)
+- Where: three reveal steps with two ideas each
+- Suspicion: cognitive load: toy table and Portugal's bias; standard error and typical miss; two rules and the full model answer.
+- Evidence: read as a beginner
+- Confidence: medium
+- Tier 2: found in Tier 2. Each split by an unnumbered step (The same for Portugal: the bias; Both errors in one number; The answer to the third exercise), 39 steps in the note.
+
+### R218 · 2026-12-27 · 1.10 s3 note §4.4, §4 brief, solution to slide 45; lab g3-horizons; clip C3 step 4 · status: fixed (6cff0a2)
+- Where: "But say the second half, too: the 69 years together cover several decades, and a flat line over such a time is what the long-run theory expects"; "Not as the short-run Phillips curve suggests, but in line with the long-run theory"
+- Suspicion: the dots are single years. A long span of yearly data is not a test of a long-run claim, which is about averages over long horizons (one dot per long period or per country, as in 1.1 §7 McCandless–Weber). A flat line through 69 yearly dots is then not evidence for the long run.
+- Evidence: §4.4 says itself "The dots are single years ... A year is short, so the first answer is the natural one"; topic 1.1 §7–8 use long averages or filtering for long-run relations.
+- Confidence: medium
+- Suggested fix: say that the long-run theory is about averages over many years (for example one dot per decade), so this graph does not test it; at most it does not contradict it.
+- Tier 2: Right. A flat line through yearly dots does not contradict the long-run theory, but does not test it. Note §4.4 says so in a new unnumbered step (And the long run?), and explains why a vertical long-run curve appears as a flat least-squares line; table, solution, brief, lab g3-horizons and the lab recap changed to match. Clip step 4 stays: it only states what each theory expects, and says that the dots are single years.
+
+### R219 · 2026-12-27 · 1.10 s3 note "Which of the two is it in Portugal?" · status: fixed (6cff0a2)
+- Where: "In the simple world of reason 1 both vary equally. Something moved inflation a lot, without moving growth as much. Changes in expected inflation do just that ... So reason 2 probably plays a part."
+- Suspicion: equal spreads are an assumption of the toy model (each shock moves growth and inflation by the same number of points). Supply shocks, or demand shocks, that move inflation more than growth give the same ratio of 2.3 without any change in expectations. The spread ratio alone does not point to reason 2.
+- Evidence: the condition under @eq-shock-slope ("each moves growth and inflation by the same number of points"); slope/ρ = 0.0617/0.0265 = 2.33 recomputed.
+- Confidence: medium
+- Suggested fix: state that the hint holds only if shocks move both variables by similar amounts, or rest the hint on the two groups of dots alone.
+- Tier 2: Right. The note now names both candidates (expected inflation; shocks that move prices more than output), says that the ratio cannot tell them apart and that equal moves were an assumption, and calls reason 2 a good guess, no more. The solution now makes lower growth a condition for the flat line, as §4.6 shows.
+
+### R220 · 2026-12-27 · 1.10 s3 clip t110-cloud step 10 (manim/t110.py class Cloud) · status: fixed (6cff0a2)
+- Where: lines "flat needs both: more expected inflation, less growth" (and the struck quote "expected inflation jumped, so the slope is gone")
+- Suspicion: the text is smaller than the rule's 26 px at 1280 and crowds "illustrative numbers" just below it.
+- Evidence: rendered text width 8.43 units scaled to 5.9, so size 26 becomes about 18; the quote 8.19 scaled to 6.3, size 27 becomes about 21 (measured with kit.T). Frame at 195.7–222.8 s. `_manim-rules.md` "Text at least 26 px at 1280 wide".
+- Confidence: high
+- Suggested fix: break each line in two at full size and move "illustrative numbers" if needed; re-render.
+- Tier 2: Both lines broken in two at full size (26 and 27), the lines above moved up, “illustrative numbers” moved down. Clip re-rendered, 4:34.
+
+### R221 · 2026-12-27 · 1.10 s3 lab g3-foursum ("Reason 1: supply shocks") · status: fixed (6cff0a2)
+- Where: lab lesson 3
+- Suspicion: the screen does not say what a demand shock and a supply shock are, or why supply shocks move growth and inflation in opposite directions, although its title is "supply shocks". The explanation comes only on the next screen (g3-shockslope).
+- Evidence: screen text read at 390 and 1280 px; `_lab-rules.md` "teach it before asking it", "every screen stands on its own".
+- Confidence: medium
+- Suggested fix: one sentence on the screen: a demand shock moves growth and inflation the same way; a supply shock, such as dearer oil, raises inflation and lowers growth.
+- Tier 2: The screen now says what a demand and a supply shock are, and why each moves growth and inflation the way it does.
+
+### R222 · 2026-12-27 · 1.10 s3 lab g3-horizons · status: fixed (6cff0a2)
+- Where: items "This theory fits a flat line." and "This theory is the natural one for dots that are single years."
+- Suspicion: "This theory" has no referent: the items are shown as separate statements (the first two are about sticky prices and about long-run growth), so a beginner cannot know which theory is meant and can only guess short or long run.
+- Evidence: screen read at 390 and 1280 px; the note's table in §4.4 words the same points per horizon.
+- Confidence: high
+- Suggested fix: "The theory that expects a flat line." / "The one to hold against dots that are single years."
+- Tier 2: Both items reworded, the two theories are named on the screen, and the hints fit the new wording.
+
+### R223 · 2026-12-27 · 1.10 s3 lab g3-meaning, g3-tfrom · status: fixed (6cff0a2)
+- Where: "The test for Portugal", "Could the slope be luck?"
+- Suspicion: "95% interval" and "t" are used without a few words on what they are (the range of slopes the data still allow; the slope divided by its typical error).
+- Evidence: screen text; `_lab-rules.md` "any new term or symbol is defined on the screen"; both come from topic 1.3, not restated here.
+- Confidence: medium
+- Suggested fix: add the two glosses.
+- Tier 2: Both glosses added (t: slope divided by its standard error, the typical size of its luck; 95% interval: the slopes that the data do not reject at the 5% level), and the slope 0.0617 is on the screen.
+
+### R224 · 2026-12-27 · 1.10 s3 note fig-portugal caption · status: fixed (6cff0a2)
+- Where: "Two years lie above the top edge."
+- Suspicion: read under the site's own chart, whose axis goes to 26 with free room, "the top edge" seems to mean this chart's; it means the graph on slide 45.
+- Evidence: @fig-portugal at 390 and 1280 px; y domain −2 to 26, highest dot 24.2.
+- Confidence: low
+- Suggested fix: "Two years lie above the top edge of the slide's graph and are not shown here."
+- Tier 2: Caption reworded: two of the 69 years lie outside the slide's graph, so they are missing here, too.
+
+### R225 · 2026-12-27 · 1.10 s3 clip t110-cloud step 3 · status: fixed (6cff0a2)
+- Where: "you can compute t. It is zero point two two"
+- Suspicion: t is used without saying what it is; the lecture page plays the clip first.
+- Evidence: `manim/t110.py` class Cloud, SAY[2]; frames of step 3
+- Confidence: medium
+- Tier 2: found in Tier 2. "t = slope / typical error" is on screen and spoken; the box on 0.22 now also marks its formula. Transcripts updated.
+
+### R226 · 2026-12-27 · 1.10 s3 note §5.4 · status: fixed (6cff0a2)
+- Where: "consumption does not help to predict income. The link goes one way."
+- Suspicion: p = 0.187 means "no evidence of help", not "no help"; §5.5 warns against exactly this wording.
+- Evidence: table in §5.4; §5.5, last row of its table
+- Confidence: high
+- Tier 2: found in Tier 2. Now "there is no evidence that consumption helps to predict income. The test finds a link in one direction only."
