@@ -1,0 +1,1657 @@
+---
+title: "2.3 The household"
+subtitle: "Part 2 · The New Keynesian model"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 2.3 →](lecture/03-household.qmd) · [Lab 2.3 →](lab/03-household.qmd)
+:::
+
+::: {.hook}
+Rita is a singer, and she is famous right now. For the next ten years she will earn 14 baskets of goods a month. After that, she expects only 5.
+**How much should she spend now, and how much should she keep for later? And what does the interest rate have to do with it?**
+:::
+
+This page starts the household block of the slides [@lagoa2024nk, slide 11] and fills it in from @chugh2015 [ch. 1, 4 and 8], @mankiw2013 [ch. 16] and @walsh2017 [ch. 2 and ch. 8, §8.2.1]. You need slopes (derivatives), the logarithm from [topic 1.1](../01-evidence/01-money-inflation.qmd), and the real interest rate from [topic 1.2](../01-evidence/02-money-output.qmd).
+
+**What you'll learn in this part:** what economists mean by utility; why one more basket is worth less to a rich person; what the number $\sigma$ on slide 11 measures; how a household chooses between today and later; why a higher real interest rate moves spending into the future; and how to read the long formula on slide 11, piece by piece; how to write down a household's budget in euros and in baskets; what a value function is, and how it turns an endless plan into one step; and where the four first-order conditions of slide 17 come from.
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="2" data-kind="Predict"}
+Rita earns 14 baskets a month for ten years, and 5 a month in the ten years after that. She can save. What will she probably do?
+
+- Spend 14 now and 5 later: spend what you earn
+- Spend less than 14 now, so that later she has more than 5
+- Spend as little as possible now, because savings earn interest
+
+::: {.explain}
+The step from 14 down to 5 would hurt. Most people would even it out. This page turns that feeling into a rule with numbers. And the third answer is not silly: interest is a reason to wait. The rule weighs both.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. What a household wants {#wants}
+
+### 2.1 Three players, and why we need the household {#players}
+
+Slide 11 lists the agents of the model [@lagoa2024nk, slide 11]:
+
+| who | what they do |
+|---|---|
+| households | work, buy goods, hold money and a bond |
+| firms | hire labour and produce |
+| central bank | sets the interest rate with a Taylor rule |
+
+[A *bond* here is a loan that pays interest for one period: buying a bond is a way to save.]{.small}
+
+Topics 2.1 and 2.2 were about firms. They gave us an equation for **inflation**. But how much do people want to buy? That is the household's decision, and it is where the interest rate enters. The central bank moves the rate, households change their spending, and firms with sticky prices produce what is asked for. So without the household, monetary policy has nothing to act on.
+
+The model has very many households, and they are all alike. So we study one of them, the **representative household** [@walsh2017, ch. 8, p. 321].
+
+To say what it *chooses*, we must first say what it *likes*.
+:::::
+
+::::: {.step}
+### 2.2 Utility: a score for spending {#utility}
+
+::: {.callout-note}
+## Basics: utility
+
+**Utility** is a number for how satisfied a person is. A **utility function** says which number belongs to which amount of consumption. It "describes the level of 'satisfaction' or 'happiness' that a consumer obtains from consuming various goods" [@chugh2015, ch. 1, p. 1].
+
+**Consumption** $C$ is what the household buys and uses: here, baskets of goods a month (the basket of [topic 2.1](01-price-setters.qmd#basket)).
+
+The unit is called a *util*, "the fictional measure of utility" [@chugh2015, ch. 1, p. 3]. Nobody can measure utils. The score has only one job: when plan A is better than plan B for the household, A gets the higher score.
+:::
+
+Take the function $U(C) = \ln C$, the logarithm. It is the case the slides use for their numbers. (Why, comes in [section 2.5](#log-case).)
+
+| baskets $C$ | utility $\ln C$ | gain from the last step |
+|---|---|---|
+| 1 | 0 | |
+| 2 | 0.69 | 0.69 |
+| 3 | 1.10 | 0.41 |
+| 4 | 1.39 | 0.29 |
+| 5 | 1.61 | 0.22 |
+
+[Each row has one basket more than the row above. Gains are computed before rounding.]{.small}
+
+Two things to see, and they hold for every utility function on this page:
+
+1. **More is better.** The middle column goes up.
+2. **Each extra basket adds less than the one before.** The last column goes down. The second basket is a hot meal. The fifth is a second dessert.
+
+The second point is called **diminishing marginal utility**. Chugh writes that "most economic analysis takes it as a fundamental starting point" [@chugh2015, ch. 1, p. 2].
+
+::: {.mcq answer="2"}
+You have one basket to give away. Ana has 2 baskets, Ben has 9. Both have the utility function $\ln C$. Whose utility rises more?
+
+- Ben's, because he has the higher utility
+- Ana's, because she has fewer baskets
+- The same: it is one basket in both cases
+
+::: {.explain}
+Ana: $\ln 3 - \ln 2 = 0.41$. Ben: $\ln 10 - \ln 9 = 0.11$. The *level* of Ben's utility is higher, but the *gain* is what counts here.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 Marginal utility: the slope {#marginal-utility}
+
+A whole basket is a big step. Economists use very small steps, because then the gain per unit is just the **slope** of the utility function. Start at 4 baskets with $U = \ln C$ and make the step smaller and smaller:
+
+| step | gain in utility | gain per basket |
+|---|---|---|
+| 1 | 0.2231 | 0.223 |
+| 0.1 | 0.0247 | 0.247 |
+| 0.01 | 0.0025 | 0.250 |
+
+[Gain: $\ln(4 + \text{step}) - \ln 4$. Last column: gain divided by step.]{.small}
+
+The last column goes to 0.25. That is the derivative of $\ln C$, which is $1/C$, at $C = 4$. This slope has a name:
+
+$$
+U'(C) = \text{marginal utility}
+$$
+
+**In words:** marginal utility says how much one more (small) unit of consumption is worth, in utils per basket. For the log it is
+
+| $C$ | 1 | 2 | 4 | 5 | 10 |
+|---|---|---|---|---|---|
+| $U'(C) = 1/C$ | 1 | 0.5 | 0.25 | 0.2 | 0.1 |
+
+Read it from left to right: **the more you have, the less one more is worth.** This row of numbers will do almost all the work on this page. The level of utility will hardly matter again.
+
+::: {.callout-warning}
+## Common mistake
+"Marginal utility falls, so more consumption makes people less happy." No. Marginal utility is the *gain*. It gets smaller, but it stays positive: utility still rises, only more slowly.
+:::
+
+::: {.numq answer="0.125" tol="0.001"}
+$U = \ln C$. How large is marginal utility at 8 baskets?
+
+::: {.explain}
+$1/8 =$ **0.125**. Twice as many baskets as 4, half the marginal utility.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 How fast does it fall? The number σ {#sigma}
+
+For the log, twice the consumption means half the marginal utility. But people differ. For some, a second dessert is worth almost as much as a hot meal. For others it is worth nearly nothing. We want a utility function with a dial for this. Slide 11 uses
+
+$$
+U(C) = \frac{C^{1-\sigma}}{1-\sigma}
+$$ {#eq-crra}
+
+The dial is $\sigma$ ("sigma"), a number that is not negative. Chugh calls it the "curvature parameter", "because its value governs how curved the utility function is" [@chugh2015, ch. 1, p. 13].
+
+The formula looks odd. Its slope does not. Use the power rule (the slope of $C^n$ is $nC^{n-1}$, see [topic 2.1](01-price-setters.qmd#slope-rules)) with $n = 1-\sigma$:
+
+$$
+\frac{1}{1-\sigma}\times(1-\sigma)\,C^{(1-\sigma)-1}
+$$
+
+The two factors $1-\sigma$ cancel, and the power is $1-\sigma-1 = -\sigma$. So
+
+$$
+U'(C) = C^{-\sigma}
+$$ {#eq-mu}
+
+So **this is what the $1-\sigma$ below the line is for**: it cancels, and marginal utility is simply $C^{-\sigma}$, or $1/C^{\sigma}$. Remember this one. Equation (1) on slide 17 starts with it, and it appears in almost every formula that follows.
+
+| $\sigma$ | $C = 1$ | $C = 2$ | $C = 4$ | when $C$ doubles |
+|---|---|---|---|---|
+| 0 | 1 | 1 | 1 | stays |
+| 0.5 | 1 | 0.71 | 0.50 | × 0.71 |
+| **1** | 1 | **0.50** | **0.25** | × 0.50 |
+| 2 | 1 | 0.25 | 0.0625 | × 0.25 |
+
+[Marginal utility $C^{-\sigma}$. Last column: $2^{-\sigma}$.]{.small}
+
+- $\sigma = 0$: every basket is worth the same, rich or poor. Utility is a straight line.
+- Larger $\sigma$: extra baskets lose their value faster.
+
+::: {.numq answer="0.04" tol="0.0005"}
+$\sigma = 2$. How large is marginal utility at $C = 5$?
+
+::: {.explain}
+$5^{-2} = 1/25 =$ **0.04**. With $\sigma = 1$ it would be 0.2.
+:::
+:::
+:::::
+
+::::: {.step}
+### Turn the dial {#mu-widget}
+
+@fig-mu shows marginal utility for any $\sigma$. The orange dot is at the consumption you choose.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {crra, twoPeriodPlan} from "../../js/helpers.js"
+viewof muS = Inputs.range([0, 4], {value: 1, step: 0.25, label: "σ: how fast it falls"})
+viewof muC = Inputs.range([1, 10], {value: 4, step: 0.5, label: "C: baskets"})
+```
+
+```{ojs}
+//| echo: false
+md`One more basket is worth **${crra.mu(muC, muS).toFixed(3)}** here (the first one: 1). If C rises by 1%, marginal utility changes by **${(100 * (1.01 ** -muS - 1)).toFixed(2).replace("-", "−")}%**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-mu
+//| fig-cap: "Marginal utility: what one more basket is worth, for someone who already has C baskets. Blue: the curve for your σ. Grey: σ = 1. Computed from the formula."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "consumption C, baskets →", domain: [1, 10], ticks: [1, 2, 4, 6, 8, 10]}, y: {label: "↑ marginal utility", domain: [0, 1.05]},
+  marks: [
+    Plot.line(d3.range(1, 10.01, 0.1), {x: d => d, y: d => 1 / d, stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.line(d3.range(1, 10.01, 0.1), {x: d => d, y: d => crra.mu(d, muS), stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot([0], {x: muC, y: crra.mu(muC, muS), r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+All curves start at 1, because $1^{-\sigma} = 1$ for every $\sigma$. With $\sigma = 0$ the line is flat. With $\sigma = 4$ almost nothing is left after two baskets. Now watch the second number in the text while you move $C$ and keep $\sigma$. It does not change. That is the topic of [section 2.6](#sigma-percent).
+:::::
+
+::::: {.step}
+### 2.5 What happens at σ = 1? {#log-case}
+
+Put $\sigma = 1$ into @eq-crra and you divide by zero. Yet we said that the log is the case $\sigma = 1$. Two ways to see why.
+
+**By the slope.** At $\sigma = 1$, @eq-mu gives $U'(C) = C^{-1} = 1/C$. Which function has the slope $1/C$? The logarithm. So $\ln C$ is the function that fits into the gap.
+
+**By numbers.** Adding a constant to a score changes no decision: if every plan gets 7 points more, the best plan stays the best. So we may use $\frac{C^{1-\sigma} - 1}{1-\sigma}$ instead, as Chugh does [@chugh2015, ch. 1, p. 13]. Take $C = 4$ and let $\sigma$ come close to 1:
+
+| $\sigma$ | utility of 4 baskets |
+|---|---|
+| 0.5 | 2.000 |
+| 0.9 | 1.487 |
+| 0.99 | 1.396 |
+| 0.999 | 1.387 |
+| $\ln 4$ | **1.386** |
+
+[$(4^{1-\sigma} - 1)/(1-\sigma)$.]{.small}
+
+It runs straight into the logarithm. So: **for $\sigma = 1$, read @eq-crra as $U(C) = \ln C$.** Slide 37 sets $\sigma = 1$ for its numerical example.
+
+**A second surprise.** With $\sigma = 2$ the formula gives $U(2) = \frac{2^{-1}}{-1} = -0.5$ and $U(4) = -0.25$. Negative utility? No problem. $-0.25$ is more than $-0.5$, so four baskets are still better than two. Only the order and the slope count.
+
+::: {.mcq answer="3"}
+A household has $\sigma = 3$. Its utility at $C = 2$ is $-0.125$. What does the minus sign mean?
+
+- The household would rather have nothing
+- Marginal utility is negative
+- Nothing: only comparisons between plans matter
+
+::: {.explain}
+At $C = 1$ utility is $-0.5$, at $C = 2$ it is $-0.125$: higher. And marginal utility is $2^{-3} = 0.125$, positive as always.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 σ in one sentence: 1% more, σ% less {#sigma-percent}
+
+Slide 11 defines the dial with a formula [@lagoa2024nk, slide 11]:
+
+$$
+\sigma = \frac{-C\,U''(C)}{U'(C)}
+$$ {#eq-rra}
+
+$U''$ is the slope of the slope: how marginal utility changes when $C$ rises. Let us check the formula. Use the power rule on $U' = C^{-\sigma}$:
+
+$$
+U''(C) = -\sigma\,C^{-\sigma-1}
+$$
+
+Now put both in:
+
+$$
+\begin{aligned}
+\frac{-C\,U''}{U'} &= \frac{C\times\sigma\,C^{-\sigma-1}}{C^{-\sigma}}\\[4pt]
+&= \frac{\sigma\,C^{-\sigma}}{C^{-\sigma}} = \sigma
+\end{aligned}
+$$
+
+**Term by term.** $U''$ is negative (marginal utility falls), and the minus sign turns the result positive. Multiplying by $C$ and dividing by $U'$ turns a slope into *percent per percent*. You have met such a thing before: the price elasticity $-\theta$ of [topic 2.1](01-price-setters.qmd#demand-elasticity). So in one sentence:
+
+> When consumption rises by 1%, marginal utility falls by about $\sigma$%.
+
+Try it with $\sigma = 2$ and $C = 4$. Marginal utility is $4^{-2} = 0.0625$. With 1% more, $C = 4.04$, it is $4.04^{-2} = 0.06127$. That is 1.97% less: about 2%.
+
+$C$ has dropped out of the result. **Rich or poor, 1% more consumption lowers marginal utility by the same percentage.** That is the "constant" in the name of this function: *constant* relative risk aversion, or CRRA. The next step explains the "risk aversion".
+
+::: {.numq answer="6" tol="0.05"}
+$\sigma = 3$. Consumption falls by 2%. By about how many percent does marginal utility rise?
+
+::: {.explain}
+1% less consumption makes one more basket worth about 3% more. So 2% less: about $2 \times 3 =$ **6**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 Why is it called risk aversion? {#risk}
+
+A coin decides what Rita gets: heads 4 baskets, tails 16. On average that is 10. Would she rather have 10 for sure?
+
+Take $U = \ln C$ and compute the average **utility** of the coin (an expected value, [topic 1.4](../01-evidence/04-lucas.qmd)):
+
+$$
+\begin{aligned}
+&\tfrac12 \ln 4 + \tfrac12 \ln 16\\
+&\quad = \tfrac12(1.386 + 2.773) = 2.079
+\end{aligned}
+$$
+
+Ten baskets for sure give $\ln 10 = 2.303$. That is more. So she takes the sure 10. How many sure baskets are just as good as the coin? The number with $\ln C = 2.079$, which is 8. She would give up **two baskets** on average to get rid of the risk.
+
+Why? Falling from 10 to 4 costs a lot, because baskets are precious when you have few. Rising from 10 to 16 brings less, because by then they are not. A person with diminishing marginal utility dislikes a fair bet. Chiang calls this *risk-averse* behaviour [@chiang2005, ch. 9, pp. 231–232].
+
+The faster marginal utility falls, the stronger the dislike. So $\sigma$ also measures how much a household fears risk:
+
+| $\sigma$ | 4 or 16 | 8 or 32 |
+|---|---|---|
+| 0 | 10 | 20 |
+| 0.5 | 9 | 18 |
+| **1** | **8** | **16** |
+| 2 | 6.4 | 12.8 |
+
+[The sure amount that is as good as the coin. For $\sigma = 2$: $-1/C$ must equal $\frac12(-\frac14 - \frac1{16}) = -0.15625$, so $C = 6.4$.]{.small}
+
+Compare the two columns. Twice the stakes, twice the sure amount: the household gives up the same *share* at every level. So the aversion is **relative** (in percent), and it is constant.
+
+This gives $\sigma$ its name, **coefficient of relative risk aversion**. But the name tells only half of the story. In our model the same number also decides something without any risk: how much a household dislikes *ups and downs over time*. We need that half now.
+
+::: {.mcq answer="1"}
+Two households face the coin "4 or 16 baskets". A would swap it for 9 sure baskets, B for 6.4. Whose marginal utility falls faster when consumption rises?
+
+- B's
+- A's
+- You cannot tell from this
+
+::: {.explain}
+B gives up more to avoid the risk: $\sigma = 2$ against 0.5. For B, the 16 baskets on the good side are worth little, and the 4 on the bad side hurt a lot.
+:::
+:::
+:::::
+
+::::: {.step}
+## 3. Today or later? {#today-later}
+
+### 3.1 What Rita can afford {#two-period-budget}
+
+Back to Rita. To keep it small, her life has **two periods**: *now* (ten years) and *later* (the ten years after). All amounts are baskets per month.
+
+| | now | later |
+|---|---|---|
+| income $Y$ | 14 | 5 |
+| consumption $C$ | $C_1 = ?$ | $C_2 = ?$ |
+
+Her savings $S = Y_1 - C_1$ go to the bank. The **real interest rate** $r$ says how many *extra baskets* she gets later for each basket she saves (topic 1.2: nominal rate minus expected inflation). Let $r = 25\%$: one basket saved becomes 1.25 baskets later. That is a lot for one year, but this is ten years. It is only 2.3% a year.
+
+Later, she can spend her income plus her savings with interest [@mankiw2013, ch. 16, p. 471]:
+
+$$
+C_2 = Y_2 + (1+r)(Y_1 - C_1)
+$$ {#eq-budget-later}
+
+| spend now $C_1$ | save $S$ | with interest | spend later $C_2$ |
+|---|---|---|---|
+| 14 | 0 | 0 | 5 |
+| 12 | 2 | 2.5 | 7.5 |
+| 10 | 4 | 5 | 10 |
+| 8 | 6 | 7.5 | 12.5 |
+
+[With interest: $1.25 \times S$. Later: 5 + with interest. Illustrative numbers.]{.small}
+
+Every row is possible. One basket less now is always 1.25 baskets more later. So the interest rate is a **price**: the price of spending now, counted in baskets later.
+
+::: {.numq answer="15" tol="0.02"}
+Rita spends only 6 baskets now. How many can she spend later?
+
+::: {.explain}
+She saves $14 - 6 = 8$. With interest: $1.25 \times 8 = 10$. Plus her income: $5 + 10 =$ **15**.
+:::
+:::
+:::::
+
+::::: {.step}
+### The whole life in one line {#lifetime-budget}
+
+Divide @eq-budget-later by $1+r$ and bring consumption to the left:
+
+$$
+C_1 + \frac{C_2}{1+r} = Y_1 + \frac{Y_2}{1+r}
+$$ {#eq-lifetime}
+
+Dividing by $1+r$ turns later baskets into baskets of today: the **present value** ([topic 1.9](../01-evidence/09-event-studies.qmd#event-window)). In words: the present value of what you spend equals the present value of what you earn [@mankiw2013, ch. 16, p. 472]. For Rita the right side is $14 + 5/1.25 = 14 + 4 = 18$. And the row (10, 10): $10 + 10/1.25 = 18$ ✓.
+:::::
+
+::::: {.step}
+### 3.2 Which plan is best? {#best-plan}
+
+::: {.mcq answer="1" data-kind="Predict"}
+Rita plans to spend 12 now and 7.5 later. She thinks about moving one more basket from now to later. The bank turns it into 1.25 baskets, but she is a little impatient. Would the move make her better off?
+
+- Yes
+- No
+- It makes no difference
+
+::: {.explain}
+Yes. The table below gives every plan a score, and the plans with a little more saving score higher than this one. The [next section](#one-basket) shows why.
+:::
+:::
+
+Rita adds up the utility of both periods. But she is a little impatient, so later utility gets a smaller weight, the **discount factor** $\beta$ of [topic 2.2](02-calvo-nkpc.qmd#discount):
+
+$$
+U(C_1) + \beta\,U(C_2)
+$$ {#eq-two-utility}
+
+Let $\beta = 0.8$ over ten years. (That is 0.978 for one year: not very impatient.) With $U = \ln C$:
+
+| $C_1$ | $C_2$ | $\ln C_1$ | $0.8\,\ln C_2$ | sum |
+|---|---|---|---|---|
+| 14 | 5 | 2.639 | 1.288 | 3.927 |
+| 12 | 7.5 | 2.485 | 1.612 | 4.097 |
+| **10** | **10** | 2.303 | 1.842 | **4.145** |
+| 8 | 12.5 | 2.079 | 2.021 | 4.100 |
+| 6 | 15 | 1.792 | 2.166 | 3.958 |
+
+[The plans from the budget above. Sums rounded at the end.]{.small}
+
+The best plan in the table is 10 now and 10 later. Rita saves 4 of her 14 baskets. "Spend what you earn", the first row, is the *worst* plan here.
+
+But is 10 really the top, or would 10.3 be better still? We cannot fill in a table for ever. We need a rule.
+:::::
+
+::::: {.step}
+### 3.3 The test: move one basket {#one-basket}
+
+Take the plan "12 now, 7.5 later" from the table above. Take one small basket away from now and send it to later. What does it cost, and what does it bring?
+
+- **Cost.** She loses one basket now. It is worth marginal utility now: $U'(C_1) = 1/C_1$.
+- **Gain.** The bank turns it into $1+r = 1.25$ baskets. Each is worth $U'(C_2) = 1/C_2$ when she gets it. But later utility counts only $\beta = 0.8$. So the gain is $0.8 \times 1.25 \times 1/C_2 = 1/C_2$.
+
+| $C_1$ | $C_2$ | cost now | gain later | so |
+|---|---|---|---|---|
+| 14 | 5 | 0.071 | 0.200 | save more |
+| 12 | 7.5 | 0.083 | 0.133 | save more |
+| **10** | **10** | **0.100** | **0.100** | **stop** |
+| 8 | 12.5 | 0.125 | 0.080 | save less |
+
+[Cost: $1/C_1$. Gain: $0.8 \times 1.25 / C_2 = 1/C_2$. In utils per basket.]{.small}
+
+As long as the gain is larger than the cost, she moves another basket. Each time, consumption now becomes more precious and consumption later less so. The two columns come closer. **When they are equal, she stops.** So 10 and 10 is not only the best row of the table. It is the best plan of all.
+
+This is the idea of slide 21: "At the optimum, the re-allocation of consumption between t and t+1 has a null impact on utility" [@lagoa2024nk, slide 21].
+:::::
+
+::::: {.step}
+### 3.4 The same rule for everybody {#saving-rule}
+
+Now with letters. The cost is $U'(C_1) = C_1^{-\sigma}$, and the gain is $\beta(1+r)\,U'(C_2) = \beta(1+r)\,C_2^{-\sigma}$. At the best plan they are equal:
+
+$$
+C_1^{-\sigma} = \beta\,(1+r)\,C_2^{-\sigma}
+$$ {#eq-saving-rule}
+
+**Term by term.**
+
+- $C_1^{-\sigma}$: what one basket is worth now. Giving it up is the cost.
+- $1+r$: how many baskets come back later.
+- $C_2^{-\sigma}$: what each of them is worth later.
+- $\beta$: later utility counts a little less.
+
+This is the household's **Euler equation** for two periods (say "oiler", after the mathematician). Chugh calls it the "consumption–savings optimality condition" [@chugh2015, ch. 4, p. 66]. The slides derive it for a household that lives for ever; [section 4](#forever) starts on that, and the next part of the topic finishes it. The equation will look the same.
+
+::: {.callout-warning}
+## Common mistake
+"At the best plan, consumption is the same in both periods." No. The *cost and the gain of moving a basket* are the same. Consumption is equal only if $\beta(1+r) = 1$, as in our example: $0.8 \times 1.25 = 1$.
+:::
+
+::: {.mcq answer="3"}
+A household has $\sigma = 1$, $\beta = 0.9$ and $r = 0.2$. It plans $C_1 = C_2 = 10$. What should it do?
+
+- Nothing: smooth consumption is best
+- Save less, because it is impatient
+- Save more
+
+::: {.explain}
+Cost of moving a basket to later: $1/10 = 0.100$. Gain: $0.9 \times 1.2 \times 1/10 = 0.108$. The gain is larger. The interest beats the impatience.
+:::
+:::
+:::::
+
+::::: {.step}
+### The rule by calculus, two ways {#rule-proof}
+
+The basket test is already a proof. Here are the two routes you will see in books. Both give @eq-saving-rule.
+
+**Route 1: put the budget in.** From @eq-budget-later, $C_2$ depends on $C_1$. So total utility depends on $C_1$ only:
+
+$$
+U(C_1) + \beta\,U\big(Y_2 + (1+r)(Y_1 - C_1)\big)
+$$
+
+At the top the slope is zero. The first part has the slope $U'(C_1)$. For the second part use the chain rule (outer slope times inner slope): the inner function falls by $1+r$ when $C_1$ rises by 1. So
+
+$$
+\begin{aligned}
+&U'(C_1) - \beta(1+r)\,U'(C_2) = 0\\
+&U'(C_1) = \beta(1+r)\,U'(C_2)
+\end{aligned}
+$$
+
+**Route 2: the Lagrangian** of [topic 2.1](01-price-setters.qmd#lagrangian). The rule is the lifetime budget, @eq-lifetime. Call its price $\lambda$ ("lambda"), the letter of the slides:
+
+$$
+\begin{aligned}
+\mathcal L = {}& U(C_1) + \beta\,U(C_2)\\
+&+ \lambda\Big[Y_1 + \tfrac{Y_2}{1+r} - C_1 - \tfrac{C_2}{1+r}\Big]
+\end{aligned}
+$$
+
+Set the slopes for $C_1$ and $C_2$ to zero:
+
+$$
+\begin{aligned}
+U'(C_1) &= \lambda\\
+\beta\,U'(C_2) &= \frac{\lambda}{1+r}
+\end{aligned}
+$$
+
+Multiply the second line by $1+r$: $\beta(1+r)U'(C_2) = \lambda$. Both left sides equal $\lambda$, so they equal each other ✓.
+
+**What is $\lambda$ here?** The first line says it: marginal utility now. One more basket in the budget is worth $\lambda$ utils. For Rita, $\lambda = 1/10 = 0.1$. Slide 17 starts with this line, $C_t^{-\sigma} - \lambda_t = 0$. Keep it in mind.
+
+**Is it a top and not a bottom?** Yes, because marginal utility falls: left of the best point saving less helps, right of it saving more helps, as in the table of [section 3.3](#one-basket).
+:::::
+
+::::: {.step}
+### 3.5 Patience against interest {#growth}
+
+Which way does consumption go over time? Solve @eq-saving-rule for the ratio $C_2/C_1$. Multiply both sides by $C_2^{\sigma}$, and use $C_2^{\sigma}C_1^{-\sigma} = (C_2/C_1)^{\sigma}$:
+
+$$
+\begin{aligned}
+\Big(\frac{C_2}{C_1}\Big)^{\sigma} &= \beta(1+r)\\[4pt]
+\frac{C_2}{C_1} &= \big[\beta(1+r)\big]^{1/\sigma}
+\end{aligned}
+$$ {#eq-growth}
+
+In the last line both sides were raised to the power $1/\sigma$.
+
+There is a tug of war in the bracket. $\beta$ is below 1 and pulls consumption towards **now**. $1+r$ is above 1 and pulls it towards **later**.
+
+| $\beta$ | $r$ | $\beta(1+r)$ | who wins | $C_2/C_1$ |
+|---|---|---|---|---|
+| 0.8 | 0 | 0.8 | impatience | 0.8 |
+| **0.8** | **25%** | **1** | nobody | **1** |
+| 0.8 | 50% | 1.2 | interest | 1.2 |
+
+[$\sigma = 1$, so $C_2/C_1$ is just $\beta(1+r)$.]{.small}
+
+So $1/\beta - 1$ is the interest rate at which a household wants a flat path. Here it is $1/0.8 - 1 = 25\%$. With the slides' $\beta = 0.99$ it is about 1% a quarter. Remember this: it will be the *normal* real interest rate of the model.
+
+::: {.numq answer="1.08" tol="0.002"}
+$\sigma = 1$, $\beta = 0.9$, $r = 20\%$. How large is $C_2/C_1$?
+
+::: {.explain}
+$0.9 \times 1.2 =$ **1.08**: consumption grows by 8%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 What σ does here {#sigma-time}
+
+Now the second job of $\sigma$. The interest rate rises to 50%, so $\beta(1+r) = 1.2$. How strongly does the household react?
+
+| $\sigma$ | $1/\sigma$ | $C_2/C_1$ | growth |
+|---|---|---|---|
+| 0.5 | 2 | $1.2^{2}$ = 1.44 | 44% |
+| 1 | 1 | $1.2^{1}$ = 1.20 | 20% |
+| 2 | 0.5 | $1.2^{0.5}$ = 1.10 | 10% |
+| 5 | 0.2 | $1.2^{0.2}$ = 1.04 | 4% |
+
+[$C_2/C_1 = 1.2^{1/\sigma}$. $\beta = 0.8$, $r = 50\%$.]{.small}
+
+**The larger $\sigma$, the smaller the reaction.** Why? If marginal utility falls fast, ups and downs are painful. Then a high interest rate is not enough to make the household accept a very uneven path. It wants smooth consumption, whatever the bank pays.
+
+:::::
+
+::::: {.step}
+### The same rule in growth rates {#growth-rates}
+
+In logs (topic 1.1: the log of a ratio is roughly the growth rate, and $\ln(1+r) \approx r$) the rule becomes
+
+$$
+\ln\frac{C_2}{C_1} = \frac{\ln(1+r) + \ln\beta}{\sigma}
+$$ {#eq-growth-log}
+
+So one percentage point more interest makes consumption grow by about $1/\sigma$ points more. (This needs a small $r$, because only then is $\ln(1+r) \approx r$. It is fine for one quarter in the model. For Rita's 25% or 50% over ten years, use @eq-growth.) This number $1/\sigma$ is called the **intertemporal elasticity of substitution** [@walsh2017, ch. 9, p. 413]: how easily a household swaps consumption now for consumption later.
+
+| | small $\sigma$ | large $\sigma$ |
+|---|---|---|
+| marginal utility | falls slowly | falls fast |
+| risk | accepts it | avoids it |
+| path over time | reacts strongly to $r$ | stays smooth |
+
+[One number, three readings.]{.small}
+
+::: {.numq answer="2" tol="0.02"}
+$\sigma = 0.5$, and interest rates are small, as in one quarter. The real interest rate rises by one percentage point. By about how many points does the growth of consumption rise?
+
+::: {.explain}
+$1/\sigma = 1/0.5 =$ **2** points. A household with a small $\sigma$ is flexible: it moves a lot of spending to where it is cheap.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.7 The full plan, and a widget {#plan-widget}
+
+The rule gives the *ratio* $C_2/C_1$. For the *amounts* we also need the budget: "two equations in the two unknowns" [@chugh2015, ch. 4, p. 70]. Put $C_2 = \text{ratio} \times C_1$ into the lifetime budget, @eq-lifetime. Rita's numbers with $r = 50\%$ and $\sigma = 1$:
+
+1. Ratio: $0.8 \times 1.5 = 1.2$.
+2. Lifetime income: $14 + 5/1.5 = 17.33$.
+3. Budget: $C_1 + 1.2\,C_1/1.5 = 1.8\,C_1 = 17.33$.
+4. So $C_1 = 9.63$ and $C_2 = 1.2 \times 9.63 = 11.56$.
+
+@fig-plan does this for you.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof plY = Inputs.radio(["14 now, 5 later", "6 now, 15 later"], {value: "14 now, 5 later", label: "income"})
+viewof plR = Inputs.range([0, 100], {value: 25, step: 5, label: "real interest rate r, %"})
+viewof plB = Inputs.range([0.5, 1], {value: 0.8, step: 0.05, label: "β: patience"})
+viewof plSig = Inputs.range([0.5, 5], {value: 1, step: 0.5, label: "σ: curvature"})
+plInc = plY.startsWith("14") ? [14, 5] : [6, 15]
+plP = twoPeriodPlan(plInc[0], plInc[1], plR / 100, plB, plSig)
+```
+
+```{ojs}
+//| echo: false
+md`Spend **${plP.c1.toFixed(2)}** now and **${plP.c2.toFixed(2)}** later. That means ${plP.save >= 0 ? "saving" : "borrowing"} **${Math.abs(plP.save).toFixed(2)}** now. Ratio later/now: **${plP.ratio.toFixed(2)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-plan
+//| fig-cap: "The best plan for two periods. Grey bars: income. Blue bars: consumption, from the saving rule and the lifetime budget. Baskets a month, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 280, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: null, domain: [0, 5], ticks: [1.25, 3.75], tickFormat: d => d < 2 ? "now" : "later"}, y: {label: "↑ baskets a month", grid: true, domain: [0, 26]},
+  marks: [
+    Plot.rect([[0.3, plInc[0]], [2.8, plInc[1]]], {x1: d => d[0], x2: d => d[0] + 0.9, y1: 0, y2: d => d[1], fill: "#868e96"}),
+    Plot.rect([[1.3, plP.c1], [3.8, plP.c2]], {x1: d => d[0], x2: d => d[0] + 0.9, y1: 0, y2: d => d[1], fill: "#4c6ef5"}),
+    Plot.text([[0.75, plInc[0]], [3.25, plInc[1]]], {x: d => d[0], y: d => d[1], text: d => String(d[1]), dy: -9, fill: "currentColor", fontSize: 13}),
+    Plot.text([[1.75, plP.c1], [4.25, plP.c2]], {x: d => d[0], y: d => d[1], text: d => d[1].toFixed(1), dy: -9, fill: "currentColor", fontSize: 13}),
+    Plot.ruleY([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+Three things to try in @fig-plan:
+
+- **Income order.** Switch to "6 now, 15 later" at $r = 25\%$. The blue bars do not move. The [next step](#smoothing) says why.
+- **The rate.** Raise $r$ from 25% to 100%. The later bar grows and grows. Do it again with $\sigma = 5$: much less happens.
+- **Impatience.** Lower $\beta$ to 0.5. Rita spends more now and has little left later.
+
+::: {.numq answer="22" tol="0.06"}
+Set income 14 and 5, $r = 100\%$, $\beta = 0.5$, $\sigma = 1$. How many baskets are consumed in both periods *together*, without discounting? (Read both bars and add.)
+
+::: {.explain}
+$\beta(1+r) = 0.5 \times 2 = 1$: a flat path. Lifetime income is $14 + 5/2 = 16.5$, and $C + C/2 = 16.5$ gives $C = 11$. Both periods: **22**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.8 When the income comes does not matter {#smoothing}
+
+Compare Rita with Sam. He is a student now and will be a doctor later:
+
+| | now | later | lifetime income |
+|---|---|---|---|
+| Rita | 14 | 5 | $14 + 5/1.25 = 18$ |
+| Sam | 6 | 15 | $6 + 15/1.25 = 18$ |
+
+[Income in baskets a month, $r = 25\%$.]{.small}
+
+In the present value both have 18. If their tastes are the same, they choose the same plan: 10 now and 10 later. Rita *saves* 4. Sam *borrows* 4 and pays back 5 later: $15 - 5 = 10$ ✓.
+
+This is **consumption smoothing**: people spread their income over their life, by saving and borrowing. In Mankiw's words, "the timing of the income is irrelevant to how much is consumed today" [@mankiw2013, ch. 16, p. 476].
+
+::: {.callout-note}
+## A limit
+Sam can only do this if a bank lends to him. If it does not, he must live on 6 now [@chugh2015, ch. 4, p. 71]. In the model of the slides every household can save and borrow at the rate $i_t$. Part 4 of the course (financial frictions) is about what happens when that fails.
+:::
+
+::: {.mcq answer="2"}
+Rita wins a prize: 9 extra baskets a month, but only **now**. $r = 25\%$, $\beta = 0.8$, $\sigma = 1$. How much more does she spend now?
+
+- 9 baskets: it is money for now
+- 5 baskets
+- Nothing: she saves the prize for later
+
+::: {.explain}
+Lifetime income rises by 9, from 18 to 27. A flat plan costs $C + C/1.25 = 1.8\,C$, so $C = 27/1.8 = 15$ in both periods: 5 more now, and 5 more later.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.9 Does a higher rate really cut spending today? {#two-effects}
+
+Look at Rita's plan before and after the rate rises from 25% to 50%:
+
+| $\sigma$ | $C_1$ at 25% | $C_1$ at 50% | $C_2$ at 50% |
+|---|---|---|---|
+| 0.5 | 10 | 8.84 | 12.73 |
+| 1 | 10 | 9.63 | 11.56 |
+| 2 | 10 | **10.02** | 10.97 |
+
+[$\beta = 0.8$, income 14 and 5. Computed with the steps of [section 3.7](#plan-widget).]{.small}
+
+With $\sigma = 2$ she spends slightly *more* now! Two forces are at work [@mankiw2013, ch. 16, pp. 476–477]:
+
+- **Substitution effect.** Later consumption has become cheaper. So she moves spending from now to later. $C_1$ falls.
+- **Income effect.** Rita is a saver, so she earns more interest. She is richer, and wants more in *both* periods. $C_1$ rises.
+
+For a saver the two pull $C_1$ in different directions, and the winner depends on $\sigma$. For a **borrower** they pull the same way: a higher rate makes the debt more expensive, so he is poorer, and $C_1$ falls for both reasons. But the **ratio** $C_2/C_1$ rises in every row. The Euler equation is about that ratio, and it has no exceptions.
+
+:::::
+
+::::: {.step}
+### What the New Keynesian model uses {#model-uses}
+
+The model uses only the ratio. Later in Part 2 we ask: *given* what people expect to consume tomorrow, how much do they consume today? Turn @eq-growth around:
+
+$$
+C_1 = C_2\,\big[\beta(1+r)\big]^{-1/\sigma}
+$$ {#eq-today-given}
+
+Hold $C_2$ at 10 and raise $\beta(1+r)$ from 1 to 1.2. With $\sigma = 1$, $C_1 = 10/1.2 = 8.33$. With $\sigma = 2$ it is $10/1.2^{0.5} = 9.13$. Now a higher rate **always** cuts spending today, and more so when $\sigma$ is small. This is how a central bank cools demand in this model. Topic 2.5 turns it into the IS curve.
+
+::: {.mcq answer="1"}
+Expected consumption tomorrow stays the same, and the real interest rate rises. In which economy does spending today fall more?
+
+- $\sigma = 1$
+- $\sigma = 4$
+- The same in both: the rate is the same
+
+::: {.explain}
+The exponent is $1/\sigma$: 1 against 0.25. With $\sigma = 4$ people insist on a smooth path and hardly react.
+:::
+:::
+:::::
+
+::::: {.step}
+### What a later basket is worth: the firm's weight Δ {#firm-delta}
+
+Topic 2.2 left one thing open. A firm that prints a price for many quarters weighs later profit with $\Delta_{i,t+i} = \beta^i\,(C_{t+i}/C_t)^{-\sigma}$ ([section 3.5](02-calvo-nkpc.qmd#slide9)). Now you can read it.
+
+Firms belong to households. How much is one basket *later* worth to Rita, counted in baskets *now*? Later it brings $\beta\,C_2^{-\sigma}$ utils. A basket now brings $C_1^{-\sigma}$. Divide:
+
+$$
+\frac{\beta\,C_2^{-\sigma}}{C_1^{-\sigma}} = \beta\Big(\frac{C_2}{C_1}\Big)^{-\sigma}
+$$ {#eq-delta}
+
+That is $\Delta$ for one period ahead. With $\beta = 0.8$ and $\sigma = 1$:
+
+| $C_1$ | $C_2$ | $\Delta$ | in words |
+|---|---|---|---|
+| 10 | 10 | 0.80 | only impatience counts |
+| 10 | 20 | 0.40 | later she is rich: a basket then is worth less |
+| 10 | 5 | 1.60 | later she is poor: a basket then is precious |
+
+[$\Delta = 0.8 \times C_1/C_2$.]{.small}
+
+And at the best plan the Euler equation says that $\Delta = \frac{1}{1+r}$: her own valuation equals the price at the bank. For Rita: $0.8 = 1/1.25$ ✓.
+:::::
+
+::::: {.step}
+### 3.10 Slide 11 in full {#slide11}
+
+You now have the tools to read the long formula. Slide 11 says that households maximise [@lagoa2024nk, slide 11; @walsh2017, ch. 8, p. 321]:
+
+$$
+\begin{aligned}
+&E_t\sum_{i=0}^{\infty}\beta^i\Bigg[\frac{C_{t+i}^{1-\sigma}}{1-\sigma}\\
+&\quad + \frac{\gamma}{1-b}\Big(\frac{M_{t+i}}{P_{t+i}}\Big)^{1-b}\\
+&\quad - \chi\frac{N_{t+i}^{1+\eta}}{1+\eta}\Bigg]
+\end{aligned}
+$$ {#eq-slide11}
+
+**First the outside.**
+
+- $\sum_{i=0}^{\infty}\beta^i$: not two periods but endlessly many. Period $i$ has the weight $\beta^i$: 1, $\beta$, $\beta^2$, … It is $U(C_1) + \beta U(C_2)$, continued. Each step of the sum compares two neighbouring periods, just as Rita did.
+- $E_t$: the future is not known, so the household takes the expected value with what it knows at $t$.
+
+**Then the bracket: what gives utility in one period.** There are three parts.
+
+1. **Consumption** $C$: @eq-crra, as before.
+2. **Real money** $M/P$: how much the money in your pocket can buy. Money pays no interest, so why hold it? Because it makes shopping easier. The model does not describe the shopping. It simply lets money give utility. The form is the same as for $C$: $b$ is money's $\sigma$, and $\gamma$ ("gamma") is a weight.
+3. **Work** $N$: the share of time spent working, so $1-N$ is free time. It has a **minus** sign, because work costs effort and free time. $\chi$ ("chi") is a weight, and $\eta$ ("eta") says how fast work becomes more tiring.
+
+::: {.mcq answer="2"}
+Why does the work term have $1+\eta$ where the consumption term has $1-\sigma$?
+
+- It is a printing error
+- Because each extra hour of work hurts *more* than the last, while each extra basket pleases *less*
+- Because people work more than they consume
+
+::: {.explain}
+Look at the slopes. $C^{-\sigma}$ falls when $C$ rises. $N^{\eta}$ rises when $N$ rises.
+:::
+:::
+:::::
+
+::::: {.step}
+### The three slopes {#three-slopes}
+
+As before, the slopes matter and not the levels. Use the power rule on each part:
+
+| one more unit of … | is worth | direction |
+|---|---|---|
+| consumption $C$ | $C^{-\sigma}$ | falls with $C$ |
+| real money $M/P$ | $\gamma\,(M/P)^{-b}$ | falls with $M/P$ |
+| work $N$ | $-\chi\,N^{\eta}$ | hurts more with $N$ |
+
+[For money: $\frac{\gamma}{1-b}(1-b)(M/P)^{-b}$. For work: $-\frac{\chi}{1+\eta}(1+\eta)N^{\eta}$. The numbers below the line cancel again.]{.small}
+
+A small table for work, with $\chi = 4$:
+
+| time at work $N$ | 0.25 | 0.5 | 0.75 |
+|---|---|---|---|
+| cost of a bit more, $\eta = 1$ | 1 | 2 | 3 |
+| cost of a bit more, $\eta = 2$ | 0.25 | 1 | 2.25 |
+
+[$4N$ and $4N^2$. Illustrative numbers.]{.small}
+
+With $\eta = 1$, the slides' value [@lagoa2024nk, slide 37], a person who works twice as much finds an extra hour twice as hard. With $\eta = 2$: four times.
+
+These three slopes return in the household's first-order conditions on slide 17 ([section 4.8](#foc-goods-work)). There they are set against wages, prices and interest rates.
+
+::: {.numq answer="3" tol="0.02"}
+$\chi = 12$, $\eta = 2$. A household works half of its time, $N = 0.5$. How large is the cost of a bit more work (utils per unit of time)?
+
+::: {.explain}
+$\chi N^{\eta} = 12 \times 0.5^2 = 12 \times 0.25 =$ **3**.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-household}
+
+@fig-t23-household follows Rita from the first basket to her plan.
+
+:::: {#fig-t23-household}
+<video controls playsinline preload="metadata" poster="../../media/t23-household-poster.jpg" src="../../media/t23-household.mp4">
+Your browser cannot play this video. Narrated clip (4:33), illustrative numbers. Transcript, step by step: (1) Puzzle: Rita is a singer. For ten years she earns 14 baskets of goods a month, after that only 5. How much should she spend now, and how much should she keep for later? (2) Utility is a score for spending, here the logarithm ln C. 1, 2, 3, 4 baskets: 0, 0.69, 1.10, 1.39. More is better, but the gains shrink: 0.69, 0.41, 0.29. (3) For a very small step the gain per basket is the slope: marginal utility, 1/C. With 4 baskets one more is worth 0.25, with 5 it is 0.2, with 10 only 0.1. The more you have, the less one more is worth. (4) Slide 11 has a dial, σ (sigma): marginal utility is C to the power −σ. When C doubles, marginal utility falls to 1/2 if σ = 1 and to 1/4 if σ = 2. 1% more consumption: about σ% less marginal utility. (5) One basket saved gives 1.25 baskets later. Spend 14 now: 5 later. Spend 12 now: 2 saved, 2 × 1.25 = 2.5, plus the income of 5: 7.5 later. (6) Pause: the plan is 12 now and 7.5 later. Should she move one more small basket to later? (7) Cost: 1/12 = 0.083. Gain: 1.25 baskets come back, later utility counts 0.8, each basket is worth 1/7.5 later. 0.8 × 1.25 = 1, so the gain is 1/7.5 = 0.133. It is larger: save more. Spending all 14 is even further from equal: cost 1/14 = 0.071, gain 1/5 = 0.200. (8) At 10 she saves 4; that becomes 5, plus 5: 10 later. Cost 1/10 = 0.100, gain 1/10 = 0.100: equal. At 8 now and 12.5 later the cost is 0.125 and the gain 0.080: too far. She stops at 10 and 10. (9) For everybody: C₁ to the power −σ = β × (1 + r) × C₂ to the power −σ, the Euler equation. Left: the value of a basket now. Right: how much later utility counts, how many baskets come back, and what each is worth later. (10) Solved for the ratio: C₂/C₁ = [β(1 + r)] to the power 1/σ. The rate rises from 25% to 50%: 0.8 × 1.5 = 1.2. With σ = 1 later consumption is 20% above consumption now, with σ = 2 only 10% (the square root of 1.2 is about 1.10). A large σ: she wants a smooth path. (11) Hold consumption tomorrow at 10. With σ = 1, consumption today is 10 divided by the 1.2 from before, 8.33, instead of 10. A higher real rate cuts spending today. This is how a central bank cools demand in our model. (12) Back at 25% interest: Rita does not spend 14. She spends 10 now and 10 later, because then no basket is worth moving. Next: a household that lives for ever, with money, bonds and work.
+</video>
+
+Today or later? Marginal utility, σ and the saving rule (narrated, 4:33).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-household}
+
+::: {.examlink}
+Question 2 of the 2018 exam (5 of 20 points) starts with the utility function of @eq-slide11. It is printed on the exam, and on the formula sheet. So you need not learn it by heart. You must be able to say what each part means and take its slopes. The formula sheet also prints the Euler equation, but the exam can ask you to explain it. A typical short question:
+
+1. What does $\sigma$ measure?
+2. Explain in words why $C_t^{-\sigma} = \beta(1+r_t)E_tC_{t+1}^{-\sigma}$ must hold.
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answers (open after answering)
+
+**1.** $\sigma = -C\,U''(C)/U'(C)$ is the coefficient of relative risk aversion. When consumption rises by 1%, marginal utility falls by about $\sigma$%. It does not depend on the level of consumption, hence "constant relative risk aversion". A high $\sigma$ means that the household dislikes risk, and also that it dislikes uneven consumption over time: its consumption growth reacts to the real interest rate only with $1/\sigma$.
+
+**2.** Take one unit of consumption away today. The loss is marginal utility today, $C_t^{-\sigma}$. Save it: tomorrow there are $1+r_t$ units, each worth $C_{t+1}^{-\sigma}$, and tomorrow's utility counts $\beta$. If the expected gain were larger than the loss, the household would save more; if it were smaller, it would save less. So at the optimum the two are equal, and moving consumption between the periods changes utility by nothing.
+:::
+
+**Practice.** Tom lives for two periods. He earns 9 baskets now and 12 later. The real interest rate is $r = 50\%$, his discount factor is $\beta = 2/3$, and $U(C) = \ln C$.
+
+(a) How large is his lifetime income in present value?
+(b) Which ratio $C_2/C_1$ does he want?
+(c) Find $C_1$, $C_2$ and his saving.
+(d) Check the plan with the one-basket test.
+(e) The rate rises to 100%. Find the new ratio, $C_1$ and $C_2$. Is $C_1$ higher or lower, and why?
+(f) What is the ratio in (e) if $\sigma = 2$?
+
+::: {.numq answer="10.2" tol="0.02"}
+Part (c): how many baskets does Tom spend now?
+
+::: {.explain}
+Lifetime income is $9 + 12/1.5 = 17$. The ratio is $\frac23 \times 1.5 = 1$. So $C + C/1.5 = \frac53 C = 17$ and $C =$ **10.2**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $9 + 12/1.5 = 9 + 8 = 17$.
+
+**(b)** $\beta(1+r) = \frac23 \times 1.5 = 1$, so $C_2/C_1 = 1$: a flat path.
+
+**(c)** $C_1 + C_1/1.5 = \frac53C_1 = 17$, so $C_1 = 10.2$ and $C_2 = 10.2$. Saving is $9 - 10.2 = -1.2$: he borrows 1.2. Later he pays back $1.5 \times 1.2 = 1.8$, and $12 - 1.8 = 10.2$ ✓.
+
+**(d)** Cost of moving a basket to later: $1/10.2 = 0.098$. Gain: $\frac23 \times 1.5 \times 1/10.2 = 0.098$ ✓. They are equal, so there is nothing to gain.
+
+**(e)** $\beta(1+r) = \frac23 \times 2 = 1.333$. Lifetime income: $9 + 12/2 = 15$. Budget: $C_1 + 1.333\,C_1/2 = 1.667\,C_1 = 15$, so $C_1 = 9$ and $C_2 = 12$. $C_1$ falls from 10.2 to 9. Tom is a *borrower*: a higher rate makes him poorer (income effect), and later consumption cheaper (substitution effect). Both push $C_1$ down. At this rate he neither borrows nor saves.
+
+**(f)** $1.333^{1/2} = 1.155$. Consumption grows by 15.5% instead of 33.3%.
+:::
+:::::
+
+::::: {.step}
+## Sections 2 and 3 in brief {#brief-household}
+
+::: {.takeaways}
+- **Utility** is a score. What drives decisions is its slope, **marginal utility** $U'(C) = C^{-\sigma}$: the more you have, the less one more is worth.
+- **$\sigma$:** 1% more consumption lowers marginal utility by about $\sigma$%. $\sigma = 1$ is the logarithm.
+- **The saving rule (Euler equation):** $C_1^{-\sigma} = \beta(1+r)\,C_2^{-\sigma}$. Moving one basket to later must cost as much as it brings.
+- **Growth:** $C_2/C_1 = [\beta(1+r)]^{1/\sigma}$. Patience against interest; a larger $\sigma$ makes the reaction smaller.
+- **For given consumption tomorrow**, a higher real rate cuts consumption today.
+- **Slide 11** adds two things to consumption: real money (pleases, with diminishing returns) and work (hurts, more and more).
+:::
+
+*Next: the same choice for a household that lives for ever, with money, bonds and wages.*
+:::::
+
+::::: {.step}
+## 4. A household that lives for ever {#forever}
+
+Rita's famous years are over. She now has a steady job, a little cash and some savings. And she no longer plans for two periods. She plans for this period, the next one, the one after that, and so on, without an end. In every period she decides four things: how much to buy, how much cash to keep, how many bonds to buy, and how much to work.
+
+::: {.mcq answer="4" data-kind="Predict"}
+Rita has one euro in her hand. She can spend it on goods. She can keep it as cash. She can buy a bond, which pays interest. Or she can say "I don't need it" and work a tiny bit less. Suppose her plan is already the best one. Which use of the euro gives her the most?
+
+- Goods: that is what she lives for
+- The bond: only the bond pays interest
+- Less work: free time is worth the most
+- All four give the same
+
+::: {.explain}
+If one use gave more, she would move a euro there from another use, and her plan would not be the best one. It is the basket test of [section 3.3](#one-basket) again, now with four places to put a euro. This section turns the idea into the four equations of slide 17.
+:::
+:::
+
+Why does the model use a life without an end? Nobody lives for ever. But with a last period, everything would depend on how far away the end is. Without one, every period looks the same: there is always the same endless future ahead. That will save us a lot of work in [section 4.5](#bellman). (You can also think of a family that cares about its children, and they about theirs.)
+:::::
+
+::::: {.step}
+### 4.1 One period in euros {#budget-euros}
+
+Up to now we counted in baskets, and Rita had only a bank account. Now we count in **euros**, because wages, cash and bonds are amounts in euros. A basket costs $P =$ €10, and in this example the price stays there.
+
+What comes in, and where does it go?
+
+| comes in | € | goes out | € |
+|---|---|---|---|
+| wages | 80 | goods | 100 |
+| old cash | 20 | new cash | 20 |
+| old bonds + interest | 50 | new bonds | 40 |
+| profits | 10 | | |
+| **sum** | **160** | **sum** | **160** |
+
+[Illustrative numbers. A period is ten years, as in section 3. To keep the numbers small, every amount is divided by the 120 months of the period, cash and bonds too. The interest rate, 25%, is for the whole period: 2.3% a year.]{.small}
+
+**Line by line, what comes in:**
+
+- **Wages.** The wage for all of her time would be €160. She works half of her time: $160 \times 0.5 = 80$.
+- **Old cash.** The money she kept at the end of last period. It is still €20. Cash pays no interest.
+- **Old bonds.** Last period she bought bonds for €40. A bond pays back what it cost, plus interest. The rate was 25%: $1.25 \times 40 = 50$.
+- **Profits.** The firms belong to the households, so their profits end up here.
+
+**What goes out:** ten baskets of goods at €10 each, the cash she keeps for the next period, and new bonds.
+
+Both sides add up to €160. They must: every euro that comes in is spent, kept as cash, or put into a bond. There is no fourth place. An account like this, for one period, is called a **flow budget constraint** [@chugh2015, ch. 8, p. 125].
+
+::: {.numq answer="30" tol="0.05"}
+Rita works the same and has the same old cash and bonds. But she buys 11 baskets instead of 10 and still keeps €20 in cash. For how many euros can she buy new bonds?
+
+::: {.explain}
+€160 comes in. Goods: $11 \times 10 = 110$. Cash: 20. What is left: $160 - 110 - 20 =$ **30**. Every basket more is €10 less in bonds.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 Slide 14: the same account in baskets {#budget-real}
+
+Rita's utility depends on baskets, not on euros. So divide every line by the price of a basket, $P = 10$:
+
+| comes in | baskets | goes out | baskets |
+|---|---|---|---|
+| wages | 8 | goods | 10 |
+| old cash | 2 | new cash | 2 |
+| old bonds + interest | 5 | new bonds | 4 |
+| profits | 1 | | |
+| **sum** | **16** | **sum** | **16** |
+
+With letters this is slide 14 [@lagoa2024nk, slide 14; @walsh2017, ch. 8, p. 322]:
+
+$$
+\begin{aligned}
+&C_t + \frac{M_t}{P_t} + \frac{B_t}{P_t}\\[4pt]
+&= \frac{W_t}{P_t}N_t + \frac{M_{t-1}}{P_t}\\[4pt]
+&\quad + (1+i_{t-1})\frac{B_{t-1}}{P_t} + \Pi_t
+\end{aligned}
+$$ {#eq-budget-real}
+
+**Term by term** (the first three go out, the last four come in):
+
+| term | what it is | Rita |
+|:---------|:---------|:---|
+| $C_t$ | goods, already in baskets | 10 |
+| $M_t/P_t$ | cash she takes into the next period | 2 |
+| $B_t/P_t$ | bonds she buys now | 4 |
+| $(W_t/P_t)N_t$ | real wage × share of time worked | 8 |
+| $M_{t-1}/P_t$ | cash from last period | 2 |
+| $\mathord{(1+i_{t-1})B_{t-1}/P_t}$ | bonds from last period, with interest | 5 |
+| $\Pi_t$ | real profits (capital "pi") | 1 |
+
+[$W_t/P_t$ is the real wage of topic 1.4: 160/10 = 16 baskets for all of her time. She works half of it: 16 × 0.5 = 8. The old bonds: 1.25 × 40/10 = 5.]{.small}
+
+**Look at the small letters.** The old cash was chosen last period, so it carries $t-1$. But it buys goods *today*, so it is divided by **today's** price $P_t$. The interest on the old bonds was agreed when she bought them. So it is $i_{t-1}$, not $i_t$. Today's rate $i_t$ belongs to the bonds she buys today, and it is paid next period.
+
+::: {.callout-warning}
+## Common mistake
+"The central bank raises $i_t$, so Rita's income rises today." No. Today she gets $i_{t-1}$, which was fixed last period. A new rate changes what she will get *next* period, and with it her plans today.
+:::
+
+::: {.numq answer="14.6" tol="0.02"}
+Same euros of old cash (20) and of old bonds with interest (50), but the price of a basket is now $P_t =$ €12.50. Her wage rises with the price, so she still earns 8 baskets, and real profits are still 1. How many baskets come in, in total?
+
+::: {.explain}
+Cash: $20/12.5 = 1.6$. Bonds: $50/12.5 = 4$. Together: $8 + 1.6 + 4 + 1 =$ **14.6**, instead of 16. The wage has followed the price. The euros she had saved have not.
+:::
+:::
+:::::
+
+::::: {.step}
+### Where is the real interest rate? {#where-is-r}
+
+In section 3 a basket saved became $1+r$ baskets. @eq-budget-real has only the *nominal* rate $i$. Here is the link. One basket saved at $t-1$ is $P_{t-1}$ euros. They grow to $(1+i_{t-1})P_{t-1}$ euros. At today's price that buys
+
+$$
+\begin{aligned}
+&1 + r_{t-1}\\
+&= (1+i_{t-1})\frac{P_{t-1}}{P_t}\\[4pt]
+&= \frac{1+i_{t-1}}{1+\pi_t}
+\end{aligned}
+$$ {#eq-fisher-budget}
+
+baskets. The last step uses $P_t = (1+\pi_t)P_{t-1}$, where $\pi_t$ is inflation. This is the Fisher equation of [topic 1.2](../01-evidence/02-money-output.qmd).
+
+| $i_{t-1}$ | $P_{t-1}$ | $P_t$ | $1+r_{t-1}$ |
+|---|---|---|---|
+| 25% | 10 | 10 | 1.25 |
+| 25% | 10 | 12.5 | 1.00 |
+
+[$1.25 \times 10/10$ and $1.25 \times 10/12.5$.]{.small}
+
+With steady prices the nominal and the real rate are the same, 25%. That is Rita's case. If prices rise by 25% too, saving a basket brings back just one basket.
+
+And if we take the cash, the wage and the profits out of @eq-budget-real? Then what is left says: what you spend plus what you save is what your old savings have become. We use that small version in a moment.
+:::::
+
+::::: {.step}
+### 4.3 What is given, and what is chosen? {#state-control}
+
+Look at Rita on the first morning of the period. Some things are already decided, some she decides now, and some are decided by others. Slide 16 sorts them [@lagoa2024nk, slide 16]:
+
+| group | which | why |
+|---|---|---|
+| **state** variables | $M_{t-1}$, $B_{t-1}$ | her starting point, from last period |
+| **choice** (control) variables | $C_t$, $M_t$, $B_t$, $N_t$ | she decides them now |
+| **exogenous** variables | $P_t$, $W_t$, $i_{t-1}$, $\Pi_t$ | she takes them as given |
+
+[The slides use "control" and "choice" for the same thing.]{.small}
+
+The slide says that state variables "characterize the current state of the household (initial resources)" [@lagoa2024nk, slide 16]. A good test: *if Rita lost her memory this morning, what would she have to look up about herself?* Only her cash and her bonds. How she got them does not matter any more.
+
+Why is the price level "given"? Rita is one of very many households. What she buys does not move $P_t$ or $W_t$. For the whole economy they are not given at all: the firms of topic 2.1 set the prices.
+
+::: {.callout-note}
+## A sentence on the exam sheet
+The 2018 exam (question 2) lists $M_{t-1}$ and $B_{t-1}$ among the variables that "are chosen". Slide 16 is clearer: in period $t$ they are states. They *were* chosen, one period ago.
+:::
+
+::: {.mcq answer="2"}
+Tonight Rita decides on her new bonds, $B_t$. What will $B_t$ be next period, at $t+1$?
+
+- Again a choice variable
+- A state variable
+- An exogenous variable
+
+::: {.explain}
+Today's choice is tomorrow's starting point. At $t+1$ her states are $B_t$ and $M_t$, and she chooses $B_{t+1}$ and $M_{t+1}$. This chain is the only link between the periods.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.4 Endlessly many choices, and one number for them {#value}
+
+Now the hard part. Rita chooses for this period and for *all* later ones. That is an endless list of numbers. We need a trick, and it is easier to see with a smaller household.
+
+Meet **Hugo**. He is retired. He has no wage, no cash and no profits, only savings $w$ in the bank, counted in baskets. Here $w = 50$. In each period he spends $C$, and the rest grows with the real interest rate $r = 25\%$:
+
+$$
+w' = 1.25\,(w - C)
+$$ {#eq-hugo}
+
+The prime means "next period". His utility is $\ln C$ and $\beta = 0.8$, as for Rita.
+
+**His best plan** we can find with section 3. There Rita had only two periods, *now* and *later*. But the test of moving one basket works for *any* two periods that follow each other: this one and the next, the next and the one after. All other periods stay as they are. In the best plan no such move may bring a gain, so the Euler equation holds between every period and the next. It says: consumption grows by the factor $\beta(1+r)$ ([section 3.5](#growth)). Here that is $0.8 \times 1.25 = 1$. So he wants the *same* consumption in every period. How much can he spend each time, for ever? So much that his savings are back where they were:
+
+$$
+\begin{aligned}
+1.25\,(w - C) &= w\\
+w - C &= 0.8\,w\\
+C &= 0.2\,w
+\end{aligned}
+$$
+
+With $w = 50$ he spends 10, keeps 40, and has $1.25 \times 40 = 50$ again. If he spent 11 each time, his savings would shrink from 50 to $1.25 \times 39 = 48.75$, then to 47.19, faster and faster, until nothing is left. If he spent only 9, they would grow to 51.25, then to 52.81, and so on: he would pile up savings that he never uses.
+
+:::::
+
+::::: {.step}
+### What is this plan worth to him? {#value-function}
+
+Hugo spends 10 baskets in every period, for ever. Add up the utility of all periods:
+
+$$
+\ln 10 + 0.8\ln 10 + 0.64\ln 10 + \dots
+$$
+
+The weights are a geometric series ([topic 1.5](../01-evidence/05-var.qmd#geometric)): $1 + 0.8 + 0.64 + \dots = \frac{1}{1-0.8} = 5$. So the whole endless future is worth $5\ln 10 = 11.51$ utils.
+
+This number depends on where he starts. With other savings it would be $5\ln(0.2\,w)$:
+
+| savings $w$ | best $C$ | worth $V(w)$ |
+|---|---|---|
+| 25 | 5 | 8.05 |
+| **50** | **10** | **11.51** |
+| 75 | 15 | 13.54 |
+| 100 | 20 | 14.98 |
+
+[$V(w) = 5\ln(0.2\,w)$: five times the logarithm of the best $C$.]{.small}
+
+This is the **value function** $V$. In words: **the score of the best possible plan, for someone who starts with $w$.** It "gives the maximized present discounted value of utility" that can be reached from the current state [@walsh2017, ch. 2, p. 45]. You put in the state. You get out a score. All the choices inside have already been made in the best way.
+
+(Careful: in part 1, $V$ was the velocity of money. Here it is a value.)
+
+::: {.numq answer="10.4" tol="0.03"}
+Hugo's neighbour has $w = 40$ in the bank and is like him in everything else. What is her value $V(40)$? (One decimal; $\ln 8 = 2.079$.)
+
+::: {.explain}
+She spends $0.2 \times 40 = 8$ in every period. $V(40) = 5 \times \ln 8 = 5 \times 2.079 =$ **10.4**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.5 One choice instead of endlessly many {#bellman}
+
+Here is the trick. Write Hugo's sum once more, and take 0.8 out of everything after the first period:
+
+$$
+\begin{aligned}
+&\ln C_0 + 0.8\ln C_1\\
+&\quad + 0.64\ln C_2 + \dots\\
+&= \ln C_0\\
+&\quad + 0.8\,\big[\ln C_1 + 0.8\ln C_2 + \dots\big]
+\end{aligned}
+$$
+
+Look at the bracket. It is the score of a plan that starts next period, with the savings $w'$ that are left. That is *the same problem*, one period later. And we have a name for its best score: $V(w')$. So
+
+$$
+\begin{aligned}
+&V(w) =\\
+&\max_{C}\big\{\ln C + 0.8\,V(w')\big\}
+\end{aligned}
+$$ {#eq-bellman-hugo}
+
+**In words:** the value of a plan is the utility of *today*, plus 0.8 times the value of *what you leave for tomorrow*. "max" means: with the $C$ that makes this as large as possible. An equation of this kind, with $V$ on both sides, is called a **Bellman equation**.
+
+The endless list has gone. Hugo has only **one** number to choose, today's $C$. Everything after today is packed into $V(w')$. Let us see it work:
+
+| $C$ | $w'$ | $\ln C$ | $0.8\,V(w')$ | sum |
+|---|---|---|---|---|
+| 5 | 56.25 | 1.609 | 9.681 | 11.291 |
+| 8 | 52.5 | 2.079 | 9.406 | 11.485 |
+| **10** | **50** | 2.303 | 9.210 | **11.513** |
+| 12 | 47.5 | 2.485 | 9.005 | 11.490 |
+| 20 | 37.5 | 2.996 | 8.060 | 11.055 |
+
+[$w' = 1.25(50 - C)$ and $V(w') = 5\ln(0.2\,w')$.]{.small}
+
+Two things to check:
+
+- The best choice in the table is 10, as before.
+- The best sum is 11.513, and that is $V(50)$ itself. The left side and the right side of @eq-bellman-hugo agree ✓.
+
+::: {.callout-warning}
+## Common mistake
+"He should choose $C$ to make $\ln C$ as large as possible, and worry about tomorrow later." Then he would eat all 50 today. The term $0.8\,V(w')$ is there to stop this: it is the price of leaving little behind.
+:::
+
+::: {.mcq answer="3"}
+Hugo thinks about spending 12 instead of 10 today. The table says that this raises $\ln C$ by 0.182. Why is it still a bad idea?
+
+- Because 12 baskets are more than his interest income
+- Because $\ln C$ is not measured exactly
+- Because the value of what he leaves for tomorrow falls by more
+
+::: {.explain}
+$0.8\,V(w')$ falls from 9.210 to 9.005, by 0.205. That is more than the gain of 0.182. (The first answer is true as well: his interest is 10. But eating into savings is not wrong in itself. With a lower $\beta$ it would be best.)
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: today against tomorrow {#bellman-widget}
+
+@fig-bellman shows the score, the sum of the two parts, for every choice of $C$.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {lastingWealth, fourDoors} from "../../js/helpers.js"
+viewof huW = Inputs.range([20, 100], {value: 50, step: 5, label: "savings w"})
+viewof huS = Inputs.range([5, 80], {value: 40, step: 1, label: "share spent today, %"})
+huP = lastingWealth(huW, huW * huS / 100, 0.8, 0.25)
+```
+
+```{ojs}
+//| echo: false
+md`Spend **${huP.c.toFixed(2)}** today, leave **${huP.next.toFixed(2)}** for tomorrow. Score: ${huP.now.toFixed(3)} + ${huP.later.toFixed(3)} = **${huP.sum.toFixed(3)}**. The best possible: V(w) = **${huP.best.toFixed(3)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-bellman
+//| fig-cap: "The score of spending C today and following the best plan from tomorrow on. The orange dot is your choice, the dashed line is V(w), the best score. β = 0.8, r = 25%. Computed from the formula."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "spent today, C →", domain: [0, huW * 0.8]}, y: {label: "↑ score", domain: [huP.best - 4.5, huP.best + 0.3]},
+  marks: [
+    Plot.ruleY([huP.best], {stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.line(d3.range(5, 80.01, 0.5), {x: s => huW * s / 100, y: s => lastingWealth(huW, huW * s / 100, 0.8, 0.25).sum, stroke: "#4c6ef5", strokeWidth: 3, clip: true}),
+    Plot.dot([0], {x: huP.c, y: huP.sum, r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+Find the top of the hill. Then change the savings $w$ and look again. The hill moves, but the best *share* stays at 20%. The same rule works for every state. That is why it is enough to solve the problem once.
+
+::: {.numq answer="16" tol="0.05"}
+Set $w = 80$. How many baskets does Hugo spend today in the best plan?
+
+::: {.explain}
+20% of 80: **16**. The score there, $5\ln 16 = 13.863$, is $V(80)$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.6 Slide 15: the value function of Rita {#value-rita}
+
+Back to Rita. She has two states, so her value function has two slots: $V(B_{t-1}, M_{t-1})$. Slide 15 does with her sum exactly what we did with Hugo's [@lagoa2024nk, slide 15]. $U_t$ is short for the utility of period $t$, the whole bracket of @eq-slide11.
+
+$$
+\begin{aligned}
+&V(B_{t-1}, M_{t-1})\\
+&= \max\, E_t\sum_{i=0}^{\infty}\beta^i\,U_{t+i}\\
+&= \max\Big\{U_t\\
+&\qquad + E_t\sum_{i=1}^{\infty}\beta^i\,U_{t+i}\Big\}\\
+&= \max\big\{U_t\\
+&\qquad + \beta\,E_tV(B_t, M_t)\big\}
+\end{aligned}
+$$ {#eq-value-rita}
+
+**Step by step:**
+
+- *First step:* the definition. The best score over the whole future.
+- *Second step:* the term for $i = 0$ is taken out of the sum. $\beta^0 = 1$, and $U_t$ is known today, so it needs no $E_t$.
+- *Last step:* the rest starts one period later, from the states $B_t$ and $M_t$. Take one $\beta$ out, and what is left is the same problem again.
+
+[The slide leaves out the $E_t$ in the last step. It is back on slide 16. Tomorrow's prices and wages are not known today, so it belongs there.]{.small}
+
+**"V has a specific functional form constant across t"** [@lagoa2024nk, slide 15]. This is the reward for the endless life. Next period Rita has the same endless future ahead of her. So the same function $V$ gives the score, only with new numbers in the slots. With a last period, we would need a new function in every period.
+
+The slides shorten it further: $V_t = V(B_{t-1}, M_{t-1})$ and $V_{t+1} = V(B_t, M_t)$. So $V_t$ depends on what was carried *into* period $t$.
+
+::: {.mcq answer="1"}
+What does $V(B_t, M_t)$ stand for?
+
+- The best score that Rita can reach from period $t+1$ on, if she takes $B_t$ and $M_t$ with her
+- The utility of holding bonds and money in period $t$
+- The value of her bonds and money in euros
+
+::: {.explain}
+It covers everything after today: all later goods, cash and work, chosen in the best way. $B_t$ and $M_t$ matter because they are the starting point.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.7 Slide 16: add the budget {#value-lagrangian}
+
+Rita cannot choose all four numbers freely. They must fit the budget. We know the tool for that, the [Lagrangian](01-price-setters.qmd#lagrangian): *goal plus multiplier times the rule*. The goal is everything after the max in @eq-value-rita, with $U_t$ written out. The rule is @eq-budget-real, with "what comes in" minus "what goes out". That gives slide 16:
+
+$$
+\begin{aligned}
+&V(B_{t-1}, M_{t-1}) =\\
+&\max\Bigg\{\frac{C_t^{1-\sigma}}{1-\sigma} + \frac{\gamma}{1-b}\Big(\frac{M_t}{P_t}\Big)^{1-b}\\
+&\quad - \chi\frac{N_t^{1+\eta}}{1+\eta} + \beta E_tV(B_t, M_t)\Bigg\}\\
+&+ \lambda_t\Bigg\{\frac{W_t}{P_t}N_t + \frac{M_{t-1}}{P_t}\\
+&\quad + (1+i_{t-1})\frac{B_{t-1}}{P_t} + \Pi_t\\
+&\quad - C_t - \frac{M_t}{P_t} - \frac{B_t}{P_t}\Bigg\}
+\end{aligned}
+$$
+
+**Where does each choice appear?** This is the whole secret of the next steps. Search the formula for each letter:
+
+| choice | does good or harm | in the budget |
+|---|---|---|
+| $C_t$ | utility today | costs 1 basket |
+| $N_t$ | effort today (harm) | brings $W_t/P_t$ |
+| $B_t$ | $\beta E_tV$, tomorrow | costs $1/P_t$ |
+| $M_t$ | utility today *and* $\beta E_tV$ | costs $1/P_t$ |
+
+[For $B_t$ and $M_t$: one more euro is $1/P_t$ baskets.]{.small}
+
+Money is the only one that does good twice: it helps with the shopping today, and what is not spent is still there tomorrow.
+
+$\lambda_t$ is the price of the rule, as before: **what one more basket in the budget is worth, in utils** ([section 3.4](#rule-proof)).
+
+[The slide prints the $\lambda_t$ part after the closing bracket of the max. The choices are in there too, so read it as part of what is maximised.]{.small}
+:::::
+
+::::: {.step}
+### 4.8 First-order conditions: goods and work {#foc-goods-work}
+
+At the best plan, all four slopes are zero (move one choice, hold the others still). Such an equation is a **first-order condition**, FOC for short. Slide 17 lists them [@lagoa2024nk, slide 17]. We keep the numbers (1) to (4) that they have on the slide, and start with the two that you already know.
+
+**Equation (1): goods.** The slope of $\frac{C_t^{1-\sigma}}{1-\sigma}$ is $C_t^{-\sigma}$. In the budget, $C_t$ stands with a minus, so its slope there is $-1$:
+
+$$
+C_t^{-\sigma} - \lambda_t = 0
+$$ {#eq-foc-c}
+
+*One more basket pleases by $C_t^{-\sigma}$. It uses up one basket of the budget, worth $\lambda_t$. The two are equal.* Rita has $\sigma = 1$ and $C = 10$, so $\lambda = 1/10 = 0.1$.
+
+**Equation (3): work.** The slope of $-\chi\frac{N_t^{1+\eta}}{1+\eta}$ is $-\chi N_t^{\eta}$. In the budget, $N_t$ is multiplied by $W_t/P_t$:
+
+$$
+-\chi N_t^{\eta} + \lambda_t\frac{W_t}{P_t} = 0
+$$ {#eq-foc-n}
+
+*A bit more work hurts by $\chi N_t^{\eta}$. It brings $W_t/P_t$ baskets, each worth $\lambda_t$. The two are equal.*
+
+Rita's numbers: $\chi = 3.2$, $\eta = 1$, $N = 0.5$. The harm is $3.2 \times 0.5 = 1.6$. The gain is $0.1 \times 16 = 1.6$ ✓.
+
+::: {.callout-warning}
+## Common mistake
+"$\partial V_t/\partial C_t = 0$ means that consumption has no value." No. The slope of the *whole expression* is zero, utility and budget together. The utility part alone has the slope 0.1. At the best plan it is exactly balanced by what the basket costs.
+:::
+
+::: {.numq answer="0.625" tol="0.002"}
+Rita's real wage rises from 16 to 20. Suppose she still consumes 10, so $\lambda = 0.1$. $\chi = 3.2$, $\eta = 1$. Which share of her time does she work now?
+
+::: {.explain}
+$3.2\,N = 0.1 \times 20 = 2$, so $N = 2/3.2 =$ **0.625**. The higher wage makes the last hour worth more, so she adds hours until the harm has caught up. (In truth she would also consume more, and then $\lambda$ falls. Both together come in the last part of this topic.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.9 First-order conditions: bonds and money {#foc-bonds-money}
+
+These two reach into tomorrow, through $V(B_t, M_t)$. We need a name for its slopes:
+
+- $V_1$ is the slope for the **first** slot, the bonds: *what one more euro of bonds, carried into a period, adds to the score.*
+- $V_2$ is the slope for the **second** slot, the cash: the same for one more euro of cash.
+
+**Equation (4): bonds.** $B_t$ gives no utility today. It appears in $\beta E_tV(B_t, M_t)$ and, with $-\frac{1}{P_t}$, in the budget:
+
+$$
+\beta E_tV_1 - \lambda_t\frac{1}{P_t} = 0
+$$ {#eq-foc-b}
+
+*A euro in bonds is worth $V_1$ tomorrow. Seen from today that counts $\beta$. It costs $1/P_t$ baskets today, each worth $\lambda_t$.*
+
+**Equation (2): money.** $M_t$ appears three times. The first one needs the [chain rule](01-price-setters.qmd#slope-rules), because $M_t$ stands inside the bracket $M_t/P_t$, whose slope is $1/P_t$:
+
+$$
+\begin{aligned}
+&\gamma\frac{1}{P_t}\Big(\frac{M_t}{P_t}\Big)^{-b} + \beta E_tV_2\\
+&\quad - \lambda_t\frac{1}{P_t} = 0
+\end{aligned}
+$$ {#eq-foc-m}
+
+*A euro kept as cash makes shopping easier today (first term). It is still there tomorrow (second term). It costs $1/P_t$ baskets today (third term).*
+
+:::::
+
+::::: {.step}
+### Bonds and money with Rita's numbers {#bonds-money-numbers}
+
+Today a euro is $1/10$ of a basket, and a basket is worth $\lambda = 0.1$. So the cost is $0.1 \times 0.1 = 0.01$ utils in both equations. What does the euro bring tomorrow, if a basket is then still worth 0.1?
+
+| | bonds | cash |
+|---|---|---|
+| euros tomorrow | 1.25 | 1 |
+| baskets tomorrow | 0.125 | 0.1 |
+| utils tomorrow, $V_1$ and $V_2$ | 0.0125 | 0.010 |
+| seen from today, × 0.8 | 0.010 | 0.008 |
+| shopping today | – | 0.002 |
+| **sum** | **0.010** | **0.010** |
+
+[Shopping: $\gamma\frac1P(M/P)^{-b} = 0.04 \times 0.1 \times \frac12$, with $\gamma = 0.04$, $b = 1$ and $M/P = 2$.]{.small}
+
+Both sums equal the cost, 0.01 ✓. Cash gives less tomorrow, because it pays no interest. What it does for her today must make up for that.
+
+::: {.mcq answer="3"}
+Suppose cash gave no utility at all, $\gamma = 0$, and bonds paid 25%. How much cash would Rita hold?
+
+- As much as before: she needs cash to pay
+- Twice as much
+- None: a euro in bonds gives more
+
+::: {.explain}
+Cash would bring 0.008, bonds 0.010, and both cost the same. This is why the model puts money into the utility function: without it, nobody would hold money as long as bonds pay interest.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.10 One euro, four doors {#four-doors}
+
+Now put all four next to each other. Each equation says something about **one euro**. Compare what the euro is worth behind each door:
+
+| the euro goes to | what it is worth | Rita |
+|:-----|:--------|:-------|
+| goods | $\frac{1}{P_t}C_t^{-\sigma}$ | $0.1 \times 0.1 = 0.010$ |
+| bonds | $\beta E_tV_1$ | $0.8 \times 0.0125 = 0.010$ |
+| cash | $\gamma\frac{1}{P_t}(\frac{M_t}{P_t})^{-b} + \beta E_tV_2$ | $0.002 + 0.008 = 0.010$ |
+| less work | $\chi N_t^{\eta}\big/W_t$ | $1.6/160 = 0.010$ |
+
+[Less work: at a wage of €160 for all her time, one euro is 1/160 of her time.]{.small}
+
+All four give $\lambda_t/P_t = 0.01$. **That is all that slide 17 says**, in four lines: at the best plan the last euro is worth the same everywhere. It answers the Predict question. As Walsh puts it for a similar model, "each use must yield the same marginal benefit at an optimum allocation" [@walsh2017, ch. 2, p. 46].
+
+And it tells you what to do when the four are *not* equal. Move a euro from the door with the low number to the door with the high one. The high number falls and the low one rises, until they meet.
+
+::: {.mcq answer="2"}
+Rita's plan: a euro in goods is worth 0.008, in bonds 0.010, in cash 0.010, and a euro earned costs 0.010 in effort. What should she change?
+
+- Buy more goods, fewer bonds
+- Buy fewer goods, more bonds
+- Work less and buy fewer bonds
+
+::: {.explain}
+The last euro in goods brings less than it would in bonds. So she has bought too many goods: $1/(10\,C) = 0.008$ means $C = 12.5$. Moving euros into bonds makes goods scarcer, and the last basket more precious.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: find Rita's plan {#doors-widget}
+
+You choose goods, cash and work. The budget decides what goes into bonds. In @fig-doors the four bars show what one euro is worth behind each door.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof drMode = Inputs.radio(["my plan", "the best plan"], {value: "my plan", label: "show"})
+viewof drI = Inputs.range([10, 50], {value: 25, step: 5, label: "interest rate on new bonds, %"})
+viewof drC = Inputs.range([6, 14], {value: 13, step: 0.1, label: "goods C, baskets"})
+viewof drM = Inputs.range([5, 60], {value: 50, step: 0.5, label: "cash M, €"})
+viewof drN = Inputs.range([0.3, 0.7], {value: 0.35, step: 0.01, label: "work N, share of time"})
+drB = fourDoors(0, 0, 0, drI / 100).best
+drP = drMode === "my plan" ? fourDoors(drC, drM / 10, drN, drI / 100) : fourDoors(drB.C, drB.m, drB.N, drI / 100)
+drX = drMode === "my plan" ? {C: drC, m: drM / 10, N: drN} : drB
+```
+
+```{ojs}
+//| echo: false
+md`Goods **${drX.C.toFixed(2)}** baskets, cash **€${(10 * drX.m).toFixed(2)}**, work **${drX.N.toFixed(3)}**. New bonds: **${drP.bonds < 0 ? "−" : ""}€${Math.abs(10 * drP.bonds).toFixed(2)}**${drP.bonds < 0 ? " (she borrows)" : ""}. The last euro is worth, in thousandths of a util: goods **${(1000 * drP.goods).toFixed(1)}**, bonds **${(1000 * drP.bond).toFixed(1)}**, cash **${(1000 * drP.cash).toFixed(1)}**, less work **${(1000 * drP.work).toFixed(1)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-doors
+//| fig-cap: "What one euro is worth behind each door, in thousandths of a util. The dashed line is the value of a euro in bonds. The price is €10 today and tomorrow, the wage €160, and a basket tomorrow is worth 0.1 utils. Illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(560, width)), height: 280, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: null, domain: ["goods", "bonds", "cash", "less work"]}, y: {label: "↑ worth of one euro", grid: true, domain: [0, 18]},
+  marks: [
+    Plot.barY([["goods", drP.goods], ["bonds", drP.bond], ["cash", drP.cash], ["less work", drP.work]], {x: d => d[0], y: d => 1000 * d[1], fill: d => d[0] === "bonds" ? "#868e96" : "#4c6ef5", insetLeft: 12, insetRight: 12}),
+    Plot.text([["goods", drP.goods], ["bonds", drP.bond], ["cash", drP.cash], ["less work", drP.work]], {x: d => d[0], y: 0, text: d => (1000 * d[1]).toFixed(1), dy: -12, fill: "white", fontWeight: 600, fontSize: 13}),
+    Plot.ruleY([1000 * drP.bond], {stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.ruleY([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+[We hold tomorrow fixed: a basket is worth 0.1 utils then, whatever she does today. In the full model tomorrow would move a little too.]{.small}
+
+Three things to do:
+
+1. Leave the rate at 25%. Move the three sliders until all bars touch the dashed line. You should arrive at 10 baskets, €20 and half of her time.
+2. Now raise the rate to 40% and switch to "the best plan". She buys fewer goods, holds less cash and works more. A euro in bonds has become worth more, so the other three must follow.
+3. Go down to 10%. Everything turns around. Cash jumps, because bonds are now hardly better than cash.
+
+The second point is monetary policy in this model, seen from one kitchen table.
+
+::: {.numq answer="12.5" tol="0.3"}
+The rate is 40%. How many euros of cash does Rita hold in the best plan?
+
+::: {.explain}
+A euro in bonds is worth $0.8 \times 1.4 \times 0.01 = 0.0112$. Cash gives 0.008 tomorrow, so the shopping term must be 0.0032: $0.004/(M/P) = 0.0032$, and $M/P = 1.25$ baskets. That is **€12.50**, down from €20.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.11 What is still missing {#missing-envelope}
+
+Look at the four conditions once more. Equations (1) and (3) contain only things of today. Together they already give a rule for work, which we use in the last part of this topic. Equations (2) and (4) contain $V_1$ and $V_2$, the slopes of a function that we do not know. For Hugo we could write $V$ down. For Rita we cannot.
+
+In the table of [section 4.9](#bonds-money-numbers) we helped ourselves with a story: a euro of bonds becomes €1.25, that buys 0.125 baskets, and each is worth 0.1. It is a good story. But is it allowed? If Rita starts tomorrow with one euro more, she will change *everything*: goods, cash, bonds and work. The story counts only one basket more or less at the old value.
+
+It is allowed. The reason has a name, the **envelope theorem**, and slides 17 and 18 use it. It gives us $V_1$ and $V_2$ without knowing $V$. Then the four conditions turn into the Euler equation for a household that lives for ever.
+
+::: {.callout-note collapse="true"}
+## Another road to the same place: all budgets at once
+Some books do not use a value function. They write *one* Lagrangian with a budget and a multiplier for every period: $\lambda_t$, $\beta\lambda_{t+1}$, $\beta^2\lambda_{t+2}$, … [@chugh2015, ch. 8, p. 127]. Then $B_t$ appears twice: as something bought in the budget of period $t$, and as old bonds in the budget of period $t+1$. Its slope is
+
+$$
+-\lambda_t\frac{1}{P_t} + \beta E_t\Big[\lambda_{t+1}\frac{1+i_t}{P_{t+1}}\Big] = 0
+$$
+
+Compare with @eq-foc-b. The place of $V_1$ is taken by $\lambda_{t+1}\frac{1+i_t}{P_{t+1}}$. With Rita's numbers: $0.1 \times 1.25/10 = 0.0125$, as in our table. So our story was right, at least on this road.
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-doors}
+
+@fig-t23-doors shows Hugo's trick and Rita's four doors.
+
+:::: {#fig-t23-doors}
+<video controls playsinline preload="metadata" poster="../../media/t23-doors-poster.jpg" src="../../media/t23-doors.mp4">
+Your browser cannot play this video. Narrated clip (5:49), illustrative numbers. Transcript, step by step: (1) Puzzle: Rita has a job, some cash and some bonds, and one more euro in her hand. She can buy goods, buy a bond, keep the euro as cash, or do without it and work a tiny bit less. Her plan is already the best one. Behind which door is the euro worth the most? (2) Her account for one period. In: wages €80, old cash €20, old bonds with interest €50, profits €10, together €160. Out: ten baskets of goods €100, new cash €20, new bonds €40, again €160. (3) A basket costs €10, so divide by 10: 8 + 2 + 5 + 1 = 16 baskets come in, 10 + 2 + 4 = 16 go out. This is slide 14. The interest rate on the old bonds is the one of last period; a new rate pays only next period. (4) Rita plans for all later periods too: an endless list. Somebody simpler: Hugo is retired and has 50 baskets in the bank. He spends 10, 40 are left, and 40 × 1.25 = 50. Later utility counts β = 0.8, and β(1 + r) = 0.8 × 1.25 = 1, so the same amount every time is his best plan. (5) What is it worth? ln 10 in each period, with the weights 1, 0.8, 0.64 and so on, which add up to 5. So 5 × 2.303 = 11.51 = V(50). V is the value function: the score of the best plan, for a given start. (6) The trick: take 0.8 out of everything that comes later. The bracket is the same problem again, with tomorrow's savings w′. So V(w) is the largest value of ln C + 0.8 × V(w′): the Bellman equation. One choice instead of an endless list. (7) Pause: would 12 baskets today be better than 10? Then only 1.25 × 38 = 47.5 are there tomorrow. (8) With 10: 2.303 + 9.210 = 11.513. With 12: tomorrow he starts with 47.5 and spends one fifth, 9.5, each time, so 0.8 × 5 × ln 9.5 = 9.005, and 2.485 + 9.005 = 11.490. Less: he loses 0.205 tomorrow and wins 0.182 today. (9) Rita carries bonds and cash into tomorrow, so her value function has two slots. State variables are given: old bonds and old cash. Choice variables are decided now: goods, work, new bonds, new cash. Slide 16 adds the budget with its price λ. (10) She buys C = 10 baskets at €10 each. Goods: one more basket is worth 1/C = 1/10 = 0.1 = λ, and a euro buys 1/10 of a basket: 0.010. Less work: the last bit of work costs χN utils per unit of time; χ = 3.2 says how much effort hurts, and she works half of her time, N = 0.5: 3.2 × 0.5 = 1.6; all of her time earns €160: 1.6/160 = 0.010. (11) A bond pays 25%: €1.25 tomorrow. A basket still costs €10, so that is 0.125 baskets worth 0.1 each: V₁ = 0.0125. Tomorrow counts 0.8: 0.8 × 0.0125 = 0.010. Cash: one euro tomorrow, seen from today 0.008, plus 0.04/20 = 0.002 because it helps with the shopping today (weight of money γ = 0.04, cash €20): 0.010. (12) You might say the bond, because it pays interest. But at the best plan all four are worth the same. If one were worth more, she would move a euro there. That is what the four equations of slide 17 say. Next: the envelope theorem shows that the story about tomorrow is right.
+</video>
+
+One euro, four doors. The budget, the value function and the first-order conditions (narrated, 5:49).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-doors}
+
+::: {.examlink}
+Question 2(a) of the 2018 exam asks for the condition of the labour market, with proof. The proof *starts* with this section: write the value function with the budget (slide 16), then take the slopes for $C_t$ and $N_t$. The utility function is printed on the exam and on the formula sheet. The budget constraint is not on the formula sheet, so you must be able to write it down yourself. Two short questions to test yourself:
+
+1. What is a state variable? Which are the state and the control variables of the household?
+2. What does $V(B_{t-1}, M_{t-1})$ mean, and why is there a $V$ on both sides of the equation?
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answers (open after answering)
+
+**1.** A state variable describes the situation of the household at the start of the period: its initial resources. It is given in period $t$, because it was decided earlier. The states are $M_{t-1}$ and $B_{t-1}$. The control variables are chosen in the current period: $C_t$, $N_t$, $M_t$ and $B_t$. Prices, wages, profits and the old interest rate are exogenous for the single household.
+
+**2.** $V(B_{t-1}, M_{t-1})$ is the highest expected discounted utility that the household can reach from period $t$ on, if it starts with these bonds and this money. The choice today splits into two parts: utility today, and the best that can be reached from tomorrow on, starting with $B_t$ and $M_t$. The second part is the same problem one period later. The horizon is infinite, so the function is the same: $V_t = \max\{U_t + \beta E_tV_{t+1}\}$ subject to the budget constraint.
+:::
+
+**Practice.** Another household has $U = \ln C + 0.1\ln(M/P) - 4\,\frac{N^2}{2}$ and $\beta = 0.8$. This period the price is $P_t =$ €5 and the wage for all of its time is $W_t =$ €80. It starts with €10 in cash and €20 in bonds, which paid $i_{t-1} = 25\%$. Its real profits are 0.4 baskets. In the best plan it consumes $C_t = 8$. The new bond rate is $i_t = 50\%$, the price next period will be €6, and consumption next period will be 8 again.
+
+(a) How large is $\lambda_t$, and what is one euro worth today?
+(b) How much does the household work?
+(c) How many baskets come in, in total?
+(d) What is one euro in new bonds worth? Is the condition for bonds satisfied?
+(e) How much real money does it hold, and how many euros is that?
+(f) How many euros go into new bonds?
+
+::: {.numq answer="0.5" tol="0.002"}
+Part (b): which share of its time does the household work?
+
+::: {.explain}
+$\lambda = 1/8 = 0.125$ and the real wage is $80/5 = 16$. So $4N = 0.125 \times 16 = 2$ and $N =$ **0.5**.
+:::
+:::
+
+::: {.numq answer="25" tol="0.1"}
+Part (f): how many euros go into new bonds?
+
+::: {.explain}
+15.4 baskets come in. 8 go to goods and 2.4 to cash. 5 are left, and $5 \times 5 =$ **€25**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** Condition (1): $\lambda_t = C_t^{-1} = 1/8 = 0.125$ utils per basket. One euro is $1/5$ of a basket: $\lambda_t/P_t = 0.125/5 = 0.025$ utils.
+
+**(b)** Condition (3): $\chi N^{\eta} = \lambda_tW_t/P_t$ with $\chi = 4$, $\eta = 1$. So $4N = 0.125 \times 16 = 2$ and $N = 0.5$.
+
+**(c)** Wages $16 \times 0.5 = 8$. Old cash $10/5 = 2$. Old bonds $1.25 \times 20/5 = 5$. Profits 0.4. Sum: $8 + 2 + 5 + 0.4 = 15.4$ baskets.
+
+**(d)** One euro becomes €1.50 next period. That buys $1.5/6 = 0.25$ baskets, each worth $1/8 = 0.125$: $V_1 = 0.25 \times 0.125 = 0.03125$. Seen from today: $0.8 \times 0.03125 = 0.025$. This equals $\lambda_t/P_t$ from (a) ✓. (The real rate is $1.5 \times 5/6 = 1.25$, so $\beta(1+r) = 1$: a flat path is right.)
+
+**(e)** One euro of cash buys $1/6$ of a basket next period: $V_2 = 0.125/6 = 0.02083$, and $0.8 \times 0.02083 = 0.01667$. The shopping term must bring the rest: $0.025 - 0.01667 = 0.00833$. It is $\gamma\frac{1}{P}\frac{1}{M/P} = \frac{0.1}{5\,(M/P)} = \frac{0.02}{M/P}$. So $M/P = 0.02/0.00833 = 2.4$ baskets, which is $2.4 \times 5 =$ €12.
+
+**(f)** What is left goes into bonds: $15.4 - 8 - 2.4 = 5$ baskets, or €25. Check in euros: in $80 \times 0.5 + 10 + 25 + 2 = 77$; out $40 + 12 + 25 = 77$ ✓.
+:::
+:::::
+
+::::: {.step}
+## Section 4 in brief {#brief-forever}
+
+::: {.takeaways}
+- **Budget (slide 14):** goods, new cash and new bonds are paid with wages, old cash, old bonds with interest, and profits. Everything divided by today's price. Old bonds earn the *old* rate $i_{t-1}$.
+- **States** ($M_{t-1}$, $B_{t-1}$) are given at the start of the period. **Choices** ($C_t$, $N_t$, $M_t$, $B_t$) are made now. Today's choice of bonds and cash is tomorrow's state.
+- **The value function** $V$ is the score of the best plan from a given state. It turns endlessly many choices into one step: $V_t = \max\{U_t + \beta E_tV_{t+1}\}$.
+- **Four first-order conditions (slide 17):** the last euro is worth the same, $\lambda_t/P_t$, in goods, in bonds, in cash and in free time.
+- **Money** does good twice: it helps with the shopping today and is still there tomorrow. That must make up for the interest it does not pay.
+- **Still open:** the slopes $V_1$ and $V_2$. The envelope theorem will give them.
+:::
+
+*Next in this topic: the envelope theorem, and the Euler equation of slides 19 to 22. It is not on the site yet.*
+:::::
+
+## References
+
+::: {#refs}
+:::

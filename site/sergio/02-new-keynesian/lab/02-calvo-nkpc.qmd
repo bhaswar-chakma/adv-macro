@@ -14,7 +14,7 @@ Study order: [Lecture 2.2](../lecture/02-calvo-nkpc.qmd) (the narrated clip), th
 ```{ojs}
 import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
 import {sliderGate, recap} from "../../../js/labkit.js"
-import {priceLife} from "../../../js/helpers.js"
+import {priceLife, resetPrice, nkpcPath} from "../../../js/helpers.js"
 ```
 
 ```{ojs}
@@ -559,7 +559,1093 @@ recap(["Each quarter a firm keeps its price with chance ω and may change it wit
   "Price level = ω × last level + (1 − ω) × new price. Salons: 0.8 × 20 + 0.2 × 25 = 21.",
   "Inflation = share that changes × how much they change. Or: (1 − ω)/ω × the gap between the new price and today's level.",
   "ω is fixed, whatever happens. That is fine for small shocks only.",
-  "Next: the note, section 2. After that: which price should a winner choose, if it does not know how long it must last? (Not on the site yet.)"])
+  "Next: which price should a winner choose, if it does not know how long it must last?"])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The price that must last" gate="c2-predict"}
+### Predict first
+
+A hair salon wins the draw and may print a new price list. After that it is stuck again: with chance ω = 0.8 each quarter it must keep its price.
+
+The best price for **today** is €20. But a new wage agreement starts next quarter, and from then on the best price would be €25, for good.
+
+[Which price should the salon print?]{.task}
+
+```{ojs}
+choice("c2-predict", [
+  {label: "€20: that is right for today", msg: "Right for today, but the list lives five quarters on average. This lesson finds the best number."},
+  {label: "€25: that is right for later", msg: "Close. But today counts a little too. This lesson finds the best number."},
+  {label: "Between the two, closer to €25", ok: true, msg: "The later quarters count more, today counts a little. This lesson finds the best number."},
+  {label: "Between the two, closer to €20", msg: "Most of the life of this list lies in the later quarters. This lesson finds the best number."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-wish"}
+### The wish of a quarter
+
+A firm that could change its price every quarter would always take
+
+**markup × marginal cost** (what one more haircut costs to make).
+
+We call this the **wish** of the quarter. The salon's markup is 2 (from topic 2.1, with θ = 2: customers react strongly to prices). A haircut costs €10 to make today and €12.50 from next quarter on.
+
+```{ojs}
+dataTable(["quarter", "cost", "wish"], [["today", 10, 20], ["next", 12.5, "?"]])
+```
+
+[What is the wish of next quarter, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-wish", 25, 0.02, {
+  hints: [[(x) => Math.abs(x - 14.5) < 0.05, "The markup is a factor, not an amount: multiply by 2."],
+          [(x) => Math.abs(x - 22.5) < 0.05, "The wish is for that quarter alone. Use only its own cost, 12.50."]],
+  hint: "2 × 12.50.",
+  explain: "2 × 12.50 = <b>25</b>.",
+  ok: "Wishes: 20 today, 25 in every later quarter. But the salon may print only ONE number."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-two"}
+### An easier case: exactly two quarters
+
+Forget the lottery for a moment. The price list will be used for exactly two quarters. A haircut costs €10 now and €12.50 next quarter. Profit = (price − cost) × customers.
+
+```{ojs}
+dataTable(["price", "customers", "now", "next", "both"], [[20, 30, 300, 225, 525], [22.5, 23.7, 296.3, 237, "?"], [25, 19.2, 288, 240, 528]])
+```
+<small>Customers = 12000/price², the same in both quarters: the demand curve of topic 2.1 with θ = 2. Now, next: profit in euros.</small>
+
+[Fill in the missing total. (One decimal.)]{.task}
+
+```{ojs}
+numberBox("c2-two", 533.3, 0.15, {
+  hints: [[(x) => Math.abs(x - 266.7) < 0.3, "That is the average of the two quarters. Add them."],
+          [(x) => Math.abs(x - 526.5) < 0.6, "That is the middle of 525 and 528. Add the two profits in the row instead."]],
+  hint: "296.3 + 237.0.",
+  explain: "296.3 + 237.0 = <b>533.3</b>.",
+  ok: "€22.50 is not the best price in either quarter, but it is the best for both together. Two small errors cost less than one large one."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-middle"}
+### The rule behind it
+
+For a list that lasts exactly two quarters, with equally many customers in both, the best price is
+
+**markup × average of the two costs**
+
+The salon: 2 × (10 + 12.50)/2 = 2 × 11.25 = 22.50.
+
+Another salon with the same markup of 2 has costs of €10 now and €14 next quarter.
+
+[Which price should it print for the two quarters, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-middle", 24, 0.02, {
+  hints: [[(x) => Math.abs(x - 12) < 0.02, "That is the average cost. Now the markup."],
+          [(x) => Math.abs(x - 28) < 0.02, "That is the wish of the second quarter alone."],
+          [(x) => Math.abs(x - 48) < 0.02, "You used the sum of the costs. Take their average."]],
+  hint: "Average cost: (10 + 14)/2 = 12.",
+  explain: "2 × 12 = <b>24</b>.",
+  ok: "The rule of topic 2.1 is still alive. Only the word “average” is new."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-matter"}
+### Which quarters matter?
+
+Back to the lottery. The salon prints a price today. In each later quarter there are two cases: the list is still in use, or the salon has won another draw and printed a new list.
+
+[Think of a quarter in which the salon has **already printed another list**. What does it mean for today's choice?]{.task}
+
+```{ojs}
+choice("c2-matter", [
+  {label: "Nothing: today's price has no effect on profit in that quarter", ok: true, msg: "Whatever it earns then, it earns with the other list. So it is left out of the calculation."},
+  {label: "The salon earns nothing in that quarter", msg: "It does earn something, with its new list. But does that depend on the price printed today?"},
+  {label: "It should print a higher price today to make up for it", msg: "In that quarter there is a new list with its own best price. There is nothing to make up for."}
+], {explain: "<b>Nothing.</b> Today's price only matters while it is in force."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-weight"}
+### Weigh each quarter by its chance
+
+ω = 0.8 is the chance that the list survives a quarter's draw. It is still in use i quarters from now with chance ωⁱ. So the salon multiplies the profit of that quarter by ωⁱ.
+
+```{ojs}
+dataTable(["quarters from now", "chance"], [[0, 1], [1, 0.8], [2, 0.64], [3, 0.512]])
+```
+
+[Suppose a price would bring €100 of profit in the quarter that is **three** quarters from now. With how many euros does it count today?]{.task}
+
+```{ojs}
+numberBox("c2-weight", 51.2, 0.06, {
+  hints: [[(x) => Math.abs(x - 100) < 0.1, "Only if the list were certain to be there. Its chance is 0.512."],
+          [(x) => Math.abs(x - 64) < 0.1, "That is two quarters from now."],
+          [(x) => Math.abs(x - 48.8) < 0.1, "That is the chance that the list is gone. Use the chance that it is still there."]],
+  hint: "0.512 × 100.",
+  explain: "0.512 × 100 = <b>51.2</b>.",
+  ok: "An expected value: profit times the chance that it depends on today's price."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-avgcost"}
+### The average cost under the lottery
+
+ω = 0.8. Add up the chances 1 + 0.8 + 0.64 + … = 1/(1 − 0.8) = 5. So "five quarters" count.
+
+- Today counts 1, with a cost of €10.
+- All later quarters together count 5 − 1 = 4, with a cost of €12.50.
+
+Costs times chances: 1 × 10 + 4 × 12.50 = 60.
+
+[What is the average cost over the life of the list, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-avgcost", 12, 0.02, {
+  hints: [[(x) => Math.abs(x - 11.25) < 0.02, "That is the plain middle of 10 and 12.50. But the later quarters count four times as much as today."],
+          [(x) => Math.abs(x - 60) < 0.1, "That is the sum. Divide by the 5 quarters."],
+          [(x) => Math.abs(x - 15) < 0.05, "You divided by 4. Today counts too: 5 quarters."]],
+  hint: "60 divided by 5.",
+  explain: "60/5 = <b>12</b>.",
+  ok: "Close to 12.50, because most of the list's life lies after today."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-price"}
+### The price that must last
+
+The rule: **new price = markup × average cost over the life of the price**, where each quarter counts with the chance that the price is still in force.
+
+The salon has a markup of 2 and an average cost of €12.
+
+[Which price does it print, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-price", 24, 0.02, {
+  hints: [[(x) => Math.abs(x - 25) < 0.02, "That is the wish of the later quarters. Today counts a little too."],
+          [(x) => Math.abs(x - 22.5) < 0.02, "That was the case of exactly two quarters. Now the average cost is 12."],
+          [(x) => Math.abs(x - 14) < 0.02, "Multiply by the markup, do not add it."]],
+  hint: "2 × 12.",
+  explain: "2 × 12 = <b>24</b>.",
+  ok: "Between 20 and 25, and much closer to 25. Your answer to the first screen, in numbers."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-loss"}
+### What if the salon only looks at today?
+
+Expected profit: the profit of each quarter times the chance that the list is still in use, added up. For the salon (ω = 0.8):
+
+```{ojs}
+dataTable(["price", "expected profit"], [[20, 1200], [22.5, 1244], [24, 1250], [25, 1248]])
+```
+
+[How much of the best expected profit does the salon lose if it prints today's wish of €20? (In percent.)]{.task}
+
+```{ojs}
+numberBox("c2-loss", 4, 0.05, {
+  hints: [[(x) => Math.abs(x - 50) < 0.1, "That is in euros. As a share of 1250, in percent?"],
+          [(x) => Math.abs(x - 96) < 0.2, "That is what it keeps. How much does it lose?"],
+          [(x) => Math.abs(x - 0.04) < 0.001, "As a share of one, yes. In percent it is …"]],
+  hint: "(1250 − 1200)/1250.",
+  explain: "50/1250 = 0.04 = <b>4</b>%.",
+  ok: "Being €4 too low costs 4%. Being €1 too high costs almost nothing: the top of the hill is flat."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-shares"}
+### An average of wishes
+
+The same result in one line. The **wish** of a quarter is the best price for that quarter alone. Each quarter gets a **share** of the weight: (1 − ω) × ωⁱ, where ω is the chance to keep the price. The shares add up to 100%. With ω = 0.8:
+
+```{ojs}
+dataTable(["quarter", "share", "wish"], [["today", "20%", 20], ["1", "16%", 25], ["2", "12.8%", 25], ["3", "10.2%", 25], ["4 or more", "41%", 25]])
+```
+
+New price = shares × wishes, added up.
+
+[Which share do all **later** quarters have together, in percent?]{.task}
+
+```{ojs}
+numberBox("c2-shares", 80, 0.1, {
+  hints: [[(x) => Math.abs(x - 41) < 0.2, "That is only the last row. Add quarters 1, 2 and 3 as well."],
+          [(x) => Math.abs(x - 39) < 0.2, "Those are quarters 1 to 3. Add the last row too."],
+          [(x) => Math.abs(x - 20) < 0.1, "That is today's share. All the rest?"]],
+  hint: "100% minus today's 20%.",
+  explain: "100 − 20 = <b>80</b>%. That is ω.",
+  ok: "So: 0.2 × 20 + 0.8 × 25 = 4 + 20 = 24. Today counts 1 − ω, the future counts ω."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-omega"}
+### Stickier prices look further ahead
+
+ω is the chance to keep the price in a quarter's draw. The wish (best price for one quarter alone) is €20 today (weight 1 − ω) and €25 in all later quarters (weight ω). So the new price is (1 − ω) × 20 + ω × 25. The larger a dot, the more its quarter counts. The line is the new price.
+
+```{ojs}
+sliderGate("c2-omega", {label: "ω", min: 0, max: 0.9, step: 0.05, value: 0.8, digits: 2,
+  readout: (w) => `new price <b>€${resetPrice(w, 1, i => i ? 12.5 : 10).p.toFixed(2)}</b>`,
+  plot: (w) => { const R = resetPrice(w, 1, i => i ? 12.5 : 10); return Plot.plot({width: 340, height: 230, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarters from now", domain: [-0.5, 10.5], ticks: [0, 2, 4, 6, 8, 10]}, y: {label: "price, €", domain: [18, 27]}, r: {type: "sqrt", domain: [0, 1], range: [0, 20]},
+    marks: [Plot.ruleY([R.p], {stroke: "#e8590c", strokeWidth: 3}), Plot.dot(R.rows.slice(0, 11), {x: "i", y: "wish", r: "weight", fill: "#4c6ef5", fillOpacity: 0.75}), Plot.dot(R.rows.slice(0, 11), {x: "i", y: "wish", r: 1.5, fill: "currentColor"})]}); },
+  test: (w) => Math.abs(w - 0.5) < 0.01,
+  hint: (w) => (w > 0.5 ? "The new price is above 22.50. Make prices less sticky, so that today counts more." : "The new price is below 22.50. Make prices stickier, so that the future counts more."),
+  ok: "ω = 0.5: today and the future count the same. With ω = 0 there is only one dot: a flexible price looks at today alone."})
+```
+
+[Move ω until the salon prints exactly **€22.50**.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="c2-temp"}
+### A cost that goes away again
+
+Another story. A haircut is expensive **this quarter only**, because of a repair. The wish (best price for one quarter alone) is €25 today and €20 in all later quarters. The chance to keep the price is ω = 0.8, so today counts 1 − ω = 0.2 and the future 0.8.
+
+[Which price does the winner print, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-temp", 21, 0.02, {
+  hints: [[(x) => Math.abs(x - 24) < 0.02, "The weights are the wrong way round. Here the 25 belongs to today."],
+          [(x) => Math.abs(x - 25) < 0.02, "That is right for today only. The list will probably stay longer than the repair."],
+          [(x) => Math.abs(x - 22.5) < 0.02, "Today and the future do not count the same: 0.2 and 0.8."]],
+  hint: "0.2 × 25 + 0.8 × 20.",
+  explain: "5 + 16 = <b>21</b>.",
+  ok: "The wish jumps by €5, the price by only €1. A cost that will soon be gone hardly moves a price that must last."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-news"}
+### Strong or weak?
+
+New price = average of all wishes (the best price for each quarter alone). With ω = 0.8, the chance to keep the price, today has a weight of 0.2, next quarter 0.16, and so on. All costs in this list rise by the same amount.
+
+[Which news moves the price printed **today** a lot, and which only a little?]{.task}
+
+```{ojs}
+sortItems("c2-news", {
+  cats: ["a lot", "only a little"],
+  items: [
+    {text: "Rents rise today, for good", cat: "a lot", why: "Every wish goes up, so the average goes up fully.", hint: "How many of the wishes change?"},
+    {text: "Electricity is dear this quarter only", cat: "only a little", why: "One wish changes, with a weight of 0.2.", hint: "How much weight has a single quarter?"},
+    {text: "A new wage agreement starts next quarter, for good", cat: "a lot", why: "All wishes except today's change: weight 0.8.", hint: "Add up the weights of all later quarters."},
+    {text: "Shampoo will be dear for one quarter, a year from now", cat: "only a little", why: "One quarter, four draws away: weight 0.2 × 0.41 = 0.08.", hint: "How likely is the list to be there in a year, and for how many quarters does it matter?"}
+  ],
+  ok: "What counts is how long a change lasts, and how soon it comes. Even costs that have not moved yet move the price."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-beta"}
+### Basics: money later is worth less
+
+€100 today or €100 in half a year? Most people take it today. The **discount factor β** (beta) is the weight of a euro that comes one quarter later. It lies between 0 and 1. Chugh uses it for a person's utility; firms belong to households, so they weigh later profits in the same way.
+
+Take β = 0.95: €100 next quarter count as €95 today. Another quarter later the same factor applies again.
+
+[What are €100 worth today if they come in **two** quarters? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("c2-beta", 90.25, 0.03, {
+  hints: [[(x) => Math.abs(x - 90) < 0.02, "Almost. The second time you lose 5% of 95, not of 100."],
+          [(x) => Math.abs(x - 95) < 0.1, "That is one quarter. There are two."],
+          [(x) => Math.abs(x - 110.25) < 0.6, "Later money is worth less, not more: multiply by 0.95."]],
+  hint: "100 × 0.95 × 0.95.",
+  explain: "95 × 0.95 = <b>90.25</b>.",
+  ok: "After i quarters the weight is βⁱ. The slides use β = 0.99 for a quarter: people are quite patient."})
+```
+<small>[@chugh2015, ch. 8, p. 124; @walsh2017, ch. 8, p. 324, note 9; @lagoa2024nk, slide 37]</small>
+::::
+
+:::: {.screen lesson="2" gate="c2-both"}
+### Two reasons to count later quarters less
+
+A later profit is made smaller twice: the list may be gone (ωⁱ), and the money comes late (βⁱ). Together (ωβ)ⁱ. So ωβ simply takes the place of ω:
+
+**new price = (1 − ωβ) × today's wish + ωβ × later wish** (if the later wish stays the same)
+
+The salon: ω = 0.8 and β = 0.95, so ωβ = 0.76. Wishes: €20 today, €25 later.
+
+[Which price does it print, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-both", 23.8, 0.015, {
+  hints: [[(x) => Math.abs(x - 24) < 0.01, "That is without impatience. Use 0.76 and 0.24 as weights."],
+          [(x) => Math.abs(x - 21.2) < 0.02, "Weights the wrong way round: today has 1 − 0.76 = 0.24."],
+          [(x) => Math.abs(x - 23) < 0.02, "Today's weight is 1 − 0.76 = 0.24, not 0.2, so that both add up to 1: 0.24 × 20 + 0.76 × 25."]],
+  hint: "0.24 × 20 + 0.76 × 25.",
+  explain: "4.80 + 19 = <b>23.80</b>.",
+  ok: "Impatience pulls the price a little towards today. But it is the lottery that does most of the work."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-slide"}
+### Read slide 9
+
+The firm picks its price p(t) so that this sum is as large as possible (E: best forecast made today):
+
+E Σ ωⁱ × Δ × [ p(t)/P(t+i) × c(t+i) − φ(t+i) × c(t+i) ]
+
+Σ: add up over all quarters, i = 0 (today), 1, 2, … ω: the number of the Calvo lottery. P(t+i): price level. c(t+i): how much the firm sells. φ(t+i): real marginal cost, the cost of one more unit divided by the price level.
+
+[What does each part do?]{.task}
+
+```{ojs}
+sortItems("c2-slide", {
+  cats: ["still in force?", "money later", "revenue", "cost"],
+  items: [
+    {text: "ωⁱ", cat: "still in force?", why: "The chance that today's price has survived i draws.", hint: "Which chance did we multiply with?"},
+    {text: "Δ", cat: "money later", why: "The discount factor: like βⁱ. The slide adds that it is not constant.", hint: "One factor makes later profits smaller for a reason that has nothing to do with the lottery."},
+    {text: "p(t)/P(t+i) × c(t+i)", cat: "revenue", why: "Price times quantity, divided by the price level.", hint: "Price times quantity is …"},
+    {text: "φ(t+i) × c(t+i)", cat: "cost", why: "Real marginal cost times quantity. It has a minus sign.", hint: "φ is the cost of one more unit."}
+  ],
+  ok: "Look at the time index: costs, sales and the price level have t+i, but the firm's price has only t. That is a sticky price, in one symbol."})
+```
+<small>[@lagoa2024nk, slide 9]</small>
+::::
+
+:::: {.screen lesson="2" gate="c2-order"}
+### From the best choice to the rule
+
+At the best price the slope of the whole sum is zero. Written with the weight W of each quarter and the marginal cost MC of each quarter (θ: how strongly customers react to prices; p: the one price):
+
+[Put the lines in order.]{.task}
+
+```{ojs}
+clickOrder("c2-order", {
+  items: [
+    {label: "(θ − 1) × p × Σ W = θ × Σ (W × MC)", why: "The p part goes to the other side. p is the same in all quarters, so it leaves the sum.", hint: "First you need the condition that the slope is zero."},
+    {label: "p = markup × average cost", why: "θ/(θ − 1) is the markup, and Σ (W × MC) / Σ W is a weighted average.", hint: "That is the last line, in words."},
+    {label: "Σ W × [(1 − θ) × p + θ × MC] = 0", why: "Lost revenue and saved cost, weighed over all quarters, cancel.", hint: "Start with the condition that the slope is zero."},
+    {label: "p = θ/(θ − 1) × Σ (W × MC) / Σ W", why: "Divide by θ − 1 and by the sum of the weights.", hint: "Here p stands alone. What must happen before?"}
+  ],
+  order: ["Σ W × [(1 − θ) × p + θ × MC] = 0", "(θ − 1) × p × Σ W = θ × Σ (W × MC)", "p = θ/(θ − 1) × Σ (W × MC) / Σ W", "p = markup × average cost"],
+  explain: "<b>Slope zero, separate, divide, read.</b>",
+  ok: "With ω = 0 only today has a weight, and we are back at topic 2.1: price = markup × cost."})
+```
+<small>Σ: add up over all quarters. [@walsh2017, ch. 8, p. 324]</small>
+::::
+
+:::: {.screen lesson="2" gate="c2-customers"}
+### What is inside the weight?
+
+In the general model a quarter counts for more if the price is likely to be still in force (ωⁱ), if money then is worth much today (Δ), if there are **many customers**, and if the other firms are dear.
+
+A salon at the beach prints a list for exactly two quarters. Its markup is 2. A haircut costs €10 now and €13 next quarter. But next quarter is winter, with **half** as many customers: weights 1 and 0.5.
+
+[Which price is best, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-customers", 22, 0.02, {
+  hints: [[(x) => Math.abs(x - 23) < 0.02, "That is with equal weights. Winter counts only half."],
+          [(x) => Math.abs(x - 11) < 0.02, "That is the average cost. Now the markup of 2."],
+          [(x) => Math.abs(x - 33) < 0.05, "Divide the weighted costs by the sum of the weights, 1.5."],
+          [(x) => Math.abs(x - 24) < 0.02, "The full weight belongs to the cost of 10, the half weight to the cost of 13."]],
+  hint: "Average cost: (1 × 10 + 0.5 × 13)/(1 + 0.5) = 16.5/1.5.",
+  explain: "16.5/1.5 = 11, and 2 × 11 = <b>22</b>.",
+  ok: "The busy quarter pulls the price towards its own cost."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-ahead"}
+### Print ahead of inflation
+
+Now all prices and costs rise steadily. The wish (best price for one quarter alone) rises each quarter by the rate of inflation. A list that is right today would be too cheap in every later quarter, so winners print **ahead**.
+
+By how much? A price lives 1/(1 − ω) quarters, counting today, so on average ω/(1 − ω) quarters lie ahead (ω: chance to keep the price). For ω = 0.8: 0.8/0.2 = 4 quarters.
+
+[Inflation is 1.5% per quarter, and firms do not discount (β = 1). By how many percent does a winner print above today's wish?]{.task}
+
+```{ojs}
+numberBox("c2-ahead", 6, 0.05, {
+  hints: [[(x) => Math.abs(x - 7.5) < 0.05, "You used 5 quarters. The first one is today, with no inflation yet: 4 lie ahead."],
+          [(x) => Math.abs(x - 1.5) < 0.05, "That covers one quarter. On average 4 lie ahead."]],
+  hint: "4 quarters × 1.5%.",
+  explain: "4 × 1.5% = <b>6</b>%.",
+  ok: "Whoever expects inflation raises prices more than today's costs require."})
+```
+<small>In log points, which are roughly percent.</small>
+::::
+
+:::: {.screen lesson="2" gate="c2-loop"}
+### Does it fit together?
+
+Lesson 1 had a rule for the whole economy:
+
+**inflation = (1 − ω)/ω × gap between the new price and today's price level**
+
+ω = 0.8 is the chance to keep the price, so the factor is 0.2/0.8 = 1/4. On the last screen winners expected 1.5% inflation per quarter, and so they printed 6% above today's wish (the best price for today alone). Real marginal cost is at its normal level, so today's wish equals today's price level. The gap is 6%.
+
+[Which inflation do they cause, in percent per quarter?]{.task}
+
+```{ojs}
+numberBox("c2-loop", 1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.05, "That is the gap. Take a quarter of it."],
+          [(x) => Math.abs(x - 24) < 0.1, "Multiply by 1/4, not by 4."],
+          [(x) => Math.abs(x - 1.2) < 0.01, "That is 0.2 × 6. For the gap to TODAY's level the factor is 0.2/0.8."]],
+  hint: "6 × 1/4.",
+  explain: "6/4 = <b>1.5</b>%.",
+  ok: "Exactly the inflation they expected. Expecting inflation makes firms create it."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-hat"}
+### The wish in percent
+
+For small changes we work in percent (logs). Then the wish is a simple sum:
+
+**wish = p +** $\hat\varphi$
+
+- **p**: the price level, in percent above some starting point;
+- $\hat\varphi$ ("phi hat"): real marginal cost, in percent above its normal level. Real means: divided by the price level.
+
+Why a sum? The wish in euros is markup × φ × P, and percentages of a product add up. At its normal level φ just cancels the markup, so only its deviation is left.
+
+[The price level is 3% above the start, and real marginal cost is 2% **below** normal. How far above the start is the wish, in percent?]{.task}
+
+```{ojs}
+numberBox("c2-hat", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.02, "Below normal means phi-hat = −2."],
+          [(x) => Math.abs(x - 6) < 0.02, "Percentages of a product add up. Do not multiply them."],
+          [(x) => Math.abs(x + 1) < 0.02, "The other way round: 3 minus 2."]],
+  hint: "3 + (−2).",
+  explain: "3 − 2 = <b>1</b>%.",
+  ok: "New price in percent = weighted average of p + phi-hat, today and later, with the weights (1 − ωβ)(ωβ)ⁱ."})
+```
+<small>[@walsh2017, ch. 8, p. 379]</small>
+::::
+
+:::: {.screen lesson="2" gate="c2-fold"}
+### Two terms instead of an endless sum
+
+If I am still stuck next quarter, I would like to have the price that a winner prints then. That price already contains the whole future. So
+
+**new price today = (1 − ω) × today's wish + ω × new price of next quarter's winners** (β = 1)
+
+Let the higher wage start in **two** quarters. Then today's wish and next quarter's wish are both €20, and later ones are €25. ω = 0.8. Work backwards:
+
+```{ojs}
+dataTable(["quarter", "wish", "next", "new"], [["2", "0.2 × 25", "0.8 × 25", 25], ["1", "0.2 × 20", "0.8 × 25", 24], ["today", "0.2 × 20", "0.8 × 24", "?"]])
+```
+<small>Wish: 0.2 × the wish of that quarter. Next: 0.8 × the new price of the quarter after it. New: the new price, their sum.</small>
+
+[Which price is printed today, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-fold", 23.2, 0.015, {
+  hints: [[(x) => Math.abs(x - 24) < 0.01, "That is the price of quarter 1. Go one step further back."],
+          [(x) => Math.abs(x - 19.2) < 0.01, "That is only the second part, 0.8 × 24. Add 0.2 × 20."],
+          [(x) => Math.abs(x - 20) < 0.01, "The cost has not moved yet, but the news has arrived."]],
+  hint: "4 + 19.2.",
+  explain: "4 + 19.20 = <b>23.20</b>.",
+  ok: "Costs move in half a year, prices move now. This two-term form leads straight to the Phillips curve."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-back"}
+### Who looks back, who looks forward?
+
+Two different things: the **price level** (the average of all prices on the street) and the **new price** (what a winner prints today).
+
+[Sort the statements.]{.task}
+
+```{ojs}
+sortItems("c2-back", {
+  cats: ["price level", "new price"],
+  items: [
+    {text: "It contains prices printed long ago", cat: "price level", why: "The losers still charge their old prices.", hint: "Which of the two is an average over all firms, stuck ones too?"},
+    {text: "It depends on costs that firms expect next year", cat: "new price", why: "It is an average of present and future wishes.", hint: "Who has to think about the future today?"},
+    {text: "It can jump on the day of an announcement", cat: "new price", why: "News changes the wishes of later quarters at once.", hint: "Which one is chosen freely today?"},
+    {text: "Each quarter it moves only a part of the way", cat: "price level", why: "Only the share 1 − ω changes its price.", hint: "Which one creeps?"}
+  ],
+  ok: "Sticky prices do not mean that firms look back. Because prices are sticky, firms MUST look forward."})
+```
+::::
+
+:::: {.screen lesson="2" gate="c2-watch"}
+### Watch: the price that must last
+
+The clip tells the lesson with Ana's café. She has a markup of 2 and keeps her price with chance ω = 0.75 each quarter. A cup costs €2 today and €3 from next quarter on.
+
+<video controls playsinline preload="metadata" poster="../../../media/t22-reset-poster.jpg" src="../../../media/t22-reset.mp4">
+Your browser cannot play this video. Narrated clip (4:41), illustrative numbers. Transcript, step by step: (1) Puzzle: Ana draws the green marble and may print a new menu. A cup costs her €2 to make today and €3 from next quarter on. If she could change the price every quarter, she would take €4 now and €6 later. But she prints one number, and nobody knows how long it must last. (2) Easier: the menu lasts exactly two quarters. Profit now + next quarter: at €4, 80 + 40 = 120; at €6, 71 + 53 = 124; at €5, 77 + 51 = 128. Five wins, although it is not the best price in either quarter. (3) Average cost: (2 + 3)/2 = 2.50. Markup 2 (topic 2.1). 2 × 2.50 = 5. New price = markup × average cost. (4) With the lottery the menu is still in use with chance 1 today, then 0.75, 0.56, 0.42 and so on. If it is gone, Ana has another menu and today's price does not matter. So each quarter counts only with its chance. (5) A tempting answer: €4, it is right for today. But today counts 1, and all later quarters together count 0.75 + 0.56 + … = 3. Pause: which price is best? (6) 1 × 2 + 3 × 3 = 11; 11/4 = 2.75, the average cost; 2 × 2.75 = 5.50. Expected profit (later quarters count 3): 80 + 3 × 40 = 200 at €4, 74 + 3 × 53 = 233 at €5.50. (7) The same as an average of wishes (the best price of each quarter). The chances add up to 4: today 1, later 3. So the weights are 1/4 and 3/4: 1/4 × 4 = 1, 3/4 × 6 = 4.50, 1 + 4.50 = 5.50. (8) A cup is dear today only: wish 6 today, 4 later. 1/4 × 6 = 1.50, 3/4 × 4 = 3, together 4.50. The wish rises by €2, the price by €0.50. (9) Slide 9: the firm maximises E Σ ωⁱ Δ [p/P × c − φ × c]. ωⁱ: is the price still in force? Δ: later money is worth a bit less. Bracket: revenue minus cost. The price level and the cost have the index t+i, the firm's own price only t: a sticky price, in one symbol. (10) All prices rise by 1% a quarter. A menu lives 4 quarters on average, one is today, so 3 lie ahead: 3 × 1% = 3%. She prints about 3% above today's wish. (11) The cost rises only in two quarters. Next quarter a winner prints 1/4 × 4 + 3/4 × 6 = 5.50. Today: 1/4 × 4 + 3/4 × 5.50 = 1 + 4.125 = 5.125. Two terms: today's wish, and the price of the next winners. (12) Not 4, not 6: 5.50 = markup × average cost, now and later. When prices are sticky, firms must look ahead. Next: put the winners back into the price level, and out comes the New Keynesian Phillips curve.
+</video>
+
+[After the clip: Rui also has a markup of 2 and ω = 0.75. His cost is €4 today and will be €2 from next quarter on, for good. Which price does he print, in euros?]{.task}
+
+```{ojs}
+numberBox("c2-watch", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 7) < 0.02, "Weights the wrong way round: today counts 0.25, the future 0.75."],
+          [(x) => Math.abs(x - 2.5) < 0.02, "That is the average cost. Now the markup."],
+          [(x) => Math.abs(x - 8) < 0.02, "That is today's wish. But the high cost will soon be gone."],
+          [(x) => Math.abs(x - 6) < 0.02, "That is the plain middle of 8 and 4. Today counts only a quarter."]],
+  hint: "Wishes: 8 today, 4 later. Weights: 0.25 and 0.75.",
+  explain: "0.25 × 8 + 0.75 × 4 = 2 + 3 = <b>5</b>.",
+  ok: "Dear today, cheap later: he prints a price much closer to the later wish."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: the price that must last
+
+```{ojs}
+recap(["The wish of a quarter = markup × marginal cost of that quarter: the best price if it could be changed every time.",
+  "A winner prints one price for an unknown time. A later quarter counts only if the price is still in force: chance ωⁱ.",
+  "New price = markup × weighted average of present and future marginal costs = weighted average of the wishes.",
+  "Today counts 1 − ω, the future counts ω. Salon: 0.2 × 20 + 0.8 × 25 = 24.",
+  "Impatience adds β: the weights become (ωβ)ⁱ. With β = 0.99 that changes little.",
+  "Short-lived costs hardly move a new price. Lasting ones do, even before they arrive.",
+  "With steady inflation winners print ahead, by inflation × ω/(1 − ω).",
+  "Two-term form: new price = (1 − ωβ) × today's wish + ωβ × the price expected of next quarter's winners.",
+  "The price level looks back, the new price looks forward.",
+  "Next: lesson 3 puts both together. Out comes the New Keynesian Phillips curve."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The New Keynesian Phillips curve" gate="c3-predict"}
+### Predict first
+
+The town of hair salons again. Every quarter one salon in five may change its prices. Today a new law is announced: **in two quarters**, and for one quarter only, every salon's costs will be higher. Until then nothing changes.
+
+[When does inflation in this town start to rise?]{.task}
+
+```{ojs}
+choice("c3-predict", [
+  {label: "In two quarters, when the costs rise", msg: "That sounds natural. But think of a salon that may print a new list today."},
+  {label: "Today", ok: true, msg: "The salons that may change today know that their list may still be in use then. This lesson puts a number on it."},
+  {label: "Only after the costs have risen", msg: "Prices are sticky, that is true. But the salons that may change today have already read the news."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-avg"}
+### One in five moves the average
+
+Five salons all have a price of 0. (We count in percent above a starting point, so 0 means "as at the start".) One salon wins the draw and raises its price by 5%. The other four stay.
+
+```{ojs}
+dataTable(["salon", "before", "after"], [["winner", 0, 5], ["other four", 0, 0]])
+```
+
+The **price level** is the average of all five prices. It was 0. Now it is 5/5 = 1, so inflation is 1%.
+
+The winner's **lead** is how far its new price stands above the *new* price level.
+
+[How large is the lead, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-avg", 4, 0.02, {
+  hints: [[(x) => Math.abs(x - 5) < 0.02, "That is the distance to the old price level. The average has moved up to 1."],
+          [(x) => Math.abs(x - 1) < 0.02, "That is inflation, the move of the average."]],
+  hint: "New price 5, new price level 1.",
+  explain: "5 − 1 = <b>4</b>.",
+  ok: "A lead of 4 goes with inflation of 1. To lift the average a little, the few winners must stand far above it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-lead"}
+### The lead is a multiple of inflation
+
+That was no accident. With ω the chance to **keep** the price, lesson 1 gave
+
+**inflation = (1 − ω)/ω × lead**, or turned around, **lead = ω/(1 − ω) × inflation**
+
+The *lead* is how far the winners' new price stands above today's price level. For the salons ω = 0.8, so ω/(1 − ω) = 0.8/0.2 = 4.
+
+[Inflation is 1.5% this quarter. How large is the winners' lead, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-lead", 6, 0.02, {
+  hints: [[(x) => Math.abs(x - 0.375) < 0.01, "You divided by 4. The lead is larger than inflation."],
+          [(x) => Math.abs(x - 7.5) < 0.02, "The factor is 0.8/0.2 = 4, not 5."]],
+  hint: "4 × 1.5.",
+  explain: "4 × 1.5 = <b>6</b>.",
+  ok: "Whoever knows inflation knows the lead, and the other way round. We will use this twice."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-reasons"}
+### Why would winners want a lead?
+
+Lesson 2: a new price is 20% today's wish and 80% the price that next quarter's winners will print (ω = 0.8 is the chance to keep the price; no discounting). The *wish* is the best price for this quarter alone: **price level + extra cost**.
+
+Now measure everything from **today's price level**. The wish stands above it by the extra cost. The new price stands above it by the winners' *lead*. So
+
+**lead = 0.2 × extra cost + 0.8 × distance to next quarter's winners**
+
+- *extra cost*: real marginal cost today, in percent above normal;
+- *distance*: how far next quarter's winners will print above **today's** price level.
+
+[Costs are 10% above normal today. Next quarter's winners will print exactly today's price level (distance 0). How large is the lead, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-reasons", 2, 0.02, {
+  hints: [[(x) => Math.abs(x - 10) < 0.02, "That would be right if the list were for today only. Today has a weight of 0.2."],
+          [(x) => Math.abs(x - 8) < 0.02, "0.8 is the weight of the future. The extra cost belongs to today."]],
+  hint: "0.2 × 10 + 0.8 × 0.",
+  explain: "2 + 0 = <b>2</b>.",
+  ok: "A cost that is high for one quarter only: the winners pass on a fifth of it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-walk"}
+### Two stretches of one way
+
+How far above **today's** price level will next quarter's winners print? Walk there in two stretches:
+
+1. from today's price level to **next quarter's price level**: that is next quarter's inflation;
+2. from there to **next quarter's winners**: that is their lead (new price − price level). It is ω/(1 − ω) = 4 times next quarter's inflation, because the chance to keep a price is ω = 0.8.
+
+[Inflation of 1% is expected for next quarter. How long is the whole way, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-walk", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 4) < 0.02, "That is only the second stretch. The price level itself also moves up."],
+          [(x) => Math.abs(x - 1) < 0.02, "That is only the first stretch. Add the winners' lead."]],
+  hint: "1 + 4 × 1.",
+  explain: "1 + 4 = <b>5</b>.",
+  ok: "So the distance is 5 times next quarter's inflation. In general 1/(1 − ω) times."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-expect"}
+### Expected inflation makes inflation
+
+Now put it together. Costs are normal today. Inflation of 1% is expected for next quarter, so next quarter's winners will print 5% above today's price level (the last screen).
+
+- **lead today** = 0.2 × extra cost + 0.8 × distance (*lead*: how far today's winners print above today's price level; *distance*: the 5% from above)
+- **inflation today** = lead ÷ 4 (only one salon in five moves the average)
+
+[How high is inflation **today**, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-expect", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.02, "That is the lead, 0.8 × 5. Divide by 4 to get inflation."],
+          [(x) => Math.abs(x - 0) < 0.01, "Costs are normal, true. But the winners want to be ready for next quarter."],
+          [(x) => Math.abs(x - 1.25) < 0.01, "You forgot the weight 0.8 of the future."]],
+  hint: "Lead: 0.8 × 5 = 4. Then divide by 4.",
+  explain: "0.8 × 5 = 4, and 4/4 = <b>1</b>.",
+  ok: "Nothing has happened yet, and still prices rise by 1%: just as much as people expect for next quarter."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-order"}
+### The whole proof in four lines
+
+Write π for inflation today and π′ for expected inflation next quarter. φ is the extra cost: real marginal cost today, in percent above normal. The *lead* is how far the winners print above the price level of their quarter. It is 4 × inflation, today and next quarter (chance to keep the price ω = 0.8, no discounting).
+
+[Put the lines in order.]{.task}
+
+```{ojs}
+clickOrder("c3-order", {
+  items: [
+    {label: "4π = 0.2φ + 0.8 × (π′ + 4π′)", why: "Every lead is replaced by 4 × inflation.", hint: "Here the leads are already gone. What was there before?"},
+    {label: "π = 0.05φ + π′", why: "Divide by 4: 0.2/4 = 0.05.", hint: "That is the result."},
+    {label: "lead = 0.2φ + 0.8 × (π′ + next lead)", why: "The winners' rule, with the way to next quarter's winners in two stretches.", hint: "Start with the line that still speaks of leads."},
+    {label: "4π = 0.2φ + 4π′", why: "π′ + 4π′ = 5π′, and 0.8 × 5 = 4.", hint: "The bracket is already worked out here."}
+  ],
+  order: ["lead = 0.2φ + 0.8 × (π′ + next lead)", "4π = 0.2φ + 0.8 × (π′ + 4π′)", "4π = 0.2φ + 4π′", "π = 0.05φ + π′"],
+  explain: "<b>Rule, replace the leads, add up, divide.</b>",
+  ok: "You have just proved the New Keynesian Phillips curve. The slide only says “it can be proved”."})
+```
+<small>[@lagoa2024nk, slide 10; @walsh2017, ch. 8, pp. 378–380]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-read"}
+### The curve on slide 10
+
+With letters instead of numbers, the last line reads
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \tilde k\,\hat\varphi_t
+$$
+
+[What does each part mean?]{.task}
+
+```{ojs}
+sortItems("c3-read", {
+  cats: ["expected inflation", "patience", "strength", "pressure"],
+  items: [
+    {text: "Eₜπₜ₊₁", cat: "expected inflation", why: "Today's best forecast (Eₜ) of next quarter's inflation.", hint: "Look at the small letters: t + 1 is next quarter."},
+    {text: "β", cat: "patience", why: "The discount factor: a bit below 1. The weight of what comes one quarter later. The closer to 1, the more patient.", hint: "You met β in lesson 2. It is the weight of a later euro."},
+    {text: "k-tilde", cat: "strength", why: "How strongly cost moves inflation. In our numbers 0.05.", hint: "It is multiplied by the cost."},
+    {text: "phi-hat", cat: "pressure", why: "Real marginal cost, in percent above its normal level.", hint: "This is what drives inflation, today."}
+  ],
+  ok: "In words: inflation today = (almost) expected inflation + a small number × the extra cost of today."})
+```
+<small>[@lagoa2024nk, slide 10]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-k"}
+### The number in front of cost
+
+The coefficient k-tilde contains only two things: ω, the chance to keep the price, and β, the discount factor.
+
+$$
+\tilde k = \frac{(1-\omega)(1-\omega\beta)}{\omega}
+$$
+
+With ω = 0.8 and β = 1 it is 0.2 × 0.2/0.8 = 0.05, as in the proof.
+
+[Now take ω = 0.8 and β = 0.95, so that ωβ = 0.76. How large is k-tilde? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("c3-k", 0.06, 0.0005, {
+  hints: [[(x) => Math.abs(x - 0.05) < 0.0005, "That is with β = 1. The second bracket is now 1 − 0.76."],
+          [(x) => Math.abs(x - 0.048) < 0.0005, "Do not forget to divide by ω = 0.8."],
+          [(x) => Math.abs(x - 0.19) < 0.002, "The second bracket is 1 − 0.76 = 0.24, not 0.76."]],
+  hint: "0.2 × 0.24/0.8.",
+  explain: "0.2 × 0.24 = 0.048, and 0.048/0.8 = <b>0.06</b>.",
+  ok: "Small numbers like this are typical. Slide 37's values, ω = 0.8 and β = 0.99, give 0.052."})
+```
+<small>[@lagoa2024nk, slides 10 and 37]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-use"}
+### Use it
+
+The salon town, without discounting (β = 1):
+
+**inflation today = expected inflation next quarter + 0.05 × extra cost today**
+
+[Expected inflation is 1%, and real marginal cost is 10% above normal today. How high is inflation today, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-use", 1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "That is only the cost part. Add expected inflation."],
+          [(x) => Math.abs(x - 11) < 0.05, "The cost counts only with 0.05."],
+          [(x) => Math.abs(x - 6) < 0.05, "0.05 × 10 is 0.5, not 5."]],
+  hint: "1 + 0.05 × 10.",
+  explain: "1 + 0.5 = <b>1.5</b>.",
+  ok: "Costs jump by 10%, and that adds only half a percent to inflation. Expectations add a full percent."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-check"}
+### Does the lottery agree?
+
+Test the curve. All prices start at 0. Costs are 10% above normal **today only**; then all is normal. So expected inflation is 0, and the curve says: inflation today = 0.05 × 10 = 0.5. The price level goes to 0.5 and stays there.
+
+Now ask the winners. Their new price is 0.2 × today's wish + 0.8 × the price of next quarter's winners.
+
+- Today's wish (the best price for this quarter alone) = price level + extra cost = 0.5 + 10 = 10.5.
+- Next quarter's winners have normal costs. They print the price level, 0.5.
+
+[Which new price do today's winners print, in percent above the start?]{.task}
+
+```{ojs}
+numberBox("c3-check", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 2.1) < 0.01, "That is the first part, 0.2 × 10.5. Add 0.8 × 0.5."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is their lead. The price itself is measured from the start, not from the price level of 0.5."],
+          [(x) => Math.abs(x - 10.5) < 0.01, "That is the wish for today alone. The list must last."]],
+  hint: "0.2 × 10.5 + 0.8 × 0.5.",
+  explain: "2.1 + 0.4 = <b>2.5</b>.",
+  ok: "And the price level: one salon in five prints 2.5, the others 0, so 2.5/5 = 0.5. Exactly what the curve said ✓"})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-back"}
+### Work backwards
+
+Now costs are 10% above normal for **three** quarters, then normal. Everybody knows it. Each quarter:
+
+**inflation = next quarter's inflation + 0.05 × extra cost**
+
+Start at the end and walk back to today:
+
+```{ojs}
+dataTable(["quarter", "extra cost", "next", "inflation"], [["3", 0, 0, 0], ["2", 10, 0, 0.5], ["1", 10, 0.5, 1], ["today", 10, 1, "?"]])
+```
+<small>Next: inflation of the following quarter (the row above). In percent.</small>
+
+[How high is inflation **today**, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-back", 1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "That is the part of today's cost. Add next quarter's inflation, 1."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is next quarter's inflation. Add 0.05 × 10."]],
+  hint: "1 + 0.05 × 10.",
+  explain: "1 + 0.5 = <b>1.5</b>.",
+  ok: "Costs are equally high for three quarters, but inflation goes 1.5, 1, 0.5."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-shape"}
+### Why is inflation highest at the start?
+
+On the last screen real marginal cost was 10% above normal for three quarters in a row. Inflation was 1.5% in the first, 1% in the second and 0.5% in the third.
+
+[Why does inflation fall although costs stay high?]{.task}
+
+```{ojs}
+choice("c3-shape", [
+  {label: "Firms get used to the high costs", msg: "Nothing in the curve speaks of habit. Look at what is still to come in each quarter."},
+  {label: "Inflation adds up the high costs that are still to come, and fewer are left each quarter", ok: true, msg: "Yes: three quarters of high cost lie ahead at first, then two, then one. Each counts 0.05 × 10 = 0.5."},
+  {label: "The central bank steps in", msg: "There is no central bank in this example. The firms alone do this."},
+  {label: "Fewer firms change their prices each quarter", msg: "It is one salon in five every quarter. That does not change."}
+], {explain: "Inflation adds up the high costs <b>still to come</b>: three, then two, then one."})
+```
+<small>Slide 10: "inflation is forward looking" [@lagoa2024nk, slide 10].</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-dur"}
+### The longer, the higher
+
+Costs are 10% above normal from today on, for as many quarters as you choose, and everybody knows it. Each quarter of high cost that is still to come (this one included) adds 0.05 × 10 = 0.5 to inflation. Orange: quarters with high cost. Bars: inflation.
+
+```{ojs}
+sliderGate("c3-dur", {label: "quarters", min: 1, max: 8, step: 1, value: 1, digits: 0,
+  readout: (n) => `inflation today <b>${nkpcPath(0.8, 1, Array(n).fill(10)).rows[0].pi.toFixed(1)}%</b>`,
+  plot: (n) => { const R = nkpcPath(0.8, 1, Array.from({length: 9}, (_, i) => i < n ? 10 : 0)).rows; return Plot.plot({width: 340, height: 220, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarter", domain: [-0.6, 8.6], ticks: [0, 2, 4, 6, 8]}, y: {label: "inflation, %", grid: true, domain: [0, 4.5]},
+    marks: [Plot.rect([0], {x1: -0.5, x2: n - 0.5, y1: 0, y2: 4.5, fill: "#e8590c", fillOpacity: 0.18}), Plot.rect(R, {x1: d => d.i - 0.32, x2: d => d.i + 0.32, y1: 0, y2: "pi", fill: "#4c6ef5"}), Plot.ruleY([0], {stroke: "currentColor"})]}); },
+  test: (n) => Math.abs(n - 5) < 0.01,
+  hint: (n) => (n > 5 ? "More than 2.5%. Firms expect too many dear quarters." : "Less than 2.5%. Firms must expect the high costs to last longer."),
+  ok: "Five quarters. The cost today is the same in every case. Only the expected length differs."})
+```
+
+[Choose the number of quarters so that inflation **today** is **2.5%**.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="c3-news"}
+### Back to the announcement
+
+The law of the first screen: costs are 10% above normal in quarter 2 only, and everybody knows it today. The rule again: inflation = next quarter's inflation + 0.05 × extra cost.
+
+```{ojs}
+dataTable(["quarter", "extra cost", "next", "inflation"], [["3", 0, 0, 0], ["2", 10, 0, 0.5], ["1", 0, 0.5, 0.5], ["0 (today)", 0, 0.5, "?"]])
+```
+<small>Next: inflation of the following quarter (the row above). In percent.</small>
+
+[How high is inflation today, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-news", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 0) < 0.005, "Costs are normal today, but next quarter's inflation counts fully."],
+          [(x) => Math.abs(x - 1) < 0.01, "Extra cost is 0 today. Only next quarter's inflation of 0.5 is left."]],
+  hint: "0.5 + 0.05 × 0.",
+  explain: "0.5 + 0 = <b>0.5</b>.",
+  ok: "So prices start to rise today, two quarters before any cost has moved. When the shock is over, so is inflation."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-omega"}
+### Less sticky prices
+
+What if firms may change prices more often? ω is the chance to keep the price. The line shows k-tilde = (1 − ω)²/ω, the coefficient of cost when β = 1. The dot is your ω.
+
+```{ojs}
+sliderGate("c3-omega", {label: "ω", min: 0.4, max: 0.9, step: 0.05, value: 0.8, digits: 2,
+  readout: (w) => `k-tilde = <b>${((1 - w) ** 2 / w).toFixed(3)}</b>`,
+  plot: (w) => Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "ω", domain: [0.4, 1]}, y: {label: "k-tilde", domain: [0, 1]},
+    marks: [Plot.ruleY([0], {stroke: "currentColor"}), Plot.line(Array.from({length: 61}, (_, i) => 0.4 + i / 100), {x: d => d, y: d => (1 - d) ** 2 / d, stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([0], {x: w, y: (1 - w) ** 2 / w, r: 7, fill: "#e8590c"})]}),
+  test: (w) => Math.abs(w - 0.5) < 0.01,
+  hint: (w) => (w > 0.5 ? "k-tilde is below 0.5. Make prices less sticky." : "k-tilde is above 0.5. Make prices a little stickier."),
+  ok: "With ω = 0.5 cost counts ten times as much as with ω = 0.8. A steep curve needs flexible prices."})
+```
+
+[Find the ω with **k-tilde = 0.5**, ten times the value of our salons.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="c3-two"}
+### Two reasons
+
+The exercise on slide 41: when price rigidity ω (the chance to keep the price) rises, k-tilde, the coefficient of marginal cost, falls. Why? Use
+
+**k-tilde = (1 − ω)/ω × (1 − ωβ)**
+
+- (1 − ω)/ω: how much the winners' lead moves the average price;
+- 1 − ωβ: the weight of today's cost in a new price (β: discount factor, the weight of the next quarter).
+
+[Which two statements explain it? Click both rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("c3-two", {
+  columns: ["when ω rises …"],
+  rows: [["fewer firms change prices"], ["marginal cost falls"], ["a new price must last longer"], ["people get more patient"]],
+  correct: [0, 2],
+  hint: (s) => s.has(1) ? "ω says how often prices change. It does not make production cheaper." : s.has(3) ? "Patience is β, a different number. Only ω changes here." : "There are two reasons, one for each factor.",
+  explain: "<b>Fewer winners, and winners who look further ahead</b>, so today's cost counts for less. Both factors shrink.",
+  ok: "Cost is damped twice. That is why the curve is so flat when prices are sticky."})
+```
+<small>[@lagoa2024nk, slide 41; @walsh2017, ch. 8, p. 328]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-proof"}
+### The proof slide 41 asks for
+
+Show that k-tilde, the coefficient of marginal cost, always falls when ω, the chance to keep the price, rises (β: discount factor). Multiply out k-tilde = (1 − ω)(1 − ωβ)/ω and divide by ω:
+
+**k-tilde = 1/ω − 1 − β + ωβ**
+
+The slope when only ω moves: 1/ω has the slope −1/ω², and ωβ has the slope β. The numbers −1 and −β do not move. So
+
+**slope = −1/ω² + β**
+
+[Compute this slope at ω = 0.5 and β = 1.]{.task}
+
+```{ojs}
+numberBox("c3-proof", -3, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "Check the sign: −4 + 1."],
+          [(x) => Math.abs(x + 1) < 0.01, "1/ω² is 1/0.25 = 4, not 2."],
+          [(x) => Math.abs(x + 5) < 0.01, "β is added: −4 + 1."]],
+  hint: "ω² = 0.25, so 1/ω² = 4.",
+  explain: "−4 + 1 = <b>−3</b>.",
+  ok: "Negative. And it is always negative: ω is below 1, so 1/ω² is above 1, and β is at most 1."})
+```
+::::
+
+:::: {.screen lesson="3" gate="c3-beta"}
+### More patient firms
+
+The second question on slide 41: what happens to k-tilde when β, the discount factor, rises? For the salons, ω = 0.8:
+
+```{ojs}
+dataTable(["β", "1 − ωβ", "k-tilde"], [[0.9, 0.28, 0.07], [0.95, 0.24, 0.06], [1, 0.2, 0.05]])
+```
+<small>1 − ωβ: the weight of today's cost in a new price. k-tilde = 0.25 × that weight.</small>
+
+The curve: inflation = β × expected inflation + k-tilde × extra cost.
+
+[What is the right interpretation?]{.task}
+
+```{ojs}
+choice("c3-beta", [
+  {label: "k-tilde falls: the future gets more weight, so today's cost gets less", ok: true, msg: "Yes. And β itself, the coefficient of expected inflation, is larger. Firms look further ahead."},
+  {label: "k-tilde falls: fewer firms change their price", msg: "That is the story of ω. Here ω stays at 0.8."},
+  {label: "k-tilde rises: patient firms react more to costs", msg: "Read the last column from top to bottom."}
+], {explain: "k-tilde <b>falls</b>: the weights add up to 1, so more for the future means less for today."})
+```
+<small>[@lagoa2024nk, slide 41; @walsh2017, ch. 8, p. 328]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-old"}
+### Old curve, new curve
+
+Topic 1.2 had the older Phillips curve: inflation = expected inflation of **this** period (formed before it began) + λ × output gap + supply shock. (Output gap: how far output is above its normal level. λ: a slope.)
+
+The new one: inflation = β × expected inflation of the **next** period + k-tilde × real marginal cost (in % from normal).
+
+[Which curve does each statement belong to?]{.task}
+
+```{ojs}
+sortItems("c3-old", {
+  cats: ["old", "new", "both"],
+  items: [
+    {text: "The driver is the output gap", cat: "old", why: "High output pushes prices up.", hint: "Look at what the slope is multiplied with."},
+    {text: "The driver is real marginal cost", cat: "new", why: "Firms set prices as a markup over cost.", hint: "Which curve comes from a firm's pricing rule?"},
+    {text: "Expected inflation is part of the equation", cat: "both", why: "That is why slide 10 calls them “not very different”.", hint: "Read both equations again."},
+    {text: "It looks at next period's inflation", cat: "new", why: "A price printed today may still be in use then.", hint: "Which one has the t + 1?"},
+    {text: "The coefficients are derived from firms' choices under Calvo's lottery", cat: "new", why: "k-tilde contains only ω and β.", hint: "Which slope is built from ω?"}
+  ],
+  ok: "Exactly the answer to an exercise of 2018: “What are the main novelties of the NKPC compared with the traditional PC?”"})
+```
+<small>NKPC: New Keynesian Phillips curve. PC: Phillips curve. [@lagoa2024nk, slide 10]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-worlds"}
+### The same news in two worlds
+
+Costs are 10% above normal in quarter 2 only, and all know it today.
+
+- **New:** inflation = next quarter's inflation + 0.05 × extra cost.
+- **Old**, with people who expect last quarter's inflation: inflation = **last** quarter's inflation + 0.05 × extra cost. (Same slope and same driver, to compare fairly.)
+
+```{ojs}
+dataTable(["quarter", "extra cost", "new", "old"], [["0", 0, 0.5, 0], ["1", 0, 0.5, 0], ["2", 10, 0.5, 0.5], ["3", 0, 0, 0.5], ["4", 0, 0, "?"]])
+```
+
+[How high is inflation in quarter 4 in the **old** world, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-worlds", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 0) < 0.005, "Costs are normal again, but in the old world people expect last quarter's 0.5."],
+          [(x) => Math.abs(x - 1) < 0.01, "There is no extra cost in quarter 4. Only last quarter's inflation is left."]],
+  hint: "Last quarter 0.5, plus 0.05 × 0.",
+  explain: "0.5 + 0 = <b>0.5</b>.",
+  ok: "New: inflation comes before the shock and ends with it. Old: it comes with the shock and never leaves on its own. Real inflation moves more slowly than the new curve says."})
+```
+<small>On the data: [@walsh2017, ch. 7, p. 306].</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-cost"}
+### Output or cost?
+
+Slide 10: "Correct driver of inflation: marginal cost". The curve: inflation = β × expected inflation + k-tilde × phi-hat, with phi-hat the real marginal cost in percent from its normal level.
+
+A new machine lets every salon do more haircuts per hour. Output rises, and real marginal cost falls to 4% **below** normal. Expected inflation is 0, and k-tilde = 0.05.
+
+[How high is inflation, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-cost", -0.2, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.2) < 0.002, "Costs are BELOW normal, so phi-hat is −4."],
+          [(x) => Math.abs(x + 4) < 0.02, "Multiply by k-tilde, 0.05."]],
+  hint: "0.05 × (−4).",
+  explain: "0.05 × (−4) = <b>−0.2</b>.",
+  ok: "Prices fall a little although output is higher. More output raises prices only if it raises costs."})
+```
+<small>[@lagoa2024nk, slide 10; @walsh2017, ch. 8, p. 328]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-lucas"}
+### "Lucas critique?"
+
+Slide 10 asks this with two words. The Lucas critique (topic 1.4): a coefficient estimated under one policy is a bad guide to another policy, if it contains people's expectations of the old one.
+
+The curve: inflation = β × expected inflation + k-tilde × phi-hat. k-tilde is built from ω (chance to keep a price) and β (patience) only.
+
+[The central bank changes its policy. In the model, what moves?]{.task}
+
+```{ojs}
+sortItems("c3-lucas", {
+  cats: ["moves", "stays"],
+  items: [
+    {text: "Expected inflation", cat: "moves", why: "People see the new policy and expect something else. The curve shows it openly.", hint: "What do people form after watching the bank?"},
+    {text: "β, the patience of households", cat: "stays", why: "A taste. The bank does not change it.", hint: "Does a new policy make people more patient?"},
+    {text: "k-tilde", cat: "stays", why: "Only ω and β are inside.", hint: "What is it made of?"},
+    {text: "ω, how often prices can change", cat: "stays", why: "Fixed in the model. In real life prices change more often when inflation is high, so this holds for moderate changes only.", hint: "In Calvo's lottery the chance is simply given."}
+  ],
+  ok: "Expectations stand openly in the equation, and the coefficients are structural. That is a good answer to Lucas, as long as ω really stays put."})
+```
+<small>[@lagoa2024nk, slide 10; @walsh2017, ch. 7, p. 300]</small>
+::::
+
+:::: {.screen lesson="3" gate="c3-watch"}
+### Watch: the New Keynesian Phillips curve
+
+The clip derives the curve in a town of cafés with ω = 0.75, without discounting. There the winners' lead is 3 times inflation, and k-tilde = 0.25 × 0.25/0.75 = 1/12.
+
+<video controls playsinline preload="metadata" poster="../../../media/t22-nkpc-poster.jpg" src="../../../media/t22-nkpc.mp4">
+Your browser cannot play this video. Narrated clip (4:38), illustrative numbers. Transcript, step by step: (1) Puzzle: all cafés read the same news today. In two quarters, a cup will cost 12% more than normal to make, for one quarter only. When does inflation start: today, or in two quarters? (2) Piece one. One café in four may change its price. Three stay at 0, one prints 4% more. The average is (0 + 0 + 0 + 4)/4 = 1: inflation is 1%. The winner's lead over the new average: 4 − 1 = 3. In this town the lead is always three times inflation. (3) Piece two (from clip 2): new price = 1/4 × today's wish + 3/4 × the price of the next winners. Measured from today's average price, the wish stands higher by today's extra cost, so: lead = 1/4 × today's extra cost + 3/4 × the distance to the next winners. (4) The way to the next winners: first the average moves up (next quarter's inflation), then their lead (3 × next quarter's inflation). Distance = 4 × next quarter's inflation. (5) Together: 3πₜ = 1/4 × cost + 3/4 × 4πₜ₊₁, so 3πₜ = 1/4 × cost + 3πₜ₊₁. Divide by 3: πₜ = 1/12 × cost + πₜ₊₁. (6) Slide 10: πₜ = β Eₜπₜ₊₁ + k-tilde × phi-hat, the New Keynesian Phillips curve. β: later money is worth a bit less (here β = 1). k-tilde = (1 − ω)(1 − ωβ)/ω = (1/4 × 1/4)/(3/4) = 1/12, with ω = 3/4 the chance to keep the price. (7) Test: cost 12% above normal today only. Curve: 1/12 × 12 + 0 = 1. Winners: wish 1 + 12 = 13, next winners print 1, so 1/4 × 13 + 3/4 × 1 = 4. Average: (0 + 0 + 0 + 4)/4 = 1. It fits. (8) Pause: costs are 12% above normal for four quarters. Is inflation the same in every quarter, too? (9) Backwards: 0 at the end. Each quarter of high costs adds 1/12 × 12 = 1. So 0 + 1 = 1, 1 + 1 = 2, 2 + 1 = 3, and today 3 + 1 = 4. Inflation is highest at the start and then falls, although costs stay high: it counts the high costs still to come. (10) The news (extra cost 0, 0, 12, 0, 0). New curve: inflation 1, 1, 1, 0, 0. Old curve, with people who expect last quarter's inflation: 0, 0, 1, 1, 1; it never goes away. (11) Slide 41: ω 0.50, 0.75, 0.90 gives k-tilde 0.50, 0.08, 0.01 (β = 1). Two reasons: fewer cafés change their price, and a new price must last longer, so today's cost counts less. A higher β also makes k-tilde smaller: more weight on the future. (12) Inflation starts today, with the news. Now you can derive this curve, and solve it backwards. Next: the household. How much do people spend today, and how much later?
+</video>
+
+[After the clip: in the café town, real marginal cost is 6% above normal today and next quarter, then normal. The rule: inflation = next quarter's inflation + 1/12 × extra cost. How high is inflation **today**, in percent?]{.task}
+
+```{ojs}
+numberBox("c3-watch", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "That is one quarter of high cost. There are two: this one and the next."],
+          [(x) => Math.abs(x - 2) < 0.01, "The extra cost is 6 here, not 12."],
+          [(x) => Math.abs(x - 12) < 0.02, "Multiply the costs by 1/12."]],
+  hint: "Next quarter: 6/12 = 0.5. Today: 0.5 + 6/12.",
+  explain: "0.5 + 0.5 = <b>1</b>.",
+  ok: "Next quarter 0.5%, today 1%. You can now solve the New Keynesian Phillips curve backwards."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: the New Keynesian Phillips curve
+
+```{ojs}
+recap(["The winners' lead (new price − price level) is ω/(1 − ω) times inflation. Salons: 4 times.",
+  "Put this into the winners' rule, today and next quarter, and the new price disappears.",
+  "What is left: inflation = β × expected inflation of next quarter + k-tilde × extra real marginal cost.",
+  "k-tilde = (1 − ω)(1 − ωβ)/ω. Salons (β = 1): 0.05.",
+  "Solved backwards: inflation adds up the present and expected future costs. It moves with the news, before the costs do.",
+  "ω up: k-tilde down, because fewer firms change prices and those that do look further ahead.",
+  "β up: k-tilde down, because the future counts for more and today for less.",
+  "Old curve: this period's expected inflation and the output gap. New curve: next period's expected inflation and marginal cost.",
+  "The coefficients are structural; expectations stand openly in the equation. In the data inflation moves more slowly than the curve says.",
+  "Next: the note, section 4. After that: topic 2.3, the household."])
 ```
 ::::
 

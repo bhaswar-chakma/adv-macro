@@ -2127,3 +2127,287 @@ Entry format (newest at the bottom):
 - Evidence: read as a beginner, compared with the rest of the page.
 - Confidence: high
 - Tier 2: found in Tier 2. The screen now says what is added up.
+
+### R265 · 2026-12-29 · 2.2 s2 note 3.10 (table of quarters 2, 1, 0) · status: fixed (tier 2, e973266)
+- Where: site/sergio/02-new-keynesian/02-calvo-nkpc.qmd, small note under the backward table in 3.10
+- Suspicion: "Start in the last row of time, quarter 2, and go back" is confusing: quarter 2 is the FIRST row of the table.
+- Evidence: the table rows are 2, 1, 0 from top to bottom.
+- Confidence: medium
+- Suggested fix: "Start in the top row, the latest quarter (2), and work down to today."
+- Tier 2: Agreed. Now 'Start in the top row, the latest quarter (2), and work down to today.'
+
+### R266 · 2026-12-29 · 2.2 s2 lab gate c2-loop (and c2-ahead) · status: fixed (tier 2, e973266)
+- Where: lab lesson 2, "Does it fit together?"
+- Suspicion: c2-ahead asks for the percent above today's WISH; c2-loop then says winners "printed 6% above today's level". The step "wish = price level" (marginal cost at its normal level) is not on the screen; it is explained only two screens later (c2-hat). The note states the condition ("if the wish equals the price level").
+- Evidence: read screen by screen (_lab-rules.md: every screen stands on its own).
+- Confidence: medium
+- Suggested fix: add to c2-loop: "Real marginal cost is at its normal level, so today's wish equals today's price level."
+- Tier 2: Agreed. c2-loop now says that real marginal cost is at its normal level, so today's wish equals today's price level and the gap is 6%. The same reason was added to note 3.8 (it only said 'if') and to the formula sheet.
+
+### R267 · 2026-12-29 · 2.2 s2 note 3.4, lab gate c2-beta (Basics: discount factor) · status: fixed (tier 2, e973266)
+- Where: Basics box in note 3.4; lab screen "Basics: money later is worth less"
+- Suspicion: Chugh p. 124 defines β as a discount on UTILITY (impatience). The note and lab apply it at once to euros of profit (EUR 100 later counts as EUR 95) and cite Chugh there, without saying that this is a different step (a firm's discount factor comes from households' utility, or from an interest rate).
+- Evidence: pdftotext of chugh.pdf p. 124: "utility further out in the future is not as valuable". Both quoted phrases match. Note 3.5 later explains the link to households for Δ.
+- Confidence: low
+- Suggested fix: one sentence: "Chugh says this for utility; a firm owned by households counts later profits the same way (3.5)."
+- Tier 2: Agreed. Walsh p. 324, note 9 gives the link: firms are owned by households, so they discount as households do. One sentence with that cite in note 3.4 and in lab c2-beta.
+
+### R268 · 2026-12-29 · 2.2 s2 clip t22-reset, steps 7 and 10 · status: fixed (tier 2, e973266)
+- Where: clip c2.7 (weights 1/4 and 3/4) and c2.10 (graph of the rising wish)
+- Suspicion: (a) The weights 1/4 and 3/4 appear without the sum that gives them (1 of 4 counted quarters, or 1 - 0.75), though the "recall before reuse" rule asks for it; the voice says only "today has a weight of one quarter". (b) In c2.10 the red dashed line (today's wish) has no label and the price axis has no name.
+- Evidence: frames at 133-147 s and 206-220 s.
+- Confidence: low
+- Suggested fix: add "1 of 4 = 1/4, 3 of 4 = 3/4" above the sums; label the dashed line "today's wish" (needs a re-render).
+- Tier 2: Agreed. Step 7 shows 'chances: today 1 + later 3 = 4' before 1/4 and 3/4 appear; step 10 has an axis name, the label 'today's wish' (the line now stays) and +3% on the axis. Clip now 4:41.
+
+### R269 · 2026-12-29 · 2.2 s2 clip t22-reset, steps 7, 8, 11; note 3.11 · status: fixed (tier 2, e973266)
+- Where: voice of the clip; first bullets of note 3.11
+- Suspicion: 'A weight of one quarter', 'three quarters of six': in this story a quarter is also a period of three months.
+- Evidence: read the script as a beginner.
+- Confidence: high
+- Tier 2: found in Tier 2. The voice now says 'one fourth' and 'three fourths'; the note says 26% (1 − 0.7425).
+
+### R270 · 2026-12-29 · 2.2 s2 clip t22-reset, step 6 · status: fixed (tier 2, e973266)
+- Where: table of expected profits
+- Suspicion: 200 and 233 appeared without the sums behind them (rule: highlight inputs with totals).
+- Evidence: recomputed: 80 + 3 × 40 = 200; 74 + 3 × 53 = 233 (exact 232.7).
+- Confidence: high
+- Tier 2: found in Tier 2. The table shows both sums and the voice reads them.
+
+### R271 · 2026-12-29 · 2.2 s2 note 3.7, 3.9, 3.10 · status: fixed (tier 2, e973266)
+- Where: widget text; 'the wish in logs'; long steps
+- Suspicion: 'How long matters more than how high' is not shown by the widget (the height never changes). 'In normal times, when all prices are flexible' mixes two ideas. 3.9 and 3.10 each held two ideas in one step.
+- Evidence: read as a beginner; moved the widget.
+- Confidence: high
+- Tier 2: found in Tier 2. Reworded; 3.9 and 3.10 each split by an unnumbered step (The average in logs; Check it with Ana: work backwards), 39 steps on the page.
+
+### R272 · 2026-12-29 · 2.2 s2 lab lesson 2, seven screens · status: fixed (tier 2, e973266)
+- Where: gates c2-shares, c2-omega, c2-temp, c2-news, c2-ahead, c2-loop, c2-slide
+- Suspicion: 'Wish', ω or Σ used without saying what they are (rule: every screen stands on its own).
+- Evidence: read screen by screen.
+- Confidence: high
+- Tier 2: found in Tier 2. Each screen now defines them in a few words.
+
+### R273 · 2026-12-29 · 2.2 s3 note §4 (Walsh cites), formula sheet · status: fixed (tier 2, b3f1c35)
+- Where: site/sergio/02-new-keynesian/02-calvo-nkpc.qmd, 4.3, 4.6, 4.8, 4.9 and "Why marginal cost, and not output?"
+- Suspicion: the notation mapping to Walsh is missing, and it can mislead. Walsh's kappa (eq. 8.23, p. 328) is the slides' k-tilde. The note later says the slides write kappa for a DIFFERENT slope, the one on the output gap (slide 31: kappa = gamma × k-tilde). A reader who opens Walsh p. 328 reads "a rise in w reduces kappa" about what the page calls k-tilde.
+- Evidence: pdftotext of walsh.pdf p. 328 (kappa = (1 − w)(1 − beta w)/w); slide 31 image; no "Walsh writes kappa" sentence on the page. CLAUDE.md: state the mapping when a book's notation differs.
+- Confidence: high
+- Suggested fix: after @eq-ktilde: "Walsh calls this number kappa (his eq. 8.23). The slides keep kappa for the slope on the output gap (slide 31), so we write k-tilde."
+- Tier 2: Agreed (Walsh eq. 8.23, pp. 327-328; slide 31). A short 'warning about letters' after the formula in 4.3; the mapping also in the formula sheet and the glossary. 4.8 now also says that slide 41 writes x_t for marginal cost, while slide 31 uses x_t for the output gap.
+
+### R274 · 2026-12-29 · 2.2 s3 lab lesson 3: c3-lead, c3-reasons, c3-walk, c3-expect, c3-order, c3-check · status: fixed (tier 2, b3f1c35)
+- Where: site/sergio/02-new-keynesian/lab/02-calvo-nkpc.qmd
+- Suspicion: screens do not stand on their own. "lead" is defined on c3-avg only and then used without its meaning (new price minus price level) on c3-lead, c3-expect and c3-order. "Wish" is not explained on c3-reasons and c3-check. c3-walk and c3-order give "ω = 0.8" without saying that ω is the chance to keep the price.
+- Evidence: read screen by screen (_lab-rules.md). Same kind as R272.
+- Confidence: medium
+- Suggested fix: a few words on each screen ("lead: new price minus price level", "wish: the best price for this quarter alone", "ω: chance to keep the price").
+- Tier 2: Agreed. All six screens now define lead, wish or ω where they use them; c3-reasons also shows why wish minus price level = extra cost. Same kind of fix on c3-two and c3-proof (ω, β, k-tilde).
+
+### R275 · 2026-12-29 · 2.2 s3 note 4.6 (solved forward) · status: fixed (tier 2, b3f1c35)
+- Where: "The same curve, one quarter later: E_t π_{t+1} = β E_t π_{t+2} + k-tilde E_t φ_{t+1}"
+- Suspicion: a step is skipped. One quarter later the curve has E_{t+1} on the right; turning it into E_t uses that today's forecast of tomorrow's forecast is today's forecast (law of iterated expectations). It is not said, and a search of site/sergio found no place that teaches it.
+- Evidence: grep for "iterated", "forecast of ... forecast" in site/sergio: no hit. CLAUDE.md: never skip algebra steps.
+- Confidence: medium
+- Suggested fix: one sentence with an example: "take today's forecast of both sides; today's best guess of tomorrow's guess about quarter t+2 is today's guess about t+2."
+- Tier 2: Agreed. 4.6 now writes next quarter's curve with E_{t+1}, takes today's forecast of both sides, and explains the law of iterated expectations with an example.
+
+### R276 · 2026-12-29 · 2.2 s3 clip t22-nkpc, step 9 · status: fixed (tier 2, b3f1c35)
+- Where: sums "0 + 1 = 1", "1 + 1 = 2", "2 + 1 = 3", "3 + 1 = 4"
+- Suspicion: the "1" that each quarter adds is never written as 1/12 × 12 = 1 on this screen; it has to be computed from the formula in the corner and the "cost +12%" label.
+- Evidence: frames at 166-190 s.
+- Confidence: low
+- Suggested fix: one line "1/12 × 12 = 1 from each dear quarter" (needs a re-render).
+- Tier 2: Agreed. Step 9 now shows and says 1/12 × 12 = 1, 'added by each quarter of high costs', before the sums. Clip now 4:38.
+
+### R277 · 2026-12-29 · 2.2 s3 clip t22-nkpc, steps 3 and 10 · status: fixed (tier 2, b3f1c35)
+- Where: step 3 (from the winners' rule to the lead); step 10 (table rows "new curve", "old curve")
+- Suspicion: (a) "today's wish" turned into "today's extra cost" without a reason, a skipped step. (b) The rows did not say that they show inflation.
+- Evidence: frames at 45-63 s and 200-225 s.
+- Tier 2: (a) New line on screen and in the voice: wish − average = today's extra cost (transcripts updated). (b) Rows now read "inflation, new" and "inflation, old".
+
+### R278 · 2026-12-29 · 2.2 s3 note 4.4-4.6 and Predict, lab c3-read · status: fixed (tier 2, b3f1c35)
+- Where: 4.6 "the last term fades out"; Predict explanation; 4.4, 4.5 "a quarter"; lab c3-read category for β
+- Suspicion: (a) The last term fades because β^i shrinks, but the examples use β = 1. (b) The Predict points to 4.10 for the size of inflation; 4.7 already gives it. (c) "A quarter" as a fraction in a story that counts in quarters (as R269). (d) β was sorted under "impatience", but a higher β means more patience, as the later screens say.
+- Evidence: read as a beginner; compared with 4.7, 4.9, c3-beta and c3-lucas.
+- Tier 2: (a) both cases explained; (b) points to 4.7 and 4.10; (c) "one fourth", "one café in four"; (d) category "patience".
+
+### R279 · 2026-12-29 · 2.3 s1 note 3.4 · status: fixed (de4a85d)
+- Where: site/sergio/02-new-keynesian/03-household.qmd, "The same rule for everybody": "sessions 2 and 3 of this topic will do that"
+- Suspicion: "sessions" is build vocabulary; the learner sees only "part 1 of 4" (index) and has no idea what a session is.
+- Evidence: the only hit of "session N" in the site sources; BUILD.md uses s1-s4 for build sessions.
+- Confidence: high
+- Suggested fix: "the next parts of this topic will do that".
+- Tier 2: "the next parts of this topic".
+
+### R280 · 2026-12-29 · 2.3 s1 note 2.4 · status: fixed (de4a85d)
+- Where: note 2.4, after @eq-mu: "It is equation (1) on slide 17"
+- Suspicion: slide 17's equation (1) is C_t^(-σ) − λ_t = 0 (the first-order condition), not U'(C) = C^(-σ).
+- Evidence: slide 17 page image. "The rule by calculus" quotes it correctly, with λ.
+- Confidence: low
+- Suggested fix: "It is the first term of equation (1) on slide 17".
+- Tier 2: slide 17 checked: equation (1) is C_t^(-σ) − λ_t = 0. The note now says that equation (1) starts with C^(-σ).
+
+### R281 · 2026-12-29 · 2.3 s1 lab coverage · status: fixed (de4a85d)
+- Where: site/sergio/02-new-keynesian/lab/03-household.qmd
+- Suspicion: the lab does not cover every section of the note (lab rule "Comprehensive"): no screen for "The rule by calculus, two ways" (budget put in; Lagrangian and what λ is, which slide 17 needs next), none for negative utility (2.5), and σ = 0 appears only in a table and a hint.
+- Evidence: all 35 screens read; grep for Lagrang / chain rule in the lab finds nothing.
+- Confidence: medium
+- Suggested fix: add one or two screens on λ = marginal utility now (new content, so a small build).
+- Tier 2: three screens added: h1-negative (a score below zero), h2-calculus (budget put in, chain rule), h2-lambda (Lagrangian, λ = 0.1 for Paul). σ = 0 is a column in the table of "What the dial does". Lab now 38 screens.
+
+### R282 · 2026-12-29 · 2.3 s1 note 3.3 Predict · status: fixed (de4a85d)
+- Where: note 3.3 Predict ("12 now and 7.5 later: move one basket to later?"), below the 3.2 table
+- Suspicion: the table just above already shows that 10/10 scores higher than 12/7.5 and calls it the best plan, so there is nothing left to predict.
+- Evidence: 3.2 table sums 4.097 (12, 7.5) and 4.145 (10, 10), and the sentence under it.
+- Confidence: medium
+- Suggested fix: move the Predict above the 3.2 table, or ask it about a plan and income not in that table.
+- Tier 2: the Predict moved above the score table, to the top of 3.2, and no longer quotes numbers from below; 3.3 starts from the plan 12 / 7.5.
+
+### R283 · 2026-12-29 · 2.3 s1 lab h1-power · status: fixed (de4a85d)
+- Where: lab screens h1-sigma, then h1-power
+- Suspicion: h1-sigma prints "with the slope U'(C) = C^(-σ)", and the next screen asks for the slope with σ = 3. The answer can be read off without the power rule.
+- Evidence: both screens (390 px sheets).
+- Confidence: medium
+- Suggested fix: leave the slope off h1-sigma (show the table of values only) and let h1-power derive it.
+- Tier 2: the two screens swapped: the learner derives the slope with the power rule first, then the general C^(-σ) is stated and used.
+
+### R284 · 2026-12-29 · 2.3 s1 clip t23-household, step 10 · status: fixed (de4a85d)
+- Where: clip 193-222 s
+- Suspicion: the voice says "the interest rate rises to fifty percent", but 50% is not on screen (only 1.5); step 11 is the first to show "r = 50%". A muted viewer cannot tell what changed from the caption "A higher interest rate moves spending to later". Clip rule: spoken numbers = numbers on screen.
+- Evidence: frames at 208 and 221.8 s.
+- Confidence: medium
+- Suggested fix: a small "r: 25% → 50%, β = 0.8" card at the start of step 10.
+- Tier 2: card "β = 0.8, r: 25% → 50%" appears, boxed, when the voice names the interest rate.
+
+### R285 · 2026-12-29 · 2.3 s1 clip t23-household, steps 7-8 · status: fixed (de4a85d)
+- Where: the plan table, row "14 / 5"
+- Suspicion: its cost and gain cells stay empty through steps 7-8 (the note gives 0.071 and 0.200), so the puzzle's "spend what you earn" answer is crossed out in step 12 without having been shown to fail with numbers.
+- Evidence: frames at 132-170 s; note 3.3 table.
+- Confidence: low
+- Suggested fix: fill the two cells when step 8 sums up.
+- Tier 2: step 7 now works out row 14 in voice and on screen (cost 1/14 = 0.071, gain 1/5 = 0.200), so "spend 14" fails with numbers.
+
+### R286 · 2026-12-29 · 2.3 s1 lecture page · status: fixed (de4a85d)
+- Where: lecture/03-household.qmd: "Note sections: 2.2 Utility to 3.9 ..."
+- Suspicion: the clip does not explain the substitution and income effects (the main content of 3.9), nor σ = 1 as a limit (2.5); only 3.9's last part ("given tomorrow") is in step 11.
+- Evidence: manim/Household.txt and t23.py SAY, all 12 steps.
+- Confidence: low
+- Suggested fix: add these two to the "Only in the note" sentence, or end the range at 3.6 and name "what the model uses".
+- Tier 2: range now 2.2 to 3.6 plus "What the New Keynesian model uses"; σ = 1 and the two effects are listed as not in the clip. The proof is in the lab too since R281, so it moved to "Only in the note and the lab" (Tier 1's fix ec80b58 was right when made).
+
+### R287 · 2026-12-29 · 2.3 s1 note 3.9 · status: fixed (de4a85d)
+- Where: note 3.9, the two effects
+- Suspicion: the borrower's case (both effects cut spending today) is not stated in the section; it first appears in the practice solution (e). The lab (h2-effects) teaches it, so the note, the source of truth, has less than the lab.
+- Evidence: note 3.9 text against lab h2-effects and practice (e); Mankiw ch. 16 leaves the borrower to a problem (p. 476).
+- Confidence: low
+- Suggested fix: one sentence after "For a saver the two pull C1 in different directions".
+- Tier 2: one sentence on the borrower after the saver.
+
+### R288 · 2026-12-29 · 2.3 s1 note 3.6 and lab h2-react · status: fixed (de4a85d)
+- Where: note 3.6 "one percentage point more interest makes consumption grow by about 1/σ points more", its numq (σ = 0.5 → 2 points); lab h2-react "Growth reacts to the interest rate with 1/σ"
+- Suspicion: this needs r small (ln(1 + r) ≈ r). The page's rates are 25-100% over ten years. The exact change of ln(C2/C1) per point is 1/(σ(1 + r)): 0.8/σ at r = 25%, 0.67/σ at 50%.
+- Evidence: derivative of @eq-growth-log before the approximation; ln 1.5 = 0.405 against r = 0.5.
+- Confidence: medium
+- Suggested fix: say "when r is small, as over one quarter" next to the sentence and in the question.
+- Tier 2: note 3.6 says that this needs a small r and points to the exact equation for Rita; the question says that rates are small; the lab says "works through 1/σ".
+
+### R289 · 2026-12-29 · 2.3 s1 clip t23-household, steps 11-12 (and 4) · status: fixed (de4a85d)
+- Where: step 11 "divided by one point two"; step 12 "ten now, and ten later"; step 4, the 1% box
+- Suspicion: 1.2 comes from step 10 and is no longer on screen (rule "recall before reuse"). Step 12 returns to 10 and 10 without saying that the rate is 25% again. The box in step 4 almost touches the edge of the frame.
+- Evidence: frames at 85, 226-262 s.
+- Tier 2: step 11 shows β(1 + r) = 0.8 × 1.5 = 1.2 and the voice says "from before"; step 12 opens with "back at twenty-five percent interest" and shows r = 25%; box moved left. Clip now 4:33 (was 4:24), 93 cues, none late.
+
+### R290 · 2026-12-29 · 2.3 s1 note 3.1, 3.6, 3.9 · status: fixed (de4a85d)
+- Where: three long steps with two ideas each; also the small note under the table of "The three slopes"
+- Suspicion: too much for one step. "The fractions below the line" are not fractions.
+- Evidence: read as a beginner.
+- Tier 2: split by unnumbered steps: The whole life in one line; The same rule in growth rates; What the New Keynesian model uses (28 steps). "The numbers below the line cancel again".
+
+### R291 · 2026-12-29 · 2.3 s1 lab h2-gain, h2-decide, h2-find, h2-equal, h2-react, h2-today, h2-watch · status: fixed (de4a85d)
+- Where: seven lab screens of lesson 2
+- Suspicion: β, r or σ used without their meaning, 1.2 without 0.8 × 1.5, and the Watch question without its rule (each screen must stand on its own).
+- Evidence: _lab-rules.md; each screen read alone.
+- Tier 2: meanings, the product and the rule added on each screen.
+
+### R292 · 2026-12-29 · 2.3 s2 note 4.4 · status: fixed (368113c)
+- Where: site/sergio/02-new-keynesian/03-household.qmd, "His best plan we can find with section 3"
+- Suspicion: the Euler equation of section 3 was derived for two periods. The note applies it to an endless plan without saying why it holds between any two neighbouring periods. "Savings back where they were" is then argued in words only.
+- Evidence: read as a beginner; sections 3.3-3.5 speak of "now" and "later" only.
+- Confidence: medium
+- Suggested fix: one sentence: the move-one-basket test works for any two neighbouring periods, with all other periods held still.
+- Tier 2: why it holds is now said: the one-basket test works for any two periods that follow each other, all others held still. Spending 11 (48.75, 47.19, …) and 9 (51.25, 52.81, …) show why the savings must come back to where they were.
+
+### R293 · 2026-12-29 · 2.3 s2 clip t23-doors, steps 4, 10, 11 · status: fixed (368113c)
+- Where: manim/t23.py class Doors
+- Suspicion: step 4 writes β(1 + r) without β being named (the voice says "later utility counts 0.8"). Step 10 uses χ = 3.2 and N = 0.5 for the first time: the clip never said what χ is, or that Rita works half of her time (only wages €80 and "all her time 160"). Steps 10-11 reuse C = 10, price €10 and r = 25% without bringing them back ("recall before reuse"; r = 25% was only given for Hugo).
+- Evidence: frames at 108, 262, 292 s; Doors.txt lines 2, 4, 10, 11.
+- Confidence: medium
+- Suggested fix: a small "from before" card in steps 10-11 (C = 10, P = €10, N = 0.5, i = 25%), and name β and χ.
+- Tier 2: step 4 names β and r; step 10 opens with a card (C = 10, €10), says what χ and N are and works out 3.2 × 0.5 = 1.6; step 11 opens with a card (€10, 0.1, 25%, β = 0.8). Clip now 5:49.
+
+### R294 · 2026-12-29 · 2.3 s2 note 4.2 term table at 390 px · status: fixed (368113c)
+- Where: "Term by term" table under @eq-budget-real
+- Suspicion: the formulas break inside the narrow column: "(1 + / i_{t-1}) B_{t-1}/P_t" and "16 × 0.5 = 8" on three lines.
+- Evidence: screenshot checks/out-203-note-budget-real-390-light.png. Nothing is cut; the overflow checks pass.
+- Confidence: medium (cosmetic)
+- Suggested fix: shorter middle column, or keep each formula on one line.
+- Tier 2: new column widths, the formula kept on one line, the two sums moved to the small note under the table.
+
+### R295 · 2026-12-29 · 2.3 s2 lab h3-account · status: fixed (368113c)
+- Where: lab/03-household.qmd, "In or out?"
+- Suspicion: the screen says there are four kinds of income, but the list to sort has only three; old cash appears only in the success message.
+- Evidence: the sortItems list (wages, bonds, profits come in).
+- Confidence: low
+- Suggested fix: add the item "cash he kept from last period".
+- Tier 2: item "cash he kept from last period" added; the success message says that cash and bonds stand on both sides.
+
+### R296 · 2026-12-29 · 2.3 s2 note 4.1 · status: fixed (368113c)
+- Where: small note under the first table: "A period is ten years, as before, and all amounts are per month"
+- Suspicion: confusing for a beginner: flows "per month", but cash and bonds are stocks, and the 25% interest is for ten years.
+- Evidence: read as a beginner.
+- Confidence: low
+- Suggested fix: say "all amounts are in euros of a typical month; the 25% is the interest over one period of ten years", or drop the timing remark.
+- Tier 2: the note now says that every amount is divided by the 120 months of the period, cash and bonds too, and that the 25% is for the whole period (2.3% a year).
+
+### R297 · 2026-12-29 · 2.3 s2 clip t23-doors step 8 · status: fixed (368113c)
+- Where: clip t23-doors step 8
+- Suspicion: 9.005 fell from the sky.
+- Evidence: own pass, frames.
+- Tier 2: one fifth of 47.5 = 9.5, then 0.8 × 5 × ln 9.5 = 9.005; the gain today (+0.182) and the loss tomorrow (−0.205) are shown.
+
+### R298 · 2026-12-29 · 2.3 s2 clip t23-doors steps 6, 11, 12 · status: fixed (368113c)
+- Where: clip t23-doors steps 6, 11, 12
+- Suspicion: the box in step 6 cut its labels; V₁ and the 0.002 of cash came without a name or a sum; step 12 shows σ and η, never given for Rita.
+- Evidence: own pass, frames.
+- Tier 2: box takes in the labels; V₁ = 0.0125 and 0.04/20 = 0.002 with a legend; "Rita has σ = 1 and η = 1".
+
+### R299 · 2026-12-29 · 2.3 s2 note 4.4 and 4.9 · status: fixed (368113c)
+- Where: note 4.4 and 4.9
+- Suspicion: two long steps with two ideas each.
+- Evidence: read as a beginner.
+- Tier 2: split by unnumbered steps: What is this plan worth to him?; Bonds and money with Rita's numbers (48 reveal steps). Glossary and 4.11 link to them.
+
+### R300 · 2026-12-29 · 2.3 s2 note fig-doors · status: fixed (368113c)
+- Where: note fig-doors
+- Suspicion: the dashed line ran through a value label.
+- Evidence: screenshot.
+- Tier 2: labels now stand at the foot of the bars, in white.
+
+### R301 · 2026-12-29 · 2.3 s2 note 4.8, 4.10, fig-bellman · status: fixed (368113c)
+- Where: note 4.8, 4.10, fig-bellman
+- Suspicion: the numbers (1)–(4) were not said to be the slide's; the columns of the 4.10 table were too narrow; the curve was not named.
+- Evidence: read as a beginner, 390 px.
+- Tier 2: one sentence each, new column widths.
+
+### R302 · 2026-12-29 · 2.3 s2 lab h3-focc, h3-focn, h3-match, h3-cash · status: fixed (368113c)
+- Where: lab h3-focc, h3-focn, h3-match, h3-cash
+- Suspicion: σ, χ, η and 0.05/M used without their meaning.
+- Evidence: _lab-rules.md; each screen read alone.
+- Tier 2: meanings added; h3-cash recalls 0.005 + 0.020 = 0.025.
+
+### R303 · 2026-12-29 · 2.3 s2 lab h3-where · status: fixed (368113c)
+- Where: lab h3-where
+- Suspicion: the cite was glued to the task.
+- Evidence: screenshot.
+- Tier 2: blank line before the cite.

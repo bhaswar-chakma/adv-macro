@@ -123,6 +123,8 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - A check with a fixed CDP port hangs when an old headless Chrome still holds it: use a random port (`9300 + random`). (tl 12-08)
 - A `checks/lib/serve.mjs` left running from an earlier session may serve another folder on 4400 (all pages 404): start a fresh
   one on another port (4410) and pass it to the check. (tl 12-01)
+  It can also serve an *old build* of the same page (2026-12-29: 26 screens instead of 51 on 4433): first `curl` a piece of new text from the port.
+- Clear old logs before a rerun: leftovers from a stopped run look like results. (2026-12-29)
 
 - Headless Chrome hangs on `file://` pages; test via an HTTP URL with a
   kill timer. (11-09)
@@ -330,3 +332,27 @@ tidylearning repo (dates in brackets are from there); add new ones here.
   `.widget form button`. Look at every new kind of control in light **and** dark.
 - Clip: do not slice one `Text` at a comma to box its halves; the box pads over the neighbour glyph. Use two `Text`s with a gap (`arrange(RIGHT, buff=.7)`).
 - A numbered display at 390 px holds about `P_t = (1−ω)(p* + ωp*₋₁`; break longer ones with `aligned`, second line starting under the right-hand side, not under the bracket.
+
+## Added 2026-12-29 (2.2 s3)
+- The note and the lab each have their **own** `import {…} from "../../js/helpers.js"`. A new helper added to the lab's import only leaves the note's widget dead:
+  about 3 OJS errors per page, and every note, lecture and video check fails at once. When many checks fail together, look at the console errors first.
+
+## Added 2026-12-29 (2.3 s1)
+- A long formula with a sum at 390 px: start **every** line of `aligned` with `&` at the left edge and indent the next lines with `\quad`. Aligning them behind
+  `\sum … \Bigg[` pushes them past the edge. About 26 characters fit next to an equation number.
+- `checks/lib/par.mjs` crashes (ENOENT) if its log folder does not exist: `mkdir -p` it first.
+- Loading several new pages at once in the preview can answer "Quarto Render Error" once: ask again after a few seconds before restarting anything.
+
+## Added 2026-12-29 (2.3 s1 review)
+- Saving several sources at once left the running preview on "Quarto Render Error" for every page. `touch` brought one page back for a moment, the others stayed broken: only a restart cures it. Test several pages, one after the other, before calling it cured.
+
+## Added 2026-12-29 (2.3 s2)
+- Plot `inset: 12` on `barY` also cuts 12 px off the top and the bottom: the bar floats above zero and misses its value. Use `insetLeft` / `insetRight`. Checkers that count bars pass;
+  the note checker now compares drawn heights with the values.
+- `$P = €10$` sets a gap between € and 10: close the math before the euro sign (`$P =$ €10`).
+- `W.textContent` of a widget contains the OJS source too: test for a word with `innerText`.
+- Widget checkers: after moving a slider wait until the widget's text or drawing changes, not a fixed 25 ms. Under load the reading was still the previous setting's (looks like a wrong formula).
+- `clipped.mjs` counts lab screens: on a note it prints "done 0", which is no check. `links.mjs` takes `<port> <page> …`; anything else gives "0 links checked".
+
+## Added 2026-12-29 (2.3 s2 review)
+- Re-rendering a narrated clip has three steps: manim, `narrate.py`, `remux.py`. Without the middle one the clip is silent, and frames, length and cue audit all look right; only the video check (`"audio":0`) shows it.

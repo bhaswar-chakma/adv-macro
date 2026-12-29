@@ -1,0 +1,1386 @@
+---
+title: "Lab 2.3: The household"
+subtitle: "A hands-on version of note 2.3, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 2.3](../lecture/03-household.qmd) (the narrated clips), then this lab, then the full written note, [2.3 The household](../03-household.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {crra, twoPeriodPlan, lastingWealth} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="What a household wants" gate="h1-predict"}
+### Predict first
+
+Two people find a bag with one basket of goods in it. Mia has 2 baskets a month to live on. Leo has 20.
+
+[For whom is the extra basket worth more?]{.task}
+
+```{ojs}
+choice("h1-predict", [
+  {label: "For Leo: he knows how to enjoy goods", msg: "Perhaps. But economists start from another idea, and this lesson puts numbers on it."},
+  {label: "For Mia: she has so little", ok: true, msg: "That is the starting point of this whole topic. Now we put numbers on it."},
+  {label: "The same: a basket is a basket", msg: "The basket is the same. What it adds to a life is not. This lesson puts numbers on it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-agents"}
+### Who does what?
+
+The New Keynesian model has three kinds of players: **households**, **firms** and the **central bank**. We have studied the firms. Now it is the households' turn: they decide how much is bought.
+
+[Sort the actions.]{.task}
+
+```{ojs}
+sortItems("h1-agents", {
+  cats: ["households", "firms", "central bank"],
+  items: [
+    {text: "buy goods and hold money and a bond", cat: "households", why: "A bond is a loan that pays interest: a way to save.", hint: "Who consumes?"},
+    {text: "supply labour", cat: "households", why: "To supply labour is to work.", hint: "To supply labour means to work. Who works?"},
+    {text: "hire labour and produce", cat: "firms", why: "They pay the wage.", hint: "Who has the workshop?"},
+    {text: "sets the interest rate with a rule", cat: "central bank", why: "The Taylor rule of topic 1.4.", hint: "Who makes monetary policy?"}
+  ],
+  ok: "That is the cast list of slide 11."})
+```
+<small>[@lagoa2024nk, slide 11]</small>
+::::
+
+:::: {.screen lesson="1" gate="h1-gain"}
+### Utility: a score for spending
+
+**Consumption** C is what a household buys and uses: here, baskets of goods a month. **Utility** U(C) is a score for how good that is. A better plan gets a higher score. We take the logarithm, U = ln C:
+
+```{ojs}
+dataTable(["baskets C", "utility ln C", "gain"], [[1, "0", ""], [2, "0.69", "0.69"], [3, "1.10", "0.41"], [4, "1.39", "?"]])
+```
+
+The gain is what the last basket added: 1.10 − 0.69 = 0.41.
+
+[How much did the fourth basket add? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("h1-gain", 0.29, 0.006, {
+  hints: [[(x) => Math.abs(x - 1.39) < 0.006, "That is the score for all four baskets. How much more is it than the score for three?"],
+          [(x) => Math.abs(x - 0.7) < 0.006, "That is the gain from two baskets to four. Compare four with three."]],
+  hint: "Score with four baskets minus score with three.",
+  explain: "1.39 − 1.10 = <b>0.29</b>.",
+  ok: "0.69, 0.41, 0.29: each extra basket adds less. This is called diminishing marginal utility."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-level"}
+### Up, but slower and slower
+
+The table again: baskets 1, 2, 3, 4 give the utility 0, 0.69, 1.10, 1.39. The gains are 0.69, 0.41, 0.29.
+
+[Which sentence is right?]{.task}
+
+```{ojs}
+choice("h1-level", [
+  {label: "More baskets make people less happy", msg: "Look at the scores: 0, 0.69, 1.10, 1.39. They go up every time."},
+  {label: "More baskets make people happier, but each one adds less", ok: true, msg: "The score rises. The gain stays positive and shrinks."},
+  {label: "Every basket adds the same", msg: "The gains are 0.69, 0.41, 0.29. They are not the same."}
+], {explain: "The <b>score</b> rises, the <b>gain</b> shrinks. Do not mix them up."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-mu"}
+### Marginal utility
+
+**Marginal utility** U′(C) is what one more *small* bit of consumption is worth, per basket. It is the slope of the utility function. For U = ln C the slope is
+
+**U′(C) = 1/C**
+
+With 4 baskets, one more is worth 1/4 = 0.25.
+
+[What is one more basket worth to somebody who has 10?]{.task}
+
+```{ojs}
+numberBox("h1-mu", 0.1, 0.001, {
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "That is C itself. Marginal utility is one divided by C."],
+          [(x) => Math.abs(x - 2.3) < 0.01, "That is ln 10, the score. The slope is 1/10."]],
+  hint: "One divided by the number of baskets.",
+  explain: "1/10 = <b>0.1</b>.",
+  ok: "Mia with 2 baskets: 0.5. Leo with 20: 0.05. For Mia, the basket is worth ten times as much."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-order"}
+### Who needs it most?
+
+Marginal utility is 1/C: the value of one more basket for someone who has C baskets.
+
+[Click the people in order. Start with the one for whom one more basket is worth the **most**.]{.task}
+
+```{ojs}
+clickOrder("h1-order", {
+  items: [
+    {label: "has 8 baskets", why: "1/8 = 0.125.", hint: "1/8 = 0.125. Somebody has fewer baskets."},
+    {label: "has 1 basket", why: "1/1 = 1."},
+    {label: "has 25 baskets", hint: "1/25 = 0.04: the smallest of all."},
+    {label: "has 3 baskets", why: "1/3 = 0.33.", hint: "1/3 = 0.33. Somebody has fewer baskets."}
+  ],
+  order: ["has 1 basket", "has 3 baskets", "has 8 baskets", "has 25 baskets"],
+  explain: "<b>1, 3, 8, 25 baskets</b>: 1/C is largest where C is smallest.",
+  ok: "1, 0.33, 0.125, 0.04. The less you have, the more one more is worth."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-power"}
+### A utility function with a dial: σ
+
+People differ, so slide 11 uses a utility function with a dial **σ** ("sigma"):
+
+**U(C) = C^1−σ^ / (1 − σ)**
+
+It looks odd. Its slope, marginal utility, is simple. You need one tool, the **power rule**: the slope of Cⁿ is n × Cⁿ⁻¹. (Bring the power to the front, then lower it by one.)
+
+Take σ = 3. Then 1 − σ = −2, and U(C) = C⁻² / (−2).
+
+[What is the slope of this U?]{.task}
+
+```{ojs}
+choice("h1-power", [
+  {label: "C⁻³", ok: true, msg: "The −2 comes to the front and cancels the −2 below the line. The power goes from −2 to −3. So the slope is C to the power minus σ."},
+  {label: "C⁻¹", msg: "Lower the power by one: from −2 to −3, not up to −1."},
+  {label: "−2 × C⁻³", msg: "Almost. The −2 comes to the front, but there is also a −2 below the line."}
+], {explain: "(−2) × C⁻³ / (−2) = <b>C⁻³</b>. The 1 − σ is there so that it cancels."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-sigma"}
+### What the dial does
+
+For any σ the slope of slide 11's utility function is
+
+**U′(C) = C^−σ^**, which is the same as 1/C^σ^.
+
+This is marginal utility: what one more basket is worth to someone who has C. With σ = 0 every basket is worth the same.
+
+```{ojs}
+dataTable(["C", "σ = 0", "σ = 1", "σ = 2"], [[1, 1, 1, 1], [2, 1, 0.5, 0.25], [5, 1, 0.2, "?"]])
+```
+
+[Fill in marginal utility for C = 5 and σ = 2.]{.task}
+
+```{ojs}
+numberBox("h1-sigma", 0.04, 0.0005, {
+  hints: [[(x) => Math.abs(x - 25) < 0.01, "That is 5². Marginal utility is one divided by it."],
+          [(x) => Math.abs(x - 0.1) < 0.001, "That is 1/(5 × 2). The σ is a power: 5 × 5."],
+          [(x) => Math.abs(x - 0.4) < 0.001, "That is 2/5. The σ is a power: 1/(5 × 5)."]],
+  hint: "1/(5 × 5).",
+  explain: "1/25 = <b>0.04</b>.",
+  ok: "Five times smaller than with σ = 1. The larger σ, the faster extra baskets lose their value."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-dial"}
+### Turn the dial
+
+The curve shows marginal utility C^−σ^: what one more basket is worth to someone who has C baskets. The dot sits at C = 2.
+
+```{ojs}
+sliderGate("h1-dial", {label: "σ", min: 0, max: 4, step: 0.5, value: 1, digits: 1,
+  readout: (s) => `at 2 baskets, one more is worth <b>${crra.mu(2, s).toFixed(3)}</b> (at 1 basket: 1)`,
+  plot: (s) => Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "baskets C", domain: [1, 6], ticks: [1, 2, 3, 4, 5, 6]}, y: {label: "marginal utility", domain: [0, 1.05]},
+    marks: [Plot.line(d3.range(1, 6.01, 0.1), {x: d => d, y: d => crra.mu(d, s), stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([0], {x: 2, y: crra.mu(2, s), r: 6, fill: "#e8590c"})]}),
+  test: (s) => Math.abs(s - 3) < 0.01,
+  hint: (s) => (s > 3 ? "It falls too fast now. A smaller σ, please." : "One more basket is still worth more than that. Make it fall faster."),
+  ok: "σ = 3: twice the baskets, and marginal utility is 1/2³ = 0.125. With σ = 0 the line was flat: every basket is worth the same."})
+```
+
+[Find the σ for which one more basket is worth **0.125** at C = 2.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="h1-one"}
+### And σ = 1?
+
+U(C) = C^1−σ^ / (1 − σ) has a hole at σ = 1: you would divide by zero. But the *slope* C^−σ^ has no hole. At σ = 1 it is 1/C.
+
+[Which function has the slope 1/C, and so fills the hole?]{.task}
+
+```{ojs}
+choice("h1-one", [
+  {label: "U = C", msg: "Its slope is 1 everywhere. That is the case σ = 0."},
+  {label: "U = ln C", ok: true, msg: "The slope of the logarithm is 1/C. So for σ = 1 read the formula as ln C. Slide 37 uses σ = 1."},
+  {label: "U = 1/C", msg: "That is the slope itself. We look for the function that has this slope."}
+], {explain: "<b>ln C</b>: its slope is 1/C."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-negative"}
+### A score below zero?
+
+Take σ = 2. Slide 11's utility, C^1−σ^ / (1 − σ), becomes C⁻¹ / (−1) = **−1/C**:
+
+```{ojs}
+dataTable(["baskets C", "utility −1/C"], [[1, "−1"], [2, "−0.5"], [4, "−0.25"]])
+```
+
+Utility is only a score for comparing plans. The best plan has the highest score.
+
+[Which amount does this household like best?]{.task}
+
+```{ojs}
+choice("h1-negative", [
+  {label: "1 basket", msg: "Its score is −1. Think of a thermometer: −1 is below −0.25."},
+  {label: "4 baskets", ok: true, msg: "−0.25 is the highest of the three scores. More is still better, and the minus sign means nothing by itself."},
+  {label: "None of them: every score is negative", msg: "A score has no meaning alone. Compare: which of the three is the highest?"}
+], {explain: "<b>4 baskets:</b> −0.25 is more than −0.5, and −0.5 is more than −1."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-percent"}
+### σ in one sentence
+
+When consumption rises by 1%, marginal utility falls by about **σ%**. For rich and poor alike: C does not appear in this sentence.
+
+Slide 11 writes it as σ = −C U″(C) / U′(C), where U″ is the slope of the marginal utility.
+
+[σ = 2, and consumption rises by 3%. By about how many percent does marginal utility fall?]{.task}
+
+```{ojs}
+numberBox("h1-percent", 6, 0.3, {
+  hints: [[(x) => Math.abs(x - 2) < 0.05, "That is for 1% more consumption. Here it is 3%."],
+          [(x) => Math.abs(x - 1.5) < 0.05, "Multiply by σ, do not divide."],
+          [(x) => Math.abs(x - 9) < 0.05, "3² is not needed: σ% for each percent."]],
+  hint: "σ percent for each 1% of consumption.",
+  explain: "2 × 3 = <b>6</b>%. (Exactly: 1/1.03² = 0.943, a fall of 5.7%.)",
+  ok: "About 6%. It is an elasticity, like θ for the demand of a café."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-coin"}
+### A coin toss
+
+Heads: 4 baskets. Tails: 16 baskets. On average that is 10. With U = ln C (σ = 1):
+
+- the coin: ½ × ln 4 + ½ × ln 16 = ½ × (1.39 + 2.77) = **2.08**;
+- 10 baskets for sure: ln 10 = **2.30**.
+
+[What does a household with this utility do?]{.task}
+
+```{ojs}
+choice("h1-coin", [
+  {label: "It takes the coin: 16 baskets would be great", msg: "Compare the scores: 2.08 for the coin, 2.30 for the sure thing."},
+  {label: "It takes the 10 sure baskets", ok: true, msg: "Falling to 4 hurts more than rising to 16 helps. The household is risk-averse."},
+  {label: "It does not care: the average is the same", msg: "The average number of baskets is the same. The average utility is not: 2.08 against 2.30."}
+], {explain: "The <b>10 sure baskets</b>: 2.30 is more than 2.08."})
+```
+::::
+
+:::: {.screen lesson="1" gate="h1-averse"}
+### σ measures the fear of risk
+
+The coin gives 4 or 16 baskets. How many *sure* baskets are just as good? That depends on σ, which says how fast marginal utility falls:
+
+```{ojs}
+dataTable(["σ", "as good as the coin"], [["0", "10 sure baskets"], ["0.5", "9"], ["1", "8"], ["2", "6.4"]])
+```
+
+[A household says: "I would swap the coin for 5 sure baskets." What do you know about its σ?]{.task}
+
+```{ojs}
+choice("h1-averse", [
+  {label: "It is above 2", ok: true, msg: "The sure amount falls as σ rises, and 5 is below 6.4. This household is very afraid of the 4."},
+  {label: "It is between 1 and 2", msg: "Then the answer would lie between 8 and 6.4."},
+  {label: "It is 0", msg: "With σ = 0 it would ask for the full average, 10."}
+], {explain: "<b>Above 2.</b> A larger σ means a smaller sure amount. Hence its name: coefficient of relative risk aversion."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: what a household wants
+
+```{ojs}
+recap(["Utility is a score. Only its order and its slope matter.",
+  "Marginal utility U′(C): what one more basket is worth. The more you have, the less it is.",
+  "Slide 11: U = C to the power (1 − σ), over (1 − σ). Its slope is simply C to the power −σ.",
+  "σ = 1 is the logarithm, with the slope 1/C. For a larger σ utility is negative, which does not matter.",
+  "1% more consumption: marginal utility falls by about σ%.",
+  "A large σ also means: the household dislikes risk.",
+  "Next: the same σ decides how a household spreads its spending over time."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Today or later?" gate="h2-predict"}
+### Predict first
+
+Paul is a football player. For ten years he earns 16 baskets a month. In the ten years after that he expects 3. The bank pays interest on savings.
+
+[What is best for him, do you think?]{.task}
+
+```{ojs}
+choice("h2-predict", [
+  {label: "Spend 16 now, 3 later", msg: "From 16 down to 3: that will hurt. This lesson measures how much."},
+  {label: "Save a part of the 16 for later", ok: true, msg: "But how much? This lesson finds a rule."},
+  {label: "Spend almost nothing now: savings earn interest", msg: "Interest is a reason to wait. But a life on two baskets for ten years? The rule weighs both."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-later"}
+### What Paul can afford
+
+Two periods: **now** and **later**. The **real interest rate** r says how many extra baskets come back later for each basket saved. Here r = 50% (over ten years), so 1 basket saved gives 1.5 baskets later.
+
+Paul earns 16 now and 3 later. He spends C₁ now and C₂ later:
+
+**C₂ = 3 + 1.5 × (16 − C₁)**
+
+```{ojs}
+dataTable(["now C₁", "saved", "later C₂"], [[16, 0, 3], [12, 4, 9], [10, 6, "?"]])
+```
+
+[How much can he spend later if he spends 10 now?]{.task}
+
+```{ojs}
+numberBox("h2-later", 12, 0.02, {
+  hints: [[(x) => Math.abs(x - 9) < 0.02, "That is the savings with interest. He also has his income later."],
+          [(x) => Math.abs(x - 13.5) < 0.02, "Only the 6 he saves earn interest, not his income of 3: 3 + 1.5 × 6."]],
+  hint: "3 + 1.5 × 6.",
+  explain: "3 + 1.5 × 6 = 3 + 9 = <b>12</b>.",
+  ok: "Each basket he does not spend now is 1.5 baskets later. The interest rate is the price of spending now."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-pv"}
+### A whole life in one number
+
+A basket *later* is worth less than a basket *now*, because a basket now can grow at the bank. With r = 50%, 1.5 baskets later are worth 1 basket now. So divide later amounts by 1 + r = 1.5. This is the **present value**.
+
+Paul earns 16 now and 3 later. His colleague Nico earns 12 now and 9 later.
+
+[Nico's lifetime income in present value is 12 + 9/1.5 = 18. How large is Paul's?]{.task}
+
+```{ojs}
+numberBox("h2-pv", 18, 0.02, {
+  hints: [[(x) => Math.abs(x - 19) < 0.02, "You added 16 and 3. The 3 comes later: divide it by 1.5 first."],
+          [(x) => Math.abs(x - 20.5) < 0.02, "You multiplied the 3 by 1.5. Later baskets are worth less now: divide."]],
+  hint: "16 + 3/1.5.",
+  explain: "16 + 3/1.5 = 16 + 2 = <b>18</b>.",
+  ok: "The same as Nico! Both can afford exactly the same plans. When the income comes does not matter, if you can save and borrow."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-sum"}
+### Adding up two periods
+
+Paul adds the utility of both periods. He is a bit impatient, so later utility gets a smaller weight, the **discount factor** β ("beta"). Here β = 0.8. His utility function is ln C (σ = 1), and C₁, C₂ are consumption now and later.
+
+**Score = ln C₁ + 0.8 × ln C₂**
+
+```{ojs}
+dataTable(["C₁", "C₂", "ln C₁", "0.8 × ln C₂", "score"], [[16, 3, "2.77", "0.88", "3.65"], [13, 7.5, "2.56", "1.61", "4.18"], [10, 12, "2.30", "1.99", "4.29"], [7, 16.5, "1.95", "2.24", "?"]])
+```
+
+[What is the score of the last plan?]{.task}
+
+```{ojs}
+numberBox("h2-sum", 4.19, 0.006, {
+  hints: [[(x) => Math.abs(x - 4.75) < 0.01, "You counted ln 16.5 in full. The table already has 0.8 × ln 16.5 = 2.24."]],
+  hint: "Add the two numbers before it.",
+  explain: "1.95 + 2.24 = <b>4.19</b>.",
+  ok: "Lower than 4.29. So the best plan is near 10 now. We need a rule to find it exactly."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-cost"}
+### Move one basket: the cost
+
+Try a small change. Paul takes one basket away from **now** and saves it. What does he lose? One basket's worth of marginal utility now. With U = ln C that is 1/C₁, where C₁ is his consumption now.
+
+[He spends 13 now. How large is the cost of giving up a basket? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("h2-cost", 0.077, 0.0006, {
+  hints: [[(x) => Math.abs(x - 2.56) < 0.01, "That is ln 13, his score. The cost is the slope: 1/13."]],
+  hint: "One divided by 13.",
+  explain: "1/13 = <b>0.077</b>.",
+  ok: "Next: what does the saved basket bring later?"})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-gain"}
+### Move one basket: the gain
+
+The saved basket becomes 1 + r = 1.5 baskets later. Each is worth 1/C₂ later (C₂: consumption later). And later utility counts β = 0.8.
+
+(r is the real interest rate, 50%, and β the weight of later utility.)
+
+**Gain = β × (1 + r) × 1/C₂ = 0.8 × 1.5 / C₂ = 1.2 / C₂**
+
+Paul's plan is 13 now and 7.5 later. The cost of moving a basket is 1/13 = 0.077.
+
+[How large is the gain?]{.task}
+
+```{ojs}
+numberBox("h2-gain", 0.16, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.133) < 0.001, "That is the value of one basket later. He gets 1.5 of them, and they count 0.8."],
+          [(x) => Math.abs(x - 0.2) < 0.001, "You left out the impatience: later utility counts only 0.8."],
+          [(x) => Math.abs(x - 0.107) < 0.001, "You left out the interest: 1.5 baskets come back."]],
+  hint: "1.2 divided by 7.5.",
+  explain: "0.8 × 1.5 / 7.5 = <b>0.16</b>.",
+  ok: "The gain, 0.16, is about twice the cost, 0.077. He should save more."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-decide"}
+### Too much?
+
+Now Paul saves a lot: 7 baskets now, 16.5 later. Moving one more basket to later
+
+- costs 1/C₁ = 1/7 = 0.143,
+- brings 1.2/C₂ = 1.2/16.5 = 0.073. (1.2 = 0.8 × 1.5: 1.5 baskets come back, and later utility counts 0.8.)
+
+[What should he do?]{.task}
+
+```{ojs}
+choice("h2-decide", [
+  {label: "Save even more", msg: "The cost, 0.143, is larger than the gain, 0.073. He would lose."},
+  {label: "Save less", ok: true, msg: "A basket is worth more to him now than later. Bring some back."},
+  {label: "Stay there", msg: "He stays only when cost and gain are equal. 0.143 and 0.073 are not."}
+], {explain: "<b>Save less.</b> When the cost is larger than the gain, move baskets back to now."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-find"}
+### Find the best plan
+
+Paul: income 16 now and 3 later, r = 50%, β = 0.8, U = ln C. Cost of moving a basket to later: 1/C₁. Gain: 0.8 × 1.5/C₂ = 1.2/C₂.
+
+```{ojs}
+sliderGate("h2-find", {label: "spend now, C₁", min: 6, max: 16, step: 0.5, value: 15, digits: 1,
+  readout: (c) => `later C₂ = <b>${(3 + 1.5 * (16 - c)).toFixed(2)}</b>, cost <b>${(1 / c).toFixed(3)}</b>, gain <b>${(1.2 / (3 + 1.5 * (16 - c))).toFixed(3)}</b>`,
+  plot: (c) => { const f = x => Math.log(x) + 0.8 * Math.log(3 + 1.5 * (16 - x));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "spend now", domain: [6, 16], ticks: [6, 8, 10, 12, 14, 16]}, y: {label: "score", domain: [3.6, 4.35]},
+      marks: [Plot.line(d3.range(6, 16.01, 0.1), {x: d => d, y: f, stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([0], {x: c, y: f(c), r: 7, fill: "#e8590c"})]}); },
+  test: (c) => Math.abs(c - 10) < 0.01,
+  hint: (c) => (c > 10 ? "The gain is larger than the cost: spend less now." : "The cost is larger than the gain: spend more now."),
+  ok: "10 now and 12 later. Cost = gain = 0.100, and the dot is on the top of the hill."})
+```
+
+[Move the slider until cost and gain are the **same**.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="h2-euler"}
+### The rule in letters
+
+In general one more basket is worth C to the power −σ. The best plan has cost = gain:
+
+$$
+C_1^{-\sigma} = \beta\,(1+r)\,C_2^{-\sigma}
+$$
+
+$C_1$, $C_2$: consumption now and later. $r$: real interest rate. $\beta$: weight of later utility. This is the **Euler equation**.
+
+[Match each piece with its meaning.]{.task}
+
+```{ojs}
+sortItems("h2-euler", {
+  cats: ["cost of moving a basket", "part of the gain"],
+  items: [
+    {text: "C₁ to the power −σ", cat: "cost of moving a basket", why: "What a basket is worth now: this is given up.", hint: "Is this about now or about later?"},
+    {text: "1 + r", cat: "part of the gain", why: "How many baskets come back.", hint: "Who pays interest, and when?"},
+    {text: "β", cat: "part of the gain", why: "Later utility counts a bit less.", hint: "Which period's utility is made smaller?"},
+    {text: "C₂ to the power −σ", cat: "part of the gain", why: "What each basket is worth later.", hint: "Is this about now or about later?"}
+  ],
+  ok: "Left: what is given up now. Right: what it brings later."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-calculus"}
+### The same rule by calculus
+
+Paul's total score is U(C₁) + 0.8 × U(C₂). His budget says C₂ = 3 + 1.5 × (16 − C₁). So the score depends on C₁ alone, and at the top of the hill its slope is zero.
+
+Raise C₁ by one small unit:
+
+- the first part changes by its slope, U′(C₁);
+- C₂ falls by 1.5, and each lost basket was worth U′(C₂), with the weight 0.8.
+
+[What is the slope of the total score?]{.task}
+
+```{ojs}
+choice("h2-calculus", [
+  {label: "U′(C₁) − 0.8 × 1.5 × U′(C₂)", ok: true, msg: "Set it to zero: U′(C₁) = 0.8 × 1.5 × U′(C₂). That is the Euler equation again: cost = gain."},
+  {label: "U′(C₁) − 0.8 × U′(C₂)", msg: "C₂ does not fall by 1 but by 1.5. This inner slope belongs in the product (chain rule)."},
+  {label: "U′(C₁) + 0.8 × 1.5 × U′(C₂)", msg: "When C₁ rises, C₂ falls. So the second part goes down."}
+], {explain: "<b>U′(C₁) − 0.8 × 1.5 × U′(C₂)</b>: gain now, minus 1.5 lost baskets later, each with the weight 0.8."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-lambda"}
+### λ: what one more basket in the budget is worth
+
+The **Lagrangian** (topic 2.1) puts the budget into the goal, with a price **λ** ("lambda"). Paul's lifetime income is 18 in present value, r = 50% and β = 0.8:
+
+$$
+\begin{aligned}
+&U(C_1) + 0.8\,U(C_2)\\
+&\quad + \lambda\Big[18 - C_1 - \frac{C_2}{1.5}\Big]
+\end{aligned}
+$$
+
+Set the slope for $C_1$ to zero: $U'(C_1) - \lambda = 0$. So λ is marginal utility now.
+
+[Paul's best plan is C₁ = 10 now and C₂ = 12 later, and U′(C) = 1/C. How large is λ?]{.task}
+
+```{ojs}
+numberBox("h2-lambda", 0.1, 0.001, {
+  hints: [[(x) => Math.abs(x - 10) < 0.01, "That is C₁. λ is the marginal utility there: 1/C₁."],
+          [(x) => Math.abs(x - 0.083) < 0.001, "That is 1/12, marginal utility later. Take the one now."]],
+  hint: "λ = U′(C₁) = 1/C₁.",
+  explain: "1/10 = <b>0.1</b>.",
+  ok: "One more basket of lifetime income is worth about 0.1 utils. The slope for C₂ gives the same: 0.8/12 = λ/1.5, so λ = 0.1. Slide 17 starts with this line."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-equal"}
+### Is the best plan always equal amounts?
+
+The rule with σ = 1 can be solved for the ratio of consumption later to consumption now:
+
+**C₂/C₁ = β × (1 + r)**
+
+(β: weight of later utility; r: real interest rate.) Paul has β = 0.8 and 1 + r = 1.5, so C₂/C₁ = 1.2: he spends 20% more later (12 against 10).
+
+[For which real interest rate would Paul want the **same** consumption in both periods? In percent.]{.task}
+
+```{ojs}
+numberBox("h2-equal", 25, 0.3, {
+  hints: [[(x) => Math.abs(x - 1.25) < 0.01, "That is 1 + r. So r, in percent, is …"],
+          [(x) => Math.abs(x - 0.25) < 0.01, "Right as a fraction. In percent it is …"],
+          [(x) => Math.abs(x - 20) < 0.3, "0.8 × 1.20 = 0.96, not quite 1. Divide 1 by 0.8."]],
+  hint: "0.8 × (1 + r) must be 1.",
+  explain: "1 + r = 1/0.8 = 1.25, so r = <b>25</b>%.",
+  ok: "At this rate interest and impatience cancel out. Above it consumption grows, below it consumption falls."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-tug"}
+### Patience against interest
+
+β (weight of later utility) pulls spending towards now, 1 + r pulls it towards later. C₂/C₁ is above 1 when β × (1 + r) is above 1.
+
+[Sort the households.]{.task}
+
+```{ojs}
+sortItems("h2-tug", {
+  cats: ["spends more now", "same in both", "spends more later"],
+  items: [
+    {text: "β = 0.9, r = 0", cat: "spends more now", why: "0.9 × 1 = 0.9: no interest, only impatience.", hint: "0.9 × 1 = ?"},
+    {text: "β = 0.9, r = 20%", cat: "spends more later", why: "0.9 × 1.2 = 1.08.", hint: "0.9 × 1.2 = ?"},
+    {text: "β = 0.5, r = 100%", cat: "same in both", why: "0.5 × 2 = 1.", hint: "0.5 × 2 = ?"},
+    {text: "β = 0.5, r = 60%", cat: "spends more now", why: "0.5 × 1.6 = 0.8. Even 60% is not enough for somebody so impatient.", hint: "0.5 × 1.6 = ?"}
+  ],
+  ok: "Neither β nor r decides alone. Their product does."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-react"}
+### What σ does over time
+
+σ says how fast marginal utility falls. For any σ, consumption later over consumption now is C₂/C₁ = [β(1 + r)] to the power **1/σ** (β: weight of later utility; r: real interest rate). Paul's bracket is 0.8 × 1.5 = 1.2.
+
+```{ojs}
+dataTable(["σ", "1/σ", "C₂/C₁", "growth"], [["0.5", 2, 1.44, "44%"], ["1", 1, 1.2, "20%"], ["2", 0.5, "?", "?"]])
+```
+
+[By how many percent does consumption grow if σ = 2? (To the power 0.5 means: the square root. √1.2 = 1.095.)]{.task}
+
+```{ojs}
+numberBox("h2-react", 9.5, 0.6, {
+  hints: [[(x) => Math.abs(x - 1.095) < 0.01, "That is the ratio. Growth in percent: how far is it above 1?"],
+          [(x) => Math.abs(x - 40) < 0.5, "Half of the exponent, not double: 1/σ = 0.5."]],
+  hint: "1.095 is how many percent above 1?",
+  explain: "√1.2 = 1.095, so <b>9.5%</b>.",
+  ok: "Half of the reaction with σ = 1, roughly. The reaction to the interest rate works through 1/σ."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-why"}
+### Why does a large σ mean a small reaction?
+
+σ says how fast marginal utility falls when consumption rises. The interest rate goes up, and it now pays to move spending to later.
+
+[Why does a household with a large σ move only a little?]{.task}
+
+```{ojs}
+choice("h2-why", [
+  {label: "It does not notice the interest rate", msg: "It does. But something stops it soon."},
+  {label: "Ups and downs hurt it: a few baskets less now, and each remaining one is very precious", ok: true, msg: "So cost and gain are equal again after a small move. It wants a smooth path."},
+  {label: "It is more patient", msg: "Patience is β. σ is about how much a household minds uneven consumption."}
+], {explain: "With a large σ marginal utility changes a lot after a <b>small</b> move, so cost and gain meet again quickly."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-prize"}
+### A prize
+
+Lena wants the same consumption C in both periods, because β(1 + r) = 1. Her numbers: r = 25%, lifetime income 18 (in present value). C now and C later cost C + C/1.25 = 1.8 × C. So C = 18/1.8 = 10.
+
+Now she wins 3.6 extra baskets a month, but only in the first period. Her lifetime income is 21.6.
+
+[How much does she spend **now**?]{.task}
+
+```{ojs}
+numberBox("h2-prize", 12, 0.05, {
+  hints: [[(x) => Math.abs(x - 13.6) < 0.05, "That is spending the whole prize now. She spreads it over both periods."],
+          [(x) => Math.abs(x - 2) < 0.05, "That is the increase. How much does she spend in total now?"],
+          [(x) => Math.abs(x - 10.8) < 0.05, "That is 21.6/2. A later basket costs less than one basket now: divide by 1.8."]],
+  hint: "21.6/1.8.",
+  explain: "21.6/1.8 = <b>12</b>.",
+  ok: "2 more now and 2 more later. Spreading income over a lifetime is called consumption smoothing."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-effects"}
+### Two effects of a higher rate
+
+The real interest rate rises. Look at spending **now**:
+
+- **Substitution effect:** later consumption becomes cheaper, so move spending from now to later.
+- **Income effect:** a saver earns more interest and is richer. A borrower pays more and is poorer. The richer you are, the more you spend in both periods.
+
+[For whom do both effects push spending now in the **same** direction?]{.task}
+
+```{ojs}
+choice("h2-effects", [
+  {label: "For a saver", msg: "Substitution: less now. But she is richer, so: more now. They pull in different directions."},
+  {label: "For a borrower", ok: true, msg: "Substitution: less now. And poorer: less now, too. For a saver the result depends on σ."},
+  {label: "For both", msg: "A saver gains from a higher rate. A borrower loses. So the income effect has different signs."}
+], {explain: "<b>The borrower:</b> later is cheaper, and he is poorer. Both cut spending now."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-today"}
+### What the model uses
+
+The New Keynesian model asks: *given* what people expect to consume tomorrow, C₂, how much do they consume today, C₁? For σ = 1 the rule says
+
+**C₁ = C₂ / [β × (1 + r)]**
+
+(β: weight of later utility; r: real interest rate.)
+
+At first β(1 + r) = 1 and C₂ = 12, so C₁ = 12. Then the central bank raises the real rate, and β(1 + r) becomes 1.25. C₂ stays 12.
+
+[How much is consumed today now?]{.task}
+
+```{ojs}
+numberBox("h2-today", 9.6, 0.02, {
+  hints: [[(x) => Math.abs(x - 15) < 0.02, "You multiplied. A higher rate makes waiting attractive: today falls."],
+          [(x) => Math.abs(x - 9) < 0.02, "That is 25% off. Divide by 1.25 instead."]],
+  hint: "12 divided by 1.25.",
+  explain: "12/1.25 = <b>9.6</b>.",
+  ok: "Spending today falls by 20%. This is how a higher real rate cools demand. Topic 2.5 builds the IS curve from it."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-delta"}
+### What a later basket is worth today
+
+In topic 2.2 a firm weighed later profit with a factor Δ. Firms belong to households, so Δ is a household's value of a basket *later*, counted in baskets *now*. For σ = 1:
+
+**Δ = β × C₁/C₂**
+
+(β: weight of later utility; C₁, C₂: consumption now and later.)
+
+[β = 0.8. The household expects to be twice as rich later: C₁ = 10, C₂ = 20. How large is Δ?]{.task}
+
+```{ojs}
+numberBox("h2-delta", 0.4, 0.005, {
+  hints: [[(x) => Math.abs(x - 1.6) < 0.01, "The ratio is upside down: now over later, 10/20."],
+          [(x) => Math.abs(x - 0.8) < 0.005, "That is right when both are equal. Here C₁/C₂ = 0.5."]],
+  hint: "0.8 × 10/20.",
+  explain: "0.8 × 0.5 = <b>0.4</b>.",
+  ok: "A basket in rich times is worth little. That is why Δ is “not constant” on slide 9."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-slide11"}
+### Slide 11, piece by piece
+
+In each period the household's score has three parts. Added up over all periods, with the weights 1, β, β², …, this is what slide 11 maximises:
+
+$$
+\begin{aligned}
+&\frac{C^{1-\sigma}}{1-\sigma} + \frac{\gamma}{1-b}\Big(\frac{M}{P}\Big)^{1-b}\\[4pt]
+&\quad - \chi\frac{N^{1+\eta}}{1+\eta}
+\end{aligned}
+$$
+
+$C$: consumption. $M/P$: real money, what the money in your pocket can buy. $N$: the share of time spent working. $\gamma$, $\chi$: weights. $\sigma$, $b$, $\eta$: how fast each slope changes.
+
+[Which of the three **lowers** the score when it goes up? Click the row, then press Check.]{.task}
+
+```{ojs}
+pickSet("h2-slide11", {
+  columns: ["symbol", "what it is"],
+  rows: [["C", "consumption"], ["M/P", "real money"], ["N", "time at work"]],
+  correct: [2],
+  hint: (s) => s.has(0) ? "Consumption has no minus sign in front: more of it is better." : s.has(1) ? "Real money comes with a plus sign: it makes shopping easier." : "Look for the minus sign.",
+  explain: "<b>Work, N:</b> the only part with a minus sign in front.",
+  ok: "Only work: it costs effort and free time. Money gives utility because it makes shopping easier."})
+```
+<small>[@lagoa2024nk, slide 11; @walsh2017, ch. 8, p. 321]</small>
+::::
+
+:::: {.screen lesson="2" gate="h2-work"}
+### One more hour of work
+
+By the power rule, a bit more work costs **χ × N^η^** utils. N is the share of time at work, χ ("chi") a weight, and η ("eta") says how fast work becomes more tiring. Take χ = 6 and η = 1:
+
+```{ojs}
+dataTable(["N", "cost of a bit more work"], [["0.25", 1.5], ["0.5", "?"]])
+```
+
+[Fill in the cost at N = 0.5.]{.task}
+
+```{ojs}
+numberBox("h2-work", 3, 0.02, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "That is with η = 2, or at N = 0.25. Here: 6 × 0.5."],
+          [(x) => Math.abs(x - 12) < 0.02, "Multiply 6 by 0.5, do not divide."]],
+  hint: "6 × 0.5.",
+  explain: "6 × 0.5 = <b>3</b>.",
+  ok: "Twice the work, and the next hour hurts twice as much. Baskets please less and less, work hurts more and more."})
+```
+::::
+
+:::: {.screen lesson="2" gate="h2-watch"}
+### Watch: today or later?
+
+The clip tells both lessons with Rita, a singer. She earns 14 now and 5 later. The bank turns 1 basket into 1.25, so 1 + r = 1.25, and later utility counts β = 0.8. For σ = 1 the rule is C₂/C₁ = β × (1 + r).
+
+<video controls playsinline preload="metadata" poster="../../../media/t23-household-poster.jpg" src="../../../media/t23-household.mp4">
+Your browser cannot play this video. Narrated clip (4:33), illustrative numbers. Transcript, step by step: (1) Puzzle: Rita is a singer. For ten years she earns 14 baskets of goods a month, after that only 5. How much should she spend now, and how much should she keep for later? (2) Utility is a score for spending, here the logarithm ln C. 1, 2, 3, 4 baskets: 0, 0.69, 1.10, 1.39. More is better, but the gains shrink: 0.69, 0.41, 0.29. (3) For a very small step the gain per basket is the slope: marginal utility, 1/C. With 4 baskets one more is worth 0.25, with 5 it is 0.2, with 10 only 0.1. The more you have, the less one more is worth. (4) Slide 11 has a dial, σ (sigma): marginal utility is C to the power −σ. When C doubles, marginal utility falls to 1/2 if σ = 1 and to 1/4 if σ = 2. 1% more consumption: about σ% less marginal utility. (5) One basket saved gives 1.25 baskets later. Spend 14 now: 5 later. Spend 12 now: 2 saved, 2 × 1.25 = 2.5, plus the income of 5: 7.5 later. (6) Pause: the plan is 12 now and 7.5 later. Should she move one more small basket to later? (7) Cost: 1/12 = 0.083. Gain: 1.25 baskets come back, later utility counts 0.8, each basket is worth 1/7.5 later. 0.8 × 1.25 = 1, so the gain is 1/7.5 = 0.133. It is larger: save more. Spending all 14 is even further from equal: cost 1/14 = 0.071, gain 1/5 = 0.200. (8) At 10 she saves 4; that becomes 5, plus 5: 10 later. Cost 1/10 = 0.100, gain 1/10 = 0.100: equal. At 8 now and 12.5 later the cost is 0.125 and the gain 0.080: too far. She stops at 10 and 10. (9) For everybody: C₁ to the power −σ = β × (1 + r) × C₂ to the power −σ, the Euler equation. Left: the value of a basket now. Right: how much later utility counts, how many baskets come back, and what each is worth later. (10) Solved for the ratio: C₂/C₁ = [β(1 + r)] to the power 1/σ. The rate rises from 25% to 50%: 0.8 × 1.5 = 1.2. With σ = 1 later consumption is 20% above consumption now, with σ = 2 only 10% (the square root of 1.2 is about 1.10). A large σ: she wants a smooth path. (11) Hold consumption tomorrow at 10. With σ = 1, consumption today is 10 divided by the 1.2 from before, 8.33, instead of 10. A higher real rate cuts spending today. This is how a central bank cools demand in our model. (12) Back at 25% interest: Rita does not spend 14. She spends 10 now and 10 later, because then no basket is worth moving. Next: a household that lives for ever, with money, bonds and work.
+</video>
+
+[After the clip: Rita's friend has the same income, 14 and 5, and the same bank. But she is more patient: β = 1, σ = 1. What ratio C₂/C₁ does she choose?]{.task}
+
+```{ojs}
+numberBox("h2-watch", 1.25, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.005, "That is Rita's ratio, with β = 0.8. Here β is 1."],
+          [(x) => Math.abs(x - 0.8) < 0.005, "That is Rita's β, or 1/1.25. The ratio is β × (1 + r)."]],
+  hint: "β × (1 + r).",
+  explain: "1 × 1.25 = <b>1.25</b>.",
+  ok: "Without impatience the interest wins: she spends 25% more later than now."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: today or later?
+
+```{ojs}
+recap(["One basket saved gives 1 + r baskets later. Only the present value of lifetime income limits the plan.",
+  "The test: moving a basket to later costs the marginal utility now and brings β(1 + r) times the marginal utility later.",
+  "At the best plan both are equal: the Euler equation. Calculus gives the same rule, and λ is marginal utility now.",
+  "Later over now = [β(1 + r)] to the power 1/σ. Patience against interest.",
+  "A large σ: the household wants a smooth path and reacts little to the interest rate.",
+  "For a given consumption tomorrow, a higher real rate cuts consumption today.",
+  "Slide 11 adds real money (pleases) and work (hurts) to consumption.",
+  "Next: the same choice for a household that lives for ever."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="For ever, with a job" gate="h3-predict"}
+### Predict first
+
+Paul has stopped playing football. He now has a normal job, some cash and some bonds. (A **bond** is a loan that pays interest: a way to save.) He plans for this period, the next one, and all later ones.
+
+He holds one euro. He can buy goods, keep the euro as cash, buy a bond, or do without it and work a tiny bit less.
+
+[His plan is already the best one. Which use of the last euro gives him most?]{.task}
+
+```{ojs}
+choice("h3-predict", [
+  {label: "Goods", msg: "If goods gave more, he would buy more of them. This lesson finds out where that stops."},
+  {label: "The bond, because it pays interest", msg: "If bonds gave more, he would buy more bonds. This lesson finds out where that stops."},
+  {label: "All uses give the same", ok: true, msg: "Otherwise he could move a euro and gain. This lesson turns that into four equations."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-account"}
+### In or out?
+
+A **budget constraint** is an account for one period: what comes in must equal what goes out. In the model there are four kinds of income and three uses.
+
+[Sort the lines of Paul's account.]{.task}
+
+```{ojs}
+sortItems("h3-account", {
+  cats: ["comes in", "goes out"],
+  items: [
+    {text: "wages", cat: "comes in", why: "The wage times the share of time he works.", hint: "Does he get this or pay it?"},
+    {text: "cash he kept from last period", cat: "comes in", why: "It is in his pocket when the period starts, so he can use it now.", hint: "Can he use this money today?"},
+    {text: "bonds from last period, with interest", cat: "comes in", why: "The loan is paid back to him, plus interest.", hint: "He lent the money last period. Who pays now?"},
+    {text: "cash he keeps for the next period", cat: "goes out", why: "He cannot spend it now, so it is a use of income.", hint: "Can he still spend this euro today?"},
+    {text: "profits of the firms", cat: "comes in", why: "The firms belong to the households.", hint: "Who owns the firms?"},
+    {text: "new bonds", cat: "goes out", why: "He lends money: it leaves his pocket now.", hint: "Buying a bond means lending. Does the money leave his pocket?"},
+    {text: "goods", cat: "goes out", why: "Consumption.", hint: "He pays for them."}
+  ],
+  ok: "Cash and bonds stand on both sides: the old ones come in, the new ones go out."})
+```
+<small>[@lagoa2024nk, slide 14]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-bonds"}
+### Paul's account in euros
+
+A basket of goods costs €5. Paul buys 8 baskets and keeps €10 in cash. The rest goes into new bonds.
+
+```{ojs}
+dataTable(["comes in", "€"], [["wages", 30], ["old cash", 10], ["old bonds + interest", 25], ["profits", 5], ["sum", 70]])
+```
+
+[For how many euros does he buy new bonds?]{.task}
+
+```{ojs}
+numberBox("h3-bonds", 20, 0.05, {
+  hints: [[(x) => Math.abs(x - 52) < 0.05, "You took away 8 euros for the goods. It is 8 baskets at €5 each."],
+          [(x) => Math.abs(x - 30) < 0.05, "You forgot the cash he keeps, €10."]],
+  hint: "70 − 8 × 5 − 10.",
+  explain: "70 − 40 − 10 = <b>20</b>.",
+  ok: "Goods 40, cash 10, bonds 20: together 70. Every euro has a place."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-real"}
+### From euros to baskets
+
+Utility depends on baskets, not on euros. So divide every line by the price of a basket **today**, €5.
+
+```{ojs}
+dataTable(["comes in", "€", "baskets"], [["wages", 30, 6], ["old cash", 10, 2], ["old bonds + interest", 25, "?"], ["profits", 5, 1]])
+```
+
+[How many baskets are the old bonds with interest worth?]{.task}
+
+```{ojs}
+numberBox("h3-real", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 125) < 0.05, "You multiplied. A basket costs €5, so €25 buys fewer than 25 baskets."],
+          [(x) => Math.abs(x - 4) < 0.02, "That is without the interest. The table already contains it: €25."]],
+  hint: "25 divided by 5.",
+  explain: "25/5 = <b>5</b>.",
+  ok: "6 + 2 + 5 + 1 = 14 baskets come in. Out go 8 baskets of goods, 2 of cash and 4 of bonds: also 14."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-terms"}
+### Slide 14, piece by piece
+
+The same account with letters:
+
+$$
+\begin{aligned}
+&C_t + \frac{M_t}{P_t} + \frac{B_t}{P_t}\\[4pt]
+&= \frac{W_t}{P_t}N_t + \frac{M_{t-1}}{P_t}\\[4pt]
+&\quad + (1+i_{t-1})\frac{B_{t-1}}{P_t} + \Pi_t
+\end{aligned}
+$$
+
+$C$: goods in baskets. $M$: cash in euros. $B$: bonds in euros. $P$: price of a basket. $W$: wage for all of his time. $N$: share of time he works. $i$: interest rate. $\Pi$: real profits. The small letter says which period: $t$ is now, $t-1$ is last period.
+
+[Which number of Paul's belongs to which piece? Sort by size: his pieces are 2, 4, 5 and 6 baskets.]{.task}
+
+```{ojs}
+sortItems("h3-terms", {
+  cats: ["2", "4", "5", "6"],
+  items: [
+    {text: "(W/P) × N: real wage 12, he works half of his time", cat: "6", why: "12 × 0.5 = 6.", hint: "12 × 0.5 = ?"},
+    {text: "Mₜ₋₁/Pₜ: he had €10 in cash, a basket costs €5", cat: "2", why: "10/5 = 2.", hint: "10/5 = ?"},
+    {text: "(1 + iₜ₋₁) × Bₜ₋₁/Pₜ: old bonds €20, interest 25%", cat: "5", why: "1.25 × 20/5 = 5.", hint: "1.25 × 20 = 25 euros. Then divide by 5."},
+    {text: "Bₜ/Pₜ: he buys new bonds for €20", cat: "4", why: "20/5 = 4. No interest yet.", hint: "20/5 = ? The new bonds have not paid interest yet."}
+  ],
+  ok: "Old and new bonds are both €20. But the old ones come back with interest."})
+```
+<small>[@lagoa2024nk, slide 14; @walsh2017, ch. 8, p. 322]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-dates"}
+### Which interest rate?
+
+Paul's old bonds pay the rate that was agreed when he bought them, one period ago: iₜ₋₁. In the budget of today, period t, the income from bonds is (1 + iₜ₋₁) × Bₜ₋₁/Pₜ.
+
+This morning the central bank raises the interest rate iₜ.
+
+[What happens to Paul's interest income in period t?]{.task}
+
+```{ojs}
+choice("h3-dates", [
+  {label: "It rises today", msg: "Look at the small letter: today he gets iₜ₋₁. That was fixed last period."},
+  {label: "Nothing today: the new rate is paid next period, on the bonds he buys now", ok: true, msg: "The new rate changes his plans today, not his income today."},
+  {label: "It falls today", msg: "Today's income from bonds depends on iₜ₋₁. The central bank did not change that one."}
+], {explain: "<b>Nothing today.</b> iₜ belongs to the bonds bought today, Bₜ, and is paid in t + 1."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-prices"}
+### When prices rise
+
+Paul starts the period with €10 in cash and €25 from his old bonds (with interest). At a price of €5 that buys 2 + 5 = 7 baskets.
+
+Now suppose the price of a basket is €6.25 instead.
+
+[How many baskets do his cash and old bonds buy, together?]{.task}
+
+```{ojs}
+numberBox("h3-prices", 5.6, 0.02, {
+  hints: [[(x) => Math.abs(x - 8.75) < 0.02, "That is more than 7. Higher prices mean fewer baskets: divide by 6.25."],
+          [(x) => Math.abs(x - 4) < 0.02, "That is the bonds alone, 25/6.25. Add the cash."]],
+  hint: "(10 + 25)/6.25.",
+  explain: "35/6.25 = <b>5.6</b>.",
+  ok: "1.4 baskets lost. Amounts that are fixed in euros lose value when prices rise."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-realrate"}
+### The real rate hides in the budget
+
+Save one basket. That is P euros now. They grow with the nominal rate i, and next period they buy goods at the new price. So the real interest rate r (extra baskets per basket saved) is
+
+**1 + r = (1 + i) × P now / P next period**
+
+[The nominal rate is i = 50%, and the price rises from €5 to €6. How large is r, in percent?]{.task}
+
+```{ojs}
+numberBox("h3-realrate", 25, 0.2, {
+  hints: [[(x) => Math.abs(x - 1.25) < 0.01, "That is 1 + r. So r, in percent, is …"],
+          [(x) => Math.abs(x - 0.25) < 0.01, "Right as a fraction. In percent it is …"],
+          [(x) => Math.abs(x - 30) < 0.2, "50% − 20% works only for small rates. Compute 1.5 × 5/6."],
+          [(x) => Math.abs(x - 80) < 0.5, "You used 6/5. The price now goes on top: 1.5 × 5/6."]],
+  hint: "1.5 × 5/6, then take away 1.",
+  explain: "1.5 × 5/6 = 1.25, so r = <b>25</b>%.",
+  ok: "The Fisher equation of topic 1.2. If the price does not change, i and r are the same."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-state"}
+### Given or chosen?
+
+Three groups of variables, seen by one household in period t:
+
+- **state** variables: its starting point, left over from last period;
+- **choice** (or control) variables: what it decides now;
+- **exogenous** variables: decided by others, taken as given.
+
+[Sort them. (M: cash, B: bonds, C: goods, N: time at work, W: wage, P: price.)]{.task}
+
+```{ojs}
+sortItems("h3-state", {
+  cats: ["state", "choice", "exogenous"],
+  items: [
+    {text: "Bₜ₋₁", cat: "state", why: "Bonds he brings along from last period.", hint: "Look at the small letter: when was this decided?"},
+    {text: "Cₜ", cat: "choice", why: "How much to buy is up to him.", hint: "Who decides this, and when?"},
+    {text: "Wₜ", cat: "exogenous", why: "One worker does not move the wage.", hint: "Can one household set the wage?"},
+    {text: "Mₜ", cat: "choice", why: "The cash he keeps for the next period.", hint: "Small letter t: this is decided now. By whom?"},
+    {text: "Mₜ₋₁", cat: "state", why: "Cash from last period.", hint: "Look at the small letter: when was this decided?"},
+    {text: "Pₜ", cat: "exogenous", why: "The firms set the prices.", hint: "Who sets prices?"},
+    {text: "Nₜ", cat: "choice", why: "He decides how much to work.", hint: "In this model, who decides how much he works?"}
+  ],
+  ok: "Bₜ is a choice today. In period t + 1 it is a state: today's choice is tomorrow's starting point."})
+```
+<small>[@lagoa2024nk, slide 16]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-olga"}
+### A simpler household: Olga
+
+Olga is retired. She has no wage and no cash, only savings of w = 40 baskets in the bank. She spends C, and the rest grows by 25%. Next period she has
+
+**1.25 × (40 − C)**
+
+Her weight of later utility is β = 0.8. Since 0.8 × 1.25 = 1, patience and interest cancel out, and she wants the *same* C in every period, for ever. For that, her savings must be back at 40 each time.
+
+[How much can she spend in each period?]{.task}
+
+```{ojs}
+numberBox("h3-olga", 8, 0.02, {
+  hints: [[(x) => Math.abs(x - 10) < 0.02, "Then 30 are left, and 1.25 × 30 = 37.5. Her savings would shrink."],
+          [(x) => Math.abs(x - 32) < 0.02, "That is what she must leave in the bank: 1.25 × 32 = 40. How much is spent?"],
+          [(x) => Math.abs(x - 5) < 0.02, "Then 35 are left, and 1.25 × 35 = 43.75. Her savings would grow, and she would never use them."]],
+  hint: "She must leave 40/1.25 = 32 in the bank.",
+  explain: "40/1.25 = 32 must stay, so she can spend 40 − 32 = <b>8</b>.",
+  ok: "20% of her savings, each time. The 32 grow back to 40."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-sum"}
+### One number for the whole future
+
+Olga spends 8 in every period, for ever. Her utility is ln C, and ln 8 = 2.08. Later utility counts 0.8, then 0.8 × 0.8 = 0.64, and so on:
+
+**2.08 × (1 + 0.8 + 0.64 + …)**
+
+The bracket is a geometric series. Its sum is 1/(1 − 0.8) = 5.
+
+[What is the score of her whole future? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("h3-sum", 10.4, 0.06, {
+  hints: [[(x) => Math.abs(x - 40) < 0.05, "That is 8 × 5. Use her utility, 2.08, not the baskets."],
+          [(x) => Math.abs(x - 5.08) < 0.05, "That is for three periods only: 1 + 0.8 + 0.64 = 2.44. The whole series adds up to 5."]],
+  hint: "2.08 × 5.",
+  explain: "2.08 × 5 = <b>10.4</b>.",
+  ok: "This is her value: V(40) = 10.4. V stands for the score of the best plan, for someone who starts with 40."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-meaning"}
+### What the value function says
+
+The **value function** V(w) gives a score to a *starting point* w. For Olga's kind of household, V(w) = 5 × ln(0.2 × w):
+
+```{ojs}
+dataTable(["savings w", "best C", "V(w)"], [[20, 4, "6.93"], [40, 8, "10.40"], [60, 12, "12.42"]])
+```
+
+[What does the number 12.42 mean?]{.task}
+
+```{ojs}
+choice("h3-meaning", [
+  {label: "Someone with 60 baskets gets 12.42 utils in this period", msg: "In this period the utility is ln 12 = 2.48. 12.42 covers much more than that."},
+  {label: "With 60 baskets, the best possible plan for the whole future has the score 12.42", ok: true, msg: "All later choices are already inside, made in the best way."},
+  {label: "60 baskets should be sold for 12.42", msg: "V is a score in utils, not a price."}
+], {explain: "<b>The score of the best plan</b> over the whole future, when you start with 60."})
+```
+<small>[@walsh2017, ch. 2, p. 45]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-bellman"}
+### Today plus tomorrow's value
+
+Olga has 40 baskets. Suppose she spends C today and follows the best plan from tomorrow on. Then her score has only two parts:
+
+**ln C + 0.8 × V(w′)**, with w′ = 1.25 × (40 − C)
+
+w′ is what she has tomorrow. V(w′) is the best score from there on.
+
+```{ojs}
+dataTable(["C", "w′", "ln C", "0.8 V(w′)", "sum"], [[6, 42.5, "1.79", "8.56", "10.35"], [8, 40, "2.08", "8.32", "10.40"], [10, 37.5, "2.30", "8.06", "?"]])
+```
+
+[What is the score if she spends 10?]{.task}
+
+```{ojs}
+numberBox("h3-bellman", 10.36, 0.006, {
+  hints: [[(x) => Math.abs(x - 8.75) < 0.01, "The table already has 0.8 × V(w′) = 8.06. Just add."]],
+  hint: "2.30 + 8.06.",
+  explain: "2.30 + 8.06 = <b>10.36</b>.",
+  ok: "Lower than 10.40, so 8 is best. And 10.40 is V(40) itself. This is the Bellman equation: V(w) = the largest value of ln C + 0.8 × V(w′)."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-hill"}
+### Find the top yourself
+
+Now a richer household with w = 60. Same rule: score = ln C + 0.8 × V(w′), with w′ = 1.25 × (60 − C).
+
+```{ojs}
+sliderGate("h3-hill", {label: "spend today, C", min: 4, max: 40, step: 1, value: 30, digits: 0,
+  readout: (c) => { const p = lastingWealth(60, c, 0.8, 0.25); return `tomorrow w′ = <b>${p.next.toFixed(2)}</b>, score = ${p.now.toFixed(3)} + ${p.later.toFixed(3)} = <b>${p.sum.toFixed(3)}</b>`; },
+  plot: (c) => { const f = x => lastingWealth(60, x, 0.8, 0.25).sum;
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "spend today", domain: [4, 40]}, y: {label: "score", domain: [10, 12.6]},
+      marks: [Plot.line(d3.range(4, 40.01, 0.25), {x: d => d, y: f, stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([0], {x: c, y: f(c), r: 7, fill: "#e8590c"})]}); },
+  test: (c) => Math.abs(c - 12) < 0.01,
+  hint: (c) => (c > 12 ? "Too much today: she leaves too little for tomorrow." : "Too little today: tomorrow does not need that much."),
+  ok: "12 baskets, 20% of 60. She leaves 48, and they grow back to 60."})
+```
+
+[Move the slider to the C with the **highest** score.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="h3-lines"}
+### Slide 15 in four moves
+
+Slide 15 does for the whole model what we did for Olga. Uₜ is the utility of period t, β the weight of later utility, V the value function. Bₜ and Mₜ are the bonds and the cash carried into tomorrow.
+
+[Click the lines in the order in which they follow from each other.]{.task}
+
+```{ojs}
+clickOrder("h3-lines", {
+  items: [
+    {label: "max { Uₜ + β × (score of the best plan from t + 1 on) }", why: "Take one β out of everything that comes later.", hint: "Before you can take β out, today must stand apart from the rest."},
+    {label: "max { Uₜ + β V(Bₜ, Mₜ) }", hint: "This is the result. It gives the last bracket its name."},
+    {label: "max of the sum Uₜ + β Uₜ₊₁ + β² Uₜ₊₂ + …", why: "The definition: the best score over the whole future."},
+    {label: "max { Uₜ + (β Uₜ₊₁ + β² Uₜ₊₂ + …) }", why: "Today stands apart from the rest.", hint: "This already splits the sum in two. What was there before?"}
+  ],
+  order: ["max of the sum Uₜ + β Uₜ₊₁ + β² Uₜ₊₂ + …", "max { Uₜ + (β Uₜ₊₁ + β² Uₜ₊₂ + …) }", "max { Uₜ + β × (score of the best plan from t + 1 on) }", "max { Uₜ + β V(Bₜ, Mₜ) }"],
+  explain: "<b>The sum, split off today, take β out, call the rest V.</b>",
+  ok: "The future is uncertain, so slide 16 writes the expected value: Uₜ + β Eₜ V(Bₜ, Mₜ)."})
+```
+<small>[@lagoa2024nk, slides 15–16]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-same"}
+### Why the same V every period?
+
+The slide says that V has "a specific functional form constant across t". So the function V is the same today and tomorrow. Only the numbers that go in (bonds and cash) are different.
+
+[Why is that true here?]{.task}
+
+```{ojs}
+choice("h3-same", [
+  {label: "Because the household has the same savings in every period", msg: "It need not. The savings go into V as numbers. The question is about the function."},
+  {label: "Because there is no last period: tomorrow the future is just as long as today", ok: true, msg: "Same problem, new starting point. With a last period the problem would get shorter each time."},
+  {label: "Because β is below 1", msg: "That keeps the endless sum finite. But it does not make tomorrow's problem equal to today's."}
+], {explain: "<b>No last period.</b> The problem looks the same from every point in time."})
+```
+<small>[@lagoa2024nk, slide 15]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-where"}
+### Where does each choice show up?
+
+Slide 16 puts the budget into the value function, with a multiplier λ ("lambda"): what one more basket in the budget is worth, in utils. Then each choice appears in some of three places:
+
+```{ojs}
+pickSet("h3-where", {
+  columns: ["choice", "utility today", "V tomorrow", "budget"],
+  rows: [["goods C", "yes", "–", "yes"], ["work N", "yes (harm)", "–", "yes"], ["bonds B", "–", "yes", "yes"], ["cash M", "yes", "yes", "yes"]],
+  correct: [3],
+  hint: (s) => s.has(2) ? "Bonds pay interest tomorrow, but they give no utility today." : "Goods and work are over when the period ends. Look for two times yes before the budget.",
+  explain: "<b>Cash:</b> it helps with the shopping today and is still there tomorrow.",
+  ok: "Cash does good twice. That will make its equation the longest one."})
+```
+
+[Which choice does something for him today **and** tomorrow? Click the row, then press Check.]{.task}
+
+<small>[@lagoa2024nk, slide 16]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-focc"}
+### Condition 1: goods
+
+At the best plan, the slope for each choice is zero. (Move one choice, hold the others still.) This is a **first-order condition**. For goods:
+
+**C to the power −σ, minus λ, is 0**
+
+One more basket pleases by C to the power −σ (his marginal utility; σ, "sigma", says how fast it falls when C rises). And it uses up one basket of the budget, worth λ.
+
+[Paul consumes C = 8, and σ = 1. How large is λ?]{.task}
+
+```{ojs}
+numberBox("h3-focc", 0.125, 0.001, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "That is C. Marginal utility with σ = 1 is 1/C."],
+          [(x) => Math.abs(x + 8) < 0.01, "To the power −1 does not mean times −1. It means 1/C."]],
+  hint: "8 to the power −1 is 1/8.",
+  explain: "λ = 1/8 = <b>0.125</b>.",
+  ok: "One more basket in his budget is worth 0.125 utils."})
+```
+<small>[@lagoa2024nk, slide 17]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-zero"}
+### What is zero?
+
+Condition 1 for Paul: 0.125 − λ = 0, with λ = 0.125. The first number is what one more basket of goods pleases. λ is what a basket in the budget is worth.
+
+A friend says: "The slope is zero, so one more basket is worth nothing to Paul."
+
+[What is wrong?]{.task}
+
+```{ojs}
+choice("h3-zero", [
+  {label: "Nothing, the friend is right", msg: "One more basket pleases him by 0.125 utils. That is not nothing."},
+  {label: "The slope of goods and budget together is zero: the gain is exactly as large as what the basket costs", ok: true, msg: "0.125 gained, 0.125 paid. So he has no reason to change anything."},
+  {label: "The slope should be negative", msg: "If it were negative, he would buy less. At the best plan he wants no change."}
+], {explain: "The zero is gain <b>minus</b> cost, not the gain alone."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-focn"}
+### Condition 3: work
+
+A bit more work hurts by χ × N to the power η. (η, "eta", says how fast the harm grows with N. Here η = 1, so it is just χ × N.) It brings the real wage W/P in baskets, each worth λ:
+
+**χ × N = λ × W/P**
+
+χ ("chi"): weight of effort. N: share of time at work. λ: what a basket in the budget is worth.
+
+[Paul has χ = 3, λ = 0.125 and a real wage of 12. How much does he work?]{.task}
+
+```{ojs}
+numberBox("h3-focn", 0.5, 0.002, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "That is λ × W/P, the gain from work. Now divide by χ = 3."],
+          [(x) => Math.abs(x - 4.5) < 0.01, "You multiplied by 3. The equation is 3 × N = 1.5."]],
+  hint: "3 × N = 0.125 × 12.",
+  explain: "3 × N = 1.5, so N = <b>0.5</b>.",
+  ok: "Half of his time. Slide 17 writes it as −χN + λW/P = 0: minus the harm, plus the gain."})
+```
+<small>[@lagoa2024nk, slide 17]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-focb"}
+### Condition 4: bonds
+
+A euro put into bonds costs 1/P baskets today, each worth λ. For Paul that is 0.125/5 = **0.025** utils.
+
+What does it bring? Follow the euro: it becomes €1.25 tomorrow. A basket still costs €5, so that buys 0.25 baskets. Each is worth 0.125 utils then. This is called **V₁**: what one more euro of bonds is worth tomorrow. So V₁ = 0.25 × 0.125 = 0.03125.
+
+[Tomorrow's utility counts β = 0.8. What is the euro in bonds worth, seen from today? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("h3-focb", 0.025, 0.0004, {
+  hints: [[(x) => Math.abs(x - 0.03125) < 0.0004, "That is V₁, seen from tomorrow. Multiply by 0.8."],
+          [(x) => Math.abs(x - 0.039) < 0.0004, "You divided by 0.8. Later utility counts less, not more."]],
+  hint: "0.8 × 0.03125.",
+  explain: "0.8 × 0.03125 = <b>0.025</b>.",
+  ok: "Exactly what it costs. Condition 4: β × V₁ − λ/P = 0."})
+```
+<small>[@lagoa2024nk, slide 17]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-focm"}
+### Condition 2: cash
+
+A euro kept as cash also costs λ/P = 0.125/5 = 0.025 utils today. It does two things:
+
+- **Tomorrow** it is still one euro. It buys 0.2 baskets, each worth 0.125: V₂ = 0.025. Seen from today, 0.8 × 0.025 = 0.020.
+- **Today** it makes shopping easier.
+
+[How much must the help with shopping be worth, so that cash is as good as its cost? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("h3-focm", 0.005, 0.0002, {
+  hints: [[(x) => Math.abs(x - 0.045) < 0.0004, "You added. Shopping plus 0.020 must equal 0.025."],
+          [(x) => Math.abs(x - 0.025) < 0.0004, "That is the whole cost. Tomorrow already brings 0.020."]],
+  hint: "0.025 − 0.020.",
+  explain: "0.025 − 0.020 = <b>0.005</b>.",
+  ok: "Bonds pay interest and cash does not. The help with shopping makes up for it. He holds just so much cash that this is true."})
+```
+<small>[@lagoa2024nk, slide 17]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-match"}
+### Match the equations
+
+The four conditions of slide 17 in short form. λ: worth of a basket today. β: weight of later utility. V₁, V₂: worth of one more euro of bonds or cash tomorrow. P: price, W: wage. σ: how fast marginal utility falls. χ, η: how much effort hurts, and how fast that grows with N, the time at work.
+
+[Which condition belongs to which choice?]{.task}
+
+```{ojs}
+sortItems("h3-match", {
+  cats: ["goods", "work", "bonds", "cash"],
+  items: [
+    {text: "β V₁ − λ/P = 0", cat: "bonds", why: "Nothing today, V₁ tomorrow, cost λ/P.", hint: "V₁ belongs to the first slot of V(B, M)."},
+    {text: "C to the power −σ, − λ = 0", cat: "goods", why: "Marginal utility of consumption against its cost.", hint: "Which choice has the letter C?"},
+    {text: "help with shopping + β V₂ − λ/P = 0", cat: "cash", why: "Good today and good tomorrow.", hint: "What helps with shopping?"},
+    {text: "−χ N to the power η, + λ W/P = 0", cat: "work", why: "Harm against wage.", hint: "Which choice brings a wage?"}
+  ],
+  ok: "Only the cash condition has three parts, because cash does good twice."})
+```
+<small>[@lagoa2024nk, slide 17]</small>
+::::
+
+:::: {.screen lesson="3" gate="h3-cash"}
+### How much cash?
+
+The interest rate on new bonds rises from 25% to 50%. A euro in bonds is now worth 0.8 × 1.5 × 0.2 × 0.125 = **0.030** utils (β, the interest, baskets per euro, and the worth of a basket tomorrow).
+
+A euro in cash is worth 0.05/M today (the help with shopping; M: his cash in euros) plus 0.020 tomorrow. At the old rate he held €10: 0.005 + 0.020 = 0.025, as much as a euro in bonds at 25%.
+
+```{ojs}
+sliderGate("h3-cash", {label: "cash M, €", min: 2, max: 20, step: 0.5, value: 10, digits: 1,
+  readout: (m) => `cash: 0.05/${m} + 0.020 = <b>${(0.05 / m + 0.02).toFixed(4)}</b>, bonds: <b>0.0300</b>`,
+  plot: (m) => Plot.plot({width: 340, height: 210, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: null, domain: ["cash", "bonds"]}, y: {label: "worth of one euro, thousandths of a util", grid: true, domain: [0, 48]},
+      marks: [Plot.barY([["cash", 50 / m + 20], ["bonds", 30]], {x: d => d[0], y: d => d[1], fill: d => d[0] === "cash" ? "#4c6ef5" : "#868e96", insetLeft: 25, insetRight: 25}), Plot.ruleY([30], {stroke: "#e8590c", strokeWidth: 2, strokeDasharray: "5 4"}), Plot.ruleY([0], {stroke: "var(--lab-ink)"})]}),
+  test: (m) => Math.abs(m - 5) < 0.01,
+  hint: (m) => (m > 5 ? "A euro in cash is worth less than a euro in bonds: hold less cash." : "A euro in cash is worth more than a euro in bonds: hold more cash."),
+  ok: "€5, half of what he held before. Higher interest rates make people hold less cash."})
+```
+
+[Move the slider until a euro is worth the **same** in cash and in bonds.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="h3-move"}
+### Four doors for one euro
+
+Dora, another household, looks at her plan. This is what the last euro is worth in each use (thousandths of a util):
+
+```{ojs}
+dataTable(["use", "worth"], [["goods", 32], ["bonds", 25], ["cash", 25], ["less work", 25]])
+```
+
+[What should she do?]{.task}
+
+```{ojs}
+choice("h3-move", [
+  {label: "Buy more goods and fewer bonds", ok: true, msg: "A euro moved from bonds to goods gains 32 and loses 25. With each move goods become less precious, until all four are equal."},
+  {label: "Buy fewer goods and more bonds", msg: "Then she gives up 32 and gets 25. Go the other way."},
+  {label: "Nothing: the plan is fine", msg: "Three doors are equal, but one is not. She can still gain."}
+], {explain: "<b>More goods, fewer bonds.</b> Move euros to the door where they are worth most."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-missing"}
+### What we do not know yet
+
+The four conditions of slide 17 again. λ, V₁ and V₂ are not things you can see in a shop. λ can be replaced at once: it is marginal utility, C to the power −σ. V₁ and V₂ are slopes of the value function, and for the full model we have no formula for V.
+
+[In which conditions does this problem appear? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("h3-missing", {
+  columns: ["no.", "choice", "condition"],
+  rows: [["1", "goods", "C to the power −σ = λ"], ["2", "cash", "shopping + β V₂ = λ/P"], ["3", "work", "χ N to the power η = λ W/P"], ["4", "bonds", "β V₁ = λ/P"]],
+  correct: [1, 3],
+  hint: (s) => s.has(0) || s.has(2) ? "Goods and work are about today only: no V in the equation." : "Two of the equations contain a slope of V.",
+  explain: "<b>2 and 4:</b> cash and bonds reach into tomorrow.",
+  ok: "The envelope theorem gives V₁ and V₂ without knowing V. That is the next part of the topic."})
+```
+::::
+
+:::: {.screen lesson="3" gate="h3-watch"}
+### Watch: one euro, four doors
+
+The clip tells this lesson with Hugo (retired, 50 baskets) and Rita, who has a job. For Rita a basket costs €10, and she consumes 10 baskets. One more basket is worth 1/C utils, and one euro buys 1/P baskets. So a euro of goods is worth 1/(P × C).
+
+<video controls playsinline preload="metadata" poster="../../../media/t23-doors-poster.jpg" src="../../../media/t23-doors.mp4">
+Your browser cannot play this video. Narrated clip (5:49), illustrative numbers. Transcript, step by step: (1) Puzzle: Rita has a job, some cash and some bonds, and one more euro in her hand. She can buy goods, buy a bond, keep the euro as cash, or do without it and work a tiny bit less. Her plan is already the best one. Behind which door is the euro worth the most? (2) Her account for one period. In: wages €80, old cash €20, old bonds with interest €50, profits €10, together €160. Out: ten baskets of goods €100, new cash €20, new bonds €40, again €160. (3) A basket costs €10, so divide by 10: 8 + 2 + 5 + 1 = 16 baskets come in, 10 + 2 + 4 = 16 go out. This is slide 14. The interest rate on the old bonds is the one of last period; a new rate pays only next period. (4) Rita plans for all later periods too: an endless list. Somebody simpler: Hugo is retired and has 50 baskets in the bank. He spends 10, 40 are left, and 40 × 1.25 = 50. Later utility counts β = 0.8, and β(1 + r) = 0.8 × 1.25 = 1, so the same amount every time is his best plan. (5) What is it worth? ln 10 in each period, with the weights 1, 0.8, 0.64 and so on, which add up to 5. So 5 × 2.303 = 11.51 = V(50). V is the value function: the score of the best plan, for a given start. (6) The trick: take 0.8 out of everything that comes later. The bracket is the same problem again, with tomorrow's savings w′. So V(w) is the largest value of ln C + 0.8 × V(w′): the Bellman equation. One choice instead of an endless list. (7) Pause: would 12 baskets today be better than 10? Then only 1.25 × 38 = 47.5 are there tomorrow. (8) With 10: 2.303 + 9.210 = 11.513. With 12: tomorrow he starts with 47.5 and spends one fifth, 9.5, each time, so 0.8 × 5 × ln 9.5 = 9.005, and 2.485 + 9.005 = 11.490. Less: he loses 0.205 tomorrow and wins 0.182 today. (9) Rita carries bonds and cash into tomorrow, so her value function has two slots. State variables are given: old bonds and old cash. Choice variables are decided now: goods, work, new bonds, new cash. Slide 16 adds the budget with its price λ. (10) She buys C = 10 baskets at €10 each. Goods: one more basket is worth 1/C = 1/10 = 0.1 = λ, and a euro buys 1/10 of a basket: 0.010. Less work: the last bit of work costs χN utils per unit of time; χ = 3.2 says how much effort hurts, and she works half of her time, N = 0.5: 3.2 × 0.5 = 1.6; all of her time earns €160: 1.6/160 = 0.010. (11) A bond pays 25%: €1.25 tomorrow. A basket still costs €10, so that is 0.125 baskets worth 0.1 each: V₁ = 0.0125. Tomorrow counts 0.8: 0.8 × 0.0125 = 0.010. Cash: one euro tomorrow, seen from today 0.008, plus 0.04/20 = 0.002 because it helps with the shopping today (weight of money γ = 0.04, cash €20): 0.010. (12) You might say the bond, because it pays interest. But at the best plan all four are worth the same. If one were worth more, she would move a euro there. That is what the four equations of slide 17 say. Next: the envelope theorem shows that the story about tomorrow is right.
+</video>
+
+[Suppose Rita consumed only 8 baskets at the same price of €10. What would a euro of goods be worth to her, in utils? (Four decimals.)]{.task}
+
+```{ojs}
+numberBox("h3-watch", 0.0125, 0.0001, {
+  hints: [[(x) => Math.abs(x - 0.125) < 0.001, "That is the worth of a whole basket, 1/8. A euro buys only a tenth of a basket."],
+          [(x) => Math.abs(x - 0.01) < 0.0001, "That is with 10 baskets. Now she consumes 8."]],
+  hint: "1/(10 × 8).",
+  explain: "1/80 = <b>0.0125</b>.",
+  ok: "More than the 0.010 of a euro in her bonds. So she should buy more goods again."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: for ever, with a job
+
+```{ojs}
+recap(["Budget of one period, in baskets: goods + new cash + new bonds = wages + old cash + old bonds with interest + profits.",
+  "Old bonds pay the old interest rate. A new rate changes plans today and income tomorrow.",
+  "States are given (old cash, old bonds). Choices are made now (goods, work, new cash, new bonds). Today's choice is tomorrow's state.",
+  "The value function V is the score of the best plan from a given starting point.",
+  "Bellman equation: V today = the largest value of utility today + β × V tomorrow. One step instead of an endless list.",
+  "First-order conditions: the last euro is worth the same in goods, bonds, cash and free time.",
+  "Cash pays no interest. Its help with shopping makes up for that, so a higher rate means less cash.",
+  "Next: the envelope theorem gives V₁ and V₂, and then the Euler equation follows."])
+```
+::::
+
+:::::::::

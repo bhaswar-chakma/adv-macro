@@ -12,9 +12,9 @@ Every quarter, each café in town draws a marble from a bag. Three marbles are w
 **Who will change first? And how old are the prices in this town?**
 :::
 
-This page follows the slides on Calvo pricing [@lagoa2024nk, slides 5 and 9] and fills them in from @walsh2017 [ch. 7, §7.2.4, and ch. 8, §8.2.2]. It uses two results of [topic 2.1](01-price-setters.qmd): a firm wants the price $p^* = \mu \times$ marginal cost, and the price level $P$ is an average of all prices.
+This page follows the slides on Calvo pricing [@lagoa2024nk, slides 5, 9 and 10] and fills them in from @walsh2017 [ch. 7, §7.2.4, and ch. 8, §8.2.2, §8.3.1 and §8.7.1]. It uses two results of [topic 2.1](01-price-setters.qmd): a firm wants the price $p^* = \mu \times$ marginal cost, and the price level $P$ is an average of all prices.
 
-**What you'll learn so far:** what the lottery of Calvo says, and what its one number $\omega$ means; how long a price lives, and why its average life has a very simple formula; how large $\omega$ is in real data; and how the price level moves when only some firms may change their price. The next sections of this topic will add which price a winner chooses, and the Phillips curve that follows.
+**What you'll learn:** what the lottery of Calvo says, and what its one number $\omega$ means; how long a price lives, and why its average life has a very simple formula; how large $\omega$ is in real data; how the price level moves when only some firms may change their price; which price a firm prints when it does not know how long the price must last; and how all this together gives the New Keynesian Phillips curve, with a full proof.
 
 ::::: {.step}
 ## 1. Predict first
@@ -97,7 +97,7 @@ $$ {#eq-survive}
 
 **What the letters do.** $i$ counts how many times the price must survive a draw. Each draw multiplies the chance by $\omega$, a number below 1, so the chance shrinks each time, but it never reaches zero. In the first row nothing has to be survived, and any number to the power 0 is 1: today the new price is there for certain.
 
-You find this list on slide 9: "i=0, probability: 1; i=1, probability: $\omega$; i=2, probability: $\omega * \omega$" [@lagoa2024nk, slide 9]. Walsh has it too [@walsh2017, ch. 7, p. 293]. The $\omega^i$ will sit inside the firm's profit in the next section of this topic, so make friends with it now.
+You find this list on slide 9: "i=0, probability: 1; i=1, probability: $\omega$; i=2, probability: $\omega * \omega$" [@lagoa2024nk, slide 9]. Walsh has it too [@walsh2017, ch. 7, p. 293]. The $\omega^i$ will sit inside the firm's profit in [section 3](#reset), so make friends with it now.
 
 ::: {.numq answer="0.216" tol="0.0015"}
 Suppose $\omega = 0.6$. How likely is it that a price printed today is still in force **three** quarters from now?
@@ -137,7 +137,7 @@ The chance to change is one in four each quarter. How many quarters does a price
 - 8
 
 ::: {.explain}
-One in four: on average it takes four. You may have guessed it. The reason is worth seeing, because the same sum comes back in the next section of this topic.
+One in four: on average it takes four. You may have guessed it. The reason is worth seeing, because the same sum comes back in [section 3](#reset).
 :::
 :::
 
@@ -256,7 +256,7 @@ More than half of the prices are gone after three quarters. The average is highe
 ::: {.widget}
 ```{ojs}
 //| echo: false
-import {priceLife, calvoTown} from "../../js/helpers.js"
+import {priceLife, calvoTown, resetPrice, nkpcPath} from "../../js/helpers.js"
 viewof plW = Inputs.range([0, 0.9], {value: 0.75, step: 0.05, label: "ω: chance to keep the price"})
 plS = priceLife(plW)
 ```
@@ -381,7 +381,7 @@ $$ {#eq-calvo-level}
 
 **Term by term.** $\omega P_{t-1}$: the share of prices that stay, times their average, which is last quarter's level. $(1-\omega)\,p^*_t$: the share of new prices, times the new price.
 
-In our town all prices are €4. Then beans become dearer for good, so that a cup costs 10% more to make. A café that may change wants €4.40: marginal cost up 10%, best price up 10% ([topic 2.1](01-price-setters.qmd#what-moves)). To see the lottery alone, suppose that this wish stays at 4.40 in all quarters. (Is it wise to print 4.40? That question comes in the next section of this topic.)
+In our town all prices are €4. Then beans become dearer for good, so that a cup costs 10% more to make. A café that may change wants €4.40: marginal cost up 10%, best price up 10% ([topic 2.1](01-price-setters.qmd#what-moves)). To see the lottery alone, suppose that this wish stays at 4.40 in all quarters. (Is it wise to print 4.40? If the wish stays there, yes. When it moves, the question becomes interesting: [section 3](#reset).)
 
 $$
 \begin{aligned}
@@ -618,7 +618,7 @@ A price printed this quarter will probably stay for some time. Compare two econo
 - It does not matter: the best price for today is always the right one
 
 ::: {.explain}
-With $\omega = 0.9$ the price has to fit costs far in the future, on average for ten quarters. Slide 9 says it: firms take "into account the probability $\omega$ of not changing prices". Which price that is, is the subject of the next section of this topic.
+With $\omega = 0.9$ the price has to fit costs far in the future, on average for ten quarters. Slide 9 says it: firms take "into account the probability $\omega$ of not changing prices". Which price that is, is the subject of [section 3](#reset).
 :::
 :::
 :::::
@@ -718,7 +718,1500 @@ Inflation in quarter 1: $10.8/10 - 1 = 8\%$. Or with @eq-calvo-inflation: $0.4 \
 - $\omega$ is a fixed number. That is fine for small shocks and moderate inflation, not for large changes of policy.
 :::
 
-*Next in this topic: which price should a winner print, when it does not know how long it must last? This section is not on the site yet.*
+*Next: [section 3](#reset). Which price should a winner print, when it does not know how long it must last?*
+:::::
+
+::::: {.step}
+## 3. The price that must last {#reset}
+
+In section 2 every winner printed €4.40, and we asked: is that wise? A winner knows two things. The new price may stay for a long time. And nobody can say for how long. **Which price do you print then?** This is the question of slide 9.
+
+Ana draws the green marble today. A cup costs her €2 to make. But her supplier has already announced a new contract: **from next quarter on, a cup will cost her €3**, for good.
+
+With $\theta = 2$ her markup is 2 ([topic 2.1](01-price-setters.qmd#markup-theta)). So if she could change the price every quarter, she would take €4 today and €6 from next quarter on. We call this the **wish** of a quarter: the price that is best for that quarter alone.
+
+::: {.mcq answer="3" data-kind="Predict"}
+Ana may print one number today. After that she needs a green marble again (one chance in four each quarter). Which price is best for her?
+
+- €4: it is the best price today, and she can change it later
+- €6: that is where the price must go in the end
+- Something between €4 and €6, closer to €6
+- Something between €4 and €6, closer to €4
+
+::: {.explain}
+Today is one quarter. The new price lives four quarters on average, and in all of them except the first a cup costs €3. So the later quarters should count for more. This section turns that thought into a number.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.1 First an easier case: exactly two quarters {#two-quarters}
+
+Forget the lottery for a moment. Suppose Ana knows that the menu will be used for **exactly two quarters**: this one, when a cup costs €2, and the next one, when it costs €3.
+
+Her customers follow the demand curve of topic 2.1. With price level $P = 4$ and total basket $C = 40$ she sells
+
+$$
+\left(\frac{p}{4}\right)^{-2} \times 40 = \frac{16 \times 40}{p^2} = \frac{640}{p^2}
+$$
+
+cups. We keep $P$ and $C$ fixed, because only Ana's own cost changes, and one café is too small to move the price level. Try three prices:
+
+| $p$ | cups | profit now | profit next | both |
+|---|---|---|---|---|
+| 4 | 40 | 80 | 40 | 120 |
+| **5** | 25.6 | 76.8 | 51.2 | **128** |
+| 6 | 17.8 | 71.1 | 53.3 | 124.4 |
+
+[Cups $= 640/p^2$, the same in both quarters. Profit now $= (p-2) \times$ cups; profit next $= (p-3) \times$ cups. Illustrative numbers.]{.small}
+
+The price of €4 is best **now** (80). The price of €6 is best **next quarter** (53.3). But for the two quarters **together** €5 beats both. It is not the best price in any single quarter. It is a little too high now and a little too low later, and these two small errors cost less than one large error.
+
+::: {.numq answer="126.4" tol="0.06"}
+Check one more price. At $p = 4.50$ Ana sells 31.6 cups a quarter. What does she earn in the two quarters together, in euros? (Use 31.6.)
+
+::: {.explain}
+Now: $2.50 \times 31.6 = 79.0$. Next quarter: $1.50 \times 31.6 = 47.4$. Together: **126.4**. That is less than 128.
+:::
+:::
+:::::
+
+::::: {.step}
+### Why exactly the middle? {#why-middle}
+
+Find the top with calculus. Add the profits of the two quarters. The number of cups is the same in both:
+
+$$
+\begin{aligned}
+&(p-2)\frac{640}{p^2} + (p-3)\frac{640}{p^2}\\[4pt]
+&= 640\,\frac{2p - 5}{p^2}\\[4pt]
+&= 640\left(\frac{2}{p} - \frac{5}{p^2}\right)
+\end{aligned}
+$$
+
+The 2 counts the quarters. The 5 is the sum of the two costs, $2 + 3$. Now the slope. The slope of $1/p$ is $-1/p^2$, and that of $1/p^2$ is $-2/p^3$ (power rule, [topic 2.1](01-price-setters.qmd#slope-rules)). At the top the slope is zero:
+
+$$
+640\left(-\frac{2}{p^2} + \frac{10}{p^3}\right) = 0
+$$
+
+Divide by 640 and multiply by $p^3$:
+
+$$
+\begin{aligned}
+-2p + 10 &= 0\\
+p &= 5
+\end{aligned}
+$$
+
+**Read the result.** $p = 5 = 2 \times 2.50$, and €2.50 is the average of the two costs. So the rule of topic 2.1 still holds, with one new word:
+
+$$
+p^* = \mu \times \text{average cost}
+$$
+
+The average is taken over the quarters in which the price will be used.
+
+::: {.numq answer="7" tol="0.01"}
+Another café has the same markup of 2. A cup costs €3 now and €4 next quarter, and the menu lasts exactly these two quarters. Which price is best, in euros?
+
+::: {.explain}
+Average cost: $(3+4)/2 = 3.50$. Times the markup: $2 \times 3.50 =$ **7**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 Now with the lottery {#expected-profit}
+
+Back to the bag of marbles. Ana does not know how long the menu will last. But she knows the chances from [section 2.2](#survive): it is still there after $i$ quarters with chance $\omega^i$.
+
+What should she do with a quarter in which the menu may or may not be in use? There are two cases:
+
+- **The menu is still there** (chance $\omega^i$). Then her profit in that quarter depends on the price she prints today.
+- **She has drawn green in the meantime.** Then she has printed another menu, and today's number no longer matters.
+
+So today's price only matters in the first case. She multiplies the profit of each quarter by the chance that the menu is still in use, and adds up. This is an expected value (topic 1.4):
+
+| $i$ | cost of a cup | chance $\omega^i$ | counts as |
+|---|---|---|---|
+| 0 | 2 | 1 | $1 \times (p-2)\,q$ |
+| 1 | 3 | 0.75 | $0.75 \times (p-3)\,q$ |
+| 2 | 3 | 0.56 | $0.56 \times (p-3)\,q$ |
+| 3 | 3 | 0.42 | $0.42 \times (p-3)\,q$ |
+| … | 3 | … | … |
+
+[$q = 640/p^2$: cups per quarter. $\omega = 0.75$.]{.small}
+
+::: {.callout-warning}
+## Common mistake
+"With chance $1-\omega$ she earns nothing." Of course she earns something: she has a new menu then. But whatever she earns with the next menu is the same for every price she may print *today*. It cannot help her to choose, so it is left out.
+:::
+
+::: {.mcq answer="2"}
+Why is the first quarter ($i = 0$) counted fully, with weight 1?
+
+- Because profits today are more important than later profits
+- Because the menu printed today is used today for certain
+- Because a cup is cheap today
+
+::: {.explain}
+No draw has to be survived: $\omega^0 = 1$. The weights say how *likely* it is that the menu is in use, nothing else. (Impatience comes in [section 3.4](#discount).)
+:::
+:::
+:::::
+
+::::: {.step}
+### The best price under the lottery {#lottery-price}
+
+The same calculus as before. We only need two sums, as in "2 quarters" and "costs of 5" above.
+
+**How many quarters?** Add up the chances: $1 + \omega + \omega^2 + \dots = \frac{1}{1-\omega} = 4$ ([section 2.3](#average-life)).
+
+**Which costs?** Each cost times its chance. The €2 counts once. The €3 counts in all later quarters, whose chances add up to $4 - 1 = 3$:
+
+$$
+1 \times 2 + 3 \times 3 = 11
+$$
+
+So the expected profit is
+
+$$
+640\left(\frac{4}{p} - \frac{11}{p^2}\right)
+$$
+
+and its slope is zero when
+
+$$
+\begin{aligned}
+-4p + 2 \times 11 &= 0\\
+p^* = \frac{22}{4} &= 5.50
+\end{aligned}
+$$
+
+Again this is the markup times an average cost: $11/4 = 2.75$, and $2 \times 2.75 = 5.50$. Check it against other prices:
+
+| $p$ | $4/p$ | $11/p^2$ | expected profit |
+|---|---|---|---|
+| 4 | 1 | 0.688 | 200.0 |
+| 5 | 0.8 | 0.44 | 230.4 |
+| **5.50** | 0.727 | 0.364 | **232.7** |
+| 6 | 0.667 | 0.306 | 231.1 |
+
+[Expected profit $= 640 \times (\text{second} - \text{third column})$, with unrounded numbers.]{.small}
+
+The worst choice in the table is €4, the price that is perfect **today**. A winner who only looks at today loses 32.7, or 14% of the expected profit.
+
+::: {.numq answer="4.5" tol="0.01"}
+Turn the story around. A cup costs €3 **today only**; from next quarter on it costs €2 for good. $\omega = 0.75$, markup 2. Which price should the winner print, in euros?
+
+::: {.explain}
+Costs times chances: $1 \times 3 + 3 \times 2 = 9$. Divide by 4 quarters: €2.25. Times 2: **4.50**. Her wish today is €6, but the high cost will soon be gone, and the menu will not. So she passes on only a small part of it.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.3 The price is an average of wishes {#average-wishes}
+
+There is a shorter way to write this. Divide each chance by their sum, $\frac{1}{1-\omega}$. That is the same as multiplying by $1-\omega$. The results are shares that add up to 1:
+
+| $i$ | chance $\omega^i$ | share $(1-\omega)\omega^i$ | wish | share × wish |
+|---|---|---|---|---|
+| 0 | 1 | 25% | 4 | 1.000 |
+| 1 | 0.75 | 18.8% | 6 | 1.125 |
+| 2 | 0.56 | 14.1% | 6 | 0.844 |
+| 3 | 0.42 | 10.5% | 6 | 0.633 |
+| 4 or more | | 31.6% | 6 | 1.898 |
+| **all** | | **100%** | | **5.50** |
+
+[Wish: markup × cost of that quarter, the price that would be best for that quarter alone. $\omega = 0.75$.]{.small}
+
+$$
+p^*_t = (1-\omega)\sum_{i=0}^{\infty}\omega^i\,\text{wish}_{t+i}
+$$ {#eq-reset-wishes}
+
+**In words:** the new price is a weighted average of all present and future wishes. A wish counts for more, the more likely it is that the menu will still be in use.
+
+You have seen these shares before. In [section 2.9](#ages) they were the **ages** of the prices on the street: 25% new, 18.8% one quarter old, and so on. There they looked into the past. Here the same numbers look into the future.
+
+How much does today count? Exactly $1-\omega$:
+
+| $\omega$ | weight of today | weight of the future | Ana's price |
+|---|---|---|---|
+| 0 | 100% | 0% | 4.00 |
+| 0.5 | 50% | 50% | 5.00 |
+| **0.75** | **25%** | **75%** | **5.50** |
+| 0.9 | 10% | 90% | 5.80 |
+
+[Ana's price $= (1-\omega) \times 4 + \omega \times 6$.]{.small}
+
+Walsh puts it like this: "The more rigid prices are (the larger is $\omega$), the more pricing decisions are based on expected future marginal costs" [@walsh2017, ch. 7, p. 293].
+
+::: {.numq answer="5.2" tol="0.01"}
+What does Ana print if $\omega = 0.6$? (Wishes: €4 today, €6 from next quarter on.)
+
+::: {.explain}
+$0.4 \times 4 + 0.6 \times 6 = 1.60 + 3.60 =$ **5.20**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.4 A euro later is worth less {#discount}
+
+::: {.callout-note}
+## Basics: the discount factor β
+
+Would you rather have €100 today or €100 in a year? Most people say: today. So a later euro gets a smaller weight. The weight of **one** period is the **discount factor** $\beta$ (beta), "a value between zero and one" [@chugh2015, ch. 8, p. 124]. It is "a crude way of modeling the idea of 'impatience'".
+
+Two periods later the weight is $\beta \times \beta = \beta^2$, and after $i$ periods it is $\beta^i$:
+
+| $\beta$ | today | 1 qtr | 2 qtrs | 1 year |
+|---|---|---|---|---|
+| 0.99 | 1 | 0.99 | 0.980 | 0.961 |
+| 0.90 | 1 | 0.90 | 0.810 | 0.656 |
+
+[€1 received later, counted in euros of today (qtr: quarter). This is the idea of present value from [topic 1.9](../01-evidence/09-event-studies.qmd#event-window).]{.small}
+
+Chugh says this about a person's *utility*. Our firms belong to households, so they weigh later profits in the same way [@walsh2017, ch. 8, p. 324, note 9]; more on this in [section 3.5](#slide9).
+
+A patient person has $\beta$ near 1. The slides use $\beta = 0.99$ for a quarter [@lagoa2024nk, slide 37].
+:::
+
+Profits $i$ quarters from now are now made smaller **twice**: once because the menu may be gone ($\omega^i$), and once because the money comes late ($\beta^i$). Together:
+
+$$
+\omega^i\beta^i = (\omega\beta)^i
+$$
+
+So nothing new has to be computed. Everywhere, $\omega$ is replaced by $\omega\beta$:
+
+$$
+\begin{aligned}
+p^*_t = {}& (1-\omega\beta) \\
+&\times \sum_{i=0}^{\infty}(\omega\beta)^i\,\text{wish}_{t+i}
+\end{aligned}
+$$ {#eq-reset-beta}
+
+For Ana, with $\omega = 0.75$ and $\beta = 0.99$, we get $\omega\beta = 0.7425$:
+
+$$
+0.2575 \times 4 + 0.7425 \times 6 = 5.485
+$$
+
+About €5.49 instead of €5.50. Impatience pulls the price a little towards today's wish. But the pull is tiny: over a few quarters, it is the **lottery** that decides how far ahead a firm looks, not its impatience.
+
+::: {.numq answer="0.72" tol="0.002"}
+$\omega = 0.8$ and $\beta = 0.9$. With which weight does the firm count a profit **one** quarter from now, compared with a profit today?
+
+::: {.explain}
+$\omega\beta = 0.8 \times 0.9 =$ **0.72**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.5 Slide 9, term by term {#slide9}
+
+Now you can read the formula of slide 9 [@lagoa2024nk, slide 9; the same in @walsh2017, ch. 8, p. 324]. The firm chooses the price $p_{jt}$ that makes this as large as possible:
+
+$$
+\begin{aligned}
+E_t\sum_{i=0}^{\infty}\ &\omega^i\,\Delta_{i,t+i}\Big[\frac{p_{jt}}{P_{t+i}}\,c_{jt+i}\\
+&\quad - \varphi_{t+i}\,c_{jt+i}\Big]
+\end{aligned}
+$$
+
+| on the slide | in words | in Ana's case |
+|---|---|---|
+| $E_t$ | best forecast made today | she knows her costs |
+| $\sum_{i=0}^{\infty}$ | add up all quarters | today, next, … |
+| $\omega^i$ | chance that the menu is still used | 1, 0.75, 0.56, … |
+| $\Delta_{i,t+i}$ | value today of a later unit of profit | $\beta^i$ |
+| $\frac{p_{jt}}{P_{t+i}}\,c_{jt+i}$ | revenue, in baskets | $\frac{p}{4} \times \frac{640}{p^2}$ |
+| $\varphi_{t+i}\,c_{jt+i}$ | cost, in baskets | $\frac{2}{4}$, then $\frac{3}{4}$, times cups |
+
+[$j$: the firm. $c_{jt+i}$: the cups it sells in period $t+i$. $\varphi$: real marginal cost, MC$/P$ ([topic 2.1](01-price-setters.qmd#real-marginal-cost)). The square bracket is the real profit of slide 7.]{.small}
+
+Look at the time index of the price. Everything has $t+i$, but the price has only $t$: $p_{jt}$. **That is price stickiness in one symbol:** costs, customers and the price level move on, the number on the menu does not.
+
+**Why is $\Delta$ "not constant"?** The slide says so in brackets. The firm belongs to households, so profits should be counted the way households value them. A euro is worth more to you in a poor year than in a rich one. Walsh's formula is $\Delta_{i,t+i} = \beta^i\,(C_{t+i}/C_t)^{-\sigma}$ [@walsh2017, ch. 8, p. 324]; Walsh writes $\Omega$ for $\Delta$. If consumption $C$ stays the same, the bracket is 1, and $\beta^i$ is left. If consumption will be higher, the weight is smaller. Where this comes from, and what $\sigma$ is, you will see in [topic 2.3](03-household.qmd#firm-delta) (the household). Until then, think of $\beta^i$.
+
+::: {.mcq answer="1"}
+In the formula, which of these does the firm choose?
+
+- Only $p_{jt}$
+- $p_{jt}$ and all later prices
+- $p_{jt}$ and $P_{t+i}$
+
+::: {.explain}
+Only today's own price. Later prices are chosen at later draws, and the price level $P_{t+i}$ is the average of all firms: one firm cannot move it. (The cups $c_{jt+i}$ follow from the price through the demand curve.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 The general solution {#general-foc}
+
+For Ana, $P$ and $C$ stood still. In the model they move too. The steps are the same, and we do all of them. To save ink, write $p$ for $p_{jt}$, and give everything else only the index $i$: $P_i$, $C_i$, $\varphi_i$, $\Delta_i$ are the values $i$ quarters from now. We leave out $E_t$ and put it back at the end.
+
+**Step 1: put in the demand curve.** The firm sells $c_i = (p/P_i)^{-\theta}\,C_i$. So real profit in quarter $i$ is
+
+$$
+\left[\left(\frac{p}{P_i}\right)^{1-\theta} - \varphi_i\left(\frac{p}{P_i}\right)^{-\theta}\right]C_i
+$$
+
+**Step 2: its slope.** Split the powers, $\left(\frac{p}{P_i}\right)^{1-\theta} = p^{1-\theta}\,P_i^{\theta-1}$ and $\left(\frac{p}{P_i}\right)^{-\theta} = p^{-\theta}\,P_i^{\theta}$. The power rule gives
+
+$$
+\begin{aligned}
+&\Big[(1-\theta)\,p^{-\theta}\,P_i^{\theta-1}\\
+&\quad + \theta\,\varphi_i\,p^{-\theta-1}\,P_i^{\theta}\Big]C_i
+\end{aligned}
+$$
+
+The first line is negative ($\theta > 1$): a higher price loses revenue. The second line is positive: fewer cups save cost.
+
+**Step 3: weigh the quarters and set the sum to zero.** This is Walsh's equation (8.12) [@walsh2017, ch. 8, p. 324]:
+
+$$
+\begin{aligned}
+\sum_{i}\omega^i\Delta_i C_i\Big[&(1-\theta)\,p^{-\theta}P_i^{\theta-1}\\
+&+ \theta\varphi_i\,p^{-\theta-1}P_i^{\theta}\Big] = 0
+\end{aligned}
+$$
+
+In a single quarter the bracket need not be zero. Only the weighted **sum** is. Ana was too dear in the first quarter and too cheap later.
+
+::: {.mcq answer="2"}
+In step 3, what happens if $\omega = 0$?
+
+- All terms disappear, and any price is fine
+- Only the term $i = 0$ is left, and we are back at the rule of topic 2.1
+- The sum becomes infinite
+
+::: {.explain}
+$0^0$ counts as 1 here (today's menu is used today), and all other powers of 0 are 0. What is left is the condition for one quarter, with the solution $p = \mu\,\varphi_0 P_0$: the flexible price of slide 8. Walsh makes the same check in his equation (8.14).
+:::
+:::
+:::::
+
+::::: {.step}
+### Solve for the price {#solve-reset}
+
+Multiply the condition of step 3 by $p^{\theta+1}$, which does not depend on $i$. The powers of $p$ almost disappear:
+
+$$
+\begin{aligned}
+\sum_i\omega^i\Delta_iC_i\Big[&(1-\theta)\,p\,P_i^{\theta-1}\\
+&+ \theta\,\varphi_iP_i^{\theta}\Big] = 0
+\end{aligned}
+$$
+
+Bring the first part to the other side, and take out $p$, which is the same in all quarters:
+
+$$
+\begin{aligned}
+&(\theta-1)\,p\sum_i\omega^i\Delta_iC_iP_i^{\theta-1}\\
+&\quad = \theta\sum_i\omega^i\Delta_iC_iP_i^{\theta-1}\times\varphi_iP_i
+\end{aligned}
+$$
+
+(On the right, $P_i^{\theta}$ was written as $P_i^{\theta-1} \times P_i$.) The same factor now stands in both sums. Give it a name, the **weight** of quarter $i$:
+
+$$
+W_i = \omega^i\,\Delta_i\,C_i\,P_i^{\theta-1}
+$$ {#eq-weight-w}
+
+Divide, and put $E_t$ back:
+
+$$
+\begin{aligned}
+p^*_t = {}& \frac{\theta}{\theta-1} \\[4pt]
+&\times \frac{E_t\sum_i W_i\,\varphi_iP_i}{E_t\sum_i W_i}
+\end{aligned}
+$$ {#eq-reset-general}
+
+**Read it.** $\varphi_iP_i$ is the marginal cost in euros. The large fraction is a weighted average of it: weights times costs, divided by the sum of the weights. So
+
+> **new price = markup × weighted average of present and future marginal costs.**
+
+And the weight of a quarter has four parts:
+
+| part of $W_i$ | a quarter counts for more if … |
+|---|---|
+| $\omega^i$ | the menu is likely to be still in use |
+| $\Delta_i$ | its money is worth much today |
+| $C_i$ | there are many customers |
+| $P_i^{\theta-1}$ | the others are dear, so more customers come to us |
+
+If $C$ and $P$ stand still and $\Delta_i = \beta^i$, only $(\omega\beta)^i$ matters, and we are back at @eq-reset-beta. Walsh writes the same result with $p^*_t/P_t$ on the left, as his equation (8.13) [@walsh2017, ch. 8, p. 324].
+
+::: {.numq answer="6.4" tol="0.02"}
+A menu lasts exactly two quarters. Markup 2. A cup costs €3 now and €4 next quarter. But next quarter is off-season, with only **a quarter** of the customers: $C_1 = \frac14 C_0$. $P$ is the same, $\beta = 1$. Which price is best, in euros?
+
+::: {.explain}
+Weights 1 and $\frac14$. Average cost: $\frac{1 \times 3 + 0.25 \times 4}{1 + 0.25} = \frac{4}{1.25} = 3.20$. Times 2: **6.40**. With equal weights it would be 7. The busy quarter pulls the price towards its own cost.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.7 Try it: news from the future {#reset-widget}
+
+Move the sliders. Each blue dot is the wish of one quarter: twice the cost of a cup. The larger the dot, the more the quarter counts. The orange line is the one price that Ana prints today.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rsW = Inputs.range([0, 0.9], {value: 0.75, step: 0.05, label: "ω: chance to keep the price"})
+viewof rsB = Inputs.range([0.8, 1], {value: 1, step: 0.01, label: "β: discount factor"})
+viewof rsS = Inputs.range([0, 8], {value: 1, step: 1, label: "Cost rises in quarter"})
+viewof rsL = Inputs.radio(["for good", "for one quarter", "for four quarters"], {value: "for good", label: "It stays high"})
+rsLen = ({"for good": 1e9, "for one quarter": 1, "for four quarters": 4})[rsL]
+rsR = resetPrice(rsW, rsB, i => i >= rsS && i < rsS + rsLen ? 3 : 2)
+```
+
+```{ojs}
+//| echo: false
+md`Ana prints **€${rsR.p.toFixed(2)}** today. The wish of today is €${rsR.rows[0].wish.toFixed(2)} and has a weight of **${(100 * rsR.rows[0].weight).toFixed(1)}%**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-reset
+//| fig-cap: "Which price does a winner print? Blue dots: the wish of each quarter (markup 2 × cost of a cup, €2 or €3); the area shows the weight of the quarter. Orange line: the price printed today, the weighted average. Computed from the formula, illustrative costs."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "quarters from now →", domain: [-0.5, 12.5], ticks: [0, 2, 4, 6, 8, 10, 12]}, y: {label: "↑ price, €", domain: [3.5, 6.5]}, r: {type: "sqrt", domain: [0, 1], range: [0, 26]},
+  marks: [
+    Plot.ruleY([rsR.p], {stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot(rsR.rows.slice(0, 13), {x: "i", y: "wish", r: "weight", fill: "#4c6ef5", fillOpacity: 0.75}),
+    Plot.dot(rsR.rows.slice(0, 13), {x: "i", y: "wish", r: 2, fill: "currentColor"})
+  ]
+})
+```
+:::
+
+Three things to try in @fig-reset:
+
+- **News works before anything happens.** With $\omega = 0.75$ and $\beta = 1$, move the rise to quarter 2. Today *and* next quarter a cup still costs €2. Yet Ana prints €5.13, not €4. She raises her price because of a cost she does not have yet.
+- **How long a cost lasts matters a lot.** Let the cost rise in quarter 0, by the same euro each time. For good: €6, the full wish. For one quarter: only €4.50.
+- **Flexible prices do not care about the future.** Set $\omega = 0$. There is one large dot, today's, and news about later quarters changes nothing.
+
+::: {.numq answer="5" tol="0.03"}
+Set $\omega = 0.5$, $\beta = 1$, and let the cost rise in quarter 1 for good. Which price does Ana print, in euros?
+
+::: {.explain}
+Today counts 50%, all later quarters 50%: $0.5 \times 4 + 0.5 \times 6 =$ **5.00**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.8 When all prices rise {#inflation-ahead}
+
+So far only one cost jumped. Now take a more ordinary world: **inflation**. All prices and costs rise by 1% each quarter. The real marginal cost $\varphi$ stays the same, but the cost in euros, $\varphi_i P_i$, grows with the price level. So Ana's wish also grows by 1% each quarter: 4.00, 4.04, 4.08, and so on.
+
+If she prints today's wish, her menu is right today and too cheap in every later quarter. So she prints a price that is **ahead** of today's wish. How far ahead? On average over the life of the menu. How many quarters from now is an average quarter of use?
+
+$$
+\begin{aligned}
+&0 \times 25\% + 1 \times 18.8\% \\
+&\quad + 2 \times 14.1\% + \dots = 3
+\end{aligned}
+$$
+
+You need not add this up. The menu lives 4 quarters on average, and the first of them is today, so 3 lie ahead. In general:
+
+$$
+\frac{1}{1-\omega} - 1 = \frac{\omega}{1-\omega}
+$$ {#eq-ahead}
+
+Three quarters at 1% each: she prints about **3%** more than today's wish, €4.12.
+
+| inflation, % a quarter | $\omega$ | quarters ahead | prints above the wish |
+|---|---|---|---|
+| 0 | 0.75 | 3 | 0% |
+| **1** | **0.75** | **3** | **3%** |
+| 2 | 0.75 | 3 | 6% |
+| 1 | 0.9 | 9 | 9% |
+
+[Quarters ahead: $\omega/(1-\omega)$. Last column: inflation × quarters ahead. $\beta = 1$; in log points, roughly %.]{.small}
+
+**A test.** Do our two sections fit together? In section 2 we found that inflation is $\frac{1-\omega}{\omega}$ times the gap between the new price and the price level (@eq-reset-gap). The winners print 3% above today's wish. Real marginal cost is at its normal level here, so today's wish is just today's price level, and the gap is 3% too. So inflation is $\frac13 \times 3\% = 1\%$. That is just the inflation we started from ✓. The winners jump 3% ahead, one in four of them wins, and the price level moves by 1% a quarter.
+
+This is the point of slide 10: "Firms have to take into account future inflation when they set prices: inflation is forward looking" [@lagoa2024nk, slide 10].
+
+[Not exactly 3%: with the general formula, $\theta = 2$ and $C$ constant, it is 3.2%, because later, when others are dearer, more customers come. For small inflation the difference does not matter.]{.small}
+
+::: {.numq answer="8" tol="0.05"}
+$\omega = 0.8$, $\beta = 1$, and inflation is 2% a quarter. By how many percent does a winner print above today's wish (in log points)?
+
+::: {.explain}
+Quarters ahead: $0.8/0.2 = 4$. Times 2%: **8**%. Check: $\frac{0.2}{0.8} \times 8\% = 2\%$ ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.9 The short formula, in logs {#reset-logs}
+
+@eq-reset-general is exact, but hard to work with. The slides, and all the literature, use a short version in logs. We need it for the Phillips curve.
+
+**The wish in logs.** The wish is $\mu\,\varphi_t P_t$. The log of a product is the sum of the logs:
+
+$$
+\begin{aligned}
+\ln(\text{wish}_t) &= \ln(\mu\,\varphi_tP_t)\\
+&= \ln P_t + \ln(\mu\varphi_t)
+\end{aligned}
+$$
+
+What is $\ln(\mu\varphi_t)$? Its normal level is $1/\mu$: there, every firm already has the price it wants ([topic 2.1](01-price-setters.qmd#all-firms)). And $\mu\varphi_t = \varphi_t \div \frac1\mu$ compares the cost with that normal level, and the log of such a ratio is a percentage difference (topic 1.1). It gets a hat:
+
+$$
+\hat\varphi_t = \ln\varphi_t - \ln\tfrac1\mu
+$$
+
+$\hat\varphi_t$ is "the marginal cost in deviations from its [the] steady state" [@lagoa2024nk, slide 10]; the steady state is the normal level, where nothing changes any more. **From here to @eq-reset-recursive**, $p_t$ and $p^*_t$ are logs (times 100), as in [section 2](#gap-today). Then
+
+$$
+\text{wish}_t = p_t + \hat\varphi_t
+$$
+
+Example: the normal $\varphi$ is 0.50. Today it is 0.51, so $\hat\varphi = 2\%$, and a firm wants to be 2% above the price level.
+:::::
+
+::::: {.step}
+### The average in logs {#average-logs}
+
+The wish is now a simple sum, $p_t + \hat\varphi_t$: price level plus deviation of real marginal cost, both in logs. Put it into @eq-reset-beta:
+
+$$
+\begin{aligned}
+p^*_t =\ & (1-\omega\beta)\sum_{i=0}^{\infty}(\omega\beta)^i\\
+&\ \times E_t\left(p_{t+i} + \hat\varphi_{t+i}\right)
+\end{aligned}
+$$ {#eq-reset-log}
+
+Walsh derives it in the appendix of chapter 8, and reads it as "the expected discounted value of future nominal marginal costs" [@walsh2017, ch. 8, p. 379].
+
+::: {.callout-note collapse="true"}
+## Two shortcuts, and why they are allowed
+
+1. **An average of logs instead of the log of an average.** For wishes of 4.00 and 4.40 the exact average is $0.25 \times 4 + 0.75 \times 4.40 = 4.30$. With logs: $0.25\ln 4 + 0.75\ln 4.40 = 1.4578$, and $e^{1.4578} = 4.296$. Less than half a cent apart. (For 4 and 6, a jump of 50%, it is 5.50 against 5.42. The short formula is for small changes.)
+2. **$C_i$ and $P_i^{\theta-1}$ have left the weights.** If next quarter has 2% more customers, its weight is 2% larger. But the weight multiplies a wish that is itself only a few percent away from the others. A few percent *of* a few percent is next to nothing. Walsh's appendix shows it line by line: these terms appear on both sides and cancel [@walsh2017, ch. 8, p. 379].
+:::
+
+::: {.numq answer="1.5" tol="0.01"}
+The price level is at $p = 0$ and stays there. Marginal cost is 6% above normal **this quarter only**, then back to normal. $\omega = 0.75$, $\beta = 1$. By how many percent does a winner raise the price?
+
+::: {.explain}
+Only $i = 0$ has a wish that is not zero: $(1-\omega)\times 6\% = 0.25 \times 6 =$ **1.5** percent. If the cost stayed high for good, it would be the full 6%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.10 Today's wish and tomorrow's price {#reset-recursive}
+
+The endless sum can be folded into two terms. This is the last tool that we need for the Phillips curve.
+
+Write $a$ for $\omega\beta$ and $w_t$ for the wish of period $t$. Here are the new prices of today and of tomorrow, side by side:
+
+$$
+\begin{aligned}
+p^*_t &= (1-a)\,(w_t + a\,w_{t+1}\\
+&\qquad + a^2w_{t+2} + \dots)\\
+p^*_{t+1} &= (1-a)\,(w_{t+1} + a\,w_{t+2} + \dots)
+\end{aligned}
+$$
+
+Compare them. Everything in the first bracket after $w_t$ is $a$ times the second bracket. So
+
+$$
+p^*_t = (1-a)\,w_t + a\,p^*_{t+1}
+$$
+
+Today nobody knows tomorrow's price for sure, so we take the best forecast. With the letters put back:
+
+$$
+\begin{aligned}
+p^*_t =\ & (1-\omega\beta)(p_t + \hat\varphi_t)\\
+& + \omega\beta\,E_t\,p^*_{t+1}
+\end{aligned}
+$$ {#eq-reset-recursive}
+
+**In words:** the new price is an average of two numbers: what I want today, and what a winner will print next quarter. Why the second one? With chance $\omega$ I am still stuck next quarter. Then I would like to have the price that a winner of that quarter prints. It already contains everything about the quarters after that.
+:::::
+
+::::: {.step}
+### Check it with Ana: work backwards {#work-backwards}
+
+The two terms again, in words: new price = $(1-\omega\beta) \times$ today's wish $+\ \omega\beta \times$ the price of the next winners. For Ana we take $\omega = 0.75$ and $\beta = 1$, so the weights are 0.25 and 0.75. Prices are in euros again. From next quarter on every wish is €6, so a winner of next quarter prints €6:
+
+$$
+p^* = 0.25 \times 4 + 0.75 \times 6 = 5.50\ ✓
+$$
+
+And if the cost rises only in **two** quarters? Work backwards. In quarter 2 a winner prints €6. In quarter 1 it is $0.25 \times 4 + 0.75 \times 6 = 5.50$. And today:
+
+$$
+0.25 \times 4 + 0.75 \times 5.50 = 5.125
+$$
+
+This is the €5.13 of the widget, without any endless sum.
+
+| printed in quarter | wish of that quarter | next winner's price | new price |
+|---|---|---|---|
+| 2 | 6 | 6 | 6 |
+| 1 | 4 | 6 | 5.50 |
+| 0 | 4 | 5.50 | **5.125** |
+
+[New price $= 0.25 \times \text{wish} + 0.75 \times \text{next winner's price}$. Start in the top row, the latest quarter (2), and work down to today.]{.small}
+
+::: {.numq answer="4.84" tol="0.006"}
+And if the cost rises in **three** quarters? Go one step further back. (Two decimals.)
+
+::: {.explain}
+Then the winner of the quarter after today prints €5.125: $0.25 \times 4 + 0.75 \times 5.125 = 1 + 3.844 =$ **4.84**. The further away the news, the weaker its effect today.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.11 What this means for monetary policy {#reset-meaning}
+
+Three lessons, all from the same average.
+
+- **Expectations set prices.** Ana raised her price before her cost had moved, because she *believed* the announcement. If firms expect higher inflation, they print higher prices now, and inflation is higher now.
+- **What passes quickly does little.** A shock of one quarter gets a weight of $1-\omega\beta$, about 26% for our numbers. A lasting one goes fully into the new prices. So the same rise in costs can be harmless or harmful. It depends on how long firms think it will last.
+- **The central bank has a new job.** If people trust that it will keep *future* inflation low, winners print lower prices *today*. That is why topic 1.4 spoke of credibility. Now you see through which door it works.
+
+::: {.callout-warning}
+## Common mistake
+"With sticky prices, firms look back." The price **level** looks back: it contains old prices (section 2). The **firm** that prints a new price looks only forward. What it paid for beans last year plays no role in @eq-reset-log.
+:::
+
+::: {.mcq answer="3"}
+All costs rise by 10% today. In economy A firms think it will last one quarter, in economy B for good. $\omega$ is the same. In which one do the winners raise their prices more?
+
+- In A: the problem is urgent
+- The same: costs are 10% higher in both
+- In B: the high cost counts in all quarters, not only in the first
+
+::: {.explain}
+In B every wish is 10% higher, so the average is too. In A only today's wish is, and today has the weight $1-\omega\beta$.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-reset}
+
+@fig-t22-reset shows Ana's choice step by step.
+
+:::: {#fig-t22-reset}
+<video controls playsinline preload="metadata" poster="../../media/t22-reset-poster.jpg" src="../../media/t22-reset.mp4">
+Your browser cannot play this video. Narrated clip (4:41), illustrative numbers. Transcript, step by step: (1) Puzzle: Ana draws the green marble and may print a new menu. A cup costs her €2 to make today and €3 from next quarter on. If she could change the price every quarter, she would take €4 now and €6 later. But she prints one number, and nobody knows how long it must last. (2) Easier: the menu lasts exactly two quarters. Profit now + next quarter: at €4, 80 + 40 = 120; at €6, 71 + 53 = 124; at €5, 77 + 51 = 128. Five wins, although it is not the best price in either quarter. (3) Average cost: (2 + 3)/2 = 2.50. Markup 2 (topic 2.1). 2 × 2.50 = 5. New price = markup × average cost. (4) With the lottery the menu is still in use with chance 1 today, then 0.75, 0.56, 0.42 and so on. If it is gone, Ana has another menu and today's price does not matter. So each quarter counts only with its chance. (5) A tempting answer: €4, it is right for today. But today counts 1, and all later quarters together count 0.75 + 0.56 + … = 3. Pause: which price is best? (6) 1 × 2 + 3 × 3 = 11; 11/4 = 2.75, the average cost; 2 × 2.75 = 5.50. Expected profit (later quarters count 3): 80 + 3 × 40 = 200 at €4, 74 + 3 × 53 = 233 at €5.50. (7) The same as an average of wishes (the best price of each quarter). The chances add up to 4: today 1, later 3. So the weights are 1/4 and 3/4: 1/4 × 4 = 1, 3/4 × 6 = 4.50, 1 + 4.50 = 5.50. (8) A cup is dear today only: wish 6 today, 4 later. 1/4 × 6 = 1.50, 3/4 × 4 = 3, together 4.50. The wish rises by €2, the price by €0.50. (9) Slide 9: the firm maximises E Σ ωⁱ Δ [p/P × c − φ × c]. ωⁱ: is the price still in force? Δ: later money is worth a bit less. Bracket: revenue minus cost. The price level and the cost have the index t+i, the firm's own price only t: a sticky price, in one symbol. (10) All prices rise by 1% a quarter. A menu lives 4 quarters on average, one is today, so 3 lie ahead: 3 × 1% = 3%. She prints about 3% above today's wish. (11) The cost rises only in two quarters. Next quarter a winner prints 1/4 × 4 + 3/4 × 6 = 5.50. Today: 1/4 × 4 + 3/4 × 5.50 = 1 + 4.125 = 5.125. Two terms: today's wish, and the price of the next winners. (12) Not 4, not 6: 5.50 = markup × average cost, now and later. When prices are sticky, firms must look ahead. Next: put the winners back into the price level, and out comes the New Keynesian Phillips curve.
+</video>
+
+The price that must last: markup times the average of present and future costs (narrated, 4:41).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-reset}
+
+::: {.examlink}
+Exercises 2018 ask: "Explain the Calvo setting of price adjustments and the curve for price adjustment that it originates." With this section you can write the middle part of the answer: a firm that may change its price knows that it will be stuck with chance $\omega$ each period. So it maximises the expected discounted profit over all periods in which the price is still in force (slide 9), and sets a markup over a weighted average of present and future marginal costs. The weights are $(\omega\beta)^i$. The curve itself is the subject of [section 4](#nkpc).
+:::
+
+**Practice.** A bakery has $\theta = 3$ and may change its price today. $\omega = 0.6$ and $\beta = 1$. A cake costs €4 to make this quarter, €5 next quarter, and €6 from then on, for good. $P$ and $C$ do not change.
+
+(a) Find the markup and the wish of each quarter.
+(b) Which weights do this quarter, the next quarter, and all later quarters have?
+(c) Which price does the bakery print?
+(d) Check (c) by working backwards.
+(e) Now suppose that the cost of €5 next quarter is only temporary: 4, 5, then 4 for good. Which price does it print? Interpret.
+(f) Repeat (d) with $\beta = 0.9$. Is the new price higher or lower? Why?
+
+::: {.numq answer="7.44" tol="0.006"}
+Part (c): which price does the bakery print, in euros?
+
+::: {.explain}
+Markup $3/2 = 1.5$, wishes 6, 7.50 and 9. Weights 0.4, 0.24 and 0.36. $0.4 \times 6 + 0.24 \times 7.50 + 0.36 \times 9 = 2.40 + 1.80 + 3.24 =$ **7.44**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $\mu = \frac{\theta}{\theta-1} = \frac32 = 1.5$. Wishes: $1.5 \times 4 = 6$, $1.5 \times 5 = 7.50$, $1.5 \times 6 = 9$.
+
+**(b)** This quarter: $1-\omega = 0.4$. Next quarter: $(1-\omega)\omega = 0.4 \times 0.6 = 0.24$. All later quarters: the rest, $1 - 0.4 - 0.24 = 0.36$, which is $\omega^2$.
+
+**(c)** $0.4 \times 6 + 0.24 \times 7.50 + 0.36 \times 9 = 7.44$.
+
+**(d)** With @eq-reset-recursive, starting in quarter 2, when the wish is 9 for ever:
+
+$$
+\begin{aligned}
+\text{quarter 2:}\quad & 9\\
+\text{quarter 1:}\quad & 0.4 \times 7.50 + 0.6 \times 9 = 8.40\\
+\text{today:}\quad & 0.4 \times 6 + 0.6 \times 8.40 = 7.44\ ✓
+\end{aligned}
+$$
+
+**(e)** Wishes 6, 7.50, then 6. The weight of next quarter is 0.24, all others together have 0.76: $0.76 \times 6 + 0.24 \times 7.50 = 4.56 + 1.80 = 6.36$. **Interpretation:** the price rises above 6 before the cost does, but only a little, because the bakery expects that the high cost will be gone while the price may still be there.
+
+**(f)** $\omega\beta = 0.6 \times 0.9 = 0.54$. Quarter 2: 9. Quarter 1: $0.46 \times 7.50 + 0.54 \times 9 = 3.45 + 4.86 = 8.31$. Today: $0.46 \times 6 + 0.54 \times 8.31 = 2.76 + 4.487 = 7.25$. **Lower**: an impatient firm counts today more, and today the cost is low.
+:::
+:::::
+
+::::: {.step}
+## Section 3 in brief {#brief-reset}
+
+::: {.takeaways}
+- A winner prints **one** price for an unknown number of quarters. Quarter $i$ counts only if the price is still in force: chance $\omega^i$.
+- Later profits are also discounted, with $\beta^i$. Together the weights are $(\omega\beta)^i$, and today's share is $1-\omega\beta$.
+- **New price = markup × weighted average of present and future marginal costs.** With flexible prices ($\omega = 0$) only today counts: $p^* = \mu\,\varphi P$.
+- **In logs:** $p^*_t = (1-\omega\beta)\sum_i(\omega\beta)^iE_t(p_{t+i} + \hat\varphi_{t+i})$.
+- **Folded:** $p^*_t = (1-\omega\beta)(p_t + \hat\varphi_t) + \omega\beta\,E_tp^*_{t+1}$.
+- With steady inflation winners print ahead, by inflation × $\frac{\omega}{1-\omega}$ (for $\beta = 1$).
+- News about the future moves prices today. Short-lived shocks move them little.
+:::
+
+*Next: put the price of the winners (section 3) into the price level (section 2). Out comes the New Keynesian Phillips curve.*
+:::::
+
+::::: {.step}
+## 4. The New Keynesian Phillips curve {#nkpc}
+
+Section 2 told us how the price level moves when a few winners change their price. Section 3 told us which price the winners choose. Slide 10 now says: "It can be proved that aggregate inflation" follows one short equation [@lagoa2024nk, slide 10]. It does not show the proof. **We do it here in full, and it needs nothing but the two results you already have.**
+
+First a guess. In our café town $\omega = 0.75$. Today everybody reads the same news: **in two quarters**, the real marginal cost of every café will be 12% above normal, for one quarter only. Until then, nothing changes. After that, all is normal again.
+
+::: {.mcq answer="2" data-kind="Predict"}
+What happens to inflation?
+
+- Nothing for two quarters. It rises when the costs rise
+- It rises today, two quarters before the costs do
+- It rises in two quarters, and then stays high for ever
+
+::: {.explain}
+Think of the winners of today. Their new menu may still be in use in two quarters. By how much inflation rises, comes in [section 4.7](#nkpc-widget). What the older Phillips curve of topic 1.2 would say, comes in [section 4.10](#two-worlds).
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.1 The two pieces {#two-pieces}
+
+From here to the end of the topic, $p_t$ and $p^*_t$ are logs times 100, so that differences are percentages. Here are the two pieces:
+
+| piece | equation | from |
+|---|---|---|
+| **A** the price level | $\pi_t = \frac{1-\omega}{\omega}(p^*_t - p_t)$ | @eq-reset-gap |
+| **B** the winners | $p^*_t = (1-\omega\beta)(p_t + \hat\varphi_t)$ $+\ \omega\beta E_tp^*_{t+1}$ | @eq-reset-recursive |
+
+[$\omega$: chance to keep the price. $\beta$: discount factor. $p_t$: price level. $p^*_t$: price of the winners. $\hat\varphi_t$: real marginal cost, in % from its normal level. $E_t$: best forecast made today.]{.small}
+
+Both contain the price of the winners, $p^*$. We want an equation without it: only inflation and cost. So the plan is simple. **Use A to replace $p^*$ in B.**
+
+It helps to give one thing a name. Call the distance between the winners and the average price the winners' **lead**:
+
+$$
+q_t = p^*_t - p_t
+$$
+
+If $q_t = 3$, the winners print a price 3% above today's average. (Walsh uses the letter $q$ for the same thing [@walsh2017, ch. 8, p. 378].) With it, piece A says $\pi_t = \frac{1-\omega}{\omega}\,q_t$. Turn it around:
+
+$$
+q_t = \frac{\omega}{1-\omega}\,\pi_t
+$$ {#eq-lead}
+
+For the café town $\frac{\omega}{1-\omega} = \frac{0.75}{0.25} = 3$. So **the lead is three times inflation**:
+
+| inflation $\pi_t$ | lead $q_t = 3\pi_t$ |
+|---|---|
+| 0 | 0 |
+| 1 | 3 |
+| 2 | 6 |
+
+[In %, $\omega = 0.75$. Only one café in four changes its price. To lift the average by 1%, the winners must stand 3% above it.]{.small}
+
+::: {.numq answer="8" tol="0.01"}
+$\omega = 0.8$ and inflation is 2% in this quarter. How large is the winners' lead, in percent?
+
+::: {.explain}
+$\frac{0.8}{0.2} = 4$. Times 2: **8**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 First step: what is the lead made of? {#lead-two-parts}
+
+Take piece B and subtract the price level $p_t$ on both sides. The left side becomes the lead. On the right, we split $p_t$ into two parts, $p_t = (1-\omega\beta)p_t + \omega\beta\,p_t$ (allowed, because the two weights add up to 1):
+
+$$
+\begin{aligned}
+q_t =\ & (1-\omega\beta)(p_t + \hat\varphi_t) + \omega\beta E_tp^*_{t+1}\\
+& - (1-\omega\beta)p_t - \omega\beta\,p_t
+\end{aligned}
+$$
+
+In the terms with $(1-\omega\beta)$, the price level cancels. Collect the terms with $\omega\beta$:
+
+$$
+\begin{aligned}
+q_t =\ & (1-\omega\beta)\,\hat\varphi_t\\
+& + \omega\beta\left(E_tp^*_{t+1} - p_t\right)
+\end{aligned}
+$$
+
+**In words:** the winners stand above the average for two reasons. Real marginal cost is high today. And the winners of the *next* quarter will print a price above *today's* average.
+:::::
+
+::::: {.step}
+### One distance, two stretches {#two-stretches}
+
+The last bracket mixes two quarters: tomorrow's winners and today's level. Put tomorrow's price level in between. Add $p_{t+1}$ and subtract it again:
+
+$$
+\begin{aligned}
+p^*_{t+1} - p_t &= \underbrace{p^*_{t+1} - p_{t+1}}_{q_{t+1}} + \underbrace{p_{t+1} - p_t}_{\pi_{t+1}}
+\end{aligned}
+$$
+
+It is like a walk from the ground floor to the second floor: first to the first floor, then on to the second.
+
+| from today's level … | distance | example |
+|---|---|---|
+| to next quarter's level | $\pi_{t+1}$ | 1 |
+| on to next quarter's winners | $q_{t+1}$ | 3 |
+| **together** | $\pi_{t+1} + q_{t+1}$ | **4** |
+
+[In %. Example: inflation of 1% next quarter, $\omega = 0.75$, so $q_{t+1} = 3 \times 1$.]{.small}
+
+So the lead of today is
+
+$$
+\begin{aligned}
+q_t = (&1-\omega\beta)\,\hat\varphi_t\\
++\ &\omega\beta E_t(q_{t+1} + \pi_{t+1})
+\end{aligned}
+$$ {#eq-lead-step}
+
+This is a line of Walsh's proof [@walsh2017, ch. 8, p. 379].
+
+::: {.numq answer="10" tol="0.01"}
+$\omega = 0.8$, and firms expect 2% inflation next quarter. How far above **today's** price level will next quarter's winners print, in percent?
+
+::: {.explain}
+The level rises by 2. The winners stand another $\frac{0.8}{0.2} \times 2 = 8$ above it. Together **10**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.3 Second step: replace every lead by inflation {#lead-to-inflation}
+
+@eq-lead holds in every quarter, tomorrow too. So $q_{t+1} = \frac{\omega}{1-\omega}\pi_{t+1}$, and the bracket of @eq-lead-step becomes
+
+$$
+\begin{aligned}
+q_{t+1} + \pi_{t+1} &= \frac{\omega}{1-\omega}\,\pi_{t+1} + \pi_{t+1}\\[4pt]
+&= \frac{\omega + (1-\omega)}{1-\omega}\,\pi_{t+1}\\[4pt]
+&= \frac{1}{1-\omega}\,\pi_{t+1}
+\end{aligned}
+$$
+
+(In the second line, 1 was written as $\frac{1-\omega}{1-\omega}$. For the café town: $3 + 1 = 4 = \frac{1}{0.25}$ ✓.)
+
+Put @eq-lead on the left side of @eq-lead-step and this on the right side:
+
+$$
+\begin{aligned}
+\frac{\omega}{1-\omega}\,\pi_t =\ & (1-\omega\beta)\,\hat\varphi_t\\[4pt]
+& + \frac{\omega\beta}{1-\omega}\,E_t\pi_{t+1}
+\end{aligned}
+$$
+
+The price of the winners is gone. Only inflation and cost are left. Now multiply everything by $\frac{1-\omega}{\omega}$, so that $\pi_t$ stands alone. In the last term $\omega$ and $1-\omega$ cancel, and only $\beta$ survives:
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \tilde k\,\hat\varphi_t
+$$ {#eq-nkpc}
+
+$$
+\tilde k = \frac{(1-\omega)(1-\omega\beta)}{\omega}
+$$ {#eq-ktilde}
+
+**This is the New Keynesian Phillips curve of slide 10**, or NKPC for short [@lagoa2024nk, slide 10; @walsh2017, ch. 8, pp. 327–328 and 378–380]. Read $\tilde k$ as "k tilde".
+
+**A warning about letters.** If you open Walsh, you will find this same number under the name $\kappa$ ("kappa", his eq. 8.23) [@walsh2017, ch. 8, pp. 327–328]. The slides keep $\kappa$ for another slope, the one on the output gap ([below](#why-marginal-cost)). We follow the slides: $\tilde k$ always stands in front of real marginal cost.
+
+:::::
+
+::::: {.step}
+### The same proof, in numbers {#nkpc-numbers}
+
+If the letters went by too fast, here is the whole proof for the café town, with $\omega = \frac34$ and $\beta = 1$. The lead is $3\pi_t$, and next quarter's winners stand $3E_t\pi_{t+1} + E_t\pi_{t+1}$ above today's level:
+
+$$
+\begin{aligned}
+3\pi_t &= \tfrac14\hat\varphi_t + \tfrac34\left(3\,E_t\pi_{t+1} + E_t\pi_{t+1}\right)\\
+3\pi_t &= \tfrac14\hat\varphi_t + 3\,E_t\pi_{t+1}\\
+\pi_t &= \tfrac1{12}\hat\varphi_t + E_t\pi_{t+1}
+\end{aligned}
+$$
+
+Line by line: (1) @eq-lead-step with every lead replaced by three times inflation; (2) three and one is four, and $\frac34 \times 4 = 3$; (3) divide by 3. The formula gives the same number: $\tilde k = \frac{0.25 \times 0.25}{0.75} = \frac1{12} \approx 0.083$ ✓.
+
+::: {.numq answer="0.05" tol="0.0005"}
+Compute $\tilde k$ for $\omega = 0.8$ and $\beta = 1$.
+
+::: {.explain}
+$\frac{0.2 \times 0.2}{0.8} = \frac{0.04}{0.8} =$ **0.05**. With $\beta = 0.99$, as on slide 37, it is $\frac{0.2 \times 0.208}{0.8} = 0.052$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.4 Read the curve {#read-nkpc}
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \tilde k\,\hat\varphi_t
+$$
+
+| term | in words | why it is there |
+|---|---|---|
+| $\pi_t$ | inflation today | |
+| $\beta E_t\pi_{t+1}$ | inflation expected for next quarter | the menu may still be in use then |
+| $\tilde k$ | how strongly cost moves inflation | few winners, who look far ahead |
+| $\hat\varphi_t$ | real marginal cost, % from normal | a high cost makes winners dearer |
+
+**Why does expected inflation count almost one for one?** Suppose costs are normal, and inflation of 1% is expected for next quarter. Next quarter's winners will then be $3 + 1 = 4$ above today's level. Today's winners go $\frac34$ of that way, so their lead is 3. And a lead of 3 makes inflation of 1 today ($\beta = 1$). Expected inflation becomes actual inflation, one quarter earlier.
+
+**Why is $\tilde k$ so small?** Split it into its two factors:
+
+$$
+\tilde k = \frac{1-\omega}{\omega} \times (1-\omega\beta)
+$$
+
+| factor | what it says | café town |
+|---|---|---|
+| $1-\omega\beta$ | today's weight in the new price | $\frac14$ |
+| $\frac{1-\omega}{\omega}$ | how much a lead moves the average | $\frac13$ |
+| $\tilde k$ | both together | $\frac1{12}$ |
+
+[$\omega = 0.75$, $\beta = 1$.]{.small}
+
+So a high cost is damped **twice**. A winner's lead is only one fourth of today's cost increase, because the menu must also fit the later quarters. And only one café in four is a winner.
+
+::: {.numq answer="1.5" tol="0.01"}
+$\omega = 0.75$, $\beta = 1$. Firms expect inflation of 1% next quarter, and real marginal cost is 6% above normal today. How high is inflation today, in percent?
+
+::: {.explain}
+$1 + \frac1{12} \times 6 = 1 + 0.5 =$ **1.5**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.5 Check it: does the lottery agree? {#check-lottery}
+
+A proof is one thing, seeing it work is another. Take the smallest example. Real marginal cost is 12% above normal **today only**. From next quarter on everything is normal again, so expected inflation is zero. Prices start at $p = 0$; $\omega = 0.75$, $\beta = 1$. (12% is a large shock. We take it because the results are whole numbers.)
+
+**The curve says:** $\pi_0 = 0 + \frac1{12} \times 12 = 1$. So the price level goes from 0 to 1 and stays there.
+
+**Now ask the winners** (piece B). Their wish today is the price level plus the extra cost, $1 + 12 = 13$. The winners of the next quarter have normal costs, and so they print the average price, 1:
+
+$$
+\begin{aligned}
+p^*_0 &= \tfrac14 \times 13 + \tfrac34 \times 1\\
+&= 3.25 + 0.75 = 4
+\end{aligned}
+$$
+
+**And ask the price level** (section 2). One café in four prints 4, the others keep 0:
+
+$$
+p_0 = \tfrac34 \times 0 + \tfrac14 \times 4 = 1\ ✓
+$$
+
+Everything fits. The new price is 4, the level is 1, the lead is $4 - 1 = 3$, three times inflation.
+
+Look at the size of it: costs jump by 12%, the winners print only 4% more, and the price level rises by only 1%.
+
+::: {.numq answer="0.5" tol="0.005"}
+The same shock is only 6%: cost is 6% above normal today, then normal. How high is inflation today, in percent?
+
+::: {.explain}
+$\frac1{12} \times 6 =$ **0.5**%. Half the shock, half the inflation. The curve is a straight line.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.6 Where does expected inflation come from? {#solve-forward}
+
+@eq-nkpc explains inflation today by inflation tomorrow. That looks like a trick: what explains inflation *tomorrow*? The same curve, one quarter later:
+
+$$
+\pi_{t+1} = \beta E_{t+1}\pi_{t+2} + \tilde k\,\hat\varphi_{t+1}
+$$
+
+We stand in quarter $t$ and do not know these numbers yet. So take today's best forecast, $E_t$, of both sides:
+
+$$
+E_t\pi_{t+1} = \beta E_t\pi_{t+2} + \tilde k\,E_t\hat\varphi_{t+1}
+$$
+
+One thing happened on the way: $E_t$ of $E_{t+1}\pi_{t+2}$ became simply $E_t\pi_{t+2}$. **Today's forecast of tomorrow's forecast is today's forecast.** If you expect that tomorrow you will forecast 3%, then you already have a reason to forecast 3% today. (This rule is called the *law of iterated expectations*.)
+
+Put it into @eq-nkpc:
+
+$$
+\begin{aligned}
+\pi_t =\ & \tilde k\,\hat\varphi_t + \beta\tilde k\,E_t\hat\varphi_{t+1}\\
+& + \beta^2E_t\pi_{t+2}
+\end{aligned}
+$$
+
+Do it again with $\pi_{t+2}$, and again. Inflation moves further and further into the future, and costs are left behind. As long as nobody expects inflation to run away, the last term fades out, because $\beta^i$ gets smaller and smaller. (In our examples with $\beta = 1$ it disappears for a simpler reason: once costs are normal for good, inflation is 0.) What is left is
+
+$$
+\pi_t = \tilde k\sum_{i=0}^{\infty}\beta^i\,E_t\hat\varphi_{t+i}
+$$ {#eq-nkpc-forward}
+
+**In words:** inflation today is the sum of all present and expected future costs, times $\tilde k$. Walsh: "inflation is a function of the present discounted value of current and future real marginal costs" [@walsh2017, ch. 8, p. 328].
+
+(What if people *do* expect inflation to run away, for no other reason than that they expect it? This is a real problem of the model. It gets its own topic, 2.6.)
+
+:::::
+
+::::: {.step}
+### Work backwards {#nkpc-backwards}
+
+Let real marginal cost be 12% above normal for **four** quarters, then normal. $\tilde k = \frac1{12}$, so each of these quarters adds 1. Start in the last one and walk back to today ($\beta = 1$):
+
+| quarter | cost $\hat\varphi$ | next inflation | inflation $\pi$ |
+|---|---|---|---|
+| 4 | 0 | 0 | 0 |
+| 3 | 12 | 0 | 1 |
+| 2 | 12 | 1 | 2 |
+| 1 | 12 | 2 | 3 |
+| **0** | **12** | **3** | **4** |
+
+[$\pi = \text{next inflation} + \frac1{12} \times \text{cost}$, in %.]{.small}
+
+Now read the table from the bottom up, in the order in which things happen. Costs are equally high in all four quarters. Inflation is not: it is **highest at the start**, 4%, and then falls, 3, 2, 1. It does not follow the cost of today. It follows how much high cost is **still to come**.
+
+::: {.numq answer="6" tol="0.01"}
+And if everybody expects the high cost to last for **six** quarters ($\beta = 1$)? How high is inflation in the first quarter, in percent?
+
+::: {.explain}
+Six quarters with 1% each: **6**%. The longer a shock is expected to last, the larger the jump today.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.7 Try it: when does inflation move? {#nkpc-widget}
+
+Choose when costs are high, and for how long. All firms learn the plan **today**, in quarter 0.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof nkW = Inputs.range([0.5, 0.9], {value: 0.75, step: 0.05, label: "ω: chance to keep the price"})
+viewof nkB = Inputs.range([0.9, 1], {value: 1, step: 0.01, label: "β: discount factor"})
+viewof nkS = Inputs.range([0, 6], {value: 2, step: 1, label: "Costs rise in quarter"})
+viewof nkL = Inputs.range([1, 6], {value: 1, step: 1, label: "… and stay high for (quarters)"})
+nkR = nkpcPath(nkW, nkB, Array.from({length: 13}, (_, i) => i >= nkS && i < nkS + nkL ? 12 : 0))
+```
+
+```{ojs}
+//| echo: false
+md`k-tilde = **${nkR.k.toFixed(3)}**. Inflation today: **${nkR.rows[0].pi.toFixed(2)}%**. All prices together rise by **${nkR.rows[12].p.toFixed(2)}%**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-nkpc
+//| fig-cap: "Inflation in the New Keynesian Phillips curve. Orange area: quarters in which real marginal cost is 12% above normal. Blue bars: inflation in each quarter. The news arrives in quarter 0. Computed from the formula, illustrative costs."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "quarter →", domain: [-0.6, 12.6], ticks: [0, 2, 4, 6, 8, 10, 12]}, y: {label: "↑ inflation, % per quarter", grid: true, domain: [0, Math.max(1.2, 1.1 * d3.max(nkR.rows, d => d.pi))]},
+  marks: [
+    Plot.rect([0], {x1: nkS - 0.5, x2: nkS + nkL - 0.5, y1: 0, y2: Math.max(1.2, 1.1 * d3.max(nkR.rows, d => d.pi)), fill: "#e8590c", fillOpacity: 0.18}),
+    Plot.rect(nkR.rows, {x1: d => d.i - 0.32, x2: d => d.i + 0.32, y1: 0, y2: "pi", fill: "#4c6ef5"}),
+    Plot.ruleY([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+Three things to try in @fig-nkpc:
+
+- **The news itself moves prices.** At the start, the widget shows our opening question. Costs rise only in quarter 2, but inflation is 1% in quarters 0, 1 and 2. Then it is over. Move the rise to quarter 6: with $\beta = 1$ inflation still starts today.
+- **Stay high for longer.** Set the start to 0 and the length to 4. You see the falling stairs 4, 3, 2, 1 of the last section.
+- **Stickier prices.** Move $\omega$ from 0.75 to 0.9. The pattern is the same, but everything is much smaller. Why, is the next section.
+
+::: {.numq answer="0.94" tol="0.006"}
+Set $\omega = 0.75$ and $\beta = 0.95$. Costs rise in quarter 4, for one quarter. How high is inflation today, in percent? (Two decimals.)
+
+::: {.explain}
+The formula agrees with the widget. $\tilde k = \frac13 \times (1 - 0.7125) = 0.0958$, and a cost four quarters away is weighed with $\beta^4 = 0.95^4 = 0.815$. So $0.0958 \times 12 \times 0.815 = 1.15 \times 0.815 =$ **0.94**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.8 Stickier prices, flatter curve {#k-omega}
+
+Slide 41 asks: "What happens to the coefficient of marginal cost ($\tilde k$) when price rigidity ($\omega$) increases? Interpret. Do the mathematical proof at home. Try to answer based on intuition" [@lagoa2024nk, slide 41]. (This slide writes $x_t$ for marginal cost. Elsewhere in the slides, and on this site, marginal cost is $\hat\varphi_t$ and $x_t$ is the output gap.)
+
+**Intuition first.** The two factors of [section 4.4](#read-nkpc) both shrink. With a larger $\omega$,
+
+- fewer firms change their price, so a lead moves the average less: $\frac{1-\omega}{\omega}$ falls;
+- a new price must last longer, so its firm gives today's cost less weight: $1-\omega\beta$ falls.
+
+**With numbers** ($\beta = 1$):
+
+| $\omega$ | $\frac{1-\omega}{\omega}$ | $1-\omega$ | $\tilde k$ |
+|---|---|---|---|
+| 0.5 | 1 | 0.5 | 0.500 |
+| 0.6 | 0.667 | 0.4 | 0.267 |
+| **0.75** | **0.333** | **0.25** | **0.083** |
+| 0.8 | 0.25 | 0.2 | 0.050 |
+| 0.9 | 0.111 | 0.1 | 0.011 |
+
+[Third column: $1-\omega\beta$ with $\beta = 1$. Last column: second × third.]{.small}
+
+From $\omega = 0.5$ to $\omega = 0.9$ the average life of a price goes from 2 to 10 quarters, five times as long. But $\tilde k$ falls from 0.5 to 0.011, to about one 45th. This is the double damping at work.
+
+:::::
+
+::::: {.step}
+### The proof for ω {#k-omega-proof}
+
+The slide wants the mathematics too: show that $\tilde k$ always falls when $\omega$ rises. Multiply out the two brackets, $(1-\omega)(1-\omega\beta) = 1 - \omega - \omega\beta + \omega^2\beta$, and divide each term by $\omega$:
+
+$$
+\tilde k = \frac1\omega - 1 - \beta + \omega\beta
+$$ {#eq-ktilde-long}
+
+Now take the slope with respect to $\omega$. The slope of $\frac1\omega$ is $-\frac1{\omega^2}$, the numbers in the middle have slope 0, and $\omega\beta$ has slope $\beta$:
+
+$$
+\frac{\partial\tilde k}{\partial\omega} = -\frac1{\omega^2} + \beta < 0
+$$
+
+Why negative? $\omega$ lies between 0 and 1, so $\frac1{\omega^2}$ is larger than 1. And $\beta$ is at most 1. So the first term always wins. ($\partial$ is a partial derivative: only $\omega$ moves, $\beta$ is held fixed; topic 1.3.)
+
+::: {.mcq answer="1"}
+What happens to the New Keynesian Phillips curve when prices become perfectly flexible, $\omega \to 0$?
+
+- $\tilde k$ becomes infinitely large: the curve becomes vertical
+- $\tilde k$ becomes 0: the curve becomes flat
+- $\tilde k$ becomes 1
+
+::: {.explain}
+In $\frac{(1-\omega)(1-\omega\beta)}{\omega}$ the top goes to 1 and the bottom to 0. Even a tiny deviation of real marginal cost would then cause enormous inflation. Read it the other way round: with flexible prices real marginal cost cannot leave its normal level at all ([topic 2.1](01-price-setters.qmd#all-firms)).
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.9 More patient firms {#k-beta}
+
+The other question on slide 41: "What happens to the coefficient of marginal cost ($\tilde k$) when $\beta$ increases? Interpret" [@lagoa2024nk, slide 41].
+
+$\beta$ appears only in the factor $1-\omega\beta$. A larger $\beta$ makes it smaller. As a slope, from @eq-ktilde-long:
+
+$$
+\frac{\partial\tilde k}{\partial\beta} = -1 + \omega = -(1-\omega) < 0
+$$
+
+| $\beta$ | $\omega\beta$ | $1-\omega\beta$ | $\tilde k$ |
+|---|---|---|---|
+| 0.8 | 0.6 | 0.4 | 0.133 |
+| 0.9 | 0.675 | 0.325 | 0.108 |
+| 0.99 | 0.7425 | 0.2575 | 0.086 |
+| **1** | **0.75** | **0.25** | **0.083** |
+
+[$\omega = 0.75$. $\tilde k = \frac13 \times (1-\omega\beta)$.]{.small}
+
+**Interpretation.** A larger $\beta$ means that "the firm gives more weight to future expected profits" [@walsh2017, ch. 8, p. 328]. All weights add up to 1. So if the future gets more, today gets less, and today's cost moves the new price less.
+
+But do not stop there. $\beta$ appears **twice** in the curve. When it rises, $\tilde k$ falls and the coefficient of $E_t\pi_{t+1}$ rises. Inflation then reacts *less* to what costs are today, and *more* to what is expected for tomorrow. That is one and the same change: firms look further ahead.
+
+:::::
+
+::::: {.step}
+### Both at once {#ktilde-widget}
+
+The two sliders are the only two numbers inside $\tilde k = \frac{1-\omega}{\omega}(1-\omega\beta)$.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof ktW = Inputs.range([0.4, 0.95], {value: 0.75, step: 0.05, label: "ω: chance to keep the price"})
+viewof ktB = Inputs.range([0.5, 1], {value: 0.99, step: 0.01, label: "β: discount factor"})
+ktK = (w, b) => (1 - w) * (1 - w * b) / w
+```
+
+```{ojs}
+//| echo: false
+md`(1 − ω)/ω = **${((1 - ktW) / ktW).toFixed(3)}** and 1 − ωβ = **${(1 - ktW * ktB).toFixed(3)}**. Together, k-tilde = **${ktK(ktW, ktB).toFixed(3)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-ktilde
+//| fig-cap: "The coefficient of marginal cost, k-tilde, for every ω. Blue line: with the β of the slider. Grey dashed line: with β = 1. Orange dot: your values. Computed from the formula."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "ω →", domain: [0.4, 1]}, y: {label: "↑ k-tilde", domain: [0, 1.25]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}),
+    Plot.line(d3.range(0.4, 1.0001, 0.01), {x: d => d, y: d => ktK(d, 1), stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.line(d3.range(0.4, 1.0001, 0.01), {x: d => d, y: d => ktK(d, ktB), stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot([0], {x: ktW, y: ktK(ktW, ktB), r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+In @fig-ktilde, move both sliders through their whole range. $\omega$ moves $\tilde k$ a lot. Realistic values of $\beta$, close to 1, hardly move it.
+
+::: {.mcq answer="3"}
+Firms become more patient: $\beta$ rises, $\omega$ stays the same. Which sentence is right?
+
+- Inflation reacts more to everything
+- Inflation reacts more to today's cost, less to expected inflation
+- Inflation reacts less to today's cost, more to expected inflation
+
+::: {.explain}
+$\tilde k$ falls (today's weight $1-\omega\beta$ is smaller), and the coefficient $\beta$ in front of $E_t\pi_{t+1}$ rises.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.10 Old and new Phillips curve {#old-new}
+
+Slide 10 ends with a surprise: the new curve "is not very different from the expectations augmented Phillips curve" of topic 1.2, $\pi_t = \pi^e_t + \lambda(\ln Y_t - \ln\bar Y_t) + \varepsilon^s_t$ [@lagoa2024nk, slide 10]. Put them side by side:
+
+| | old (topic 1.2) | new |
+|---|---|---|
+| expectation | $\pi^e_t$ | $\beta E_t\pi_{t+1}$ |
+| about which quarter? | this one | the next one |
+| made when? | before it starts | today |
+| driver | output gap $x_t$ | real marginal cost $\hat\varphi_t$ |
+| slope | $\lambda = \frac{1-s}{s}\,a$ | $\tilde k = \frac{1-\omega}{\omega}(1-\omega\beta)$ |
+
+[$s$: share of firms with a price fixed in advance; $a$: how much flexible firms react to the output gap ([topic 1.2](../01-evidence/02-money-output.qmd#split)). The old curve also has a supply shock $\varepsilon^s_t$.]{.small}
+
+The family likeness is real. Both say: inflation = expected inflation + slope × pressure. Even the slopes are built alike: the share of firms that move, divided by the share that do not, times how strongly the movers react.
+
+:::::
+
+::::: {.step}
+### The same news in both worlds {#two-worlds}
+
+One difference between the two curves has large consequences: **which** inflation is expected. In topic 1.2 we often took $\pi^e_t = \pi_{t-1}$ (adaptive expectations): people look back. In the new curve, winners look forward. Now we can answer the question from the start of this section. Costs are 12% above normal in quarter 2 only, and all firms know it today:
+
+| quarter | cost | new: $\pi$ | old: $\pi$ |
+|---|---|---|---|
+| 0 | 0 | 1 | 0 |
+| 1 | 0 | 1 | 0 |
+| **2** | **12** | **1** | **1** |
+| 3 | 0 | 0 | 1 |
+| 4 | 0 | 0 | 1 |
+
+[New: $\pi_t = E_t\pi_{t+1} + \frac1{12}\hat\varphi_t$. Old: $\pi_t = \pi_{t-1} + \frac1{12}\hat\varphi_t$. To compare like with like, the old curve gets the same driver and the same slope. Start: no inflation.]{.small}
+
+In the new world inflation comes **before** the shock and is gone right after it. In the old world it comes **with** the shock and never leaves on its own.
+
+:::::
+
+::::: {.step}
+### Which one is right? {#nkpc-data}
+
+Not simply the new one. Walsh calls inflation in the NKPC "a purely forward-looking variable" that can jump at once, and notes that because of this the curve cannot match how slowly inflation moves in real data [@walsh2017, ch. 7, p. 306]. A common repair is to add some past inflation to the equation. So the pure curve is a clear first model, not the last word.
+
+::: {.mcq answer="2"}
+A central bank that everybody believes announces a policy that will lower real marginal cost **next year**. What do the two curves say about inflation **today**?
+
+- Both: nothing happens yet
+- New: inflation falls today. Old (with $\pi^e_t = \pi_{t-1}$): nothing happens yet
+- New: nothing happens yet. Old: inflation falls today
+
+::: {.explain}
+In the new curve lower costs in the future are already in today's sum, @eq-nkpc-forward. In the old one with adaptive expectations, inflation moves only when the pressure itself does. This is why announcements (topic 1.9) are so powerful in the New Keynesian model.
+:::
+:::
+:::::
+
+::::: {.step}
+### Why marginal cost, and not output? {#why-marginal-cost}
+
+Slide 10 also says: "Correct driver of inflation: marginal cost". The reason is in the derivation. A firm sets its price as a markup over marginal *cost*. Output did not appear anywhere. It matters only if it moves costs.
+
+In the full model it does. When firms want to produce more, they need more hours of work, and wages rise. Then $\hat\varphi_t$ is proportional to the output gap, and the slides write the curve as $\pi_t = \beta E_t\pi_{t+1} + \kappa x_t$, with the output gap $x_t$ and a new slope $\kappa$ ("kappa") [@lagoa2024nk, slide 31]. Topics 2.4 and 2.5 derive this step. It looks even more like the old curve then.
+
+In the data the difference matters. Early estimates with an output gap often gave a slope that was "small and often negative". With a better measure of real marginal cost, the share of wages in income, some studies found support for the curve; others called that evidence weak [@walsh2017, ch. 7, p. 305].
+
+::: {.mcq answer="2"}
+A new machine makes production cheaper: output rises, and real marginal cost *falls* below normal. Expected inflation does not change. What does the New Keynesian Phillips curve say about inflation?
+
+- It rises, because output is higher
+- It falls, because real marginal cost is lower
+- It does not change
+
+::: {.explain}
+Only $\hat\varphi_t$ is in the curve, and it is negative here. More output alone does not make inflation. (The *natural* level of output has risen too, and by more. Topic 2.4 shows this.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.11 Does it survive the Lucas critique? {#nkpc-lucas}
+
+Slide 10 has a bullet with only two words and a question mark: "Lucas critique?" Here is the answer it is looking for.
+
+Lucas's warning ([topic 1.4](../01-evidence/04-lucas.qmd#structural)): coefficients estimated under one policy may change when policy changes, because people's expectations change. So ask of each part of the curve: does it depend on the policy rule?
+
+| part | what it is | moves with policy? |
+|---|---|---|
+| $\beta$ | patience of households | no: taste |
+| $\omega$ | how often prices can change | no, in the model |
+| $\tilde k$ | made of $\omega$ and $\beta$ only | no, in the model |
+| $E_t\pi_{t+1}$ | expectation | **yes**, and it stands openly in the equation |
+
+That is what the slide means by "based in microfoundations" and "structural parameters". A change of policy works through $E_t\pi_{t+1}$, where we can see it. It does not hide inside a coefficient. This is much better than a curve with a fixed core of inflation, which broke down in the 1970s.
+
+**A limit.** Is $\omega$ really structural? In the model it is simply given. In real life firms change prices more often when inflation is high ([section 2.10](#good-story)). So if policy lets inflation rise a lot, $\omega$ falls and $\tilde k$ rises. For moderate changes of policy the curve is a good tool. For a jump from 2% to 50% inflation it is not.
+
+::: {.mcq answer="3"}
+A new central bank halves average inflation from 4% to 2%. An economist wants to forecast with the New Keynesian Phillips curve. What must change?
+
+- $\tilde k$ must be estimated again, because it is a regression coefficient
+- Nothing at all
+- The expectation $E_t\pi_{t+1}$, but $\omega$, $\beta$ and $\tilde k$ can stay (approximately)
+
+::: {.explain}
+The parameters describe firms and households, not the bank. Expectations follow the new policy. "Approximately", because $\omega$ could move a little.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-nkpc}
+
+@fig-t22-nkpc derives the curve from the two pieces and plays the announced shock.
+
+:::: {#fig-t22-nkpc}
+<video controls playsinline preload="metadata" poster="../../media/t22-nkpc-poster.jpg" src="../../media/t22-nkpc.mp4">
+Your browser cannot play this video. Narrated clip (4:38), illustrative numbers. Transcript, step by step: (1) Puzzle: all cafés read the same news today. In two quarters, a cup will cost 12% more than normal to make, for one quarter only. When does inflation start: today, or in two quarters? (2) Piece one. One café in four may change its price. Three stay at 0, one prints 4% more. The average is (0 + 0 + 0 + 4)/4 = 1: inflation is 1%. The winner's lead over the new average: 4 − 1 = 3. In this town the lead is always three times inflation. (3) Piece two (from clip 2): new price = 1/4 × today's wish + 3/4 × the price of the next winners. Measured from today's average price, the wish stands higher by today's extra cost, so: lead = 1/4 × today's extra cost + 3/4 × the distance to the next winners. (4) The way to the next winners: first the average moves up (next quarter's inflation), then their lead (3 × next quarter's inflation). Distance = 4 × next quarter's inflation. (5) Together: 3πₜ = 1/4 × cost + 3/4 × 4πₜ₊₁, so 3πₜ = 1/4 × cost + 3πₜ₊₁. Divide by 3: πₜ = 1/12 × cost + πₜ₊₁. (6) Slide 10: πₜ = β Eₜπₜ₊₁ + k-tilde × phi-hat, the New Keynesian Phillips curve. β: later money is worth a bit less (here β = 1). k-tilde = (1 − ω)(1 − ωβ)/ω = (1/4 × 1/4)/(3/4) = 1/12, with ω = 3/4 the chance to keep the price. (7) Test: cost 12% above normal today only. Curve: 1/12 × 12 + 0 = 1. Winners: wish 1 + 12 = 13, next winners print 1, so 1/4 × 13 + 3/4 × 1 = 4. Average: (0 + 0 + 0 + 4)/4 = 1. It fits. (8) Pause: costs are 12% above normal for four quarters. Is inflation the same in every quarter, too? (9) Backwards: 0 at the end. Each quarter of high costs adds 1/12 × 12 = 1. So 0 + 1 = 1, 1 + 1 = 2, 2 + 1 = 3, and today 3 + 1 = 4. Inflation is highest at the start and then falls, although costs stay high: it counts the high costs still to come. (10) The news (extra cost 0, 0, 12, 0, 0). New curve: inflation 1, 1, 1, 0, 0. Old curve, with people who expect last quarter's inflation: 0, 0, 1, 1, 1; it never goes away. (11) Slide 41: ω 0.50, 0.75, 0.90 gives k-tilde 0.50, 0.08, 0.01 (β = 1). Two reasons: fewer cafés change their price, and a new price must last longer, so today's cost counts less. A higher β also makes k-tilde smaller: more weight on the future. (12) Inflation starts today, with the news. Now you can derive this curve, and solve it backwards. Next: the household. How much do people spend today, and how much later?
+</video>
+
+The New Keynesian Phillips curve: derived, tested, and solved backwards (narrated, 4:38).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-nkpc}
+
+::: {.examlink}
+Exercises 2018, section 2, has four questions on this section, and slide 41 repeats one of them. Try them first, then open the answers.
+
+1. What are the main novelties of the NKPC compared with the traditional PC?
+2. Explain the Calvo setting of price adjustments and the curve for price adjustment that it originates.
+3. Why does NKPC inflation depend on future inflation?
+4. In the NKPC, how does the reaction of current inflation to the marginal cost depend on $\omega$?
+:::
+
+::: {.callout-tip collapse="true"}
+## Model answers (open after answering)
+
+**1.** (a) It is *derived* from firms that maximise profit under sticky prices, so its coefficients are structural: $\tilde k$ depends only on $\omega$ and $\beta$. (b) It looks forward: the expectation is about *next* period's inflation, $E_t\pi_{t+1}$, not about this period's. (c) The driver is real marginal cost, not directly the output gap or unemployment. In form it stays close to the old curve: expected inflation plus slope times pressure.
+
+**2.** Each period a firm may change its price with chance $1-\omega$, whatever it did before. The price level is then $p_t = \omega p_{t-1} + (1-\omega)p^*_t$. A firm that may change knows that it could be stuck, so it sets $p^*_t$ as a weighted average of present and expected future (nominal) marginal costs, with weights that fall like $(\omega\beta)^i$. Together these two equations give $\pi_t = \beta E_t\pi_{t+1} + \tilde k\hat\varphi_t$ with $\tilde k = (1-\omega)(1-\omega\beta)/\omega$.
+
+**3.** The answer on the sheet: "Because firms have the possibility of not adjusting prices in the next year, they need to fix current prices taking into account also the next year prices." In our words: if firms expect inflation, a price that is right today will be too low later. So the winners print ahead, and this raises inflation today.
+
+**4.** The sheet says: from the formula, an increase in $\omega$ reduces $\tilde k$. When prices can be changed less often, firms give more weight to future marginal cost and less to current marginal cost. Add the second reason, from Walsh: "fewer firms adjust each period" [@walsh2017, ch. 8, p. 328]. The proof is in [section 4.8](#k-omega).
+:::
+
+**Practice.** In a town of kiosks $\omega = 0.5$ and $\beta = 1$. Real marginal cost is 4% above normal today, 2% above normal next quarter, and normal after that. Everybody knows this. The price level starts at $p = 0$.
+
+(a) Compute $\tilde k$.
+(b) Find inflation in both quarters.
+(c) Find the price level and the price of the winners in both quarters.
+(d) Check the winners' price of today with piece B.
+(e) Repeat (a) and (b) with $\beta = 0.9$. Inflation today is *higher* now. Why?
+(f) Repeat (a) and (b) with $\omega = 0.8$ and $\beta = 1$. Interpret.
+
+::: {.numq answer="3" tol="0.01"}
+Part (b): how high is inflation today, in percent?
+
+::: {.explain}
+$\tilde k = \frac{0.5 \times 0.5}{0.5} = 0.5$. Next quarter: $0.5 \times 2 = 1$. Today: $1 + 0.5 \times 4 =$ **3**%.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $\tilde k = \frac{(1-0.5)(1-0.5)}{0.5} = 0.5$.
+
+**(b)** Backwards. After next quarter all is normal, so $\pi_2 = 0$. Then $\pi_1 = 0 + 0.5 \times 2 = 1$ and $\pi_0 = 1 + 0.5 \times 4 = 3$.
+
+**(c)** Price level: $p_0 = 0 + 3 = 3$, $p_1 = 3 + 1 = 4$. The lead is $\frac{\omega}{1-\omega} = 1$ times inflation. So $p^*_0 = 3 + 3 = 6$ and $p^*_1 = 4 + 1 = 5$.
+
+**(d)** Wish today: $p_0 + \hat\varphi_0 = 3 + 4 = 7$. So $p^*_0 = 0.5 \times 7 + 0.5 \times 5 = 6$ ✓. And the price level: $0.5 \times 0 + 0.5 \times 6 = 3$ ✓.
+
+**(e)** $\tilde k = \frac{0.5 \times (1 - 0.45)}{0.5} = 0.55$. $\pi_1 = 0.55 \times 2 = 1.1$. $\pi_0 = 0.9 \times 1.1 + 0.55 \times 4 = 0.99 + 2.20 = 3.19$. Less patient firms give today more weight, and today is the quarter with the highest cost.
+
+**(f)** $\tilde k = \frac{0.2 \times 0.2}{0.8} = 0.05$. $\pi_1 = 0.05 \times 2 = 0.1$ and $\pi_0 = 0.1 + 0.05 \times 4 = 0.3$. **A tenth** of the inflation in (b), for the same costs: with $\omega = 0.8$ few firms change their price, and those that do look far beyond the two dear quarters.
+:::
+:::::
+
+::::: {.step}
+## Section 4 in brief {#brief-nkpc}
+
+::: {.takeaways}
+- **The New Keynesian Phillips curve:** $\pi_t = \beta E_t\pi_{t+1} + \tilde k\hat\varphi_t$, with $\tilde k = \frac{(1-\omega)(1-\omega\beta)}{\omega}$.
+- **The proof in one line:** the winners' lead is $\frac{\omega}{1-\omega}$ times inflation; put this into the price of the winners, today and tomorrow.
+- **Forward-looking:** inflation is $\tilde k$ times the discounted sum of present and expected future real marginal costs. It moves with the *news*, before costs do.
+- **$\omega$ up → $\tilde k$ down**, for two reasons: fewer firms change their price, and those that do give today less weight.
+- **$\beta$ up → $\tilde k$ down:** the future counts for more, today for less.
+- **Against the old curve:** next period's inflation instead of this period's, marginal cost instead of the output gap, and structural coefficients. In real data inflation moves more slowly than this curve says.
+:::
+:::::
+
+::::: {.step}
+## Topic 2.2 in one view {#topic-calvo}
+
+| section | question | answer |
+|---|---|---|
+| 2 | How does the price level move? | $p_t = \omega p_{t-1} + (1-\omega)p^*_t$ |
+| 3 | Which price does a winner print? | $p^*_t = (1-\omega\beta)(p_t+\hat\varphi_t)$ $+\ \omega\beta E_tp^*_{t+1}$ |
+| 4 | What does that make of inflation? | $\pi_t = \beta E_t\pi_{t+1} + \tilde k\hat\varphi_t$ |
+
+[In logs. $\omega$: chance to keep the price, $\beta$: discount factor, $\hat\varphi_t$: real marginal cost in % from normal.]{.small}
+
+The town of cafés began with a bag of marbles and ended with a law for inflation. This is the first of the three equations of the New Keynesian model. The second one comes from the households: how much do they want to spend today, and how much later?
+
+*Next: [topic 2.3, the household](03-household.qmd).*
 :::::
 
 ## References
