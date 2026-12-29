@@ -309,3 +309,24 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - `quarto render` of the whole site while preview runs failed with a rename error and left `.html` files and `site_libs` next to the sources. Render in a copy instead: rsync `site/` (without `_site`) to the scratchpad, render and check there, then copy its `_site` back. 45 s, no race.
 - Lab hint tests must be one simple `Math.abs(x − V) < tol`: the walker cannot derive a value from nested `Math.abs(Math.abs(x) − V)`.
 - `checks/lib/cuestatic.py manim/tNN.py Scene` finds missing or out-of-order cue words in a second, before any render.
+
+## Added 2026-12-28 (2.1 s2 review)
+- Manim: a group whose parts were faded in one by one is not itself on screen, so `clear_but(group)` fades it out. `self.add(group)` after the last part.
+- When a first-order condition is multiplied through (a ½ cancelled), read it in words before cancelling: "what one more cup adds" is only true with the ½.
+
+## Added 2026-12-28 (2.1 s3)
+- `cat > file` without a heredoc in a tool command waits for input for ever: the call hangs until its time limit.
+- At 390 px a table with a formula column plus five number columns is cut: five columns in all, with one-word headers.
+- An `aligned` equation whose last line is short but whose first line is long still sticks out when numbered: number only the last line, in a display of its own.
+- Maths glyphs cut in half in a phone screenshot (φ, P, θ) can mean that the MathJax fonts were still loading: wait for `document.fonts.status === "loaded"` plus 3 s and shoot again before calling it a defect.
+
+## Added 2026-12-28 (preview "Quarto Render Error" on every page)
+- `quarto preview` re-renders each saved source by itself. If a scratch `_site` is copied into `site/_site` while it does so, that render can stop half-way
+  (last log line `[1/2] glossary.qmd`), and from then on the server answers every page with "Quarto Render Error" (HTTP 200, about 750 bytes). Likely cause, seen
+  twice; a save alone re-renders fine. Cure: restart the preview. After copying a build, test for the text "Quarto Render Error", not for the status code.
+
+## Added 2026-12-28 (2.2 s1)
+- `Inputs.button` got Bootstrap's dark grey background with dark text in the light theme (no console error; seen only on a screenshot). `styles.css` now styles
+  `.widget form button`. Look at every new kind of control in light **and** dark.
+- Clip: do not slice one `Text` at a comma to box its halves; the box pads over the neighbour glyph. Use two `Text`s with a gap (`arrange(RIGHT, buff=.7)`).
+- A numbered display at 390 px holds about `P_t = (1−ω)(p* + ωp*₋₁`; break longer ones with `aligned`, second line starting under the right-hand side, not under the bracket.

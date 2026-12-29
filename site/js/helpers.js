@@ -793,3 +793,47 @@ export function twoPeriods(D = 12, G = 2) {
   const sxy = rows.reduce((s, r) => s + (r.g - 3) * (r.pi - 10), 0), sxx = rows.reduce((s, r) => s + (r.g - 3) ** 2, 0), syy = rows.reduce((s, r) => s + (r.pi - 10) ** 2, 0);
   return {rows, slope: sxy / sxx, r2: sxy * sxy / sxx / syy};
 }
+
+// 2.1 §2: a café that sets its price. Demand q = D − a·p, marginal cost mc. keep: the old printed price; best: the profit-maximising price for this demand.
+export function cafe(D, price = 4, a = 20, mc = 2) {
+  const at = p => ({p, q: D - a * p, profit: (p - mc) * (D - a * p)}), keep = at(price), best = at(D / (2 * a) + mc / 2);
+  return {keep, best, loss: best.profit - keep.profit};
+}
+// 2.1 §2.9: money rises by m log points for good in quarter 1; a price that may change goes straight to the new level. Average life of a price: N quarters.
+// Taylor: one firm in N changes each quarter, in turn. Calvo: each firm changes with probability 1/N, by luck. p: price level, x = m − p: output gap.
+export function staggered(N, m = 10, T = 12) {
+  return Array.from({length: T + 1}, (_, t) => {
+    const pT = m * Math.min(t, N) / N, pC = m * (1 - (1 - 1 / N) ** t);
+    return {t, taylor: pT, calvo: pC, xTaylor: t ? m - pT : 0, xCalvo: t ? m - pC : 0};
+  });
+}
+
+// 2.1 §3: the cheapest way to a basket C = (average of c^((θ−1)/θ))^(θ/(θ−1)) at the given prices (every good has the same weight).
+// P: price of one unit of basket, c: amounts bought. Total bill = (number of goods) × P × C.
+export function ces(prices, C, theta = 2) {
+  const P = (prices.reduce((s, p) => s + p ** (1 - theta), 0) / prices.length) ** (1 / (1 - theta));
+  return {P, c: prices.map(p => (p / P) ** -theta * C)};
+}
+// Two goods, θ = 2: the amount of good 2 that keeps the basket at C when c1 units of good 1 are bought.
+export const otherGood = (c1, C) => Math.max(0, 2 * Math.sqrt(C) - Math.sqrt(c1)) ** 2;
+
+// 2.1 §4: the best price of a firm with demand q = (p/P)^(−θ)·C and constant marginal cost mc (in euros): p* = θ/(θ − 1)·mc.
+export function bestPrice(theta, mc, C = 40, P = 4) {
+  const at = p => { const q = (p / P) ** -theta * C; return {p, q, profit: (p - mc) * q}; }, markup = theta / (theta - 1);
+  return {markup, at, best: at(markup * mc)};
+}
+
+// 2.2 §2: life of a price under Calvo. w = chance to keep the price. alive: chance that a price set now is still in force in quarter n (n = 1 is the quarter
+// it is set); ends: chance that n is its last quarter. mean 1/(1 − w); half: the first quarter after which at least half of all new prices are gone.
+export function priceLife(w, N = 20) {
+  const rows = Array.from({length: N}, (_, i) => ({n: i + 1, alive: w ** i, ends: w ** i * (1 - w)}));
+  let half = 1; while (1 - w ** half < 0.5 - 1e-12) half++;
+  return {rows, mean: 1 / (1 - w), half};
+}
+// 2.2 §2: a town of n cafés. Every price is old in quarter 0; from quarter 1 each café draws a lot each quarter and changes with chance 1 − w.
+// first[i]: the quarter of café i's first new price (Infinity if none within T).
+export function calvoTown(w, n = 100, T = 12, seed = 1) {
+  const u = rng(seed), first = Array(n).fill(Infinity);
+  for (let t = 1; t <= T; t++) for (let i = 0; i < n; i++) if (u() >= w && first[i] === Infinity) first[i] = t;
+  return {first, old: Array.from({length: T + 1}, (_, t) => first.filter(f => f > t).length)};
+}

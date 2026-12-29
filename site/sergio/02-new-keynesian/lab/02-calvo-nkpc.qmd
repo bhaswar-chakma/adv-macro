@@ -1,0 +1,566 @@
+---
+title: "Lab 2.2: Calvo and the New Keynesian Phillips curve"
+subtitle: "A hands-on version of note 2.2, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 2.2](../lecture/02-calvo-nkpc.qmd) (the narrated clip), then this lab, then the full written note, [2.2 Calvo and the New Keynesian Phillips curve](../02-calvo-nkpc.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {priceLife} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="The Calvo lottery" gate="c1-predict"}
+### Predict first
+
+In a town full of hair salons, every salon draws a lot each quarter. One salon in five wins and may print a new price list. Salon A won last quarter. Salon B has not won for three years.
+
+[Which of the two is more likely to win next quarter?]{.task}
+
+```{ojs}
+choice("c1-predict", [
+  {label: "Salon B: it has waited so long", msg: "Many people feel that way. This lesson puts numbers on it."},
+  {label: "Salon A: it is lucky", msg: "Luck of the past is not in the draw. This lesson puts numbers on it."},
+  {label: "Both have the same chance", ok: true, msg: "One in five for each. Keep that in mind: it makes the whole model simple."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-share"}
+### The rule
+
+Calvo's rule for prices has one number, **ω** (omega):
+
+- with chance **ω** a firm must keep its price this quarter;
+- with chance **1 − ω** it may change it.
+
+There are very many firms, so the chance is also a **share**: the share 1 − ω of all firms changes its price each quarter.
+
+The salons have ω = 0.8.
+
+[There are 500 salons. How many change their price in a typical quarter?]{.task}
+
+```{ojs}
+numberBox("c1-share", 100, 0.5, {
+  hints: [[(x) => Math.abs(x - 400) < 1, "Those keep their price. The others, 1 − 0.8 = 0.2 of all, change it."],
+          [(x) => Math.abs(x - 0.2) < 0.01, "That is the share. Take it of 500 salons."]],
+  hint: "The share that changes is 1 − 0.8 = 0.2.",
+  explain: "0.2 × 500 = <b>100</b>.",
+  ok: "One in five. The other 400 keep their old price, whether they like it or not."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-rigid"}
+### ω measures how sticky prices are
+
+ω is the chance that a firm must **keep** its price in a quarter. 1 − ω is the chance that it may change it.
+
+[Sort the economies.]{.task}
+
+```{ojs}
+sortItems("c1-rigid", {
+  cats: ["prices more flexible", "prices more sticky"],
+  items: [
+    {text: "ω = 0: every firm may change every quarter", cat: "prices more flexible", why: "Nobody ever has to keep an old price.", hint: "How many firms are stuck here?"},
+    {text: "ω = 0.95", cat: "prices more sticky", why: "Only 5 firms in 100 may change.", hint: "1 − 0.95 is the share that may change."},
+    {text: "Nine firms in ten may change each quarter", cat: "prices more flexible", why: "1 − ω = 0.9, so ω is only 0.1.", hint: "Here you are told 1 − ω."},
+    {text: "Nine firms in ten must keep their price each quarter", cat: "prices more sticky", why: "ω = 0.9.", hint: "Keep, or change?"}
+  ],
+  ok: "So if an exam asks for “a measure of price rigidity” in this model, the answer is ω."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-two"}
+### Survive two draws
+
+A salon prints a new price today. Each quarter from now on there is a draw, and the price stays with chance ω = 0.8.
+
+Draws do not depend on each other, so chances **multiply**. Of 100 new prices about 80 survive the first draw. Of these 80, the share 0.8 survives the second draw too.
+
+[What is the chance that the price is still there **two** quarters from now?]{.task}
+
+```{ojs}
+numberBox("c1-two", 0.64, 0.002, {
+  hints: [[(x) => Math.abs(x - 1.6) < 0.01, "A chance cannot be above 1. Multiply the two chances, do not add them."],
+          [(x) => Math.abs(x - 0.8) < 0.002, "That is the chance for one draw. There are two."],
+          [(x) => Math.abs(x - 0.04) < 0.002, "You used 0.2, the chance to change. To stay, the price needs 0.8 twice."],
+          [(x) => Math.abs(x - 64) < 0.2, "64 out of 100, right. As a chance between 0 and 1 that is …"]],
+  hint: "0.8 of 0.8.",
+  explain: "0.8 × 0.8 = <b>0.64</b>.",
+  ok: "64 of the 100 new prices are still in use."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-power"}
+### The pattern: ω to the power i
+
+ω is the chance to keep the price in one quarter. The chance that today's price is still in force i quarters from now is **ωⁱ**: one factor ω for each draw it must survive. With ω = 0.8:
+
+```{ojs}
+dataTable(["quarters, i", "ωⁱ", "chance"], [[0, "1", 1], [1, "0.8", 0.8], [2, "0.8 × 0.8", 0.64], [3, "0.8 × 0.8 × 0.8", "?"]])
+```
+
+[Fill in the last chance. (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("c1-power", 0.512, 0.0015, {
+  hints: [[(x) => Math.abs(x - 0.4096) < 0.001, "That is four draws. Here there are three."],
+          [(x) => Math.abs(x - 0.48) < 0.001, "The steps are not equal. Multiply 0.64 by 0.8 once more."],
+          [(x) => Math.abs(x - 0.128) < 0.001, "That is 0.8 × 0.8 × 0.2: the price would change at the third draw. It must survive it."]],
+  hint: "0.64 × 0.8.",
+  explain: "0.64 × 0.8 = <b>0.512</b>.",
+  ok: "About half. Slide 9 has the same list: i = 0: 1; i = 1: ω; i = 2: ω × ω."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-memory"}
+### The lottery has no memory
+
+ω = 0.8 is the chance to keep the price in a quarter. Salon A printed its price list last quarter. Salon B's list is three years old.
+
+The chance to keep the price for two **more** quarters is 0.8 × 0.8 for salon A.
+
+[And for salon B?]{.task}
+
+```{ojs}
+choice("c1-memory", [
+  {label: "Smaller: 0.8 to the power 14, because its list has 12 quarters behind it", msg: "The 12 quarters have already happened. Only the draws still to come count, and there are two."},
+  {label: "The same: 0.8 × 0.8", ok: true, msg: "Two draws to come, the same bag. So all salons that may change today face the same future, and they all choose the same new price."},
+  {label: "Larger: this salon never seems to win", msg: "It was unlucky, but its next draw is like everybody's."}
+], {explain: "<b>The same.</b> Only future draws count: 0.8 × 0.8 = 0.64 for both."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-count"}
+### Follow 100 new price lists
+
+100 salons print a new list in quarter 1. Each quarter the share ω = 0.8 of the lists survives.
+
+```{ojs}
+dataTable(["quarter", "in use", "total so far"], [[1, 100, 100], [2, 80, 180], [3, 64, 244], [4, 51.2, "?"]])
+```
+<small>Total so far: the numbers "in use", added up. One list in use for one quarter counts as 1.</small>
+
+[Fill in the last total.]{.task}
+
+```{ojs}
+numberBox("c1-count", 295.2, 0.06, {
+  hints: [[(x) => Math.abs(x - 51.2) < 0.05, "That is the number in use in quarter 4. Add it to 244."],
+          [(x) => Math.abs(x - 251.2) < 0.05, "You added 200. The total before was 244."]],
+  hint: "244 + 51.2.",
+  explain: "244 + 51.2 = <b>295.2</b>.",
+  ok: "The total keeps growing, but by less and less. Where does it stop? Next screen."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-mean"}
+### The average life of a price
+
+ω is the chance that a firm must keep its price in a quarter. For one price list, add up the chances that it is in use in quarter 1, in quarter 2, and so on: 1 + ω + ω² + ω³ + … This is an endless sum in which each term is ω times the one before, and such a sum has a simple total:
+
+**average life = 1 + ω + ω² + … = 1 / (1 − ω)**
+
+[ω = 0.8. How many quarters does a price live on average?]{.task}
+
+```{ojs}
+numberBox("c1-mean", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 1.25) < 0.01, "That is 1/0.8. Divide by the chance to CHANGE, 1 − 0.8."],
+          [(x) => Math.abs(x - 4) < 0.05, "That is how many MORE quarters it lives after the first one. The formula counts the first one too."],
+          [(x) => Math.abs(x - 0.2) < 0.01, "That is 1 − ω. Now 1 divided by it."]],
+  hint: "1 divided by 0.2.",
+  explain: "1/(1 − 0.8) = 1/0.2 = <b>5</b>.",
+  ok: "Five quarters. So the 100 lists would reach a total of 500. One chance in five: on average it takes five."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-derive"}
+### The same in four lines
+
+Here is a short proof. Call the average life D. It uses "no memory": a price that survives a draw is as good as new. ω is the chance to survive a draw.
+
+[Put the lines in order.]{.task}
+
+```{ojs}
+clickOrder("c1-derive", {
+  items: [
+    {label: "(1 − ω) D = 1", why: "D is a common factor.", hint: "First D and ωD must stand on the same side."},
+    {label: "D = 1 + ωD", why: "One quarter for certain; then, with chance ω, a whole new life.", hint: "Start with the line that says what a life is made of."},
+    {label: "D = 1/(1 − ω)", why: "Divide by the chance to change.", hint: "That is the result."},
+    {label: "D − ωD = 1", why: "Move ωD to the left.", hint: "Move something of which line?"}
+  ],
+  order: ["D = 1 + ωD", "D − ωD = 1", "(1 − ω) D = 1", "D = 1/(1 − ω)"],
+  explain: "<b>Say it, move, factor, divide.</b>",
+  ok: "Check with ω = 0.8: 1 + 0.8 × 5 = 5."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-find"}
+### Which ω fits four quarters?
+
+ω is the chance to keep the price in a quarter. Each bar shows the share of new prices that live exactly that many quarters. The line marks the average life, 1/(1 − ω).
+
+```{ojs}
+sliderGate("c1-find", {label: "ω", min: 0.5, max: 0.9, step: 0.05, value: 0.8, digits: 2,
+  readout: (w) => `average life <b>${priceLife(w).mean.toFixed(2)}</b> quarters`,
+  plot: (w) => Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "life, quarters", domain: [0, 21], ticks: [1, 5, 10, 15, 20]}, y: {label: "% of new prices", domain: [0, 52]},
+    marks: [Plot.rect(priceLife(w).rows, {x1: d => d.n - 0.4, x2: d => d.n + 0.4, y1: 0, y2: d => 100 * d.ends, fill: "#4c6ef5"}), Plot.ruleX([priceLife(w).mean], {stroke: "#e8590c", strokeWidth: 3})]}),
+  test: (w) => Math.abs(w - 0.75) < 0.01,
+  hint: (w) => (w > 0.75 ? "Prices live longer than four quarters. Less sticky, please." : "Prices live shorter than four quarters. Make them stickier."),
+  ok: "ω = 0.75: one chance in four, four quarters. Look at the bars: the most common life is still ONE quarter."})
+```
+
+[Move ω until a price lives **4 quarters** on average.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="c1-exact"}
+### Exactly two quarters
+
+Back to ω = 0.8. A price lives **exactly** two quarters when two things happen: it survives the first draw (chance ω = 0.8), and it is replaced at the second (chance 1 − ω = 0.2).
+
+[How likely is that?]{.task}
+
+```{ojs}
+numberBox("c1-exact", 0.16, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.64) < 0.005, "That is surviving both draws. At the second draw it must be replaced."],
+          [(x) => Math.abs(x - 1) < 0.005, "You added the chances. Multiply them."],
+          [(x) => Math.abs(x - 0.04) < 0.002, "That is 0.2 × 0.2. At the first draw the price must stay."]],
+  hint: "0.8 × 0.2.",
+  explain: "0.8 × 0.2 = <b>0.16</b>.",
+  ok: "And exactly one quarter: 0.2. Exactly three: 0.8 × 0.8 × 0.2 = 0.128. Each is ω times the one before."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-typical"}
+### Average is not typical
+
+ω = 0.8 is the chance that a price survives a quarter's draw. A price then lives 1/(1 − ω) = 5 quarters on average. But how many are gone earlier? After n draws, ωⁿ of the prices are left:
+
+```{ojs}
+dataTable(["after draw", "left", "gone"], [[1, "80%", "20%"], [2, "64%", "36%"], [3, "51%", "49%"], [4, "41%", "59%"], [5, "33%", "67%"], [12, "7%", "93%"]])
+```
+
+[What does the table say?]{.task}
+
+```{ojs}
+choice("c1-typical", [
+  {label: "Half of the prices live at least 5 quarters", msg: "Look at the row for draw 4: 59% are gone by then."},
+  {label: "Most prices are gone before the average life is over, and a few last for years", ok: true, msg: "7% are still there after 12 draws, three years. These few pull the average up. Walsh calls them the “tail”."},
+  {label: "All prices are gone after 5 quarters", msg: "A third is left after draw 5. Nobody is ever “due”."}
+], {explain: "<b>Most are gone early, a few last for years.</b> 59% are gone after four draws, 7% are left after twelve."})
+```
+<small>[@walsh2017, ch. 7, p. 294]</small>
+::::
+
+:::: {.screen lesson="1" gate="c1-data"}
+### ω from real price tags
+
+A study of US price tags looked at many goods. For the good in the middle, a price lasts about **10 months**, if temporary sales are left out [@nakamura2008]. Read this, roughly, as the average life of a price:
+
+- chance to change in a **month**: 1/10 = 0.1
+- chance to keep the price for a month: 0.9
+
+ω is the chance to keep the price for a **quarter**: three months, three draws.
+
+[How large is ω? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("c1-data", 0.73, 0.0051, {
+  hints: [[(x) => Math.abs(x - 0.7) < 0.004, "You took away 0.1 three times. Each month takes a tenth of what is LEFT: multiply."],
+          [(x) => Math.abs(x - 0.81) < 0.004, "That is two months. A quarter has three."],
+          [(x) => Math.abs(x - 0.9) < 0.004, "That is one month. A quarter has three."],
+          [(x) => Math.abs(x - 0.27) < 0.004, "That is the chance to change within the quarter, 1 − ω."]],
+  hint: "0.9 × 0.9 × 0.9.",
+  explain: "0.9³ = 0.729, about <b>0.73</b>.",
+  ok: "The slides use ω = 0.8 in their example, a bit stickier. It is not exactly the data, but not far away."})
+```
+<small>[@walsh2017, ch. 7, p. 302]</small>
+::::
+
+:::: {.screen lesson="1" gate="c1-losers"}
+### Who keeps the old price?
+
+From one firm to the price **level**, the average of all prices. Take four salons with prices €16, €20, €20, €24. The average is 20. One of them wins, by pure luck. What do the other three charge on average?
+
+```{ojs}
+dataTable(["winner had", "the others", "average"], [[16, "20, 20, 24", 21.33], [20, "16, 20, 24", 20], [20, "16, 20, 24", 20], [24, "16, 20, 20", "?"]])
+```
+
+[Fill in the last average. (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("c1-losers", 18.67, 0.008, {
+  hints: [[(x) => Math.abs(x - 56) < 0.1, "That is the sum of the three prices. Divide by 3."],
+          [(x) => Math.abs(x - 14) < 0.05, "Three salons are left, not four: divide 56 by 3."],
+          [(x) => Math.abs(x - 20) < 0.005, "The most expensive one is gone, so the others are cheaper on average."]],
+  hint: "(16 + 20 + 20)/3.",
+  explain: "56/3 = <b>18.67</b>.",
+  ok: "Now average the four rows: (21.33 + 20 + 20 + 18.67)/4 = 20, the old average of all salons. Luck does not favour cheap or dear salons."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-trick"}
+### The trick that made the model famous
+
+The firms that must keep their price are a **random sample** of all firms. With very many firms, their average price is therefore the same as last quarter's average of **all** prices, P(t−1).
+
+[What do you need to know about the past to find today's price level?]{.task}
+
+```{ojs}
+choice("c1-trick", [
+  {label: "When each firm last changed its price", msg: "You would, if firms took turns. With a lottery the losers are just a sample of everybody."},
+  {label: "Only last quarter's price level", ok: true, msg: "One number instead of a long list. That is why the slides use Calvo."},
+  {label: "All price levels since the beginning", msg: "Last quarter's level already contains them. It is enough."}
+], {explain: "<b>Only last quarter's price level.</b> The losers' average is P(t−1)."})
+```
+<small>[@walsh2017, ch. 7, p. 292]</small>
+::::
+
+:::: {.screen lesson="1" gate="c1-level"}
+### The new price level
+
+Two groups: the share ω keeps its price, on average P(t−1). The share 1 − ω prints the new price p\*. So
+
+**P(t) = ω × P(t−1) + (1 − ω) × p\***
+
+All haircuts cost €20. Then wages rise, and every salon that may change chooses p\* = €25. ω = 0.8.
+
+[What is the new price level, in euros?]{.task}
+
+```{ojs}
+numberBox("c1-level", 21, 0.01, {
+  hints: [[(x) => Math.abs(x - 24) < 0.02, "The weights are the wrong way round. Only 0.2 of the salons have the new price."],
+          [(x) => Math.abs(x - 22.5) < 0.02, "That is the plain middle of 20 and 25. But only one salon in five changes."],
+          [(x) => Math.abs(x - 25) < 0.02, "Only if all salons could change. Four in five cannot."]],
+  hint: "0.8 × 20 + 0.2 × 25.",
+  explain: "16 + 5 = <b>21</b>.",
+  ok: "All winners go straight to 25, but the average moves by only one euro."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-level2"}
+### One quarter later
+
+The same rule again: 0.8 of the salons keep their price, on average last quarter's level P(t−1), and 0.2 print the new price of €25. So P(t) = 0.8 × P(t−1) + 0.2 × 25. Last quarter's price level is now €21.
+
+```{ojs}
+dataTable(["quarter", "0.8 × last P", "0.2 × 25", "P"], [[1, 16, 5, 21], [2, 16.8, 5, "?"]])
+```
+
+[What is P in quarter 2?]{.task}
+
+```{ojs}
+numberBox("c1-level2", 21.8, 0.01, {
+  hints: [[(x) => Math.abs(x - 22) < 0.01, "The steps are not equal: some winners had the new price already. Add the two numbers in the row."],
+          [(x) => Math.abs(x - 21) < 0.01, "That is quarter 1. Now start from 21."]],
+  hint: "16.8 + 5.",
+  explain: "16.8 + 5 = <b>21.8</b>.",
+  ok: "Still to go: 5, then 4, then 3.20. Each quarter 0.8 of the distance is left. Prices creep up."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-town"}
+### When are the old prices gone?
+
+All salons had the old price in quarter 0. Each quarter the share ω = 0.8 must keep its price. So the share that still has the old one in quarter t is ωᵗ.
+
+```{ojs}
+sliderGate("c1-town", {label: "quarter", min: 0, max: 16, step: 1, value: 1, digits: 0,
+  readout: (t) => `still old: <b>${(100 * 0.8 ** t).toFixed(1)}%</b>, price level €${(25 - 5 * 0.8 ** t).toFixed(2)}`,
+  plot: (t) => { const old = Math.round(100 * 0.8 ** t), order = d3.range(100).map(i => (i * 37) % 100);
+    return Plot.plot({width: 260, height: 260, style: {background: "transparent", color: "var(--lab-ink)"}, x: {axis: null, domain: d3.range(10)}, y: {axis: null, domain: d3.range(10)},
+      marks: [Plot.cell(order.map((r, i) => ({x: i % 10, y: Math.floor(i / 10), r})), {x: "x", y: "y", fill: d => d.r < old ? "#4c6ef5" : "#e8590c", inset: 2, rx: 4})]}); },
+  test: (t) => Math.abs(t - 7) < 0.1,
+  hint: (t) => (t < 7 ? "More than a quarter of the salons still have the old price. Go on." : "That is later than needed. Is there an earlier quarter?"),
+  ok: "Quarter 7: 21% are left. That is almost two years, although a price lives only five quarters on average."})
+```
+<small>Blue: old price, €20. Orange: new price, €25. Each square stands for 1% of the salons.</small>
+
+[Find the **first** quarter in which fewer than 25% of the salons have the old price.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="c1-infl"}
+### Inflation = how many × how much
+
+Inflation is the percentage change of the price level. ω is the share of firms that must keep their price. In the first quarter only the others, the share 1 − ω, move, so
+
+**inflation = (1 − ω) × (new price above last quarter's level, in percent)**
+
+The salons: 0.2 × 25% = 5%, and indeed €20 → €21.
+
+Another economy has ω = 0.9. Its winners raise prices by 30%.
+
+[How high is inflation, in percent?]{.task}
+
+```{ojs}
+numberBox("c1-infl", 3, 0.02, {
+  hints: [[(x) => Math.abs(x - 27) < 0.1, "Those are the 90% that do NOT change. The share that changes is 0.1."],
+          [(x) => Math.abs(x - 30) < 0.1, "Only if everybody could change. Here one firm in ten does."],
+          [(x) => Math.abs(x - 0.03) < 0.001, "As a share of one, yes. In percent it is …"]],
+  hint: "0.1 × 30.",
+  explain: "0.1 × 30% = <b>3</b>%.",
+  ok: "A large wish and few who may act on it: inflation is slow to react. It is delayed, not gone."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-gap"}
+### Compared with today's average
+
+Later we need the gap between the new price and **today's** price level. ω is the share of firms that must keep their price; p is the price level and p\* the new price of the others. Both are in percent, measured from last quarter's level (p = 0):
+
+```{ojs}
+dataTable(["ω", "p*", "p today", "gap", "inflation"], [[0.8, 25, 5, 20, 5], [0.75, 10, 2.5, 7.5, 2.5], [0.5, 10, 5, 5, 5]])
+```
+<small>p today = (1 − ω) × p\*. Gap = p\* − p today. Inflation = p today − 0.</small>
+
+Inflation is always the gap times the same factor: **(1 − ω)/ω**. For ω = 0.8 it is 0.2/0.8 = 1/4, and 1/4 × 20 = 5.
+
+[ω = 0.75 and the gap is 6%. How high is inflation, in percent?]{.task}
+
+```{ojs}
+numberBox("c1-gap", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "That is 0.25 × 6. The gap to TODAY's level needs the factor 0.25/0.75."],
+          [(x) => Math.abs(x - 18) < 0.05, "Upside down: 0.25/0.75, not 0.75/0.25."],
+          [(x) => Math.abs(x - 4.5) < 0.05, "You multiplied by ω. The factor is (1 − ω)/ω = 1/3."]],
+  hint: "0.25/0.75 = 1/3.",
+  explain: "1/3 × 6 = <b>2</b>%.",
+  ok: "So prices rise when the firms that may change want to be dearer than the average. No gap, no inflation."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-gapproof"}
+### Where the factor comes from
+
+ω is the share of firms that must keep their price. p(t) is today's price level, p(t−1) last quarter's, and p\* the new price of the firms that may change, all in percent (logs). π(t) = p(t) − p(t−1) is inflation.
+
+Start from the rule p(t) = ω p(t−1) + (1 − ω) p\*. The trick: write p(t) as ω p(t) + (1 − ω) p(t). That is allowed, because ω and 1 − ω add up to 1.
+
+[Put the lines in order.]{.task}
+
+```{ojs}
+clickOrder("c1-gapproof", {
+  items: [
+    {label: "ω [p(t) − p(t−1)] = (1 − ω) [p* − p(t)]", why: "ω terms to the left, the others to the right.", hint: "First p(t) must be split into two parts."},
+    {label: "π(t) = (1 − ω)/ω × [p* − p(t)]", why: "The left bracket is inflation. Divide by ω.", hint: "That is the result."},
+    {label: "p(t) = ω p(t−1) + (1 − ω) p*", why: "The rule for the price level.", hint: "Start with the rule."},
+    {label: "ω p(t) + (1 − ω) p(t) = ω p(t−1) + (1 − ω) p*", why: "The left side is still p(t).", hint: "This is a line with p(t) split. What was it before?"}
+  ],
+  order: ["p(t) = ω p(t−1) + (1 − ω) p*", "ω p(t) + (1 − ω) p(t) = ω p(t−1) + (1 − ω) p*", "ω [p(t) − p(t−1)] = (1 − ω) [p* − p(t)]", "π(t) = (1 − ω)/ω × [p* − p(t)]"],
+  explain: "<b>Rule, split, collect, divide.</b>",
+  ok: "Keep this line. The Phillips curve of this topic is built on it."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-theta"}
+### The exact price level
+
+In topic 2.1 the price level was not a plain average: every price stands to the power 1 − θ, where θ says how easily customers replace one good by another. With θ = 2 the power is −1, so we average **1/price**. The share ω keeps its price, on average last quarter's level P(t−1); the share 1 − ω prints the new price p\*:
+
+1/P(t) = ω × 1/P(t−1) + (1 − ω) × 1/p\*
+
+The salons: ω = 0.8, P(t−1) = 20, p\* = 25. So 1/P = 0.8/20 + 0.2/25 = 0.04 + 0.008 = 0.048.
+
+[What is the exact price level, in euros? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("c1-theta", 20.83, 0.008, {
+  hints: [[(x) => Math.abs(x - 0.048) < 0.001, "That is 1/P. Turn it upside down."],
+          [(x) => Math.abs(x - 21) < 0.005, "That is the simple average. The exact one is 1/0.048."]],
+  hint: "1 divided by 0.048.",
+  explain: "1/0.048 = <b>20.83</b>.",
+  ok: "The simple rule said 21. The two are close even for a jump of 25%, and for small changes they are almost the same. We use the simple one."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-ages"}
+### How old are the prices on the street?
+
+ω is the chance to keep the price in a quarter. A price printed i quarters ago is still there with chance ωⁱ, and in each quarter the share 1 − ω printed new ones. So the share (1 − ω) ωⁱ of today's prices is i quarters old. With ω = 0.8:
+
+```{ojs}
+dataTable(["printed", "share"], [["this quarter", "20%"], ["1 quarter ago", "16%"], ["2 quarters ago", "12.8%"], ["3 quarters ago", "10.2%"], ["4 or more", "?"]])
+```
+
+[The shares add up to 100%. How large is the last one, in percent?]{.task}
+
+```{ojs}
+numberBox("c1-ages", 41, 0.06, {
+  hints: [[(x) => Math.abs(x - 8.2) < 0.1, "That would be exactly 4 quarters ago. Here we need 4 OR MORE: all the rest."],
+          [(x) => Math.abs(x - 59) < 0.1, "That is the sum of the four rows above. The last row is what is missing to 100."]],
+  hint: "100 − 20 − 16 − 12.8 − 10.2.",
+  explain: "100 − 59 = <b>41</b>%. The same as 0.8 to the power 4.",
+  ok: "Four prices in ten are a year old or more. The firms that printed them knew nothing of this year's news. That is why the price level is slow."})
+```
+::::
+
+:::: {.screen lesson="1" gate="c1-weak"}
+### What the lottery leaves out
+
+ω is one fixed number: the same for old and new prices, in good and bad times.
+
+[Which facts about real firms does it **miss**? Sort them.]{.task}
+
+```{ojs}
+sortItems("c1-weak", {
+  cats: ["the model has it", "the model misses it"],
+  items: [
+    {text: "Firms change their prices at different times", cat: "the model has it", why: "Each quarter another random group wins.", hint: "Do all salons win in the same quarter?"},
+    {text: "With high inflation, firms change prices more often", cat: "the model misses it", why: "ω stays the same whatever inflation is.", hint: "Can ω react to anything?"},
+    {text: "Some prices stay the same for years", cat: "the model has it", why: "A few firms are unlucky again and again.", hint: "Remember the tail: 7% after three years."},
+    {text: "Right after a change, a price is more likely to change again than later on", cat: "the model misses it", why: "In the model the chance is the same at every age: no memory.", hint: "Does the chance depend on the age of a price in this model?"}
+  ],
+  ok: "So trust it for small shocks and moderate inflation. If policy changed a lot, ω would change too: the Lucas critique of topic 1.4."})
+```
+<small>[@walsh2017, ch. 7, pp. 300–302]</small>
+::::
+
+:::: {.screen lesson="1" gate="c1-watch"}
+### Watch: the lottery
+
+The clip tells the lesson with cafés. Each quarter a café has one chance in four to change its price: ω = 0.75.
+
+<video controls playsinline preload="metadata" poster="../../../media/t22-lottery-poster.jpg" src="../../../media/t22-lottery.mp4">
+Your browser cannot play this video. Narrated clip (4:34), illustrative numbers. Transcript, step by step: (1) Puzzle: every quarter each café draws a marble from a bag. Green: a new menu. White: the old menu stays. Ana drew green last quarter, Rui has drawn white for two years. Who will change first? And how long does a price live in this town? (2) Four marbles, three of them white. Chance to keep the price: ω (omega) = 3/4 = 0.75. Chance to change it: 1 − ω = 1/4 = 0.25. With very many cafés this is also a share: 10 of 40 change each quarter. This is Calvo pricing. (3) Is Ana's new price still there next quarter? One white marble: 0.75. Two quarters from now: 0.75 × 0.75 ≈ 0.56. Three: 0.42. After i quarters: ω to the power i. (4) Rui keeps his price for two more quarters with chance 0.75 × 0.75 ≈ 0.56, the same as Ana. The bag does not know the past: nobody is ever due. All cafés that win today see the same future, so they print the same new price. (5) Pause: the chance to change is one in four. How long does a new menu live on average, counting the first quarter? (6) Of 100 menus, 100 are in use in quarter 1, then 75, 56, 42, 32 and so on. The sum is 400: 400/100 = 4 quarters each. (7) D = average life. One quarter for sure, then with chance ω it goes on, as good as new: D = 1 + ωD. So D − ωD = 1 and D = 1/(1 − ω) = 1/(1/4) = 4. (8) The typical menu does not live four quarters. After 2 quarters 44% are gone, after 3 quarters 58%. After 8 quarters 10% are still in use. A few very long lives pull the average up. (9) The winners print one new price, the losers have many old ones. Four cafés: 3, 4, 4, 5 euros, average 4. If the café with 3 wins, the others average 13/3 = 4.33; with 4: 12/3 = 4; with 5: 11/3 = 3.67. The average of the four draws is 4. So the losers' average is last quarter's price level. (10) New price level = ω × old level + (1 − ω) × new price. Old menus €4. A cup now costs 10% more to make, so new menus are 10% dearer, €4.40: 0.75 × 4 + 0.25 × 4.40 = 3 + 1.10 = 4.10. (11) Then 4.175, 4.23, 4.27. Each quarter three quarters of the distance to 4.40 is left: 0.30, 0.225, 0.17, 0.13. The winners jump, the price level creeps up. Inflation in quarter 1: one café in four raised its price by 10% (€4 → €4.40), so 1/4 × 10% = 2.5%. (12) Who changes first? The chance is the same for both. A price lives 1/(1 − ω) = 4 quarters on average. Next: which price do you print, if it must last for an unknown time?
+</video>
+
+[After the clip: in another town only one café in ten may change its price each quarter. A cup becomes 10% dearer to make, and all who may change raise their price by 10%. What happens to the price level in the first quarter?]{.task}
+
+```{ojs}
+choice("c1-watch", [
+  {label: "It rises by 10%", msg: "Only if every café could change. Here nine in ten cannot."},
+  {label: "It rises by 1%", ok: true, msg: "0.1 × 10% = 1%. The rest follows slowly: a price lives ten quarters on average here."},
+  {label: "It does not move: most prices are stuck", msg: "One café in ten does change, by 10%. That moves the average."}
+], {explain: "<b>1%.</b> Inflation = share that changes × how much: 0.1 × 10%."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: the Calvo lottery
+
+```{ojs}
+recap(["Each quarter a firm keeps its price with chance ω and may change it with chance 1 − ω. With many firms these are also the shares of firms.",
+  "ω measures how sticky prices are.",
+  "The lottery has no memory: no firm is ever due. So all winners choose the same new price p*.",
+  "A price is still there i quarters later with chance ωⁱ.",
+  "A price lives 1/(1 − ω) quarters on average. ω = 0.8: five quarters. Most live shorter, a few much longer.",
+  "The losers are a random sample, so their average price is last quarter's price level.",
+  "Price level = ω × last level + (1 − ω) × new price. Salons: 0.8 × 20 + 0.2 × 25 = 21.",
+  "Inflation = share that changes × how much they change. Or: (1 − ω)/ω × the gap between the new price and today's level.",
+  "ω is fixed, whatever happens. That is fine for small shocks only.",
+  "Next: the note, section 2. After that: which price should a winner choose, if it does not know how long it must last? (Not on the site yet.)"])
+```
+::::
+
+:::::::::

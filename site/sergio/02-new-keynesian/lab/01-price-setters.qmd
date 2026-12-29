@@ -1,0 +1,1697 @@
+---
+title: "Lab 2.1: Firms that set prices"
+subtitle: "A hands-on version of note 2.1, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 2.1](../lecture/01-price-setters.qmd) (the narrated clips), then this lab, then the full written note, [2.1 Firms that set prices](../01-price-setters.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {cafe, staggered, otherGood, bestPrice} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="Price setters and sticky prices" gate="g1-predict"}
+### Predict first
+
+An ice-cream stand sells at €4 a cone. A heatwave comes and the queue gets much longer. The stand keeps its price at €4 and sells many more cones.
+
+[Why does it sell more, although the price has not changed?]{.task}
+
+```{ojs}
+choice("g1-predict", [
+  {label: "Out of kindness: each extra cone costs as much as it brings in", msg: "Then it would earn nothing on them. This lesson shows what an extra cone really brings."},
+  {label: "Because each extra cone brings in more than it costs", ok: true, msg: "That is the key to the whole model. You will put numbers on it now."},
+  {label: "It will not: without a higher price nobody works more", msg: "Look at a real stand on a hot day. This lesson shows why it is glad to sell more."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-need"}
+### What the model must explain
+
+Part 1 found two things about money and output:
+
+- **Long run:** more money, higher prices, no more output.
+- **Short run:** a monetary policy surprise moves output, and prices follow slowly.
+
+In a model where **all prices adjust at once**, money changes prices and nothing else.
+
+[Which of the two findings can such a model not explain?]{.task}
+
+```{ojs}
+choice("g1-need", [
+  {label: "The long run", msg: "“Prices change and nothing else” is just what the long run looks like."},
+  {label: "The short run", ok: true, msg: "If prices do all the work at once, nothing is left for output. Something must hold prices back."},
+  {label: "Neither of them", msg: "One of them fits very well: more money, higher prices, same output. Which one is left?"}
+], {explain: "<b>The short run.</b> With flexible prices, output never moves when money does."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-who"}
+### Who sets the price?
+
+- A **price taker** sells the same good as thousands of others, so it must accept the market price.
+- A **price setter** sells its own variety. If it asks a little more, it loses some customers, not all.
+
+Many price setters, each with its own variety, is called **monopolistic competition**.
+
+[Sort the sellers.]{.task}
+
+```{ojs}
+sortItems("g1-who", {
+  cats: ["price taker", "price setter"],
+  items: [
+    {text: "A farmer selling wheat", cat: "price taker", why: "Wheat is wheat: a cent more and everyone buys elsewhere.", hint: "Can the buyer see from which farm the wheat comes?"},
+    {text: "A hairdresser", cat: "price setter", why: "Clients come back to the same person, even for a euro more.", hint: "Would all clients leave if the price rose by one euro?"},
+    {text: "An ice-cream stand at the beach", cat: "price setter", why: "Its place and its flavours are its own.", hint: "Is there an exact copy of it one metre away?"},
+    {text: "A small copper mine", cat: "price taker", why: "Copper has a world market price.", hint: "Where is the price of copper made?"}
+  ],
+  ok: "Most sellers you meet in daily life are price setters. The New Keynesian model is about them."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-profit"}
+### The stand's numbers
+
+One more cone costs the stand €1. This is its **marginal cost**. At a price p (in euros) it sells **q = 70 − 10 p** cones a day.
+
+Profit is what it earns per cone, p − 1, times the number of cones.
+
+```{ojs}
+dataTable(["price", "cones", "per cone", "profit"], [[3, 40, 2, 80], [4, 30, 3, 90], [5, 20, 4, "?"]])
+```
+<small>Illustrative numbers. Profit in euros a day.</small>
+
+[What is the profit at a price of €5?]{.task}
+
+```{ojs}
+numberBox("g1-profit", 80, 0.01, {
+  hints: [[(x) => Math.abs(x - 100) < 0.1, "That is 20 × 5, the money that comes in. Each cone also costs €1."],
+          [(x) => Math.abs(x - 24) < 0.1, "Multiply 20 and 4, do not add them."],
+          [(x) => Math.abs(x - 20) < 0.1, "That is the number of cones. Each one earns €4."]],
+  hint: "20 cones, €4 earned on each.",
+  explain: "20 × 4 = <b>80</b>.",
+  ok: "Both €3 and €5 give 80. Somewhere between them is the top."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-best"}
+### Climb to the top
+
+Demand is q = 70 − 10 p, marginal cost is €1. The curve shows the profit at every price, the dot shows your price.
+
+```{ojs}
+sliderGate("g1-best", {label: "price, €", min: 1.5, max: 6.5, step: 0.25, value: 2.5, digits: 2,
+  readout: (p) => `price €${p.toFixed(2)}: ${(70 - 10 * p).toFixed(1)} cones, profit <b>€${((p - 1) * (70 - 10 * p)).toFixed(2)}</b>`,
+  plot: (p) => { const P = Array.from({length: 61}, (_, i) => 1 + i / 10).map((v) => ({p: v, v: (v - 1) * (70 - 10 * v)}));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "price, €", domain: [1, 7]}, y: {label: "profit, €", domain: [0, 100]},
+      marks: [Plot.line(P, {x: "p", y: "v", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot([{p, v: (p - 1) * (70 - 10 * p)}], {x: "p", y: "v", fill: "#e8590c", r: 7})]}); },
+  test: (p) => Math.abs(p - 4) < 0.01,
+  hint: (p) => (p < 4 ? "Too cheap: you give away money on every cone. Go up." : "Too dear: too many people walk past. Go down."),
+  ok: "€4 is the best price: 30 cones, €3 on each, profit €90. Notice how flat the hill is near the top."})
+```
+
+[Find the price with the **highest profit**.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-slope"}
+### Why the top is at €4
+
+Raise the price by a little. Two things happen, here counted **per euro of price rise**:
+
+- **Gain:** one more euro on every cone still sold, 70 − 10 p.
+- **Loss:** 10 customers walk away, and each was worth p − 1. That is 10 × (p − 1).
+
+```{ojs}
+dataTable(["price", "gain", "loss", "so"], [[3, 40, 20, "go up"], [4, 30, 30, "stay"], [5, 20, "?", "go down"]])
+```
+<small>Demand q = 70 − 10 p, marginal cost €1. Gain = 70 − 10 p, loss = 10 × (p − 1), in euros a day.</small>
+
+[What is the loss at a price of €5?]{.task}
+
+```{ojs}
+numberBox("g1-slope", 40, 0.01, {
+  hints: [[(x) => Math.abs(x - 10) < 0.1, "That is the number of customers who leave. Each was worth 5 − 1."],
+          [(x) => Math.abs(x - 50) < 0.1, "Each lost customer paid €5, but also cost €1. Use 5 − 1."],
+          [(x) => Math.abs(x - 20) < 0.1, "That is the gain. The loss is 10 × (5 − 1)."]],
+  hint: "10 × (5 − 1).",
+  explain: "10 × 4 = <b>40</b>.",
+  ok: "At €5 the loss, 40, is larger than the gain, 20: too dear. At the best price the two are equal: 70 − 10p = 10(p − 1), so 80 = 20p and p = 4. In calculus: the slope of the profit curve is zero."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-markup"}
+### The markup
+
+The best price is €4. One more cone costs €1.
+
+**Markup = price / marginal cost**
+
+A price taker has a markup of 1: its price equals the cost of one more unit. A price setter asks more.
+
+[What is the stand's markup?]{.task}
+
+```{ojs}
+numberBox("g1-markup", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is the difference, 4 − 1. The markup is a ratio: divide."],
+          [(x) => Math.abs(x - 0.25) < 0.01, "Upside down. Price on top."],
+          [(x) => Math.abs(x - 5) < 0.01, "Divide the price by the cost, do not add."]],
+  hint: "4 divided by 1.",
+  explain: "4/1 = <b>4</b>.",
+  ok: "The price is four times the cost of one more cone. Keep this gap in mind: it does the work in a few screens."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-neutral"}
+### Everything 5% dearer
+
+Now there is 5% more money, and enough time has passed for **everything** in euros to be 5% higher: milk, wages, other shops' prices, people's incomes.
+
+Customers compare the stand's price with other prices. So the stand wants to keep its price **relative to the others** where it was.
+
+[The best price was €4. What is it now, in euros?]{.task}
+
+```{ojs}
+numberBox("g1-neutral", 4.2, 0.004, {
+  hints: [[(x) => Math.abs(x - 4) < 0.004, "Then it would be cheaper than before, compared with the others. All other prices rose by 5%."],
+          [(x) => Math.abs(x - 4.05) < 0.004, "5% is not 5 cents. Take 5% of 4."],
+          [(x) => Math.abs(x - 9) < 0.01, "5% means a factor of 1.05, not plus 5."]],
+  hint: "4 × 1.05.",
+  explain: "4 × 1.05 = <b>4.20</b>.",
+  ok: "A new number on the sign, but the same price compared with everything else."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-neutral2"}
+### And the cones?
+
+| | before | after |
+|---|---|---|
+| all other prices | 1.00 | 1.05 |
+| the stand's price | 4.00 | 4.20 |
+| relative price | 4 | 4 |
+| cones | 30 | ? |
+
+<small>Relative price: 4.20/1.05 = 4. Cones: 70 − 10 × relative price.</small>
+
+[How many cones does it sell after the change, and what does that say about money?]{.task}
+
+```{ojs}
+choice("g1-neutral2", [
+  {label: "28 cones: a higher price drives customers away", msg: "70 − 10 × 4.20 would give 28. But customers have 5% more money, and all other prices are 5% higher too."},
+  {label: "30 cones: money is neutral, although the stand sets its own price", ok: true, msg: "70 − 10 × 4 = 30. Setting your own price is not enough to make money matter."},
+  {label: "More than 30 cones: people have more money", msg: "They do, but everything they buy costs 5% more. The relative price is still 4."}
+], {explain: "<b>30.</b> The relative price is still 4, so 70 − 10 × 4 = 30. Money is neutral."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-busy"}
+### A hot day, an old sign
+
+Now the second ingredient. The sign says €4 and stays. A cone still costs €1 to make. On a hot day the stand could sell 20 more cones at every price:
+
+**q = 90 − 10 p** &nbsp; (normal day: q = 70 − 10 p, which gave 30 cones)
+
+[How many cones does the stand sell at €4 on the hot day?]{.task}
+
+```{ojs}
+numberBox("g1-busy", 50, 0.01, {
+  hints: [[(x) => Math.abs(x - 30) < 0.1, "That is a normal day. Use 90 instead of 70."],
+          [(x) => Math.abs(x - 86) < 0.1, "First 10 × 4, then subtract from 90."],
+          [(x) => Math.abs(x - 40) < 0.1, "That is 10 × 4. Subtract it from 90."]],
+  hint: "90 − 10 × 4.",
+  explain: "90 − 40 = <b>50</b>.",
+  ok: "20 more than usual. More spending has become more output."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-extra"}
+### Is it glad to sell them?
+
+On the hot day the stand sells 20 cones more than usual, at the old price of €4. Each one costs €1 to make.
+
+[How much extra profit do the 20 cones bring, in euros?]{.task}
+
+```{ojs}
+numberBox("g1-extra", 60, 0.01, {
+  hints: [[(x) => Math.abs(x - 80) < 0.1, "That is what comes in, 20 × 4. Subtract the cost, €1 for each cone."],
+          [(x) => Math.abs(x - 20) < 0.1, "That is the cost of the cones, or their number. What is left on each cone?"],
+          [(x) => Math.abs(x - 150) < 0.1, "That is the whole day's profit, 50 × 3. Count only the 20 extra cones."]],
+  hint: "On each cone 4 − 1 = 3 are left.",
+  explain: "20 × (4 − 1) = <b>60</b>.",
+  ok: "Yes, very glad. The price is above the marginal cost, so every extra cone earns €3."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-farmer"}
+### Now the wheat farmer
+
+The farmer takes the market price, €4 a sack, and grows wheat until **one more sack costs €4 too**. Further sacks would cost even more, because the best fields are already in use.
+
+Suppose the price of wheat were stuck at €4 and more buyers came.
+
+[Would the farmer grow more for them?]{.task}
+
+```{ojs}
+choice("g1-farmer", [
+  {label: "Yes, just like the ice-cream stand", msg: "The stand earned 4 − 1 = 3 on each extra cone. What does the farmer earn on a sack that costs €4 or more?"},
+  {label: "No: one more sack brings €4 and costs at least €4", ok: true, msg: "Nothing to earn, so no more wheat. A stuck price moves output only if the price is above marginal cost, and that takes a price setter."},
+  {label: "No, because farmers do not look at profit", msg: "They do. Compare what one more sack brings in with what it costs."}
+], {explain: "<b>No.</b> Price 4, cost of one more 4 or higher: nothing to gain."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-cells"}
+### Both ingredients
+
+Four economies. In which one does extra money raise **output** for a while?
+
+```{ojs}
+pickSet("g1-cells", {
+  columns: ["firms", "prices"],
+  rows: [["price takers", "move at once"], ["price takers", "stuck"], ["price setters", "move at once"], ["price setters", "stuck"]],
+  correct: [3],
+  hint: (s) => s.has(2) && !s.has(3) ? "If prices move at once, the stand prints 4.20 and sells the same 30 cones." : s.has(1) ? "Nobody sets a price there, and nobody earns anything on one more sack." : s.has(0) ? "Prices do all the work there. Output does not move." : "Exactly one row has both ingredients: the stand on the hot day, with the old sign.",
+  explain: "<b>Price setters with stuck prices.</b> Only there is one more unit worth selling at the old price.",
+  ok: "Slide 3 calls it “imperfect competition + nominal rigidity”. You need both."})
+```
+
+[Click the row, then press Check.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-new"}
+### Should it change the sign?
+
+On the hot day (q = 90 − 10 p, cost €1) the best price is no longer €4:
+
+```{ojs}
+dataTable(["sign", "price", "cones", "profit"], [["old", 4, 50, 150], ["new", 5, 40, "?"]])
+```
+<small>Profit = (price − 1) × cones, in euros a day.</small>
+
+[What is the profit with the new sign?]{.task}
+
+```{ojs}
+numberBox("g1-new", 160, 0.01, {
+  hints: [[(x) => Math.abs(x - 200) < 0.1, "That is 5 × 40, the money that comes in. Subtract €1 for each cone."],
+          [(x) => Math.abs(x - 120) < 0.1, "That is 3 × 40. At a price of 5 each cone earns 4."],
+          [(x) => Math.abs(x - 44) < 0.1, "Multiply 4 and 40."]],
+  hint: "(5 − 1) × 40.",
+  explain: "4 × 40 = <b>160</b>.",
+  ok: "160 instead of 150. For the stand the old sign costs only €10 a day. For output it is 50 cones or 40."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-square"}
+### Small error, tiny loss
+
+What the stand loses with a price that is wrong by *d* euros is **10 × d²**. On the hot day the price was wrong by €1, so the loss was 10 × 1² = €10.
+
+[How much does it lose if its price is wrong by only **€0.50**?]{.task}
+
+```{ojs}
+numberBox("g1-square", 2.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "Half the error is not half the loss: the error is squared."],
+          [(x) => Math.abs(x - 25) < 0.1, "Square only the 0.5: 0.5 × 0.5 = 0.25. Then times 10."],
+          [(x) => Math.abs(x - 0.25) < 0.004, "That is 0.5². Multiply by 10."]],
+  hint: "0.5 × 0.5 = 0.25, then times 10.",
+  explain: "10 × 0.25 = <b>2.50</b>.",
+  ok: "Half the error, a quarter of the loss. The hill is flat at the top, so a price that is a bit wrong hurts very little."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-menu"}
+### When does the sign change?
+
+Painting a new sign costs the equivalent of **€15 a day**. This is a **menu cost**: the cost of changing a price. The stand paints only if the old sign loses it more than that.
+
+The slider sets how hot the day is: demand is q = **D** − 10 p. On a normal day D = 70.
+
+```{ojs}
+sliderGate("g1-menu", {label: "demand D", min: 70, max: 110, step: 5, value: 70, digits: 0,
+  readout: (D) => { const s = cafe(D, 4, 10, 1); return `old sign: ${s.keep.q} cones, profit €${s.keep.profit} · best price €${s.best.p.toFixed(2)}: profit €${s.best.profit.toFixed(2)} · loss <b>€${s.loss.toFixed(2)}</b>`; },
+  plot: (D) => { const s = cafe(D, 4, 10, 1);
+    return Plot.plot({width: 340, height: 130, marginLeft: 90, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "€ a day", domain: [0, 42], grid: true}, y: {label: null, domain: ["loss", "new sign"]},
+      marks: [Plot.barX([{k: "loss", v: s.loss}], {x: "v", y: "k", fill: "#e8590c"}), Plot.barX([{k: "new sign", v: 15}], {x: "v", y: "k", fill: "#868e96"}), Plot.ruleX([0], {stroke: "var(--lab-ink)"})]}); },
+  test: (D) => D === 90,
+  hint: (D) => (D < 90 ? "The loss is well below 15. The stand would keep its sign on an even hotter day." : "The loss is above 15: here the stand paints a new sign. Go back a little."),
+  ok: "D = 90: the loss is €10, so the sign stays and the stand sells 50 cones. One step further, at 95, the loss is 15.63 and it paints a new one."})
+```
+
+[Find the **hottest** day on which the stand still keeps its old sign.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-slump"}
+### A rainy day
+
+It works the other way round too. On a rainy day q = 50 − 10 p, and the sign still says €4. On a normal day the stand sells 30 cones.
+
+[How many cones does it sell on the rainy day?]{.task}
+
+```{ojs}
+numberBox("g1-slump", 10, 0.01, {
+  hints: [[(x) => Math.abs(x - 30) < 0.1, "That is the normal day, with 70. Today it is 50 − 10 × 4."],
+          [(x) => Math.abs(x - 46) < 0.1, "First 10 × 4, then subtract from 50."],
+          [(x) => Math.abs(x - 40) < 0.1, "That is 10 × 4. Subtract it from 50."]],
+  hint: "50 − 10 × 4.",
+  explain: "50 − 40 = <b>10</b>.",
+  ok: "Less spending, less output, less work. That is how a recession looks from inside one firm."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-survey"}
+### Do prices really stay?
+
+US managers were asked how often the prices of their most important products change in a typical year (Blinder's survey, in Mankiw, ch. 10):
+
+```{ojs}
+dataTable(["changes a year", "% of firms"], [["less than once", 10.2], ["once", 39.3], ["more than 1, up to 2", 15.6], ["more than 2", 34.9]])
+```
+<small>Real data; the last row adds up the higher classes.</small>
+
+[What percentage of firms change their price **at most twice** a year?]{.task}
+
+```{ojs}
+numberBox("g1-survey", 65.1, 0.06, {
+  hints: [[(x) => Math.abs(x - 49.5) < 0.06, "That is at most once a year. Add the third row too."],
+          [(x) => Math.abs(x - 15.6) < 0.06, "That is only the third row. Firms that change less often also count."],
+          [(x) => Math.abs(x - 34.9) < 0.06, "Those change more than twice a year. Take the others."]],
+  hint: "Add the first three rows.",
+  explain: "10.2 + 39.3 + 15.6 = <b>65.1</b>.",
+  ok: "Almost two firms in three. Slide 3 gives two reasons: printed catalogues (menu costs), and wages, which are fixed in contracts and hold costs still."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-tags"}
+### Price tags in the shops
+
+Later studies did not ask managers. They looked at the price tags themselves. **Half of all prices last at least** this long (US consumer prices, in Walsh, ch. 7):
+
+```{ojs}
+dataTable(["study", "months"], [["Bils and Klenow", "4.3"], ["N. and S., with sales", "about 4.5"], ["N. and S., no sales", "about 10"]])
+```
+<small>Real data. N. and S.: Nakamura and Steinsson. A sale is a price cut for a short time; then the old price comes back.</small>
+
+[Why do prices seem to last so much longer when sales are left out?]{.task}
+
+```{ojs}
+choice("g1-tags", [
+  {label: "Shops with sales are left out of the data", msg: "The shops stay in. Only the short price cuts are not counted as changes."},
+  {label: "A sale counts as two changes, down and up again, although the usual price never moved", ok: true, msg: "Without these two changes the usual price lasts about 10 months. The goods differ a lot, too: petrol prices last less than a month on average, the price of a coin-operated laundry more than a year."},
+  {label: "Prices became stickier between the two studies", msg: "The last two rows come from the same study and the same prices. Only the way of counting differs."}
+], {explain: "<b>A sale is two changes:</b> down, then back to the old price. Leave both out, and the usual price lasts about 10 months."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-reasons"}
+### Is it really the menu?
+
+Blinder also asked the managers which theory describes their own firm. They could accept more than one (Mankiw, ch. 10):
+
+```{ojs}
+dataTable(["theory", "% accept"], [["We wait for others to move first", "60.6"], ["Changing prices is costly", "30.0"]])
+```
+<small>Real data, two of the theories in the survey. The second is the menu cost: the cost of changing a price.</small>
+
+[What is a fair conclusion?]{.task}
+
+```{ojs}
+choice("g1-reasons", [
+  {label: "Prices are not sticky after all", msg: "The table is about the reasons. That prices stay for months is what the price tags show."},
+  {label: "Menu costs are the main reason for sticky prices", msg: "Only 30% saw their own firm in it. Waiting for others got twice as many votes."},
+  {label: "Prices do stay for months, but menu costs are only part of the reason", ok: true, msg: "The fact is well established, the reason much less. The New Keynesian model needs only the fact."}
+], {explain: "<b>The fact is clear, the reason less so.</b> 30% accept the cost of changing prices, 60.6% wait for others."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-dep"}
+### Calendar or situation?
+
+A model needs a rule for **who** may change the price now.
+
+- **Time-dependent:** only the calendar (or luck) decides, whatever has happened.
+- **State-dependent:** the situation decides, for example how large the loss from the old price is.
+
+[Sort the rules.]{.task}
+
+```{ojs}
+sortItems("g1-dep", {
+  cats: ["time-dependent", "state-dependent"],
+  items: [
+    {text: "New price list every 1 January", cat: "time-dependent", why: "The calendar decides.", hint: "Does the list wait for some event?"},
+    {text: "New sign when the loss is above €15 a day", cat: "state-dependent", why: "The size of the loss decides.", hint: "You just did this with the slider. What decided?"},
+    {text: "New wage when the two-year contract ends", cat: "time-dependent", why: "The date of the contract decides.", hint: "Is the end of a contract an event in the economy, or a date?"},
+    {text: "New price when milk gets 10% dearer", cat: "state-dependent", why: "The change in costs decides.", hint: "What triggers the change here?"}
+  ],
+  ok: "Time-dependent rules are easier to calculate with, so most policy models use them. The slides do too."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-three"}
+### Three famous rules
+
+All three on slide 4 are time-dependent:
+
+- **Fischer:** prices or wages are set in advance, in contracts. (Simplest version: all are set one quarter ahead.)
+- **Taylor:** firms take turns. A fixed group changes each quarter.
+- **Calvo:** a lottery. Each quarter every firm has the same chance to change.
+
+[Which rule is it?]{.task}
+
+```{ojs}
+sortItems("g1-three", {
+  cats: ["Fischer", "Taylor", "Calvo"],
+  items: [
+    {text: "Stand 1 changes in spring, stand 2 in summer, stand 3 in autumn, stand 4 in winter", cat: "Taylor", why: "Each in its turn.", hint: "Is it luck, or a fixed order?"},
+    {text: "Each quarter every stand rolls a die; a six means a new sign", cat: "Calvo", why: "The same chance for all, every quarter.", hint: "Dice are a lottery."},
+    {text: "All signs for this quarter were painted before the news came", cat: "Fischer", why: "Set in advance, all together.", hint: "No turns and no luck: everything was fixed beforehand."}
+  ],
+  ok: "Next: what do the last two do to prices and output?"})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-taylor"}
+### Taking turns
+
+There are five groups of firms. Each quarter **one group in five** changes its prices (Taylor). Money rises by 20% for good. A firm that may change goes straight to the new level, +20. The others still have their old price, +0.
+
+The price level is the average over all firms. After quarter 1 it is 1/5 × 20 = 4.
+
+[What is the price level after **quarter 3**?]{.task}
+
+```{ojs}
+numberBox("g1-taylor", 12, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "That is quarter 1. After three quarters three groups have changed."],
+          [(x) => Math.abs(x - 20) < 0.01, "Only when all five groups have had their turn."],
+          [(x) => Math.abs(x - 60) < 0.01, "Three groups at +20, two at 0: take the average over five."]],
+  hint: "Three groups in five stand at +20.",
+  explain: "3/5 × 20 = <b>12</b>.",
+  ok: "4, 8, 12, 16, 20: after five quarters everybody has had a turn."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-calvo"}
+### By lottery
+
+Same money, +20. Now each firm has a **chance of 1/5** each quarter (Calvo). Some winners had already changed earlier, so each quarter only **one fifth of the distance that is left** disappears.
+
+- Quarter 1: 1/5 × 20 = **4**. Distance left: 16.
+
+[What is the price level after **quarter 2**?]{.task}
+
+```{ojs}
+numberBox("g1-calvo", 7.2, 0.004, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "That is taking turns. In a lottery one fifth of the distance left, 16, disappears."],
+          [(x) => Math.abs(x - 3.2) < 0.01, "That is the step in quarter 2. Add it to the 4 from quarter 1."],
+          [(x) => Math.abs(x - 12.8) < 0.01, "That is the distance still left. The price level is 20 minus that."]],
+  hint: "4 + 1/5 × 16.",
+  explain: "4 + 3.2 = <b>7.2</b>.",
+  ok: "A little less than the 8 with turns. The gap between the two grows."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-tail"}
+### Who is still waiting?
+
+Money rose by 20. Whatever does not go into prices goes into output: **output gap = 20 − price level**.
+
+```{ojs}
+dataTable(["quarter", "turns: gap", "lottery: gap"], staggered(5, 20, 7).slice(1).map((r) => [r.t, r.xTaylor.toFixed(1), r.xCalvo.toFixed(1)]))
+```
+<small>Turns: Taylor, one group in five. Lottery: Calvo, chance 1/5. A price lives 5 quarters on average in both.</small>
+
+[Why is output still above normal in quarter 5 with the lottery?]{.task}
+
+```{ojs}
+choice("g1-tail", [
+  {label: "Because prices live longer on average with a lottery", msg: "The average is the same, 5 quarters. Look at who is left, not at the average."},
+  {label: "Because some firms have had bad luck in every quarter and still have the old price", ok: true, msg: "With turns nobody waits longer than 5 quarters. With a lottery a few old prices survive for a long time."},
+  {label: "Because the central bank adds more money every quarter", msg: "Money rose once, by 20, and then stayed there."}
+], {explain: "<b>Bad luck.</b> The share that never won in 5 quarters is (4/5)⁵, about one third: 6.6 of 20."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-half"}
+### How sticky is this economy?
+
+You choose the chance to change the price each quarter. Money rises by 20 in quarter 1. The bars show the output gap with Calvo's lottery.
+
+```{ojs}
+sliderGate("g1-half", {label: "chance per quarter", min: 0.1, max: 1, step: 0.1, value: 0.2, digits: 1,
+  readout: (c) => `output gap in quarter 3: <b>${(20 * (1 - c) ** 3).toFixed(1)}%</b>`,
+  plot: (c) => Plot.plot({width: 340, height: 210, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarter", domain: [1, 2, 3, 4, 5, 6, 7, 8]}, y: {label: "output gap, %", domain: [0, 20]},
+    marks: [Plot.barY([1, 2, 3, 4, 5, 6, 7, 8].map((t) => ({t, x: 20 * (1 - c) ** t})), {x: "t", y: "x", fill: (d) => (d.t === 3 ? "#e8590c" : "#4c6ef5")}), Plot.ruleY([2.5], {stroke: "#2f9e44", strokeWidth: 2.5}), Plot.ruleY([0], {stroke: "var(--lab-ink)"})]}),
+  test: (c) => Math.abs(c - 0.5) < 0.01,
+  hint: (c) => (c < 0.5 ? "Prices change too rarely: output is still well above normal in quarter 3." : "Prices change too often: the effect is gone too soon."),
+  ok: "A chance of one half: 20 × 0.5 × 0.5 × 0.5 = 2.5. And with a chance of 1 all bars are zero: no rigidity, no effect of money."})
+```
+<small>Green line: the goal, 2.5. Orange: quarter 3.</small>
+
+[Find the chance that gives an output gap of **2.5%** in quarter 3.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="g1-why"}
+### Why use a lottery?
+
+No firm rolls a die before it prints a menu. Still the slides say "We use Calvo". In a lottery, the firms that may **not** change are a random sample of all firms. So their average price equals the average of **all** prices last quarter.
+
+[What does that make unnecessary?]{.task}
+
+```{ojs}
+choice("g1-why", [
+  {label: "Knowing last quarter's price level", msg: "That is the one thing you do need."},
+  {label: "Keeping a record of when each firm last changed its price", ok: true, msg: "Last quarter's price level is enough. That is why Calvo's rule is so popular: one number instead of a long list."},
+  {label: "Knowing how much money there is", msg: "You still need to know where the new prices go."}
+], {explain: "<b>The record of every firm.</b> One number, last quarter's price level, replaces it."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-limit"}
+### What the lottery leaves out
+
+In Calvo's lottery the chance to change is a **fixed number**, say 1/4 a quarter, whatever happens in the economy.
+
+Suppose average inflation goes from 2% to 20% a year, and stays there. An old price is now badly wrong after a few months.
+
+[What will real firms do, and what does that mean for the model?]{.task}
+
+```{ojs}
+choice("g1-limit", [
+  {label: "They go on as before, so 1/4 stays right", msg: "At 20% inflation a price that waits a year is about 20% out of date. Remember: twice the error, four times the loss."},
+  {label: "They change prices more often, so 1/4 is no longer right", ok: true, msg: "That is the Lucas critique from topic 1.4: a number that looked fixed moves when the policy changes. While inflation stays in a narrow range, a fixed chance is a reasonable shortcut."},
+  {label: "They change prices less often, because it costs too much", msg: "The cost of a new sign is the same as before. The loss from an old price has grown."}
+], {explain: "<b>They change prices more often.</b> The loss from an old price grows, so the fixed chance of 1/4 no longer fits."})
+```
+::::
+
+:::: {.screen lesson="1" gate="g1-watch"}
+### Watch: the café that kept its price
+
+The clip tells the whole lesson with a café: price €4, a cup costs €2, and on a busy day it could charge €4.50.
+
+<video controls playsinline preload="metadata" poster="../../../media/t21-price-setters-poster.jpg" src="../../../media/t21-price-setters.mp4">
+Your browser cannot play this video. Narrated clip (4:13). Illustrative numbers, except the survey in step 9. Transcript, step by step: (1) Puzzle: a café sells coffee for €4. One morning many more people come. It keeps its price and gladly serves 20 more cups. A wheat farmer would never do that. Why does the café? (2) One more cup costs €2, the marginal cost. Cups = 120 − 20 × price. Price 3: 60 cups × 1 = 60. Price 5: 20 × 3 = 60. Price 4: 40 × 2 = 80, the best price. (3) The farmer must take the market price: a price taker. The café has its own coffee and its own corner: a price setter. Markup = price / marginal cost = 4/2 = 2. (4) There is 10% more money, and in the end everything in euros rises by 10%: the café prints 4.40. Relative price 4.40/1.10 = 4, still 40 cups. Setting the price is not enough: money is neutral. (5) The menu is printed and the price stays at €4. At this price people now want 60 cups, not 40. Will the café make the extra 20? (6) Yes: each extra cup leaves 4 − 2 = 2, and 20 × 2 = 40 euros more. More spending has become more output. (7) The farmer: one more sack brings in 4 and costs 4, so 0 is left. You need both: a firm that sets its price, and a price that stays. (8) On the busy day cups = 140 − 20 × price, and the best price is 4.50: 50 × 2.50 = 125. With the old menu: 60 × 2 = 120. The mistake costs only 5, because the top of the hill is flat. (9) If a new menu costs more than €5 a day, the old one stays. In a US survey 10.2 + 39.3 = 49.5% of firms change their prices once a year or less. (10) Money rises by 10%. Cafés change menus in turn, one group in four each quarter (Taylor): prices 2.5, 5, 7.5, 10. The extra money goes into prices or into output: prices + output gap = 10, so the output gap is 7.5, 5, 2.5, 0. (11) A lottery, chance one in four each quarter (Calvo): some winners have already changed before, so three quarters of the distance is left each time, output gap 7.5, 5.63, 4.22, 3.16. Some cafés have not won yet. (12) The café sells more because its price is above its marginal cost, and keeps the price because a new menu is hardly worth it. The New Keynesian model needs price setters and sticky prices. Next: where does the café's demand curve come from?
+</video>
+
+[After the clip: a new menu would raise the café's profit from 120 to 125 euros a day. What decides whether it prints one?]{.task}
+
+```{ojs}
+choice("g1-watch", [
+  {label: "Whether a new menu costs more or less than €5 a day", ok: true, msg: "The gain is only 5. For the café it hardly matters; for output it is 60 cups or 50."},
+  {label: "Whether the café is a price setter or a price taker", msg: "It is a price setter in both cases. What does it win with a new menu, and what does the menu cost?"},
+  {label: "Whether more than 60 people come", msg: "The number of people is already in the 120 and the 125. Compare the gain with a cost."}
+], {explain: "<b>The gain of 5 against the cost of a new menu.</b>"})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: price setters and sticky prices
+
+```{ojs}
+recap(["The New Keynesian model needs two things: firms that set prices, and prices that stay for a while.",
+  "A price setter asks more than one more unit costs. Markup = price / marginal cost, above 1.",
+  "If everything in euros rises by 5%, so does its price, and it sells the same amount. Money is neutral.",
+  "If the price is stuck, it gladly sells more: every extra unit earns something. A price taker would not.",
+  "An old price costs little, because the loss grows with the square of the error. A small menu cost keeps it.",
+  "Real prices stay for months. Menu costs are one reason, not the only one.",
+  "Fischer: set in advance. Taylor: in turn. Calvo: by lottery, where some old prices survive for a long time. The fixed chance suits steady inflation only.",
+  "Next: lesson 2, where the demand curve comes from. (The note has this lesson in section 2.)"])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="Demand for one good" gate="g2-predict"}
+### Predict first
+
+Tea costs €2 a cup, cake €6 a slice. You like both, and you like a mix better than too much of one.
+
+[What will you buy in a month?]{.task}
+
+```{ojs}
+choice("g2-predict", [
+  {label: "Only tea, because it is cheaper", msg: "Then you would have no cake at all. This lesson puts a number on how much that hurts."},
+  {label: "As many slices as cups", msg: "Then the prices would not matter to you. This lesson shows what you lose that way."},
+  {label: "More cups than slices, but some of both", ok: true, msg: "Price pulls one way, variety the other. You will now find the exact balance: it is a demand curve."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-root"}
+### Each extra cup adds less
+
+The fourth cup of tea in a day is nice, but not as nice as the first. Square roots have this property:
+
+```{ojs}
+dataTable(["cups", 1, 4, 9, 16], [["root", 1, 2, 3, "?"]])
+```
+
+From 1 to 4 cups, three more cups raise the root by 1. From 4 to 9 it takes five more.
+
+[What is the root of 16 cups?]{.task}
+
+```{ojs}
+numberBox("g2-root", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.1, "That is half of 16. The root is the number that gives 16 when multiplied by itself."],
+          [(x) => Math.abs(x - 5) < 0.1, "5 × 5 = 25. Which number times itself is 16?"]],
+  hint: "Which number times itself gives 16?",
+  explain: "4 × 4 = 16, so the root is <b>4</b>.",
+  ok: "Seven more cups than at 9, and again only 1 more. This is called diminishing marginal utility."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-basket"}
+### One number for a mix
+
+How good is a mix? Three steps:
+
+1. take the root of the cups and the root of the slices,
+2. **average** the two roots,
+3. **square** the average.
+
+The result is called the **basket C**. Example: 4 cups and 4 slices have roots 2 and 2, average 2, and 2² = 4. So a basket of 4 is as good as 4 of each.
+
+[How large is the basket with **9 cups** and **1 slice**?]{.task}
+
+```{ojs}
+numberBox("g2-basket", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 10) < 0.1, "That adds cups and slices. Take the roots first: 3 and 1."],
+          [(x) => Math.abs(x - 5) < 0.1, "That is the average of 9 and 1. Take the roots first: 3 and 1."],
+          [(x) => Math.abs(x - 2) < 0.1, "That is the average root. One step is missing: square it."],
+          [(x) => Math.abs(x - 16) < 0.1, "You squared the sum of the roots. Average them first: (3 + 1)/2."]],
+  hint: "Roots 3 and 1. Average them, then square.",
+  explain: "(3 + 1)/2 = 2, and 2² = <b>4</b>.",
+  ok: "As good as 4 and 4. So you can swap five more cups for three fewer slices. Is that a good deal?"})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-variety"}
+### All tea, no cake?
+
+Eight drinks and snacks in total, in two ways:
+
+```{ojs}
+dataTable(["cups", "slices", "average root", "basket"], [[4, 4, "2", "4"], [8, 0, "1.41", "2"]])
+```
+<small>Basket: average root, squared. With 8 cups and no cake: half of √8 = 1.41, and 1.41² = 2.</small>
+
+[What does the table say?]{.task}
+
+```{ojs}
+choice("g2-variety", [
+  {label: "Only the number of items counts", msg: "Both rows have 8 items. Compare the last column."},
+  {label: "Variety counts: the same number of items is worth less without a mix", ok: true, msg: "Half as much, in this example. That is why you will not buy only the cheapest good."},
+  {label: "Tea is worth less than cake", msg: "The two goods enter in the same way. 0 cups and 8 slices would give 2 as well."}
+], {explain: "<b>Variety counts.</b> 8 of one good give a basket of 2, a mix of 4 and 4 gives 4."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-bill"}
+### The bill
+
+Tea €2, cake €6. All these mixes give a basket of **4**:
+
+```{ojs}
+dataTable(["cups", "slices", "tea €", "cake €", "bill €"], [[1, 9, 2, 54, 56], [4, 4, 8, 24, 32], [9, 1, 18, 6, "?"], [16, 0, 32, 0, 32]])
+```
+
+[What does the mix of 9 cups and 1 slice cost?]{.task}
+
+```{ojs}
+numberBox("g2-bill", 24, 0.01, {
+  hints: [[(x) => Math.abs(x - 10) < 0.1, "That is the number of items. Add the euros: 18 for tea, 6 for cake."],
+          [(x) => Math.abs(x - 56) < 0.1, "That is 1 cup and 9 slices. Here it is 9 cups and 1 slice."]],
+  hint: "9 × 2 + 1 × 6.",
+  explain: "18 + 6 = <b>24</b>.",
+  ok: "Cheaper than 4 and 4, and cheaper than tea alone. Both €32."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-bottom"}
+### Find the bottom
+
+You choose the cups. The slices adjust so that the basket stays at 4. Now **tea has become dearer: €3**. Cake is still €6.
+
+```{ojs}
+sliderGate("g2-bottom", {label: "cups of tea", min: 1, max: 15, step: 0.25, value: 3, digits: 2,
+  readout: (c) => `${c.toFixed(2)} cups, ${otherGood(c, 4).toFixed(2)} slices: <b>€${(3 * c + 6 * otherGood(c, 4)).toFixed(2)}</b>`,
+  plot: (c) => { const f = (x) => 3 * x + 6 * otherGood(x, 4), D = Array.from({length: 57}, (_, i) => 1 + i / 4).map((x) => ({x, y: f(x)}));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "cups", domain: [0, 16]}, y: {label: "bill, €", domain: [25, 60]},
+      marks: [Plot.line(D, {x: "x", y: "y", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot([{x: c, y: f(c)}], {x: "x", y: "y", fill: "#e8590c", r: 7})]}); },
+  test: (c) => Math.abs(c - 7) < 0.3,
+  hint: (c) => (c < 7 ? "One more cup would still save money on cake. Go up." : "The last slices are hard to replace: you are past the bottom. Go down."),
+  ok: "About 7 cups and 1.8 slices, for €32. When tea cost €2 the best was 9 cups. A higher price, fewer cups: that is a demand curve."})
+```
+
+[Find the mix with the **lowest bill**.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-lagr"}
+### A price on the rule
+
+Trying numbers is slow. Here is a tool: the **Lagrangian**. Take a small example:
+
+- Goal: make x × y as large as possible.
+- Rule: x + y = 8.
+
+Do not forbid breaking the rule. Give it a **price** λ (lambda): goal + λ × (8 − x − y). Then set every slope to zero. For x this gives y − λ = 0, for y it gives x − λ = 0. So x = y = λ.
+
+[Use the rule x + y = 8. What is λ?]{.task}
+
+```{ojs}
+numberBox("g2-lagr", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.1, "8 is x + y together. Both are equal to λ."],
+          [(x) => Math.abs(x - 16) < 0.1, "16 is the goal, x × y. λ is equal to x."]],
+  hint: "x = y = λ, so λ + λ = 8.",
+  explain: "2λ = 8, so λ = <b>4</b>.",
+  ok: "Best: 4 × 4 = 16. And λ is the worth of more room: with x + y = 8.1 the best is 4.05 × 4.05 = 16.40, about 0.1 × 4 more."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-translate"}
+### From math to shopping
+
+In the shop the goal is a **small bill**, and the rule is a **basket of 4**. The price on the rule is now called ψ (psi). It is a reward for each unit of basket:
+
+**bill per good − ψ × (basket − 4)**
+
+<small>Bill per good: the bill divided by 2, because there are two goods. The basket is an average over the goods too. The cheapest mix stays the same.</small>
+
+[What does each piece mean? Sort them.]{.task}
+
+```{ojs}
+sortItems("g2-translate", {
+  cats: ["goal", "rule", "price on the rule"],
+  items: [
+    {text: "What you spend on tea and cake", cat: "goal", why: "As small as possible.", hint: "Is it what you want to make small, or what you must reach?"},
+    {text: "The basket must be 4", cat: "rule", why: "Without it, the cheapest choice would be to buy nothing.", hint: "What keeps you from buying nothing at all?"},
+    {text: "What one more unit of basket is worth", cat: "price on the rule", why: "That is ψ.", hint: "Which Greek letter stands in front of the basket?"}
+  ],
+  ok: "Next: set the slopes to zero."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-foc"}
+### What one more cup adds
+
+Setting the slope for tea to zero gives one sentence:
+
+½ × price of a cup = ψ × ½ √(C / cups)
+
+Left: what one more cup adds to the **bill per good**. Right: what it adds to the **basket C**, times what a unit of basket is worth, ψ. The ½ (tea is one good out of two) is on both sides, so it cancels:
+
+**price of a cup = ψ × √(C / cups)**
+
+At the best mix, tea costs €2, the basket is C = 4, and you buy 9 cups. The root is √(4/9) = 2/3.
+
+[What must ψ be, so that 2 = ψ × 2/3?]{.task}
+
+```{ojs}
+numberBox("g2-foc", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.33) < 0.02, "You multiplied 2 by 2/3. Here you must divide: ψ = 2 / (2/3)."],
+          [(x) => Math.abs(x - 0.33) < 0.02, "Upside down. ψ = 2 / (2/3)."]],
+  hint: "ψ = 2 / (2/3).",
+  explain: "2 / (2/3) = <b>3</b>.",
+  ok: "Check it with cake: you buy 1 slice, √(4/1) = 2, and 3 × 2 = 6. That is just its price."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-solve"}
+### Solve for the cups
+
+We want a formula for the number of cups. Start with the condition for the best mix, **p = ψ × √(C / cups)**, and get "cups" alone on one side.
+
+- p: the price of a cup
+- C: the basket you want
+- ψ: what one unit of basket is worth
+
+A power of −2 means one over the square: x⁻² = 1/x².
+
+[Put the four lines of the algebra in order.]{.task}
+
+```{ojs}
+clickOrder("g2-solve", {
+  items: [
+    {label: "(p/ψ)² = C / cups", why: "Square both sides: the root is gone.", hint: "Here the root is already gone. What did you do before?"},
+    {label: "cups = (p/ψ)⁻² × C", hint: "This is the result. Three lines come first."},
+    {label: "p = ψ × √(C / cups)", why: "The condition for the best mix."},
+    {label: "p/ψ = √(C / cups)", why: "Divide by ψ.", hint: "Here ψ has moved to the left. Which line was before that?"}
+  ],
+  order: ["p = ψ × √(C / cups)", "p/ψ = √(C / cups)", "(p/ψ)² = C / cups", "cups = (p/ψ)⁻² × C"],
+  explain: "<b>Condition, divide by ψ, square, turn upside down.</b>",
+  ok: "Read the last line: a higher price p, fewer cups."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-psi"}
+### Where ψ comes from
+
+The basket must come out right. That fixes ψ. For our square roots:
+
+**1/ψ = average of 1/price**
+
+Tea €2 and cake €6: the average of 1/2 and 1/6 is 1/3, so ψ = 3.
+
+[Tea becomes dearer: €6, the same as cake. What is ψ now?]{.task}
+
+```{ojs}
+numberBox("g2-psi", 6, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.167) < 0.01, "That is 1/ψ. Turn it upside down."],
+          [(x) => Math.abs(x - 12) < 0.1, "Take the average of 1/6 and 1/6, not the sum of the prices."],
+          [(x) => Math.abs(x - 3) < 0.01, "That was with tea at €2. Now both prices are 6."]],
+  hint: "The average of 1/6 and 1/6 is 1/6.",
+  explain: "1/ψ = 1/6, so ψ = <b>6</b>.",
+  ok: "If all prices are 6, then ψ is 6. It behaves like an average price."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-price"}
+### ψ is a price
+
+Tea €2, cake €6, ψ = 3:
+
+```{ojs}
+dataTable(["basket", "cups", "slices", "bill €", "per good €"], [[4, 9, 1, 24, 12], [8, 18, 2, 48, 24]])
+```
+<small>Per good: the bill divided by 2, because there are two goods.</small>
+
+Four more units of basket cost €12 more per good, so €3 each.
+
+[What is ψ?]{.task}
+
+```{ojs}
+choice("g2-price", [
+  {label: "The price of one more unit of basket: the price level P", ok: true, msg: "So spending per good is P × basket: 3 × 4 = 12. From now on we write P for ψ."},
+  {label: "The plain average of the two prices", msg: "That is (2 + 6)/2 = 4. But ψ is 3: you buy more of the cheap good."},
+  {label: "The number of goods", msg: "There are 2 goods, and ψ is 3. Look at what each extra unit of basket costs."}
+], {explain: "<b>The price of one more unit of basket.</b> 12 euros for 4 units: 3 each."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-many"}
+### Very many goods
+
+Real shops sell thousands of goods. Imagine all firms lined up on a stretch from 0 to 1, each covering a tiny piece. The average over all of them is written with a stretched S:
+
+∫₀¹ pⱼ dj &nbsp; = "the **average** of pⱼ over all goods j"
+
+(j is just the name tag of a good. dj is its tiny share.)
+
+[Half of the firms charge €2, the other half €6. What is ∫₀¹ pⱼ dj?]{.task}
+
+```{ojs}
+numberBox("g2-many", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.1, "That is the sum. The integral from 0 to 1 is an average."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is the price level P, which averages 1/price. Here it is the plain average of the prices."]],
+  hint: "½ × 2 + ½ × 6.",
+  explain: "1 + 3 = <b>4</b>.",
+  ok: "No integration needed: it is an average."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-tiny"}
+### Too small to matter
+
+All shops charge €4. One shop raises its price to €5. What happens to the price level P? (As before: 1/P is the average of 1/price.)
+
+```{ojs}
+dataTable(["shops", 2, 10, 100, "very many"], [["P", 4.44, 4.08, 4.01, 4]])
+```
+<small>Two shops: the average of 1/4 and 1/5 is 0.225, and 1/0.225 = 4.44.</small>
+
+[So what does one firm in the model do with P?]{.task}
+
+```{ojs}
+choice("g2-tiny", [
+  {label: "It chooses P", msg: "With very many shops, P stays at 4 whatever this one does."},
+  {label: "It takes P as given, and chooses only its own price", ok: true, msg: "That is why the model has very many firms: each one sets its price, none of them moves the price level."},
+  {label: "It ignores P", msg: "It cannot change P, but its customers compare its price with P. So P matters to it."}
+], {explain: "<b>It takes P as given.</b> One firm among very many does not move the average."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-theta"}
+### How alike are the goods?
+
+Square roots were one choice. In general the power is **(θ − 1)/θ**, with a number **θ** (theta). For θ = 2 that is ½, our square root. The table shows the basket with 8 cups and **no** cake, for several θ. Compare it with 4 and 4, which always gives 4:
+
+```{ojs}
+dataTable(["θ", "power", "8 and 0"], [[1.5, 0.33, "1.00"], [2, 0.5, "2.00"], [10, 0.9, "3.70"], ["very large", 1, "4.00"]])
+```
+
+With a high θ, 8 cups alone are almost as good as the mix: the goods **replace each other** easily. With a low θ they do not.
+
+[Sort the pairs: is θ low or high?]{.task}
+
+```{ojs}
+sortItems("g2-theta", {
+  cats: ["low θ", "high θ"],
+  items: [
+    {text: "Food and clothes", cat: "low θ", why: "You need both, whatever they cost.", hint: "Could you replace one by the other?"},
+    {text: "Two brands of bottled water", cat: "high θ", why: "If one is dearer, take the other.", hint: "Does it matter which one you drink?"},
+    {text: "Wheat from two farms", cat: "high θ", why: "The same good: θ is enormous. These are the price takers of lesson 1.", hint: "Can you even tell them apart?"}
+  ],
+  ok: "High θ: the goods replace each other easily, so a mix is hardly better than one good alone. Slide 12 only asks for θ > 0, but the model needs θ > 1: at θ = 1 the formula divides by zero."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-demand"}
+### The demand curve of the model
+
+With any θ, the same steps give the formula on slides 12 and 13:
+
+**cⱼ = (pⱼ / P)<sup>−θ</sup> × C**
+
+- cⱼ: how much of good j is bought
+- pⱼ / P: its **relative price**
+- C: the total basket
+- a power of −2 is one over the square, for example (⅓)⁻² = 3 × 3 = 9
+
+[P = 4, C = 30, θ = 2. The ice-cream stand charges €2. How many cones does it sell?]{.task}
+
+```{ojs}
+numberBox("g2-demand", 120, 0.5, {
+  hints: [[(x) => Math.abs(x - 7.5) < 0.1, "The power is minus 2: a relative price of ½ gives (½)⁻² = 4, not ¼."],
+          [(x) => Math.abs(x - 60) < 0.1, "You used the power −1. (½)⁻² = 2 × 2 = 4."],
+          [(x) => Math.abs(x - 30) < 0.1, "That is what a shop with p = P sells. This one is cheaper."]],
+  hint: "2/4 = ½, and (½)⁻² = 4.",
+  explain: "4 × 30 = <b>120</b>.",
+  ok: "At half the price level it sells four times the basket. A shop with p = P sells exactly C = 30."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-steps"}
+### The proof in five moves
+
+You did it for tea and cake. The proof for very many goods has the same moves.
+
+[Put them in order.]{.task}
+
+```{ojs}
+clickOrder("g2-steps", {
+  items: [
+    {label: "Find ψ from the rule: the basket must be C", why: "ψ depends only on the prices.", hint: "For this you need the amounts first."},
+    {label: "Set the slope for each good to zero", why: "Cost of one more unit = what it adds, times ψ.", hint: "The slope of what? One line must be written first."},
+    {label: "Call ψ the price level P", hint: "That is the last move."},
+    {label: "Write the Lagrangian: spending − ψ × (basket − C)", why: "Goal and rule in one line."},
+    {label: "Solve for the amount of good j", why: "It still contains ψ.", hint: "Solve which equation? You get it from a slope."}
+  ],
+  order: ["Write the Lagrangian: spending − ψ × (basket − C)", "Set the slope for each good to zero", "Solve for the amount of good j", "Find ψ from the rule: the basket must be C", "Call ψ the price level P"],
+  explain: "<b>Lagrangian, slopes, solve, ψ from the rule, name it P.</b>",
+  ok: "The note writes out every line. P is (average of p¹⁻ᶿ) to the power 1/(1 − θ); for θ = 2 that is one over the average of 1/p."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-misprint"}
+### Test a formula
+
+For any θ, the price level is built in two moves: take the average of p<sup>1−θ</sup>, then raise it to a power. Slide 12 has the power **1/(1 − θ)**. The course proof (14.1) prints **1/(θ − 1)** in its last line. Only one can be right.
+
+Test them with our shop: prices €2 and €6, θ = 2. Then p<sup>1−θ</sup> is 1/p, and the average of ½ and ⅙ is ⅓.
+
+```{ojs}
+dataTable(["", "power", "P"], [["slide 12", "−1", "(⅓)⁻¹ = 3"], ["proof 14.1", "+1", "(⅓)¹ = ⅓"]])
+```
+
+[Which power is right?]{.task}
+
+```{ojs}
+choice("g2-misprint", [
+  {label: "1/(1 − θ), as on slide 12", ok: true, msg: "P = 3 lies between €2 and €6, as a price level must. The last line of the proof has a misprint. (The proof also writes η for the slides' θ.)"},
+  {label: "1/(θ − 1), as in the proof", msg: "Then a unit of basket would cost €0.33, although nothing in the shop costs less than €2."},
+  {label: "Both: they give the same price level", msg: "Look at the last column: 3 and ⅓."}
+], {explain: "<b>1/(1 − θ).</b> It gives €3, between the two prices. The other gives €0.33, less than the cheapest good."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-index"}
+### P against a fixed shopping list
+
+Tea goes from €2 to €6. Cake stays at €6. You want a basket of 4.
+
+```{ojs}
+dataTable(["", "before", "after"], [["old list: 9 and 1", 24, 60], ["best list", 24, 48], ["P", 3, 6]])
+```
+<small>After: 9 × 6 + 1 × 6 = 60. The best list is now 4 and 4: 4 × 6 + 4 × 6 = 48.</small>
+
+[Which statement is right?]{.task}
+
+```{ojs}
+choice("g2-index", [
+  {label: "The old list shows the true rise in the cost of living", msg: "24 to 60 is ×2.5. But you can do better than the old list: buy less tea."},
+  {label: "The old list overstates the rise, because people move away from what became dear", ok: true, msg: "The true cost doubled: 24 → 48, and P doubled too, 3 → 6. An index with a fixed basket has this weakness."},
+  {label: "P overstates the rise", msg: "P went from 3 to 6, ×2, exactly like the bill for the best list."}
+], {explain: "<b>The old list overstates it.</b> ×2.5 against ×2 for the best list and for P."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-elast"}
+### Elasticity: a slope in percent
+
+**Elasticity:** if the price rises by 1%, by how many percent do sales fall? For a straight line:
+
+size = slope × price / quantity
+
+A shop sells q = 60 − 10 p. Each euro costs it 10 customers.
+
+```{ojs}
+dataTable(["price", "quantity", "elasticity"], [[2, 40, 0.5], [3, 30, 1], [4, 20, "?"]])
+```
+
+[What is the size of the elasticity at a price of €4?]{.task}
+
+```{ojs}
+numberBox("g2-elast", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 10) < 0.1, "That is the slope. Multiply by price/quantity: 4/20."],
+          [(x) => Math.abs(x - 50) < 0.1, "You used quantity/price. It is price/quantity: 4/20."],
+          [(x) => Math.abs(x - 0.2) < 0.01, "That is 4/20. Multiply by the slope, 10."]],
+  hint: "10 × 4/20.",
+  explain: "40/20 = <b>2</b>.",
+  ok: "On a straight line it changes all the time: 0.5, 1, 2. In the model's curve it is θ at every price."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-ratio"}
+### Two goods against each other
+
+θ has a second meaning. Divide the demand for tea by the demand for cake. P and C are the same for both, so they cancel:
+
+**cups / slices = (price of tea / price of cake)<sup>−θ</sup>**
+
+Tea €2, cake €6: the price ratio is ⅓. With θ = 2 that gives (⅓)⁻² = 3 × 3 = 9 cups for each slice, as in our cheapest mix, 9 and 1.
+
+[Now let θ = 3. How many cups for each slice?]{.task}
+
+```{ojs}
+numberBox("g2-ratio", 27, 0.05, {
+  hints: [[(x) => Math.abs(x - 9) < 0.1, "That is θ = 2. With θ = 3 there is one more factor of 3."],
+          [(x) => Math.abs(x - 0.037) < 0.002, "The power is minus 3: turn ⅓ upside down first."]],
+  hint: "(⅓)⁻³ = 3 × 3 × 3.",
+  explain: "3 × 3 × 3 = <b>27</b>.",
+  ok: "The same prices, but goods that are more alike: people move much further to the cheap one. This is why the slides call θ the elasticity of substitution."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-findtheta"}
+### Read θ off the customers
+
+P = 4 and C = 30. The stand raises its price from €4 to €5. The orange dot shows its sales, (5/4)<sup>−θ</sup> × 30.
+
+```{ojs}
+sliderGate("g2-findtheta", {label: "θ", min: 1.5, max: 10, step: 0.5, value: 2, digits: 1,
+  readout: (h) => `at €5 it sells <b>${(30 * 1.25 ** -h).toFixed(1)}</b> cones`,
+  plot: (h) => { const D = Array.from({length: 61}, (_, i) => 3 + i / 20).map((p) => ({p, q: 30 * (p / 4) ** -h}));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "price, €", domain: [3, 6]}, y: {label: "cones", domain: [0, 70]},
+      marks: [Plot.line(D, {x: "p", y: "q", stroke: "#4c6ef5", strokeWidth: 2.5, clip: true}), Plot.dot([{p: 4, q: 30}], {x: "p", y: "q", fill: "#2f9e44", r: 5}), Plot.dot([{p: 5, q: 30 * 1.25 ** -h}], {x: "p", y: "q", fill: "#e8590c", r: 7})]}); },
+  test: (h) => Math.abs(h - 6) < 0.01,
+  hint: (h) => (h < 6 ? "Too loyal: more than 8 cones are still sold at €5. Make the goods more alike." : "Too many customers leave. Make the goods less alike."),
+  ok: "θ = 6. A price 25% higher, and only 7.9 of 30 cones are left. The more alike the goods, the less a firm can ask."})
+```
+<small>Green dot: €4, the price level. There it sells 30 whatever θ is.</small>
+
+[At €5 the stand sells about **8 cones** (7.9). Find θ.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="g2-sticky"}
+### Doing nothing
+
+The stand keeps its old sign, €4. All other prices rise, so P goes from 4 to 5. Still C = 30 and θ = 2. Its relative price is now 4/5 = 0.8, and one over 0.8² is 1.5625.
+
+```{ojs}
+dataTable(["P", "p", "p/P", "cones"], [[4, 4, 1, 30], [5, 4, 0.8, "?"]])
+```
+
+[How many cones does it sell now?]{.task}
+
+```{ojs}
+numberBox("g2-sticky", 46.9, 0.15, {
+  hints: [[(x) => Math.abs(x - 19.2) < 0.1, "You multiplied by 0.8². The power is minus 2: multiply by 1.5625."],
+          [(x) => Math.abs(x - 30) < 0.1, "Its own price has not changed, but its relative price has."],
+          [(x) => Math.abs(x - 37.5) < 0.1, "That is the power −1. Use 1.5625."]],
+  hint: "1.5625 × 30.",
+  explain: "1.5625 × 30 = <b>46.9</b>.",
+  ok: "It did nothing, and became cheap. In an economy with sticky prices, inflation moves demand from firm to firm. Had it also raised its price to €5, p/P would be 1 and sales 30."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-busy"}
+### A busy day
+
+What if customers want more of everything? Then the total basket C grows. Prices stay as they are, with P = 4 and θ = 2, and sales are (p/P)<sup>−2</sup> × C:
+
+```{ojs}
+dataTable(["shop", "(p/P)⁻²", "C = 30", "C = 45"], [["at €4", 1, 30, 45], ["at €2", 4, 120, "?"]])
+```
+
+[How many cones does the shop at €2 sell when C = 45?]{.task}
+
+```{ojs}
+numberBox("g2-busy", 180, 0.5, {
+  hints: [[(x) => Math.abs(x - 135) < 0.1, "You added 15 to the old 120. But C is multiplied by 4: 4 × 45."],
+          [(x) => Math.abs(x - 45) < 0.1, "That is a shop with p = P. This one is at half the price level: 4 × 45."],
+          [(x) => Math.abs(x - 11.25) < 0.1, "The power is minus 2: multiply by 4, do not divide."]],
+  hint: "4 × 45.",
+  explain: "4 × 45 = <b>180</b>.",
+  ok: "Half as many again, like the other shop: C lifts all sales in the same proportion. This is the busy day of lesson 1, now with a formula."})
+```
+::::
+
+:::: {.screen lesson="2" gate="g2-watch"}
+### Watch: where a demand curve comes from
+
+The clip tells the lesson with coffee (€3) and juice (€6), and a basket of 9.
+
+<video controls playsinline preload="metadata" poster="../../../media/t21-basket-poster.jpg" src="../../../media/t21-basket.mp4">
+Your browser cannot play this video. Narrated clip (4:04), illustrative numbers. Transcript, step by step: (1) Puzzle: coffee costs €3 a cup, juice €6 a glass. You want a mix as good as nine of each. What is the cheapest way to get it? The answer is the café's demand curve. (2) How good is a mix? Each extra cup adds less: roots of 1, 4, 9 cups are 1, 2, 3. Basket = (½√cups + ½√glasses)². Nine and nine: average root 3, 3² = 9. (3) The bill: 9 and 9 cost 27 + 54 = 81. Only coffee: 36 cups for the same basket, 36 × 3 = 108. Worse. (4) Pause: 16 cups and 4 glasses. What happens to the basket and to the bill? (5) Roots 4 and 2, average 3, basket 9. Bill 48 + 24 = 72. With 25 cups and 1 glass it is 75 + 6 = 81 again. The bottom is at 16 cups. (6) The rule: the basket must be 9. Put a price on the rule: the bill per good, ½ × 3 C₁ + ½ × 6 C₂, minus ψ (psi) times (basket − 9). This is the Lagrangian. (7) At the best mix the slope is zero: ½ × 3 = ψ × ½ √(C/C₁). One more cup adds to the bill per good what it adds to the basket, valued at ψ. The ½ cancels: 3 = ψ √(C/C₁). Juice: 6 = ψ √(C/C₂). (8) Divide by ψ, square, turn upside down: C₁ = (3/ψ)⁻² C. A higher price means fewer cups. (9) The basket must come out right: ψ (½ × ⅓ + ½ × ⅙) = 1, so ψ × ¼ = 1 and ψ = 4. Check: (3/4)⁻² × 9 = 16 cups, (6/4)⁻² × 9 = 4 glasses. One more unit of basket costs €4, counted per good: ψ is the price level P. (10) Very many goods: the average becomes an integral, and the 2 becomes θ (theta). Demand for good j: cⱼ = (pⱼ/P)^(−θ) × C, the size of the basket, with P = (∫₀¹ pⱼ^(1−θ) dj)^(1/(1−θ)). (11) The price level is P = 4, the total basket C = 40. The café charges 4 like everybody else, so it sells 40 cups. At a price of 5 it sells (5/4)^(−θ) × 40: 25.6 cups with θ = 2, only 4.3 with θ = 10. A price 1% higher loses about θ% of sales: the elasticity. (12) A demand curve is the cheapest mix of all the customers. It needs the relative price, θ and the total basket. Next: which price should the café choose?
+</video>
+
+[After the clip: in the café example everybody charges €4, and the café raises its price to €5. Why does it lose far more customers with θ = 10 than with θ = 2?]{.task}
+
+```{ojs}
+choice("g2-watch", [
+  {label: "Because with θ = 10 its coffee costs more to make", msg: "θ says nothing about costs. It describes the customers."},
+  {label: "Because with θ = 10 other goods replace its coffee easily", ok: true, msg: "4.3 cups are left instead of 25.6. Close substitutes leave little room for a higher price."},
+  {label: "Because with θ = 10 the price level is higher", msg: "The price level is 4 in both cases. What do the customers do?"}
+], {explain: "<b>Other goods replace it easily.</b> θ measures how strongly customers react to a relative price."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: demand for one good
+
+```{ojs}
+recap(["A mix is worth more than one good alone. The basket C is one number for a mix: roots, average, square (for θ = 2).",
+  "People buy the cheapest mix for the basket they want. Tea €2, cake €6, basket 4: 9 cups and 1 slice, €24.",
+  "The Lagrangian puts a price ψ on the rule. Best mix: what one more unit adds to the bill (per good) = what it adds to the basket × ψ.",
+  "ψ is the price of one unit of basket, so we call it the price level P.",
+  "Demand for good j: (relative price) to the power −θ, times C.",
+  "A price 1% higher loses about θ% of sales. High θ: close substitutes, little market power.",
+  "Two goods: the ratio of the amounts is the ratio of the prices to the power −θ. A busy day (larger C) lifts every shop's sales in the same proportion.",
+  "Very many firms: each takes P and C as given. A firm that keeps its price while P rises becomes cheap and sells more.",
+  "Next: the note, section 3. After that, lesson 3: the best price for a firm with this demand curve."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The best price" gate="g3-predict"}
+### Predict first
+
+A pizza stand has found its best price. Then a festival comes to town: at **every** price it can sell twice as many pizzas as before. A pizza costs as much to make as before.
+
+[What happens to its best price in the New Keynesian model?]{.task}
+
+```{ojs}
+choice("g3-predict", [
+  {label: "It goes up", msg: "Many people say so. At the end of this lesson you can check it yourself."},
+  {label: "It stays the same", ok: true, msg: "It sounds odd, but keep it in mind. This lesson shows why."},
+  {label: "It goes down", msg: "Then each pizza would earn less. This lesson shows what really moves the price."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-profit"}
+### The pizza stand
+
+A pizza costs **€4** to make. The price level is P = 6, the total basket is C = 27, and customers have θ = 3. So the stand sells (p/6)⁻³ × 27 pizzas:
+
+```{ojs}
+dataTable(["price", "pizzas", "per pizza", "profit"], [[4.5, 64, 0.5, 32], [6, 27, 2, 54], [9, 8, 5, "?"]])
+```
+<small>Per pizza: price minus 4. At €9: (9/6)⁻³ = 1/3.375, and 27/3.375 = 8. Illustrative numbers, in euros.</small>
+
+[What is the profit at a price of €9?]{.task}
+
+```{ojs}
+numberBox("g3-profit", 40, 0.01, {
+  hints: [[(x) => Math.abs(x - 72) < 0.1, "That is 8 × 9, the money that comes in. Each pizza also costs €4."],
+          [(x) => Math.abs(x - 13) < 0.1, "Multiply 8 and 5, do not add them."],
+          [(x) => Math.abs(x - 32) < 0.1, "That is what the 8 pizzas cost to make. The profit is 8 × 5."]],
+  hint: "8 pizzas, €5 earned on each.",
+  explain: "8 × 5 = <b>40</b>.",
+  ok: "Of the three, €6 is best. But is it the very best price?"})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-climb"}
+### Climb to the top
+
+The same stand: a pizza costs €4, and it sells (p/6)⁻³ × 27 pizzas. The curve shows its profit at every price.
+
+```{ojs}
+sliderGate("g3-climb", {label: "price, €", min: 4.25, max: 12, step: 0.25, value: 9, digits: 2,
+  readout: (p) => `price €${p.toFixed(2)}: ${bestPrice(3, 4, 27, 6).at(p).q.toFixed(1)} pizzas, profit <b>€${bestPrice(3, 4, 27, 6).at(p).profit.toFixed(2)}</b>`,
+  plot: (p) => { const S = bestPrice(3, 4, 27, 6), D = Array.from({length: 81}, (_, i) => S.at(4 + i / 10));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "price, €", domain: [4, 12]}, y: {label: "profit, €", domain: [0, 60]},
+      marks: [Plot.line(D, {x: "p", y: "profit", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot([S.at(p)], {x: "p", y: "profit", fill: "#e8590c", r: 7})]}); },
+  test: (p) => Math.abs(p - 6) < 0.01,
+  hint: (p) => (p < 6 ? "Too cheap: you earn little on each pizza. Go up." : "Too dear: too many customers go elsewhere. Go down."),
+  ok: "€6 is the top: 27 pizzas, profit €54. The price is 1.5 times the cost of €4. Why 1.5? That is what this lesson finds out."})
+```
+
+[Find the price with the **highest profit**.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-real"}
+### Real marginal cost
+
+The slides count everything in units of the basket, not in euros. For that, divide by the price level P.
+
+- **Relative price:** p / P.
+- **Real marginal cost φ** (phi): marginal cost / P.
+
+A bakery's loaf costs €3 to make. The price level is P = 4.
+
+[How large is φ for the bakery?]{.task}
+
+```{ojs}
+numberBox("g3-real", 0.75, 0.005, {
+  hints: [[(x) => Math.abs(x - 1.33) < 0.02, "Upside down. It is cost divided by the price level: 3/4."],
+          [(x) => Math.abs(x - 12) < 0.1, "Divide by the price level, do not multiply."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is 4 − 3. A real cost is a ratio: 3/4."]],
+  hint: "3 divided by 4.",
+  explain: "3/4 = <b>0.75</b>.",
+  ok: "Making a loaf costs as much as three quarters of a basket. If all prices and costs double, φ is still 0.75."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-powers"}
+### One formula for profit
+
+**real profit = (p/P) × sales − φ × sales**, and sales = (p/P)<sup>−θ</sup> × Y
+
+φ is the real marginal cost: marginal cost divided by the price level P. Y is total output. All of it is consumed, so Y is the same as the basket C. Put the sales into the formula. In the first part, p/P appears twice: once as itself (power 1), once with the power −θ. When you multiply, powers **add up**.
+
+[Which power does p/P get in the first part, the revenue?]{.task}
+
+```{ojs}
+choice("g3-powers", [
+  {label: "−θ", msg: "That is the power in the sales alone. One more p/P comes from the price: add 1."},
+  {label: "1 − θ", ok: true, msg: "1 + (−θ) = 1 − θ. So real profit = (p/P)¹⁻ᶿ Y − φ (p/P)⁻ᶿ Y, with only one unknown: the relative price."},
+  {label: "1 + θ", msg: "The power of the sales is minus θ. 1 + (−θ) is …"}
+], {explain: "<b>1 − θ.</b> The price itself has power 1, the sales have power −θ."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-percent"}
+### One percent dearer: revenue
+
+The pizza stand has θ = 3. It raises its price by **1%**. Then it sells about **3% fewer** pizzas.
+
+Revenue is price × pizzas. It gets 1% from the price, and loses 3% from the pizzas.
+
+[By about how many percent does **revenue** fall?]{.task}
+
+```{ojs}
+numberBox("g3-percent", 2, 0.05, {
+  hints: [[(x) => Math.abs(x - 3) < 0.1, "That is the fall in pizzas. Each remaining pizza brings in 1% more."],
+          [(x) => Math.abs(x - 4) < 0.1, "The two work against each other: 3 − 1."],
+          [(x) => Math.abs(x - 1) < 0.1, "That is the rise in the price. The pizzas fall by 3%."]],
+  hint: "3 − 1.",
+  explain: "Pizzas −3%, price +1%: revenue falls by about <b>2</b>%.",
+  ok: "In general θ − 1 percent. And the cost? Fewer pizzas are made, so it falls by the full θ = 3 percent."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-cheap"}
+### Lost and saved
+
+1% dearer, with θ = 3: **2% of the revenue is lost, 3% of the cost is saved.** At €4.50 the stand sells 64 pizzas:
+
+```{ojs}
+dataTable(["price", "revenue", "cost", "lost", "saved"], [[4.5, 288, 256, 5.76, "?"]])
+```
+<small>Revenue 64 × 4.50 = 288, cost 64 × 4 = 256. Lost: 2% of 288. All in euros.</small>
+
+[How many euros of cost does it save?]{.task}
+
+```{ojs}
+numberBox("g3-cheap", 7.68, 0.01, {
+  hints: [[(x) => Math.abs(x - 5.12) < 0.02, "That is 2% of 256. Costs fall by θ = 3 percent."],
+          [(x) => Math.abs(x - 8.64) < 0.02, "That is 3% of the revenue. Take 3% of the cost, 256."],
+          [(x) => Math.abs(x - 2.56) < 0.02, "That is 1% of 256. Costs fall by 3 percent."]],
+  hint: "3% of 256.",
+  explain: "0.03 × 256 = <b>7.68</b>.",
+  ok: "It saves 7.68 and loses only 5.76. So at €4.50 a higher price raises profit: the stand is too cheap."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-dear"}
+### The other side of the hill
+
+Now the stand charges €9 and sells 8 pizzas. Again it thinks about 1% more: 2% of the revenue is lost, 3% of the cost is saved.
+
+```{ojs}
+dataTable(["price", "revenue", "cost", "lost", "saved"], [[9, 72, 32, 1.44, 0.96]])
+```
+
+[What should the stand do?]{.task}
+
+```{ojs}
+choice("g3-dear", [
+  {label: "Raise the price", msg: "It would lose 1.44 and save only 0.96. Profit would fall."},
+  {label: "Lower the price", ok: true, msg: "A higher price costs 0.48 of profit, so a lower one brings profit. At €9 it is too dear."},
+  {label: "Keep the price: lost and saved are equal", msg: "Compare the last two columns: 1.44 and 0.96."}
+], {explain: "<b>Lower it.</b> 1.44 lost is more than 0.96 saved."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-balance"}
+### Where the two are equal
+
+At the best price a small step changes nothing: **lost = saved**.
+
+(θ − 1) × revenue = θ × cost
+
+Revenue is price × pizzas, and cost is marginal cost × pizzas. The number of pizzas is in both, so it cancels:
+
+(θ − 1) × price = θ × marginal cost
+
+[With θ = 3: how many times the marginal cost is the best price?]{.task}
+
+```{ojs}
+numberBox("g3-balance", 1.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.67) < 0.01, "Upside down. 2 × price = 3 × marginal cost, so price = 3/2 × marginal cost."],
+          [(x) => Math.abs(x - 3) < 0.05, "3 × marginal cost is 2 × the price. Divide by 2."],
+          [(x) => Math.abs(x - 6) < 0.05, "That is the price in euros. Here we ask for the ratio: 6/4."]],
+  hint: "2 × price = 3 × marginal cost.",
+  explain: "price = 3/2 × marginal cost: <b>1.5</b> times.",
+  ok: "There is the 1.5 from the top of the hill: 1.5 × 4 = 6. The number θ/(θ − 1) is called the markup μ (mu)."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-foc"}
+### The same with calculus
+
+Slide 7 sets the slope of real profit to zero. Here it is, with p/P for the relative price:
+
+(1 − θ)(p/P)<sup>−θ</sup> Y + θφ(p/P)<sup>−θ−1</sup> Y = 0
+
+θ > 1 says how strongly customers react to the price. φ is the real marginal cost, Y total output. φ, Y and p/P are positive.
+
+The pizza stand (θ = 3) at €4.50: a price 1% higher loses €5.76 of revenue and saves €7.68 of cost.
+
+[Sort the two terms.]{.task}
+
+```{ojs}
+sortItems("g3-foc", {
+  cats: ["revenue lost", "cost saved"],
+  items: [
+    {text: "The term with 1 − θ in front", cat: "revenue lost", why: "1 − θ is negative: a higher price lowers revenue.", hint: "Is 1 − θ positive or negative when θ is 3?"},
+    {text: "The term with θφ in front", cat: "cost saved", why: "It is positive, and φ is the cost of a unit.", hint: "Which letter in it stands for the cost?"},
+    {text: "The larger of the two at €4.50, where a higher price pays", cat: "cost saved", why: "7.68 against 5.76, so the stand should be dearer.", hint: "At €4.50: 5.76 lost, 7.68 saved."}
+  ],
+  ok: "It is the one-percent test, written as a slope. Next: solve it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-steps"}
+### From the slope to the price
+
+A firm chooses its relative price p/P. φ is its real marginal cost, Y total output, θ > 1 says how strongly customers react to the price.
+
+The way to the best price: write the profit with the demand curve inside, set its slope to zero, divide by what both terms share, and solve for p/P.
+
+[Put the lines of the derivation in order.]{.task}
+
+```{ojs}
+clickOrder("g3-steps", {
+  items: [
+    {label: "(θ − 1) × p/P = θφ", why: "The negative term moves to the other side.", hint: "Before that, both terms must be divided by something."},
+    {label: "Real profit = (p/P)¹⁻ᶿ Y − φ (p/P)⁻ᶿ Y", why: "Demand is already inside.", hint: "Start with what the firm wants to make large."},
+    {label: "p/P = θ/(θ − 1) × φ", why: "This is slide 8.", hint: "That is the result."},
+    {label: "Slope = 0: (1 − θ)(p/P)⁻ᶿ Y + θφ (p/P)⁻ᶿ⁻¹ Y = 0", why: "Bring each power to the front, lower it by one.", hint: "The slope of what? One line comes before."},
+    {label: "Divide by (p/P)⁻ᶿ⁻¹ Y: (1 − θ) p/P + θφ = 0", why: "Y is gone, and one p/P is left.", hint: "Divide which equation?"}
+  ],
+  order: ["Real profit = (p/P)¹⁻ᶿ Y − φ (p/P)⁻ᶿ Y", "Slope = 0: (1 − θ)(p/P)⁻ᶿ Y + θφ (p/P)⁻ᶿ⁻¹ Y = 0", "Divide by (p/P)⁻ᶿ⁻¹ Y: (1 − θ) p/P + θφ = 0", "(θ − 1) × p/P = θφ", "p/P = θ/(θ − 1) × φ"],
+  explain: "<b>Profit, slope, divide, move, solve.</b>",
+  ok: "Look at the third line: total output Y has dropped out. The best price does not depend on it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-euro"}
+### Use the rule
+
+best price = markup × marginal cost, with markup = θ/(θ − 1)
+
+For the pizza stand θ = 3, so the markup is 3/2 = 1.5. Flour becomes dearer: a pizza now costs **€5** to make.
+
+[What is the new best price, in euros?]{.task}
+
+```{ojs}
+numberBox("g3-euro", 7.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 7) < 0.05, "You added €1. The markup multiplies: 1.5 × 5."],
+          [(x) => Math.abs(x - 6) < 0.05, "That is the old price, 1.5 × 4. The cost is now 5."],
+          [(x) => Math.abs(x - 6.5) < 0.05, "The markup multiplies the cost: 1.5 × 5, not 1.5 + 5."]],
+  hint: "1.5 × 5.",
+  explain: "1.5 × 5 = <b>7.50</b>.",
+  ok: "Cost up 25%, price up 25%. One euro more in cost adds €1.50 to the price."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-findth"}
+### Close substitutes, small markup
+
+A pizza costs €4 again. The rule: best price = θ/(θ − 1) × marginal cost. θ says how easily customers replace the pizza by something else. Move θ and watch the best price.
+
+```{ojs}
+sliderGate("g3-findth", {label: "θ", min: 1.5, max: 10, step: 0.5, value: 3, digits: 1,
+  readout: (h) => `markup ${bestPrice(h, 4).markup.toFixed(2)}, best price <b>€${bestPrice(h, 4).best.p.toFixed(2)}</b>`,
+  plot: (h) => { const D = Array.from({length: 86}, (_, i) => 1.5 + i / 10).map((t) => ({t, p: 4 * t / (t - 1)}));
+    return Plot.plot({width: 340, height: 220, grid: true, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "θ", domain: [1, 10]}, y: {label: "best price, €", domain: [0, 13]},
+      marks: [Plot.ruleY([4], {stroke: "var(--lab-ink)", strokeOpacity: 0.6, strokeDasharray: "5,4"}), Plot.line(D, {x: "t", y: "p", stroke: "#4c6ef5", strokeWidth: 2.5}), Plot.dot([{t: h, p: 4 * h / (h - 1)}], {x: "t", y: "p", fill: "#e8590c", r: 7})]}); },
+  test: (h) => Math.abs(h - 5) < 0.01,
+  hint: (h) => (h < 5 ? "Still dearer than €5. Make the goods more alike." : "Cheaper than €5. Make the goods less alike."),
+  ok: "θ = 5: markup 1.25, price €5. With ever more substitutes the price comes down to the cost, €4: the price taker."})
+```
+<small>Dashed line: the marginal cost, €4.</small>
+
+[For which θ is the best price **€5**?]{.task}
+::::
+
+:::: {.screen lesson="3" gate="g3-share"}
+### What the firm keeps
+
+Of each euro that comes in, a firm at its best price keeps the share **1/θ**. The rest pays the marginal cost.
+
+```{ojs}
+dataTable(["θ", "price", "cost", "kept", "share"], [[2, 4, 2, 2, "1/2"], [3, 6, 4, 2, "1/3"], [5, 5, 4, 1, "1/5"], [4, 10, 7.5, "?", "1/4"]])
+```
+
+[How many euros does the last firm keep on each unit?]{.task}
+
+```{ojs}
+numberBox("g3-share", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 7.5) < 0.05, "That is the cost. The firm keeps the rest of the €10."],
+          [(x) => Math.abs(x - 0.25) < 0.01, "That is the share. Take a quarter of €10."]],
+  hint: "A quarter of €10, or 10 − 7.50.",
+  explain: "10/4 = <b>2.50</b>.",
+  ok: "Check the markup: 10/7.50 = 1.33 = 4/3, and θ/(θ − 1) with θ = 4 is 4/3."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-line"}
+### The ice-cream stand again
+
+The rule also works on a straight demand line, if you use the elasticity **at the price charged**: markup = ε/(ε − 1), where ε (epsilon) is its size.
+
+The ice-cream stand of lesson 1 sells q = 70 − 10 p. Its best price is €4, with 30 cones. There ε = 10 × 4/30 = 4/3. A cone costs €1.
+
+[What does the rule give for the markup? Compute (4/3) / (4/3 − 1).]{.task}
+
+```{ojs}
+numberBox("g3-line", 4, 0.02, {
+  hints: [[(x) => Math.abs(x - 0.25) < 0.01, "Upside down. 4/3 divided by 1/3."],
+          [(x) => Math.abs(x - 1.33) < 0.02, "That is ε itself. Divide it by ε − 1 = 1/3."],
+          [(x) => Math.abs(x - 0.44) < 0.01, "You multiplied by 1/3. Divide by it."]],
+  hint: "ε − 1 = 1/3, and 4/3 divided by 1/3 …",
+  explain: "(4/3)/(1/3) = <b>4</b>.",
+  ok: "And 4 × €1 = €4, the price you found by climbing the hill. On a line ε changes when more people come, so the markup changes too. In the model ε is always θ."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-one"}
+### What if θ = 1?
+
+θ says how strongly customers react to the price. With θ = 1 the stand sells (p/6)⁻¹ × 27 = 162/p pizzas: at twice the price, half as many. A pizza costs €4 to make:
+
+```{ojs}
+dataTable(["price", "pizzas", "revenue", "cost", "profit"], [[6, 27, 162, 108, 54], [9, 18, 162, 72, 90], [27, 6, 162, 24, 138], [81, 2, 162, 8, 154]])
+```
+
+[What is the best price?]{.task}
+
+```{ojs}
+choice("g3-one", [
+  {label: "€81", msg: "At €162 it would sell one pizza: 162 − 4 = 158. Even better. Where does it stop?"},
+  {label: "There is none: dearer is always better", ok: true, msg: "Revenue never falls, and cost does. That is why the model needs θ above 1, although slide 12 only says above 0."},
+  {label: "€6, as before", msg: "Look at the last column: 54 is the lowest profit in the table."}
+], {explain: "<b>There is none.</b> The formula θ/(θ − 1) would divide by zero."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-festival"}
+### The festival
+
+Back to θ = 3 and a cost of €4. At the festival people buy twice as much of everything: the total basket C doubles from 27 to 54, and so do the stand's sales at every price. The profit at each price:
+
+```{ojs}
+dataTable(["price", "C = 27", "C = 54"], [[4.5, 32, 64], [6, 54, 108], [9, 40, "?"]])
+```
+
+[What is the profit at €9 during the festival?]{.task}
+
+```{ojs}
+numberBox("g3-festival", 80, 0.05, {
+  hints: [[(x) => Math.abs(x - 40) < 0.1, "That is without the festival. Twice as many pizzas are sold."],
+          [(x) => Math.abs(x - 67) < 0.1, "You added 27. The profit doubles, like the number of pizzas."]],
+  hint: "Twice as many pizzas, €5 on each.",
+  explain: "16 pizzas × 5 = <b>80</b>.",
+  ok: "Every number in the column doubles, so €6 is still the best. The hill is twice as high, but its top is at the same price."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-moves"}
+### What moves the best price?
+
+best price in euros = θ/(θ − 1) × marginal cost
+
+Marginal cost: what one more pizza costs. θ: how easily customers replace the pizza by something else.
+
+[Sort the events. "Moves it" means: the best price in euros changes.]{.task}
+
+```{ojs}
+sortItems("g3-moves", {
+  cats: ["moves it", "does not"],
+  items: [
+    {text: "Wages rise, and a pizza costs more to make", cat: "moves it", why: "Marginal cost is in the formula.", hint: "Which letter or word in the formula changes?"},
+    {text: "Twice as many customers, same costs", cat: "does not", why: "The number of customers is not in the formula.", hint: "Look for the number of customers in the formula."},
+    {text: "Customers now find all pizzas much alike: θ rises", cat: "moves it", why: "A higher θ, a smaller markup.", hint: "θ is in the formula twice."},
+    {text: "The stand's landlord raises the rent, whatever the number of pizzas", cat: "does not", why: "One more pizza costs what it did before. (If the rent were too high, the stand would close.)", hint: "Does one MORE pizza cost more now?"}
+  ],
+  ok: "Demand can still raise prices: when all firms are busy, wages go up, and with them everybody's marginal cost. Topic 2.4 shows this."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-all"}
+### Everybody chooses at once
+
+One firm takes the price level P as given. Now let **all** firms choose freely. They have the same costs and the same θ, so all choose the same price. The average price P is then that price too, and p/P = 1. Put this into the rule p/P = μ × φ (markup times real marginal cost):
+
+1 = μ × φ
+
+[θ = 3, so μ = 1.5. How large must real marginal cost φ be? (Two decimals are enough.)]{.task}
+
+```{ojs}
+numberBox("g3-all", 0.67, 0.008, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "That is μ. φ is one over μ."],
+          [(x) => Math.abs(x - 0.33) < 0.01, "That is 1/θ, the share the firm keeps. φ is the rest."],
+          [(x) => Math.abs(x - 1) < 0.01, "With φ = 1 a firm would earn nothing. 1 = 1.5 × φ."]],
+  hint: "φ = 1/1.5.",
+  explain: "1/1.5 = <b>0.67</b>.",
+  ok: "The pizza stand: 4/6 = 0.67. With flexible prices, φ can only be this one number. Together the firms fix what each of them takes as given."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-chase"}
+### Everybody wants to be dearer
+
+Same economy: μ = 1.5, all prices are €6. Now a wage rise lifts everybody's marginal cost from €4 to €4.80. So real marginal cost is φ = 4.80/6 = 0.8 (cost divided by the price level), and every firm wants p/P = 1.5 × 0.8 = **1.2**.
+
+[What happens when all firms may change their prices?]{.task}
+
+```{ojs}
+choice("g3-chase", [
+  {label: "All end up 20% dearer than the average", msg: "Can everyone be taller than the average? If all prices rise, the average rises too."},
+  {label: "All prices rise, until φ is back at 1/1.5 = 0.67", ok: true, msg: "At P = €7.20: 4.80/7.20 = 0.67, and nobody wants to be dearer than the others any more. Remember: φ above 1/μ pushes prices up. That is inflation in this model."},
+  {label: "Nothing: they already have their best price", msg: "At €6 they had it when the cost was €4. Now the best price is 1.5 × 4.80 = €7.20."}
+], {explain: "<b>All prices rise.</b> Each firm wants 1.5 × 4.80 = €7.20. When all charge that, P = 7.20 and φ = 4.80/7.20 = 0.67."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-few"}
+### One pizza that is not made
+
+At €6 the next customer would pay €5.90 for a pizza. It costs €4 to make. But the stand cannot sell it for €5.90 to this customer alone: it would have to lower the price for everybody.
+
+[What does that mean for the town?]{.task}
+
+```{ojs}
+choice("g3-few", [
+  {label: "Too many pizzas are made", msg: "A pizza worth 5.90 that costs 4 is NOT made. Is that too many or too few?"},
+  {label: "Too few pizzas are made", ok: true, msg: "The pizza is worth more than it costs, and nobody makes it. Walsh calls output “inefficiently low”. The reason is the markup, not sticky prices."},
+  {label: "Just the right number: the stand has its best price", msg: "Best for the stand. The customer who would pay 5.90 goes home without a pizza that costs 4."}
+], {explain: "<b>Too few.</b> With a price above marginal cost, some pizzas that are worth making are not made."})
+```
+<small>[@walsh2017, ch. 8, p. 324]</small>
+::::
+
+:::: {.screen lesson="3" gate="g3-stuck"}
+### When the price must stay
+
+The stand's price is stuck at €6. Its cost goes up from €4 to €5.
+
+```{ojs}
+dataTable(["cost", "markup it has", "markup it wants"], [[4, 1.5, 1.5], [5, "?", 1.5]])
+```
+<small>Markup it has: its price divided by its marginal cost. Markup it wants: θ/(θ − 1), with θ = 3.</small>
+
+[Which markup does it have now?]{.task}
+
+```{ojs}
+numberBox("g3-stuck", 1.2, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.83) < 0.01, "Upside down. Price divided by cost: 6/5."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is what it earns per pizza in euros, 6 − 5. The markup is a ratio: 6/5."],
+          [(x) => Math.abs(x - 7.5) < 0.05, "That is the price it would like, 1.5 × 5. But the price is stuck at 6."]],
+  hint: "6 divided by 5.",
+  explain: "6/5 = <b>1.2</b>.",
+  ok: "Above 1, so it is still glad to sell. Below 1.5, so it waits for the day it may print €7.50."})
+```
+::::
+
+:::: {.screen lesson="3" gate="g3-watch"}
+### Watch: the best price
+
+The clip tells the lesson with the café: a cup costs €2, P = 4, C = 40, θ = 2.
+
+<video controls playsinline preload="metadata" poster="../../../media/t21-markup-poster.jpg" src="../../../media/t21-markup.mp4">
+Your browser cannot play this video. Narrated clip (4:37), illustrative numbers. Transcript, step by step: (1) Puzzle: a café sells coffee for €4. One day twice as many customers come: at every price it can sell twice as many cups. A cup still costs €2 to make. What is the best price now, higher or lower? (2) A normal day: cups = (price/4)⁻² × 40, with P = 4, C = 40, θ = 2. Price 3: 71.1 cups × 1 = 71.1. Price 5: 25.6 × 3 = 76.8. Price 4: 40 × 2 = 80, the best of the three. Why? (3) A test: make the coffee 1% dearer. θ = 2, so about 2% fewer cups. Revenue = price × cups: +1% − 2% = −1%. Cost: −2%. (4) At €3: 71.1 cups, revenue 3 × 71.1 = 213.3, so 2.13 is lost. Cost 2 × 71.1 = 142.2, so 2.84 is saved. Too cheap: go up. (5) At €5: 25.6 cups, revenue 128, cost 51.2. Up or down? (6) Lost 1.28, saved 1.02: too dear, go down. At €4: revenue 160, cost 80, lost 1.60, saved 1.60. Equal: the top of the hill. (7) Any θ: at the best price (θ − 1) × revenue = θ × cost. Revenue = price × cups, cost = MC × cups. The cups cancel: (θ − 1) × price = θ × MC. (8) Best price = θ/(θ − 1) × MC. The factor is the markup μ. Café: 2/1 × 2 = 4 euros. The slides divide by P: price/P = θ/(θ − 1) × φ, with φ (phi) the real marginal cost, MC/P = 2/4 = ½. (9) θ = 2: markup 2; θ = 3: 1.5; θ = 6: 1.2. The more easily customers find something else, the smaller the markup. In the limit 1: the wheat farmer, price = cost. (10) The busy day: sales and profit double at every price. The hill is twice as high, but its top stays at €4. The number of customers is not in the rule. The cost is: MC 2.20, 10% more, gives 2 × 2.20 = 4.40, 10% more. (11) If every firm does the same, all prices are equal and every relative price is 1: 1 = 2 × φ, so φ = ½. If φ is 0.6, every firm wants 2 × 0.6 = 1.2, 20% above the average. That is impossible for all, so all prices rise until φ is back at ½. (12) On the busy day the café keeps €4: its customers are as sensitive as before and a cup costs the same. Best price = markup × marginal cost. Next: which price do you choose when you don't know how soon you can change it?
+</video>
+
+[After the clip: a supplier raises the café's cost of a cup by 10%, and on the same day twice as many customers come. What happens to its best price?]{.task}
+
+```{ojs}
+choice("g3-watch", [
+  {label: "It rises by 10%, because of the cost", ok: true, msg: "Price = markup × marginal cost. The customers change how much it sells, not the price."},
+  {label: "It rises by more than 10%, because of the cost and the customers", msg: "Look for C in the rule: markup × marginal cost. It is not there."},
+  {label: "It does not change: only θ matters", msg: "θ gives the markup, 2. It is multiplied by the marginal cost, and that went up."}
+], {explain: "<b>Up by 10%.</b> 2 × €2.20 = €4.40. The number of customers is not in the rule."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: the best price
+
+```{ojs}
+recap(["Real profit = (p/P) × sales − φ × sales. φ is the real marginal cost: marginal cost divided by P.",
+  "One percent dearer: θ − 1 percent of the revenue is lost, θ percent of the cost is saved. At the best price the two amounts are equal.",
+  "Best price = θ/(θ − 1) × marginal cost. The factor is the markup μ. Pizza stand: 1.5 × 4 = €6.",
+  "High θ, small markup. The firm keeps 1/θ of each euro. With θ at or below 1 there is no best price.",
+  "Marginal cost moves the price, percent for percent. More customers do not, unless they raise marginal cost.",
+  "If all firms can adjust, φ = 1/μ. A φ above that means that firms want to raise prices.",
+  "Because price is above marginal cost, output is too low, even without sticky prices.",
+  "A price that is stuck: the markup it has shrinks when costs rise, and the firm waits for its chance to change.",
+  "Next: the note, section 4. After that, topic 2.2: the best price when you do not know when you may change it again."])
+```
+::::
+
+:::::::::

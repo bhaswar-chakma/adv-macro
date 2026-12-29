@@ -1835,3 +1835,295 @@ Entry format (newest at the bottom):
 - Evidence: table in §5.4; §5.5, last row of its table
 - Confidence: high
 - Tier 2: found in Tier 2. Now "there is no evidence that consumption helps to predict income. The test finds a link in one direction only."
+
+### R227 · 2026-12-27 · 2.1 s1 lab lesson 1 · status: fixed (2a120cb)
+- Where: site/sergio/02-new-keynesian/lab/01-price-setters.qmd (26 screens) against note §2
+- Suspicion: the lab does not cover every part of the note: the best price with calculus (slope = 0; the lab only has a slider climb), the price-tag studies of 2.7 (Bils–Klenow, Nakamura–Steinsson, differences between goods) and Blinder's 30%, and the cost of Calvo's shortcut in 2.10 (fixed chance fails if inflation changes; Lucas critique).
+- Evidence: screen by screen reading; `_lab-rules.md` "A lab covers every section of its note".
+- Confidence: medium
+- Suggested fix: add screens (new content, so not done in Tier 1).
+- Tier 2: Four lab screens added: g1-slope (gain against loss per euro, 30 = 30 at €4), g1-tags (Bils–Klenow, Nakamura–Steinsson with and without sales), g1-reasons (Blinder 30% and 60.6%), g1-limit (fixed chance fails if inflation changes, Lucas critique); recap extended. Lab now 30 screens. Lecture page updated: calculus is now in the lab too.
+
+### R228 · 2026-12-27 · 2.1 s1 lab g1-predict · status: fixed (2a120cb)
+- Where: lab "Predict first": "A heatwave comes and the queue doubles."
+- Suspicion: the lesson's hot day later is demand q = 90 − 10p, so 30 cones become 50 (up two thirds), not double.
+- Evidence: screens g1-predict, g1-busy.
+- Confidence: medium
+- Suggested fix: "the queue gets much longer".
+- Tier 2: "the queue gets much longer".
+
+### R229 · 2026-12-27 · 2.1 s1 clip t21-price-setters steps 4, 10, 11 · status: fixed (2a120cb)
+- Where: manim/t21.py, class Setters
+- Suspicion: step 4 asks "does money matter now?" but never says that money rises (only "everything in euros rises by ten percent"), so "Money is neutral" has no money in the story. Steps 10–11 use "output gap = 10 − price level" without saying why (p + x = m from topic 1.2 is in the note, not on screen or in the voice).
+- Evidence: SAY[3], SAY[9]; frames at 75 s and 178 s; `_manim-rules.md` "Recall before reuse" and "Named rules on screen".
+- Confidence: medium
+- Suggested fix: at step 4 say "money rises by ten percent, and in the end everything in euros does"; at step 10 add "extra money goes into prices or into output" with p + x = 10 on screen.
+- Tier 2: Step 4 now says and shows that there is 10% more money and that in the end everything in euros rises by 10%. Step 10 says and shows prices + output gap = 10, then output gap = 10 − prices.
+
+### R230 · 2026-12-27 · 2.1 s1 clip step 11 · status: fixed (2a120cb)
+- Where: the chain "¾ × 4.2 = 3.2" (and its transcript "three point two")
+- Suspicion: from the rounded number shown, ¾ × 4.2 = 3.15; the 3.2 comes from the unrounded 4.219 (exact 3.164). Not wrong to one decimal if 3.15 is rounded up, but the viewer may stumble.
+- Evidence: recomputed: 10 × 0.75^4 = 3.1641; note table says 3.16.
+- Confidence: low
+- Suggested fix: show two decimals in the chain (7.5, 5.63, 4.22, 3.16), as in the note.
+- Tier 2: Two decimals on screen and in the voice (7.5, 5.63, 4.22, 3.16), as in the note. Step 11 also says why only a quarter of the distance disappears: some winners have already changed before.
+
+### R231 · 2026-12-27 · 2.1 s1 note §2.9 table #staggered · status: fixed (2a120cb)
+- Where: note 2.9, Fischer / Taylor / Calvo
+- Suspicion: the timing differs without being said. Under Fischer nobody can react in quarter 1 (x = 10), under Taylor and Calvo a quarter of firms already react in quarter 1 (x = 7.5), so the beginner may read Fischer's first quarter as a property of contracts when part of it is the timing convention.
+- Evidence: note text "all prices for quarter 1 were set before the news" against "After quarter 1 a quarter of all prices stand at +10"; Walsh ch. 7 pp. 277–278 (one-period wage rigidity).
+- Confidence: low
+- Suggested fix: one sentence saying that in Taylor's and Calvo's case the news arrives before the quarter-1 changes.
+- Tier 2: Paragraph after the table: read down the columns, not across the first row; the timing of the news is a choice, and longer contracts make Fischer's effect last longer (slide 4: prices are set for several periods).
+
+### R232 · 2026-12-27 · 2.1 s1 clip t21-price-setters step 8 · status: fixed (2a120cb)
+- Where: "With a new menu, it sells fifty cups"
+- Suspicion: the 50 and 60 cups had no source on screen: the busy day's demand was never shown.
+- Evidence: `manim/t21.py`, step 8; `_manim-rules.md` "Never show a bare result".
+- Confidence: high
+- Tier 2: found in Tier 2. "busy day: cups = 140 − 20 × price" is on screen and spoken. Transcripts updated; clip now 4:13.
+
+### R233 · 2026-12-27 · 2.1 s2 note 3.4, 3.8, 3.10 · status: fixed (1b8ce90)
+- Where: site/sergio/02-new-keynesian/01-price-setters.qmd, "The slope of $\frac12\sqrt{C_1}$ is $\frac12 \times \frac{1}{2\sqrt{C_1}}$" (3.4 step 2), the powers in 3.8 step 2, the derivative in 3.10
+- Suspicion: the rule for the slope of a root or a power (x^n has slope n x^(n-1), so √x has slope 1/(2√x)) is used three times and never stated; the learner knows only basic calculus and the project says each tool is explained where first needed. The clip and lab avoid the derivative, so only the note has the gap.
+- Evidence: grep of site/sergio for "power rule", "chain rule", "slope of √" finds no statement of it (only the product rule in 2.1 §2). The chain rule is explained in half a sentence ("2 times the bracket, times the slope of the inside").
+- Confidence: medium
+- Suggested fix: a two-line Basics note before 3.4 step 2 (power rule with √ as the case n = ½, then the chain rule, one numeric check).
+- Tier 2: Opus 5.6, 2026-12-28: confirmed (the chain rule was only used in passing in 1.1 and 1.3). New unnumbered step before 3.4, 'Two rules for slopes': power rule and chain rule (Chiang ch. 7, pp. 149, 161, read in the PDF), a table checking both with a step of 0.01, one box; 3.4, 3.8 and 3.10 link to it; glossary row.
+
+### R234 · 2026-12-27 · 2.1 s2 lab lesson 2 · status: fixed (1b8ce90)
+- Where: site/sergio/02-new-keynesian/lab/01-price-setters.qmd, lesson 2 against note §3
+- Suspicion: the lab does not cover every part of the note: the second meaning of θ with numbers (C₁/C₂ = (p₁/p₂)^−θ: 4 times with θ = 2, 32 times with θ = 5; note 3.10), the misprint in proof 14.1 (3.8), and that slide 12 writes θ > 0 while the model needs θ > 1 (the lab says only "above 1"). The total basket C as a shifter (3.11, busy day C = 60) appears only as the fixed C of g2-demand.
+- Evidence: screen-by-screen reading of all 23 screens (also pictured at 390 and 1280 px); `_lab-rules.md` "A lab covers every section of its note". Same kind of gap as R227.
+- Confidence: medium
+- Suggested fix: add screens for the ratio and the misprint (new content, so not done in Tier 1).
+- Tier 2: Opus 5.6, 2026-12-28: confirmed. Three new lab screens: g2-ratio (θ = 3 → 27 cups per slice), g2-misprint (test both powers: 3 against ⅓), g2-busy (C 30 → 45, 180 cones); g2-theta now says that slide 12 asks for θ > 0 but the model needs θ > 1. Lesson 2 has 26 screens, the lab 56.
+
+### R235 · 2026-12-27 · 2.1 s2 lab g2-solve, g2-demand · status: fixed (1b8ce90)
+- Where: lab screens "Solve for the cups" and "The demand curve of the model"
+- Suspicion: screens do not stand alone. g2-solve orders four lines written with p, which is not defined on the screen ("price of a cup" was the previous screen; here only "Start with the condition from the last screen"); C and ψ are not restated either. g2-demand asks for (½)^−2 while a negative power is explained only in the ok text of g2-solve and in the hint.
+- Evidence: screenshots; `_lab-rules.md` "Every lab screen stands on its own".
+- Confidence: medium
+- Suggested fix: add one line on g2-solve ("p: price of a cup, C: basket, ψ: value of a unit of basket") and "a power of −2 means one over the square" on g2-demand.
+- Tier 2: Opus 5.6, 2026-12-28: confirmed. g2-solve states the condition, p, C, ψ and the power −2; g2-demand explains the power −2 with (⅓)⁻² = 9.
+
+### R236 · 2026-12-27 · 2.1 s2 lab g2-theta · status: fixed (1b8ce90)
+- Where: lab screen "How alike are the goods?"
+- Suspicion: the text asks "How large is the basket with 8 cups and no cake?" and the task then asks to sort pairs of goods: two questions on one screen, and the table answers the first with no link to the sorting.
+- Evidence: screenshot at 390 px.
+- Confidence: low
+- Suggested fix: turn the question into a statement ("The table shows the basket with 8 cups and no cake; high θ: almost as good as 4 and 4"), then the sorting task.
+- Tier 2: Opus 5.6, 2026-12-28: confirmed. The question is now a statement that says how to read the table; one task, the sorting.
+
+### R237 · 2026-12-27 · 2.1 s2 note §3 symbols · status: fixed (1b8ce90)
+- Where: note 3.3 (λ), 3.6 (θ)
+- Suspicion: λ was the slope of the Phillips curve in topic 1.2 and θ a reaction coefficient in topics 1.5–1.6; here they are the Lagrange multiplier and the elasticity. The page does not say so. BUILD.md ("Traps found in the sources") lists these reuses under "tell the learner on the page".
+- Evidence: grep of the note: no mention of the earlier meanings.
+- Confidence: medium
+- Suggested fix: one sentence each at first use.
+- Tier 2: Opus 5.6, 2026-12-28: confirmed. One sentence each at first use: λ was the Phillips slope in 1.2, θ the effect of a rate shock on output in 1.6.
+
+### R238 · 2026-12-27 · 2.1 s2 clip t21-basket step 11 · status: fixed (1b8ce90)
+- Where: manim/t21.py class Basket, SAY[10] and the table at about 195-215 s
+- Suspicion: "Our café charges four, like everybody else, and sells forty cups" uses P = 4 and C = 40 without naming either; the card then shows (5/4)^−θ × 40, so the 40 is never identified as the total basket C (step 12 only says "the total basket"). C = 9 of the coffee example was just on screen, so the learner may mix them (`_manim-rules.md` "Recall before reuse", "Named rules on screen").
+- Evidence: frames at 195, 205, 215 s; transcript steps 10-11.
+- Confidence: low
+- Suggested fix: add "price level P = 4, total basket C = 40" to the step 11 card and voice (re-render).
+- Tier 2: Opus 5.6, 2026-12-28: confirmed. Step 11 opens with a card 'P = 4, C = 40', named by the voice before the café's price. Transcripts updated; clip now 4:04.
+
+### R239 · 2026-12-27 · 2.1 s2 note 3.10, cognitive load · status: fixed (1b8ce90)
+- Where: note 3.8 and 3.10 reveal steps
+- Suspicion: 3.10 holds two ideas behind one Continue (price elasticity: Basics box, straight-line table, constant elasticity derivation; and elasticity of substitution with the ratio equation and a numq). 3.8 is a six-step proof plus a misprint box and a numq. Same pattern as R5, R23, R25.
+- Evidence: step lengths in the source.
+- Confidence: low
+- Suggested fix: split 3.10 before "θ also says how two goods replace each other".
+- Tier 2: Opus 5.6, 2026-12-28: confirmed for 3.10, 3.8 and also 3.4. Each split by an unnumbered step: The rule fixes ψ (3.4), The price level, from the rule (3.8), θ also says how two goods replace each other (3.10, with its own box, answer 8). The note has 34 steps.
+
+### R240 · 2026-12-27 · 2.1 s2 note 3.10, cite for elasticity of substitution · status: fixed (1b8ce90)
+- Where: note 3.10, "That is the second meaning, the elasticity of substitution [@chiang2005, ch. 12, p. 396]"
+- Suspicion: Chiang p. 396 defines the elasticity of substitution between two inputs of a firm (least-cost input ratio against the price ratio), not between two consumer goods. The definition has the same form, but the page does not say the source speaks of inputs.
+- Evidence: pdftotext of Chiang p. 396 ("least-cost input combination b*/a* for producing the same given output").
+- Confidence: low
+- Suggested fix: add "(Chiang defines it for two inputs; the formula is the same)".
+- Tier 2: Opus 5.6, 2026-12-28: confirmed (Chiang p. 396 speaks of the least-cost input combination). The page now says that Chiang defines it for the two inputs of a firm and that the idea is the same for goods.
+
+### R241 · 2026-12-27 · 2.1 s2 note 3.4 → 3.8, amounts of goods · status: fixed (1b8ce90)
+- Where: note 3.1-3.6 use C₁, C₂ (capital) for amounts of goods; 3.7 onwards use c_j, as on the slides (slide 13 also writes C_i).
+- Suspicion: the change of letter case and of index is not announced; a beginner may think c_j and C_j differ from C₁.
+- Evidence: reading; slide 12 writes C_jt inside the basket and c_jt for demand, slide 13 C_i and c_i.
+- Confidence: low
+- Suggested fix: one sentence in 3.7: "c_j is what C₁ and C₂ were: the amount of good j".
+- Tier 2: Opus 5.6, 2026-12-28: confirmed. 3.7 says that c_j is what C₁ and C₂ were, that C without a number is the basket, and that the slides also write C_jt or C_i.
+
+### R242 · 2026-12-28 · 2.1 s2 note 3.4, lab g2-foc, clip step 7 · status: fixed (1b8ce90)
+- Where: "what it adds to the basket, √(C/C₁)" in the note, the lab ("one more cup adds 2/3") and the clip
+- Suspicion: false by a factor of 2. One more cup adds ½√(C/C₁) to the basket and ½ × 3 to spending per good. The ½ had been cancelled before the sentence was read.
+- Evidence: from 16 and 4, a tiny extra amount of coffee raises the basket by 0.375 per cup, not 0.75; 4 × 0.375 = 1.50 = ½ × 3. The lab's Lagrangian also used the whole bill, with which ψ would be 6, not 3.
+- Confidence: high
+- Tier 2: found in Tier 2. All three now read the equation with the ½ on both sides, then cancel it. The note checks it with 1.50 = 1.50; the lab's Lagrangian uses the bill per good; recap and takeaways say "per good".
+
+### R243 · 2026-12-28 · 2.1 s2 lab g2-tiny · status: fixed (1b8ce90)
+- Where: table P = 4.44, 4.08, 4.01
+- Suspicion: numbers with no source on the screen.
+- Evidence: `_lab-rules.md` "Every lab screen stands on its own".
+- Confidence: medium
+- Tier 2: found in Tier 2. The rule (1/P is the average of 1/price) and the sum for two shops (0.225 → 4.44) are on the screen.
+
+### R244 · 2026-12-28 · 2.1 s2 clip t21-basket steps 7–8 · status: fixed (1b8ce90)
+- Where: the legend "C₁ cups, C₂ glasses, ψ psi"
+- Suspicion: it was meant to stay during the algebra, but vanished after step 6.
+- Evidence: frames at 119–145 s; the group was faded in piece by piece, so `clear_but(ln)` did not recognise it.
+- Confidence: high
+- Tier 2: found in Tier 2. The whole group is added to the scene; the legend stays through step 8.
+
+### R245 · 2026-12-28 · 2.1 s3 lab g3-foc · status: fixed (a5fbcab)
+- Where: lab lesson 3, screen g3-foc, third item of the sort
+- Suspicion: the item "The larger of the two at €4.50, where a higher price pays" uses numbers that are not on the screen (5.76 and 7.68 are two screens back) and no θ is given; only the wrong-answer hint shows them.
+- Evidence: screenshot of the screen; `_lab-rules.md` "Every lab screen stands on its own".
+- Confidence: medium
+- Suggested fix: put "θ = 3; at €4.50: 5.76 lost, 7.68 saved" on the screen, or drop the item.
+- Tier 2: the screen now defines θ, φ and Y and gives the stand's numbers at €4.50 (5.76 lost, 7.68 saved).
+
+### R246 · 2026-12-28 · 2.1 s3 lab g3-steps · status: fixed (a5fbcab)
+- Where: lab lesson 3, screen g3-steps
+- Suspicion: the screen is only the task and five formula lines: θ, φ, Y and p/P are not restated, and nothing is taught before the task.
+- Evidence: screenshot at 390 px; `_lab-rules.md` "Teach it before asking it".
+- Confidence: low
+- Suggested fix: two lines saying what the symbols are and that demand is already inside the profit.
+- Tier 2: two short paragraphs added: what p/P, φ, Y and θ are, and the route from profit to price.
+
+### R247 · 2026-12-28 · 2.1 s3 lab g3-moves · status: fixed (a5fbcab)
+- Where: lab lesson 3, screen g3-moves, "Ten new pizza stands open, and θ rises"
+- Suspicion: in the model θ is a parameter of households' preferences over a fixed set of goods (slide 12); nothing taught so far says that more firms raise θ.
+- Evidence: note 3.6-3.10 and 4.5 (θ = how easily goods replace each other); no mention of the number of firms.
+- Confidence: low
+- Suggested fix: "Customers come to see all pizzas as much alike: θ rises."
+- Tier 2: agreed: θ is about customers' preferences (slide 12), not the number of firms. Now "Customers now find all pizzas much alike: θ rises".
+
+### R248 · 2026-12-28 · 2.1 s3 note 4.1, cite for "same for all firms" · status: fixed (a5fbcab)
+- Where: note 4.1, "It is the same for all firms, as slide 7 says: they all make their goods in the same way."
+- Suspicion: slide 7 says only "equal for all firms". The reason (same production technology) is not on it; the colon makes it read as the slide's.
+- Evidence: slide 7 image; Walsh ch. 8, p. 324 gives the reason ("they all have the same production technology").
+- Confidence: medium
+- Suggested fix: "as slide 7 says. The reason: they all use the same technology [Walsh p. 324]."
+- Tier 2: agreed. Slide 7 is cited for "equal for all firms", Walsh ch. 8, p. 324 (read in the PDF) for the reason, the same technology.
+
+### R249 · 2026-12-28 · 2.1 s3 note 4.6 and lab g3-one, "exactly 1%" · status: fixed (a5fbcab)
+- Where: note 4.6 "each 1% on the price loses exactly 1% of the customers"; lab g3-one "Now 1% on the price loses exactly 1% of the customers"
+- Suspicion: with sales 160/p a price 1% higher loses 1 - 1/1.01 = 0.99%. What is exact is the elasticity (1) and the constant revenue.
+- Evidence: recomputed; sections 3.10 and 4.3 say "about θ%".
+- Confidence: low
+- Suggested fix: "loses 1% of the customers (the elasticity is exactly 1), so revenue stays the same".
+- Tier 2: agreed. Note: "the elasticity is exactly 1: what a higher price adds on each cup, it loses in cups". Lab: "at twice the price, half as many", which is exact.
+
+### R250 · 2026-12-28 · 2.1 s3 clip t21-markup step 11, glyph of phi · status: fixed (a5fbcab)
+- Where: manim/t21.py class Markup, step 11 (the legend `bn` and the line `w3`), about 225-252 s
+- Suspicion: the two plain-text labels draw phi as ϕ, while the equations on the same frame draw φ. A beginner may take them for two symbols.
+- Evidence: frame at 252 s.
+- Confidence: medium
+- Suggested fix: use MathTex \varphi in both labels and re-render.
+- Tier 2: legend and last line now use the same φ as the equations; clip rendered again.
+
+### R251 · 2026-12-28 · 2.1 s3 lab lesson 3, eight more screens · status: fixed (a5fbcab)
+- Where: lab lesson 3, eight more screens
+- Suspicion: g3-powers, g3-balance, g3-findth, g3-one, g3-festival, g3-moves, g3-all, g3-chase used φ, θ, C or the rule p/P = μφ without saying what they are.
+- Evidence: `_lab-rules.md`, every screen stands on its own.
+- Confidence: high
+- Tier 2: found in Tier 2. The meaning or the rule is now on each of these screens.
+
+### R252 · 2026-12-28 · 2.1 s3 clip t21-markup steps 4–6 · status: fixed (a5fbcab)
+- Where: clip t21-markup steps 4–6
+- Suspicion: revenue 213.3 and cost 142.2 appeared without the cups they come from.
+- Evidence: step frames; `_manim-rules.md`, recall before reuse and inputs with the result.
+- Confidence: high
+- Tier 2: found in Tier 2. The table has a cups column; price and cups are boxed with revenue, cups with cost. Transcripts updated (note, lab, lecture).
+
+### R253 · 2026-12-28 · 2.1 s3 clip t21-markup step 8 · status: fixed (a5fbcab)
+- Where: clip t21-markup step 8
+- Suspicion: 2/1 × 2 and 2/4 without saying that θ = 2, MC = 2 and P = 4.
+- Evidence: step frames.
+- Confidence: high
+- Tier 2: found in Tier 2. "café, θ = 2, MC = 2" and "price level P = 4" are on screen.
+
+### R254 · 2026-12-28 · 2.1 s3 note 4.1 · status: fixed (a5fbcab)
+- Where: note 4.1
+- Suspicion: one reveal step held the café table, slide 7's equation, a symbol table, two assumptions and a question.
+- Evidence: read as a beginner.
+- Confidence: medium
+- Tier 2: found in Tier 2. Split: new unnumbered step Real marginal cost; 4.2 now points to the table by section, glossary link moved.
+
+### R255 · 2026-12-28 · 2.1 s3 note 4.8 · status: fixed (a5fbcab)
+- Where: note 4.8
+- Suspicion: the result φ = 1/μ and the story of φ = 0.6 were one long step.
+- Evidence: read as a beginner.
+- Confidence: medium
+- Tier 2: found in Tier 2. Split: new unnumbered step What if every firm wants to be dearer?; the question on θ = 5 follows the result it uses.
+
+### R256 · 2026-12-28 · 2.2 s1 note 2.5, lab gate c1-data · status: fixed (tier 2, 156006d)
+- Where: note 2.5, lab gate c1-data
+- Suspicion: a median duration is read as an average life. Under Calvo the two differ (that is the point of 2.4), so the implied ω is biased down, and the conclusion 'our 0.75 is close to the data, the slides' 0.8 is stickier' may not hold.
+- Evidence: Walsh p. 302 reports medians (4.3 and about 10 months). With a monthly Calvo chance the median m gives a monthly keep chance 0.5^(1/m): quarterly ω = 0.5^(3/m) = 0.62 (4.3 months) and 0.81 (10 months), against 0.45 and 0.73 on the page. The note says 'This is a rough reading' but not in which direction. (The median of a study across goods is also not the median life of one Calvo price, so no single reading is exact.)
+- Confidence: medium
+- Suggested fix: either say that reading a median as an average gives too low an ω (about 0.8 the other way, close to slide 37), or use an invented average life for the calculation and quote the medians only as background.
+- Tier 2: partly right. The median is taken over goods, each with its own average duration (Walsh p. 302, n. 29: individual price durations weighted by the good's expenditure share), so 4.3 months is the average life of the middle good and 0.45 / 0.73 stand; the log's 0.62 / 0.81 would need a median over single prices. But the note left the learner with exactly this doubt. Note 2.5 now asks and answers it, and gives the other reading (0.81) as a check; the lab says 'for the good in the middle'. For Nakamura and Steinsson the same reading is an assumption, and the note says so.
+
+### R257 · 2026-12-28 · 2.2 s1 clip t22-lottery step 9 · status: fixed (tier 2, 156006d)
+- Where: clip t22-lottery step 9
+- Suspicion: the heading 'winners: one new price' sits directly over the four cafés with the old prices €3, €4, €4, €5, so it reads as if those four are winners; 'losers: many old prices' sits over the table.
+- Evidence: frames of step 9 (manim/t22.py, wn at x = -3.7 above the cup row C).
+- Confidence: medium
+- Suggested fix: put both labels together above the table or beside one example café, or drop them once the four cafés appear.
+- Tier 2: confirmed on the frames. The two labels now stand alone and leave before the four cafés appear; the table shows its sums (13/3, 12/3, 11/3).
+
+### R258 · 2026-12-28 · 2.2 s1 clip t22-lottery step 11 · status: fixed (tier 2, 156006d)
+- Where: clip t22-lottery step 11
+- Suspicion: '10%' appears in '1/4 × 10%' and in the voice without saying that it is 4.40 against 4.00; the clip never says 10% before this step (recall before reuse).
+- Evidence: Lottery.txt steps 10 and 11: 'the beans get dearer, and the winners print four forty' has no percentage.
+- Confidence: medium
+- Suggested fix: say 'four forty is ten percent above four' and show it next to the sum (needs a re-render).
+- Tier 2: confirmed. Step 10 now says that a cup costs 10% more to make, so new menus are 10% dearer; step 11 shows '€4 → €4.40 is +10%' and says it. Clip now 4:34, cues audited, no late cue.
+
+### R259 · 2026-12-28 · 2.2 s1 lab gates c1-gap, c1-gapproof, c1-ages · status: fixed (tier 2, 156006d)
+- Where: lab gates c1-gap, c1-gapproof, c1-ages
+- Suspicion: screens use ω (c1-gapproof also p(t) and p*) without saying on the screen what they are: every screen stands on its own.
+- Evidence: screen text in lab/02-calvo-nkpc.qmd and the 390 px pictures: c1-gap defines p and p* only; c1-gapproof starts from the formula; c1-ages gives ω^i and 1 − ω without the meaning of ω.
+- Confidence: medium
+- Suggested fix: one line on each: ω = chance that a firm must keep its price; p = price level and p* = new price, in percent.
+- Tier 2: confirmed, and found on more screens. ω (and p, p*, P(t−1) where used) now defined on c1-power, c1-mean, c1-typical, c1-level2, c1-town, c1-infl, c1-gap, c1-gapproof, c1-theta, c1-ages.
+
+### R260 · 2026-12-28 · 2.2 s1 note intro, before the 2.3 Predict · status: fixed (tier 2, 156006d)
+- Where: note intro, before the 2.3 Predict
+- Suspicion: 'What you'll learn so far' states that the average life is 1/(1 − ω), which answers the Predict of 2.3 (one chance in four: 3, 4 or 8?).
+- Evidence: 02-calvo-nkpc.qmd, paragraph above section 1.
+- Confidence: low
+- Suggested fix: write 'why the average has a simple formula'.
+- Tier 2: confirmed. The intro no longer gives the formula.
+
+### R261 · 2026-12-28 · 2.2 s1 note 2.8, sentence under the table · status: fixed (tier 2, 156006d)
+- Where: note 2.8, sentence under the table
+- Suspicion: 'in the end all prices are 10% higher in every row, except that with ω = 0 it happens on the first day' is hard to read: ω = 0 is not an exception to the 10%, only to the delay.
+- Evidence: read as a beginner.
+- Confidence: low
+- Suggested fix: 'in every row all prices end 10% higher; with ω = 0 that happens at once.'
+- Tier 2: confirmed. Reworded: in every row all prices end 10% higher; with ω = 0 at once, with a larger ω later.
+
+### R262 · 2026-12-29 · 2.2 s1 note 2.8 (The gap that drives inflation) and 2.9 · status: fixed (tier 2, 156006d)
+- Where: note 2.8 (The gap that drives inflation) and 2.9
+- Suspicion: 'From here on, small letters are logs', but 2.9 and the takeaways use p*ₜ in euros again: one symbol, two meanings.
+- Evidence: read as a beginner, compared with the rest of the page.
+- Confidence: high
+- Tier 2: found in Tier 2. The log notation now holds in that step only; 2.9 says that prices are in euros again; the takeaway says 'in logs'.
+
+### R263 · 2026-12-29 · 2.2 s1 note 2.7, lab gate c1-watch · status: fixed (tier 2, 156006d)
+- Where: note 2.7, lab gate c1-watch
+- Suspicion: 'The beans become 10% dearer' was said to raise marginal cost by 10%. Beans are only one part of the cost of a cup (topic 2.1: beans, milk, work).
+- Evidence: read as a beginner, compared with the rest of the page.
+- Confidence: high
+- Tier 2: found in Tier 2. Now 'a cup costs 10% more to make' in note, lab and clip.
+
+### R264 · 2026-12-29 · 2.2 s1 lab gate c1-mean · status: fixed (tier 2, 156006d)
+- Where: lab gate c1-mean
+- Suspicion: 'For one price list, the sum is …' refers to a sum of the screen before.
+- Evidence: read as a beginner, compared with the rest of the page.
+- Confidence: high
+- Tier 2: found in Tier 2. The screen now says what is added up.

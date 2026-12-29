@@ -1,0 +1,727 @@
+---
+title: "2.2 Calvo and the New Keynesian Phillips curve"
+subtitle: "Part 2 · The New Keynesian model"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 2.2 →](lecture/02-calvo-nkpc.qmd) · [Lab 2.2 →](lab/02-calvo-nkpc.qmd)
+:::
+
+::: {.hook}
+Every quarter, each café in town draws a marble from a bag. Three marbles are white, one is green. Green: you may print a new menu. White: you keep the old one. Café Ana printed a new menu last quarter. Café Rui has drawn white for two years.
+**Who will change first? And how old are the prices in this town?**
+:::
+
+This page follows the slides on Calvo pricing [@lagoa2024nk, slides 5 and 9] and fills them in from @walsh2017 [ch. 7, §7.2.4, and ch. 8, §8.2.2]. It uses two results of [topic 2.1](01-price-setters.qmd): a firm wants the price $p^* = \mu \times$ marginal cost, and the price level $P$ is an average of all prices.
+
+**What you'll learn so far:** what the lottery of Calvo says, and what its one number $\omega$ means; how long a price lives, and why its average life has a very simple formula; how large $\omega$ is in real data; and how the price level moves when only some firms may change their price. The next sections of this topic will add which price a winner chooses, and the Phillips curve that follows.
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="3" data-kind="Predict"}
+Each quarter, every café has a chance of **one in four** to print a new menu. Ana changed her price last quarter. Rui has kept his for two years. Who is more likely to change next quarter?
+
+- Rui: after two years it is his turn
+- Ana: she was lucky before
+- Neither: the chance is the same for both
+
+::: {.explain}
+The bag has three white marbles and one green one for everybody, every time. It does not know what was drawn before. This is an odd way to describe a firm. Section 2 shows what the model gains by it, and what it loses.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. The Calvo lottery {#lottery}
+
+### 2.1 The rule, and its one number {#rule}
+
+Topic 2.1 ended with a café whose price is stuck. Now we say exactly **how** it is stuck. Slide 5 gives the rule of @calvo1983: "Only a fraction $(1-\omega)$ of *randomly* selected firms can change prices each period. The others ($\omega$) maintain prices" [@lagoa2024nk, slide 5].
+
+The Greek letter $\omega$ (omega) is a number between 0 and 1. It has two readings, and you need both:
+
+| | for **one** firm | for **all** firms |
+|---|---|---|
+| $\omega$ | chance to keep the price | share that keeps its price |
+| $1-\omega$ | chance to change it | share that changes it |
+
+[A *period* is one quarter in most of these models, and on this page.]{.small}
+
+**Why are the chance and the share the same number?** Because there are very many firms. One café is lucky or unlucky. But if 10,000 cafés each have a chance of one in four, very close to 2,500 of them win. With a continuum of firms, as on the slides, it is exactly one in four.
+
+In our town $\omega = \frac34 = 0.75$ and $1-\omega = \frac14 = 0.25$. This is the "one chance in four" of [section 2.9](01-price-setters.qmd#staggered) in topic 2.1.
+
+- $\omega = 0$: everybody may change in every quarter. Prices are flexible.
+- $\omega$ near 1: almost nobody may change. Prices are very sticky.
+
+So $\omega$ is the model's **measure of price rigidity** [@walsh2017, ch. 8, p. 323].
+
+::: {.numq answer="180" tol="0.5"}
+In another town $\omega = 0.7$, and there are 600 firms. How many of them change their price in a typical quarter?
+
+::: {.explain}
+The share that changes is $1 - 0.7 = 0.3$, and $0.3 \times 600 =$ **180**. (420 is the number that keeps its price.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 Still the same price after three quarters? {#survive}
+
+::: {.callout-note}
+## Basics: chances multiply
+
+Throw a coin twice. The chance of heads is $\frac12$ each time, and the second throw does not depend on the first. Of 100 people who try, about 50 get heads on the first throw. Of these 50, about half, 25, get heads again. So the chance of two heads is $\frac12 \times \frac12 = \frac14$.
+
+**The rule:** when draws do not depend on each other, the chance that *all* of them turn out a certain way is the **product** of the chances. Such draws are called **independent**.
+:::
+
+Ana prints a new menu today. To have the same price next quarter, she must draw a white marble once: chance $\omega = 0.75$. To have it two quarters from now, she must draw white twice: $0.75 \times 0.75$. And so on:
+
+| quarters from now, $i$ | white marbles needed | chance | |
+|---|---|---|---|
+| 0 | none | $1$ | 1 |
+| 1 | 1 | $\omega$ | 0.75 |
+| 2 | 2 | $\omega^2$ | 0.56 |
+| 3 | 3 | $\omega^3$ | 0.42 |
+| 4 | 4 | $\omega^4$ | 0.32 |
+
+[Last column: $\omega = 0.75$. Rounded to two decimals.]{.small}
+
+This gives a formula for any quarter. The chance that today's price is still there in period $t+i$ is
+
+$$
+\omega^i
+$$ {#eq-survive}
+
+**What the letters do.** $i$ counts how many times the price must survive a draw. Each draw multiplies the chance by $\omega$, a number below 1, so the chance shrinks each time, but it never reaches zero. In the first row nothing has to be survived, and any number to the power 0 is 1: today the new price is there for certain.
+
+You find this list on slide 9: "i=0, probability: 1; i=1, probability: $\omega$; i=2, probability: $\omega * \omega$" [@lagoa2024nk, slide 9]. Walsh has it too [@walsh2017, ch. 7, p. 293]. The $\omega^i$ will sit inside the firm's profit in the next section of this topic, so make friends with it now.
+
+::: {.numq answer="0.216" tol="0.0015"}
+Suppose $\omega = 0.6$. How likely is it that a price printed today is still in force **three** quarters from now?
+
+::: {.explain}
+Three draws must all come out white: $0.6 \times 0.6 \times 0.6 =$ **0.216**. About one chance in five.
+:::
+:::
+:::::
+
+::::: {.step}
+### The lottery has no memory {#no-memory}
+
+Back to Ana and Rui. How likely is each of them to keep the price for **two more** quarters?
+
+- Ana's price is new. She must draw white twice: $0.75^2 = 0.56$.
+- Rui's price is two years old. He must draw white twice: $0.75^2 = 0.56$.
+
+The past does not appear in the calculation. It was *very* unlikely that Rui would draw white eight times in a row ($0.75^8 = 0.10$). But it has happened, and the bag is the same as before.
+
+So a price is never "old" in this model: a price that has lasted two years has the same future as one printed this morning. This makes the model simple. **All firms that may change today are in the same position.** Slide 5 lists it as the advantage: "firms are all equal" [@lagoa2024nk, slide 5]. They look at the same future, so they all choose the same new price [@walsh2017, ch. 7, p. 292]. We will call that price $p^*_t$.
+
+::: {.callout-warning}
+## Common mistake
+"I have waited longer than everybody else, so now it must be my turn." That is true for **Taylor's** rule, where firms take turns. In Calvo's lottery nobody is ever due.
+:::
+:::::
+
+::::: {.step}
+### 2.3 How long does a price live on average? {#average-life}
+
+::: {.mcq answer="2" data-kind="Predict"}
+The chance to change is one in four each quarter. How many quarters does a price live **on average**, counting the quarter in which it is printed?
+
+- 3
+- 4
+- 8
+
+::: {.explain}
+One in four: on average it takes four. You may have guessed it. The reason is worth seeing, because the same sum comes back in the next section of this topic.
+:::
+:::
+
+Follow **100 new menus**, all printed in quarter 1, and count how many are still in use:
+
+| quarter | still in use | total so far |
+|---|---|---|
+| 1 | 100 | 100 |
+| 2 | 75 | 175 |
+| 3 | 56.25 | 231.25 |
+| 4 | 42.19 | 273.44 |
+| 5 | 31.64 | 305.08 |
+| … | … | … |
+| all | | **400** |
+
+[Each row: 0.75 times the row above. "Total so far" adds up the middle column. Its unit is menu-quarters: one menu in use for one quarter.]{.small}
+
+If you add up the middle column for ever, you get 400 menu-quarters. They come from 100 menus. So one menu is used for $400/100 = 4$ quarters on average.
+
+**Why 400?** The column is a geometric series, the endless sum of topic 1.5 ([section 5.2](../01-evidence/05-var.qmd#geometric)): $1 + x + x^2 + \dots = \frac{1}{1-x}$ for $x$ between $-1$ and 1 [@mankiw2013, ch. 4, p. 90, n. 3]. For one menu, with $\omega$ in the place of $x$:
+
+$$
+1 + \omega + \omega^2 + \dots = \frac{1}{1-\omega}
+$$ {#eq-life}
+
+**In words:** the average life of a price is one over the chance to change it. Each term is the chance that the price is still in use in that quarter; adding up these chances counts the quarters it is used.
+
+| $\omega$ | chance to change | average life |
+|---|---|---|
+| 0 | 1 | 1 quarter |
+| 0.5 | 0.5 | 2 quarters |
+| **0.75** | **0.25** | **4 quarters** |
+| 0.8 | 0.2 | 5 quarters |
+| 0.9 | 0.1 | 10 quarters |
+
+[Average life $= 1/(1-\omega)$, counting the quarter in which the price is set.]{.small}
+
+Look at the last two rows. From 0.8 to 0.9 seems a small step, but the average life doubles. Near 1, small changes of $\omega$ matter a lot.
+
+::: {.numq answer="0.6" tol="0.004"}
+In a country a price lives **2.5 quarters** on average. How large is $\omega$?
+
+::: {.explain}
+$1/(1-\omega) = 2.5$, so the chance to change is $1-\omega = 1/2.5 = 0.4$, and $\omega =$ **0.6**.
+:::
+:::
+:::::
+
+::::: {.step}
+### The same average, two other ways {#two-ways}
+
+You may meet this result with other derivations. Both are short.
+
+**One line.** Call the average life $D$. A new price is used for one quarter in any case. Then, with chance $\omega$, it is kept. And because the lottery has no memory, a price that is kept is **as good as new**: it has another $D$ quarters ahead of it on average. So
+
+$$
+\begin{aligned}
+D &= 1 + \omega D\\
+D - \omega D &= 1\\
+D &= \frac{1}{1-\omega}
+\end{aligned}
+$$
+
+With $\omega = 0.75$: $4 = 1 + 0.75 \times 4 = 1 + 3$ ✓.
+
+**Price by price.** This is Walsh's way [@walsh2017, ch. 7, p. 293, n. 23]. A price lives exactly 1 quarter if the first draw is green: chance $1-\omega$. It lives exactly 2 quarters if the draws are white, green: chance $\omega(1-\omega)$. Exactly 3: white, white, green, $\omega^2(1-\omega)$. The average life is each length times its chance, added up (an expected value, topic 1.4):
+
+| exact life $n$ | chance | | $n \times$ chance |
+|---|---|---|---|
+| 1 | $1-\omega$ | 0.25 | 0.25 |
+| 2 | $\omega(1-\omega)$ | 0.1875 | 0.375 |
+| 3 | $\omega^2(1-\omega)$ | 0.1406 | 0.422 |
+| 4 | $\omega^3(1-\omega)$ | 0.1055 | 0.422 |
+| … | … | … | … |
+| all | | **1** | **4** |
+
+[$\omega = 0.75$. The chances add up to 1, because every price ends some day.]{.small}
+
+$$
+\begin{aligned}
+&(1-\omega) + 2\omega(1-\omega)\\
+&\quad + 3\omega^2(1-\omega) + \dots = \frac{1}{1-\omega}
+\end{aligned}
+$$
+
+**Why is it the same sum?** Multiply out the brackets and look at what is left at each power of $\omega$: $\;1 - \omega + 2\omega - 2\omega^2 + 3\omega^2 - 3\omega^3 + \dots$ At $\omega$ we have $-1 + 2 = 1$, at $\omega^2$ we have $-2 + 3 = 1$, and so on. Everything collapses to $1 + \omega + \omega^2 + \dots$, which is @eq-life.
+
+::: {.numq answer="0.128" tol="0.0015"}
+$\omega = 0.8$. How likely is it that a new price lives **exactly three** quarters?
+
+::: {.explain}
+White, white, green: $0.8 \times 0.8 \times 0.2 =$ **0.128**. If you got 0.512, you made it survive a third draw; if you got 0.64, you forgot that the last draw must be green.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 The average is not the typical price {#typical}
+
+Four quarters on average. Does the typical price live four quarters? No:
+
+| $\omega = 0.75$: after … quarters | gone | still in use |
+|---|---|---|
+| 1 | 25% | 75% |
+| 2 | 44% | 56% |
+| 3 | **58%** | 42% |
+| 4 | 68% | 32% |
+| 8 | 90% | **10%** |
+
+[Still in use: $\omega^n$. Gone: $1-\omega^n$.]{.small}
+
+More than half of the prices are gone after three quarters. The average is higher because a few prices live very long: one in ten survives all of two years. Walsh speaks of "a tail of the distribution of prices that consists of prices that have remained fixed for many periods" [@walsh2017, ch. 7, p. 294].
+
+@fig-life shows it for every $\omega$. Each bar is the share of new prices that live exactly that long.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {priceLife, calvoTown} from "../../js/helpers.js"
+viewof plW = Inputs.range([0, 0.9], {value: 0.75, step: 0.05, label: "ω: chance to keep the price"})
+plS = priceLife(plW)
+```
+
+```{ojs}
+//| echo: false
+md`A price lives **${plS.mean.toFixed(2)}** quarters on average. At least half of all new prices are gone after **${plS.half}** ${plS.half === 1 ? "quarter" : "quarters"}. After two years, **${(100 * plW ** 8).toFixed(1)}%** are still in use.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-life
+//| fig-cap: "How long does a new price live? Bars: the share of new prices that live exactly that many quarters. Orange line: the average life, 1/(1 − ω). Computed from the formula."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "life of a price, quarters →", domain: [0, 21], ticks: [1, 5, 10, 15, 20], tickFormat: d => String(d)}, y: {label: "↑ % of new prices", domain: [0, 100]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor", strokeOpacity: 0.5}),
+    Plot.rect(plS.rows, {x1: d => d.n - 0.4, x2: d => d.n + 0.4, y1: 0, y2: d => 100 * d.ends, fill: "#4c6ef5"}),
+    Plot.ruleX([plS.mean], {stroke: "#e8590c", strokeWidth: 3})
+  ]
+})
+```
+:::
+
+Whatever $\omega$ you choose, the first bar is the highest: the most common life is one quarter. Every next bar is $\omega$ times the one before. With a larger $\omega$ the bars become flatter, and the orange line moves to the right.
+
+::: {.mcq answer="1"}
+With Taylor's rule and four groups, every price lives exactly four quarters. With Calvo and $\omega = 0.75$ the average is four too. What is different?
+
+- With Calvo, some prices are replaced after one quarter and some last for years
+- With Calvo, prices are replaced more often on average
+- Nothing: the same average means the same prices
+
+::: {.explain}
+The average is the same, the spread is not. That long tail is why output stayed above normal for longer in [topic 2.1](01-price-setters.qmd#calvo-tail).
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 How large is ω in real life? {#omega-data}
+
+Topic 2.1 quoted two studies of price tags in the United States [@walsh2017, ch. 7, p. 302]: a middle duration of 4.3 months [@bils2004], and about 10 months if temporary sales are left out [@nakamura2008]. What do these numbers mean for $\omega$?
+
+Take the 10 months, and read them as the average life of a price. Then use what you know, with a **month** as the period:
+
+1. The chance to change is one over the average life: $1/10 = 0.1$ a month.
+2. So the chance to keep the price for one month is $0.9$.
+3. A quarter has three months. The price must survive three draws: $\omega = 0.9^3 = 0.73$.
+
+| | average life | keep it a month | $\omega$ (a quarter) |
+|---|---|---|---|
+| with sales | 4.3 months | 0.767 | 0.45 |
+| without sales | 10 months | 0.90 | **0.73** |
+| slide 37 | 15 months | 0.93 | 0.80 |
+
+[Keep it a month: $1 - 1/\text{life}$. $\omega$: the same to the power 3. For slide 37 we start from $\omega = 0.8$: $1/0.2 = 5$ quarters, or 15 months; and $0.8^{1/3} = 0.93$.]{.small}
+
+So our $\omega = 0.75$ is close to the data without sales. The slides use $\omega = 0.8$ for their numerical example [@lagoa2024nk, slide 37], which is a little stickier.
+
+**May we read a median as an average?** The studies report a median, the value in the middle, and section 2.4 has just shown that half of the prices are gone well *before* the average life is over. But look at what the median is taken of. @bils2004 first work out how long a price lasts for **each good**, and then take the good in the middle [@walsh2017, ch. 7, p. 302, n. 29]. So 4.3 months is an average life after all: that of the middle good. We read the 10 months in the same way.
+
+[If 10 months were instead the time after which half of the prices are gone, the chance $k$ to keep a price for a month would follow from $k^{10} = 0.5$. Then $k = 0.933$ and $\omega = k^3 = 0.81$. So $\omega$ lies between about 0.7 and 0.8, whichever way you read the study.]{.small}
+
+**What stays rough:** goods differ. Petrol prices change within a month, a laundry's prices last more than a year. The model gives one $\omega$ to all of them.
+
+::: {.numq answer="0.512" tol="0.0015"}
+In a study a price lives **5 months** on average. How large is $\omega$, the chance to keep the price for a whole quarter?
+
+::: {.explain}
+Chance to change in a month: $1/5 = 0.2$. Keep it for a month: 0.8. Keep it for three months: $0.8^3 =$ **0.512**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 From one café to the price level {#random-sample}
+
+Now the step from one firm to the whole economy. The price level is an average of all prices. After the draw there are two groups:
+
+- the share $1-\omega$ that won. They all charge the **same** new price $p^*_t$;
+- the share $\omega$ that lost. They charge **many different** old prices, printed at different times.
+
+The second group looks like a problem. Must we remember when each café last changed its price? Here is the trick that made Calvo's model famous. Look at a tiny town with four cafés, one winner per quarter, and prices €3, €4, €4 and €5. Their average is €4. Who wins is pure luck, so there are four possible draws:
+
+| winner's old price | the other three | their average |
+|---|---|---|
+| 3 | 4, 4, 5 | 4.33 |
+| 4 | 3, 4, 5 | 4.00 |
+| 4 | 3, 4, 5 | 4.00 |
+| 5 | 3, 4, 4 | 3.67 |
+| **average of the four draws** | | **4.00** |
+
+[$13/3 = 4.33$ and $11/3 = 3.67$. Illustrative numbers.]{.small}
+
+In a single draw the losers' average can be a bit above or below 4. On average over the draws it **is** 4. With very many cafés the luck cancels out within each quarter: the losers are a random sample of all cafés, so their average price equals last quarter's average of **all** prices, $P_{t-1}$ [@walsh2017, ch. 7, p. 292].
+
+That one number, $P_{t-1}$, replaces the whole list of old prices.
+
+::: {.mcq answer="3"}
+Suppose instead that the café with the **oldest** price always wins, as when firms take turns. Prices have been rising for years. Is the losers' average price still equal to last quarter's price level?
+
+- Yes: a quarter of all cafés wins in both cases
+- No: the losers' average is lower
+- No: the losers' average is higher
+
+::: {.explain}
+When prices rise, the oldest price is the lowest. Take the lowest one away, and the average of the rest goes up, like the first row of the table (4.33). To get it right you must know who changed when. With a lottery you need not.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 The price level moves gradually {#price-level}
+
+Put the two groups together. The new price level is a weighted average, with the shares as weights:
+
+$$
+P_t = \omega\,P_{t-1} + (1-\omega)\,p^*_t
+$$ {#eq-calvo-level}
+
+**Term by term.** $\omega P_{t-1}$: the share of prices that stay, times their average, which is last quarter's level. $(1-\omega)\,p^*_t$: the share of new prices, times the new price.
+
+In our town all prices are €4. Then beans become dearer for good, so that a cup costs 10% more to make. A café that may change wants €4.40: marginal cost up 10%, best price up 10% ([topic 2.1](01-price-setters.qmd#what-moves)). To see the lottery alone, suppose that this wish stays at 4.40 in all quarters. (Is it wise to print 4.40? That question comes in the next section of this topic.)
+
+$$
+\begin{aligned}
+P_1 &= 0.75 \times 4 + 0.25 \times 4.40\\
+&= 3 + 1.10 = 4.10
+\end{aligned}
+$$
+
+| quarter | $0.75\,P_{t-1}$ | $0.25\,p^*_t$ | $P_t$ | still to go |
+|---|---|---|---|---|
+| 0 | | | 4.00 | 0.40 |
+| 1 | 3.00 | 1.10 | **4.10** | 0.30 |
+| 2 | 3.075 | 1.10 | **4.175** | 0.225 |
+| 3 | 3.131 | 1.10 | **4.231** | 0.169 |
+| 4 | 3.173 | 1.10 | **4.273** | 0.127 |
+
+[Still to go: $4.40 - P_t$. Each time it is 0.75 times the one before. Illustrative numbers.]{.small}
+
+Every café that may change goes to 4.40 at once. Yet the price **level** creeps up, because each quarter only one café in four moves, and some winners had moved already. "Price level adjust gradually", says slide 4 [@lagoa2024nk, slide 4]. This is the reason.
+
+::: {.numq answer="10.6" tol="0.005"}
+All prices are 10, and $\omega = 0.7$. The firms that may change choose $p^* = 12$. What is the new price level?
+
+::: {.explain}
+$0.7 \times 10 + 0.3 \times 12 = 7 + 3.6 =$ **10.6**. (Weights the wrong way round give 11.4.)
+:::
+:::
+:::::
+
+::::: {.step}
+### See the lottery at work {#town}
+
+@fig-town is a town of 100 cafés. Each square is one café. In quarter 0 all have the old price of €4. From quarter 1 on, winners print €4.40. Move the quarter forward, and press the button for another run of luck.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof twW = Inputs.range([0, 0.95], {value: 0.75, step: 0.05, label: "ω: chance to keep the price"})
+viewof twT = Inputs.range([0, 12], {value: 1, step: 1, label: "Quarter"})
+viewof twS = Inputs.button("New luck", {value: 1, reduce: v => v + 1})
+twR = calvoTown(twW, 100, 12, twS)
+twOld = twR.old[twT]
+```
+
+```{ojs}
+//| echo: false
+md`Old prices left: **${twOld}** of 100. The formula says ${(100 * twW ** twT).toFixed(1)}. Price level: 0.01 × (${twOld} × 4 + ${100 - twOld} × 4.40) = **€${((twOld * 4 + (100 - twOld) * 4.4) / 100).toFixed(3)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-town
+//| fig-cap: "One hundred cafés in the chosen quarter. Blue: still the old price of €4. Orange: has printed €4.40 at least once. Simulated draws."
+Plot.plot({
+  width: Math.max(280, Math.min(380, width)), height: 300, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {axis: null, domain: d3.range(10)}, y: {axis: null, domain: d3.range(10)},
+  marks: [Plot.cell(twR.first.map((f, i) => ({x: i % 10, y: Math.floor(i / 10), f})), {x: "x", y: "y", fill: d => d.f > twT ? "#4c6ef5" : "#e8590c", inset: 2, rx: 4})]
+})
+```
+:::
+
+- Go to quarter 4. About a third of the squares are still blue ($0.75^4 = 0.32$), although a price lives four quarters on average.
+- Press the button a few times. With 100 cafés luck still plays a role. With many thousands you would not notice it.
+- Set $\omega = 0.95$. Even after three years more than half of the town has not moved ($0.95^{12} = 0.54$).
+:::::
+
+::::: {.step}
+### The exact formula {#exact-level}
+
+One detail for the exam. In topic 2.1 the price level was not a plain average, but $P = \left(\int_0^1 p_j^{1-\theta}dj\right)^{\frac{1}{1-\theta}}$ ([section 3](01-price-setters.qmd#ces-proof)). $\theta$ says how easily customers replace one good by another. The lottery works in the same way, only inside the power. Raise both sides to the power $1-\theta$:
+
+$$
+P_t^{1-\theta} = \int_0^1 p_{jt}^{1-\theta}\,dj
+$$
+
+The integral is an average over all firms. Split it into the two groups. The winners all have $(p^*_t)^{1-\theta}$. The losers are a random sample, so their average of $p_j^{1-\theta}$ is last quarter's average of the same thing, which is $P_{t-1}^{1-\theta}$. Hence [@walsh2017, ch. 8, p. 325, eq. 8.17]
+
+$$
+\begin{aligned}
+P_t^{1-\theta} =\ & (1-\omega)(p^*_t)^{1-\theta}\\
+& + \omega P_{t-1}^{1-\theta}
+\end{aligned}
+$$ {#eq-calvo-exact}
+
+Does it matter? Try the café town with $\theta = 2$, so $1-\theta = -1$, and "to the power $-1$" means "one over":
+
+$$
+\begin{aligned}
+\frac{1}{P_1} &= \frac{0.25}{4.40} + \frac{0.75}{4}\\[4pt]
+&= 0.0568 + 0.1875 = 0.2443\\[4pt]
+P_1 &= 4.093
+\end{aligned}
+$$
+
+The simple formula gave 4.10. The difference is less than one cent. (Customers move a little towards the cheaper cafés, so the cheap prices count for a bit more.) When price changes are small, the two formulas agree almost perfectly, and we use the simple one, @eq-calvo-level.
+
+::: {.numq answer="10.91" tol="0.015"}
+All prices are 10, $\omega = 0.5$, $\theta = 2$. The winners choose 12. What is the **exact** new price level? (Two decimals.)
+
+::: {.explain}
+$\frac{1}{P} = \frac{0.5}{12} + \frac{0.5}{10} = 0.04167 + 0.05 = 0.09167$, so $P = 1/0.09167 =$ **10.91**. The simple formula gives 11. The gap is larger here because 20% is a large price change.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.8 Inflation: how many times how much {#inflation-reset}
+
+Inflation is the percentage change of the price level. Take @eq-calvo-level and subtract $P_{t-1}$ on both sides. On the right, $\omega P_{t-1} - P_{t-1} = -(1-\omega)P_{t-1}$, so
+
+$$
+P_t - P_{t-1} = (1-\omega)\left(p^*_t - P_{t-1}\right)
+$$
+
+Divide by $P_{t-1}$, and the left side is inflation, $\pi_t$:
+
+$$
+\pi_t = (1-\omega)\,\frac{p^*_t - P_{t-1}}{P_{t-1}}
+$$ {#eq-calvo-inflation}
+
+**In words:** inflation = the share of firms that change their price × how much they change it, on average, in percent. In the café town: $0.25 \times 10\% = 2.5\%$, and indeed $4.10/4 = 1.025$ ✓.
+
+| $\omega$ | share that changes | their change | inflation |
+|---|---|---|---|
+| 0 | 1 | 10% | 10% |
+| 0.5 | 0.5 | 10% | 5% |
+| **0.75** | **0.25** | **10%** | **2.5%** |
+| 0.9 | 0.1 | 10% | 1% |
+
+[Inflation in the first quarter after the beans become dearer.]{.small}
+
+The same rise in costs gives less inflation at once when prices are stickier. But the rest is not saved, only delayed. In every row, all prices are 10% higher in the end. With $\omega = 0$ that happens at once; with a larger $\omega$ it takes longer.
+
+::: {.numq answer="1.5" tol="0.01"}
+$\omega = 0.8$. The firms that may change raise their price by 7.5% above last quarter's price level. How high is inflation, in percent?
+
+::: {.explain}
+$0.2 \times 7.5 =$ **1.5** percent.
+:::
+:::
+
+::: {.callout-warning}
+## Common mistake
+"With sticky prices, inflation is low." Sticky prices make inflation **slow to react**, not low. If every winner raises the price by 40%, one winner in four is enough for 10% inflation.
+:::
+:::::
+
+::::: {.step}
+### The gap that drives inflation {#gap-today}
+
+In @eq-calvo-inflation the new price is compared with **last** quarter's level. Theory likes to compare it with **today's**: how far are the winners above the average price now? This form is needed later in the topic, so let us get it here.
+
+Use log points, so that differences are percentages (topic 1.1). **In this step only**, $p_t$ and $p^*_t$ are logs times 100: $p_t$ of the price level, $p^*_t$ of the new price. (Everywhere else on this page they are prices in euros.) @eq-calvo-level becomes
+
+$$
+p_t = \omega\,p_{t-1} + (1-\omega)\,p^*_t
+$$
+
+Now write $p_t$ on the left as $\omega p_t + (1-\omega)p_t$. That is allowed, because $\omega + (1-\omega) = 1$. Then collect the $\omega$ terms on the left:
+
+$$
+\begin{aligned}
+\omega p_t + (1-\omega) p_t &= \omega p_{t-1} + (1-\omega) p^*_t\\
+\omega\,(p_t - p_{t-1}) &= (1-\omega)(p^*_t - p_t)
+\end{aligned}
+$$
+
+The first bracket is inflation, $\pi_t$. Divide by $\omega$:
+
+$$
+\pi_t = \frac{1-\omega}{\omega}\,(p^*_t - p_t)
+$$ {#eq-reset-gap}
+
+Check it with numbers. Start at $p_0 = 0$, and let the winners go to $p^* = 10$:
+
+| $p_0$ | $p^*_1$ | $p_1$ | gap $p^*_1 - p_1$ | $\frac{1-\omega}{\omega}$ | $\pi_1$ |
+|---|---|---|---|---|---|
+| 0 | 10 | 2.5 | 7.5 | $\frac13$ | **2.5** |
+
+[$\omega = 0.75$: $p_1 = 0.25 \times 10$; $\frac{0.25}{0.75} = \frac13$; $\pi_1 = p_1 - p_0$. In log points, roughly %.]{.small}
+
+**In words:** there is inflation when the firms that may change want to be dearer than the average. If they choose just the average price, the gap is zero and inflation is zero, however many of them change. And the stickier the prices, the smaller the factor $\frac{1-\omega}{\omega}$: 1 for $\omega = 0.5$, only $\frac19$ for $\omega = 0.9$.
+
+::: {.numq answer="2" tol="0.01"}
+$\omega = 0.8$, and the winners' new price is 8% above today's price level. How high is inflation, in percent?
+
+::: {.explain}
+$\frac{0.2}{0.8} \times 8 = \frac14 \times 8 =$ **2** percent.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.9 The price level remembers {#ages}
+
+One café has no memory. The price **level** does: it still contains prices printed long ago. We are back to prices in euros. Replace $P_{t-1}$ in @eq-calvo-level by the same formula one quarter earlier, as we did with output in topic 1.5:
+
+$$
+\begin{aligned}
+P_t &= (1-\omega)p^*_t + \omega P_{t-1}\\
+&= (1-\omega)p^*_t + \omega(1-\omega)p^*_{t-1}\\
+&\quad + \omega^2 P_{t-2}
+\end{aligned}
+$$
+
+Go on like this, and only new prices of the past are left:
+
+$$
+\begin{aligned}
+P_t =\ & (1-\omega)\big(p^*_t + \omega p^*_{t-1}\\
+&\ + \omega^2 p^*_{t-2} + \dots\big)
+\end{aligned}
+$$ {#eq-level-history}
+
+**Read the weights.** They say how old the prices on the street are today:
+
+| printed | share of all prices | $\omega = 0.75$ |
+|---|---|---|
+| this quarter | $1-\omega$ | 25% |
+| 1 quarter ago | $(1-\omega)\omega$ | 18.8% |
+| 2 quarters ago | $(1-\omega)\omega^2$ | 14.1% |
+| 3 quarters ago | $(1-\omega)\omega^3$ | 10.5% |
+| 4 or more | $\omega^4$ | 31.6% |
+
+[The shares add up to 100%.]{.small}
+
+Almost a third of today's prices were decided a year ago or earlier, by firms that knew nothing of what has happened since. This is why news works its way into the price level so slowly.
+
+::: {.mcq answer="2"}
+A price printed this quarter will probably stay for some time. Compare two economies: $\omega = 0.5$ and $\omega = 0.9$. In which one should a winner think harder about the **future** before printing?
+
+- $\omega = 0.5$, because the price level moves faster there
+- $\omega = 0.9$, because the new price will stay ten quarters on average
+- It does not matter: the best price for today is always the right one
+
+::: {.explain}
+With $\omega = 0.9$ the price has to fit costs far in the future, on average for ten quarters. Slide 9 says it: firms take "into account the probability $\omega$ of not changing prices". Which price that is, is the subject of the next section of this topic.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.10 How good is the lottery as a story? {#good-story}
+
+No firm draws marbles. The lottery is a shortcut, and you should know what it buys and what it costs.
+
+| what it buys | what it costs |
+|---|---|
+| all winners choose the same price, so there is one $p^*_t$ | real firms differ |
+| the old prices are summed up in $P_{t-1}$ | nobody is ever "due" |
+| one number, $\omega$, measures rigidity | $\omega$ never reacts, whatever happens |
+
+What do the data say about the right-hand column?
+
+- **The chance is not the same at every age.** In US data the chance that a price changes *falls* during the first months after a change. Walsh notes that this "is inconsistent with the Calvo model", where it is constant [@walsh2017, ch. 7, p. 302].
+- **The chance is not the same at every inflation rate.** In several countries prices were changed more often when inflation was higher. Walsh calls the fixed frequency "an undesirable aspect" of the model [@walsh2017, ch. 7, p. 300]. In a country with 50% inflation, nobody would wait for a green marble. This is the Lucas critique (topic 1.4) again: if policy changes enough, $\omega$ would change too.
+
+So trust the model for small shocks and moderate inflation. There, it stands in for the many different reasons why firms do not all change their prices at the same time.
+
+**Back to the opening questions.** Who changes first, Ana or Rui? Nobody knows; the chance is one in four for both. How old are the prices in town? A price lives four quarters on average, a quarter of all prices are brand new, and almost a third are a year old or more.
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-lottery}
+
+@fig-t22-lottery shows the lottery with marbles, menus and a whole town.
+
+:::: {#fig-t22-lottery}
+<video controls playsinline preload="metadata" poster="../../media/t22-lottery-poster.jpg" src="../../media/t22-lottery.mp4">
+Your browser cannot play this video. Narrated clip (4:34), illustrative numbers. Transcript, step by step: (1) Puzzle: every quarter each café draws a marble from a bag. Green: a new menu. White: the old menu stays. Ana drew green last quarter, Rui has drawn white for two years. Who will change first? And how long does a price live in this town? (2) Four marbles, three of them white. Chance to keep the price: ω (omega) = 3/4 = 0.75. Chance to change it: 1 − ω = 1/4 = 0.25. With very many cafés this is also a share: 10 of 40 change each quarter. This is Calvo pricing. (3) Is Ana's new price still there next quarter? One white marble: 0.75. Two quarters from now: 0.75 × 0.75 ≈ 0.56. Three: 0.42. After i quarters: ω to the power i. (4) Rui keeps his price for two more quarters with chance 0.75 × 0.75 ≈ 0.56, the same as Ana. The bag does not know the past: nobody is ever due. All cafés that win today see the same future, so they print the same new price. (5) Pause: the chance to change is one in four. How long does a new menu live on average, counting the first quarter? (6) Of 100 menus, 100 are in use in quarter 1, then 75, 56, 42, 32 and so on. The sum is 400: 400/100 = 4 quarters each. (7) D = average life. One quarter for sure, then with chance ω it goes on, as good as new: D = 1 + ωD. So D − ωD = 1 and D = 1/(1 − ω) = 1/(1/4) = 4. (8) The typical menu does not live four quarters. After 2 quarters 44% are gone, after 3 quarters 58%. After 8 quarters 10% are still in use. A few very long lives pull the average up. (9) The winners print one new price, the losers have many old ones. Four cafés: 3, 4, 4, 5 euros, average 4. If the café with 3 wins, the others average 13/3 = 4.33; with 4: 12/3 = 4; with 5: 11/3 = 3.67. The average of the four draws is 4. So the losers' average is last quarter's price level. (10) New price level = ω × old level + (1 − ω) × new price. Old menus €4. A cup now costs 10% more to make, so new menus are 10% dearer, €4.40: 0.75 × 4 + 0.25 × 4.40 = 3 + 1.10 = 4.10. (11) Then 4.175, 4.23, 4.27. Each quarter three quarters of the distance to 4.40 is left: 0.30, 0.225, 0.17, 0.13. The winners jump, the price level creeps up. Inflation in quarter 1: one café in four raised its price by 10% (€4 → €4.40), so 1/4 × 10% = 2.5%. (12) Who changes first? The chance is the same for both. A price lives 1/(1 − ω) = 4 quarters on average. Next: which price do you print, if it must last for an unknown time?
+</video>
+
+The Calvo lottery: how long a price lives, and how the price level creeps up (narrated, 4:34).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-lottery}
+
+::: {.examlink}
+Two questions of the course meet here. Slide 41: "Indicate a measure of price rigidity in a Calvo price setting." Answer: $\omega$, the fraction of firms that cannot change their price in a period; or the average life of a price, $1/(1-\omega)$. Exercises 2018: "Explain the Calvo setting of price adjustments and the curve for price adjustment that it originates." You can now write the first half. The curve follows later in this topic.
+:::
+
+**Practice.** In an economy $\omega = 0.6$. All prices are 10. Then costs rise, and every firm that may change its price chooses $p^* = 12$, now and in the following quarters.
+
+(a) Which share of firms changes its price each quarter, and how long does a price live on average?
+(b) How likely is a price printed today to be still in force three quarters from now?
+(c) Find the price level in quarters 1 and 2, and inflation in quarter 1.
+(d) Which part of the prices is still 10 after quarter 2? Check (c) with it.
+(e) What would the answers to (a) and (c) for quarter 1 be with $\omega = 0.8$? Interpret.
+
+::: {.numq answer="11.28" tol="0.005"}
+Part (c): what is the price level in **quarter 2**?
+
+::: {.explain}
+Quarter 1: $0.6 \times 10 + 0.4 \times 12 = 10.8$. Quarter 2: $0.6 \times 10.8 + 0.4 \times 12 = 6.48 + 4.8 =$ **11.28**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** The share that changes is $1-\omega = 0.4$. The average life is $\frac{1}{1-\omega} = \frac{1}{0.4} = 2.5$ quarters.
+
+**(b)** It must survive three draws: $\omega^3 = 0.6^3 = 0.216$.
+
+**(c)** With @eq-calvo-level:
+
+$$
+\begin{aligned}
+P_1 &= 0.6 \times 10 + 0.4 \times 12 = 10.8\\
+P_2 &= 0.6 \times 10.8 + 0.4 \times 12 = 11.28
+\end{aligned}
+$$
+
+Inflation in quarter 1: $10.8/10 - 1 = 8\%$. Or with @eq-calvo-inflation: $0.4 \times 20\% = 8\%$.
+
+**(d)** A price is still 10 if its owner has lost twice: $0.6^2 = 0.36$. The other 64% are 12. Average: $0.36 \times 10 + 0.64 \times 12 = 3.6 + 7.68 = 11.28$ ✓.
+
+**(e)** The share that changes is 0.2, and a price lives 5 quarters on average. $P_1 = 0.8 \times 10 + 0.2 \times 12 = 10.4$, so inflation is 4% instead of 8%. **Interpretation:** prices are stickier, fewer firms react in the first quarter, and the price level moves only half as much. The rest of the adjustment comes later.
+:::
+:::::
+
+::::: {.step}
+## Section 2 in brief {#brief-lottery}
+
+::: {.takeaways}
+- **The rule:** each period a firm keeps its price with chance $\omega$ and may change it with chance $1-\omega$, whatever happened before. With many firms these are also the **shares** of firms.
+- A price set today is still in force $i$ periods later with chance $\omega^i$.
+- **Average life of a price:** $1 + \omega + \omega^2 + \dots = \dfrac{1}{1-\omega}$. With $\omega = 0.75$: four quarters. Many prices live shorter, a few much longer.
+- All winners choose the same price $p^*_t$. The losers are a random sample, so their average is $P_{t-1}$.
+- **Price level:** $P_t = \omega P_{t-1} + (1-\omega)p^*_t$ (exactly: the same with every price to the power $1-\theta$). It moves gradually.
+- **Inflation:** the share of firms that change × how much they change. Compared with today's level, in logs: $\pi_t = \frac{1-\omega}{\omega}(p^*_t - p_t)$.
+- $\omega$ is a fixed number. That is fine for small shocks and moderate inflation, not for large changes of policy.
+:::
+
+*Next in this topic: which price should a winner print, when it does not know how long it must last? This section is not on the site yet.*
+:::::
+
+## References
+
+::: {#refs}
+:::
