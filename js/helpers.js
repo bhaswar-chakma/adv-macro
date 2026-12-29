@@ -837,3 +837,40 @@ export function calvoTown(w, n = 100, T = 12, seed = 1) {
   for (let t = 1; t <= T; t++) for (let i = 0; i < n; i++) if (u() >= w && first[i] === Infinity) first[i] = t;
   return {first, old: Array.from({length: T + 1}, (_, t) => first.filter(f => f > t).length)};
 }
+// 2.2 §3: the price of a Calvo winner. mc(i): marginal cost i quarters from now; w: chance to keep the price; b: discount factor; mu: markup.
+// rows: wish = mu × mc(i), weight = (1 − wb)(wb)^i; the rest after N quarters sits on the last wish. p: the weighted average of the wishes.
+export function resetPrice(w, b, mc, mu = 2, N = 400) {
+  const a = w * b, rows = Array.from({length: N}, (_, i) => ({i, wish: mu * mc(i), weight: (1 - a) * a ** i}));
+  return {rows, p: rows.reduce((s, r) => s + r.weight * r.wish, 0) + a ** N * mu * mc(N)};
+}
+
+// New Keynesian Phillips curve solved backwards. w: chance to keep the price, b: discount factor, cost: real marginal cost (% from normal) in quarters 0, 1, …; normal afterwards.
+export function nkpcPath(w, b, cost) {
+  const k = (1 - w) * (1 - w * b) / w, pi = [...cost, 0];
+  for (let i = cost.length - 1; i >= 0; i--) pi[i] = b * pi[i + 1] + k * cost[i];
+  let p = 0;
+  return {k, rows: cost.map((c, i) => { p += pi[i]; return {i, cost: c, pi: pi[i], p, reset: p + w / (1 - w) * pi[i]}; })};
+}
+
+// 2.3 §2: utility with constant relative risk aversion s (σ). u: C^(1−σ)/(1−σ), or ln C for σ = 1; mu: marginal utility C^(−σ).
+export const crra = {u: (c, s) => Math.abs(s - 1) < 1e-9 ? Math.log(c) : c ** (1 - s) / (1 - s), mu: (c, s) => c ** -s,
+  // the certain amount that is as good as a 50:50 chance of a or b
+  sure: (a, b, s) => Math.abs(s - 1) < 1e-9 ? Math.sqrt(a * b) : ((a ** (1 - s) + b ** (1 - s)) / 2) ** (1 / (1 - s))};
+// 2.3 §3: two periods, incomes y1 and y2, real interest rate r, discount factor b, curvature s. Best plan: c2/c1 = (b(1 + r))^(1/s) on the lifetime budget.
+export function twoPeriodPlan(y1, y2, r, b, s) {
+  const ratio = (b * (1 + r)) ** (1 / s), wealth = y1 + y2 / (1 + r), c1 = wealth / (1 + ratio / (1 + r));
+  return {ratio, wealth, c1, c2: ratio * c1, save: y1 - c1};
+}
+// 2.3 §4: a retired household with savings w, U = ln C, discount factor b, real rate r. Best plan: C = (1 - b)w for ever, so V(w) is known when b(1 + r) = 1.
+// Spend c today, follow the best plan from tomorrow on. General b, r: V(w) = ln((1-b)w)/(1-b) + b ln(b(1+r))/(1-b)^2.
+export function lastingWealth(w, c, b, r) {
+  const V = x => Math.log((1 - b) * x) / (1 - b) + b * Math.log(b * (1 + r)) / (1 - b) ** 2, next = (1 + r) * (w - c);
+  return {c, next, now: Math.log(c), later: b * V(next), sum: Math.log(c) + b * V(next), best: V(w)};
+}
+// 2.3 §4: what one euro is worth in goods, bonds, cash and less work. C, m = M/P in baskets, N share of time, i the rate on new bonds.
+// P = 10 today and tomorrow, real wage w, other = baskets that come in without work, l1 = value of a basket tomorrow.
+export function fourDoors(C, m, N, i, {P = 10, w = 16, other = 8, b = 0.8, g = 0.04, chi = 3.2, l1 = 0.1} = {}) {
+  const bond = b * (1 + i) * l1 / P, lam = bond * P;
+  return {goods: 1 / (C * P), bond, cash: g / (m * P) + b * l1 / P, work: chi * N / (w * P), bonds: w * N + other - C - m,
+    best: {C: 1 / lam, m: g / (lam - b * l1), N: lam * w / chi}};
+}
