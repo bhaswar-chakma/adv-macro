@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2.2 Calvo and the New Keynesian Phillips curve – Advanced Macro, Step by Step</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../sergio/02-new-keynesian/01-price-setters.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-4c16e6a7dd9201d93b95fe55a277f674.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-50d75e338fd5d51a47faf70395acf37d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Advanced Macro, Step by Step</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../formulas.html"> 
+<span class="menu-text">Formula sheet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../sergio/02-new-keynesian/01-price-setters.html">Sérgio · Part 2: New Keynesian model</a></li><li class="breadcrumb-item"><a href="../../sergio/02-new-keynesian/02-calvo-nkpc.html">2.2 Calvo and the New Keynesian Phillips curve</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Advanced Macro, Step by Step</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 1: Empirical evidence</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/01-money-inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Money and inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/02-money-output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Money, output and the Phillips curve</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/03-granger.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.3 Timing and Granger causality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/04-lucas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.4 Anticipated policy and the Lucas critique</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/05-var.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.5 The vector autoregression (VAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/06-identification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Identification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/07-var-evidence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.7 What VARs find, and their puzzles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/08-structural-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.8 Structural models and DSGE</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/09-event-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.9 Announcements and event studies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/01-evidence/10-summary-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.10 Summary and exercises</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 2: New Keynesian model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/02-new-keynesian/01-price-setters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Firms that set prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../sergio/02-new-keynesian/02-calvo-nkpc.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2.2 Calvo and the New Keynesian Phillips curve</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#predict-first" id="toc-predict-first" class="nav-link active" data-scroll-target="#predict-first">1. Predict first</a></li>
+  <li><a href="#lottery" id="toc-lottery" class="nav-link" data-scroll-target="#lottery">2. The Calvo lottery</a>
+  <ul class="collapse">
+  <li><a href="#rule" id="toc-rule" class="nav-link" data-scroll-target="#rule">2.1 The rule, and its one number</a></li>
+  </ul></li>
+  <li><a href="#survive" id="toc-survive" class="nav-link" data-scroll-target="#survive">2.2 Still the same price after three quarters?</a></li>
+  <li><a href="#no-memory" id="toc-no-memory" class="nav-link" data-scroll-target="#no-memory">The lottery has no memory</a></li>
+  <li><a href="#average-life" id="toc-average-life" class="nav-link" data-scroll-target="#average-life">2.3 How long does a price live on average?</a></li>
+  <li><a href="#two-ways" id="toc-two-ways" class="nav-link" data-scroll-target="#two-ways">The same average, two other ways</a></li>
+  <li><a href="#typical" id="toc-typical" class="nav-link" data-scroll-target="#typical">2.4 The average is not the typical price</a></li>
+  <li><a href="#omega-data" id="toc-omega-data" class="nav-link" data-scroll-target="#omega-data">2.5 How large is ω in real life?</a></li>
+  <li><a href="#random-sample" id="toc-random-sample" class="nav-link" data-scroll-target="#random-sample">2.6 From one café to the price level</a></li>
+  <li><a href="#price-level" id="toc-price-level" class="nav-link" data-scroll-target="#price-level">2.7 The price level moves gradually</a></li>
+  <li><a href="#town" id="toc-town" class="nav-link" data-scroll-target="#town">See the lottery at work</a></li>
+  <li><a href="#exact-level" id="toc-exact-level" class="nav-link" data-scroll-target="#exact-level">The exact formula</a></li>
+  <li><a href="#inflation-reset" id="toc-inflation-reset" class="nav-link" data-scroll-target="#inflation-reset">2.8 Inflation: how many times how much</a></li>
+  <li><a href="#gap-today" id="toc-gap-today" class="nav-link" data-scroll-target="#gap-today">The gap that drives inflation</a></li>
+  <li><a href="#ages" id="toc-ages" class="nav-link" data-scroll-target="#ages">2.9 The price level remembers</a></li>
+  <li><a href="#good-story" id="toc-good-story" class="nav-link" data-scroll-target="#good-story">2.10 How good is the lottery as a story?</a></li>
+  <li><a href="#clip-lottery" id="toc-clip-lottery" class="nav-link" data-scroll-target="#clip-lottery">The clip for this section</a></li>
+  <li><a href="#practice-lottery" id="toc-practice-lottery" class="nav-link" data-scroll-target="#practice-lottery">Exam link and practice</a></li>
+  <li><a href="#brief-lottery" id="toc-brief-lottery" class="nav-link" data-scroll-target="#brief-lottery">Section 2 in brief</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../sergio/02-new-keynesian/01-price-setters.html">Sérgio · Part 2: New Keynesian model</a></li><li class="breadcrumb-item"><a href="../../sergio/02-new-keynesian/02-calvo-nkpc.html">2.2 Calvo and the New Keynesian Phillips curve</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">2.2 Calvo and the New Keynesian Phillips curve</h1>
+<p class="subtitle lead">Part 2 · The New Keynesian model</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-tip">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>🎬🧪 <strong>Study order: lecture, then lab, then this note.</strong> <a href="../../sergio/02-new-keynesian/lecture/02-calvo-nkpc.html">Lecture 2.2 →</a> · <a href="../../sergio/02-new-keynesian/lab/02-calvo-nkpc.html">Lab 2.2 →</a></p>
+</div>
+</div>
+</div>
+<div class="hook">
+<p>Every quarter, each café in town draws a marble from a bag. Three marbles are white, one is green. Green: you may print a new menu. White: you keep the old one. Café Ana printed a new menu last quarter. Café Rui has drawn white for two years. <strong>Who will change first? And how old are the prices in this town?</strong></p>
+</div>
+<p>This page follows the slides on Calvo pricing <span class="citation" data-cites="lagoa2024nk">(<a href="#ref-lagoa2024nk" role="doc-biblioref">Lagoa 2024</a>, slides 5 and 9)</span> and fills them in from <span class="citation" data-cites="walsh2017">Walsh (<a href="#ref-walsh2017" role="doc-biblioref">2017</a>, ch.&nbsp;7, §7.2.4, and ch.&nbsp;8, §8.2.2)</span>. It uses two results of <a href="../../sergio/02-new-keynesian/01-price-setters.html">topic 2.1</a>: a firm wants the price <span class="math inline">\(p^* = \mu \times\)</span> marginal cost, and the price level <span class="math inline">\(P\)</span> is an average of all prices.</p>
+<p><strong>What you’ll learn so far:</strong> what the lottery of Calvo says, and what its one number <span class="math inline">\(\omega\)</span> means; how long a price lives, and why its average life has a very simple formula; how large <span class="math inline">\(\omega\)</span> is in real data; and how the price level moves when only some firms may change their price. The next sections of this topic will add which price a winner chooses, and the Phillips curve that follows.</p>
+<section id="predict-first" class="level2 step">
+<h2 class="anchored" data-anchor-id="predict-first">1. Predict first</h2>
+<div class="mcq" data-answer="3" data-kind="Predict">
+<p>Each quarter, every café has a chance of <strong>one in four</strong> to print a new menu. Ana changed her price last quarter. Rui has kept his for two years. Who is more likely to change next quarter?</p>
+<ul>
+<li>Rui: after two years it is his turn</li>
+<li>Ana: she was lucky before</li>
+<li>Neither: the chance is the same for both</li>
+</ul>
+<div class="explain">
+<p>The bag has three white marbles and one green one for everybody, every time. It does not know what was drawn before. This is an odd way to describe a firm. Section 2 shows what the model gains by it, and what it loses.</p>
+</div>
+</div>
+</section>
+<section id="lottery" class="level2 step">
+<h2 class="anchored" data-anchor-id="lottery">2. The Calvo lottery</h2>
+<section id="rule" class="level3">
+<h3 class="anchored" data-anchor-id="rule">2.1 The rule, and its one number</h3>
+<p>Topic 2.1 ended with a café whose price is stuck. Now we say exactly <strong>how</strong> it is stuck. Slide 5 gives the rule of <span class="citation" data-cites="calvo1983">Calvo (<a href="#ref-calvo1983" role="doc-biblioref">1983</a>)</span>: “Only a fraction <span class="math inline">\((1-\omega)\)</span> of <em>randomly</em> selected firms can change prices each period. The others (<span class="math inline">\(\omega\)</span>) maintain prices” <span class="citation" data-cites="lagoa2024nk">(<a href="#ref-lagoa2024nk" role="doc-biblioref">Lagoa 2024</a>, slide 5)</span>.</p>
+<p>The Greek letter <span class="math inline">\(\omega\)</span> (omega) is a number between 0 and 1. It has two readings, and you need both:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>for <strong>one</strong> firm</th>
+<th>for <strong>all</strong> firms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\omega\)</span></td>
+<td>chance to keep the price</td>
+<td>share that keeps its price</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(1-\omega\)</span></td>
+<td>chance to change it</td>
+<td>share that changes it</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">A <em>period</em> is one quarter in most of these models, and on this page.</span></p>
+<p><strong>Why are the chance and the share the same number?</strong> Because there are very many firms. One café is lucky or unlucky. But if 10,000 cafés each have a chance of one in four, very close to 2,500 of them win. With a continuum of firms, as on the slides, it is exactly one in four.</p>
+<p>In our town <span class="math inline">\(\omega = \frac34 = 0.75\)</span> and <span class="math inline">\(1-\omega = \frac14 = 0.25\)</span>. This is the “one chance in four” of <a href="../../sergio/02-new-keynesian/01-price-setters.html#staggered">section 2.9</a> in topic 2.1.</p>
+<ul>
+<li><span class="math inline">\(\omega = 0\)</span>: everybody may change in every quarter. Prices are flexible.</li>
+<li><span class="math inline">\(\omega\)</span> near 1: almost nobody may change. Prices are very sticky.</li>
+</ul>
+<p>So <span class="math inline">\(\omega\)</span> is the model’s <strong>measure of price rigidity</strong> <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;8, p.&nbsp;323)</span>.</p>
+<div class="numq" data-answer="180" data-tol="0.5">
+<p>In another town <span class="math inline">\(\omega = 0.7\)</span>, and there are 600 firms. How many of them change their price in a typical quarter?</p>
+<div class="explain">
+<p>The share that changes is <span class="math inline">\(1 - 0.7 = 0.3\)</span>, and <span class="math inline">\(0.3 \times 600 =\)</span> <strong>180</strong>. (420 is the number that keeps its price.)</p>
+</div>
+</div>
+</section>
+</section>
+<section id="survive" class="level3 step">
+<h3 class="anchored" data-anchor-id="survive">2.2 Still the same price after three quarters?</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Basics: chances multiply
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Throw a coin twice. The chance of heads is <span class="math inline">\(\frac12\)</span> each time, and the second throw does not depend on the first. Of 100 people who try, about 50 get heads on the first throw. Of these 50, about half, 25, get heads again. So the chance of two heads is <span class="math inline">\(\frac12 \times \frac12 = \frac14\)</span>.</p>
+<p><strong>The rule:</strong> when draws do not depend on each other, the chance that <em>all</em> of them turn out a certain way is the <strong>product</strong> of the chances. Such draws are called <strong>independent</strong>.</p>
+</div>
+</div>
+<p>Ana prints a new menu today. To have the same price next quarter, she must draw a white marble once: chance <span class="math inline">\(\omega = 0.75\)</span>. To have it two quarters from now, she must draw white twice: <span class="math inline">\(0.75 \times 0.75\)</span>. And so on:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>quarters from now, <span class="math inline">\(i\)</span></th>
+<th>white marbles needed</th>
+<th>chance</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>none</td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>1</td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td>0.75</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>2</td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td>0.56</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>3</td>
+<td><span class="math inline">\(\omega^3\)</span></td>
+<td>0.42</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>4</td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td>0.32</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Last column: <span class="math inline">\(\omega = 0.75\)</span>. Rounded to two decimals.</span></p>
+<p>This gives a formula for any quarter. The chance that today’s price is still there in period <span class="math inline">\(t+i\)</span> is</p>
+<p><span id="eq-survive"><span class="math display">\[
+\omega^i
+\tag{1}\]</span></span></p>
+<p><strong>What the letters do.</strong> <span class="math inline">\(i\)</span> counts how many times the price must survive a draw. Each draw multiplies the chance by <span class="math inline">\(\omega\)</span>, a number below 1, so the chance shrinks each time, but it never reaches zero. In the first row nothing has to be survived, and any number to the power 0 is 1: today the new price is there for certain.</p>
+<p>You find this list on slide 9: “i=0, probability: 1; i=1, probability: <span class="math inline">\(\omega\)</span>; i=2, probability: <span class="math inline">\(\omega * \omega\)</span>” <span class="citation" data-cites="lagoa2024nk">(<a href="#ref-lagoa2024nk" role="doc-biblioref">Lagoa 2024</a>, slide 9)</span>. Walsh has it too <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;293)</span>. The <span class="math inline">\(\omega^i\)</span> will sit inside the firm’s profit in the next section of this topic, so make friends with it now.</p>
+<div class="numq" data-answer="0.216" data-tol="0.0015">
+<p>Suppose <span class="math inline">\(\omega = 0.6\)</span>. How likely is it that a price printed today is still in force <strong>three</strong> quarters from now?</p>
+<div class="explain">
+<p>Three draws must all come out white: <span class="math inline">\(0.6 \times 0.6 \times 0.6 =\)</span> <strong>0.216</strong>. About one chance in five.</p>
+</div>
+</div>
+</section>
+<section id="no-memory" class="level3 step">
+<h3 class="anchored" data-anchor-id="no-memory">The lottery has no memory</h3>
+<p>Back to Ana and Rui. How likely is each of them to keep the price for <strong>two more</strong> quarters?</p>
+<ul>
+<li>Ana’s price is new. She must draw white twice: <span class="math inline">\(0.75^2 = 0.56\)</span>.</li>
+<li>Rui’s price is two years old. He must draw white twice: <span class="math inline">\(0.75^2 = 0.56\)</span>.</li>
+</ul>
+<p>The past does not appear in the calculation. It was <em>very</em> unlikely that Rui would draw white eight times in a row (<span class="math inline">\(0.75^8 = 0.10\)</span>). But it has happened, and the bag is the same as before.</p>
+<p>So a price is never “old” in this model: a price that has lasted two years has the same future as one printed this morning. This makes the model simple. <strong>All firms that may change today are in the same position.</strong> Slide 5 lists it as the advantage: “firms are all equal” <span class="citation" data-cites="lagoa2024nk">(<a href="#ref-lagoa2024nk" role="doc-biblioref">Lagoa 2024</a>, slide 5)</span>. They look at the same future, so they all choose the same new price <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;292)</span>. We will call that price <span class="math inline">\(p^*_t\)</span>.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“I have waited longer than everybody else, so now it must be my turn.” That is true for <strong>Taylor’s</strong> rule, where firms take turns. In Calvo’s lottery nobody is ever due.</p>
+</div>
+</div>
+</section>
+<section id="average-life" class="level3 step">
+<h3 class="anchored" data-anchor-id="average-life">2.3 How long does a price live on average?</h3>
+<div class="mcq" data-answer="2" data-kind="Predict">
+<p>The chance to change is one in four each quarter. How many quarters does a price live <strong>on average</strong>, counting the quarter in which it is printed?</p>
+<ul>
+<li>3</li>
+<li>4</li>
+<li>8</li>
+</ul>
+<div class="explain">
+<p>One in four: on average it takes four. You may have guessed it. The reason is worth seeing, because the same sum comes back in the next section of this topic.</p>
+</div>
+</div>
+<p>Follow <strong>100 new menus</strong>, all printed in quarter 1, and count how many are still in use:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>quarter</th>
+<th>still in use</th>
+<th>total so far</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>100</td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>75</td>
+<td>175</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>56.25</td>
+<td>231.25</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>42.19</td>
+<td>273.44</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>31.64</td>
+<td>305.08</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>all</td>
+<td></td>
+<td><strong>400</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Each row: 0.75 times the row above. “Total so far” adds up the middle column. Its unit is menu-quarters: one menu in use for one quarter.</span></p>
+<p>If you add up the middle column for ever, you get 400 menu-quarters. They come from 100 menus. So one menu is used for <span class="math inline">\(400/100 = 4\)</span> quarters on average.</p>
+<p><strong>Why 400?</strong> The column is a geometric series, the endless sum of topic 1.5 (<a href="../../sergio/01-evidence/05-var.html#geometric">section 5.2</a>): <span class="math inline">\(1 + x + x^2 + \dots = \frac{1}{1-x}\)</span> for <span class="math inline">\(x\)</span> between <span class="math inline">\(-1\)</span> and 1 <span class="citation" data-cites="mankiw2013">(<a href="#ref-mankiw2013" role="doc-biblioref">Mankiw 2013</a>, ch.&nbsp;4, p.&nbsp;90, n.&nbsp;3)</span>. For one menu, with <span class="math inline">\(\omega\)</span> in the place of <span class="math inline">\(x\)</span>:</p>
+<p><span id="eq-life"><span class="math display">\[
+1 + \omega + \omega^2 + \dots = \frac{1}{1-\omega}
+\tag{2}\]</span></span></p>
+<p><strong>In words:</strong> the average life of a price is one over the chance to change it. Each term is the chance that the price is still in use in that quarter; adding up these chances counts the quarters it is used.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\omega\)</span></th>
+<th>chance to change</th>
+<th>average life</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>1</td>
+<td>1 quarter</td>
+</tr>
+<tr class="even">
+<td>0.5</td>
+<td>0.5</td>
+<td>2 quarters</td>
+</tr>
+<tr class="odd">
+<td><strong>0.75</strong></td>
+<td><strong>0.25</strong></td>
+<td><strong>4 quarters</strong></td>
+</tr>
+<tr class="even">
+<td>0.8</td>
+<td>0.2</td>
+<td>5 quarters</td>
+</tr>
+<tr class="odd">
+<td>0.9</td>
+<td>0.1</td>
+<td>10 quarters</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Average life <span class="math inline">\(= 1/(1-\omega)\)</span>, counting the quarter in which the price is set.</span></p>
+<p>Look at the last two rows. From 0.8 to 0.9 seems a small step, but the average life doubles. Near 1, small changes of <span class="math inline">\(\omega\)</span> matter a lot.</p>
+<div class="numq" data-answer="0.6" data-tol="0.004">
+<p>In a country a price lives <strong>2.5 quarters</strong> on average. How large is <span class="math inline">\(\omega\)</span>?</p>
+<div class="explain">
+<p><span class="math inline">\(1/(1-\omega) = 2.5\)</span>, so the chance to change is <span class="math inline">\(1-\omega = 1/2.5 = 0.4\)</span>, and <span class="math inline">\(\omega =\)</span> <strong>0.6</strong>.</p>
+</div>
+</div>
+</section>
+<section id="two-ways" class="level3 step">
+<h3 class="anchored" data-anchor-id="two-ways">The same average, two other ways</h3>
+<p>You may meet this result with other derivations. Both are short.</p>
+<p><strong>One line.</strong> Call the average life <span class="math inline">\(D\)</span>. A new price is used for one quarter in any case. Then, with chance <span class="math inline">\(\omega\)</span>, it is kept. And because the lottery has no memory, a price that is kept is <strong>as good as new</strong>: it has another <span class="math inline">\(D\)</span> quarters ahead of it on average. So</p>
+<p><span class="math display">\[
+\begin{aligned}
+D &amp;= 1 + \omega D\\
+D - \omega D &amp;= 1\\
+D &amp;= \frac{1}{1-\omega}
+\end{aligned}
+\]</span></p>
+<p>With <span class="math inline">\(\omega = 0.75\)</span>: <span class="math inline">\(4 = 1 + 0.75 \times 4 = 1 + 3\)</span> ✓.</p>
+<p><strong>Price by price.</strong> This is Walsh’s way <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;293, n.&nbsp;23)</span>. A price lives exactly 1 quarter if the first draw is green: chance <span class="math inline">\(1-\omega\)</span>. It lives exactly 2 quarters if the draws are white, green: chance <span class="math inline">\(\omega(1-\omega)\)</span>. Exactly 3: white, white, green, <span class="math inline">\(\omega^2(1-\omega)\)</span>. The average life is each length times its chance, added up (an expected value, topic 1.4):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>exact life <span class="math inline">\(n\)</span></th>
+<th>chance</th>
+<th></th>
+<th><span class="math inline">\(n \times\)</span> chance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(1-\omega\)</span></td>
+<td>0.25</td>
+<td>0.25</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(\omega(1-\omega)\)</span></td>
+<td>0.1875</td>
+<td>0.375</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(\omega^2(1-\omega)\)</span></td>
+<td>0.1406</td>
+<td>0.422</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><span class="math inline">\(\omega^3(1-\omega)\)</span></td>
+<td>0.1055</td>
+<td>0.422</td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="even">
+<td>all</td>
+<td></td>
+<td><strong>1</strong></td>
+<td><strong>4</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(\omega = 0.75\)</span>. The chances add up to 1, because every price ends some day.</span></p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;(1-\omega) + 2\omega(1-\omega)\\
+&amp;\quad + 3\omega^2(1-\omega) + \dots = \frac{1}{1-\omega}
+\end{aligned}
+\]</span></p>
+<p><strong>Why is it the same sum?</strong> Multiply out the brackets and look at what is left at each power of <span class="math inline">\(\omega\)</span>: <span class="math inline">\(\;1 - \omega + 2\omega - 2\omega^2 + 3\omega^2 - 3\omega^3 + \dots\)</span> At <span class="math inline">\(\omega\)</span> we have <span class="math inline">\(-1 + 2 = 1\)</span>, at <span class="math inline">\(\omega^2\)</span> we have <span class="math inline">\(-2 + 3 = 1\)</span>, and so on. Everything collapses to <span class="math inline">\(1 + \omega + \omega^2 + \dots\)</span>, which is <a href="#eq-life" class="quarto-xref">Equation&nbsp;2</a>.</p>
+<div class="numq" data-answer="0.128" data-tol="0.0015">
+<p><span class="math inline">\(\omega = 0.8\)</span>. How likely is it that a new price lives <strong>exactly three</strong> quarters?</p>
+<div class="explain">
+<p>White, white, green: <span class="math inline">\(0.8 \times 0.8 \times 0.2 =\)</span> <strong>0.128</strong>. If you got 0.512, you made it survive a third draw; if you got 0.64, you forgot that the last draw must be green.</p>
+</div>
+</div>
+</section>
+<section id="typical" class="level3 step">
+<h3 class="anchored" data-anchor-id="typical">2.4 The average is not the typical price</h3>
+<p>Four quarters on average. Does the typical price live four quarters? No:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\omega = 0.75\)</span>: after … quarters</th>
+<th>gone</th>
+<th>still in use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>25%</td>
+<td>75%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>44%</td>
+<td>56%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>58%</strong></td>
+<td>42%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>68%</td>
+<td>32%</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>90%</td>
+<td><strong>10%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Still in use: <span class="math inline">\(\omega^n\)</span>. Gone: <span class="math inline">\(1-\omega^n\)</span>.</span></p>
+<p>More than half of the prices are gone after three quarters. The average is higher because a few prices live very long: one in ten survives all of two years. Walsh speaks of “a tail of the distribution of prices that consists of prices that have remained fixed for many periods” <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;294)</span>.</p>
+<p><a href="#fig-life" class="quarto-xref">Figure&nbsp;1</a> shows it for every <span class="math inline">\(\omega\)</span>. Each bar is the share of new prices that live exactly that long.</p>
+<div class="widget">
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="259" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 258;"><span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {priceLife<span class="op">,</span> calvoTown} <span class="im">from</span> <span class="st">"../../js/helpers.js"</span></span>
+<span id="cb1-260"><a href="#cb1-260" aria-hidden="true" tabindex="-1"></a>viewof plW <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.9</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.75</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"ω: chance to keep the price"</span>})</span>
+<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a>plS <span class="op">=</span> <span class="fu">priceLife</span>(plW)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="265" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 264;"><span id="cb2-265"><a href="#cb2-265" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`A price lives **</span><span class="sc">${</span>plS<span class="op">.</span><span class="at">mean</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">** quarters on average. At least half of all new prices are gone after **</span><span class="sc">${</span>plS<span class="op">.</span><span class="at">half</span><span class="sc">}</span><span class="vs">** </span><span class="sc">${</span>plS<span class="op">.</span><span class="at">half</span> <span class="op">===</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"quarter"</span> <span class="op">:</span> <span class="st">"quarters"</span><span class="sc">}</span><span class="vs">. After two years, **</span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> plW <span class="op">**</span> <span class="dv">8</span>)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">%** are still in use.`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="272" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 271;"><span id="cb3-272"><a href="#cb3-272" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-273"><a href="#cb3-273" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">300</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">600</span><span class="op">,</span> width))<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">290</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--bs-body-color)"</span>}<span class="op">,</span></span>
+<span id="cb3-274"><a href="#cb3-274" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"life of a price, quarters →"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">21</span>]<span class="op">,</span> <span class="dt">ticks</span><span class="op">:</span> [<span class="dv">1</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">20</span>]<span class="op">,</span> <span class="dt">tickFormat</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="bu">String</span>(d)}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"↑ % of new prices"</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">100</span>]}<span class="op">,</span></span>
+<span id="cb3-275"><a href="#cb3-275" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb3-276"><a href="#cb3-276" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>([<span class="dv">0</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"currentColor"</span><span class="op">,</span> <span class="dt">strokeOpacity</span><span class="op">:</span> <span class="fl">0.5</span>})<span class="op">,</span></span>
+<span id="cb3-277"><a href="#cb3-277" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">rect</span>(plS<span class="op">.</span><span class="at">rows</span><span class="op">,</span> {<span class="dt">x1</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">n</span> <span class="op">-</span> <span class="fl">0.4</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">n</span> <span class="op">+</span> <span class="fl">0.4</span><span class="op">,</span> <span class="dt">y1</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> <span class="dt">y2</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="dv">100</span> <span class="op">*</span> d<span class="op">.</span><span class="at">ends</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#4c6ef5"</span>})<span class="op">,</span></span>
+<span id="cb3-278"><a href="#cb3-278" aria-hidden="true" tabindex="-1"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([plS<span class="op">.</span><span class="at">mean</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">3</span>})</span>
+<span id="cb3-279"><a href="#cb3-279" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-280"><a href="#cb3-280" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-life" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-life-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="ojs-cell-3" data-nodetype="expression">
+
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-life-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: How long does a new price live? Bars: the share of new prices that live exactly that many quarters. Orange line: the average life, 1/(1 − ω). Computed from the formula.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Whatever <span class="math inline">\(\omega\)</span> you choose, the first bar is the highest: the most common life is one quarter. Every next bar is <span class="math inline">\(\omega\)</span> times the one before. With a larger <span class="math inline">\(\omega\)</span> the bars become flatter, and the orange line moves to the right.</p>
+<div class="mcq" data-answer="1">
+<p>With Taylor’s rule and four groups, every price lives exactly four quarters. With Calvo and <span class="math inline">\(\omega = 0.75\)</span> the average is four too. What is different?</p>
+<ul>
+<li>With Calvo, some prices are replaced after one quarter and some last for years</li>
+<li>With Calvo, prices are replaced more often on average</li>
+<li>Nothing: the same average means the same prices</li>
+</ul>
+<div class="explain">
+<p>The average is the same, the spread is not. That long tail is why output stayed above normal for longer in <a href="../../sergio/02-new-keynesian/01-price-setters.html#calvo-tail">topic 2.1</a>.</p>
+</div>
+</div>
+</section>
+<section id="omega-data" class="level3 step">
+<h3 class="anchored" data-anchor-id="omega-data">2.5 How large is ω in real life?</h3>
+<p>Topic 2.1 quoted two studies of price tags in the United States <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;302)</span>: a middle duration of 4.3 months <span class="citation" data-cites="bils2004">(<a href="#ref-bils2004" role="doc-biblioref">Bils and Klenow 2004</a>)</span>, and about 10 months if temporary sales are left out <span class="citation" data-cites="nakamura2008">(<a href="#ref-nakamura2008" role="doc-biblioref">Nakamura and Steinsson 2008</a>)</span>. What do these numbers mean for <span class="math inline">\(\omega\)</span>?</p>
+<p>Take the 10 months, and read them as the average life of a price. Then use what you know, with a <strong>month</strong> as the period:</p>
+<ol type="1">
+<li>The chance to change is one over the average life: <span class="math inline">\(1/10 = 0.1\)</span> a month.</li>
+<li>So the chance to keep the price for one month is <span class="math inline">\(0.9\)</span>.</li>
+<li>A quarter has three months. The price must survive three draws: <span class="math inline">\(\omega = 0.9^3 = 0.73\)</span>.</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>average life</th>
+<th>keep it a month</th>
+<th><span class="math inline">\(\omega\)</span> (a quarter)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>with sales</td>
+<td>4.3 months</td>
+<td>0.767</td>
+<td>0.45</td>
+</tr>
+<tr class="even">
+<td>without sales</td>
+<td>10 months</td>
+<td>0.90</td>
+<td><strong>0.73</strong></td>
+</tr>
+<tr class="odd">
+<td>slide 37</td>
+<td>15 months</td>
+<td>0.93</td>
+<td>0.80</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Keep it a month: <span class="math inline">\(1 - 1/\text{life}\)</span>. <span class="math inline">\(\omega\)</span>: the same to the power 3. For slide 37 we start from <span class="math inline">\(\omega = 0.8\)</span>: <span class="math inline">\(1/0.2 = 5\)</span> quarters, or 15 months; and <span class="math inline">\(0.8^{1/3} = 0.93\)</span>.</span></p>
+<p>So our <span class="math inline">\(\omega = 0.75\)</span> is close to the data without sales. The slides use <span class="math inline">\(\omega = 0.8\)</span> for their numerical example <span class="citation" data-cites="lagoa2024nk">(<a href="#ref-lagoa2024nk" role="doc-biblioref">Lagoa 2024</a>, slide 37)</span>, which is a little stickier.</p>
+<p><strong>May we read a median as an average?</strong> The studies report a median, the value in the middle, and section 2.4 has just shown that half of the prices are gone well <em>before</em> the average life is over. But look at what the median is taken of. <span class="citation" data-cites="bils2004">Bils and Klenow (<a href="#ref-bils2004" role="doc-biblioref">2004</a>)</span> first work out how long a price lasts for <strong>each good</strong>, and then take the good in the middle <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;302, n.&nbsp;29)</span>. So 4.3 months is an average life after all: that of the middle good. We read the 10 months in the same way.</p>
+<p><span class="small">If 10 months were instead the time after which half of the prices are gone, the chance <span class="math inline">\(k\)</span> to keep a price for a month would follow from <span class="math inline">\(k^{10} = 0.5\)</span>. Then <span class="math inline">\(k = 0.933\)</span> and <span class="math inline">\(\omega = k^3 = 0.81\)</span>. So <span class="math inline">\(\omega\)</span> lies between about 0.7 and 0.8, whichever way you read the study.</span></p>
+<p><strong>What stays rough:</strong> goods differ. Petrol prices change within a month, a laundry’s prices last more than a year. The model gives one <span class="math inline">\(\omega\)</span> to all of them.</p>
+<div class="numq" data-answer="0.512" data-tol="0.0015">
+<p>In a study a price lives <strong>5 months</strong> on average. How large is <span class="math inline">\(\omega\)</span>, the chance to keep the price for a whole quarter?</p>
+<div class="explain">
+<p>Chance to change in a month: <span class="math inline">\(1/5 = 0.2\)</span>. Keep it for a month: 0.8. Keep it for three months: <span class="math inline">\(0.8^3 =\)</span> <strong>0.512</strong>.</p>
+</div>
+</div>
+</section>
+<section id="random-sample" class="level3 step">
+<h3 class="anchored" data-anchor-id="random-sample">2.6 From one café to the price level</h3>
+<p>Now the step from one firm to the whole economy. The price level is an average of all prices. After the draw there are two groups:</p>
+<ul>
+<li>the share <span class="math inline">\(1-\omega\)</span> that won. They all charge the <strong>same</strong> new price <span class="math inline">\(p^*_t\)</span>;</li>
+<li>the share <span class="math inline">\(\omega\)</span> that lost. They charge <strong>many different</strong> old prices, printed at different times.</li>
+</ul>
+<p>The second group looks like a problem. Must we remember when each café last changed its price? Here is the trick that made Calvo’s model famous. Look at a tiny town with four cafés, one winner per quarter, and prices €3, €4, €4 and €5. Their average is €4. Who wins is pure luck, so there are four possible draws:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>winner’s old price</th>
+<th>the other three</th>
+<th>their average</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3</td>
+<td>4, 4, 5</td>
+<td>4.33</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>3, 4, 5</td>
+<td>4.00</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>3, 4, 5</td>
+<td>4.00</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>3, 4, 4</td>
+<td>3.67</td>
+</tr>
+<tr class="odd">
+<td><strong>average of the four draws</strong></td>
+<td></td>
+<td><strong>4.00</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(13/3 = 4.33\)</span> and <span class="math inline">\(11/3 = 3.67\)</span>. Illustrative numbers.</span></p>
+<p>In a single draw the losers’ average can be a bit above or below 4. On average over the draws it <strong>is</strong> 4. With very many cafés the luck cancels out within each quarter: the losers are a random sample of all cafés, so their average price equals last quarter’s average of <strong>all</strong> prices, <span class="math inline">\(P_{t-1}\)</span> <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;292)</span>.</p>
+<p>That one number, <span class="math inline">\(P_{t-1}\)</span>, replaces the whole list of old prices.</p>
+<div class="mcq" data-answer="3">
+<p>Suppose instead that the café with the <strong>oldest</strong> price always wins, as when firms take turns. Prices have been rising for years. Is the losers’ average price still equal to last quarter’s price level?</p>
+<ul>
+<li>Yes: a quarter of all cafés wins in both cases</li>
+<li>No: the losers’ average is lower</li>
+<li>No: the losers’ average is higher</li>
+</ul>
+<div class="explain">
+<p>When prices rise, the oldest price is the lowest. Take the lowest one away, and the average of the rest goes up, like the first row of the table (4.33). To get it right you must know who changed when. With a lottery you need not.</p>
+</div>
+</div>
+</section>
+<section id="price-level" class="level3 step">
+<h3 class="anchored" data-anchor-id="price-level">2.7 The price level moves gradually</h3>
+<p>Put the two groups together. The new price level is a weighted average, with the shares as weights:</p>
+<p><span id="eq-calvo-level"><span class="math display">\[
+P_t = \omega\,P_{t-1} + (1-\omega)\,p^*_t
+\tag{3}\]</span></span></p>
+<p><strong>Term by term.</strong> <span class="math inline">\(\omega P_{t-1}\)</span>: the share of prices that stay, times their average, which is last quarter’s level. <span class="math inline">\((1-\omega)\,p^*_t\)</span>: the share of new prices, times the new price.</p>
+<p>In our town all prices are €4. Then beans become dearer for good, so that a cup costs 10% more to make. A café that may change wants €4.40: marginal cost up 10%, best price up 10% (<a href="../../sergio/02-new-keynesian/01-price-setters.html#what-moves">topic 2.1</a>). To see the lottery alone, suppose that this wish stays at 4.40 in all quarters. (Is it wise to print 4.40? That question comes in the next section of this topic.)</p>
+<p><span class="math display">\[
+\begin{aligned}
+P_1 &amp;= 0.75 \times 4 + 0.25 \times 4.40\\
+&amp;= 3 + 1.10 = 4.10
+\end{aligned}
+\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>quarter</th>
+<th><span class="math inline">\(0.75\,P_{t-1}\)</span></th>
+<th><span class="math inline">\(0.25\,p^*_t\)</span></th>
+<th><span class="math inline">\(P_t\)</span></th>
+<th>still to go</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td></td>
+<td></td>
+<td>4.00</td>
+<td>0.40</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>3.00</td>
+<td>1.10</td>
+<td><strong>4.10</strong></td>
+<td>0.30</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>3.075</td>
+<td>1.10</td>
+<td><strong>4.175</strong></td>
+<td>0.225</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>3.131</td>
+<td>1.10</td>
+<td><strong>4.231</strong></td>
+<td>0.169</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>3.173</td>
+<td>1.10</td>
+<td><strong>4.273</strong></td>
+<td>0.127</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Still to go: <span class="math inline">\(4.40 - P_t\)</span>. Each time it is 0.75 times the one before. Illustrative numbers.</span></p>
+<p>Every café that may change goes to 4.40 at once. Yet the price <strong>level</strong> creeps up, because each quarter only one café in four moves, and some winners had moved already. “Price level adjust gradually”, says slide 4 <span class="citation" data-cites="lagoa2024nk">(<a href="#ref-lagoa2024nk" role="doc-biblioref">Lagoa 2024</a>, slide 4)</span>. This is the reason.</p>
+<div class="numq" data-answer="10.6" data-tol="0.005">
+<p>All prices are 10, and <span class="math inline">\(\omega = 0.7\)</span>. The firms that may change choose <span class="math inline">\(p^* = 12\)</span>. What is the new price level?</p>
+<div class="explain">
+<p><span class="math inline">\(0.7 \times 10 + 0.3 \times 12 = 7 + 3.6 =\)</span> <strong>10.6</strong>. (Weights the wrong way round give 11.4.)</p>
+</div>
+</div>
+</section>
+<section id="town" class="level3 step">
+<h3 class="anchored" data-anchor-id="town">See the lottery at work</h3>
+<p><a href="#fig-town" class="quarto-xref">Figure&nbsp;2</a> is a town of 100 cafés. Each square is one café. In quarter 0 all have the old price of €4. From quarter 1 on, winners print €4.40. Move the quarter forward, and press the button for another run of luck.</p>
+<div class="widget">
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="422" data-source-offset="-0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 421;"><span id="cb4-422"><a href="#cb4-422" aria-hidden="true" tabindex="-1"></a>viewof twW <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="fl">0.95</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.75</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"ω: chance to keep the price"</span>})</span>
+<span id="cb4-423"><a href="#cb4-423" aria-hidden="true" tabindex="-1"></a>viewof twT <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">12</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Quarter"</span>})</span>
+<span id="cb4-424"><a href="#cb4-424" aria-hidden="true" tabindex="-1"></a>viewof twS <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">button</span>(<span class="st">"New luck"</span><span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">reduce</span><span class="op">:</span> v <span class="kw">=&gt;</span> v <span class="op">+</span> <span class="dv">1</span>})</span>
+<span id="cb4-425"><a href="#cb4-425" aria-hidden="true" tabindex="-1"></a>twR <span class="op">=</span> <span class="fu">calvoTown</span>(twW<span class="op">,</span> <span class="dv">100</span><span class="op">,</span> <span class="dv">12</span><span class="op">,</span> twS)</span>
+<span id="cb4-426"><a href="#cb4-426" aria-hidden="true" tabindex="-1"></a>twOld <span class="op">=</span> twR<span class="op">.</span><span class="at">old</span>[twT]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-4-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb5" data-startfrom="430" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 429;"><span id="cb5-430"><a href="#cb5-430" aria-hidden="true" tabindex="-1"></a><span class="fu">md</span><span class="vs">`Old prices left: **</span><span class="sc">${</span>twOld<span class="sc">}</span><span class="vs">** of 100. The formula says </span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> twW <span class="op">**</span> twT)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="vs">. Price level: 0.01 × (</span><span class="sc">${</span>twOld<span class="sc">}</span><span class="vs"> × 4 + </span><span class="sc">${</span><span class="dv">100</span> <span class="op">-</span> twOld<span class="sc">}</span><span class="vs"> × 4.40) = **€</span><span class="sc">${</span>((twOld <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> (<span class="dv">100</span> <span class="op">-</span> twOld) <span class="op">*</span> <span class="fl">4.4</span>) <span class="op">/</span> <span class="dv">100</span>)<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">**.`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-5" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold hidden">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb6" data-startfrom="437" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 436;"><span id="cb6-437"><a href="#cb6-437" aria-hidden="true" tabindex="-1"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb6-438"><a href="#cb6-438" aria-hidden="true" tabindex="-1"></a>  <span class="dt">width</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">280</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">380</span><span class="op">,</span> width))<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">300</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">background</span><span class="op">:</span> <span class="st">"transparent"</span><span class="op">,</span> <span class="dt">color</span><span class="op">:</span> <span class="st">"var(--bs-body-color)"</span>}<span class="op">,</span></span>
+<span id="cb6-439"><a href="#cb6-439" aria-hidden="true" tabindex="-1"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">axis</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">10</span>)}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">axis</span><span class="op">:</span> <span class="kw">null</span><span class="op">,</span> <span class="dt">domain</span><span class="op">:</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">10</span>)}<span class="op">,</span></span>
+<span id="cb6-440"><a href="#cb6-440" aria-hidden="true" tabindex="-1"></a>  <span class="dt">marks</span><span class="op">:</span> [Plot<span class="op">.</span><span class="fu">cell</span>(twR<span class="op">.</span><span class="at">first</span><span class="op">.</span><span class="fu">map</span>((f<span class="op">,</span> i) <span class="kw">=&gt;</span> ({<span class="dt">x</span><span class="op">:</span> i <span class="op">%</span> <span class="dv">10</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(i <span class="op">/</span> <span class="dv">10</span>)<span class="op">,</span> f}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"x"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"y"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">f</span> <span class="op">&gt;</span> twT <span class="op">?</span> <span class="st">"#4c6ef5"</span> <span class="op">:</span> <span class="st">"#e8590c"</span><span class="op">,</span> <span class="dt">inset</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">rx</span><span class="op">:</span> <span class="dv">4</span>})]</span>
+<span id="cb6-441"><a href="#cb6-441" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="fig-town" class="cell-output cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-town-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div id="ojs-cell-6" data-nodetype="expression">
+
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-town-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: One hundred cafés in the chosen quarter. Blue: still the old price of €4. Orange: has printed €4.40 at least once. Simulated draws.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Go to quarter 4. About a third of the squares are still blue (<span class="math inline">\(0.75^4 = 0.32\)</span>), although a price lives four quarters on average.</li>
+<li>Press the button a few times. With 100 cafés luck still plays a role. With many thousands you would not notice it.</li>
+<li>Set <span class="math inline">\(\omega = 0.95\)</span>. Even after three years more than half of the town has not moved (<span class="math inline">\(0.95^{12} = 0.54\)</span>).</li>
+</ul>
+</section>
+<section id="exact-level" class="level3 step">
+<h3 class="anchored" data-anchor-id="exact-level">The exact formula</h3>
+<p>One detail for the exam. In topic 2.1 the price level was not a plain average, but <span class="math inline">\(P = \left(\int_0^1 p_j^{1-\theta}dj\right)^{\frac{1}{1-\theta}}\)</span> (<a href="../../sergio/02-new-keynesian/01-price-setters.html#ces-proof">section 3</a>). <span class="math inline">\(\theta\)</span> says how easily customers replace one good by another. The lottery works in the same way, only inside the power. Raise both sides to the power <span class="math inline">\(1-\theta\)</span>:</p>
+<p><span class="math display">\[
+P_t^{1-\theta} = \int_0^1 p_{jt}^{1-\theta}\,dj
+\]</span></p>
+<p>The integral is an average over all firms. Split it into the two groups. The winners all have <span class="math inline">\((p^*_t)^{1-\theta}\)</span>. The losers are a random sample, so their average of <span class="math inline">\(p_j^{1-\theta}\)</span> is last quarter’s average of the same thing, which is <span class="math inline">\(P_{t-1}^{1-\theta}\)</span>. Hence <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;8, p.&nbsp;325, eq. 8.17)</span></p>
+<p><span id="eq-calvo-exact"><span class="math display">\[
+\begin{aligned}
+P_t^{1-\theta} =\ &amp; (1-\omega)(p^*_t)^{1-\theta}\\
+&amp; + \omega P_{t-1}^{1-\theta}
+\end{aligned}
+\tag{4}\]</span></span></p>
+<p>Does it matter? Try the café town with <span class="math inline">\(\theta = 2\)</span>, so <span class="math inline">\(1-\theta = -1\)</span>, and “to the power <span class="math inline">\(-1\)</span>” means “one over”:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{1}{P_1} &amp;= \frac{0.25}{4.40} + \frac{0.75}{4}\\[4pt]
+&amp;= 0.0568 + 0.1875 = 0.2443\\[4pt]
+P_1 &amp;= 4.093
+\end{aligned}
+\]</span></p>
+<p>The simple formula gave 4.10. The difference is less than one cent. (Customers move a little towards the cheaper cafés, so the cheap prices count for a bit more.) When price changes are small, the two formulas agree almost perfectly, and we use the simple one, <a href="#eq-calvo-level" class="quarto-xref">Equation&nbsp;3</a>.</p>
+<div class="numq" data-answer="10.91" data-tol="0.015">
+<p>All prices are 10, <span class="math inline">\(\omega = 0.5\)</span>, <span class="math inline">\(\theta = 2\)</span>. The winners choose 12. What is the <strong>exact</strong> new price level? (Two decimals.)</p>
+<div class="explain">
+<p><span class="math inline">\(\frac{1}{P} = \frac{0.5}{12} + \frac{0.5}{10} = 0.04167 + 0.05 = 0.09167\)</span>, so <span class="math inline">\(P = 1/0.09167 =\)</span> <strong>10.91</strong>. The simple formula gives 11. The gap is larger here because 20% is a large price change.</p>
+</div>
+</div>
+</section>
+<section id="inflation-reset" class="level3 step">
+<h3 class="anchored" data-anchor-id="inflation-reset">2.8 Inflation: how many times how much</h3>
+<p>Inflation is the percentage change of the price level. Take <a href="#eq-calvo-level" class="quarto-xref">Equation&nbsp;3</a> and subtract <span class="math inline">\(P_{t-1}\)</span> on both sides. On the right, <span class="math inline">\(\omega P_{t-1} - P_{t-1} = -(1-\omega)P_{t-1}\)</span>, so</p>
+<p><span class="math display">\[
+P_t - P_{t-1} = (1-\omega)\left(p^*_t - P_{t-1}\right)
+\]</span></p>
+<p>Divide by <span class="math inline">\(P_{t-1}\)</span>, and the left side is inflation, <span class="math inline">\(\pi_t\)</span>:</p>
+<p><span id="eq-calvo-inflation"><span class="math display">\[
+\pi_t = (1-\omega)\,\frac{p^*_t - P_{t-1}}{P_{t-1}}
+\tag{5}\]</span></span></p>
+<p><strong>In words:</strong> inflation = the share of firms that change their price × how much they change it, on average, in percent. In the café town: <span class="math inline">\(0.25 \times 10\% = 2.5\%\)</span>, and indeed <span class="math inline">\(4.10/4 = 1.025\)</span> ✓.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\omega\)</span></th>
+<th>share that changes</th>
+<th>their change</th>
+<th>inflation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>1</td>
+<td>10%</td>
+<td>10%</td>
+</tr>
+<tr class="even">
+<td>0.5</td>
+<td>0.5</td>
+<td>10%</td>
+<td>5%</td>
+</tr>
+<tr class="odd">
+<td><strong>0.75</strong></td>
+<td><strong>0.25</strong></td>
+<td><strong>10%</strong></td>
+<td><strong>2.5%</strong></td>
+</tr>
+<tr class="even">
+<td>0.9</td>
+<td>0.1</td>
+<td>10%</td>
+<td>1%</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">Inflation in the first quarter after the beans become dearer.</span></p>
+<p>The same rise in costs gives less inflation at once when prices are stickier. But the rest is not saved, only delayed. In every row, all prices are 10% higher in the end. With <span class="math inline">\(\omega = 0\)</span> that happens at once; with a larger <span class="math inline">\(\omega\)</span> it takes longer.</p>
+<div class="numq" data-answer="1.5" data-tol="0.01">
+<p><span class="math inline">\(\omega = 0.8\)</span>. The firms that may change raise their price by 7.5% above last quarter’s price level. How high is inflation, in percent?</p>
+<div class="explain">
+<p><span class="math inline">\(0.2 \times 7.5 =\)</span> <strong>1.5</strong> percent.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Common mistake
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“With sticky prices, inflation is low.” Sticky prices make inflation <strong>slow to react</strong>, not low. If every winner raises the price by 40%, one winner in four is enough for 10% inflation.</p>
+</div>
+</div>
+</section>
+<section id="gap-today" class="level3 step">
+<h3 class="anchored" data-anchor-id="gap-today">The gap that drives inflation</h3>
+<p>In <a href="#eq-calvo-inflation" class="quarto-xref">Equation&nbsp;5</a> the new price is compared with <strong>last</strong> quarter’s level. Theory likes to compare it with <strong>today’s</strong>: how far are the winners above the average price now? This form is needed later in the topic, so let us get it here.</p>
+<p>Use log points, so that differences are percentages (topic 1.1). <strong>In this step only</strong>, <span class="math inline">\(p_t\)</span> and <span class="math inline">\(p^*_t\)</span> are logs times 100: <span class="math inline">\(p_t\)</span> of the price level, <span class="math inline">\(p^*_t\)</span> of the new price. (Everywhere else on this page they are prices in euros.) <a href="#eq-calvo-level" class="quarto-xref">Equation&nbsp;3</a> becomes</p>
+<p><span class="math display">\[
+p_t = \omega\,p_{t-1} + (1-\omega)\,p^*_t
+\]</span></p>
+<p>Now write <span class="math inline">\(p_t\)</span> on the left as <span class="math inline">\(\omega p_t + (1-\omega)p_t\)</span>. That is allowed, because <span class="math inline">\(\omega + (1-\omega) = 1\)</span>. Then collect the <span class="math inline">\(\omega\)</span> terms on the left:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\omega p_t + (1-\omega) p_t &amp;= \omega p_{t-1} + (1-\omega) p^*_t\\
+\omega\,(p_t - p_{t-1}) &amp;= (1-\omega)(p^*_t - p_t)
+\end{aligned}
+\]</span></p>
+<p>The first bracket is inflation, <span class="math inline">\(\pi_t\)</span>. Divide by <span class="math inline">\(\omega\)</span>:</p>
+<p><span id="eq-reset-gap"><span class="math display">\[
+\pi_t = \frac{1-\omega}{\omega}\,(p^*_t - p_t)
+\tag{6}\]</span></span></p>
+<p>Check it with numbers. Start at <span class="math inline">\(p_0 = 0\)</span>, and let the winners go to <span class="math inline">\(p^* = 10\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p_0\)</span></th>
+<th><span class="math inline">\(p^*_1\)</span></th>
+<th><span class="math inline">\(p_1\)</span></th>
+<th>gap <span class="math inline">\(p^*_1 - p_1\)</span></th>
+<th><span class="math inline">\(\frac{1-\omega}{\omega}\)</span></th>
+<th><span class="math inline">\(\pi_1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>10</td>
+<td>2.5</td>
+<td>7.5</td>
+<td><span class="math inline">\(\frac13\)</span></td>
+<td><strong>2.5</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="small"><span class="math inline">\(\omega = 0.75\)</span>: <span class="math inline">\(p_1 = 0.25 \times 10\)</span>; <span class="math inline">\(\frac{0.25}{0.75} = \frac13\)</span>; <span class="math inline">\(\pi_1 = p_1 - p_0\)</span>. In log points, roughly %.</span></p>
+<p><strong>In words:</strong> there is inflation when the firms that may change want to be dearer than the average. If they choose just the average price, the gap is zero and inflation is zero, however many of them change. And the stickier the prices, the smaller the factor <span class="math inline">\(\frac{1-\omega}{\omega}\)</span>: 1 for <span class="math inline">\(\omega = 0.5\)</span>, only <span class="math inline">\(\frac19\)</span> for <span class="math inline">\(\omega = 0.9\)</span>.</p>
+<div class="numq" data-answer="2" data-tol="0.01">
+<p><span class="math inline">\(\omega = 0.8\)</span>, and the winners’ new price is 8% above today’s price level. How high is inflation, in percent?</p>
+<div class="explain">
+<p><span class="math inline">\(\frac{0.2}{0.8} \times 8 = \frac14 \times 8 =\)</span> <strong>2</strong> percent.</p>
+</div>
+</div>
+</section>
+<section id="ages" class="level3 step">
+<h3 class="anchored" data-anchor-id="ages">2.9 The price level remembers</h3>
+<p>One café has no memory. The price <strong>level</strong> does: it still contains prices printed long ago. We are back to prices in euros. Replace <span class="math inline">\(P_{t-1}\)</span> in <a href="#eq-calvo-level" class="quarto-xref">Equation&nbsp;3</a> by the same formula one quarter earlier, as we did with output in topic 1.5:</p>
+<p><span class="math display">\[
+\begin{aligned}
+P_t &amp;= (1-\omega)p^*_t + \omega P_{t-1}\\
+&amp;= (1-\omega)p^*_t + \omega(1-\omega)p^*_{t-1}\\
+&amp;\quad + \omega^2 P_{t-2}
+\end{aligned}
+\]</span></p>
+<p>Go on like this, and only new prices of the past are left:</p>
+<p><span id="eq-level-history"><span class="math display">\[
+\begin{aligned}
+P_t =\ &amp; (1-\omega)\big(p^*_t + \omega p^*_{t-1}\\
+&amp;\ + \omega^2 p^*_{t-2} + \dots\big)
+\end{aligned}
+\tag{7}\]</span></span></p>
+<p><strong>Read the weights.</strong> They say how old the prices on the street are today:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>printed</th>
+<th>share of all prices</th>
+<th><span class="math inline">\(\omega = 0.75\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>this quarter</td>
+<td><span class="math inline">\(1-\omega\)</span></td>
+<td>25%</td>
+</tr>
+<tr class="even">
+<td>1 quarter ago</td>
+<td><span class="math inline">\((1-\omega)\omega\)</span></td>
+<td>18.8%</td>
+</tr>
+<tr class="odd">
+<td>2 quarters ago</td>
+<td><span class="math inline">\((1-\omega)\omega^2\)</span></td>
+<td>14.1%</td>
+</tr>
+<tr class="even">
+<td>3 quarters ago</td>
+<td><span class="math inline">\((1-\omega)\omega^3\)</span></td>
+<td>10.5%</td>
+</tr>
+<tr class="odd">
+<td>4 or more</td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td>31.6%</td>
+</tr>
+</tbody>
+</table>
+<p><span class="small">The shares add up to 100%.</span></p>
+<p>Almost a third of today’s prices were decided a year ago or earlier, by firms that knew nothing of what has happened since. This is why news works its way into the price level so slowly.</p>
+<div class="mcq" data-answer="2">
+<p>A price printed this quarter will probably stay for some time. Compare two economies: <span class="math inline">\(\omega = 0.5\)</span> and <span class="math inline">\(\omega = 0.9\)</span>. In which one should a winner think harder about the <strong>future</strong> before printing?</p>
+<ul>
+<li><span class="math inline">\(\omega = 0.5\)</span>, because the price level moves faster there</li>
+<li><span class="math inline">\(\omega = 0.9\)</span>, because the new price will stay ten quarters on average</li>
+<li>It does not matter: the best price for today is always the right one</li>
+</ul>
+<div class="explain">
+<p>With <span class="math inline">\(\omega = 0.9\)</span> the price has to fit costs far in the future, on average for ten quarters. Slide 9 says it: firms take “into account the probability <span class="math inline">\(\omega\)</span> of not changing prices”. Which price that is, is the subject of the next section of this topic.</p>
+</div>
+</div>
+</section>
+<section id="good-story" class="level3 step">
+<h3 class="anchored" data-anchor-id="good-story">2.10 How good is the lottery as a story?</h3>
+<p>No firm draws marbles. The lottery is a shortcut, and you should know what it buys and what it costs.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>what it buys</th>
+<th>what it costs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>all winners choose the same price, so there is one <span class="math inline">\(p^*_t\)</span></td>
+<td>real firms differ</td>
+</tr>
+<tr class="even">
+<td>the old prices are summed up in <span class="math inline">\(P_{t-1}\)</span></td>
+<td>nobody is ever “due”</td>
+</tr>
+<tr class="odd">
+<td>one number, <span class="math inline">\(\omega\)</span>, measures rigidity</td>
+<td><span class="math inline">\(\omega\)</span> never reacts, whatever happens</td>
+</tr>
+</tbody>
+</table>
+<p>What do the data say about the right-hand column?</p>
+<ul>
+<li><strong>The chance is not the same at every age.</strong> In US data the chance that a price changes <em>falls</em> during the first months after a change. Walsh notes that this “is inconsistent with the Calvo model”, where it is constant <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;302)</span>.</li>
+<li><strong>The chance is not the same at every inflation rate.</strong> In several countries prices were changed more often when inflation was higher. Walsh calls the fixed frequency “an undesirable aspect” of the model <span class="citation" data-cites="walsh2017">(<a href="#ref-walsh2017" role="doc-biblioref">Walsh 2017</a>, ch.&nbsp;7, p.&nbsp;300)</span>. In a country with 50% inflation, nobody would wait for a green marble. This is the Lucas critique (topic 1.4) again: if policy changes enough, <span class="math inline">\(\omega\)</span> would change too.</li>
+</ul>
+<p>So trust the model for small shocks and moderate inflation. There, it stands in for the many different reasons why firms do not all change their prices at the same time.</p>
+<p><strong>Back to the opening questions.</strong> Who changes first, Ana or Rui? Nobody knows; the chance is one in four for both. How old are the prices in town? A price lives four quarters on average, a quarter of all prices are brand new, and almost a third are a year old or more.</p>
+</section>
+<section id="clip-lottery" class="level3 step">
+<h3 class="anchored" data-anchor-id="clip-lottery">The clip for this section</h3>
+<p><a href="#fig-t22-lottery" class="quarto-xref">Figure&nbsp;3</a> shows the lottery with marbles, menus and a whole town.</p>
+<div id="fig-t22-lottery" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-t22-lottery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<video controls="" playsinline="" preload="metadata" poster="../../media/t22-lottery-poster.jpg" src="../../media/t22-lottery.mp4">
+Your browser cannot play this video. Narrated clip (4:34), illustrative numbers. Transcript, step by step: (1) Puzzle: every quarter each café draws a marble from a bag. Green: a new menu. White: the old menu stays. Ana drew green last quarter, Rui has drawn white for two years. Who will change first? And how long does a price live in this town? (2) Four marbles, three of them white. Chance to keep the price: ω (omega) = 3/4 = 0.75. Chance to change it: 1 − ω = 1/4 = 0.25. With very many cafés this is also a share: 10 of 40 change each quarter. This is Calvo pricing. (3) Is Ana’s new price still there next quarter? One white marble: 0.75. Two quarters from now: 0.75 × 0.75 ≈ 0.56. Three: 0.42. After i quarters: ω to the power i. (4) Rui keeps his price for two more quarters with chance 0.75 × 0.75 ≈ 0.56, the same as Ana. The bag does not know the past: nobody is ever due. All cafés that win today see the same future, so they print the same new price. (5) Pause: the chance to change is one in four. How long does a new menu live on average, counting the first quarter? (6) Of 100 menus, 100 are in use in quarter 1, then 75, 56, 42, 32 and so on. The sum is 400: 400/100 = 4 quarters each. (7) D = average life. One quarter for sure, then with chance ω it goes on, as good as new: D = 1 + ωD. So D − ωD = 1 and D = 1/(1 − ω) = 1/(1/4) = 4. (8) The typical menu does not live four quarters. After 2 quarters 44% are gone, after 3 quarters 58%. After 8 quarters 10% are still in use. A few very long lives pull the average up. (9) The winners print one new price, the losers have many old ones. Four cafés: 3, 4, 4, 5 euros, average 4. If the café with 3 wins, the others average 13/3 = 4.33; with 4: 12/3 = 4; with 5: 11/3 = 3.67. The average of the four draws is 4. So the losers’ average is last quarter’s price level. (10) New price level = ω × old level + (1 − ω) × new price. Old menus €4. A cup now costs 10% more to make, so new menus are 10% dearer, €4.40: 0.75 × 4 + 0.25 × 4.40 = 3 + 1.10 = 4.10. (11) Then 4.175, 4.23, 4.27. Each quarter three quarters of the distance to 4.40 is left: 0.30, 0.225, 0.17, 0.13. The winners jump, the price level creeps up. Inflation in quarter 1: one café in four raised its price by 10% (€4 → €4.40), so 1/4 × 10% = 2.5%. (12) Who changes first? The chance is the same for both. A price lives 1/(1 − ω) = 4 quarters on average. Next: which price do you print, if it must last for an unknown time?
+</video>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-t22-lottery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: The Calvo lottery: how long a price lives, and how the price level creeps up (narrated, 4:34).
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="practice-lottery" class="level3 step">
+<h3 class="anchored" data-anchor-id="practice-lottery">Exam link and practice</h3>
+<div class="examlink">
+<p>Two questions of the course meet here. Slide 41: “Indicate a measure of price rigidity in a Calvo price setting.” Answer: <span class="math inline">\(\omega\)</span>, the fraction of firms that cannot change their price in a period; or the average life of a price, <span class="math inline">\(1/(1-\omega)\)</span>. Exercises 2018: “Explain the Calvo setting of price adjustments and the curve for price adjustment that it originates.” You can now write the first half. The curve follows later in this topic.</p>
+</div>
+<p><strong>Practice.</strong> In an economy <span class="math inline">\(\omega = 0.6\)</span>. All prices are 10. Then costs rise, and every firm that may change its price chooses <span class="math inline">\(p^* = 12\)</span>, now and in the following quarters.</p>
+<ol type="a">
+<li>Which share of firms changes its price each quarter, and how long does a price live on average?</li>
+<li>How likely is a price printed today to be still in force three quarters from now?</li>
+<li>Find the price level in quarters 1 and 2, and inflation in quarter 1.</li>
+<li>Which part of the prices is still 10 after quarter 2? Check (c) with it.</li>
+<li>What would the answers to (a) and (c) for quarter 1 be with <span class="math inline">\(\omega = 0.8\)</span>? Interpret.</li>
+</ol>
+<div class="numq" data-answer="11.28" data-tol="0.005">
+<p>Part (c): what is the price level in <strong>quarter 2</strong>?</p>
+<div class="explain">
+<p>Quarter 1: <span class="math inline">\(0.6 \times 10 + 0.4 \times 12 = 10.8\)</span>. Quarter 2: <span class="math inline">\(0.6 \times 10.8 + 0.4 \times 12 = 6.48 + 4.8 =\)</span> <strong>11.28</strong>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution (open after answering)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>(a)</strong> The share that changes is <span class="math inline">\(1-\omega = 0.4\)</span>. The average life is <span class="math inline">\(\frac{1}{1-\omega} = \frac{1}{0.4} = 2.5\)</span> quarters.</p>
+<p><strong>(b)</strong> It must survive three draws: <span class="math inline">\(\omega^3 = 0.6^3 = 0.216\)</span>.</p>
+<p><strong>(c)</strong> With <a href="#eq-calvo-level" class="quarto-xref">Equation&nbsp;3</a>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+P_1 &amp;= 0.6 \times 10 + 0.4 \times 12 = 10.8\\
+P_2 &amp;= 0.6 \times 10.8 + 0.4 \times 12 = 11.28
+\end{aligned}
+\]</span></p>
+<p>Inflation in quarter 1: <span class="math inline">\(10.8/10 - 1 = 8\%\)</span>. Or with <a href="#eq-calvo-inflation" class="quarto-xref">Equation&nbsp;5</a>: <span class="math inline">\(0.4 \times 20\% = 8\%\)</span>.</p>
+<p><strong>(d)</strong> A price is still 10 if its owner has lost twice: <span class="math inline">\(0.6^2 = 0.36\)</span>. The other 64% are 12. Average: <span class="math inline">\(0.36 \times 10 + 0.64 \times 12 = 3.6 + 7.68 = 11.28\)</span> ✓.</p>
+<p><strong>(e)</strong> The share that changes is 0.2, and a price lives 5 quarters on average. <span class="math inline">\(P_1 = 0.8 \times 10 + 0.2 \times 12 = 10.4\)</span>, so inflation is 4% instead of 8%. <strong>Interpretation:</strong> prices are stickier, fewer firms react in the first quarter, and the price level moves only half as much. The rest of the adjustment comes later.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="brief-lottery" class="level2 step">
+<h2 class="anchored" data-anchor-id="brief-lottery">Section 2 in brief</h2>
+<div class="takeaways">
+<ul>
+<li><strong>The rule:</strong> each period a firm keeps its price with chance <span class="math inline">\(\omega\)</span> and may change it with chance <span class="math inline">\(1-\omega\)</span>, whatever happened before. With many firms these are also the <strong>shares</strong> of firms.</li>
+<li>A price set today is still in force <span class="math inline">\(i\)</span> periods later with chance <span class="math inline">\(\omega^i\)</span>.</li>
+<li><strong>Average life of a price:</strong> <span class="math inline">\(1 + \omega + \omega^2 + \dots = \dfrac{1}{1-\omega}\)</span>. With <span class="math inline">\(\omega = 0.75\)</span>: four quarters. Many prices live shorter, a few much longer.</li>
+<li>All winners choose the same price <span class="math inline">\(p^*_t\)</span>. The losers are a random sample, so their average is <span class="math inline">\(P_{t-1}\)</span>.</li>
+<li><strong>Price level:</strong> <span class="math inline">\(P_t = \omega P_{t-1} + (1-\omega)p^*_t\)</span> (exactly: the same with every price to the power <span class="math inline">\(1-\theta\)</span>). It moves gradually.</li>
+<li><strong>Inflation:</strong> the share of firms that change × how much they change. Compared with today’s level, in logs: <span class="math inline">\(\pi_t = \frac{1-\omega}{\omega}(p^*_t - p_t)\)</span>.</li>
+<li><span class="math inline">\(\omega\)</span> is a fixed number. That is fine for small shocks and moderate inflation, not for large changes of policy.</li>
+</ul>
+</div>
+<p><em>Next in this topic: which price should a winner print, when it does not know how long it must last? This section is not on the site yet.</em></p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bils2004" class="csl-entry" role="listitem">
+Bils, Mark, and Peter J. Klenow. 2004. <span>“Some Evidence on the Importance of Sticky Prices.”</span> <em>Journal of Political Economy</em> 112 (5): 947–85.
+</div>
+<div id="ref-calvo1983" class="csl-entry" role="listitem">
+Calvo, Guillermo A. 1983. <span>“Staggered Prices in a Utility-Maximizing Framework.”</span> <em>Journal of Monetary Economics</em> 12 (3): 383–98.
+</div>
+<div id="ref-lagoa2024nk" class="csl-entry" role="listitem">
+Lagoa, Sérgio. 2024. <em>Topics in Advanced Macroeconomics: Lecture 3, the New Keynesian Model</em>.
+</div>
+<div id="ref-mankiw2013" class="csl-entry" role="listitem">
+Mankiw, N. Gregory. 2013. <em>Macroeconomics</em>. 8th ed. Worth Publishers.
+</div>
+<div id="ref-nakamura2008" class="csl-entry" role="listitem">
+Nakamura, Emi, and Jón Steinsson. 2008. <span>“Five Facts about Prices: A Reevaluation of Menu Cost Models.”</span> <em>Quarterly Journal of Economics</em> 123 (4): 1415–64.
+</div>
+<div id="ref-walsh2017" class="csl-entry" role="listitem">
+Walsh, Carl E. 2017. <em>Monetary Theory and Policy</em>. 4th ed. MIT Press.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Same parser as answer-box.js: accepts 0,5 and 0.5, Unicode minus, thousands separators.
+function parseAnswer(v) {
+  let s = String(v).trim().replace(/[−‒–—]/g, "-").replace(/[\s ']/g, "");
+  const commas = (s.match(/,/g) || []).length, dots = (s.match(/\./g) || []).length;
+  if (commas >= 2 && dots <= 1) s = s.replace(/,/g, "");
+  else if (dots >= 2 && commas <= 1) s = s.replace(/\./g, "").replace(",", ".");
+  else if (commas === 1 && dots === 1) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(".", "").replace(",", ".") : s.replace(",", "");
+  else if (commas === 1) s = s.replace(",", ".");
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+// Small interaction layer: multiple-choice (.mcq), numeric answers (.numq), and step-by-step reveal (.step).
+document.addEventListener("DOMContentLoaded", () => {
+  // ---------- Multiple choice ----------
+  document.querySelectorAll(".mcq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Quick check";
+    const ans = parseInt(q.dataset.answer, 10); // 1-based
+    const list = q.querySelector(":scope > ul, :scope > ol");
+    if (!list) return;
+    const ul = document.createElement("ul");
+    ul.className = "mcq-options";
+    [...list.children].forEach(li => ul.appendChild(li));
+    list.replaceWith(ul);
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    if (explain) q.insertBefore(verdict, explain); else q.appendChild(verdict);
+    [...ul.children].forEach((li, i) => {
+      li.addEventListener("click", () => {
+        if (q.classList.contains("answered")) return;
+        q.classList.add("answered");
+        const right = i + 1 === ans;
+        li.classList.add(right ? "correct" : "wrong");
+        ul.children[ans - 1].classList.add("correct");
+        verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. The right answer is highlighted in green.";
+        verdict.classList.add(right ? "ok" : "no");
+      });
+    });
+  });
+
+  // ---------- Numeric answer ----------
+  document.querySelectorAll(".numq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Your turn";
+    const ans = parseFloat(q.dataset.answer);
+    const tol = parseFloat(q.dataset.tol || "0.01");
+    const row = document.createElement("div");
+    row.className = "num-row";
+    row.innerHTML = '<input type="text" placeholder="your answer"><button class="num-btn" style="margin:0">Check</button>';
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    q.insertBefore(row, explain || null);
+    q.insertBefore(verdict, explain || null);
+    const input = row.querySelector("input");
+    const check = () => {
+      const v = parseAnswer(input.value);
+      if (isNaN(v)) { verdict.textContent = "Type a number, e.g. 0.5 or 0,5."; verdict.className = "verdict no"; return; }
+      const right = Math.abs(v - ans) <= tol;
+      verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. Try again, or read the explanation below.";
+      verdict.className = "verdict " + (right ? "ok" : "no");
+      q.classList.add("answered");
+    };
+    row.querySelector("button").addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  });
+
+  // ---------- Step-by-step reveal ----------
+  const steps = [...document.querySelectorAll("main .step")];
+  if (steps.length > 1) {
+    const KEY = "steps:" + location.pathname;
+    let shown = Math.max(1, parseInt(localStorage.getItem(KEY) || "1", 10));
+    if (new URLSearchParams(location.search).has("all")) shown = steps.length;
+    const render = () => {
+      steps.forEach((s, i) => {
+        s.classList.toggle("hidden-step", i >= shown);
+        const b = s.querySelector(":scope > .step-btn");
+        if (b) b.style.display = i === shown - 1 && i < steps.length - 1 ? "" : "none";
+      });
+      localStorage.setItem(KEY, shown);
+      window.dispatchEvent(new Event("resize")); // let OJS plots re-measure
+    };
+    steps.forEach((s, i) => {
+      if (i === steps.length - 1) return;
+      const b = document.createElement("button");
+      b.className = "step-btn";
+      b.textContent = "Continue →";
+      b.addEventListener("click", () => {
+        shown = i + 2; render();
+        steps[i + 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      s.appendChild(b);
+    });
+    const all = document.createElement("span");
+    all.className = "show-all";
+    all.textContent = "show whole page";
+    all.addEventListener("click", () => { shown = steps.length; render(); });
+    const title = document.querySelector("main header, #title-block-header");
+    (title || steps[0]).appendChild(all);
+    // Jumping to a heading (TOC link) reveals everything up to it
+    const reveal = () => {
+      if (!location.hash) return;
+      const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!t) return;
+      const idx = steps.findIndex(s => s.contains(t));
+      if (idx >= shown) { shown = idx + 1; render(); t.scrollIntoView(); }
+    };
+    window.addEventListener("hashchange", reveal);
+    render(); reveal();
+  }
+});
+</script>
+<!-- Show slider values with a dot decimal, whatever the browser's region.
+     Observable's Inputs.range pairs each slider with an <input type=number>,
+     which Chrome displays in the OS region format (e.g. 0,01 in Portugal).
+     We hide that box and show its value (always dot-formatted) as text. -->
+<style>
+  form input[type=number][name=number].sv-hidden { display: none !important; }
+  .sv-value { display: inline-block; min-width: 3.5em; margin-left: .6em;
+              font-variant-numeric: tabular-nums; font-weight: 600; }
+</style>
+<script>
+(() => {
+  const SEL = "input[type=number][name=number]";
+  const fix = (num) => {
+    if (num.dataset.svFixed) return;
+    num.dataset.svFixed = "1";
+    const out = document.createElement("output");
+    out.className = "sv-value";
+    num.classList.add("sv-hidden");
+    num.after(out);
+    const sync = () => { out.textContent = num.value; };
+    sync();
+    (num.form || num.parentElement).addEventListener("input", () => requestAnimationFrame(sync));
+  };
+  const scan = (root) => root.querySelectorAll(SEL).forEach(fix);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches(SEL)) fix(n);
+    scan(n);
+  }))).observe(document.body, {childList: true, subtree: true});
+  scan(document);
+})();
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImltcG9ydCB7cHJpY2VMaWZlLCBjYWx2b1Rvd259IGZyb20gXCIuLi8uLi9qcy9oZWxwZXJzLmpzXCJcbnZpZXdvZiBwbFcgPSBJbnB1dHMucmFuZ2UoWzAsIDAuOV0sIHt2YWx1ZTogMC43NSwgc3RlcDogMC4wNSwgbGFiZWw6IFwiz4k6IGNoYW5jZSB0byBrZWVwIHRoZSBwcmljZVwifSlcbnBsUyA9IHByaWNlTGlmZShwbFcpXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTIiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJtZGBBIHByaWNlIGxpdmVzICoqJHtwbFMubWVhbi50b0ZpeGVkKDIpfSoqIHF1YXJ0ZXJzIG9uIGF2ZXJhZ2UuIEF0IGxlYXN0IGhhbGYgb2YgYWxsIG5ldyBwcmljZXMgYXJlIGdvbmUgYWZ0ZXIgKioke3BsUy5oYWxmfSoqICR7cGxTLmhhbGYgPT09IDEgPyBcInF1YXJ0ZXJcIiA6IFwicXVhcnRlcnNcIn0uIEFmdGVyIHR3byB5ZWFycywgKiokeygxMDAgKiBwbFcgKiogOCkudG9GaXhlZCgxKX0lKiogYXJlIHN0aWxsIGluIHVzZS5gXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICB3aWR0aDogTWF0aC5tYXgoMzAwLCBNYXRoLm1pbig2MDAsIHdpZHRoKSksIGhlaWdodDogMjkwLCBncmlkOiB0cnVlLCBzdHlsZToge2JhY2tncm91bmQ6IFwidHJhbnNwYXJlbnRcIiwgY29sb3I6IFwidmFyKC0tYnMtYm9keS1jb2xvcilcIn0sXG4gIHg6IHtsYWJlbDogXCJsaWZlIG9mIGEgcHJpY2UsIHF1YXJ0ZXJzIOKGklwiLCBkb21haW46IFswLCAyMV0sIHRpY2tzOiBbMSwgNSwgMTAsIDE1LCAyMF0sIHRpY2tGb3JtYXQ6IGQgPT4gU3RyaW5nKGQpfSwgeToge2xhYmVsOiBcIuKGkSAlIG9mIG5ldyBwcmljZXNcIiwgZG9tYWluOiBbMCwgMTAwXX0sXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5ydWxlWShbMF0sIHtzdHJva2U6IFwiY3VycmVudENvbG9yXCIsIHN0cm9rZU9wYWNpdHk6IDAuNX0pLFxuICAgIFBsb3QucmVjdChwbFMucm93cywge3gxOiBkID0+IGQubiAtIDAuNCwgeDI6IGQgPT4gZC5uICsgMC40LCB5MTogMCwgeTI6IGQgPT4gMTAwICogZC5lbmRzLCBmaWxsOiBcIiM0YzZlZjVcIn0pLFxuICAgIFBsb3QucnVsZVgoW3BsUy5tZWFuXSwge3N0cm9rZTogXCIjZTg1OTBjXCIsIHN0cm9rZVdpZHRoOiAzfSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiB0d1cgPSBJbnB1dHMucmFuZ2UoWzAsIDAuOTVdLCB7dmFsdWU6IDAuNzUsIHN0ZXA6IDAuMDUsIGxhYmVsOiBcIs+JOiBjaGFuY2UgdG8ga2VlcCB0aGUgcHJpY2VcIn0pXG52aWV3b2YgdHdUID0gSW5wdXRzLnJhbmdlKFswLCAxMl0sIHt2YWx1ZTogMSwgc3RlcDogMSwgbGFiZWw6IFwiUXVhcnRlclwifSlcbnZpZXdvZiB0d1MgPSBJbnB1dHMuYnV0dG9uKFwiTmV3IGx1Y2tcIiwge3ZhbHVlOiAxLCByZWR1Y2U6IHYgPT4gdiArIDF9KVxudHdSID0gY2Fsdm9Ub3duKHR3VywgMTAwLCAxMiwgdHdTKVxudHdPbGQgPSB0d1Iub2xkW3R3VF1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Im1kYE9sZCBwcmljZXMgbGVmdDogKioke3R3T2xkfSoqIG9mIDEwMC4gVGhlIGZvcm11bGEgc2F5cyAkeygxMDAgKiB0d1cgKiogdHdUKS50b0ZpeGVkKDEpfS4gUHJpY2UgbGV2ZWw6IDAuMDEgw5cgKCR7dHdPbGR9IMOXIDQgKyAkezEwMCAtIHR3T2xkfSDDlyA0LjQwKSA9ICoq4oKsJHsoKHR3T2xkICogNCArICgxMDAgLSB0d09sZCkgKiA0LjQpIC8gMTAwKS50b0ZpeGVkKDMpfSoqLmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IlBsb3QucGxvdCh7XG4gIHdpZHRoOiBNYXRoLm1heCgyODAsIE1hdGgubWluKDM4MCwgd2lkdGgpKSwgaGVpZ2h0OiAzMDAsIHN0eWxlOiB7YmFja2dyb3VuZDogXCJ0cmFuc3BhcmVudFwiLCBjb2xvcjogXCJ2YXIoLS1icy1ib2R5LWNvbG9yKVwifSxcbiAgeDoge2F4aXM6IG51bGwsIGRvbWFpbjogZDMucmFuZ2UoMTApfSwgeToge2F4aXM6IG51bGwsIGRvbWFpbjogZDMucmFuZ2UoMTApfSxcbiAgbWFya3M6IFtQbG90LmNlbGwodHdSLmZpcnN0Lm1hcCgoZiwgaSkgPT4gKHt4OiBpICUgMTAsIHk6IE1hdGguZmxvb3IoaSAvIDEwKSwgZn0pKSwge3g6IFwieFwiLCB5OiBcInlcIiwgZmlsbDogZCA9PiBkLmYgPiB0d1QgPyBcIiM0YzZlZjVcIiA6IFwiI2U4NTkwY1wiLCBpbnNldDogMiwgcng6IDR9KV1cbn0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3BsVycpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCd0d1cnKSJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgndHdUJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ3R3UycpIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../sergio/02-new-keynesian";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bhaswar-chakma\.github\.io\/adv-macro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../sergio/02-new-keynesian/01-price-setters.html" class="pagination-link" aria-label="2.1 Firms that set prices">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2.1 Firms that set prices</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
