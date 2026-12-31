@@ -585,3 +585,163 @@ class Money(Travel):
         e1 = at(T("Now you can explain a slump without a move of the interest rate.", 32, INK), 0, -.7); e2 = at(T("Next: the exam question, from beginning to end.", 30, SOFT), 0, -2.0)
         self.cue("real", show=(C[2],), pt=C[2]); self.cue("Less", show=(C[0],), pt=C[0]); self.cue("fall", show=(A[0], C[1]), pt=C[1]); self.cue("wait", show=(A[1], A[2], C[3]), pt=C[3]); self.cue("alone", show=(e1,), pt=e1); self.cue("Next", show=(e2,)); self.unpoint(.2)
         self.hold(.6)
+
+
+class Exam(Travel):
+    """C4 (note 5; lab lesson 4 Watch screen; lecture 2.7 clip 4). Exam 2018 question 2 from beginning to end. Exam town: sigma 2, eta 1, chi 4, Z 1, mu 2
+    -> W/P .5, phi .5, N = Y = C = .5. Machines +3%: output +2%, work -1%, wage +3%. Money x 2: P 10 -> 20, W 5 -> 10, W/P .5."""
+    TITLE = "One exam question, from beginning to end"
+    REF = "2.7 c4"
+    STEPS = [
+        "Puzzle: machines get 3% better. Does output rise by 3%?",
+        "The exam question has three parts, and one thread.",
+        "Part (a): two slopes of one plan.",
+        "Remove λ: the wage that people ask for.",
+        "Read it, and check it with the exam town.",
+        "Part (b): the cost of one more unit.",
+        "Part (c): with free prices the two sides meet.",
+        "Pause: what is left in percent?",
+        "Percent from normal: two constants drop out.",
+        "Two more facts, and solve.",
+        "The answer to the puzzle.",
+        "Is money neutral?",
+        "And in the short run?",
+        "Now you can write the whole answer.",
+    ]
+    SAY = [
+        "Here's a small country with free prices. New machines arrive, and every hour of work makes three percent more. Does output rise by three percent, too? This is question two of the exam. Five points out of twenty. And you already know every piece of it.",
+        "Look at the three parts. Part a: which wage do households ask for? Part b: what does one more unit cost a firm? Part c: how much is produced when prices are free, and does money matter? It looks like three tasks. But it's one story, and the thread is the real wage.",
+        "Part a. A household likes goods, and dislikes work. It writes down its plan: utility, plus lambda times the budget. We need only two slopes. One more basket is worth C to the power minus sigma, and it costs lambda, the value of a basket in the budget. A bit more work costs chi, times N to the power eta. And it brings the real wage, W over P, and each basket of it is worth lambda.",
+        "Now remove lambda. The first line says: lambda is C to the power minus sigma. Put it into the second line. Then divide. The real wage equals chi, times N to the power eta, over C to the power minus sigma. That's the proof of part a.",
+        "The exam says: interpret. On top is what more work costs you. Below is what a basket is worth to you. So the fraction is the pay that just makes up for the work. If the market paid more, you would work more. Let's test it in a small town. Chi is four, eta is one, and sigma is two. People work half of the time, and consume half a basket. On top: four times one half is two. Below: one half to the power minus two is four. So they ask for half a basket.",
+        "Part b. A firm must make c units, and wants to spend as little as possible. One unit of work costs the real wage, and makes Z units. We use a Lagrangian again, and call the multiplier phi. The slope for work must be zero: the real wage, minus phi times Z. So phi is the real wage, over Z. The multiplier tells you what one more unit costs. That is real marginal cost. In our town Z is one, so it's one half.",
+        "Part c. Free prices. Every firm sets its price at the markup, mew, times its cost. All firms do the same, so real marginal cost is one over mew. Put that into part b. Firms can pay a real wage of Z over mew. And households ask for the wage of part a. The two must be equal. In our town the markup is two. One over two is one half. And people ask for two over four, that is one half, too. It fits.",
+        "The exam wants output in deviations from the steady state. That means: in percent from normal. Two letters in this equation will disappear on the way. Which two? Pause, and think.",
+        "The answer is: the markup, and chi. They're constants. They never move, so their percentage change is zero. On the left, only productivity stays. On the right, exponents come down. N to the power eta gives eta, times the hat of N. Dividing by C to the power minus sigma is the same as multiplying by C to the power sigma. That gives sigma, times the hat of C.",
+        "One equation, but we want output. Two facts help. All output is consumed, so C moves like Y. And output is Z times N, so the hat of N is the hat of Y, minus the hat of Z. Put both in. Take the minus eta times Z to the left. Now collect. One plus eta, times productivity, equals sigma plus eta, times output. Divide, and there it is: the formula for output with free prices.",
+        "Back to the puzzle. Eta is one, and sigma is two. The fraction is two over three. Productivity rises by three percent, so output rises by only two percent! And the missing one percent? Work: two minus three is minus one. People work one percent less. They're richer, and take a part of the gain as free time. Check it with part a. The wage they ask for: minus one, plus two times two, is three percent. And firms can pay three percent more. It fits.",
+        "One question is left. Is money neutral in the long run? Look for money in the formula. It isn't there. And no interest rate, and no price. Say the bank doubles the money, and all prices adjust. A basket costs twenty euros instead of ten. The wage is ten euros instead of five. The real wage is still one half. So nobody works more, and nobody makes more. In the long run, money is neutral.",
+        "But write one more sentence. In the short run, some prices are stuck. Then output can differ from this formula, and the difference is the output gap. Marginal cost moves with the gap. And from there, the lottery of the menus leads to the Phillips curve: inflation today is beta times the inflation people expect, plus kappa times the gap. So the exam question is the first half of the whole model.",
+        "So here's your answer on one sheet. Part a: the wage people ask for. Part b: what a unit costs. Part c: set them equal, take percentages, and solve. The formulas are on your formula sheet. What counts is the way, and the words. Now you can write it yourself. Next comes part three of the course: firms that must borrow to pay their workers.",
+    ]
+
+    def wage(self, size, col=ORANGE_):
+        e = M("\\frac{W_t}{P_t}", "=", "\\frac{\\chi N_t^{\\eta}}{C_t^{-\\sigma}}", size=size); e[0].set_color(OK); e[2].set_color(col); return e
+
+    def construct(self):
+        self.begin()
+        # ---- 1. puzzle ----
+        self.play(*self.step(1), run_time=.4)
+        a = at(T("free prices, new machines", 34, SOFT), 0, 1.5); b = at(T("each hour of work makes +3%", 44, BLUE_), 0, .6); c = at(T("output: +3%, too?", 48, WARM), 0, -.6); d = at(T("exam 2018, question 2: 5 of 20 points", 34, INK), 0, -2.0)
+        self.cue("free", show=(a,), pt=a); self.cue("hour", show=(b,), pt=b); self.cue("output", show=(c,), pt=c); self.cue("question", show=(d,), pt=d)
+        self.hold()
+
+        # ---- 2. three parts ----
+        self.play(*self.step(2), *self.clear_but(), run_time=.5)
+        def box(head, l1, l2, col, x):
+            g = VGroup(T(head, 40, col), T(l1, 27), T(l2, 27)).arrange(DOWN, buff=.24); r = RoundedRectangle(width=3.9, height=2.3, corner_radius=.16, color=col, fill_color=PANEL, fill_opacity=1, stroke_width=3).set_z_index(-1); g.move_to(r); return VGroup(r, g).move_to([x, .5, 0])
+        B = [box("(a)", "households:", "which wage?", ORANGE_, -4.5), box("(b)", "firms: cost of", "one more unit?", BLUE_, 0), box("(c)", "free prices:", "output? money?", WARM, 4.5)]
+        th = Line([-6.3, -1.5, 0], [6.3, -1.5, 0], color=OK, stroke_width=7); tl = at(T("the thread: the real wage W/P (pay in baskets)", 34, OK), 0, -2.2)
+        self.cue("a", show=(B[0],), pt=B[0]); self.cue("b", show=(B[1],), pt=B[1]); self.cue("c", show=(B[2],), pt=B[2]); self.until("thread", offset=-.2); self.play(Create(th), run_time=.4); self.cue("real", show=(tl,), pt=tl)
+        self.hold()
+
+        # ---- 3. two slopes ----
+        self.play(*self.step(3), *self.clear_but(), run_time=.5)
+        p = at(M("U_t", "\\;+\\;", "\\lambda_t", "\\,(\\text{income}-\\text{spending})", size=48), 0, 1.45); p[2].set_color(ACCENT)
+        s1 = left(M("C_t^{-\\sigma}", "-", "\\lambda_t", "=0", size=58), -2.6, .25); s2 = left(M("-\\chi N_t^{\\eta}", "+\\;", "\\lambda_t", "\\;\\;\\frac{W_t}{P_t}", "=0", size=58), -2.6, -1.25)
+        s1[0].set_color(WARM); s1[2].set_color(ACCENT); s2[0].set_color(ORANGE_); s2[2].set_color(ACCENT); s2[3].set_color(OK)
+        h1, h2 = left(T("one more basket", 29, SOFT), -6.5, .25), left(T("a bit more work", 29, SOFT), -6.5, -1.25)
+        ft = VGroup(at(T("U: utility   C: goods   N: work   W/P: real wage", 25, SOFT), 0, -2.35), at(T("λ: worth of one basket in the budget   χ: weight of work", 25, SOFT), 0, -2.8), at(T("σ: how fast goods lose worth   η: how fast work gets tiring", 25, SOFT), 0, -3.25))
+        self.cue("utility", show=(p, ft), pt=p); self.cue("basket", show=(h1,)); self.cue("C", show=(s1[0],), pt=s1[0]); self.cue("lambda", 2, show=(s1[1:],), pt=s1[2]); self.cue("work", 2, show=(h2,)); self.cue("chi", show=(s2[0],), pt=s2[0]); self.cue("real", show=(s2[1], s2[3], s2[4]), pt=s2[3]); self.cue("lambda", 3, show=(s2[2],), pt=s2[2])
+        self.hold()
+
+        # ---- 4. remove lambda ----
+        self.play(*self.step(4), *self.clear_but(), run_time=.5)
+        a1 = left(M("\\lambda_t", "=", "C_t^{-\\sigma}", size=50), -6.2, 1.1); a1[0].set_color(ACCENT); a1[2].set_color(WARM); a2 = left(M("\\chi N_t^{\\eta}", "=", "\\lambda_t", "\\frac{W_t}{P_t}", size=50), 1.2, 1.1); a2[0].set_color(ORANGE_); a2[2].set_color(ACCENT); a2[3].set_color(OK)
+        b1 = at(M("\\chi N_t^{\\eta}", "=", "C_t^{-\\sigma}", "\\frac{W_t}{P_t}", size=52), 0, -.4); b1[0].set_color(ORANGE_); b1[2].set_color(WARM); b1[3].set_color(OK)
+        c1 = at(M("\\frac{W_t}{P_t}", "=", "\\frac{\\chi N_t^{\\eta}}{C_t^{-\\sigma}}", size=62), 0, -2.15); c1[0].set_color(OK); lab = left(T("part (a), slide 22", 28, SOFT), 2.4, -2.15)
+        n1, n2 = left(T("first line", 24, SOFT), -6.2, 1.95), left(T("second line", 24, SOFT), 1.2, 1.95)
+        self.play(FadeIn(a2), FadeIn(n2), run_time=.2); self.cue("first", show=(a1, n1), pt=a1); self.morph(VGroup(a1[2], a2), b1, "Put", inputs=(a1[2], a2)); self.morph(b1, c1, "divide"); self.cue("proof", show=(lab,))
+        self.hold()
+
+        # ---- 5. read and check ----
+        c5 = at(self.wage(64), 0, -2.15); c5[2][5:].set_color(WARM); self.play(*self.step(5), *self.clear_but(), FadeIn(c5), run_time=.5); self.play(c5.animate.move_to([-3.6, .75, 0]), run_time=.4); c1 = c5
+        r1, r2 = left(T("what more work costs you", 30, ORANGE_), -.6, 1.2), left(T("what a basket is worth to you", 30, WARM), -.6, .35)
+        tn = at(T("exam town:  χ = 4,  η = 1,  σ = 2,  N = 0.5,  C = 0.5", 30, SOFT), 0, -.75)
+        k = left(M("\\frac{4\\times0.5}{0.5^{-2}}", "=", "\\frac{2}{4}", "=0.5", size=60), -4.6, -2.05); k[3].set_color(OK); kl = left(T("they ask for half a basket", 28, OK), 1.6, -2.05); pw = left(M("0.5^{-2}=\\frac{1}{0.5^2}=\\frac{1}{0.25}=4", size=40, color=WARM), 1.6, -3.05)
+        self.cue("top", show=(r1,), pt=r1); self.cue("Below", show=(r2,), pt=r2); self.cue("pay", pt=c1[2]); self.cue("Chi", show=(tn,), pt=tn); self.cue("four", 2, show=(k[0], k[1]), pt=k[0]); self.cue("Below", 2, show=(pw,), pt=pw); self.cue("four", 3, show=(k[2],), pt=k[2], inputs=(k[0], pw)); self.cue("half", 5, show=(k[3], kl), pt=k[3], inputs=(k[2],))
+        self.hold()
+
+        # ---- 6. part b ----
+        self.play(*self.step(6), *self.clear_but(), run_time=.5)
+        g = left(T("make c units as cheaply as possible;  one unit of work makes Z units", 28, SOFT), -6.4, 1.75)
+        l1 = left(M("\\mathcal{L}=", "\\frac{W_t}{P_t}N_t", "+", "\\varphi_t", "(c_t-Z_tN_t)", size=44), -6.4, .85); l1[1].set_color(OK); l1[3].set_color(BLUE_)
+        l2 = left(M("\\frac{W_t}{P_t}", "-", "\\varphi_t", "Z_t", "=0", size=46), -6.4, -.6); l2[0].set_color(OK); l2[2].set_color(BLUE_)
+        l3 = left(M("\\varphi_t", "=", "\\frac{W_t/P_t}{Z_t}", size=58), -6.4, -2.25); l3[0].set_color(BLUE_); m = left(T("φ: real marginal cost,", 30, BLUE_), -1.6, -1.95); m2 = left(T("the cost of one more unit, in baskets", 30, BLUE_), -1.6, -2.5)
+        e = left(M("\\text{exam town: }", "\\frac{0.5}{1}=0.5", size=42), 1.6, -.6); e[0].set_color(SOFT); e[1].set_color(BLUE_)
+        self.cue("firm", show=(g,), pt=g); self.cue("Lagrangian", show=(l1,), pt=l1); self.cue("phi", pt=l1[3]); self.cue("slope", show=(l2,), pt=l2); self.morph(l2, l3, "So"); self.cue("costs", 2, show=(m, m2), pt=VGroup(m, m2)); self.cue("town", show=(e[0],)); self.cue("half", show=(e[1],), pt=e[1])
+        self.hold()
+
+        # ---- 7. both sides ----
+        self.play(*self.step(7), *self.clear_but(), run_time=.5)
+        q0 = left(T("price = μ × cost, the same for all firms", 29, SOFT), -6.4, 1.6); q1 = left(M("\\varphi_t", "=", "\\frac1\\mu", size=42), 1.8, 1.65); q1[0].set_color(BLUE_)
+        fb = left(M("\\varphi_t=\\frac{W_t/P_t}{Z_t}", size=38, color=SOFT), 4.3, 1.65)
+        f = at(M("\\frac{W_t}{P_t}", "=", "\\frac{Z_t}{\\mu}", size=50), -4.2, -.2); f[0].set_color(OK); f[2].set_color(BLUE_); w = at(self.wage(50), 4.0, -.2)
+        fl, wl = at(T("firms can pay (b)", 27, BLUE_), -4.2, .75), at(T("households ask for (a)", 27, ORANGE_), 4.0, .75)
+        z = at(M("\\frac{Z_t}{\\mu}", "=", "\\frac{\\chi N_t^{\\eta}}{C_t^{-\\sigma}}", size=60), 0, -1.6); z[0].set_color(BLUE_); z[2].set_color(ORANGE_); ck = at(M("\\text{exam town, }\\mu=2:\\quad", "\\tfrac12", "=", "\\tfrac24", "=\\tfrac12", size=42), 0, -2.95); ck[0].set_color(SOFT)
+        self.cue("price", show=(q0,), pt=q0); self.cue("marginal", show=(q1,), pt=q1); self.cue("Put", show=(fb,), pt=fb); self.cue("pay", show=(fl, f), pt=f, inputs=(q1, fb)); self.cue("ask", show=(wl, w), pt=w); self.until("equal", offset=-.3); self.unpoint(.1); self.play(TransformFromCopy(f[2], z[0]), TransformFromCopy(w[2], z[2]), FadeIn(z[1]), run_time=.6); self.point(z); self.cue("two", 2, show=(ck[0],)); self.cue("half", show=(ck[1],), pt=ck[1]); self.cue("four", show=(ck[2:4],), pt=ck[3]); self.cue("half", 2, show=(ck[4],), pt=ck[4], inputs=(ck[3],))
+        self.hold()
+
+        # ---- 8. pause ----
+        self.play(*self.step(8), *self.clear_but(z), run_time=.5); self.play(z.animate.scale(1.15).move_to([0, .7, 0]), run_time=.4)
+        h = at(T("in percent from normal", 34, SOFT), 0, -1.1); qq = at(T("Which two letters will disappear?", 38, WARM), 0, -2.1)
+        self.cue("percent", show=(h,), pt=h); self.cue("letters", show=(qq,), pt=z); self.cue("two", 2, pt=qq); self.until("think", offset=.35); self.unpoint(.15); self.countdown(3, RIGHT * 5.4 + DOWN * 2.3)
+        self.hold()
+
+        # ---- 9. hats ----
+        self.play(*self.step(9), *self.clear_but(z), run_time=.5); self.play(z.animate.scale(.9).move_to([0, 1.1, 0]), run_time=.4)
+        mu = z[0][-1]; ch = z[2][0]
+        hz = at(M("\\hat z_t", "=", "\\eta\\,\\hat n_t^f", "+", "\\sigma\\,\\hat c_t^f", size=66), 0, -1.0); hz[0].set_color(BLUE_); hz[2].set_color(ORANGE_); hz[4].set_color(WARM)
+        cs = left(T("constants: no change", 28, BAD), 2.6, 1.1); ru = at(M("\\text{dividing by }C^{-\\sigma}\\;=\\;\\text{multiplying by }C^{\\sigma}", size=36, color=SOFT), 0, -2.1); fs = at(T("hat: percent from normal     f: free prices", 26, SOFT), 0, -3.0)
+        self.cue("markup", pt=mu); self.cue("chi", pt=ch); self.cue("constants", show=(cs,), pt=cs, inputs=(mu, ch)); self.play(mu.animate.set_opacity(.25), ch.animate.set_opacity(.25), run_time=.3); self.until("productivity", offset=-.3); self.unpoint(.1); self.play(TransformFromCopy(z[0], hz[0]), FadeIn(hz[1]), FadeIn(fs), run_time=.5); self.point(hz[0]); self.until("gives", offset=-.3); self.unpoint(.1); self.play(TransformFromCopy(z[2], hz[2]), run_time=.5); self.point(hz[2])
+        self.cue("Dividing", show=(ru,), pt=ru); self.until("gives", 2, offset=-.3); self.unpoint(.1); self.play(TransformFromCopy(z[2], hz[4]), FadeIn(hz[3]), run_time=.5); self.point(hz[4], inputs=(ru,))
+        self.hold()
+
+        # ---- 10. solve ----
+        self.play(*self.step(10), *self.clear_but(hz), run_time=.5); self.play(hz.animate.scale(.78).move_to([-2.0, 1.5, 0]), run_time=.4)
+        g1 = at(M("\\hat c_t^f=\\hat y_t^f", size=40, color=SOFT), 4.9, 1.35); g2 = at(M("\\hat n_t^f=\\hat y_t^f-\\hat z_t", size=40, color=SOFT), 4.9, .3); gl = [at(T(s, 23, SOFT), 4.9, y) for s, y in (("made = consumed", 2.0), ("from Y = Z × N", -.35))]
+        o1 = at(M("\\hat z_t", "=", "\\eta(\\hat y_t^f-\\hat z_t)", "+", "\\sigma\\,\\hat y_t^f", size=48), -2.0, .68); o1b = at(M("\\hat z_t+\\eta\\hat z_t", "=", "\\eta\\hat y_t^f", "+", "\\sigma\\,\\hat y_t^f", size=48), -2.0, -.12); o1b[0].set_color(BLUE_); o2 = at(M("(1+\\eta)", "\\hat z_t", "=", "(\\sigma+\\eta)", "\\,\\hat y_t^f", size=48), -2.0, -.92); o3 = at(M("\\hat y_t^f", "=", "\\frac{1+\\eta}{\\sigma+\\eta}", "\\,\\hat z_t", size=62), -2.0, -2.3)
+        o1[0].set_color(BLUE_); o2[1].set_color(BLUE_); o2[4].set_color(OK); o3[0].set_color(OK); o3[3].set_color(BLUE_); nn = left(T("output with free prices,", 28, OK), 2.2, -2.0); nn2 = left(T("slide 27", 28, SOFT), 2.2, -2.5)
+        self.cue("consumed", show=(g1, gl[0]), pt=g1); self.cue("times", show=(g2, gl[1]), pt=g2); self.morph(hz, o1, "Put", inputs=(g1, g2)); self.morph(o1, o1b, "Take"); self.morph(o1b, o2, "One", 2); self.morph(o2, o3, "Divide"); self.cue("formula", show=(nn, nn2))
+        self.hold()
+
+        # ---- 11. answer ----
+        oo = M("\\hat y_t^f", "=", "\\frac{1+\\eta}{\\sigma+\\eta}", "\\,\\hat z_t", size=68).move_to(o3); oo[0].set_color(OK); oo[3].set_color(BLUE_); self.play(*self.step(11), *self.clear_but(), FadeIn(oo), run_time=.5); o3 = oo; self.play(o3.animate.scale(.85).move_to([-4.3, 1.2, 0]), run_time=.4)
+        kk = left(T("η = 1,  σ = 2,  productivity +3%", 30, SOFT), -.9, 1.5); v1 = left(M("\\tfrac{1+1}{2+1}=\\tfrac23", size=44), -.9, .7); v2 = left(M("\\hat y=\\tfrac23\\times3", "=2", size=50, color=OK), 2.6, .7)
+        u2 = left(M("\\hat n=\\hat y-\\hat z=2-3", "=-1", size=50, color=ORANGE_), -6.3, -.45); u3 = left(T("1% less work: more free time", 30, ORANGE_), .7, -.45)
+        x1 = left(T("households ask for:", 28, SOFT), -6.3, -1.7); x2 = left(M("\\eta\\hat n+\\sigma\\hat c=-1+2\\times2", "=3", size=46, color=ORANGE_), -2.4, -1.7); y1 = left(T("firms can pay:", 28, SOFT), -6.3, -2.7); y2 = left(M("\\hat z", "=3", size=46, color=BLUE_), -2.4, -2.7)
+        self.cue("Eta", show=(kk,), pt=kk); self.cue("fraction", show=(v1,), pt=v1, inputs=(o3[2], kk)); self.cue("output", show=(v2[0],), pt=v2[0], inputs=(v1, kk)); self.cue("two", 3, show=(v2[1],), pt=v2[1], inputs=(v2[0],)); self.cue("Work", show=(u2[0],), pt=u2[0], inputs=(v2[1],)); self.cue("minus", 2, show=(u2[1],), pt=u2[1], inputs=(u2[0],)); self.cue("less", show=(u3,), pt=u3); self.cue("ask", show=(x1,)); self.cue("minus", 3, show=(x2[0],), pt=x2[0], inputs=(u2[1], v2[1])); self.cue("three", 4, show=(x2[1],), pt=x2[1], inputs=(x2[0],)); self.cue("firms", show=(y1, y2), pt=y2[1]); self.cue("fits", pt=y2[1], inputs=(x2[1],))
+        self.hold()
+
+        # ---- 12. neutral ----
+        self.play(*self.step(12), *self.clear_but(o3), run_time=.5); self.play(o3.animate.move_to([-3.6, 1.25, 0]), run_time=.4)
+        no = [left(T(s, 30, SOFT), 1.2, y) for s, y in (("money", 1.8), ("interest rate", 1.2), ("prices", .6))]; cr = [Line(q.get_left() + LEFT * .08, q.get_right() + RIGHT * .08, color=BAD, stroke_width=5) for q in no]
+        t = Table([["\\text{money}", "\\text{basket}", "\\text{wage}", "\\text{real wage}"], ["\\times1", "10", "5", "0.5"], ["\\times2", "20", "10", "0.5"]], widths=[2.0, 2.4, 2.4, 2.6], row_h=.72, size=46, head_size=36); at(t, 0, -.95); K = t.cells; self.rows(t, 1, 2); un = at(T("basket and wage in euros; real wage in baskets", 24, SOFT), 0, -2.25); nt = at(T("long run: money is neutral", 38, WARM), 0, -2.95)
+        self.cue("formula", pt=o3); self.cue("there", show=(no[0], cr[0]), pt=no[0]); self.cue("interest", show=(no[1], cr[1]), pt=no[1]); self.cue("price", show=(no[2], cr[2]), pt=no[2])
+        self.until("doubles", offset=-.3); self.play(FadeIn(t.rule), *[FadeIn(q) for q in K[0]], FadeIn(un), run_time=.2); self.add(t); self.lit(*K[1]); self.lit(K[2][0]); self.point(K[2][0]); self.until("twenty", offset=-.1); self.lit(K[2][1]); self.point(K[2][1], inputs=(K[1][1],)); self.until("wage", offset=-.1); self.lit(K[2][2]); self.point(K[2][2], inputs=(K[1][2],)); self.until("real", offset=-.1); self.lit(K[2][3]); self.point(K[2][3], inputs=(K[2][1], K[2][2])); self.cue("neutral", 2, show=(nt,), pt=nt)
+        self.hold()
+
+        # ---- 13. short run ----
+        self.play(*self.step(13), *self.clear_but(), run_time=.5)
+        j0 = at(T("short run: some prices are stuck", 36, WARM), 0, 1.5); j1 = at(M("x_t", "=", "\\hat y_t", "-", "\\hat y_t^f", size=54), -3.4, .3); j1[0].set_color(WARM); j1[4].set_color(OK); jl = at(T("the output gap", 27, SOFT), -3.4, -.4); j2 = at(M("\\hat\\varphi_t", "=", "(\\sigma+\\eta)", "x_t", size=54), 3.4, .3); j2[0].set_color(BLUE_); j2[3].set_color(WARM); jm = at(T("marginal cost follows the gap", 27, SOFT), 3.4, -.4)
+        j3 = at(M("\\pi_t", "=", "\\beta E_t\\pi_{t+1}", "+", "\\kappa\\,x_t", size=58), 0, -1.7); j3[4].set_color(WARM); jn = at(T("the Phillips curve", 27, SOFT), 0, -2.35); jo = VGroup(at(T("π: inflation   E: what people expect   β: weight of the next quarter", 25, SOFT), 0, -2.85), at(T("κ: how strongly inflation answers the gap", 25, SOFT), 0, -3.25))
+        self.cue("stuck", show=(j0,), pt=j0); self.cue("differ", show=(j1,), pt=j1); self.cue("gap", show=(jl,), pt=j1[0]); self.cue("Marginal", show=(j2, jm), pt=j2, inputs=(j1[0],)); self.cue("lottery", show=(j3, jn), pt=j3, inputs=(j2,)); self.cue("inflation", show=(jo,), pt=j3[0]); self.cue("beta", pt=j3[2]); self.cue("kappa", pt=j3[4])
+        self.hold()
+
+        # ---- 14. payoff ----
+        self.play(*self.step(14), *self.clear_but(), run_time=.5)
+        A = [at(T(s, 32, c), x, 1.55) for s, c, x in (("(a) wage asked", ORANGE_, -4.6), ("(b) cost of a unit", BLUE_, 0), ("(c) both meet", WARM, 4.6))]
+        F = [at(self.wage(44), -4.6, .45), at(M("\\varphi_t=\\frac{W_t/P_t}{Z_t}", size=44, color=BLUE_), 0, .45), at(M("\\frac{Z_t}{\\mu}=\\frac{\\chi N_t^{\\eta}}{C_t^{-\\sigma}}", size=44, color=WARM), 4.6, .45)]
+        G = at(M("\\hat y_t^f=\\frac{1+\\eta}{\\sigma+\\eta}\\,\\hat z_t", size=48, color=OK), 4.6, -.9); e1 = at(T("Now you can write the whole answer, with a reason for every line.", 31), 0, -2.05); e2 = at(T("Next: part 3, firms that borrow to pay their workers.", 28, SOFT), 0, -2.85)
+        self.cue("a", show=(A[0], F[0]), pt=F[0]); self.cue("b", show=(A[1], F[1]), pt=F[1]); self.cue("c", show=(A[2], F[2]), pt=F[2]); self.cue("solve", show=(G,), pt=G, inputs=(F[2],)); self.cue("Now", show=(e1,), pt=e1); self.cue("Next", show=(e2,)); self.unpoint(.2)
+        self.hold(.6)

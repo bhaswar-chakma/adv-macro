@@ -1711,4 +1711,558 @@ recap(["A bank can set the rate or the money, not both. With a rate rule, money 
 ```
 ::::
 
+:::: {.screen lesson="4" ltitle="The exam question" gate="r4-predict"}
+### Predict first
+
+A lighthouse village has **free prices**: every firm may change its price at any time. New machines make every hour of work **4% more productive**. The people there like a smooth life (σ = 2: more goods lose their value fast).
+
+[What happens to the hours they work? Take a guess.]{.task}
+
+```{ojs}
+choice("r4-predict", [
+  {label: "They work more, because an hour now pays more", msg: "That is one side: higher pay pulls people to work. Later in this lesson you will calculate which side wins."},
+  {label: "They work as much as before", msg: "That is the answer for σ = 1. Here σ = 2. You will calculate it later in this lesson."},
+  {label: "They work less, because they are richer", ok: true, msg: "Right. Being richer pulls them away from work, and with σ = 2 this side wins. You will calculate by how much."}
+], {anyUnlocks: true})
+```
+<small>This is the core of question 2 of the 2018 exam. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-parts"}
+### Three parts, one story
+
+Question 2 of the exam has three parts:
+
+- **(a)** Which real wage do **households** ask for?
+- **(b)** What does one more unit cost a **firm**?
+- **(c)** How much is produced when prices are **free**? Is money neutral?
+
+The **real wage** W/P is pay in baskets of goods. It holds the three parts together.
+
+[Sort the ideas into the part where you need them.]{.task}
+
+```{ojs}
+sortItems("r4-parts", {
+  cats: ["(a)", "(b)", "(c)"],
+  items: [
+    {text: "what a bit more work costs in utility", cat: "(a)", why: "Households compare the effort with the pay.", hint: "Who gets tired from work?"},
+    {text: "the cheapest way to make c units", cat: "(b)", why: "Firms keep their costs low.", hint: "Who makes the units?"},
+    {text: "both real wages are equal", cat: "(c)", why: "The wage firms can pay is the wage households ask for.", hint: "Here both sides meet."},
+    {text: "percent from normal", cat: "(c)", why: "The exam says: in deviations from the steady state.", hint: "Which part speaks of deviations from the steady state?"}
+  ],
+  ok: "(a) and (b) are the ingredients, (c) puts them together."})
+```
+::::
+
+:::: {.screen lesson="4" gate="r4-given"}
+### What does the household choose?
+
+A household is small. It cannot move prices or wages, and it cannot change the past.
+
+[Which of these does it choose in period t? Click them, then press Check.]{.task}
+
+```{ojs}
+pickSet("r4-given", {
+  columns: ["letter", "meaning"],
+  rows: [["Cₜ", "goods today"], ["Nₜ", "work today"], ["Wₜ", "wage in euros"], ["Pₜ", "price of a basket"], ["Bₜ", "bonds bought today"], ["Bₜ₋₁", "bonds from last period"]],
+  correct: [0, 1, 4],
+  hint: (s) => s.has(2) || s.has(3) ? "One household is too small to move a wage or a price." : s.has(5) ? "Bonds from last period were chosen in the past. Today they are a fact." : "There is one more. It connects today with tomorrow.",
+  explain: "<b>Cₜ, Nₜ and Bₜ</b> (and money Mₜ).",
+  ok: "Together with money Mₜ these are the four choices. For part (a) you need only the first two."})
+```
+::::
+
+:::: {.screen lesson="4" gate="r4-slopes"}
+### Part (a): two slopes
+
+The household's plan is **utility + λ × (income − spending)**. λ ("lambda") is what one basket in the budget is worth.
+
+- Utility from goods: C<sup>1−σ</sup>/(1−σ). Its slope is **C<sup>−σ</sup>**: what one more basket is worth.
+- Utility of work: −χN<sup>1+η</sup>/(1+η). Its slope is **−χN<sup>η</sup>**: what a bit more work costs.
+
+(C: goods. N: work. W/P: the real wage. σ: how fast goods lose their value. η, "eta": how fast work gets tiring. χ, "chi": the weight of work.)
+
+A bit more work brings W/P baskets, and each is worth λ.
+
+[Which line is the condition for work?]{.task}
+
+```{ojs}
+choice("r4-slopes", [
+  {label: "C^(−σ) − λ = 0", msg: "That is the condition for goods: a basket is worth what it costs in the budget. Look for the line with N."},
+  {label: "−χN^η + λ × W/P = 0", ok: true, msg: "Yes. The effort of a bit more work equals the value of what it brings."},
+  {label: "χN^η + λ × W/P = 0", msg: "Two positive numbers cannot add up to zero. Work costs utility, so its term has a minus."}
+], {explain: "<b>−χN^η + λ × W/P = 0.</b> Effort on one side, pay on the other."})
+```
+::::
+
+:::: {.screen lesson="4" gate="r4-proof"}
+### The proof of part (a)
+
+You have two conditions:
+
+- goods: **C<sup>−σ</sup> − λ = 0**
+- work: **−χN<sup>η</sup> + λ × W/P = 0**
+
+(C: goods, N: work, W/P: real wage, λ: what one basket in the budget is worth. σ: how fast goods lose their value, η: how fast work gets tiring, χ: weight of work.)
+
+[Put the proof together. Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("r4-proof", {
+  items: [
+    {label: "χN^η = C^(−σ) × W/P", why: "λ is replaced.", hint: "This line has no λ any more. First you must know what λ is."},
+    {label: "W/P = χN^η / C^(−σ)", why: "Divide by C^(−σ). This is the result.", hint: "This is the result. It comes last."},
+    {label: "λ = C^(−σ)", why: "From the condition for goods.", hint: "Start with what λ is."}
+  ],
+  order: ["λ = C^(−σ)", "χN^η = C^(−σ) × W/P", "W/P = χN^η / C^(−σ)"],
+  explain: "λ from the first condition → put it into the second → divide.",
+  ok: "The multiplier λ only helped on the way. It is not in the result."})
+```
+<small>Slide 22. [@lagoa2024nk]</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-asked"}
+### The wage that the village asks for
+
+**W/P = χN<sup>η</sup> / C<sup>−σ</sup>**
+
+On top: what a bit more work costs in utility. Below: what one more basket is worth.
+
+The lighthouse village has χ = 8 (weight of work), η = 2 (how fast work gets tiring) and σ = 2 (how fast goods lose their value). People work half of their time, N = ½, and consume C = ½ basket.
+
+- On top: 8 × (½)² = 8 × ¼ = **2**
+- Below: (½)<sup>−2</sup> = 2² = **4**
+
+[Which real wage do they ask for, in baskets?]{.task}
+
+```{ojs}
+numberBox("r4-asked", 0.5, 0.002, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "2 is the top of the fraction (or the fraction upside down). Divide top by bottom: 2/4."],
+          [(x) => Math.abs(x - 8) < 0.01, "Divide, do not multiply: 2/4."]],
+  hint: "Top divided by bottom: 2/4.",
+  explain: "2/4 = <b>0.5</b> baskets.",
+  ok: "For half a basket they are just willing to do a bit more work."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-interpret"}
+### “Interpret”
+
+The exam asks you to interpret the result. In the village people ask for **0.5** baskets for a bit more work (per unit of time).
+
+Suppose the market pays **0.6** baskets.
+
+[What do they do, and why?]{.task}
+
+```{ojs}
+choice("r4-interpret", [
+  {label: "They work more: the pay is worth more than the effort", ok: true, msg: "Yes. They stop when the effort has grown, and baskets have lost value, until they ask for just what the market pays. So the real wage equals the fraction."},
+  {label: "They work less: they reach their goal sooner", msg: "Compare the next bit of work: it brings 0.6 baskets, and 0.5 would be enough. Is it worth it?"},
+  {label: "Nothing: they have a plan already", msg: "The plan was best at a pay of 0.5. At 0.6 the next bit of work brings more than they ask for."}
+], {explain: "<b>They work more.</b> 0.6 is more than the 0.5 they ask for."})
+```
+<small>Words for the exam: the real wage equals the marginal rate of substitution between leisure and consumption. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-cost"}
+### Part (b): one more unit
+
+A firm makes c units. One unit of work makes Z units, so **c = Z × N**. Work costs the real wage W/P. The firm wants the lowest cost:
+
+- Lagrangian: W/P × N + φ(c − Z × N)
+- slope for work: W/P − φZ = 0
+- so **φ = (W/P) / Z**
+
+φ ("phi") is the multiplier: how much the cost rises if the firm must make one unit more. That is **real marginal cost**.
+
+In the village W/P = 0.5. Say Z = 1.25.
+
+[How large is real marginal cost, in baskets?]{.task}
+
+```{ojs}
+numberBox("r4-cost", 0.4, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.625) < 0.003, "Divide by Z. Better machines make a unit cheaper, not dearer."],
+          [(x) => Math.abs(x - 0.5) < 0.003, "That is the wage. One unit needs only 1/1.25 of work."]],
+  hint: "0.5 / 1.25.",
+  explain: "0.5 / 1.25 = <b>0.4</b> baskets.",
+  ok: "One more unit needs 1/1.25 = 0.8 units of work, and each costs 0.5 baskets."})
+```
+<small>Slide 24. [@lagoa2024nk] Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-pay"}
+### What firms can pay with free prices
+
+With free prices every firm sets its price at the markup **μ** ("mew") times marginal cost. All firms are alike, so all prices are equal: each good costs just 1 basket. So 1 = μ × φ, and real marginal cost is **φ = 1/μ**.
+
+Part (b) said φ = (W/P)/Z, where Z is what one unit of work makes. So the real wage is W/P = φ × Z, that is **W/P = Z/μ**.
+
+In the village μ = 2, and after the new machines Z = 1.04.
+
+[Which real wage can firms pay now, in baskets?]{.task}
+
+```{ojs}
+numberBox("r4-pay", 0.52, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.003, "That was the wage at Z = 1. Now Z = 1.04."],
+          [(x) => Math.abs(x - 2.08) < 0.01, "Divide by the markup: 1.04/2."]],
+  hint: "Z/μ = 1.04/2.",
+  explain: "1.04/2 = <b>0.52</b> baskets.",
+  ok: "4% more than before. The real wage rises as much as productivity."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-order"}
+### The road through part (c)
+
+Hats mean: percent from normal. **n-hat**, **c-hat**, **ŷ** and **ẑ** belong to work, consumption, output and productivity.
+
+[Click the steps of part (c) in the right order.]{.task}
+
+```{ojs}
+clickOrder("r4-order", {
+  items: [
+    {label: "in percent: ẑ = η × n-hat + σ × c-hat", why: "Exponents come down, constants drop out.", hint: "First you need the equation that you turn into percent."},
+    {label: "Z/μ = χN^η / C^(−σ)", why: "The wage firms can pay = the wage households ask for.", hint: "Start where both wages meet."},
+    {label: "use c-hat = ŷ and n-hat = ŷ − ẑ", why: "All output is consumed, and Y = Z × N.", hint: "These replace n-hat and c-hat. Where do the two appear first?"},
+    {label: "ŷ = (1 + η)/(σ + η) × ẑ", why: "Collect and divide.", hint: "That is the result. It comes last."}
+  ],
+  order: ["Z/μ = χN^η / C^(−σ)", "in percent: ẑ = η × n-hat + σ × c-hat", "use c-hat = ŷ and n-hat = ŷ − ẑ", "ŷ = (1 + η)/(σ + η) × ẑ"],
+  explain: "Both wages equal → percent → replace → solve.",
+  ok: "Four lines. The result is on the formula sheet, the way is not."})
+```
+<small>W/P: real wage. C: goods. N: work. Z: productivity. η: how fast work gets tiring. σ: how fast goods lose value. χ: weight of work. μ: markup. Slides 25 to 27. [@lagoa2024nk]</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-constants"}
+### Where did μ and χ go?
+
+- In levels: **Z/μ = χN<sup>η</sup> / C<sup>−σ</sup>**
+- In percent from normal: **ẑ = η × n-hat + σ × c-hat**
+
+μ is the markup, χ the weight of work. (Z: productivity, N: work, C: goods. A hat: percent from normal. η: how fast work gets tiring, σ: how fast goods lose their value.)
+
+[Why are they not in the second line?]{.task}
+
+```{ojs}
+choice("r4-constants", [
+  {label: "They are constants, so they are always at normal: 0 percent", ok: true, msg: "Yes. They decide how high normal output is. They do not explain why output is above or below normal."},
+  {label: "They cancel, because μ = χ", msg: "They are two different numbers: 2 and 8 in the village. Ask how much each of them changes."},
+  {label: "They are too small to matter", msg: "Not small: the markup is 2 in the village. But how much does it change?"}
+], {explain: "<b>They never change.</b> Their distance from normal is always zero."})
+```
+::::
+
+:::: {.screen lesson="4" gate="r4-solve"}
+### Solve it once yourself
+
+ẑ, ŷ, n-hat and c-hat are productivity, output, work and consumption, in percent from normal. (η: how fast work gets tiring, σ: how fast goods lose their value.)
+
+Put c-hat = ŷ and n-hat = ŷ − ẑ into ẑ = η × n-hat + σ × c-hat:
+
+**ẑ = η(ŷ − ẑ) + σŷ**
+
+With η = 2 and σ = 2: ẑ = 2ŷ − 2ẑ + 2ŷ. Bring the −2ẑ to the left:
+
+**3ẑ = ? × ŷ**
+
+[Which number stands in place of the question mark?]{.task}
+
+```{ojs}
+numberBox("r4-solve", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "Count both terms with ŷ: 2ŷ from work and 2ŷ from consumption."],
+          [(x) => Math.abs(x - 3) < 0.01, "3 stands on the left side, with ẑ. Count the ŷ on the right."],
+          [(x) => Math.abs(x) < 0.01, "Both terms with ŷ have a plus: 2ŷ + 2ŷ."]],
+  hint: "2ŷ + 2ŷ.",
+  explain: "2 + 2 = <b>4</b>, so 3ẑ = 4ŷ.",
+  ok: "In letters: (1 + η)ẑ = (σ + η)ŷ. Divide, and you have the formula."})
+```
+::::
+
+:::: {.screen lesson="4" gate="r4-yf"}
+### Output after the new machines
+
+**ŷ = (1 + η)/(σ + η) × ẑ**
+
+ŷ is output and ẑ is productivity, both in percent from normal. In the village η = 2 (work gets tiring) and σ = 2 (goods lose their value), so the fraction is 3/4. Machines are 4% better: ẑ = 4.
+
+[By how many percent does output rise with free prices?]{.task}
+
+```{ojs}
+numberBox("r4-yf", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "That is productivity. Multiply by the fraction 3/4."],
+          [(x) => Math.abs(x - 5.33) < 0.02, "The fraction is 3/4, not 4/3: (1 + 2)/(2 + 2)."]],
+  hint: "3/4 × 4.",
+  explain: "3/4 × 4 = <b>3</b> percent.",
+  ok: "Less than the machines would allow. Where is the fourth percent?"})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-nf"}
+### The missing percent
+
+Output = productivity × work, so in percent: **n-hat = ŷ − ẑ**.
+
+Output is up by 3% (ŷ = 3), productivity by 4% (ẑ = 4).
+
+[By how many percent does work change? Mind the sign.]{.task}
+
+```{ojs}
+numberBox("r4-nf", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "3 − 4 is negative: people work less."],
+          [(x) => Math.abs(x - 7) < 0.01, "Subtract: 3 − 4."]],
+  hint: "3 − 4.",
+  explain: "3 − 4 = <b>−1</b> percent.",
+  ok: "Here is the answer to the first screen: they work 1% less. A part of the gain is free time."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-check"}
+### Check your own result
+
+In the exam you can test your result. Work changes by n-hat percent, consumption by c-hat percent. Then households ask for **η × n-hat + σ × c-hat** percent more pay: more for tiring work (η), and more when they are richer (σ). Firms can pay **ẑ = 4** percent more.
+
+The village: η = 2, σ = 2, n-hat = −1, c-hat = 3 (all output is consumed).
+
+[How many percent more do households ask for?]{.task}
+
+```{ojs}
+numberBox("r4-check", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "Work has fallen: 2 × (−1) = −2, not +2."],
+          [(x) => Math.abs(x - 6) < 0.01, "Do not forget work: 2 × (−1) = −2."],
+          [(x) => Math.abs(x - 2) < 0.01, "Multiply each hat first: 2 × (−1) + 2 × 3."]],
+  hint: "2 × (−1) + 2 × 3.",
+  explain: "−2 + 6 = <b>4</b> percent.",
+  ok: "Both sides agree: 4 = 4. The result is right."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-sigma"}
+### Who works less, who works more?
+
+Now move **σ**: how fast goods lose their value. η = 2 (how fast work gets tiring) and ẑ = 4 (machines are 4% better) stay.
+
+- output: **ŷ = (1 + η)/(σ + η) × ẑ = 3/(σ + 2) × 4**
+- work: **n-hat = ŷ − ẑ = ŷ − 4**
+
+[Move the slider until work does not change at all.]{.task}
+
+```{ojs}
+sliderGate("r4-sigma", {label: "σ", min: 0.25, max: 4, step: 0.25, value: 2, digits: 2,
+  readout: (v) => { const y = 3 / (v + 2) * 4, f = (z) => (Math.abs(z) < 0.005 ? 0 : z).toFixed(2).replace("-", "−"); return `output <b>${f(y)}%</b>, work <b>${f(y - 4)}%</b>`; },
+  plot: (v) => { const C = d3.range(0.25, 4.001, 0.05).map(s => ({s, y: 12 / (s + 2), n: 12 / (s + 2) - 4})), y = 12 / (v + 2); return Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "σ", domain: [0, 4]}, y: {label: "percent from normal", domain: [-2.5, 6], grid: true},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line(C, {x: "s", y: "y", stroke: "#4c6ef5", strokeWidth: 3}), Plot.line(C, {x: "s", y: "n", stroke: "#e8590c", strokeWidth: 3}), Plot.dot([[v, y]], {fill: "#4c6ef5", r: 7}), Plot.dot([[v, y - 4]], {fill: "#e8590c", r: 7})]}); },
+  test: (v) => Math.abs(v - 1) < 0.01,
+  hint: (v) => (v > 1 ? "Work still falls. Let goods lose their value more slowly: a smaller σ." : "Now people work more. Go up a little."),
+  ok: "At σ = 1. Then higher pay and being richer cancel, and output rises exactly as much as productivity."})
+```
+
+<small>Blue: output. Orange: work. A quick test for the exam: with σ = 1 the formula must give ŷ = ẑ. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-neutral"}
+### “Is it money neutral in the long run?”
+
+Neutral means: money changes prices, not output. In the long run all prices have adjusted.
+
+In the village a basket costs €10 and the wage is €5. The bank doubles the money, and in the long run all prices and wages double too.
+
+```{ojs}
+dataTable(["", "before", "after"], [["basket", "€10", "€20"], ["wage", "€5", "€10"]])
+```
+
+[What is the real wage W/P after the change, in baskets?]{.task}
+
+```{ojs}
+numberBox("r4-neutral", 0.5, 0.002, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "The price of a basket has doubled too: 10/20."],
+          [(x) => Math.abs(x - 2) < 0.01, "Wage divided by price: 10/20."]],
+  hint: "10/20.",
+  explain: "10/20 = <b>0.5</b> baskets, as before.",
+  ok: "Nobody works more or less. ŷ = (1 + η)/(σ + η) × ẑ contains no money, no interest rate and no price."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-runs"}
+### Long run and short run
+
+A full answer on money needs two horizons.
+
+- **Long run:** all prices have adjusted. Output is what it is with free prices.
+- **Short run:** some prices are stuck. A cheaper real interest rate then brings more orders, and firms make them.
+
+[Sort the sentences.]{.task}
+
+```{ojs}
+sortItems("r4-runs", {
+  cats: ["long run", "short run"],
+  items: [
+    {text: "Only productivity moves output", cat: "long run", why: "That is the formula with free prices.", hint: "When are all prices free?"},
+    {text: "The central bank can move the real interest rate", cat: "short run", why: "Stuck prices make it possible.", hint: "What does the bank need for this? Prices that do not adjust at once."},
+    {text: "Twice the money, twice the prices", cat: "long run", why: "Prices have done all the work.", hint: "How long does it take until all prices have doubled?"},
+    {text: "Output can be above its free-price level", cat: "short run", why: "The difference is the output gap.", hint: "With free prices this cannot happen."}
+  ],
+  ok: "One more point for a very good answer: lost skills after a long slump (hysteresis) could change even the long run."})
+```
+<small>Slide 28. [@lagoa2024nk]</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-errors"}
+### Correct a student's sheet
+
+Four lines from a student's answer. W: wage in euros, P: price of a basket, Z: productivity, φ: real marginal cost, C: goods, N: work, χN^η: what a bit more work costs in utility, C^(−σ): what a basket is worth, μ: markup, hats: percent from normal.
+
+[Which lines are wrong? Click them, then press Check.]{.task}
+
+```{ojs}
+pickSet("r4-errors", {
+  columns: ["line"],
+  rows: [["W/P = C^(−σ) / (χN^η)"], ["φ = (W/P) / Z"], ["ŷ = ẑ × n-hat"], ["free prices: φ = 1/μ"]],
+  correct: [0, 2],
+  hint: (s) => s.has(1) ? "Line 2 is right: better machines (Z up) make a unit cheaper." : s.has(3) ? "Line 4 is right: price = μ × cost, so real cost is 1/μ." : s.has(0) ? "One more. How do the percent changes of a product combine?" : "One more. In line 1: does the asked wage rise when people work more?",
+  explain: "<b>Lines 1 and 3.</b> Line 1 is upside down. In line 3 the hats must add.",
+  ok: "Line 1 is upside down: more work needs more pay. Line 3: for a product the hats add, ŷ = ẑ + n-hat."})
+```
+::::
+
+:::: {.screen lesson="4" gate="r4-gap"}
+### From the exam to the model: the gap
+
+Now let prices be **sticky**. The machines are 4% better, so with free prices output would be **3%** higher. But orders grow slowly, and output rises by only **1%**.
+
+The **output gap** x is output minus output with free prices, both in percent.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("r4-gap", -2, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "Output minus the yardstick: 1 − 3."],
+          [(x) => Math.abs(x + 3) < 0.01, "The yardstick is 3 (free prices), not 4 (machines): 1 − 3."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is output. Compare it with what free prices would bring: 1 − 3."]],
+  hint: "1 − 3.",
+  explain: "1 − 3 = <b>−2</b> percent.",
+  ok: "Output has gone up, and still it is a slump: the village makes less than it could."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-phi"}
+### What the gap does to costs
+
+Put parts (a) and (b) together, in percent: real marginal cost is what people ask for, minus what the machines bring:
+
+φ-hat = η × n-hat + σ × ŷ − ẑ
+
+With n-hat = ŷ − ẑ and the formula for output with free prices, only the gap x is left:
+
+**φ-hat = (σ + η) × x**
+
+(σ: how fast goods lose their value, η: how fast work gets tiring.) In the village σ = 2, η = 2, and the gap is x = −2.
+
+[By how many percent does real marginal cost change?]{.task}
+
+```{ojs}
+numberBox("r4-phi", -8, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "The gap is negative: 4 × (−2)."],
+          [(x) => Math.abs(x + 4) < 0.01, "σ + η = 2 + 2 = 4. Then 4 × (−2)."]],
+  hint: "(2 + 2) × (−2).",
+  explain: "4 × (−2) = <b>−8</b> percent.",
+  ok: "Check: work is 1 − 4 = −3, so people ask for 2 × (−3) + 2 × 1 = −4. Minus 4 for the machines: −8 ✓. Firms that may change their price will lower it."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-map"}
+### Who stands behind each equation?
+
+The three equations of the model (slide 36), in words:
+
+- **IS curve:** spending today depends on expected spending and the real rate.
+- **Phillips curve:** inflation depends on expected inflation and the gap.
+- **Taylor rule:** the bank's rate answers inflation, by δ ("delta") points for each point.
+
+[Sort the pieces to the equation they lead to.]{.task}
+
+```{ojs}
+sortItems("r4-map", {
+  cats: ["IS curve", "Phillips curve", "Taylor rule"],
+  items: [
+    {text: "Euler equation: spend today or later", cat: "IS curve", why: "Households compare today with tomorrow.", hint: "Which equation is about spending?"},
+    {text: "the lottery of the menus (Calvo)", cat: "Phillips curve", why: "Only some firms may change their price each quarter.", hint: "Which equation is about prices?"},
+    {text: "the wage households ask for, part (a)", cat: "Phillips curve", why: "It makes marginal cost rise with the gap.", hint: "Wages are costs. What do costs lead to?"},
+    {text: "δ > 1: react by more than one for one", cat: "Taylor rule", why: "Then there is only one calm answer.", hint: "Who reacts to inflation with a rate?"}
+  ],
+  ok: "Two equations come from choices of households and firms. The third describes the central bank."})
+```
+<small>Slides 36 and 42. [@lagoa2024nk]</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-slide41"}
+### The questions on slide 41
+
+Inflation reacts to real marginal cost with the number
+
+**k-tilde = (1 − ω)(1 − ωβ) / ω**
+
+ω ("omega") is the share of firms that cannot change their price in a quarter, β how much the next quarter counts. And spending reacts to the real rate with **−1/σ**, where σ says how much people want a smooth path.
+
+[Sort: what does each change do?]{.task}
+
+```{ojs}
+sortItems("r4-slide41", {
+  cats: ["k-tilde falls", "k-tilde rises", "effect of the rate gets weaker"],
+  items: [
+    {text: "ω goes up: stickier prices", cat: "k-tilde falls", why: "Fewer firms adjust, and they look further ahead.", hint: "Put in ω = 0.5 and ω = 0.8 with β = 1: 0.5 and 0.05."},
+    {text: "β goes up: the future counts more", cat: "k-tilde falls", why: "Firms give less weight to today's cost.", hint: "β stands in (1 − ωβ), with a minus."},
+    {text: "ω goes down: prices change more often", cat: "k-tilde rises", why: "More firms react to today's cost.", hint: "Put in ω = 0.8 and ω = 0.5 with β = 1: 0.05 and 0.5."},
+    {text: "σ goes up: people want a smooth path", cat: "effect of the rate gets weaker", why: "1/σ gets smaller. They move little spending to later.", hint: "σ is not in k-tilde. Where is it?"}
+  ],
+  ok: "These are all the questions of slide 41, except one: a measure of price rigidity. It is ω, or the average life of a price, 1/(1 − ω)."})
+```
+<small>[@lagoa2024nk, slide 41]</small>
+::::
+
+:::: {.screen lesson="4" gate="r4-watch"}
+### Watch: the whole exam question
+
+The clip solves the question for the exam town. There σ = 2 and η = 1, so output changes by (1 + η)/(σ + η) = **2/3** of the change in productivity. Work changes by output minus productivity, in percent.
+
+<video controls playsinline preload="metadata" poster="../../../media/t27-exam-poster.jpg" src="../../../media/t27-exam.mp4">
+Your browser cannot play this video. Narrated clip (5:46), illustrative numbers. Transcript, step by step: (1) Puzzle: a small country with free prices gets new machines, and every hour of work makes 3% more. Does output rise by 3%, too? This is question 2 of the 2018 exam, 5 of 20 points. (2) Three parts. (a) Which wage do households ask for? (b) What does one more unit cost a firm? (c) How much is produced when prices are free, and does money matter? The thread is the real wage W/P, pay in baskets. (3) Part (a). The plan: utility + λ × (income − spending). Two slopes. One more basket: C^(−σ) − λ = 0. A bit more work: −χN^η + λ × W/P = 0. U: utility, C: goods, N: work, W/P: real wage, λ: worth of one basket in the budget, σ: how fast goods lose worth, η: how fast work gets tiring, χ: weight of work. (4) The first line says λ = C^(−σ). Put it into the second: χN^η = C^(−σ) × W/P. Divide: W/P = χN^η / C^(−σ). That is the proof (slide 22). (5) On top: what more work costs you. Below: what a basket is worth to you. The fraction is the pay that just makes up for the work. The exam town has χ = 4, η = 1, σ = 2, N = 0.5, C = 0.5. Below: 0.5^(−2) = 1/0.5² = 1/0.25 = 4. So (4 × 0.5) / 0.5^(−2) = 2/4 = 0.5. They ask for half a basket. (6) Part (b). Make c units as cheaply as possible; one unit of work makes Z units. Lagrangian: (W/P) × N + φ(c − ZN). Slope for work: W/P − φZ = 0, so φ = (W/P)/Z. The multiplier is the cost of one more unit: real marginal cost. In the exam town 0.5/1 = 0.5. (7) Part (c). With free prices every firm sets the markup μ times its cost, so φ = 1/μ. With part (b), firms can pay W/P = Z/μ. Households ask for the wage of part (a). Both must be equal: Z/μ = χN^η / C^(−σ). In the exam town μ = 2: firms can pay ½, and people ask for 2/4 = ½. (8) Pause: in percent from normal, two letters of this equation disappear. Which two? (9) μ and χ: constants do not change. On the left the hat of Z is left. On the right exponents come down: η × n-hat, and because dividing by C^(−σ) is multiplying by C^σ, + σ × c-hat. So z-hat = η × n-hat + σ × c-hat. (10) Two facts: all output is consumed, c-hat = y-hat; and Y = Z × N, so n-hat = y-hat − z-hat. Put both in: z-hat = η(y-hat − z-hat) + σ × y-hat. Take −η × z-hat to the left: z-hat + η × z-hat = η × y-hat + σ × y-hat. Collect: (1 + η) × z-hat = (σ + η) × y-hat. Divide: y-hat = (1 + η)/(σ + η) × z-hat, output with free prices (slide 27). (11) The puzzle: η = 1, σ = 2, so the fraction is 2/3, and output rises by 2/3 × 3 = 2%. Work: 2 − 3 = −1. People work 1% less: they are richer and take a part of the gain as free time. Check: households ask for −1 + 2 × 2 = 3% more, and firms can pay 3% more. (12) Is money neutral? There is no money, no interest rate and no price in the formula. The bank doubles the money and all prices adjust: a basket €10 → €20, the wage €5 → €10, the real wage 0.5 as before. In the long run money is neutral. (13) In the short run some prices are stuck. Output can differ from the formula: the output gap x = y-hat − y-hat with free prices. Marginal cost follows it, φ-hat = (σ + η)x, and the lottery of the menus leads to the Phillips curve, π = β × (expected π) + κx. π: inflation, β: weight of the next quarter, κ: how strongly inflation answers the gap. (14) The answer on one sheet: (a) the wage people ask for, (b) what a unit costs, (c) set them equal, take percentages, solve. The formulas are on the formula sheet. What counts is the way, and the words. Next: part 3 of the course, firms that must borrow to pay their workers.
+</video>
+
+[In the exam town machines get **6%** better this time. By how many percent does work change? Mind the sign.]{.task}
+
+```{ojs}
+numberBox("r4-watch", -2, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "That is output: 2/3 × 6 = 4. Work is output minus productivity."],
+          [(x) => Math.abs(x + 1) < 0.01, "That was for 3% better machines. Now it is 6%."],
+          [(x) => Math.abs(x - 2) < 0.01, "Output minus productivity: 4 − 6."]],
+  hint: "Output: 2/3 × 6 = 4. Work: 4 − 6.",
+  explain: "4 − 6 = <b>−2</b> percent.",
+  ok: "Twice the change, twice the effect: output +4%, work −2%."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: the exam question
+
+```{ojs}
+recap(["One chain: (a) the wage households ask for, (b) the cost of one more unit, (c) both meet when prices are free.",
+  "(a) Two slopes, remove λ: W/P = χN^η / C^(−σ). In words: the pay just makes up for a bit more work.",
+  "(b) Lowest cost with a Lagrangian: φ = (W/P)/Z. The multiplier is real marginal cost.",
+  "(c) Free prices: φ = 1/μ, so Z/μ = χN^η / C^(−σ). In percent, solved: ŷ = (1 + η)/(σ + η) × ẑ.",
+  "Test it: with σ = 1 output rises as much as productivity. With σ above 1 people work less.",
+  "Money is not in the formula: neutral in the long run. In the short run prices are stuck, so it is not.",
+  "With sticky prices: cost follows the gap, φ-hat = (σ + η)x. That leads to the Phillips curve.",
+  "Two equations come from households and firms, the third describes the bank.",
+  "That was Part 2. Next: the note, with four practice questions for the whole part."])
+```
+::::
+
 :::::::::

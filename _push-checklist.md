@@ -36,8 +36,11 @@ command.
    published" line in this follow-up commit.
 4. **Push:** `git push origin main`. If it is rejected, stop and ask.
 5. **Stop preview by its port**, not by name (`pkill -f "quarto
-   preview"` can leave the server on the port): `kill $(lsof -t -i
-   :4322)`, then check that `lsof -i :4322` prints nothing.
+   preview"` can leave the server on the port). Kill only the **listener**:
+   a plain `lsof -i :4322` also lists browsers connected to the preview.
+   `for p in $(lsof -t -iTCP:4322 -sTCP:LISTEN); do kill $p; done`
+   (a loop, because zsh does not split several PIDs for `kill`), then check
+   that `lsof -iTCP:4322 -sTCP:LISTEN` prints nothing.
 6. **Publish:** `cd site && quarto publish gh-pages --no-prompt --no-browser`. It
    must end with "Published to https://bhaswar-chakma.github.io/
    adv-macro/". Any error: stop and report it.

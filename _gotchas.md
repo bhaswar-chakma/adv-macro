@@ -409,3 +409,8 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - A clip whose first step tells the puzzle's answer gives the Predict away: leave the answer open in step 1, and take the poster from its end.
 - `sheet.mjs` shows a table that is 2 px too wide; `clipped.mjs` does not. Four columns with two-word headers are too wide for a lab card at 390 px.
 - Two clips on one page can have the same length: find a transcript by its file name (`t27-money.mp4`), not by "Narrated clip (5:35)".
+
+## Added 2026-12-31 (2.7 s4)
+- After `TransformFromCopy` between two `MathTex` with different numbers of parts, manim puts empty parts into the target, so `eq[2]` then points at another part (the box sat on "="). Start the next step with a fresh copy of the equation.
+- `grep -r --include=*.qmd` fails in zsh ("no matches found"): quote the pattern.
+- `hidden-chart.mjs` works for Part 2 with `PART=02-new-keynesian` exported.
