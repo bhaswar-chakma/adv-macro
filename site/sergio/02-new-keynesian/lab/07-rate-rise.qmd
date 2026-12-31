@@ -1,0 +1,1714 @@
+---
+title: "Lab 2.7: How a rate rise travels"
+subtitle: "A hands-on version of note 2.7, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 2.7](../lecture/07-rate-rise.qmd) (the narrated clips), then this lab, then the full written note, [2.7 How a rate rise travels](../07-rate-rise.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {nkFade, moneyTown} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="A rate rise that fades slowly" gate="r1-predict"}
+### Predict first
+
+A mountain village. Its central bank has a rule: when inflation is high, it raises its interest rate. Today it decides to be **stricter than its rule by 4 points**. The extra strictness fades: half of it is left each quarter, and everybody knows this.
+
+[By how much does the interest rate rise today?]{.task}
+
+```{ojs}
+choice("r1-predict", [
+  {label: "By 4 points", msg: "Most people say this. But the rule is still there, and it will answer what happens to prices. This lesson calculates the rest."},
+  {label: "By less than 4 points", ok: true, msg: "Yes. The rule is still there and takes something back. This lesson calculates how much is left."},
+  {label: "By more than 4 points", msg: "Something works against the 4 points: the rule itself. This lesson calculates what is left."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-memory"}
+### A shock with a memory
+
+The extra strictness is called a **policy shock**, written **v**. The share of it that is left from one quarter to the next is its **persistence**, written **ρ** ("rho"):
+
+**v next quarter = ρ × v this quarter**
+
+In the village v = **4** in quarter 0, and ρ = **0.5**. So v is 4, then 2, …
+
+[How large is v in quarter 3, in points?]{.task}
+
+```{ojs}
+numberBox("r1-memory", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.005, "That is quarter 2: 4, 2, 1. One more step."],
+          [(x) => Math.abs(x - 0.25) < 0.005, "One step too many. Quarter 0 has 4."],
+          [(x) => Math.abs(x + 2) < 0.005, "The shock does not fall by 2 each time. It is halved."]],
+  hint: "4, 2, 1, …",
+  explain: "Quarter 1: 2. Quarter 2: 1. Quarter 3: <b>0.5</b>.",
+  ok: "4, 2, 1, 0.5. The bank relaxes slowly."})
+```
+<small>Slide 37 uses ρ = 0.5 too. Illustrative numbers. [@lagoa2024nk, slide 37]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-news"}
+### Old strictness and news
+
+Each quarter the shock has two parts:
+
+**v = ρ × last quarter's v + news**
+
+Here v is the extra strictness of the bank (the policy shock), and ρ ("rho") is the share of it that is left each quarter. The first part everybody could foresee. The **news** nobody could foresee, so people expect it to be zero.
+
+In quarter 0 the shock was v = **4**, with ρ = **0.5**. In quarter 1 the shock turns out to be v = **2.7**.
+
+[How large was the news in quarter 1, in points?]{.task}
+
+```{ojs}
+numberBox("r1-news", 0.7, 0.005, {
+  hints: [[(x) => Math.abs(x + 1.3) < 0.005, "You compared with 4. But people expected only half of it, 2."],
+          [(x) => Math.abs(x - 2.7) < 0.005, "2 of the 2.7 points were foreseen."],
+          [(x) => Math.abs(x - 2) < 0.005, "That is the part that people expected. The news is the rest."]],
+  hint: "Expected: 0.5 × 4 = 2. The rest is news.",
+  explain: "2.7 − 0.5 × 4 = <b>0.7</b> points.",
+  ok: "In the rest of this lesson there is no more news after quarter 0. So people are right about everything that follows."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-half"}
+### Tomorrow is half of today
+
+To know what people do today, we must know what they expect for tomorrow. What could make tomorrow different from today?
+
+- The village works in the same way every quarter.
+- Nobody carries anything over from the past.
+- So only the shock differs, and tomorrow it is **half** as large.
+
+So we **guess**: the gap and inflation are expected to be half as large as well. (The **output gap** is output against output with free prices, in percent.)
+
+Suppose inflation is **−2%** in quarter 0.
+
+[What do people in quarter 0 expect for inflation in quarter **2**, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-half", -0.5, 0.005, {
+  hints: [[(x) => Math.abs(x + 1) < 0.005, "That is quarter 1. Halve once more."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "Prices fall in this village: keep the minus sign."],
+          [(x) => Math.abs(x) < 0.005, "It is halved each time. It gets small, but not zero."]],
+  hint: "Half of −2, and half again.",
+  explain: "−2 × 0.5 × 0.5 = <b>−0.5</b> percent.",
+  ok: "A guess is only a guess. We will put it into the equations and see whether it comes true."})
+```
+<small>This is the method of undetermined coefficients (topic 1.8). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-pc"}
+### Inflation, if the slump lasts
+
+The village's Phillips curve says
+
+**inflation = expected inflation + κ × gap**, with κ ("kappa") = **0.25**
+
+We guess that expected inflation is half of today's inflation. So with π for inflation and x for the gap:
+
+π = ½π + 0.25x, so ½π = 0.25x, so **π = 0.5x**
+
+[The gap is −4%. How high is inflation, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-pc", -2, 0.01, {
+  hints: [[(x) => Math.abs(x + 1) < 0.01, "That is 0.25 × (−4), the answer for a slump of one quarter. This one lasts: use π = 0.5x."],
+          [(x) => Math.abs(x - 2) < 0.01, "The gap is negative, so inflation is too."],
+          [(x) => Math.abs(x + 8) < 0.01, "Multiply by 0.5, do not divide."]],
+  hint: "0.5 × (−4).",
+  explain: "0.5 × (−4) = <b>−2</b> percent.",
+  ok: "Twice as much as in a slump of one quarter (−1). Firms see that it will last, and choose lower prices now."})
+```
+<small>With β = 1 (the next quarter counts in full). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-solve"}
+### Solve the first quarter
+
+Write x for the output gap and π for inflation, both in percent, and i for the bank's rate, in points from normal. The shock is 4 points, and people expect half of everything for tomorrow. The village has
+
+- Phillips curve with the guess: **π = 0.5x**
+- IS curve with the guess: x = ½x − (i − ½π). Take ½x to the left and multiply by 2: **x = −2i + π**
+- the bank's rule plus the shock: **i = 1.5π + 4**
+
+[Click the steps in the right order, from the rule to the gap.]{.task}
+
+```{ojs}
+clickOrder("r1-solve", {
+  items: [
+    {label: "x = −x − 8", why: "Inflation is half of the gap, so −2π = −x.", hint: "Here π has already been replaced by 0.5x. What comes before?"},
+    {label: "x = −2(1.5π + 4) + π", why: "The rule stands in for i in the IS curve."},
+    {label: "x = −4", why: "2x = −8, divided by 2.", hint: "This is the result."},
+    {label: "x = −2π − 8", why: "−3π + π = −2π, and −2 × 4 = −8.", hint: "This is a bracket, multiplied out. Which one?"}
+  ],
+  order: ["x = −2(1.5π + 4) + π", "x = −2π − 8", "x = −x − 8", "x = −4"],
+  explain: "<b>Rule into the IS curve, multiply out, Phillips curve, solve.</b>",
+  ok: "The slump is 4% in the first quarter."})
+```
+<small>With σ = 1 (how much people insist on a smooth path). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-rate"}
+### What happens to the rate?
+
+You found a gap of −4%. The Phillips curve gives inflation of 0.5 × (−4) = **−2%**. The bank follows its rule and adds the shock:
+
+**i = 1.5 × inflation + v**
+
+Here i is the bank's rate, in points from normal, and v = **4** is the shock.
+
+[By how many points does the bank's rate rise?]{.task}
+
+```{ojs}
+numberBox("r1-rate", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "That is only the shock. The rule answers inflation of −2 as well: 1.5 × (−2)."],
+          [(x) => Math.abs(x - 7) < 0.01, "Inflation is negative: 1.5 × (−2) = −3, so subtract."],
+          [(x) => Math.abs(x - 2) < 0.01, "Do not forget the 1.5 in the rule: 1.5 × (−2) = −3."]],
+  hint: "1.5 × (−2) + 4.",
+  explain: "1.5 × (−2) + 4 = −3 + 4 = <b>1</b> point.",
+  ok: "Only 1 of the 4 points can be seen in the rate. The rule takes 3 back, because prices fall."})
+```
+<small>Illustrative numbers. [@lagoa2024nk, slide 37]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-real"}
+### And the real rate?
+
+Spending does not depend on the bank's rate but on the **real rate**:
+
+**real rate = bank's rate − expected inflation**
+
+The bank's rate is **1** point above normal. Inflation is −2% today, and people expect half of it, **−1%**, for the next quarter.
+
+[How far is the real rate above normal, in points?]{.task}
+
+```{ojs}
+numberBox("r1-real", 2, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "Two minus signs: 1 − (−1) = 1 + 1."],
+          [(x) => Math.abs(x - 3) < 0.01, "You used today's inflation, −2. Use what people expect: −1."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is the bank's rate. Now subtract expected inflation."]],
+  hint: "1 − (−1).",
+  explain: "1 − (−1) = <b>2</b> points.",
+  ok: "Twice as much as the bank's rate. Whoever borrows now pays back in money that buys more."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-check"}
+### Does the guess come true?
+
+The guess must fit the IS curve:
+
+**gap = expected gap − real rate**
+
+People expect half of the gap of −4, so **−2**. The real rate is **2** (rate 1 minus expected inflation −1).
+
+[Which gap does the IS curve give, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-check", -4, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "Subtract the real rate: −2 − 2."],
+          [(x) => Math.abs(x + 2) < 0.01, "That is the expected gap. The high real rate lowers spending further."],
+          [(x) => Math.abs(x - 4) < 0.01, "Check the sign: −2 − 2."]],
+  hint: "−2 − 2.",
+  explain: "−2 − 2 = <b>−4</b> percent, the gap we started from.",
+  ok: "The guess comes true. And because the bank reacts by more than one for one (1.5), topic 2.6 says that there is no other calm answer."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-path"}
+### The whole path
+
+From now on everything is half of the quarter before:
+
+```{ojs}
+dataTable(["quarter", "shock", "gap", "inflation", "rate"], [["0", "4", "−4", "−2", "1"], ["1", "2", "−2", "−1", "0.5"], ["2", "1", "−1", "−0.5", "0.25"]])
+```
+<small>In percent and in points from normal. Illustrative numbers.</small>
+
+Such a path after one shock is called an **impulse response**.
+
+[When is output at its lowest?]{.task}
+
+```{ojs}
+choice("r1-path", [
+  {label: "In quarter 0, at once", ok: true, msg: "Yes. People see the whole path ahead on the first day, and react on the first day."},
+  {label: "In quarter 2", msg: "Look at the third column: −4, −2, −1. The slump gets smaller."},
+  {label: "After the shock is over", msg: "By then the gap is almost zero again. Look at the third column."}
+], {explain: "<b>In quarter 0:</b> −4, then −2, then −1."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-chain"}
+### The chain on slide 38
+
+How does a decision of the bank reach the price of bread? Slide 38 gives the chain in one line. (The real rate is the bank's rate minus expected inflation.)
+
+[Click the links in the right order.]{.task}
+
+```{ojs}
+clickOrder("r1-chain", {
+  items: [
+    {label: "Consumption falls", why: "Waiting pays now, so households postpone spending.", hint: "Why would people spend less? Something must get dearer first."},
+    {label: "The bank's rate rises", why: "The policy shock."},
+    {label: "Inflation falls", why: "Less work, lower wages, cheaper production.", hint: "Prices react to a slump. Is there one yet?"},
+    {label: "The real rate rises", why: "Prices are sticky, so inflation cannot undo the step.", hint: "What does the real rate follow from?"},
+    {label: "The output gap falls", why: "Bakeries make what is ordered.", hint: "Output follows spending."}
+  ],
+  order: ["The bank's rate rises", "The real rate rises", "Consumption falls", "The output gap falls", "Inflation falls"],
+  explain: "<b>Rate, real rate, consumption, gap, inflation.</b>",
+  ok: "The main channel is the real interest rate, says slide 42."})
+```
+<small>[@lagoa2024nk, slides 38 and 42]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-who"}
+### Who does what?
+
+Behind every link of the chain there is somebody who decides. In the model: households choose what to spend, firms choose prices, the bank follows its rule.
+
+[Sort the links by who is behind them.]{.task}
+
+```{ojs}
+sortItems("r1-who", {
+  cats: ["bank", "households", "firms"],
+  items: [
+    {text: "the rate is 1 point higher", cat: "bank", why: "Rule plus shock.", hint: "Who sets the interest rate?"},
+    {text: "spending is moved to later", cat: "households", why: "This is the Euler equation.", hint: "Who decides between spending now and later?"},
+    {text: "new prices are set lower", cat: "firms", why: "Production is cheap in a slump. This is the Phillips curve.", hint: "Who prints the prices?"},
+    {text: "3 of the 4 points are taken back", cat: "bank", why: "The rule answers falling prices with a lower rate.", hint: "It is the rule that answers inflation. Whose rule?"},
+    {text: "most prices stay as they are", cat: "firms", why: "Sticky prices: only some firms may change them each quarter.", hint: "Whose prices are sticky?"}
+  ],
+  ok: "Three kinds of decisions, three equations."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-time"}
+### Arrows and time
+
+A friend looks at slide 38 and says: "First the rate rises. Some months later the real rate rises. Then, after some more months, consumption falls. In the end, perhaps after two years, inflation falls."
+
+In the village's path every number is largest in quarter 0:
+
+```{ojs}
+dataTable(["quarter", "rate", "gap", "inflation"], [["0", "1", "−4", "−2"], ["1", "0.5", "−2", "−1"]])
+```
+
+[What is wrong with the friend's story, *in this model*?]{.task}
+
+```{ojs}
+choice("r1-time", [
+  {label: "Nothing", msg: "Look at the first row: the rate, the gap and inflation all move in quarter 0."},
+  {label: "The order of the links is wrong", msg: "The order is fine. It says what causes what. Think about when things happen."},
+  {label: "The links are causes, not dates: all of them happen in the same quarter", ok: true, msg: "Yes. In real data there are delays, but this simple model has none."}
+], {explain: "<b>Causes, not dates.</b> Everything jumps in quarter 0."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-flex"}
+### Take the sticky prices away
+
+Suppose every bakery could change its prices every day, for free. The bank raises its rate.
+
+With free prices output is always at its free-price level, so the gap is **zero**. And the IS curve says: gap = expected gap − real rate.
+
+[How far from normal is the real rate then, in points?]{.task}
+
+```{ojs}
+numberBox("r1-flex", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "Then the gap would be −1. But with free prices it is zero, today and tomorrow."],
+          [(x) => Math.abs(x - 2) < 0.01, "That was with sticky prices. Put zeros for both gaps: 0 = 0 − real rate."]],
+  hint: "0 = 0 − real rate.",
+  explain: "0 = 0 − real rate, so the real rate stays at normal: <b>0</b>.",
+  ok: "Expected inflation moves by as much as the rate. The bank moves prices only, and the chain breaks at its second link. That is why the slides say: the rate has a real effect “because prices are sticky”."})
+```
+<small>[@lagoa2024nk, slide 42]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-sum"}
+### Where do the 4 percent come from?
+
+The **real rate** is the bank's rate minus expected inflation. The IS curve can be solved forward (topic 2.5). With σ = 1 (one point of real rate costs 1% of spending) it says
+
+**gap today = −(sum of all real rates, today's and the expected ones)**
+
+In the village the real rate is 2, 1, 0.5, 0.25, … A row in which each number is half of the one before adds up to **2 × the first number**: here 2 × 2 = 4. So the gap is −4 ✓.
+
+In another village the real rate is **1.5** points above normal today, and it is halved each quarter.
+
+[How large is the gap there today, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-sum", -3, 0.01, {
+  hints: [[(x) => Math.abs(x + 1.5) < 0.01, "That counts today's rate only. People also look at the rates to come."],
+          [(x) => Math.abs(x - 3) < 0.01, "A high real rate lowers spending: the gap is negative."],
+          [(x) => Math.abs(x + 2.25) < 0.01, "You added two quarters. Add all of them: 2 × 1.5."]],
+  hint: "Sum: 2 × 1.5. Then a minus sign.",
+  explain: "The sum is 2 × 1.5 = 3, so the gap is <b>−3</b> percent.",
+  ok: "Half of the slump comes from today's rate. The other half comes from rates that people only expect."})
+```
+<small>Geometric series, topic 1.5. Illustrative numbers. [@walsh2017, ch. 8, p. 337]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-lasting"}
+### If it lasts longer
+
+The gap today is minus the sum of all **real rates** (the bank's rate minus expected inflation), today's and the expected ones. If the share **ρ** is left each quarter, this sum is
+
+**first real rate / (1 − ρ)**
+
+Two towns have a real rate of **1** point above normal today. In town A the share left is ρ = 0.5, so the sum is 1 / 0.5 = 2, and the gap is −2%. In town B ρ = **0.8**.
+
+[How large is the gap in town B, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-lasting", -5, 0.02, {
+  hints: [[(x) => Math.abs(x + 1.25) < 0.02, "You divided by 0.8. Divide by 1 − 0.8 = 0.2."],
+          [(x) => Math.abs(x - 5) < 0.02, "Right size, but a high real rate brings a slump. Mind the sign."],
+          [(x) => Math.abs(x + 0.2) < 0.02, "Divide by 0.2, do not multiply."]],
+  hint: "1 / (1 − 0.8), with a minus sign.",
+  explain: "1 / 0.2 = 5, so the gap is <b>−5</b> percent.",
+  ok: "The same rate today, but a much deeper slump, because people know that it will stay high. That is why central banks talk about their plans."})
+```
+<small>With σ = 1: one point of real rate costs 1% of spending. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-formula"}
+### One formula for every town
+
+The same steps with letters give (for σ = 1, the taste for a smooth path, and β = 1, the weight of the next quarter)
+
+- **D = (1 − ρ) × (1 − ρ) + κ × (δ − ρ)**
+- **gap = −(1 − ρ) / D × v**
+
+v is the shock and ρ the share of it that is left each quarter. δ ("delta") is the bank's reaction to inflation, and κ ("kappa") says how strongly prices follow the gap. D is only a name for the number at the bottom. Check with the village: D = 0.5 × 0.5 + 0.25 × (1.5 − 0.5) = 0.5, and the gap is −0.5 / 0.5 × 4 = −4 ✓.
+
+Now a stricter **rule**: δ = **2.5**. Then D = 0.25 + 0.25 × (2.5 − 0.5) = **0.75**. The shock is v = **3**, and ρ = **0.5** as before.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-formula", -2, 0.01, {
+  hints: [[(x) => Math.abs(x + 3) < 0.01, "That is the answer with the old D of 0.5. Use 0.75."],
+          [(x) => Math.abs(x - 2) < 0.01, "There is a minus sign in the formula."],
+          [(x) => Math.abs(x + 4) < 0.01, "You forgot the 1 − ρ = 0.5 on top."]],
+  hint: "−0.5 / 0.75 × 3.",
+  explain: "−0.5 / 0.75 × 3 = <b>−2</b> percent.",
+  ok: "With the old rule the same shock would bring −3. A stronger rule takes more of the shock back."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-read"}
+### What makes the slump deeper?
+
+A policy shock v, of which the share ρ is left each quarter, brings a slump. Here is its formula, with σ (how much people insist on a smooth path), κ (how strongly prices follow the gap) and δ (the bank's reaction to inflation):
+
+**D = σ(1 − ρ)(1 − ρ) + κ(δ − ρ)** and **gap = −(1 − ρ) / D × v**
+
+A larger D means a smaller slump. (β = 1: the next quarter counts in full.)
+
+[Sort the changes. ρ stays as it is.]{.task}
+
+```{ojs}
+sortItems("r1-read", {
+  cats: ["deeper slump", "smaller slump"],
+  items: [
+    {text: "the bank's rule reacts more strongly (δ up)", cat: "smaller slump", why: "D rises: the rule takes more of the shock back.", hint: "δ up makes D larger. And D is at the bottom."},
+    {text: "prices are stickier (κ down)", cat: "deeper slump", why: "D falls. Inflation hardly moves, so the rule hardly takes anything back.", hint: "κ down makes D smaller."},
+    {text: "people insist more on a smooth path (σ up)", cat: "smaller slump", why: "D rises: they do not like to move spending in time.", hint: "σ up makes D larger."},
+    {text: "the shock is larger (v up)", cat: "deeper slump", why: "Twice the shock, twice the slump.", hint: "v stands on top."}
+  ],
+  ok: "The same shock can do very different things in different economies."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-delta"}
+### Turn the bank's reaction up
+
+The village again: a shock of v = 4 points, of which ρ = 0.5 is left each quarter, and κ = 0.25 (how strongly prices follow the gap). With δ = 1.5 (the bank's reaction to inflation) the slump was 4%. How strongly must the bank's **rule** react so that the same shock brings a slump of only 2%?
+
+```{ojs}
+sliderGate("r1-delta", {label: "δ, the bank's reaction", min: 1.1, max: 4, step: 0.1, value: 1.5, digits: 1,
+  readout: (v) => { const p = nkFade({v: 4}, {k: 0.25, d: v}, 0)[0], f = (z) => z.toFixed(2).replace("-", "−"); return `quarter 0: gap <b>${f(p.x)}%</b>, inflation <b>${f(p.pi)}%</b>, rate <b>${f(p.i)}</b>`; },
+  plot: (v) => { const P = nkFade({v: 4}, {k: 0.25, d: v}, 6); return Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarter", domain: [0, 6], ticks: [0, 1, 2, 3, 4, 5, 6], tickFormat: d => String(d)}, y: {label: "percent, points", domain: [-5, 1.5], grid: true},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line(P, {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 3}), Plot.dot(P, {x: "t", y: "x", fill: "#e8590c", r: 4}), Plot.line(P, {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 3}), Plot.line(P, {x: "t", y: "i", stroke: "#2f9e44", strokeWidth: 3})]}); },
+  test: (v) => Math.abs(v - 3.5) < 0.01,
+  hint: (v) => (v < 3.45 ? "The slump is still deeper than 2%. A stronger rule makes it smaller." : "Now it is smaller than 2%. Go back a little."),
+  ok: "With δ = 3.5. A bank that is known to react strongly does less harm when it makes a surprise move."})
+```
+
+[Move the slider until the gap in quarter 0 is **−2.00%**.]{.task}
+
+<small>Orange: gap. Blue: inflation. Green: the bank's rate. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-calib"}
+### Numbers for a real economy
+
+Slide 37 gives the model realistic numbers. This is called **calibration**. For a policy shock v the model gives
+
+**inflation = −κ / D × v**
+
+κ = **0.104** says how strongly prices follow the gap. It is calculated from the numbers in the table. So is D = **0.3565**, the bottom of the formula. The shock is v = **1** point.
+
+```{ojs}
+dataTable(["", "value", "meaning"], [["ω", "0.8", "firms that keep their price"], ["σ", "1", "taste for a smooth path"], ["δ", "1.5", "the bank's reaction"], ["ρ", "0.5", "share of the shock left"]])
+```
+
+[How high is inflation in quarter 0, in percent? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("r1-calib", -0.29, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.29) < 0.006, "There is a minus sign: prices fall."],
+          [(x) => Math.abs(x + 3.43) < 0.01, "You divided the other way round. It is 0.104 / 0.3565."],
+          [(x) => Math.abs(x + 1.42) < 0.01, "That is the gap. For inflation use κ on top."]],
+  hint: "−0.104 / 0.3565.",
+  explain: "−0.104 / 0.3565 = <b>−0.29</b> percent.",
+  ok: "And the gap is −1.42%, the bank's rate +0.56, the real rate +0.71 points. These are the starting points of the four curves in Walsh's Figure 8.1."})
+```
+<small>Per quarter. β = 0.99 and η = 1 (how fast wages rise with work). [@lagoa2024nk, slide 37; @walsh2017, ch. 8, p. 336]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-long"}
+### A shock that lasts very long
+
+Back to the village. Its bank follows the rule **i = 1.5π + v**: i is the bank's rate, π inflation, v the shock. Now three quarters of the shock are left each quarter, and v = **4**. With "tomorrow is ¾ of today" and x for the gap:
+
+- Phillips curve: π = ¾π + 0.25x, so ¼π = 0.25x, so **π = x**
+- IS curve: x = ¾x − (i − ¾π), so x = −4i + 3π
+- with the rule in it: x = −6π − 16 + 3π = −3x − 16, so **x = −4**
+
+The gap is −4% once more, and inflation is **−4%** too.
+
+[By how many points does the bank's rate change? (With sign.)]{.task}
+
+```{ojs}
+numberBox("r1-long", -2, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "1.5 × (−4) = −6. Then add 4."],
+          [(x) => Math.abs(x - 1) < 0.01, "That was with ρ = 0.5, when inflation was −2. Now it is −4."],
+          [(x) => Math.abs(x + 6) < 0.01, "That is the rule's part. Add the shock of 4."]],
+  hint: "1.5 × (−4) + 4.",
+  explain: "1.5 × (−4) + 4 = −6 + 4 = <b>−2</b> points.",
+  ok: "The bank is stricter than its rule, and its rate goes DOWN by 2 points. Is it still strict? See the next screen."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-longreal"}
+### Is a rate cut always a help?
+
+The bank's rate is **2 points below** normal. Inflation is −4% today, and three quarters of it are left in the next quarter. So people expect **−3%**.
+
+**real rate = bank's rate − expected inflation**
+
+[How far is the real rate from normal, in points? (With sign.)]{.task}
+
+```{ojs}
+numberBox("r1-longreal", 1, 0.01, {
+  hints: [[(x) => Math.abs(x + 5) < 0.01, "Two minus signs: −2 − (−3) = −2 + 3."],
+          [(x) => Math.abs(x + 1) < 0.01, "The sign: −2 + 3 is above zero."],
+          [(x) => Math.abs(x - 2) < 0.01, "You used today's inflation of −4. People look ahead: −3."]],
+  hint: "−2 − (−3).",
+  explain: "−2 − (−3) = −2 + 3 = <b>1</b> point above normal.",
+  ok: "Borrowing is dear in real terms, although the rate was cut. And the sum of all real rates is 1 / (1 − 0.75) = 4: the slump of 4%."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-strict"}
+### Which bank is strict?
+
+A bank is strict if the **real rate** (its rate minus expected inflation) is above normal. All numbers are in points from normal.
+
+[Click the banks that are strict, then press Check.]{.task}
+
+```{ojs}
+pickSet("r1-strict", {
+  columns: ["bank", "rate", "expected inflation"],
+  rows: [["Alma", "+2", "0"], ["Bora", "+2", "+3"], ["Cala", "−1", "−2"], ["Dora", "−1", "0"], ["Enna", "0", "−1"]],
+  correct: [0, 2, 4],
+  hint: (s) => s.has(1) ? "Bora has a high rate, but 2 − 3 = −1. Subtract expected inflation in each row." : s.has(3) ? "Dora: −1 − 0 = −1. That is below normal." : "Look for more: a bank with a low rate can be strict, if people expect prices to fall.",
+  explain: "<b>Alma, Cala and Enna:</b> their real rates are +2, +1 and +1. Bora and Dora have −1.",
+  ok: "Real rates: +2, −1, +1, −1, +1. The bank's rate alone tells you nothing."})
+```
+<small>Invented banks.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-border"}
+### Find the border
+
+Policy shocks make a bank stricter than its rule. A shock that fades quickly raises the bank's rate. A shock that lasts long lowers it. Somewhere in between the rate does not move at all.
+
+Here is a town where prices follow the gap strongly, κ = **0.5**. The curve shows the bank's rate in quarter 0 after a policy shock of 1 point, for every persistence ρ (the share of the shock that is left each quarter).
+
+```{ojs}
+sliderGate("r1-border", {label: "ρ, share of the shock left", min: 0, max: 0.9, step: 0.05, value: 0, digits: 2,
+  readout: (v) => { const p = nkFade({v: 1}, {k: 0.5, rho: v}, 0)[0], f = (z) => (Math.abs(z) < 0.005 ? 0 : z).toFixed(2).replace("-", "−"); return `bank's rate <b>${f(p.i)}</b>, real rate <b>${f(p.r)}</b> points`; },
+  plot: (v) => { const C = d3.range(0, 0.9001, 0.01).map(r => ({r, i: nkFade({v: 1}, {k: 0.5, rho: r}, 0)[0].i})), p = nkFade({v: 1}, {k: 0.5, rho: v}, 0)[0]; return Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "ρ", domain: [0, 0.9]}, y: {label: "bank's rate, points", domain: [-1.6, 1], grid: true},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line(C, {x: "r", y: "i", stroke: "#2f9e44", strokeWidth: 3}), Plot.dot([[v, p.i]], {fill: "#2f9e44", r: 7})]}); },
+  test: (v) => Math.abs(v - 0.5) < 0.01,
+  hint: (v) => (v < 0.5 ? "The rate is still above normal. The shock must last longer." : "The rate is below normal now. The shock lasts too long."),
+  ok: "At ρ = 0.5 the bank is strict, and its rate does not move at all. Everything is done by what people expect."})
+```
+
+[Move the slider until the bank's rate stays exactly at normal (0.00).]{.task}
+
+<small>The bank's reaction δ = 1.5, σ = β = 1. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-var"}
+### Does it look like the data?
+
+In topic 1.7 a VAR showed what happened in the United States after a surprise rate rise: output fell slowly, with its low point after five quarters, and prices did not fall for more than a year. In our model everything jumps in the first quarter.
+
+[Sort the statements.]{.task}
+
+```{ojs}
+sortItems("r1-var", {
+  cats: ["model only", "data only", "both"],
+  items: [
+    {text: "output falls after a rate rise", cat: "both", why: "The direction is the same.", hint: "Does output fall in the model? And in the VAR?"},
+    {text: "the slump is deepest at once", cat: "model only", why: "People see the whole path and react on the first day.", hint: "In the VAR the low point comes in quarter 5."},
+    {text: "the path of output is a hump", cat: "data only", why: "Down slowly, then back.", hint: "In the model the gap was −4, −2, −1. Is that a hump?"},
+    {text: "prices wait for more than a year", cat: "data only", why: "In the model inflation falls in quarter 0.", hint: "Look at inflation in the village: −2 in quarter 0."}
+  ],
+  ok: "Right direction, wrong timing. Larger models add habits and slow investment to get the hump."})
+```
+<small>[@lagoa2024nk, slide 38; @walsh2017, ch. 8, pp. 336–337]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-watch"}
+### Watch: from the bank to the coffee cup
+
+The clip follows a policy shock of **2.5 points** through the café town. Half of it is left each quarter (ρ = ½), and prices follow the gap with κ = 1/6. There the gap is **−3%** and the bank's rate rises by **1** point.
+
+<video controls playsinline preload="metadata" poster="../../../media/t27-travel-poster.jpg" src="../../../media/t27-travel.mp4">
+Your browser cannot play this video. Narrated clip (5:39), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank of the café town is 2.5 points stricter than its rule. Half of this strictness is left each quarter, and everybody knows it. The rate rises by only 1 point, and still the cafés sell 3% less coffee. How can that be? (2) The extra strictness is called a policy shock, v: 2.5 today, then 1.25, 0.63 and 0.31. Next quarter's shock is half of today's, v′ = ½v (a prime means: expected for the next quarter). People know it, so they look ahead. (3) The three lines of the model with the town's numbers. People: x = x′ − (i − π′), the gap they expect minus the real rate, which is the bank's rate i minus expected inflation. Cafés: π = π′ + (1/6)x. Bank: i = 1.5π + v, its rule plus the shock. x is the output gap, π inflation, i the bank's rate in points from normal; σ = 1 is the taste for a smooth path, β = 1 the weight of the next quarter, κ = 1/6 the slope of the Phillips curve, δ = 1.5 the bank's reaction. (4) To know today we need tomorrow, and so on. The way out: the town works in the same way every quarter, only the shock is half as large. So guess x′ = ½x and π′ = ½π. (5) Inflation: π = ½π + (1/6)x, so ½π = (1/6)x, times 2: π = (1/3)x. The gap: x = ½x − i + ½π, so ½x = −i + ½π, times 2: x = −2i + π. (6) Put in the rule with v = 2.5: x = −2(1.5π + 2.5) + π = −3π − 5 + π = −2π − 5. With π = (1/3)x: x = −(2/3)x − 5, so (5/3)x = −5 and x = −3. A slump of 3%. (7) Go back: π = (1/3) × (−3) = −1. i = 1.5 × (−1) + 2.5 = 1: the bank's own rule takes 1.5 points back. Expected inflation is ½ × (−1) = −½, so the real rate is r = 1 − (−½) = 1.5. (8) Check the guess with half of everything in quarter 1 (v 1.25, x −1.5, π −0.5, i 0.5, r 0.75). The gap: x′ − r = −1.5 − 1.5 = −3 ✓. Inflation: π′ + (1/6)x = −0.5 + (1/6) × (−3) = −1 ✓. And δ = 1.5 is above 1, so there is no other calm answer. (9) The chain on slide 38: the bank's rate goes up (+1); prices are sticky, so the real rate goes up (+1.5); waiting pays, so consumption falls (−3%); cafés make what is ordered, so the output gap falls (−3%); in a slump a cup gets cheap to make, so inflation falls (−1%). These arrows are reasons, not dates: all of this happens in the same quarter. (10) Where do the 3% come from? People look at all the real rates to come. With σ = 1 one point costs 1%, so the gap is minus the sum of all of them: x = −(r₀ + r₁ + r₂ + …). Each is half of the one before: 1.5 + 0.75 + 0.38 + … = 1.5/(1 − 0.5) = 3, so x = −3. Today's rate gives 1.5, the rates that people only expect give the other 1.5. (11) Pause: a second bank has a shock of 2.25, but three fourths of it are left each quarter. The slump is 3% again. Does its rate rise by more than 1 point, or by less? (12) It goes down. ¼π = (1/6)x, so π = (2/3)x = −2. i = 1.5 × (−2) + 2.25 = −0.75, a rate cut. Expected inflation is ¾ × (−2) = −1.5, so the real rate is −0.75 − (−1.5) = +0.75: above normal, and for long. A low rate can hide a strict bank. (13) With the numbers of slide 37 (β 0.99, σ 1, δ 1.5, ρ 0.5; ω 0.8: four fifths of the firms keep their price each quarter; η 1: wages rise with work) and a shock of 1 point: the gap starts at −1.42, inflation at −0.29, the bank's rate at +0.56, the real rate at +0.71. Then all four halve each quarter. A warning: in real data the slump comes slowly, like a hump; this simple model jumps at once. (14) Policy works through the real interest rate: today's, and all the rates that people expect. Never judge a bank by its rate alone. Next: what if people suddenly want more coffee, or the beans get dearer?
+</video>
+
+[In the café town, with ρ = ½, the bank is stricter by **7.5** points. By how many points does its rate rise?]{.task}
+
+```{ojs}
+numberBox("r1-watch", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 7.5) < 0.01, "That is the shock. In the clip only 1 of 2.5 points could be seen in the rate."],
+          [(x) => Math.abs(x - 9) < 0.01, "That is the size of the slump. The question asks for the rate."],
+          [(x) => Math.abs(x - 6) < 0.01, "The rule takes a share back, not always 1.5: three times the shock, three times everything."]],
+  hint: "7.5 is three times 2.5.",
+  explain: "Three times the shock, three times the effect: 3 × 1 = <b>3</b> points.",
+  ok: "Check: inflation is −3%, and 1.5 × (−3) + 7.5 = 3 ✓."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: a rate rise that fades slowly
+
+```{ojs}
+recap(["A policy shock v is what the bank's rule does not explain. It fades: the share ρ is left each quarter.",
+  "Method: guess that tomorrow is ρ times today, put it into the three equations, solve, check.",
+  "The chain of slide 38: rate up, real rate up, consumption down, gap down, inflation down. All in the same quarter.",
+  "The bank's rate moves by less than the shock, because the rule answers falling prices.",
+  "The real rate rises by more than the bank's rate, because people expect prices to fall.",
+  "Today's slump is the sum of all real rates, today's and the expected ones (σ = 1).",
+  "Without sticky prices the bank could not move the real rate, and the chain would break.",
+  "If a shock lasts long enough, a strict bank has a LOW rate. Look at the real rate.",
+  "Against the data: right direction, wrong timing.",
+  "Next, in lesson 2: demand and cost shocks that fade slowly (slide 40)."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="A demand shock and a cost shock" gate="r2-predict"}
+### Predict first
+
+Two mountain villages. In both, the central bank has raised its interest rate by **3 points**, because its rule told it to. You know nothing else.
+
+[What happened to output in the two villages?]{.task}
+
+```{ojs}
+choice("r2-predict", [
+  {label: "It fell in both", msg: "Most people say this. But the bank did not start the story here. It answered something. This lesson finds a village with a boom and one with a slump."},
+  {label: "It rose in both", msg: "Possible in one of them. It depends on what the bank was answering. This lesson finds a village with a boom and one with a slump."},
+  {label: "We cannot say yet", ok: true, msg: "Yes. It depends on what the bank was answering. This lesson finds a village with a boom and one with a slump."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="r2-which"}
+### Three kinds of shocks
+
+A **shock** is an event from outside the model. There are three places where it can hit:
+
+- **demand shock u**: people want to spend more at the same real rate (the bank's rate minus expected inflation)
+- **cost shock ε** ("epsilon"): prices rise more at the same output
+- **policy shock v**: the bank is stricter than its rule
+
+[Sort the news.]{.task}
+
+```{ojs}
+sortItems("r2-which", {
+  cats: ["demand", "cost", "policy"],
+  items: [
+    {text: "a long festival comes to the village", cat: "demand", why: "People want to buy more bread, whatever the interest rate.", hint: "Does it change what people want to buy, or what it costs to make?"},
+    {text: "flour gets dearer", cat: "cost", why: "The same bread costs more to make.", hint: "The number of loaves can be the same. What about their price?"},
+    {text: "the bank wants to look tough", cat: "policy", why: "A decision that its rule does not explain.", hint: "Who starts this story?"},
+    {text: "the mayor builds more roads", cat: "demand", why: "More is bought at the same real rate.", hint: "The mayor is a buyer."},
+    {text: "oil prices jump", cat: "cost", why: "Baking and transport cost more.", hint: "This makes production dearer."}
+  ],
+  ok: "Slide 40 asks about the first two."})
+```
+<small>Illustrative stories. [@lagoa2024nk, slides 36 and 40]</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-auto"}
+### A shock with a long memory
+
+Slide 40 wants a shock "with autocorrelation". **Autocorrelation** is the correlation of a series with its own value one quarter earlier. If the share **ρ** ("rho") of a shock is left each quarter, its autocorrelation is ρ.
+
+In the computer program behind the slides the cost shock has ρ = **0.9**. Say it is **1** point in quarter 0, and there is no further news.
+
+[How large is it in quarter 2, in points?]{.task}
+
+```{ojs}
+numberBox("r2-auto", 0.81, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.004, "It does not lose 0.1 each time. It keeps 90% of what is there: 0.9 × 0.9."],
+          [(x) => Math.abs(x - 0.9) < 0.005, "That is quarter 1. One more step."],
+          [(x) => Math.abs(x - 0.01) < 0.004, "0.1 is lost each quarter, 0.9 is kept. Multiply by 0.9 twice."]],
+  hint: "0.9 × 0.9.",
+  explain: "0.9 × 0.9 = <b>0.81</b> points.",
+  ok: "It hardly fades. In the village we take ρ = 0.5, so that you can calculate by hand."})
+```
+<small>[@lagoa2024nk, slides 39 and 40]</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-is"}
+### The festival in the spending line
+
+A festival: people in the village want to spend **4%** more today, u = 4. Half of the extra wish is left each quarter. As in lesson 1 we guess that everything tomorrow is **half of today**.
+
+Write x for the output gap (output against output with free prices, in percent), π for inflation, i for the bank's rate. The IS curve is
+
+x = expected gap − (i − expected inflation) + u
+
+With the guess: x = ½x − i + ½π + 4. Take ½x to the left: ½x = −i + ½π + 4. Now multiply everything by 2:
+
+x = −2i + π + **?**
+
+[Which number stands in place of the question mark?]{.task}
+
+```{ojs}
+numberBox("r2-is", 8, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "Everything is multiplied by 2, also the shock."],
+          [(x) => Math.abs(x - 2) < 0.01, "Multiply by 2, do not divide."]],
+  hint: "2 × 4.",
+  explain: "2 × 4 = <b>8</b>.",
+  ok: "Everything else is as in lesson 1. Only the shock is new."})
+```
+<small>With σ = 1 (how much people insist on a smooth path). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-ugap"}
+### How large is the boom?
+
+The festival village (x: output gap, π: inflation, i: the bank's rate) has now three short lines:
+
+- spending: **x = −2i + π + 8**
+- the bank's rule: **i = 1.5π**. Put it in: x = −3π + π + 8 = **−2π + 8**
+- prices, with the guess (lesson 1): **π = 0.5x**. Put it in: x = −x + 8
+
+[How large is the gap x, in percent?]{.task}
+
+```{ojs}
+numberBox("r2-ugap", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "There is an x on both sides. Bring −x to the left: 2x = 8."],
+          [(x) => Math.abs(x + 4) < 0.01, "People want to spend more. 2x = +8."]],
+  hint: "2x = 8.",
+  explain: "x + x = 8, so 2x = 8 and x = <b>4</b> percent.",
+  ok: "A boom of 4%."})
+```
+<small>κ = 0.25 (how strongly prices follow the gap), β = 1 (the next quarter counts in full). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-urate"}
+### What does the bank do?
+
+The boom is x = **4%**. Prices follow: inflation is π = 0.5 × 4 = 2%. The bank's rule is
+
+**rate = 1.5 × inflation**
+
+There is no policy shock this time.
+
+[By how many points does the bank's rate rise?]{.task}
+
+```{ojs}
+numberBox("r2-urate", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "The rule answers inflation (2), not the gap (4)."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is inflation. The bank answers with 1.5 times as much."],
+          [(x) => Math.abs(x - 3.5) < 0.01, "Multiply, do not add: 1.5 × 2."]],
+  hint: "1.5 × 2.",
+  explain: "1.5 × 2 = <b>3</b> points.",
+  ok: "Here is the first village of the question at the start: the rate is up by 3 points, and there is a BOOM."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-ucheck"}
+### Does it fit?
+
+People expect half of everything for tomorrow: a gap of **2%** and inflation of **1%**. The bank's rate is **3** points up, so the real rate is 3 − 1 = **2** points up. The festival adds u = **4**. The IS curve says
+
+**gap = expected gap − real rate + u**
+
+[Which gap does this give, in percent?]{.task}
+
+```{ojs}
+numberBox("r2-ucheck", 4, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "You left out the festival: add 4."],
+          [(x) => Math.abs(x - 3) < 0.01, "Subtract the real rate (2), not the bank's rate (3)."],
+          [(x) => Math.abs(x - 8) < 0.01, "The real rate is subtracted: 2 − 2 + 4."]],
+  hint: "2 − 2 + 4.",
+  explain: "2 − 2 + 4 = <b>4</b> percent ✓.",
+  ok: "The guess comes true. Then each number halves: gaps of 4, 2, 1, …"})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-natural"}
+### High, or not high enough?
+
+In lesson 1 a real rate of 2 points above normal brought a slump of 4%. In the festival village the real rate is also 2 points up, and there is a boom of 4%.
+
+The reason is the **natural rate**: the real rate at which the gap would be zero. With σ = 1 it moves by as much as the demand shock:
+
+```{ojs}
+dataTable(["quarter", "natural rate", "real rate"], [["0", "4", "2"], ["1", "2", "1"], ["2", "1", "0.5"]])
+```
+<small>Points above normal. Illustrative numbers.</small>
+
+[Is the bank strict or loose in this village?]{.task}
+
+```{ojs}
+choice("r2-natural", [
+  {label: "Strict: its real rate is above normal", msg: "Normal is the wrong yardstick during a festival. Compare the two columns."},
+  {label: "Loose: its real rate is below the natural rate", ok: true, msg: "Yes. 2 is less than 4. The differences are −2, −1, −0.5, …, together −4, and the gap is the opposite: +4."},
+  {label: "Neither: the two rates fade at the same speed", msg: "They do, but in every quarter the real rate is only half of the natural rate."}
+], {explain: "<b>Loose.</b> The real rate is below the natural rate in every quarter."})
+```
+::::
+
+:::: {.screen lesson="2" gate="r2-exact"}
+### Stop the boom completely
+
+Suppose the bank *sees* the festival. The IS curve is
+
+**gap = expected gap − (rate − expected inflation) + u**
+
+The bank wants a gap of zero today and in all coming quarters. Then costs do not move, so inflation is zero too, and nobody expects any. The festival is u = **4** today.
+
+[By how many points must the bank raise its rate today?]{.task}
+
+```{ojs}
+numberBox("r2-exact", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is what the rule does by itself, and it leaves a boom. Solve 0 = 0 − rate + 4."],
+          [(x) => Math.abs(x) < 0.01, "Then the gap would be 4. Solve 0 = 0 − rate + 4."],
+          [(x) => Math.abs(x - 8) < 0.01, "Solve 0 = 0 − (rate − 0) + 4."]],
+  hint: "0 = 0 − (rate − 0) + 4.",
+  explain: "0 = 0 − rate + 4, so the rate rises by <b>4</b> points.",
+  ok: "No gap and no inflation: one tool, both problems solved. This is called the “divine coincidence”. In real life nobody can read u in a newspaper."})
+```
+<small>With σ = 1. Illustrative numbers. [@walsh2017, ch. 8, p. 340]</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-mirror"}
+### A festival or a generous bank?
+
+In a third village there is no festival. But the bank is **looser** than its rule by 4 points (a policy shock of v = −4). That is lesson 1 with every sign turned round. Compare:
+
+```{ojs}
+dataTable(["", "festival", "generous bank"], [["gap", "+4", "+4"], ["inflation", "+2", "+2"], ["rate", "+3", "−1"], ["real rate", "+2", "−2"]])
+```
+<small>Quarter 0, percent and points from normal. Illustrative numbers.</small>
+
+[A visitor wants to know which village is which. What should the visitor look at?]{.task}
+
+```{ojs}
+choice("r2-mirror", [
+  {label: "Output", msg: "The gap is +4 in both villages."},
+  {label: "Inflation", msg: "Inflation is +2 in both villages."},
+  {label: "The interest rate", ok: true, msg: "Yes. After a festival the bank answers the boom with a higher rate. In the other village a low rate made the boom."}
+], {explain: "<b>The interest rate:</b> +3 against −1."})
+```
+::::
+
+:::: {.screen lesson="2" gate="r2-who"}
+### Dear flour
+
+New story. In another village **flour gets dearer**: a cost shock ε. The three lines of the model are
+
+- gap = expected gap − (rate − expected inflation)
+- inflation = expected inflation + 0.25 × gap **+ ε**
+- rate = 1.5 × inflation
+
+Output will fall in this village.
+
+[Read the three lines. Who lowers output?]{.task}
+
+```{ojs}
+choice("r2-who", [
+  {label: "The flour itself", msg: "ε stands in the inflation line only. Look at the first line: what moves spending?"},
+  {label: "The bank: it answers inflation with a higher rate", ok: true, msg: "Yes. Inflation rises, the bank raises its rate, and the high real rate lowers spending."},
+  {label: "The bakers: they stop baking", msg: "In this model bakers with fixed prices make what is ordered. Look at the first line: what moves orders?"}
+], {explain: "<b>The bank.</b> Only the real rate and expectations stand in the spending line."})
+```
+<small>In this model. In real life dear flour may also lower spending directly.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-cpc"}
+### Prices, if the flour stays dear
+
+The cost shock is ε = **2** today, and half of it is left each quarter. (x: output gap, π: inflation.) With "tomorrow is half of today" the Phillips curve is
+
+π = ½π + 0.25x + 2
+
+Take ½π to the left and multiply everything by 2: **π = 0.5x + 4**
+
+[If the bank kept the gap at zero in every quarter, how high would inflation be today, in percent?]{.task}
+
+```{ojs}
+numberBox("r2-cpc", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "That is today's shock only. Bakers know that flour stays dear for a while."],
+          [(x) => Math.abs(x) < 0.01, "Without a gap the flour is still dear. Put x = 0 into π = 0.5x + 4."]],
+  hint: "Put x = 0 into π = 0.5x + 4.",
+  explain: "0.5 × 0 + 4 = <b>4</b> percent.",
+  ok: "The same as the sum of all cost shocks: 2 + 1 + 0.5 + … = 4. Bakers look ahead."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-csolve"}
+### Solve for the slump
+
+x is the output gap, π inflation, i the bank's rate. The village with dear flour has
+
+- spending, with the guess: **x = −2i + π** (no shock here)
+- the rule: **i = 1.5π**
+- prices, with the guess: **π = 0.5x + 4**
+
+[Click the steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("r2-csolve", {
+  items: [
+    {label: "x = −2(0.5x + 4)", why: "The price line stands in for π.", hint: "Here π has already been replaced. What comes before?"},
+    {label: "x = −3π + π", why: "The rule stands in for i in the spending line."},
+    {label: "x = −4", why: "2x = −8, divided by 2.", hint: "This is the result."},
+    {label: "x = −2π", why: "−3π + π = −2π.", hint: "Which line do you simplify here?"},
+    {label: "x = −x − 8", why: "−2 × 0.5x = −x, and −2 × 4 = −8.", hint: "This is a bracket, multiplied out. Which one?"}
+  ],
+  order: ["x = −3π + π", "x = −2π", "x = −2(0.5x + 4)", "x = −x − 8", "x = −4"],
+  explain: "<b>Rule into spending, simplify, prices in, multiply out, solve.</b>",
+  ok: "A slump of 4%."})
+```
+<small>With σ = β = 1. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-cinfl"}
+### Inflation in the slump
+
+Dear flour (ε = 2 today) and a gap of **−4%**. The price line, with "tomorrow is half of today", is
+
+**inflation = 0.5 × gap + 4**
+
+[How high is inflation, in percent?]{.task}
+
+```{ojs}
+numberBox("r2-cinfl", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "The gap is negative: 0.5 × (−4) = −2."],
+          [(x) => Math.abs(x + 2) < 0.01, "That is the pull of the slump alone. Add the push of the flour, 4."],
+          [(x) => Math.abs(x) < 0.01, "Take half of the gap: 0.5 × (−4) = −2, then add 4."]],
+  hint: "0.5 × (−4) + 4.",
+  explain: "0.5 × (−4) + 4 = −2 + 4 = <b>2</b> percent.",
+  ok: "The flour pushes by 4, the slump pulls by 2. The bank answers inflation of 2 with 1.5 × 2 = 3 points: this is the second village of the question at the start."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-csum"}
+### Where does the slump come from?
+
+In the village with dear flour the bank's rate is **3** points up, and people expect inflation of **1%** (half of today's 2%). So the real rate is 2 points up today, and it is halved each quarter.
+
+With σ = 1 the gap is **minus the sum of all real rates**, today's and the expected ones: 2, 1, 0.5, … (The natural rate does not move: there is no demand shock.) If each number is half of the one before, the sum is 2 × the first number.
+
+[Which gap does this give, in percent?]{.task}
+
+```{ojs}
+numberBox("r2-csum", -4, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "A high real rate lowers spending. Mind the sign."],
+          [(x) => Math.abs(x + 2) < 0.01, "That is today's rate only. Add the rates to come."],
+          [(x) => Math.abs(x + 6) < 0.01, "Use the real rate (2), not the bank's rate (3)."]],
+  hint: "−(2 × 2).",
+  explain: "The sum is 2 × 2 = 4, so the gap is <b>−4</b> percent ✓.",
+  ok: "The whole slump is explained by the real rate. It is exactly the slump of the strict bank in lesson 1, which had the same real rates."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-level"}
+### What happens to the price of bread?
+
+After the flour shock inflation is 2%, then 1%, 0.5%, … It goes back to normal. The **price level** is what you get when you add up all inflation:
+
+```{ojs}
+dataTable(["quarter", "inflation", "prices so far"], [["0", "2", "+2"], ["1", "1", "+3"], ["2", "0.5", "+3.5"]])
+```
+<small>Percent, compared with a village without the shock. Small percentages may be added. Illustrative numbers.</small>
+
+[By how many percent is bread dearer in the very end?]{.task}
+
+```{ojs}
+numberBox("r2-level", 4, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "Inflation goes to zero, but that only means that prices stop rising faster than usual."],
+          [(x) => Math.abs(x - 3.5) < 0.01, "That is after quarter 2. More follows: 0.25, 0.125, …"],
+          [(x) => Math.abs(x - 2) < 0.01, "That is the first quarter only. Add up all quarters."]],
+  hint: "Each number is half of the one before: the sum is 2 × the first number.",
+  explain: "2 + 1 + 0.5 + … = 2 × 2 = <b>4</b> percent.",
+  ok: "Inflation comes back to normal. The price of bread does not come back."})
+```
+::::
+
+:::: {.screen lesson="2" gate="r2-news"}
+### Read the headlines
+
+**Inflation** says how fast prices rise. The **price level** says how high they are. After a cost shock inflation is above normal for a while and then goes back to normal.
+
+[Which headlines are right, a few years after a cost shock? Click them, then press Check.]{.task}
+
+```{ojs}
+pickSet("r2-news", {
+  columns: ["headline"],
+  rows: [["Inflation is back to normal"], ["Bread costs what it did before"], ["Prices rise at the usual speed"], ["Prices stay higher for good"]],
+  correct: [0, 2, 3],
+  hint: (s) => s.has(1) ? "For the old price, inflation would have to be below normal for a while. It never is." : "There is more: think of the speed of prices and of their height.",
+  explain: "<b>1, 3 and 4.</b> The speed is normal again, the height is not.",
+  ok: "A cost shock is over when inflation is normal. The bill stays."})
+```
+<small>“For good” compared with a village without the shock.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-finger"}
+### Three villages, one interest rate story
+
+All three shocks raise the bank's rate here. Output and inflation tell them apart:
+
+```{ojs}
+dataTable(["shock", "gap", "inflation", "rate"], [["policy 4", "−4", "−2", "+1"], ["demand 4", "+4", "+2", "+3"], ["cost 2", "−4", "+2", "+3"]])
+```
+<small>Quarter 0, half of each shock is left each quarter. Illustrative numbers.</small>
+
+[Sort the reports.]{.task}
+
+```{ojs}
+sortItems("r2-finger", {
+  cats: ["demand", "cost", "policy"],
+  items: [
+    {text: "bakeries are busy, prices rise fast", cat: "demand", why: "Gap up, inflation up.", hint: "Both are above normal. Which row is that?"},
+    {text: "bakeries are empty, prices rise fast", cat: "cost", why: "Gap down, inflation up: stagflation.", hint: "The two have opposite signs. Which row is that?"},
+    {text: "bakeries are empty, prices hardly rise, the rate is up", cat: "policy", why: "Gap down, inflation down: the bank was the shock.", hint: "Both are below normal, and the rate is up. Which row is that?"},
+    {text: "the bank raised its rate, and output rose", cat: "demand", why: "The bank answers a boom.", hint: "In which row are gap and rate both positive?"},
+    {text: "the bank cannot help output and prices at the same time", cat: "cost", why: "A lower rate would help output but raise inflation.", hint: "In which row do gap and inflation ask for opposite rates?"}
+  ],
+  ok: "Two signs identify the shock. The rate alone does not."})
+```
+::::
+
+:::: {.screen lesson="2" gate="r2-delta"}
+### Fight inflation harder
+
+The flour village again: ε = 2, half of it is left each quarter. With the rule rate = 1.5 × inflation, inflation was 2% and the gap −4%.
+
+The village wants inflation of only **1%**. How strongly must the rule react? The reaction is called **δ** ("delta"): rate = δ × inflation. Watch the gap as you move.
+
+```{ojs}
+sliderGate("r2-delta", {label: "δ, the bank's reaction", min: 1.1, max: 5, step: 0.1, value: 1.5, digits: 1,
+  readout: (v) => { const p = nkFade({e: 2}, {k: 0.25, d: v}, 0)[0], f = (z) => z.toFixed(2).replace("-", "−"); return `quarter 0: inflation <b>${f(p.pi)}%</b>, gap <b>${f(p.x)}%</b>, rate <b>${f(p.i)}</b>`; },
+  plot: (v) => { const P = nkFade({e: 2}, {k: 0.25, d: v}, 6); return Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarter", domain: [0, 6], ticks: [0, 1, 2, 3, 4, 5, 6], tickFormat: d => String(d)}, y: {label: "percent, points", domain: [-7, 4], grid: true},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line(P, {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 3}), Plot.dot(P, {x: "t", y: "x", fill: "#e8590c", r: 4}), Plot.line(P, {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 3}), Plot.line(P, {x: "t", y: "i", stroke: "#2f9e44", strokeWidth: 3})]}); },
+  test: (v) => Math.abs(v - 3.5) < 0.01,
+  hint: (v) => (v < 3.45 ? "Inflation is still above 1%. A stronger reaction lowers it." : "Now inflation is below 1%. Go back a little."),
+  ok: "δ = 3.5: inflation is halved, from 2 to 1. The slump gets deeper, from 4% to 6%. That is the price."})
+```
+
+[Move the slider until inflation in quarter 0 is **1.00%**.]{.task}
+
+<small>Orange: gap. Blue: inflation. Green: the bank's rate. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-trade"}
+### One problem or two?
+
+A bank with a stronger reaction to inflation (a larger δ) meets the two shocks. The numbers for the villages (demand shock 4, cost shock 2):
+
+```{ojs}
+dataTable(["shock", "δ", "gap", "inflation"], [["demand", "1.5", "4", "2"], ["demand", "3.5", "2", "1"], ["cost", "1.5", "−4", "2"], ["cost", "3.5", "−6", "1"]])
+```
+<small>Quarter 0, percent. Illustrative numbers.</small>
+
+[What does the stronger rule do?]{.task}
+
+```{ojs}
+choice("r2-trade", [
+  {label: "It helps with everything, after both shocks", msg: "Compare the gap in the last two rows: −4 becomes −6."},
+  {label: "It helps with everything after a demand shock. After a cost shock it buys lower inflation with a deeper slump", ok: true, msg: "Yes. After a cost shock the bank has two problems and one tool: a trade-off."},
+  {label: "It helps output, but not inflation", msg: "Inflation falls from 2 to 1 after both shocks."}
+], {explain: "<b>Demand: both better. Cost: a trade-off.</b>"})
+```
+<small>[@walsh2017, ch. 8, p. 340]</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-formula"}
+### One formula for every town
+
+The same steps with letters give, for a cost shock ε (with σ = 1, the taste for a smooth path, and β = 1, the weight of the next quarter)
+
+- **D = (1 − ρ) × (1 − ρ) + κ × (δ − ρ)**, the same D as in lesson 1
+- **gap = −(δ − ρ) / D × ε**
+
+ρ is the share of the shock that is left each quarter, κ ("kappa") says how strongly prices follow the gap, δ is the bank's reaction to inflation. Check with the flour village: D = 0.25 + 0.25 × 1 = 0.5, and the gap is −1 / 0.5 × 2 = −4 ✓.
+
+Now a town with κ = 0.5, δ = **2** and ρ = 0.5. Its D is 0.25 + 0.5 × 1.5 = **1**. The shock is ε = **2**.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("r2-formula", -3, 0.01, {
+  hints: [[(x) => Math.abs(x + 4) < 0.01, "On top stands δ − ρ = 2 − 0.5 = 1.5, not 2."],
+          [(x) => Math.abs(x - 3) < 0.01, "There is a minus sign in the formula."],
+          [(x) => Math.abs(x + 1.5) < 0.01, "Multiply by the shock of 2."]],
+  hint: "−1.5 / 1 × 2.",
+  explain: "−(2 − 0.5) / 1 × 2 = <b>−3</b> percent.",
+  ok: "δ − ρ stands on top: the stronger the bank reacts, the deeper the slump."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-rho"}
+### If the flour stays dear for longer
+
+The same village, but a cost shock of only ε = **1** point. The share of it that is left each quarter is **ρ**. The longer it lasts, the longer the bank must keep its real rate up, and people see this coming.
+
+```{ojs}
+sliderGate("r2-rho", {label: "ρ, share of the shock left", min: 0, max: 0.9, step: 0.05, value: 0, digits: 2,
+  readout: (v) => { const p = nkFade({e: 1}, {k: 0.25, rho: v}, 0)[0], f = (z) => z.toFixed(2).replace("-", "−"); return `quarter 0: gap <b>${f(p.x)}%</b>, inflation <b>${f(p.pi)}%</b>`; },
+  plot: (v) => { const C = d3.range(0, 0.9001, 0.01).map(rho => { const q = nkFade({e: 1}, {k: 0.25, rho}, 0)[0]; return {rho, gap: q.x, infl: q.pi}; }), p = nkFade({e: 1}, {k: 0.25, rho: v}, 0)[0]; return Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "ρ", domain: [0, 0.9]}, y: {label: "percent, quarter 0", domain: [-4, 2], grid: true},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line(C, {x: "rho", y: "gap", stroke: "#e8590c", strokeWidth: 3}), Plot.line(C, {x: "rho", y: "infl", stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([[v, p.x]], {fill: "#e8590c", r: 7}), Plot.dot([[v, p.pi]], {fill: "#4c6ef5", r: 7})]}); },
+  test: (v) => Math.abs(v - 0.75) < 0.01,
+  hint: (v) => (v < 0.75 ? "The slump is still smaller than 3%. Let the shock last longer." : "Now the slump is deeper than 3%. Go back a little."),
+  ok: "At ρ = 0.75. The slump grows a lot with ρ. Inflation is 1.00% here, the same as at ρ = 0.5: dear flour pushes for longer, but the longer slump pulls it back."})
+```
+
+[Move the slider until the gap is **−3.00%**.]{.task}
+
+<small>Orange: gap. Blue: inflation. The bank's reaction δ = 1.5, κ = 0.25. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-slide40"}
+### Slide 40 with realistic numbers
+
+Now realistic numbers, chosen as on slide 37. For both shocks the share left each quarter is ρ = 0.9, and the size is 1 point. For a demand shock u the model gives
+
+**inflation = κ / D × u**
+
+κ = **0.104** says how strongly prices follow the gap. D, the bottom of the formula, is **0.0733** here.
+
+[How high is inflation in quarter 0 after a demand shock of u = 1, in percent? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("r2-slide40", 1.42, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.7) < 0.01, "You divided the other way round. It is 0.104 / 0.0733."],
+          [(x) => Math.abs(x - 1.49) < 0.006, "That is the gap. For inflation κ stands on top."]],
+  hint: "0.104 / 0.0733.",
+  explain: "0.104 / 0.0733 = <b>1.42</b> percent.",
+  ok: "The gap is +1.49% and the rate +2.13 points. After a cost shock of the same size: inflation 1.36%, rate +2.05, almost the same, but the gap is −8.19%."})
+```
+<small>Behind κ and D: β = 0.99 (weight of the next quarter), σ = 1 (taste for a smooth path), η = 1 (how fast wages rise with work), ω = 0.8 (share of firms that keep their price), δ = 1.5 (the bank’s reaction to inflation). With σ = 1 it drops out of the formula. ρ = 0.9 is taken from Walsh's program for the cost shock. [@lagoa2024nk, slides 37, 39 and 40]</small>
+::::
+
+:::: {.screen lesson="2" gate="r2-watch"}
+### Watch: a long festival, and dear beans
+
+The clip solves both exercises of slide 40 for the café town. There half of each shock is left each quarter, and prices follow the gap with κ = 1/6. A festival of 2.5% brings a gap of +3%. Beans that get dearer by **1.25%** bring a gap of −3%, inflation of **1.5%** and a rate rise of 2.25 points.
+
+<video controls playsinline preload="metadata" poster="../../../media/t27-shocks-poster.jpg" src="../../../media/t27-shocks.mp4">
+Your browser cannot play this video. Narrated clip (5:35), illustrative numbers. Transcript, step by step: (1) Puzzle: two towns, and in both the central bank has raised its rate, by 1.5 points in town 1 and by 2.25 points in town 2. In town 1 the cafés sell 3% more coffee than usual, in town 2 they sell 3% less. The same model, the same bank rule. What is going on? (2) Town 1 has a festival: people want to spend 2.5% more. That is a demand shock, u = 2.5, then 1.25, 0.63, 0.31. In town 2 coffee beans get dearer: prices rise by 1.25% more. That is a cost shock, ε (epsilon) = 1.25, then 0.63, 0.31, 0.16. Half of each shock is left every quarter, and everybody knows it. (3) The model. People: x = x′ − (i − π′) + u, the gap they expect minus the real rate, plus the festival. Cafés: π = π′ + (1/6)x + ε, expected inflation plus one sixth of the gap, plus the beans. Bank: i = 1.5π. x is the output gap, π inflation, i the bank's rate in points from normal, a prime means: expected for the next quarter; σ = 1, β = 1, κ = 1/6, δ = 1.5. The guess: x′ = ½x and π′ = ½π. (4) The festival, u = 2.5 and ε = 0. π = ½π + (1/6)x, so π = (1/3)x. x = ½x − i + ½π + 2.5; take the half to the left and multiply by 2, also the shock: x = −2i + π + 5. With the rule: x = −3π + π + 5 = −2π + 5. (5) With π = (1/3)x: x = −(2/3)x + 5, so (5/3)x = 5 and x = 5 × 3/5 = 3, a boom. π = (1/3) × 3 = 1. i = 1.5 × 1 = 1.5. The real rate is r = 1.5 − ½ = 1. Everything goes up, and then halves each quarter. (6) Why a boom, if the real rate is above normal? Because normal is the wrong yardstick. The natural rate, σu, is the real rate that keeps the gap at zero: 2.5, 1.25, 0.63, … The bank gives only 1, 0.5, 0.25, … The gap is minus the sum of all the differences: −1.5 − 0.75 − 0.38 − … = −3, so x = +3. (7) Dear beans, ε = 1.25 and u = 0. π = ½π + (1/6)x + 1.25, times 2: π = (1/3)x + 2.5. The spending line has no shock: x = −2i + π, and with the rule x = −3π + π = −2π. That is the bank at work. (8) Together: x = −(2/3)x − 5, so (5/3)x = −5 and x = −5 × 3/5 = −3. π = (1/3) × (−3) + 2.5 = 1.5. i = 1.5 × 1.5 = 2.25. r = 2.25 − ½ × 1.5 = 1.5. (9) Who made the slump? Not the beans: they are not in the spending line. It is the real rate. The gap is minus the sum of all real rates: 1.5 + 0.75 + 0.38 + … = 3, so x = −3. The bank fights inflation, and the slump is the price. Inflation is the sum of all cost shocks plus 1/6 of the sum of all gaps. The beans alone would bring 1.25 + 0.63 + … = 2.5. The slump takes away (1/6) × (−6) = −1. So π = 1.5. (10) Inflation fades: 1.5, 0.75, 0.38, … Coffee does not get cheap again. Add up all the inflation: 1.5/(1 − 0.5) = 3, so prices end up 3% higher and stay there. Inflation goes back to normal, the price level does not. (11) Pause: both towns get a stricter bank, δ = 4 in place of 1.5. What happens to the boom, to the slump, and to inflation? (12) With the new rule i = 4π, the festival gives x = −8π + π + 5 = −7π + 5 and π = (1/3)x, so (10/3)x = 5, x = 1.5 and π = 0.5: both are halved. One problem, and the stronger answer helps with everything. Beans: x = −8π + π = −7π and π = (1/3)x + 2.5, so (10/3)x = −17.5, x = −5.25 and π = 0.75: inflation is halved, but the slump is deeper. Two problems, one tool: less inflation or less slump, not both. (13) Slide 40 asks for these two shocks. With realistic numbers (β 0.99, σ 1, δ 1.5; ω 0.8: four fifths of the firms keep their price; η 1: wages rise with work; so κ 0.104), a shock of 1 and a long memory, ρ = 0.9: after the demand shock the gap starts at 1.49, inflation at 1.42, the bank's rate at 2.13. After the cost shock inflation starts at 1.36 and the rate at 2.05, almost the same, but the gap at −8.19. A shock of 1 that lasts this long is very large. (14) A higher rate alone tells you nothing about output. Ask what the bank is answering. The rate is up, and … output up and inflation up: a demand shock. Output down and inflation up: a cost shock. Output down and inflation down: the bank itself was the shock. Next: what if the bank does not set the interest rate, but the amount of money?
+</video>
+
+[In the café town, with the same rule, beans get dearer by **5%** in place of 1.25%. How high is inflation today, in percent?]{.task}
+
+```{ojs}
+numberBox("r2-watch", 6, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "That is the shock itself. In the clip a shock of 1.25 gave inflation of 1.5."],
+          [(x) => Math.abs(x - 9) < 0.01, "That is the rate. The question asks for inflation."],
+          [(x) => Math.abs(x - 12) < 0.01, "That is the size of the slump. The question asks for inflation."]],
+  hint: "5 is four times 1.25.",
+  explain: "Four times the shock, four times the effect: 4 × 1.5 = <b>6</b> percent.",
+  ok: "And the gap is −12%, the rate 9 points up: 1.5 × 6 = 9 ✓."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: a demand shock and a cost shock
+
+```{ojs}
+recap(["The method of lesson 1 works for every shock: tomorrow is ρ times today, put it in, solve, check.",
+  "Demand shock (festival): output, inflation, the rate and the real rate all go up.",
+  "A real rate above normal can still be too low. Compare it with the natural rate.",
+  "If the bank sees a demand shock, it can keep the gap and inflation at zero together.",
+  "Cost shock (dear flour): inflation and the rate go up, output goes down.",
+  "In this model the bank's answer makes the slump. The flour is not in the spending line.",
+  "Inflation goes back to normal. The price level does not.",
+  "A stronger rule helps with both problems after a demand shock. After a cost shock it is a trade-off.",
+  "A higher rate alone says nothing about output. Output and inflation together tell which shock it was.",
+  "Next: a bank that sets the quantity of money."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="A bank that sets the money" gate="r3-predict"}
+### Predict first
+
+A harbour town. Its central bank throws its interest rate rule away. From now on it decides **how much money** there is. Today it takes **4%** of the money away, for good. The fish shops sell less.
+
+[What does the interest rate do on that day?]{.task}
+
+```{ojs}
+choice("r3-predict", [
+  {label: "It goes up", msg: "Most people say this, and for some cuts it is right. In this lesson you calculate it for this one."},
+  {label: "It stays where it is", ok: true, msg: "Surprising, but yes. In this lesson you calculate it, and find out where the slump comes from."},
+  {label: "It goes down", msg: "That happens with another kind of strict bank, later in this lesson. Here you first calculate this one."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="r3-follow"}
+### Money follows the rate
+
+People hold **cash** for their shopping. The more they buy, the more cash they need. And cash pays no interest. So the higher the interest rate, the less cash they want to hold.
+
+In lessons 1 and 2 the bank set its **interest rate**. To keep its rate, it had to hand out just as much cash as people wanted.
+
+[Sort: does the bank have to supply more cash or less?]{.task}
+
+```{ojs}
+sortItems("r3-follow", {
+  cats: ["more cash", "less cash"],
+  items: [
+    {text: "a festival: people buy more, the rate is the same", cat: "more cash", why: "More shopping needs more cash.", hint: "Do people need more or fewer coins at the fish shop?"},
+    {text: "the bank raises its rate", cat: "less cash", why: "Cash is dearer to hold, and people buy less too.", hint: "The rate is what you miss when you hold cash."},
+    {text: "all prices are 2% higher", cat: "more cash", why: "The same fish costs more euros.", hint: "The same shopping, at higher prices."},
+    {text: "everybody starts to pay with an app", cat: "less cash", why: "Cash has become less useful.", hint: "What do they need cash for now?"}
+  ],
+  ok: "If the bank sets the rate, money simply follows what people want."})
+```
+<small>[@mankiw2013, ch. 15, pp. 434–435]</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-demand"}
+### The demand for cash, in percent
+
+Everything in percent from normal, the rate in points. **Real money** is money minus prices, m − p: what the cash can buy. In the harbour town
+
+**m − p = x − 4 × i**
+
+x is the output gap (output against output with free prices). 1% more output needs 1% more real money. One point more on the rate i means 4% less.
+
+Now output is **3% below** normal, x = −3, and the rate is **1 point above** normal, i = 1.
+
+[How far is real money from normal, in percent?]{.task}
+
+```{ojs}
+numberBox("r3-demand", -7, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "Both lower the wish for cash: −3 and −4 × 1."],
+          [(x) => Math.abs(x + 4) < 0.01, "That is the effect of the rate. Add the −3 from output."],
+          [(x) => Math.abs(x - 7) < 0.01, "People want less cash, not more. Mind the sign."]],
+  hint: "−3 − 4 × 1.",
+  explain: "−3 − 4 × 1 = <b>−7</b> percent.",
+  ok: "Less shopping and a higher rate: both make people hold less cash."})
+```
+<small>The 4 is 1/(b × normal rate), with b = 1 and a normal rate of 25%. b says how fast more cash gets less useful. Illustrative numbers. [@walsh2017, ch. 8, p. 338, eq. 8.38, with the correction from the list of errata]</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-misprint"}
+### Which formula is right?
+
+Two versions of the demand for cash. The second one is printed in the book:
+
+- **A:** real money = x − 4 × i
+- **B:** real money = 4 × (x − i)
+
+Test them with a household from topic 2.3. Its rate is always at normal (i = 0). When it consumes **20% more**, it holds **20% more** real money. (x stands for that extra consumption here.)
+
+[Which version fits?]{.task}
+
+```{ojs}
+choice("r3-misprint", [
+  {label: "Version A", ok: true, msg: "Yes: 20 − 0 = 20. Version B says 4 × 20 = 80%. The list of corrections to the book agrees with A."},
+  {label: "Version B", msg: "Put x = 20 and i = 0 into B: 4 × 20 = 80% more cash. The household holds only 20% more."},
+  {label: "Both", msg: "They differ in what stands in front of x: 1 in A, 4 in B. Put x = 20 and i = 0 into both."}
+], {explain: "<b>Version A:</b> 20 − 0 = 20 ✓. B gives 80."})
+```
+<small>[@walsh2017, ch. 8, p. 338, eq. 8.38 and errata, item 8.3]</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-which"}
+### Which lines does the model need?
+
+Now the bank fixes the **quantity of money** m. It no longer follows an interest rate rule. We want to find the gap x, inflation π, the rate i and prices p.
+
+[Which lines belong to the model now? Click them, then press Check.]{.task}
+
+```{ojs}
+pickSet("r3-which", {
+  columns: ["line"],
+  rows: [["Spending depends on the real rate"], ["Inflation follows the gap"], ["Bank: rate = 1.5 × inflation"], ["Real money = x − 4 × i"], ["Prices = last prices + inflation"]],
+  correct: [0, 1, 3, 4],
+  hint: (s) => s.has(2) ? "The bank has thrown its rate rule away. It sets money now." : "Four things are unknown: x, π, i and p. So you need four lines.",
+  explain: "<b>All but the bank's rate rule.</b> Four unknowns, four lines.",
+  ok: "The demand for cash takes the place of the rate rule. It contains prices, so we also need the line that links prices to inflation."})
+```
+<small>This is a question of the 2018 exercises. [@walsh2017, ch. 8, p. 338]</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-euro"}
+### A short cut: spending in euros
+
+A fish shop sells **2% less** fish, and the price of fish is **2% lower**. For small percentages, price and quantity simply add.
+
+We call the result **n**, spending in euros:
+
+**n = p + x** (prices plus output gap)
+
+[By how many percent does the money in the till change?]{.task}
+
+```{ojs}
+numberBox("r3-euro", -4, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "Both make the till emptier. They do not cancel."],
+          [(x) => Math.abs(x - 4) < 0.01, "Less fish at lower prices: the till gets emptier. Mind the sign."],
+          [(x) => Math.abs(x + 2) < 0.01, "Count both: less fish and lower prices."]],
+  hint: "−2 + (−2).",
+  explain: "−2 − 2 = <b>−4</b> percent.",
+  ok: "With n the four lines shrink to two. That is the next screen."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-two"}
+### Two lines are enough
+
+Prices p, gap x, spending in euros n = p + x. A prime (′) means: expected for the next quarter.
+
+- **Cash:** m − p = x − 4i. Take p to the right: m = p + x − 4i, so **m = n − 4i**.
+- **Spending:** x = x′ − i + (p′ − p). (Expected inflation is p′ − p.) Take p to the left: p + x = p′ + x′ − i, so **n = n′ − i**, or **i = n′ − n**.
+
+In words: the rate is how much spending in euros is expected to grow.
+
+Say n is **5% below** normal today, and **3% below** normal is expected for the next quarter.
+
+[How far is the rate from normal, in points?]{.task}
+
+```{ojs}
+numberBox("r3-two", 2, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.01, "Tomorrow minus today: −3 − (−5)."],
+          [(x) => Math.abs(x + 8) < 0.01, "Subtract, do not add: −3 − (−5)."]],
+  hint: "i = n′ − n = −3 − (−5).",
+  explain: "−3 − (−5) = <b>2</b> points.",
+  ok: "Spending is expected to recover by 2%, so the rate is 2 points up."})
+```
+<small>This works so neatly because σ = 1 (taste for a smooth path) and b = 1 (how fast more cash gets less useful). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-cut"}
+### The cut for good
+
+The bank of the harbour town takes 4% of the money away: **m = −4** today, tomorrow and always. The two lines:
+
+- **m = n − 4i** (cash)
+- **i = n′ − n** (the rate is the growth of spending in euros; n′ is n expected for the next quarter)
+
+Money is the same in every quarter. So we guess that spending in euros is the same in every quarter too: n′ = n.
+
+[Put the solution together. Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("r3-cut", {
+  items: [
+    {label: "m = n − 4 × 0 = n", why: "With a rate of 0, money equals spending in euros.", hint: "This line uses i = 0. Where does the 0 come from?"},
+    {label: "n = −4", why: "Money is −4, so spending is −4.", hint: "This is the result. First you need the link between money and n."},
+    {label: "i = n′ − n = 0", why: "No growth of spending, so the rate stays at normal.", hint: "First say how n′ and n are related."},
+    {label: "n′ = n", why: "That is the guess.", hint: "Start with this one."}
+  ],
+  order: ["n′ = n", "i = n′ − n = 0", "m = n − 4 × 0 = n", "n = −4"],
+  explain: "Guess n′ = n → the rate is 0 → money equals spending → n = −4.",
+  ok: "The rate does not move, and spending in euros falls exactly as much as money."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-way"}
+### Fewer fish, or lower prices?
+
+Spending in euros is 4% lower in every quarter: **p + x = −4**.
+
+In the long run prices do all the work: p = −4 and x = 0. Prices have "the whole way" to go. But prices are sticky: only some shops change their price each quarter. As long as prices are not there yet, the rest of the way is the gap: **x = −4 − p**.
+
+After one quarter prices have fallen by **2%**.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("r3-way", -2, 0.01, {
+  hints: [[(x) => Math.abs(x + 6) < 0.01, "p is −2, so −4 − (−2)."],
+          [(x) => Math.abs(x - 2) < 0.01, "The way still to go is downwards: −4 − (−2)."]],
+  hint: "−4 − (−2).",
+  explain: "−4 + 2 = <b>−2</b> percent.",
+  ok: "Half of the way is gone, half is left. The half that is left is the slump."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-share"}
+### Which share of the way is left?
+
+We guess that each quarter the same share **s** of the way is left. Then x = s × (last x), and
+
+- **inflation** = the way left yesterday (last x = x/s) − the way left today = x/s − x = **(1 − s)/s × x**
+- **prices follow the gap:** π = π′ + ½ × x, and tomorrow's inflation is π′ = s × π. So **(1 − s) × π = ½ × x**.
+
+(In the harbour town κ = ½: a gap of 1% adds half a percent of inflation.) Put the first into the second and drop x:
+
+**2 × (1 − s)² = s**
+
+[Move the slider until left and right are equal.]{.task}
+
+```{ojs}
+sliderGate("r3-share", {label: "s, share of the way that is left", min: 0.1, max: 0.9, step: 0.05, value: 0.2, digits: 2,
+  readout: (v) => `left: 2 × (1 − ${v.toFixed(2)})² = <b>${(2 * (1 - v) ** 2).toFixed(3)}</b>, right: <b>${v.toFixed(3)}</b>`,
+  plot: (v) => { const C = d3.range(0.1, 0.9001, 0.01); return Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "s", domain: [0.1, 0.9]}, y: {label: "left and right side", domain: [0, 1.7], grid: true},
+      marks: [Plot.line(C, {x: s => s, y: s => 2 * (1 - s) ** 2, stroke: "#4c6ef5", strokeWidth: 3}), Plot.line(C, {x: s => s, y: s => s, stroke: "#e8590c", strokeWidth: 3}), Plot.dot([[v, 2 * (1 - v) ** 2]], {fill: "#4c6ef5", r: 7}), Plot.dot([[v, v]], {fill: "#e8590c", r: 7})]}); },
+  test: (v) => Math.abs(v - 0.5) < 0.01,
+  hint: (v) => (v < 0.5 ? "The left side is still larger. Let more of the way be left." : "Now the left side is smaller. Go back a little."),
+  ok: "s = ½: 2 × ¼ = ½ ✓. Half of the way is left each quarter."})
+```
+
+<small>Blue: the left side. Orange: the right side. s = 2 solves it too, but then the way would get longer. β = 1 (the next quarter counts in full). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-path"}
+### The path of the harbour town
+
+Money is 4% lower for good, and half of the way is left each quarter:
+
+```{ojs}
+dataTable(["quarter", "gap", "prices", "inflation", "rate"], [["0", "−2", "−2", "−2", "0"], ["1", "−1", "−3", "−1", "0"], ["2", "−0.5", "?", "−0.5", "0"]])
+```
+<small>Percent and points from normal. Gap + prices = −4 in every row. Illustrative numbers.</small>
+
+[Which number stands in place of the question mark, in percent?]{.task}
+
+```{ojs}
+numberBox("r3-path", -3.5, 0.01, {
+  hints: [[(x) => Math.abs(x + 4) < 0.01, "That is the end of the way. In quarter 2 a gap of −0.5 is left."],
+          [(x) => Math.abs(x + 1.5) < 0.01, "Half of −3 is not it: it is the gap that is halved. Gap and prices add up to −4."],
+          [(x) => Math.abs(x + 4.5) < 0.01, "Gap and prices add up to −4: −4 − (−0.5)."]],
+  hint: "−4 − (−0.5). Or: −3 plus inflation of −0.5.",
+  explain: "−4 + 0.5 = <b>−3.5</b> percent.",
+  ok: "Step by step prices take over, and the fish shops get their customers back."})
+```
+::::
+
+:::: {.screen lesson="3" gate="r3-real"}
+### Who lowers the spending?
+
+The bank's rate never moves. But spending depends on the **real rate**: the rate minus expected inflation.
+
+In quarter 0 the rate is **0** (at normal), and people expect inflation of **−1%** in quarter 1.
+
+[How far is the real rate above normal in quarter 0, in points?]{.task}
+
+```{ojs}
+numberBox("r3-real", 1, 0.01, {
+  hints: [[(x) => Math.abs(x + 1) < 0.01, "Rate minus expected inflation: 0 − (−1)."],
+          [(x) => Math.abs(x) < 0.01, "That is the bank's rate. Take expected inflation away: 0 − (−1)."],
+          [(x) => Math.abs(x - 2) < 0.01, "Use the inflation people expect for quarter 1 (−1), not today's (−2)."]],
+  hint: "0 − (−1).",
+  explain: "0 − (−1) = <b>1</b> point.",
+  ok: "Then ½, ¼, … The sum of all real rates is 2, and the gap is minus this sum: −2 ✓. Falling prices make borrowing dear, although nobody touched the rate."})
+```
+<small>With σ = 1 (taste for a smooth path) the gap is minus the sum of all real rates, as in lesson 1. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-back"}
+### Money that comes back
+
+Another policy: the bank takes **6%** of the money away, but half of it comes back each quarter: −6, −3, −1.5, … So people expect spending in euros, n, to halve as well: **n′ = ½n**. (n′: expected for the next quarter.)
+
+- rate: i = n′ − n = ½n − n = **−½n**
+- cash: m = n − 4i, so **−6 = n + 2n = 3n**. This gives **n = −2**.
+
+[How far is the rate from normal in quarter 0, in points?]{.task}
+
+```{ojs}
+numberBox("r3-back", 1, 0.01, {
+  hints: [[(x) => Math.abs(x + 1) < 0.01, "−½ × (−2): minus times minus."],
+          [(x) => Math.abs(x) < 0.01, "It was 0 when the cut was for good. Now n changes from quarter to quarter: i = −½ × n."],
+          [(x) => Math.abs(x - 3) < 0.01, "Use n = −2, not the money of −6."]],
+  hint: "−½ × (−2).",
+  explain: "−½ × (−2) = <b>1</b> point.",
+  ok: "Now the rate goes up. Cash is scarce today, but not for long. This is the liquidity effect."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-deeper"}
+### Which cut hurts more?
+
+Two policies in the harbour town:
+
+```{ojs}
+dataTable(["policy", "money", "n", "rate"], [["for good", "−4", "−4", "0"], ["comes back", "−6", "−2", "+1"]])
+```
+<small>Quarter 0, percent and points from normal. n: spending in euros. Illustrative numbers.</small>
+
+The larger cut lowers spending in euros by less.
+
+[Why?]{.task}
+
+```{ojs}
+choice("r3-deeper", [
+  {label: "People know that the money comes back, so they need not cut their spending as much", ok: true, msg: "Yes. For a short time they manage with less cash, because the higher rate makes them hold less: 4 × 1 = 4%. Together with 2% less spending that is the 6%."},
+  {label: "A higher interest rate always helps spending", msg: "A higher real rate lowers spending. Look at what people expect for the coming quarters."},
+  {label: "Prices fall faster in the second policy", msg: "Spending in euros contains prices already. Look at what people expect about money."}
+], {explain: "<b>Because people know that the money comes back.</b> Spending looks ahead."})
+```
+::::
+
+:::: {.screen lesson="3" gate="r3-slow"}
+### Money that grows more slowly
+
+A third policy. From now on money **grows** by 1% less each quarter, for ever. Compared with the old path it is −1, −2, −3, −4, …
+
+In the long run spending in euros grows more slowly too, by 1% a quarter. So people expect **n′ = n − 1**. (n: spending in euros today. n′: expected for the next quarter.) And the rate is **i = n′ − n**.
+
+[How far is the rate from normal, in points?]{.task}
+
+```{ojs}
+numberBox("r3-slow", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "n′ is 1 lower than n: (n − 1) − n."],
+          [(x) => Math.abs(x) < 0.01, "The rate is 0 only if spending does not change. Here it falls by 1% each quarter."]],
+  hint: "(n − 1) − n.",
+  explain: "(n − 1) − n = <b>−1</b> point.",
+  ok: "A strict bank, and the rate goes down at once! People expect lower inflation for ever. This is the Fisher effect."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-jump"}
+### Why this one brings a slump
+
+Money grows by 1% less, and the rate is 1 point lower: **m = −1** today and **i = −1**. The cash line is
+
+**m = n − 4i**, so n = m + 4i
+
+[How far is spending in euros n from normal in quarter 0, in percent?]{.task}
+
+```{ojs}
+numberBox("r3-jump", -5, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "i is negative: 4 × (−1) = −4."],
+          [(x) => Math.abs(x + 1) < 0.01, "That is money. Add 4 × (−1)."],
+          [(x) => Math.abs(x + 4) < 0.01, "That is the part of the rate. Add the money, −1."]],
+  hint: "−1 + 4 × (−1).",
+  explain: "−1 − 4 = <b>−5</b> percent.",
+  ok: "Money is only 1% lower, spending falls by 5%! At a lower rate people want to hold 4% more cash. Nobody gives it to them, so they spend less."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-three"}
+### Three strict banks
+
+- **Liquidity effect:** cash is scarce today. That pushes the rate up.
+- **Fisher effect:** people expect less money and lower prices tomorrow. That pulls the rate down.
+
+[Sort the policies by what the rate does on the first day.]{.task}
+
+```{ojs}
+sortItems("r3-three", {
+  cats: ["rate up", "rate stays", "rate down"],
+  items: [
+    {text: "6% less money, half comes back each quarter", cat: "rate up", why: "Scarce today, not tomorrow: the liquidity effect wins.", hint: "Will money still be scarce later on?"},
+    {text: "4% less money, for good", cat: "rate stays", why: "The two effects cancel in this town.", hint: "Spending in euros is the same in every quarter. What is its growth?"},
+    {text: "money grows by 1% less, for ever", cat: "rate down", why: "Lower inflation for ever: the Fisher effect wins.", hint: "Spending in euros falls further every quarter. What is its growth?"}
+  ],
+  ok: "All three banks are strict. The rate alone does not show it."})
+```
+<small>“Stays” holds exactly for b = 1 (how fast more cash gets less useful). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-slider"}
+### How long is the money away?
+
+The bank takes **6%** of the money away. The share **ρ** ("rho") of it is still missing one quarter later, then ρ of that, and so on. ρ = 0 means that everything is back after one quarter.
+
+[Move the slider until the rate in quarter 0 is **0.75**.]{.task}
+
+```{ojs}
+sliderGate("r3-slider", {label: "ρ, share still missing", min: 0, max: 0.95, step: 0.05, value: 0, digits: 2,
+  readout: (v) => { const p = moneyTown("fades", 6, {k: 0.5, rho: v}, 0)[0], f = (z) => z.toFixed(2).replace("-", "−"); return `quarter 0: rate <b>${f(p.i)}</b>, gap <b>${f(p.x)}%</b>`; },
+  plot: (v) => { const C = d3.range(0, 0.9501, 0.01).map(rho => { const q = moneyTown("fades", 6, {k: 0.5, rho}, 0)[0]; return {rho, gap: q.x, rate: q.i}; }), p = moneyTown("fades", 6, {k: 0.5, rho: v}, 0)[0]; return Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "ρ", domain: [0, 0.95]}, y: {label: "percent, points; quarter 0", domain: [-3, 2], grid: true},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line(C, {x: "rho", y: "gap", stroke: "#e8590c", strokeWidth: 3}), Plot.line(C, {x: "rho", y: "rate", stroke: "#2f9e44", strokeWidth: 3}), Plot.dot([[v, p.x]], {fill: "#e8590c", r: 7}), Plot.dot([[v, p.i]], {fill: "#2f9e44", r: 7})]}); },
+  test: (v) => Math.abs(v - 0.75) < 0.01,
+  hint: (v) => (v < 0.75 ? "The rate is still higher than 0.75. Let the money stay away for longer." : "Now the rate is lower than 0.75. Go back a little."),
+  ok: "At ρ = 0.75. The longer the money is away, the deeper the slump, and the less the rate rises."})
+```
+
+<small>Orange: gap. Green: the interest rate. κ = ½, σ = b = β = 1. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-rumour"}
+### Can a rumour come true?
+
+Money stays at normal, **m = 0**. But people start to believe in a boom: spending in euros is **4%** above normal, n = 4. More spending needs more cash, and there is none.
+
+- cash: 0 = n − 4i, so the rate is i = n/4 = 1
+- the rate is the growth of spending: n′ = n + i (n′: expected for the next quarter)
+
+[How high must spending in euros be in the next quarter, so that the rumour can go on, in percent?]{.task}
+
+```{ojs}
+numberBox("r3-rumour", 5, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "The rate is the growth: n′ = n + i, so add."],
+          [(x) => Math.abs(x - 4) < 0.01, "That is today. The rate of 1 is the growth until tomorrow."]],
+  hint: "4 + 1.",
+  explain: "4 + 1 = <b>5</b> percent.",
+  ok: "Then 6.25, 7.8, … without end. Nobody believes that, so the rumour never starts. Scarce cash raises the rate by itself: no Taylor rule needed."})
+```
+<small>Compare topic 2.6: with a fixed interest rate a rumour could come true. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-wish"}
+### When people want more cash
+
+After a storm of bad news about banks, people in the harbour town want to hold **4%** more cash, for good, whatever the rate. The cash line becomes m = n − 4i **+ 4**. (m: money, n: spending in euros, i: the rate.)
+
+The bank has fixed the money: m = 0. Bring the 4 to the left: **−4 = n − 4i**.
+
+[What happens to the town?]{.task}
+
+```{ojs}
+choice("r3-wish", [
+  {label: "Nothing, because the bank has not changed anything", msg: "Compare −4 = n − 4i with the line of the first policy, when money was cut by 4% for good."},
+  {label: "The same slump as if the bank had taken 4% of the money away", ok: true, msg: "Yes. It is the same equation. The gap is −2% again, and nobody has changed policy."},
+  {label: "A boom, because people have more cash", msg: "They want more cash, but there is no more. So they spend less to get it."}
+], {explain: "<b>The same slump:</b> −4 = n − 4i is the equation of the 4% cut."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-tool"}
+### Rate or money?
+
+If the bank follows an **interest rate** rule instead, it hands out the 4% of cash that people want. The gap does not move.
+
+If the bank **fixes the money**, a new wish for cash works like a cut of the money: people spend less to get the cash.
+
+[Which sentences are right? Click them, then press Check.]{.task}
+
+```{ojs}
+pickSet("r3-tool", {
+  columns: ["sentence"],
+  rows: [["Fixed money: cash wishes hit output"], ["Rate rule: cash wishes hit output"], ["A bank can fix rate and money"], ["Most banks today set the rate"]],
+  correct: [0, 3],
+  hint: (s) => s.has(2) ? "People decide how much cash they want at each rate. The bank can choose one of the two." : s.has(1) ? "With a rate rule the bank just hands out the cash." : "There is one more.",
+  explain: "<b>1 and 4.</b>",
+  ok: "If the wish for cash jumps around, the interest rate is the safer tool."})
+```
+<small>[@walsh2017, ch. 12, p. 565; @mankiw2013, ch. 15, p. 435]</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-role"}
+### Does money have a role?
+
+A question from the 2018 exercises. Three students answer:
+
+- **Ana:** "There is no money in the model."
+- **Bruno:** "More money makes people richer, so they spend more."
+- **Carla:** "Money works through the real interest rate. If the bank sets the rate, money only follows."
+
+[Who is right?]{.task}
+
+```{ojs}
+choice("r3-role", [
+  {label: "Ana", msg: "Households do hold cash. It just does not stand in the spending line or in the price line."},
+  {label: "Bruno", msg: "This road, wealth in money, is not in this model. Spending depends on what people expect and on the real rate."},
+  {label: "Carla", ok: true, msg: "Yes. And if the bank sets the money, the demand for cash decides the rate, and expected prices do the rest."}
+], {explain: "<b>Carla.</b> Money has no line of its own in spending or prices."})
+```
+<small>[@walsh2017, ch. 8, p. 338]</small>
+::::
+
+:::: {.screen lesson="3" gate="r3-watch"}
+### Watch: what if the bank sets the money?
+
+The clip shows the café town. There prices follow the gap with κ = 1/6, so **two thirds** of the way are left each quarter. A cut of 4.5% for good brings a gap of 2/3 × (−4.5) = −3%.
+
+<video controls playsinline preload="metadata" poster="../../../media/t27-money-poster.jpg" src="../../../media/t27-money.mp4">
+Your browser cannot play this video. Narrated clip (5:35), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank of the café town takes 4.5% of the money away, for good. The cafés sell 3% less coffee. And the interest rate? Most people say that it goes up. Is that right? And where does the slump come from? (2) Usually the bank sets the rate and money follows. Now it sets the money. Four lines: people, x = x′ − (i − π′); cafés, π = π′ + (1/6)x; the demand for cash, m − p = x − 4i: real money (money minus prices) goes up with the gap and down with the rate; and p = p₋₁ + π, today's prices are yesterday's plus inflation. x is the output gap, π inflation, m money, p prices, all in percent; i the rate in points from normal; a prime means: expected for the next quarter; σ = 1, β = 1, b = 1, κ = 1/6. (3) A trick: 3% fewer cups, each 1.5% cheaper, bring 4.5% less into the till. Prices plus cups, n = p + x, is spending in euros. (4) The cash line: m = p + x − 4i = n − 4i. The spending line: x = x′ − i + π′ = x′ − i + p′ − p, so p + x = p′ + x′ − i, that is n = n′ − i, or i = n′ − n: the rate is the growth of spending in euros. (5) Money is 4.5% lower today, tomorrow and always. Nothing changes from quarter to quarter, so guess n′ = n. Then i = 0, the rate stays at normal, and n = m = −4.5. (6) Fewer cups or lower prices? In the end only prices: they must go down by the whole 4.5%. But only one café in four prints a new menu each quarter, so a part of the way is left. The part that is left is the gap: x = −4.5 − p. Guess: each quarter the same share s of the way is left, x = s × x₋₁. (7) The café line with π′ = sπ: (1 − s)π = (1/6)x. Inflation is the way left yesterday minus the way left today: π = x₋₁ − x = x/s − x = ((1 − s)/s)x. Together: (1 − s) × ((1 − s)/s)x = (1/6)x. Times 6s, and drop x: 6(1 − s)² = s. s = 2/3 solves it: 6 × (1/3)² = 6 × 1/9 = 2/3. (3/2 solves it too, but then the way gets longer.) (8) The path: x = 2/3 × (−4.5) = −3, and prices have gone the rest, p = −4.5 − (−3) = −1.5. Then x = −2 and p = −2.5, then x = −1.33 and p = −3.17, in the end x = 0 and p = −4.5. The rate is zero in every quarter. (9) Who lowers the spending? The real rate is the rate minus expected inflation. Prices go −1.5, −2.5, −3.17, −3.61, … So people expect them to fall by 1% in the next quarter, and the real rate is 0 − (−1) = 1, then 0.67, 0.44, … The sum is 1/(1 − 2/3) = 3, and the gap is minus the sum of all real rates: −3. (10) Pause: a second bank takes 9% away, but half of it comes back each quarter. Is the slump deeper? And what does the rate do? (11) n′ = ½n, so i = ½n − n = −½n. The cash line: −9 = n − 4 × (−½n) = n + 2n = 3n, so n = −3 and i = 1.5. The rate goes up. The −3 divide into prices of −0.5 and a gap of −2.5 (worked out in the note, section 4.7). Check with the café line: prices are −0.58 in the next quarter, so π′ = −0.58 − (−0.5) = −0.08, and −0.08 + (1/6) × (−2.5) = −0.5. The slump of 2.5% is less deep than before, because people know that the money comes back. (12) A third bank lets money grow by 1.5% less each quarter, for ever: −1.5, −3, −4.5, −6, … Spending grows by 1.5% less too, so i = −1.5: the rate goes down at once. At a lower rate people want 4 × 1.5 = 6% more cash and do not get it: −1.5 = n − 4 × (−1.5) = n + 6, so n = −7.5, 6% on top of the usual 1.5%. Two thirds of it is fewer cups: x = 2/3 × (−6) = −4, the deepest slump. Three strict banks: rate +1.5, 0 and −1.5, gap −2.5, −3 and −4. (13) Why do most banks today set the rate? Say people suddenly want 4.5% more cash. If money is fixed, that is as if 4.5% were taken away: a slump of 3%. If the bank sets the rate, it hands out the cash, and there is no slump. (14) So the slump came from the real interest rate again: less money, prices must fall, the real rate is up, less coffee. The interest rate alone does not tell you what the bank is doing. Next: the exam question of this lecture, from beginning to end.
+</video>
+
+[In the café town the bank takes **9%** of the money away, for good this time. How large is the gap today, in percent?]{.task}
+
+```{ojs}
+numberBox("r3-watch", -6, 0.01, {
+  hints: [[(x) => Math.abs(x + 2.5) < 0.01, "That was the 9% that comes back. This cut is for good."],
+          [(x) => Math.abs(x + 3) < 0.01, "That is the cut of 4.5%. This one is twice as large."],
+          [(x) => Math.abs(x - 6) < 0.01, "Less money, a slump: mind the sign."]],
+  hint: "2/3 × (−9).",
+  explain: "2/3 × (−9) = <b>−6</b> percent.",
+  ok: "Prices fall by the other 3% at once. And the interest rate? It still does not move."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: a bank that sets the money
+
+```{ojs}
+recap(["A bank can set the rate or the money, not both. With a rate rule, money follows.",
+  "Demand for cash: real money goes up with output and down with the rate.",
+  "If the bank sets the money: spending line, price line, demand for cash, and prices = last prices + inflation.",
+  "Spending in euros, n = p + x, makes it short (σ = b = 1): m = n − 4i and i = n′ − n.",
+  "Money cut for good: the rate stands still. The real rate goes up, because people expect lower prices.",
+  "The gap is the way that prices still have to go. A fixed share of it is left each quarter.",
+  "Money that comes back: rate up (liquidity effect). Money that grows more slowly for ever: rate down (Fisher effect).",
+  "With fixed money rumours cannot come true, but every new wish for cash hits output.",
+  "That is one reason why most banks set the rate.",
+  "Next: the exercises and the exam question."])
+```
+::::
+
+:::::::::

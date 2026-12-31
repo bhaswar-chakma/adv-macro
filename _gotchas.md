@@ -356,3 +356,56 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 
 ## Added 2026-12-29 (2.3 s2 review)
 - Re-rendering a narrated clip has three steps: manim, `narrate.py`, `remux.py`. Without the middle one the clip is silent, and frames, length and cue audit all look right; only the video check (`"audio":0`) shows it.
+
+## Added 2026-12-30 (2.4 s2)
+- A `dataTable` that shows the same words as the `pickSet` under it takes the lab walker's clicks, and the walk fails there. Leave the table out.
+- `checks/lib/sheet.mjs` can crash on a busy machine ("quartoToggleColorScheme is not a function"): the page was not ready. Run that job again alone.
+- The page numbers its own equations, so "equation (12)" of a slide can clash with Equation 12 of the page. Write "equation (12) of the slides".
+
+## Added 2026-12-30 (2.4 s3)
+- Two `TransformFromCopy` into the same target in one `play` make the target vanish afterwards. Transform one joined slice into it instead.
+- Plot ticks on a year axis print "1.0, 2.0" when `ticks` is a list: add `tickFormat: d => String(d)`.
+- The poster time must be after the last box has settled; look at the poster itself, not only at the frame sheets.
+- The note checker of a long page needs 12 shards, not 6 (6 took over two minutes).
+
+## Added 2026-12-30 (2.5 s1)
+- The text layer of `walsh.pdf` drops tildes: κ̃ (his name for the slides' k̃) and κ (slope on the output gap) both read "κ". Look at the page image (`pdftoppm`) before saying which letter he uses.
+- `dataTable(columns, rows)` in `labkit.js` takes two arguments, not an object.
+- Saving several pages at once again left the preview on "Quarto Render Error". `touch` on one source at a time (10 s apart) brings those pages back; the untouched ones need a restart.
+- An underbrace over each factor of a product makes an equation too wide at 390 px. Put the numbers into a table column instead.
+
+## Added 2026-12-31 (2.5 s2)
+- **Disk space:** a copy of `site/` plus its `_site` is 2 GB. Copy with `cp -Rc` (APFS clone, almost no space), render only the changed pages in it, and delete the copy at the end. Full copies left in old session scratchpads filled the disk (ENOSPC stops every command).
+- A one-column `pickSet` table does not wrap: rows of more than about 34 characters are cut at 390 px (only `clipped.mjs` sees it, the lab walker passes).
+- A numbered equation with a fraction and a big sum is too wide at 390 px even below 26 characters: split it with `aligned`.
+- Equations in a table cell break into four lines at 390 px. Put them on their own display lines.
+- In a 15 fps draft the picture runs up to 2 s behind the cue times after 370 animations; judge the end of a step only in the 30 fps render.
+
+## Added 2026-12-31 (2.5 s3)
+- A numbered `aligned` whose second line is `&\quad − …` still sticks out by 3 px when the first line is `x_t &= …`. Start the first line with `&x_t = …`, as in 3.8.
+- A six-column table fits at 390 px only inside `::: {.tight}` and with an empty first header ("A" to "D" explained below the table).
+- The clip's file length (ffprobe) decides the time in the text: write the length only after the HD render.
+- The full check list (12 note shards, 12 lab jobs, lecture, clipped, …) takes about 10 minutes with 6 browsers: start it with `run_in_background`.
+- `checks/part1-lab.mjs` exits at once (exit 1, 0 s) if `PART=02-new-keynesian` is not exported in the shell that runs `par.mjs`: count the "checks, 0 failed" lines, not only the FAIL lines.
+- In a widget, `querySelector("button")` is the hidden code button of a cell; pick an `Inputs.button` by its text.
+- Lecture check: load the note once per width and theme and shoot every section from that load (`part2-06-one-or-many-lecture.mjs`); one load per section took 100 s.
+- A pandoc cite with two places in one book is `[@key, ch. 8, p. 332 and ch. 2, p. 91]`; with a semicolon it prints as "[Walsh (2017), …]".
+
+## Added 2026-12-31 (2.6 s2)
+- A label that starts at x = 3.05 in a clip leaves only 4 units: 27 pt text of 22 characters touches the frame edge. Look at the right edge of the frame sheet, not only at overlaps.
+- `ffmpeg … ebur128` prints a line every 0.1 s: use `ebur128=peak=true:framelog=quiet`, or pipe through `tail -12`.
+- Numbered fraction with two terms on top (κ(δ_π − 1) + (1 − β)δ_x over σβ) is too wide at 390 px: write it as two fractions on two `aligned` lines.
+- Before writing "it grows every quarter" about an unstable path, run it for 30 quarters: with complex roots (δ = 1.5) the first four rows only rise, then the path turns.
+- OJS chart data: `{r, ...nkFade(…)}` silently replaces `r` (persistence on the axis) by the helper's `r` (real rate). Name the axis variable `rho`, spread first. Only the checker that reads the drawn line saw it, the number line was right. (2026-12-31)
+- Clip: do not put `clear_but(E)` and `Transform(E, …)` into one `play`: nothing is removed and the old labels stay under the new ones. The cue audit does not see it, only the frames do.
+
+## Added 2026-12-31 (2.7 s2)
+- A numbered equation with two sums, or with one sum over a bracket of two terms, is too wide at 390 px. Use two `aligned` lines, or give the bracket its own letter. `\!` and `\tfrac` do not save enough.
+- `quarto render` in `site/` can fail with NotFound (utime in `.quarto/_freeze`) while the preview is running: render in a scratch copy of the site and check there.
+
+## Added 2026-12-31 (2.7 s3)
+- `clickOrder` needs `items: [{label, why, hint}]` and a separate `order: [labels]`. Plain strings give buttons that say "undefined" and a gate that never opens; every later screen then fails too, so read the first FAIL line only.
+- In zsh `for f in ${@:-a b c}` is one word, not three: run helper scripts with `bash`.
+- A clip whose first step tells the puzzle's answer gives the Predict away: leave the answer open in step 1, and take the poster from its end.
+- `sheet.mjs` shows a table that is 2 px too wide; `clipped.mjs` does not. Four columns with two-word headers are too wide for a lab card at 390 px.
+- Two clips on one page can have the same length: find a transcript by its file name (`t27-money.mp4`), not by "Narrated clip (5:35)".

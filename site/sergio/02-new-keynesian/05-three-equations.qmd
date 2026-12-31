@@ -1,0 +1,2328 @@
+---
+title: "2.5 The three equations"
+subtitle: "Part 2 · The New Keynesian model"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 2.5 →](lecture/05-three-equations.qmd) · [Lab 2.5 →](lab/05-three-equations.qmd)
+:::
+
+::: {.hook}
+Business is good all over town: everybody makes 6% more than they would with free prices. Every quarter one café in four may print a new menu.
+**How much inflation does this boom bring? And could it have brought inflation before it even began?**
+:::
+
+Topics 2.1 to 2.4 built the pieces. Now we put them together, and three short equations are left: one for **prices**, one for **spending** and one for the **central bank** (slides 31 to 36) [@lagoa2024nk]. We fill the slides in from @walsh2017 [ch. 8, §8.3].
+
+**What you'll learn in this part:** how the output gap gets into the New Keynesian Phillips curve; what the slope $\kappa$ is made of, and how large it is; what moves inflation along the curve and what shifts the whole curve; what a boom that is only *expected* does to prices today; what it costs to bring inflation down; why this one equation cannot stand alone; how the household's Euler equation becomes the IS curve, the equation for spending; what $\sigma$ and the real interest rate do in it; what a promise of the central bank about *later* does to spending today; how the central bank sets its rate with a Taylor rule; and how the closed model answers a demand shock, a cost shock and a policy shock.
+
+::::: {.step}
+## 1. Predict first
+
+The model has three unknowns: the output gap, inflation and the interest rate.
+
+::: {.mcq answer="3" data-kind="Predict"}
+Suppose you know only the Phillips curve, the equation for prices. Can you say how high inflation will be?
+
+- Yes: it is the equation for inflation
+- Yes, but only in the long run
+- No: you also need to know how much people spend
+
+::: {.explain}
+The Phillips curve says how inflation *follows* from the output gap and from expectations. It does not say how large the gap is. One equation cannot fix three unknowns. By the end of this topic you have three.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. The Phillips curve with the output gap {#kappa}
+
+::: {.mcq answer="1" data-kind="Predict"}
+Take the numbers of slide 37: a price lasts five quarters on average. Output is 1% above its yardstick, for one quarter only. By how much does inflation rise in that quarter?
+
+- By about 0.1 percentage points
+- By about 0.5 percentage points
+- By about 1 percentage point
+
+::: {.explain}
+Surprisingly little. In this section you will calculate this number yourself, 0.104, from three factors, and see why it is so small.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.1 Slide 31: put one equation into the other {#slide31}
+
+We have two results already.
+
+**From topic 2.2** ([the New Keynesian Phillips curve](02-calvo-nkpc.qmd#nkpc)): inflation follows from expected inflation and real marginal cost.
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \tilde k\,\hat\varphi_t
+$$
+
+**From topic 2.4** ([only the gap counts](04-marginal-cost.qmd#phi-gap)): real marginal cost follows from the output gap.
+
+$$
+\hat\varphi_t = \gamma\,x_t, \qquad \gamma = \sigma + \eta
+$$
+
+Put the second into the first:
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \tilde k\,\gamma\,x_t
+$$
+
+Two fixed numbers stand next to each other, $\tilde k$ and $\gamma$. Slide 31 gives their product one name, $\kappa$ (the Greek letter "kappa") [@lagoa2024nk, slide 31]:
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \kappa\,x_t
+$$ {#eq-nkpc-gap}
+
+$$
+\begin{aligned}
+\kappa &= (\sigma+\eta)\,\tilde k\\[4pt]
+&= (\sigma+\eta)\,\tfrac{(1-\omega)(1-\omega\beta)}{\omega}
+\end{aligned}
+$$ {#eq-kappa}
+
+These are Walsh's equations 8.26 and 8.27 [@walsh2017, ch. 8, p. 329]. (He writes $\tilde\kappa$ for our $\tilde k$.)
+
+| symbol | meaning |
+|---|---|
+| $\pi_t$ | inflation in quarter $t$, in % |
+| $E_t\pi_{t+1}$ | inflation expected for the next quarter |
+| $\beta$ | discount factor: how much the next quarter counts |
+| $x_t$ | output gap $\hat y_t - \hat y_t^f$: output against the yardstick, output with free prices, in % |
+| $\kappa$ | percentage points of inflation for each percent of gap |
+| $\tilde k$ | how strongly real marginal cost moves inflation ("k tilde") |
+| $\gamma$ | $\sigma+\eta$: percent of real marginal cost for each percent of gap |
+| $\sigma$ | how fast baskets lose their worth |
+| $\eta$ | how fast work gets harder |
+| $\omega$ | chance that a firm must keep its price |
+
+**In words:** inflation today is (almost) the inflation expected for the next quarter, plus $\kappa$ for each percent by which output is above the yardstick.
+
+Real marginal cost has disappeared from the formula. It has not disappeared from the story: it is still the reason *why* the gap matters.
+
+::: {.numq answer="0.15" tol="0.001"}
+A country has $\tilde k = 0.05$, $\sigma = 2$ and $\eta = 1$. Find $\kappa$.
+
+::: {.explain}
+$\gamma = 2 + 1 = 3$, and $3 \times 0.05 =$ **0.15**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 Follow a boom, link by link {#chain}
+
+A formula that you only *put together* is hard to trust. So let us walk through it with the café town of topic 2.2: one café in four may change its price ($\omega = \frac34$), firms count the future fully ($\beta = 1$), and $\sigma = \eta = 1$. This quarter people want to buy a lot: output is **6%** above the yardstick. The machines are the old ones, and from the next quarter on everything is normal again.
+
+| link | sum | result |
+|---|---|---|
+| 1. work and consumption | both follow output | +6, +6 |
+| 2. pay people ask for | $1 \times 6 + 1 \times 6$ | +12 |
+| 3. cost of a cup | no better machines | +12 |
+| 4. the winners' lead | $\frac14 \times 12$ | 3 |
+| 5. inflation | $\frac13 \times 3$ | **1** |
+
+[In percent. Illustrative numbers.]{.small}
+
+- **Links 1 to 3** are topic 2.4. People work 6% more ($\eta$) and consume 6% more ($\sigma$), so they ask for a 12% higher real wage. An hour makes no more than before, so a cup costs 12% more. That is $\gamma = 2$ times the gap.
+- **Link 4** is topic 2.2. A **winner** is a café that may print a new menu. The new menu must also fit the later, normal quarters, so today counts for only $1-\omega\beta = \frac14$. The winners stand 3% above the average price: this is their **lead**.
+- **Link 5** too. Only one café in four is a winner, and a lead of 3 goes with inflation of $\frac{1-\omega}{\omega} \times 3 = \frac13 \times 3 = 1$.
+
+**And the formula?** $\kappa = 2 \times \frac14 \times \frac13 = \frac16$, and $\frac16 \times 6 = 1$ ✓.
+
+So $\kappa$ is a product of three answers:
+
+$$
+\kappa = (\sigma+\eta)\,(1-\omega\beta)\,\frac{1-\omega}{\omega}
+$$ {#eq-three-factors}
+
+| factor | café town | the question it answers |
+|---|---|---|
+| $\sigma+\eta$ | 2 | how much dearer does production get, for 1% of gap? |
+| $1-\omega\beta$ | $\frac14$ | how much of that goes into a new price? |
+| $\frac{1-\omega}{\omega}$ | $\frac13$ | how much do the new prices move the average? |
+
+The first factor makes the effect larger, the other two make it smaller.
+
+::: {.numq answer="1" tol="0.01"}
+In another town people get tired faster: $\sigma = 1$ and $\eta = 2$. The lottery is the same ($\omega = \frac34$, $\beta = 1$). Output is 4% above the yardstick for one quarter. How high is inflation, in percent?
+
+::: {.explain}
+Costs rise by $3 \times 4 = 12$%. The rest is as in the table: $12 \times \frac14 \times \frac13 =$ **1**%. In one step: $\kappa = 3 \times \frac1{12} = \frac14$, and $\frac14 \times 4 = 1$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 How large is κ? {#kappa-size}
+
+Slide 37 gives the numbers that the course uses for its model: $\beta = 0.99$, $\sigma = \eta = 1$, $\omega = 0.8$ [@lagoa2024nk, slide 37]. One period is a quarter. Put them into @eq-three-factors:
+
+| factor | sum | value |
+|---|---|---|
+| $\sigma+\eta$ | $1 + 1$ | 2 |
+| $1-\omega\beta$ | $1 - 0.792$ | 0.208 |
+| $\frac{1-\omega}{\omega}$ | $0.2/0.8$ | 0.25 |
+| $\kappa$ | $2 \times 0.208 \times 0.25$ | **0.104** |
+
+So output that is 1% above the yardstick, for one quarter, raises inflation by only **0.1 percentage points**. This answers the question from the start of the section.
+
+::: {.callout-note}
+## Basics: per quarter or per year?
+In this model $\pi_t$ is the rise of prices **in one quarter**. News reports give inflation **per year**. To compare them, multiply by four (an annual rate, [topic 1.1](../01-evidence/01-money-inflation.qmd#real-output)): 0.104 points a quarter is $4 \times 0.104 = 0.416$, about 0.4 points at an annual rate.
+:::
+
+**What do the data say?** Studies find different values. Walsh reports a range of 0.01 to 0.05 from one study, and 0.075 from another study, whose value of 0.3 at an annual rate has to be divided by four [@walsh2017, ch. 8, p. 351]. So 0.104 is on the high side. But in all these studies the curve is **flat**. A boom moves inflation only a little while it lasts.
+
+::: {.numq answer="1.25" tol="0.01"}
+$\kappa = 0.104$. Output is 3% above the yardstick for one quarter, and nobody expects inflation afterwards. How high is inflation in this quarter **at an annual rate**, in percent? (Two decimals.)
+
+::: {.explain}
+In the quarter: $0.104 \times 3 = 0.312$%. At an annual rate: $4 \times 0.312 = 1.248$, so **1.25**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 What makes the curve steep? {#kappa-moves}
+
+$\kappa$ contains four numbers. Two describe **people** ($\sigma$ and $\eta$), two describe **how prices are set** ($\omega$ and $\beta$). Start in the café town and change one of them at a time:
+
+| what changes | $\sigma+\eta$ | $\tilde k$ | $\kappa$ |
+|---|---|---|---|
+| café town | 2 | 0.083 | **0.167** |
+| $\sigma$: 1 → 2 | 3 | 0.083 | 0.250 |
+| $\eta$: 1 → 2 | 3 | 0.083 | 0.250 |
+| $\omega$: 0.75 → 0.8 | 2 | 0.050 | 0.100 |
+| $\beta$: 1 → 0.9 | 2 | 0.108 | 0.217 |
+
+[$\kappa = (\sigma+\eta) \times \tilde k$ and $\tilde k = (1-\omega\beta)\frac{1-\omega}{\omega}$.]{.small}
+
+- **$\sigma$ up → steeper.** In a boom people consume more. With a large $\sigma$ one more basket is quickly worth less to them, so they ask for much more pay. Costs jump.
+- **$\eta$ up → steeper.** In a boom people work more. With a large $\eta$ more work quickly gets hard, and again they ask for much more pay.
+- **$\omega$ up → flatter.** Fewer firms change their price, and those that do look further ahead ([topic 2.2](02-calvo-nkpc.qmd#k-omega)).
+- **$\beta$ up → flatter.** Firms give the future more weight, and so today's cost less ([topic 2.2](02-calvo-nkpc.qmd#k-beta)).
+
+**The same with slopes.** Take @eq-kappa and move one letter, with the others held fixed. In front of $\sigma$ and $\eta$ stands just the number $\tilde k$. For $\omega$ and $\beta$ we use the slopes of $\tilde k$ from topic 2.2, times $\gamma$:
+
+$$
+\begin{aligned}
+\frac{\partial\kappa}{\partial\sigma} &= \frac{\partial\kappa}{\partial\eta} = \tilde k > 0\\[4pt]
+\frac{\partial\kappa}{\partial\omega} &= \gamma\left(\beta - \frac1{\omega^2}\right) < 0\\[4pt]
+\frac{\partial\kappa}{\partial\beta} &= -\gamma\,(1-\omega) < 0
+\end{aligned}
+$$
+
+(The second is negative because $\omega$ is below 1, so $\frac1{\omega^2}$ is above 1, while $\beta$ is at most 1.)
+
+::: {.mcq answer="2"}
+In a country firms start to change their prices more often. What happens to the effect of a boom on inflation?
+
+- It gets smaller, because each price change is smaller
+- It gets larger: $\omega$ falls, and $\kappa$ rises
+- Nothing: $\kappa$ depends only on people's wishes
+
+::: {.explain}
+A smaller $\omega$ raises both price factors. More firms are winners, and a winner gives today's cost more weight, because the new menu need not last so long.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: tilt the curve {#kappa-widget}
+
+@fig-kappa draws @eq-nkpc-gap for the case in which nobody expects inflation, $\pi_t = \kappa x_t$.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {kappa} from "../../js/helpers.js"
+```
+
+```{ojs}
+//| echo: false
+viewof kaS = Inputs.range([0.5, 3], {value: 1, step: 0.5, label: "σ: value of baskets falls"})
+viewof kaE = Inputs.range([0.5, 3], {value: 1, step: 0.5, label: "η: work gets harder"})
+viewof kaW = Inputs.range([0.5, 0.9], {value: 0.75, step: 0.05, label: "ω: chance to keep the price"})
+viewof kaB = Inputs.range([0.9, 1], {value: 1, step: 0.01, label: "β: discount factor"})
+kaR = kappa(kaS, kaE, kaW, kaB)
+```
+
+```{ojs}
+//| echo: false
+md`κ = ${kaR.gamma.toFixed(1)} × ${kaR.today.toFixed(3)} × ${kaR.move.toFixed(3)} = **${kaR.k.toFixed(3)}**. A gap of 6% in one quarter goes with inflation of **${(6 * kaR.k).toFixed(2)}%** in that quarter.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-kappa
+//| fig-cap: "The New Keynesian Phillips curve when no inflation is expected. Blue: with your values. Grey dashed: with the values of slide 37, κ = 0.104. Orange dot: a gap of 6%. Computed from the formula of slide 31."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "output gap, % →", domain: [-8, 8]}, y: {label: "↑ inflation, % per quarter", domain: [-4, 4]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleX([0], {stroke: "currentColor"}),
+    Plot.line([-8, 8], {x: d => d, y: d => 0.104 * d, stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.line([-Math.min(8, 4 / kaR.k), Math.min(8, 4 / kaR.k)], {x: d => d, y: d => kaR.k * d, stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot(6 * kaR.k <= 4 ? [0] : [], {x: 6, y: 6 * kaR.k, r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+1. The start is the café town: a gap of 6% goes with inflation of 1%.
+2. Move $\omega$ to 0.9. A price now lasts ten quarters on average, and the line is almost flat.
+3. Move $\omega$ to 0.5, a price life of two quarters. The line is so steep that the dot leaves the picture. The closer we come to free prices, the more a boom goes into **prices**.
+
+::: {.numq answer="0.3" tol="0.0006"}
+Set $\sigma = 3$, $\eta = 3$, $\omega = 0.8$ and $\beta = 1$. How large is $\kappa$?
+
+::: {.explain}
+$6 \times 0.2 \times 0.25 =$ **0.3**. People react strongly here, and this makes up for the sticky prices.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 Along the curve, or a new curve? {#shift}
+
+Draw inflation against the output gap. @eq-nkpc-gap is a straight line in this picture. Its **slope** is $\kappa$, and its **height** at a gap of zero is $\beta E_t\pi_{t+1}$. So there are two ways to change inflation:
+
+- the **gap** changes: we move *along* the line;
+- **expected inflation** changes: the *whole line* moves up or down.
+
+Café town ($\beta = 1$, $\kappa = \frac16$), in percent:
+
+| case | $E_t\pi_{t+1}$ | gap $x_t$ | $\kappa x_t$ | $\pi_t$ |
+|---|---|---|---|---|
+| normal | 0 | 0 | 0 | 0 |
+| boom | 0 | 6 | 1 | **1** |
+| fear | 2 | 0 | 0 | **2** |
+| both | 2 | 6 | 1 | **3** |
+| slump | 2 | −12 | −2 | **0** |
+
+[$\pi_t = E_t\pi_{t+1} + \frac16x_t$. Illustrative numbers.]{.small}
+
+Look at the row "fear". Output is exactly on the yardstick, costs are normal, and still prices rise by 2%. Firms that may change their price today know that all others will be dearer in the next quarter. So they start now.
+
+The last row shows how expensive this is for a central bank. If everybody expects 2%, and the bank wants 0 *today*, output must fall 12% below the yardstick.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof shX = Inputs.range([-12, 12], {value: 6, step: 1, label: "output gap, %"})
+viewof shE = Inputs.range([0, 4], {value: 0, step: 0.5, label: "expected inflation, %"})
+```
+
+```{ojs}
+//| echo: false
+md`Inflation = ${shE.toFixed(1)} ${shX < 0 ? "−" : "+"} ${(Math.abs(shX) / 6).toFixed(2)} = **${(Math.abs(shE + shX / 6) < 0.005 ? 0 : shE + shX / 6).toFixed(2).replace("-", "−")}%** in this quarter.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-nk-shift
+//| fig-cap: "The New Keynesian Phillips curve of the café town (β = 1, κ = 1/6). Blue: with your expected inflation. Grey dashed: no expected inflation. Orange dot: your output gap. Computed from the formula of slide 31."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "output gap, % →", domain: [-13, 13]}, y: {label: "↑ inflation, % per quarter", domain: [-2.5, 6.5]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleX([0], {stroke: "currentColor"}),
+    Plot.line([-12, 12], {x: d => d, y: d => d / 6, stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.line([-12, 12], {x: d => d, y: d => shE + d / 6, stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot([0], {x: shX, y: shE + shX / 6, r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+In @fig-nk-shift, move the first slider: the dot runs along the line. Move the second: the line takes the dot with it.
+
+::: {.numq answer="-9" tol="0.05"}
+Everybody expects 3% inflation for the next quarter. Which output gap brings inflation down to 1.5% today, in percent? (Give a negative number for a slump.)
+
+::: {.explain}
+$1.5 = 3 + \frac16x$, so $\frac16x = -1.5$ and $x =$ **−9**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 A boom that has not happened yet {#gap-forward}
+
+Where does expected inflation come from? In [topic 2.2](02-calvo-nkpc.qmd#solve-forward) we put the curve into itself, quarter after quarter, and found that inflation is $\tilde k$ times the sum of all present and expected costs, each later quarter counted with one more $\beta$. Now $\hat\varphi_{t+i} = \gamma x_{t+i}$ in every quarter:
+
+$$
+\begin{aligned}
+\pi_t &= \tilde k\sum_{i=0}^{\infty}\beta^i\,E_t\hat\varphi_{t+i}\\
+&= \tilde k\,\gamma\sum_{i=0}^{\infty}\beta^i\,E_tx_{t+i}
+\end{aligned}
+$$
+
+The fixed number $\gamma$ is the same in every term, so it can stand in front of the sum. And $\tilde k\gamma = \kappa$:
+
+$$
+\pi_t = \kappa\sum_{i=0}^{\infty}\beta^i\,E_tx_{t+i}
+$$ {#eq-gap-forward}
+
+**In words:** add up all output gaps, today's and the expected ones, with a little less weight on the later ones. Times $\kappa$, this is inflation today.
+
+(As in topic 2.2, this holds as long as nobody expects inflation to run away. Topic 2.6 comes back to that.)
+
+**Example.** The café town learns that a big festival comes to town in **two** quarters. Then output will be 6% above the yardstick, for one quarter. Until then everything is normal. We work backwards with $\pi_t = E_t\pi_{t+1} + \frac16x_t$:
+
+| quarter | gap $x$ | next inflation | inflation |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+| 2 | 6 | 0 | 1 |
+| 1 | 0 | 1 | 1 |
+| **0** | **0** | **1** | **1** |
+
+[$\pi = \text{next inflation} + \frac16 \times \text{gap}$, in %. Illustrative numbers.]{.small}
+
+Today's gap is zero, and prices already rise by 1%. This answers the second question at the top of the page: yes, a boom can bring inflation before it begins, if firms see it coming.
+
+::: {.numq answer="3" tol="0.01"}
+And if everybody expects a gap of 6% in **each** of three quarters, today and the two after it? How high is inflation today, in percent ($\beta = 1$, $\kappa = \frac16$)?
+
+::: {.explain}
+$\frac16 \times (6 + 6 + 6) =$ **3**%. Backwards: 1 in the last quarter, then 2, then 3.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 What does it cost to bring inflation down? {#disinflation}
+
+Bringing inflation down is called **disinflation**. Suppose prices have been rising by 2% a quarter for a long time, with output on the yardstick. The central bank wants 0. How large a slump does it need?
+
+Compare two worlds with the same slope, $\frac16$:
+
+- **Old curve** ([topic 1.2](../01-evidence/02-money-output.qmd#adaptive)): people expect what they saw last. $\pi_t = \pi_{t-1} + \frac16x_t$.
+- **New curve:** people look ahead. $\pi_t = E_t\pi_{t+1} + \frac16x_t$. The bank says in quarter 0: "From now on we keep the gap at zero and inflation at zero." Everybody **believes** it.
+
+| quarter | old: gap | old: $\pi$ | new: gap | new: $\pi$ |
+|---|---|---|---|---|
+| before | 0 | 2 | 0 | 2 |
+| 0 | −6 | 1 | 0 | **0** |
+| 1 | −6 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 0 | 0 |
+
+[In percent. Quarter 0, old: $2 + \frac16(-6) = 1$. New: $0 + \frac16 \times 0 = 0$.]{.small}
+
+In the old world the bank must buy lower inflation with two quarters of slump. In the new world inflation falls at once and **costs nothing**. How is that possible with sticky prices? The price *level* is sticky, because three cafés in four cannot move. But inflation is only the *change* of that level. If the winners see no reason to be dearer than the others, the level just stays where it is. Walsh shows the same for a close relative of our model, Taylor's: "inflation can be costlessly reduced" [@walsh2017, ch. 7, p. 284]. (There the bank has to announce its plan one period ahead.)
+
+::: {.numq answer="-18" tol="0.05"}
+A country with the **old** curve, $\pi_t = \pi_{t-1} + \frac16x_t$, has inflation of 3%. The bank wants 0 in a single quarter. Which gap does it need, in percent? (A slump is a negative number.)
+
+::: {.explain}
+$0 = 3 + \frac16x$, so $\frac16x = -3$ and $x =$ **−18**. With the new curve and a bank that everybody believes, the answer would be 0.
+:::
+:::
+:::::
+
+::::: {.step}
+### Too good to be true? {#too-good}
+
+Do not believe the free disinflation too quickly. There are two problems.
+
+1. **Belief.** If people still expect 2%, we are in the row "slump" of the table in [section 2.5](#shift): zero inflation needs a gap of −12%. The bank's word must be credible ([topic 1.4](../01-evidence/04-lucas.qmd#credibility)).
+2. **The data.** Real inflation moves slowly, and the new curve alone cannot match that [@walsh2017, ch. 7, p. 306]. Real disinflations were costly: the one under Volcker cost about 2.8% of a year's output for each point ([topic 1.4](../01-evidence/04-lucas.qmd#sacrifice)).
+
+::: {.mcq answer="1"}
+Inflation has been 2% a quarter. The central bank announces zero gap and zero inflation from now on. Firms do not believe it and still expect 2%. The bank keeps the gap at zero anyway. What is inflation this quarter?
+
+- 2%
+- 0%, because the gap is zero
+- 1%, halfway
+
+::: {.explain}
+$\pi = 2 + \frac16 \times 0 = 2$. With a zero gap, inflation is just what people expect.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.8 And in the long run? {#long-run}
+
+In [topic 1.2](../01-evidence/02-money-output.qmd#vertical-curve) the long-run Phillips curve was vertical: any inflation, always the same output. Is that still true? Take **steady** inflation: the same $\pi$ in every quarter, and everybody knows it, so $E_t\pi_{t+1} = \pi$. Put this into @eq-nkpc-gap and solve for the gap:
+
+$$
+\begin{aligned}
+\pi &= \beta\pi + \kappa x\\
+\pi - \beta\pi &= \kappa x\\
+(1-\beta)\,\pi &= \kappa x
+\end{aligned}
+$$
+
+$$
+x = \frac{1-\beta}{\kappa}\,\pi
+$$ {#eq-long-run}
+
+- With $\beta = 1$ the gap is **zero**, whatever inflation is: a vertical line, as in topic 1.2.
+- With slide 37's numbers, $\frac{1-\beta}{\kappa} = \frac{0.01}{0.104} = 0.096$. Inflation of 1% a quarter, about 4% a year, for ever, would go with a gap of only 0.1%. **Almost** vertical.
+
+Where does the small tilt come from? A firm that sets a price under steady inflation prints a bit ahead, so that the price also fits later. If it counts the future a little less than today, it prints a little less ahead than it needs to. So prices stay a little too low against costs, and firms sell a little more.
+
+::: {.callout-warning}
+## Common mistake
+"So a bit of inflation for ever is a cheap way to more output." No. The gain is tiny, and the formula cannot carry this weight: it was derived for small movements around **zero** inflation [@walsh2017, ch. 8, p. 335].
+:::
+
+Keep the number $1 - \beta$ in mind. It comes back on slide 35, in the condition for one single equilibrium (topic 2.6).
+
+::: {.numq answer="0.2" tol="0.001"}
+$\beta = 0.98$ and $\kappa = 0.2$. Inflation is 2% in every quarter, and everybody knows it. How large is the output gap, in percent?
+
+::: {.explain}
+$x = \frac{0.02}{0.2} \times 2 = 0.1 \times 2 =$ **0.2**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.9 One equation is not enough {#one-equation}
+
+@eq-nkpc-gap has two unknowns in every quarter, $\pi_t$ and $x_t$. It says which *pairs* are possible: a gap of 0 with inflation 0, a gap of 6 with inflation 1, and so on. It cannot say which pair comes true. For that we must know how much people want to **buy**.
+
+| question | equation | slide |
+|---|---|---|
+| How do firms set prices? | Phillips curve | 31 |
+| How much do people spend? | IS curve | 32–34 |
+| What does the central bank do? | Taylor rule | 35 |
+
+The Phillips curve is the **supply** side. The IS curve is the **demand** side: it comes from the Euler equation of [topic 2.3](03-household.qmd#euler-proof). It brings in a third unknown, the interest rate, and the Taylor rule says how the central bank sets it. Three equations, three unknowns.
+
+::: {.mcq answer="3"}
+Café town ($\beta = 1$, $\kappa = \frac16$). Nobody expects inflation. Which pair of gap and inflation is **not** possible?
+
+- A gap of 0 with inflation 0%
+- A gap of −6% with inflation −1%
+- A gap of 6% with inflation 3%
+
+::: {.explain}
+$\frac16 \times 6 = 1$, not 3. The first two pairs lie on the curve. Which of the pairs on the curve comes true, the curve does not say.
+:::
+:::
+:::::
+
+::::: {.step}
+### Is this just the old supply and demand? {#new-curves}
+
+It looks like the model of the textbooks. The difference is where the curves come from. Here every coefficient is made of things that belong to people and firms: the numbers in $\kappa$ are "explicit functions of the underlying structural parameters" [@walsh2017, ch. 8, p. 332]. That is the answer to the Lucas critique ([topic 1.4](../01-evidence/04-lucas.qmd#structural)): a new policy rule changes $E_t\pi_{t+1}$, which stands openly in the equation, but not $\kappa$.
+
+**One weak point.** $\kappa$ contains $\omega$, and the model *assumes* $\omega$: Calvo's lottery does not come out of anybody's best choice [@walsh2017, ch. 8, p. 332, footnote 19]. If a new policy brings very high inflation, firms may well change their prices more often. Then $\omega$ falls, and $\kappa$ moves after all. So the answer holds as long as prices stay as sticky as before.
+
+::: {.mcq answer="3"}
+Which of these would change $\kappa$ in the model?
+
+- The central bank announces a tougher policy against inflation
+- People suddenly expect a boom next year
+- Firms now change their prices half as often as before
+
+::: {.explain}
+Only the last one: $\omega$ rises, and $\omega$ is inside $\kappa$. The other two change expectations, $E_t\pi_{t+1}$: the line moves, but its slope does not.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-kappa}
+
+@fig-t25-kappa follows the boom from output to inflation, and then moves the curve.
+
+:::: {#fig-t25-kappa}
+<video controls playsinline preload="metadata" poster="../../media/t25-kappa-poster.jpg" src="../../media/t25-kappa.mp4">
+Your browser cannot play this video. Narrated clip (5:26), illustrative numbers. Transcript, step by step: (1) Puzzle: in the café town everybody makes 6% more than they would with free prices (the yardstick), for one quarter. One café in four may print a new menu each quarter. How much inflation does this boom bring? (2) Two results. Topic 2.2: inflation = β × expected inflation of the next quarter + k-tilde × real marginal cost. β: how much the next quarter counts, k-tilde: how costs move inflation. Topic 2.4: real marginal cost = (σ + η) × x. σ: how fast baskets lose their worth, η: how fast work gets harder, x: the output gap, output against output with free prices, in percent. (3) Slide 31: put the second line into the first. The two fixed numbers k-tilde × (σ + η) get one name, κ (kappa): inflation = β × expected inflation + κ × x. (4) Follow the boom, with σ = η = 1: gap 6, so work +6% and consumption +6%. People ask for 6 + 6 = 12% more pay. The machines are the old ones, so a cup costs 12% more to make. (5) The winners, the cafés that may print a new menu, count today's cost with 1/4 only: 1/4 × 12 = 3. They stand 3% above the average price. One café in four is a winner, and inflation is 1/3 of the lead: 1/3 × 3 = 1%. (6) κ answers three questions. How much dearer does production get? σ + η = 1 + 1 = 2. How much of that goes into a new menu? 1 − ωβ = 1 − 3/4 × 1 = 1/4. How far do new menus move the average? (1 − ω)/ω = (1/4)/(3/4) = 1/3. κ = 1/6, and 1/6 × 6 = 1. (7) Slide 37 (ω = 0.8, β = 0.99, σ = η = 1): 1 + 1 = 2, 1 − 0.8 × 0.99 = 0.208, 0.2/0.8 = 0.25, so κ = 2 × 0.208 × 0.25 = 0.104. One percent more output brings 0.1 points of inflation in the quarter, 0.416 at an annual rate. The curve is flat. (8) In a picture with the gap to the right and inflation upwards, κ is the slope. Large σ or η: steep, people ask for much more pay in a boom. Large ω: flat, few new menus, and those look further ahead. A larger β also makes it a little flatter. (9) Pause: the gap is 0, but everybody expects 2% inflation for the next quarter (β = 1). How high is inflation today? (10) 2 + 1/6 × 0 = 2%. The winners start now, because the others will be dearer soon. The gap moves us along the line, expectations move the whole line. For zero inflation today the gap would have to be −12: 2 + 1/6 × (−12) = 0. (11) A festival in two quarters brings a gap of 6 for one quarter. Backwards: quarter 3: 0, quarter 2: 0 + 1 = 1, quarter 1: 1 + 0 = 1, today: 1 + 0 = 1. Prices rise today, before anything has happened. (12) Prices rise by 2% a quarter and the bank wants 0. If people look back: a gap of −6 takes away 1 point (1/6 × (−6) = −1), so gaps −6 and −6, inflation 2, 1, 0. If they look ahead and believe the bank: gap 0, inflation 0 at once. If they do not believe it: gap −12. In real data inflation comes down slowly, and at a cost. (13) A boom of 6% brings 1% of inflation, because sticky prices damp it twice. Where does the gap come from? Next: how much people spend, the IS curve.
+</video>
+
+The New Keynesian Phillips curve with the output gap: what κ is made of, and what expectations do. Slide 31 (narrated, 5:26).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-kappa}
+
+::: {.examlink}
+**Exercises 2018, New Keynesian model, question (e):** "Obtain the NKPC using the output gap (make the proof of the relationship between the marginal cost and output gap)."
+:::
+
+::: {.callout-tip collapse="true"}
+## Exercise (e), full answer (open after trying)
+
+**1. The Phillips curve with marginal cost.** From Calvo's lottery and the best price of the firms that may change it ([topic 2.2](02-calvo-nkpc.qmd#lead-to-inflation)):
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \tilde k\,\hat\varphi_t, \qquad \tilde k = \frac{(1-\omega)(1-\omega\beta)}{\omega}
+$$
+
+**2. Marginal cost and the gap.** Marginal cost is the real wage over productivity, so $\hat\varphi_t = \hat w_t - \hat p_t - \hat z_t$. With flexible wages the real wage is what households ask for, $\eta\hat n_t + \sigma\hat y_t$ (all output is consumed). The production function gives $\hat n_t = \hat y_t - \hat z_t$:
+
+$$
+\begin{aligned}
+\hat\varphi_t &= \eta(\hat y_t - \hat z_t) + \sigma\hat y_t - \hat z_t\\
+&= (\sigma+\eta)\,\hat y_t - (1+\eta)\,\hat z_t\\
+&= (\sigma+\eta)\left[\hat y_t - \tfrac{1+\eta}{\sigma+\eta}\hat z_t\right]
+\end{aligned}
+$$
+
+With free prices $\hat\varphi_t = 0$, so output with free prices is $\hat y_t^f = \frac{1+\eta}{\sigma+\eta}\hat z_t$. Therefore
+
+$$
+\hat\varphi_t = (\sigma+\eta)(\hat y_t - \hat y_t^f) = \gamma x_t
+$$
+
+**3. Put 2 into 1:**
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \kappa x_t, \qquad \kappa = (\sigma+\eta)\tilde k
+$$
+
+**4. Interpretation.** If output is above its flexible-price level, people work and consume more and ask for a higher real wage. Marginal cost rises, and the firms that may change their price raise it. The effect is small if prices are sticky ($\omega$ large), and large if the wage people ask for reacts strongly to output ($\sigma$, $\eta$ large). Expected inflation counts because a price set today may still be in use tomorrow.
+:::
+
+**Practice.** A country has $\sigma = 2$, $\eta = 3$, $\omega = 0.5$ and $\beta = 0.9$.
+
+(a) Find the three factors of $\kappa$, and $\kappa$ itself.
+(b) Output is 2% above the yardstick this quarter, and 2% *below* it in the next. After that everything is normal. Everybody knows this. How high is inflation in both quarters?
+(c) Now firms change their prices less often: $\omega = 0.8$. Repeat (a) and (b).
+(d) With the numbers of (a): inflation is 5.5% in every quarter, and everybody knows it. How large is the output gap?
+
+::: {.numq answer="2.75" tol="0.005"}
+Part (a): $\kappa$?
+
+::: {.explain}
+$5 \times 0.55 \times 1 =$ **2.75**.
+:::
+:::
+
+::: {.numq answer="0.55" tol="0.005"}
+Part (b): inflation in the first quarter, in percent?
+
+::: {.explain}
+Next quarter: $2.75 \times (-2) = -5.5$. Today: $0.9 \times (-5.5) + 2.75 \times 2 = -4.95 + 5.5 =$ **0.55**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $\sigma+\eta = 5$. $1-\omega\beta = 1 - 0.45 = 0.55$. $\frac{1-\omega}{\omega} = \frac{0.5}{0.5} = 1$. So $\kappa = 5 \times 0.55 \times 1 = 2.75$, a very steep curve.
+
+**(b)** Backwards. In the next quarter no inflation is expected any more, so $\pi_1 = 0 + 2.75 \times (-2) = -5.5$. Today: $\pi_0 = 0.9 \times (-5.5) + 2.75 \times 2 = 0.55$. There is a boom today, and still almost no inflation: firms see the slump coming, and a price set now may still be in use then.
+
+**(c)** $1-\omega\beta = 1 - 0.72 = 0.28$ and $\frac{0.2}{0.8} = 0.25$. $\kappa = 5 \times 0.28 \times 0.25 = 0.35$. Then $\pi_1 = 0.35 \times (-2) = -0.7$ and $\pi_0 = 0.9 \times (-0.7) + 0.35 \times 2 = -0.63 + 0.70 = 0.07$. The same story, about eight times smaller.
+
+**(d)** $x = \frac{1-\beta}{\kappa}\pi = \frac{0.1}{2.75} \times 5.5 = 0.2$%. Even here, with impatient firms, steady inflation brings almost no extra output.
+:::
+:::::
+
+::::: {.step}
+## Section 2 in brief {#brief-kappa}
+
+::: {.takeaways}
+- **Slide 31:** put $\hat\varphi_t = \gamma x_t$ into the Phillips curve: $\pi_t = \beta E_t\pi_{t+1} + \kappa x_t$, with $\kappa = (\sigma+\eta)\frac{(1-\omega)(1-\omega\beta)}{\omega}$.
+- **Three factors:** how much dearer production gets ($\sigma+\eta$), how much of that goes into a new price ($1-\omega\beta$), how much new prices move the average ($\frac{1-\omega}{\omega}$).
+- **Size:** with slide 37's numbers $\kappa = 0.104$ a quarter. The curve is flat.
+- **Steeper** with larger $\sigma$ and $\eta$, **flatter** with larger $\omega$ and $\beta$.
+- **The gap moves us along the curve, expected inflation shifts it.** Solved forward, inflation is $\kappa$ times the discounted sum of present and expected gaps.
+- **Disinflation** costs nothing if everybody believes it. In the data it is costly.
+- **Long run:** $x = \frac{1-\beta}{\kappa}\pi$, almost vertical.
+- **It is only the supply side.** The IS curve and the Taylor rule are still missing.
+:::
+
+*Next: the household's Euler equation becomes the second equation, the IS curve (slides 32 to 34).*
+:::::
+
+::::: {.step}
+## 3. The IS curve: how much do people spend? {#is}
+
+::: {.mcq answer="3" data-kind="Predict"}
+The central bank does nothing today. But it promises that the real interest rate will be lower *in two quarters*, and everybody believes it. What happens to spending **today**?
+
+- Nothing: people react when the rate changes
+- It falls, because people wait for the low rate
+- It rises at once
+
+::: {.explain}
+In this model spending rises at once. By the end of the section you can calculate by how much. The reason is the same as in [section 2.6](#gap-forward): people look ahead.
+:::
+:::
+
+The Phillips curve told us which inflation goes with which output gap. Now we need the gap itself. In our model it comes from one decision, which you know from [topic 2.3](03-household.qmd#euler-today): *how much do I spend today, and how much later?*
+:::::
+
+::::: {.step}
+### 3.1 Slide 32: the Euler equation in logs {#is-logs}
+
+The household's best plan obeys the **Euler equation** [@lagoa2024nk, slide 32]:
+
+$$
+\begin{aligned}
+C_t^{-\sigma} &= \frac{1+i_t}{1+E_t\pi_{t+1}}\\[2pt]
+&\quad \times \beta\,E_tC_{t+1}^{-\sigma}
+\end{aligned}
+$$ {#eq-is-euler}
+
+On the left stands what one basket less costs today. On the right stands what it brings tomorrow: the real interest, times patience, times the worth of a basket then. ($i_t$ is the nominal interest rate, $C_t$ consumption, $\beta$ the discount factor, and $\sigma$ says how fast baskets lose their worth.)
+
+Now take logs, one step at a time. The rules: a product becomes a sum, a ratio a difference, and an exponent comes down.
+
+**Step 1.** Take the log of both sides:
+
+$$
+\begin{aligned}
+&-\sigma\ln C_t = \ln(1+i_t)\\
+&\quad - \ln(1+E_t\pi_{t+1})\\
+&\quad + \ln\beta - \sigma\ln E_tC_{t+1}
+\end{aligned}
+$$
+
+**Step 2.** Divide by $-\sigma$. Every sign turns around:
+
+$$
+\begin{aligned}
+&\ln C_t = \ln E_tC_{t+1}\\[2pt]
+&\quad - \tfrac1\sigma\big[\ln(1+i_t)\\
+&\quad - \ln(1+E_t\pi_{t+1}) + \ln\beta\big]
+\end{aligned}
+$$ {#eq-is-logc}
+
+This is the third formula of slide 32. **In words:** consumption today is the consumption you expect tomorrow, minus something that grows with the interest rate.
+
+[Small print: in step 1 we wrote $\ln E_tC_{t+1}^{-\sigma}$ as $-\sigma\ln E_tC_{t+1}$, as the slide does. With an uncertain future this is an approximation, good for small movements ([topic 2.3](03-household.qmd#euler-average)).]{.small}
+
+::: {.mcq answer="2"}
+Why does a *minus* stand in front of $\frac1\sigma$?
+
+- Because $\ln\beta$ is negative
+- Because we divide by $-\sigma$: a higher rate means less spending today
+- Because inflation is subtracted
+
+::: {.explain}
+Marginal utility falls when consumption rises. A higher rate asks for a *higher* marginal utility today, and so for *less* consumption today.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 Everything that is made is eaten {#is-output}
+
+Two simple steps lead to output.
+
+**First, $Y_t = C_t$.** The café town has no machines to buy, no government and no foreign trade. So all that is made is consumed [@walsh2017, ch. 8, p. 331]. We may write $Y$ wherever $C$ stands.
+
+**Second, small rates.** For a small number the log of one plus the number is roughly the number: $\ln(1+i_t) \approx i_t$ and $\ln(1+E_t\pi_{t+1}) \approx E_t\pi_{t+1}$ ([topic 1.1](../01-evidence/01-money-inflation.qmd#log-change)). For one quarter this is fine: $\ln 1.02 = 0.0198$.
+
+Then slide 32 ends with
+
+$$
+\begin{aligned}
+&\ln Y_t = \ln E_tY_{t+1}\\
+&\quad - \tfrac1\sigma\,(i_t - E_t\pi_{t+1} + \ln\beta)
+\end{aligned}
+$$ {#eq-is-logy}
+
+Try it with numbers. The town normally makes 10 baskets, $\sigma = 1$ and $\beta = 0.99$, so $\ln\beta = -0.01$, or −1 in percent. Everybody expects 10 baskets for the next quarter:
+
+| $i_t$ | $E_t\pi_{t+1}$ | bracket | $Y_t$ |
+|---|---|---|---|
+| 1 | 0 | $1 - 0 - 1 = 0$ | 10.00 |
+| 2 | 0 | $2 - 0 - 1 = 1$ | **9.90** |
+| 2 | 1 | $2 - 1 - 1 = 0$ | 10.00 |
+| 0 | 0 | $0 - 0 - 1 = -1$ | **10.10** |
+
+[Rates and bracket in percent, for one quarter. The bracket is $i_t - E_t\pi_{t+1} + \ln\beta$. A bracket of 1 lowers $\ln Y_t$ by 0.01, so $Y_t$ falls by about 1%. Illustrative numbers.]{.small}
+
+- **Row 1** is the normal quarter. A rate of 1% just pays people for their impatience, so they spend today what they will spend tomorrow.
+- **Row 2:** one point more, and spending today is 1% lower.
+- **Row 3:** the same rate, but one point of expected inflation eats the extra interest. Nothing happens. **Only the real rate counts.**
+- **Row 4:** one point less than normal, and people spend 1% more today.
+
+::: {.numq answer="9.8" tol="0.012"}
+The same town, $\sigma = 1$, $\ln\beta = -0.01$. The rate is 3% and nobody expects inflation. How many baskets does the town make this quarter?
+
+::: {.explain}
+Bracket: $3 - 0 - 1 = 2$. So output is 2% below 10: **9.80** baskets.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.3 Slide 33: in deviations from normal {#is-hats}
+
+As in [topic 2.4](04-marginal-cost.qmd#hat-logs), we compare with a **steady state**, a state in which nothing moves. There output is the same in every quarter, and inflation is zero. Write @eq-is-logy for it:
+
+$$
+\begin{aligned}
+\ln Y^{ss} &= \ln Y^{ss}\\
+&\quad - \tfrac1\sigma\,(i^{ss} - 0 + \ln\beta)
+\end{aligned}
+$$
+
+The two $\ln Y^{ss}$ cancel. So the bracket must be zero, and that gives the normal rate:
+
+$$
+i^{ss} = -\ln\beta
+$$
+
+With $\beta = 0.99$ it is about 0.01: **1% a quarter**, or 4% a year. It is the rate that just pays people for their impatience, as in row 1 of the last table.
+
+::: {.numq answer="0.5" tol="0.01"}
+In a more patient country $\ln\beta = -0.005$. How high is its normal rate, in percent a quarter?
+
+::: {.explain}
+$i^{ss} = -\ln\beta = 0.005$, that is **0.5**%. Patient people need less interest to be willing to wait.
+:::
+:::
+:::::
+
+::::: {.step}
+### Take the normal line away {#is-hat-curve}
+
+We have two lines: today's (@eq-is-logy) and the one for the steady state. Subtract the second from the first, term by term:
+
+| term | minus normal | becomes |
+|---|---|---|
+| $\ln Y_t$ | $\ln Y^{ss}$ | $\hat y_t$ |
+| $\ln E_tY_{t+1}$ | $\ln Y^{ss}$ | $E_t\hat y_{t+1}$ |
+| $i_t$ | $i^{ss}$ | $\hat i_t$ |
+| $E_t\pi_{t+1}$ | $0$ | $E_t\pi_{t+1}$ |
+| $\ln\beta$ | $\ln\beta$ | gone |
+
+$$
+\begin{aligned}
+&\hat y_t = E_t\hat y_{t+1}\\
+&\quad - \tfrac1\sigma\,(\hat i_t - E_t\pi_{t+1})
+\end{aligned}
+$$ {#eq-is-hat}
+
+This is the **New Keynesian IS curve** [@lagoa2024nk, slide 33]. Walsh does not put a hat on the rate. He writes $i_t - E_t\pi_{t+1} - r$, where $r$ is the normal real rate [@walsh2017, ch. 8, p. 331, eq. 8.30]. It is the same thing.
+
+::: {.callout-warning}
+## Common mistake: the hat on a rate
+$\hat y_t$ is in **percent** from normal. $\hat i_t = i_t - i^{ss}$ is in percentage **points** from normal. If the normal rate is 1% and today's rate is 2%, then $\hat i_t$ is **1** point. It is not "100%", although the rate has doubled. The reason: what grows your savings is the whole factor $1 + i$, and that has risen from 1.01 to 1.02, by about 1%.
+:::
+
+::: {.numq answer="1.5" tol="0.01"}
+The normal rate is 1% a quarter. The central bank sets 2.5%. How large is $\hat i_t$, in percentage points?
+
+::: {.explain}
+$2.5 - 1 =$ **1.5** points.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.4 Slide 33: "interpretation" {#is-read}
+
+The slide ends with one word: *interpretation*. Here it is. Call the bracket the **real interest rate**, in points from normal:
+
+$$
+\hat r_t = \hat i_t - E_t\pi_{t+1}
+$$ {#eq-r-hat}
+
+It is what a saver really earns, after prices have risen. So there are three numbers that move spending today. Take $\sigma = 1$:
+
+| case | $E_t\hat y_{t+1}$ | $\hat i_t$ | $E_t\pi_{t+1}$ | $\hat y_t$ |
+|---|---|---|---|---|
+| normal | 0 | 0 | 0 | 0 |
+| rate up | 0 | 1 | 0 | **−1** |
+| both up | 0 | 1 | 1 | **0** |
+| fear | 0 | 0 | 1 | **+1** |
+| good news | 2 | 0 | 0 | **+2** |
+
+[$\hat y_t = E_t\hat y_{t+1} - (\hat i_t - E_t\pi_{t+1})$. Percent and points, for one quarter. Illustrative numbers.]{.small}
+
+- **Rate up.** Saving pays more, so people move some spending to later. They spend 1% less today.
+- **Both up.** The rate rises, but prices will rise too. The real rate has not moved.
+- **Fear.** The bank does nothing, and people expect higher prices. Goods are cheap *now*, so they buy now.
+- **Good news.** People expect a good next quarter. They want a smooth path, so they spend more already today. They need no change of the rate for this.
+
+And why does *output* follow? Prices are sticky. A café whose menu is fixed simply serves whoever comes in. "With sticky prices, the fall in current aggregate demand causes a fall in output" [@walsh2017, ch. 8, p. 336].
+
+::: {.numq answer="-3" tol="0.02"}
+People expect output of 1% above normal for the next quarter. The nominal rate is 2.5 points above normal, and expected inflation is 0.5%. $\sigma = 0.5$. How large is $\hat y_t$, in percent?
+
+::: {.explain}
+Real rate: $2.5 - 0.5 = 2$ points. $\frac1\sigma = 2$. So $1 - 2 \times 2 =$ **−3**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.5 Draw it {#is-widget}
+
+Put output to the right and the interest rate upwards. For given expectations, @eq-is-hat is a falling line: the higher the rate, the less people buy. Turn it around to see its slope:
+
+$$
+\hat i_t = E_t\pi_{t+1} + \sigma\,(E_t\hat y_{t+1} - \hat y_t)
+$$
+
+- The **slope** is $-\sigma$: to make people buy 1% less, the rate must rise by $\sigma$ points.
+- A higher **rate** moves us *along* the line.
+- Higher **expected inflation** or higher **expected output** moves the *whole line* to the right.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {isGap, isPath} from "../../js/helpers.js"
+```
+
+```{ojs}
+//| echo: false
+viewof isI = Inputs.range([-3, 3], {value: 1, step: 0.5, label: "rate, points from normal"})
+viewof isP = Inputs.range([0, 2], {value: 0, step: 0.5, label: "expected inflation, %"})
+viewof isN = Inputs.range([-3, 3], {value: 0, step: 0.5, label: "expected output, %"})
+viewof isS = Inputs.range([0.5, 3], {value: 1, step: 0.5, label: "σ: value of baskets falls"})
+isR = isGap(isN, isI, isP, isS)
+```
+
+```{ojs}
+//| echo: false
+md`Real rate: **${isR.real.toFixed(1).replace("-", "−")}** points from normal. Output: **${(Math.abs(isR.y) < 0.005 ? 0 : isR.y).toFixed(2).replace("-", "−")}%** from normal.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-is-curve
+//| fig-cap: "The New Keynesian IS curve. Blue: with your values. Grey dashed: nothing special expected, σ = 1. Orange dot: this quarter, at your interest rate. Computed from the formula of slide 33, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "output, % from normal →", domain: [-14, 14]}, y: {label: "↑ interest rate, points from normal", domain: [-3.4, 3.4]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleX([0], {stroke: "currentColor"}),
+    Plot.line([-3.3, 3.3], {x: i => -i, y: i => i, stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.line([-3.3, 3.3], {x: i => isGap(isN, i, isP, isS).y, y: i => i, stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot([0], {x: isR.y, y: isI, r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+1. In @fig-is-curve, move the rate up and down. The dot runs along the line: monetary policy at work.
+2. Set the rate to 1 and raise expected inflation to 1. The line moves to the right, and the dot is back at zero.
+3. Go back to no expected inflation and set $\sigma$ to 3. The line is steep now, and the bank has little power.
+
+::: {.numq answer="2" tol="0.05"}
+Set expected output to 1, expected inflation to 0.5 and $\sigma$ to 1.5. Which rate, in points from normal, keeps output exactly at normal?
+
+::: {.explain}
+$0.5 + 1.5 \times (1 - 0) =$ **2** points. The bank must fight both: the fear of inflation and the good news.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 Why is it called "IS"? {#is-name}
+
+::: {.callout-note}
+## Basics: the old IS curve
+In textbooks, IS stands for "investment" and "saving", and the curve represents "what's going on in the market for goods and services" [@mankiw2013, ch. 11, p. 305]. A higher interest rate makes loans dearer, so firms buy fewer machines. Investment falls, and with it income [@mankiw2013, ch. 11, p. 315]. You met such a model in [topic 1.8](../01-evidence/08-structural-models.qmd#solve-small): $Y = 125 - 5i$.
+:::
+
+The new curve has the same shape and took over the name. But the story behind it is another one:
+
+| | old IS curve | new IS curve |
+|---|---|---|
+| who reacts | firms that invest | households that save |
+| which rate | today's | today's and the expected ones |
+| expectations | none | $E_t\hat y_{t+1}$, $E_t\pi_{t+1}$ |
+| comes from | an assumed curve | the best plan (Euler) |
+
+There is no investment in our model at all. When the bank raises the rate, people do not buy fewer machines. They **postpone consumption** ("Its effect is on consumption" [@lagoa2024nk, slide 37]).
+
+::: {.mcq answer="1"}
+A student writes: "In the New Keynesian model of the slides, a higher real rate lowers output because firms invest less." What is wrong?
+
+- There is no investment in this model: households consume less today
+- Nothing is wrong
+- A higher real rate raises output
+
+::: {.explain}
+In this model $Y = C$. The rate works through the Euler equation, that is, through the choice between today and later. Investment can be added to the model, and then it would react too [@walsh2017, ch. 8, p. 337].
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.7 What does σ do? {#is-sigma}
+
+This is an exam question (exercise (f) at the end). The rate rises by 1 point for one quarter, and nothing else changes:
+
+| $\sigma$ | $\frac1\sigma$ | output today |
+|---|---|---|
+| 0.5 | 2 | −2% |
+| 1 | 1 | −1% |
+| 2 | 0.5 | −0.5% |
+| 4 | 0.25 | −0.25% |
+
+[$\hat y_t = -\frac1\sigma \times 1$.]{.small}
+
+**Why?** $\sigma$ says how fast baskets lose their worth. With a large $\sigma$, a quarter with little consumption hurts a lot. Such people want a **smooth path**, and a bit more interest does not make them give it up. With a small $\sigma$ they do not mind a lean quarter if it is paid well. So: **the larger $\sigma$, the weaker the effect of the rate.**
+
+$\frac1\sigma$ is the **intertemporal elasticity of substitution** ([topic 2.3](03-household.qmd#growth-rates)). And $\sigma$ is also called **risk aversion**, because the same people dislike uncertain incomes ([topic 2.3](03-household.qmd#risk)).
+
+**$\sigma$ stands in both curves.** In the Phillips curve a large $\sigma$ makes $\kappa$ larger ([section 2.4](#kappa-moves)). So with a large $\sigma$ the bank moves output less, but each percent of output moves inflation more.
+
+::: {.numq answer="4" tol="0.02"}
+The bank wants to lower output by 2% this quarter. Expected inflation and expected output do not move. $\sigma = 2$. By how many points must it raise the rate?
+
+::: {.explain}
+$-2 = -\frac12\,\hat i_t$, so $\hat i_t =$ **4** points. With $\sigma = 1$ it would be 2.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.8 Slide 34: the proof with the output gap {#is-gap}
+
+The Phillips curve speaks about the gap $x_t = \hat y_t - \hat y_t^f$, output against the **yardstick** (output with free prices). The IS curve still speaks about output. To put the two together we need the same variable in both. This is the proof that slide 34 leaves for the proof file.
+
+**Start** with @eq-is-hat, where $\hat r_t = \hat i_t - E_t\pi_{t+1}$:
+
+$$
+\hat y_t = E_t\hat y_{t+1} - \tfrac1\sigma\,\hat r_t
+$$
+
+**Line 1.** Subtract $\hat y_t^f$ on both sides:
+
+$$
+\begin{aligned}
+\hat y_t - \hat y_t^f &= E_t\hat y_{t+1}\\
+&\quad - \tfrac1\sigma\,\hat r_t - \hat y_t^f
+\end{aligned}
+$$
+
+**Line 2.** On the right, subtract the yardstick of the next quarter, $E_t\hat y_{t+1}^f$, and add it again. This changes nothing, because the two cancel:
+
+$$
+\begin{aligned}
+&\hat y_t - \hat y_t^f = \big(E_t\hat y_{t+1} - E_t\hat y_{t+1}^f\big)\\
+&\quad - \tfrac1\sigma\,\hat r_t + \big(E_t\hat y_{t+1}^f - \hat y_t^f\big)
+\end{aligned}
+$$
+
+**Line 3.** Give the three groups their names. The left side is $x_t$. The first bracket is $E_tx_{t+1}$. The last bracket gets the new name $\hat u_t$:
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+1}\\
+&\quad - \tfrac1\sigma\,(\hat i_t - E_t\pi_{t+1}) + \hat u_t
+\end{aligned}
+$$ {#eq-is-gap}
+
+$$
+\hat u_t = E_t\hat y_{t+1}^f - \hat y_t^f
+$$ {#eq-u-hat}
+
+This is the second equation of the model [@lagoa2024nk, slide 34; @walsh2017, ch. 8, p. 331, eq. 8.31].
+
+| symbol | meaning |
+|---|---|
+| $x_t$ | output gap today, in % |
+| $E_tx_{t+1}$ | output gap expected for the next quarter |
+| $\hat i_t - E_t\pi_{t+1}$ | real interest rate, in points from normal |
+| $\hat u_t$ | expected change of the yardstick, in % |
+
+::: {.mcq answer="2"}
+In line 2 we subtract $E_t\hat y_{t+1}^f$ and add it again. What for?
+
+- To make the equation longer
+- To build the expected gap $E_tx_{t+1}$ on the right
+- Because output with free prices is zero next quarter
+
+::: {.explain}
+$E_t\hat y_{t+1}$ alone is expected *output*. Together with $-E_t\hat y_{t+1}^f$ it is the expected *gap*. The added term is what is left over, and it goes into $\hat u_t$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.9 The last term: a yardstick that moves {#is-u}
+
+$\hat u_t$ says whether the yardstick will be higher or lower in the next quarter than it is today. The yardstick depends on productivity only: $\hat y_t^f = \frac{1+\eta}{\sigma+\eta}\hat z_t$ ([topic 2.4](04-marginal-cost.qmd#yf-proof)). So no central bank can move $\hat u_t$.
+
+Take $\sigma = \eta = 1$. Then the yardstick is simply $\hat z_t$. New machines make work 2% more productive. The bank does nothing ($\hat i_t = 0$, no inflation expected), and from the next quarter on the gap is zero:
+
+| the machines | $\hat y_t^f$ | $E_t\hat y_{t+1}^f$ | $\hat u_t$ | $x_t$ |
+|---|---|---|---|---|
+| here for one quarter | 2 | 0 | −2 | **−2** |
+| here to stay | 2 | 2 | 0 | **0** |
+| come next quarter | 0 | 2 | 2 | **+2** |
+
+[$\hat u_t = E_t\hat y_{t+1}^f - \hat y_t^f$, and $x_t = 0 - 0 + \hat u_t$. In percent, illustrative numbers.]{.small}
+
+Follow the spending, and the table makes sense:
+
+- **For one quarter.** The town *could* make 2% more. But people know that the next quarter is normal again, and they want a smooth path. At an unchanged rate they spend as always. Nobody buys the extra output: a gap of −2.
+- **To stay.** People are richer for good. They spend 2% more, today and tomorrow. Demand grows with the yardstick, and the gap is zero.
+- **Next quarter.** People already spend 2% more today, but the machines are not here yet. A boom.
+
+So the sign of $\hat u_t$ is a trap: good news for *today only* makes it **negative**.
+
+::: {.numq answer="-1.5" tol="0.01"}
+Bad weather comes next quarter: the yardstick is normal today, and people expect it to be 1.5% lower in the next quarter. How large is $\hat u_t$, in percent?
+
+::: {.explain}
+$-1.5 - 0 =$ **−1.5**%. People save for the bad quarter, so today they buy less than the town can make.
+:::
+:::
+:::::
+
+::::: {.step}
+### The rate that keeps the gap at zero {#natural-rate}
+
+Could the bank have prevented these gaps? Ask @eq-is-gap for the real rate at which the gap is zero, today and in the next quarter. Put in $x_t = E_tx_{t+1} = 0$, and call this rate $\hat r_t^f$:
+
+$$
+\begin{aligned}
+0 &= 0 - \tfrac1\sigma\,\hat r_t^f + \hat u_t\\
+\tfrac1\sigma\,\hat r_t^f &= \hat u_t
+\end{aligned}
+$$
+
+$$
+\hat r_t^f = \sigma\,\hat u_t
+$$ {#eq-natural-rate}
+
+(In the last line both sides are multiplied by $\sigma$.) This is the real rate that the town would have with **free prices**, in points from normal. Walsh follows Woodford and calls it the "Wicksellian real interest rate" [@walsh2017, ch. 8, p. 337]. Many people say **natural rate**. With it the IS curve gets its shortest form. Write $\frac1\sigma\hat r_t^f$ in place of $\hat u_t$ in @eq-is-gap:
+
+$$
+x_t = E_tx_{t+1} - \tfrac1\sigma\,\hat r_t + \tfrac1\sigma\,\hat r_t^f
+$$
+
+Both rates carry the factor $\frac1\sigma$, so they go into one bracket:
+
+$$
+x_t = E_tx_{t+1} - \tfrac1\sigma\,(\hat r_t - \hat r_t^f)
+$$ {#eq-is-short}
+
+**In words:** what counts is not whether the real rate is high, but whether it is **higher than the natural rate**.
+
+| the machines | $\hat r_t^f = \sigma\hat u_t$ | what the bank should do |
+|---|---|---|
+| here for one quarter | −2 | lower the real rate by 2 points |
+| here to stay | 0 | nothing |
+| come next quarter | +2 | raise it by 2 points |
+
+In the first case the low rate makes people buy the extra output now. Your formula sheet uses $\hat r_t^f$ in this form for the model with a cost channel.
+
+::: {.mcq answer="3"}
+The real rate is 1 point above normal. The natural rate is 3 points above normal. Everybody expects a zero gap for the next quarter. What is true today ($\sigma = 1$)?
+
+- The bank is too strict: the gap is −1
+- The gap is zero
+- The bank is too loose: the gap is +2
+
+::: {.explain}
+$x_t = 0 - (1 - 3) = +2$. A "high" rate can still be too low.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.10 What does a promise do today? {#is-forward}
+
+Now the question from the start. @eq-is-short has *tomorrow's* gap on the right. But the same equation holds tomorrow, and the day after:
+
+$$
+\begin{aligned}
+x_t &= E_tx_{t+1} - \tfrac1\sigma(\hat r_t - \hat r_t^f)\\[4pt]
+E_tx_{t+1} &= E_tx_{t+2}\\
+&\quad - \tfrac1\sigma E_t(\hat r_{t+1} - \hat r_{t+1}^f)
+\end{aligned}
+$$
+
+(In the second line stands today's forecast of tomorrow's forecast of $x_{t+2}$. That is simply today's forecast, as in [topic 2.2](02-calvo-nkpc.qmd#solve-forward).) Put the second line into the first:
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+2}\\
+&\quad - \tfrac1\sigma E_t(\hat r_{t+1} - \hat r_{t+1}^f)\\
+&\quad - \tfrac1\sigma(\hat r_t - \hat r_t^f)
+\end{aligned}
+$$
+
+One gap, now two quarters away, and two rates. Do the same with $E_tx_{t+2}$, and go on: the gap moves further and further away, and each quarter leaves its rate behind. If everybody expects the gap to be zero in the far future, only the rates are left [@walsh2017, ch. 8, p. 337]:
+
+$$
+\begin{aligned}
+&x_t = -\frac1\sigma \times\\
+&\;\sum_{i=0}^{\infty}E_t\big(\hat r_{t+i} - \hat r_{t+i}^f\big)
+\end{aligned}
+$$ {#eq-is-forward}
+
+**In words:** add up all real rates, today's and the expected ones, each against the natural rate. Today's gap is minus $\frac1\sigma$ times this sum.
+
+(The small $i$ under the sum counts quarters: $i = 0$ is today, $i = 1$ the next quarter. It is not the interest rate.)
+
+::: {.mcq answer="3"}
+Three banks announce that the real rate will be 1 point above the natural rate for some time, and people believe them. Which bank lowers spending *today* the most?
+
+- Bank A: in quarter 0 only
+- Bank B: in quarter 5 only
+- Bank C: in quarters 4 and 5
+
+::: {.explain}
+Every quarter has the same weight, $\frac1\sigma$. A and B have a sum of 1, C has a sum of 2. In this model it does not matter *when* the rate is high, only for *how long*.
+:::
+:::
+:::::
+
+::::: {.step}
+### A promise, worked backwards {#promise-backwards}
+
+Back to the question from the start. The bank promises to push the real rate 1 point below normal in **quarter 2**, and only then. The natural rate is normal, $\sigma = 1$. Work backwards with $x_t = E_tx_{t+1} - \hat r_t$:
+
+| quarter | real rate | next gap | gap |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+| 2 | −1 | 0 | 1 |
+| 1 | 0 | 1 | 1 |
+| **0** | **0** | **1** | **1** |
+
+[Gap = next gap − real rate. Points and percent, illustrative numbers.]{.small}
+
+Today's rate has not moved, and spending is already 1% higher. In quarter 2 people will spend more because of the low rate. They like a smooth path, so they spend more in the quarters before it too. This is why central banks talk about the *future* of the rate: **forward guidance** ([topic 1.9](../01-evidence/09-event-studies.qmd#exam)).
+
+::: {.numq answer="3" tol="0.02"}
+And if the bank promises 1 point less in **each** of the quarters 0, 1 and 2? How large is the gap today, in percent ($\sigma = 1$)?
+
+::: {.explain}
+Three quarters, 1 point each: $1 + 1 + 1 =$ **3**%. Backwards: 1 in quarter 2, then 2, then 3. A long change of the rate does much more than a short one.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: how early does it work? {#is-path-widget}
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof ipR = Inputs.range([-2, 2], {value: -1, step: 0.5, label: "real rate, points"})
+viewof ipF = Inputs.range([0, 6], {value: 2, step: 1, label: "from quarter"})
+viewof ipL = Inputs.range([1, 4], {value: 1, step: 1, label: "for how many quarters"})
+viewof ipS = Inputs.range([0.5, 3], {value: 1, step: 0.5, label: "σ: value of baskets falls"})
+ipP = isPath(ipR, ipF, ipL, ipS, 12)
+ipM = Math.max(2.2, 1.12 * Math.abs(ipP[0].x))
+```
+
+```{ojs}
+//| echo: false
+md`Gap today: **${ipP[0].x.toFixed(2).replace("-", "−")}%**. Sum of the rates: ${ipR.toFixed(1).replace("-", "−")} × ${ipL} = **${(ipR * ipL).toFixed(1).replace("-", "−")}** points.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-is-path
+//| fig-cap: "Bars: the real interest rate that everybody expects, in points from the natural rate. Orange line: the output gap, in percent. Computed backwards from the IS curve, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "quarter →", domain: d3.range(12), tickFormat: d => String(d)}, y: {label: "↑ % and points", grid: true, domain: [-ipM, ipM]},
+  marks: [
+    Plot.barY(ipP, {x: "t", y: "r", fill: "#4c6ef5", fillOpacity: 0.55, insetLeft: 4, insetRight: 4}),
+    Plot.ruleY([0], {stroke: "currentColor"}),
+    Plot.line(ipP, {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 3}),
+    Plot.dot(ipP, {x: "t", y: "x", r: 4, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+1. In @fig-is-path, move the start from quarter 2 to quarter 6. The gap *today* does not change. A promise about quarter 6 works just as well as a cut now.
+2. Make it four quarters long. The gap today is four times as large.
+3. Raise $\sigma$. Everything shrinks.
+
+**Is it believable that a promise about quarter 6 works as well as a cut now?** Compare with the Phillips curve in [section 2.6](#gap-forward): there every later quarter counted a little less ($\beta^i$). Here nothing fades. Everybody looks far ahead, believes the bank, and can move spending freely between quarters. Real people do not all do this, so real promises should work less well than in the model.
+
+::: {.numq answer="-2" tol="0.02"}
+Set the real rate to +1 point, from quarter 1, for four quarters, with $\sigma = 2$. How large is the gap **today**, in percent?
+
+::: {.explain}
+$-\frac12 \times (4 \times 1) =$ **−2**%, although today's rate is still normal.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.11 Two equations together {#is-pc}
+
+Now we have the demand side and the supply side:
+
+**The IS curve** gives the gap:
+
+$$
+x_t = E_tx_{t+1} - \tfrac1\sigma(\hat r_t - \hat r_t^f)
+$$
+
+**The Phillips curve** gives inflation:
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \kappa x_t
+$$
+
+Follow one policy through both. In the café town ($\beta = 1$, $\kappa = \frac16$, $\sigma = 1$) the bank announces that the real rate will be **3 points above normal** in quarter 2. The natural rate is normal. First all gaps, from the bottom up. Then inflation:
+
+| quarter | real rate | gap | $\frac16 \times$ gap | $\pi$ |
+|---|---|---|---|---|
+| **0** | 0 | −3 | −0.5 | **−1.5** |
+| 1 | 0 | −3 | −0.5 | −1.0 |
+| 2 | 3 | −3 | −0.5 | −0.5 |
+| 3 | 0 | 0 | 0 | 0 |
+
+[Gap = next gap − real rate. $\pi$ = next $\pi$ + $\frac16$ × gap. In percent and points, illustrative numbers.]{.small}
+
+**The chain:** the real rate moves spending, spending is output, output moves costs, costs move prices. This is the "monetary transmission mechanism" in the model [@walsh2017, ch. 8, p. 336].
+
+But two equations are not enough for three unknowns. We simply *said* what the real rate would be. The bank sets the **nominal** rate, and the real rate also depends on the inflation that people expect. So we still need the third equation: how does the bank choose $\hat i_t$?
+
+::: {.numq answer="-1" tol="0.01"}
+Look at quarter 0 of the table. The real rate is normal ($\hat r_0 = 0$), and people expect inflation of −1% for quarter 1. Which nominal rate must the bank set, in points from normal?
+
+::: {.explain}
+$\hat r_0 = \hat i_0 - E_0\pi_1$, so $0 = \hat i_0 - (-1)$ and $\hat i_0 =$ **−1**. If the bank left the nominal rate alone, falling prices would make the real rate too high already today.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.12 What the curve leaves out {#is-limits}
+
+The curve is one line, and it is a simple one. Three things to keep in mind:
+
+1. **Only consumption.** Investment, government spending and foreign trade are missing. They can be added, and then their changes appear in $\hat u_t$ or in new terms [@walsh2017, ch. 8, pp. 337, 339].
+2. **No hump.** After a surprise rise of the rate the model's output falls *at once* and then climbs back [@walsh2017, ch. 8, p. 336]. In the VAR of slide 31 of lecture 1 output fell slowly, with its low point in the fifth quarter ([topic 1.7](../01-evidence/07-var-evidence.qmd#four-charts)). Models that fit this better let people have habits, so that they change their spending only step by step ([topic 1.8](../01-evidence/08-structural-models.qmd#whole-path)).
+3. **Everybody can save and borrow.** The Euler equation needs that. Walsh names two doubts: in one model with many different households the direct effect of the rate on consumption is small, and Euler equations fit the data poorly [@walsh2017, ch. 8, p. 338, footnote 32].
+
+**And where is money?** Nowhere in the two equations. The bank sets the rate, and households then get the money they want at this rate ([topic 2.3](03-household.qmd#money-role)).
+
+::: {.mcq answer="3"}
+Which finding from the data does **not** fit the simple IS curve?
+
+- A higher real rate goes with less spending
+- Expected inflation matters for spending
+- Output reacts with a delay and reaches its low point after more than a year
+
+::: {.explain}
+In the simple curve the whole fall comes in the first quarter. The first two findings are what the curve says.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-is}
+
+@fig-t25-is takes the Euler equation to the IS curve, and then lets the bank make a promise.
+
+:::: {#fig-t25-is}
+<video controls playsinline preload="metadata" poster="../../media/t25-is-poster.jpg" src="../../media/t25-is.mp4">
+Your browser cannot play this video. Narrated clip (5:35), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank leaves the rate alone today, but promises that in two quarters the real interest rate will be one point lower. Does anybody spend more today? (2) Slide 32, the Euler equation: the worth of a basket today = (1 + i)/(1 + expected inflation) × β × the worth of a basket tomorrow. Left: what it costs to give up one basket today. Right: what it brings. (1 + i)/(1 + expected inflation) is the real interest, β says how much tomorrow counts, σ how fast baskets lose their worth. (3) Take logs: −σ ln C = ln(1 + i) − ln(1 + π) + ln β − σ ln C tomorrow. For small rates ln(1 + i) is about i: −σ ln C = i − π + ln β − σ ln C tomorrow. Divide by −σ: ln C = ln C tomorrow − (1/σ)(i − π + ln β). (4) Everything made is consumed, Y = C. The town normally makes 10 baskets, σ = 1, ln β = −1%. Rate 1: bracket 1 − 0 − 1 = 0, output 10. Rate 2: bracket 2 − 0 − 1 = 1, output 1% lower, 10 − 0.1 = 9.90. Rate 2 with 1% expected inflation: bracket 2 − 1 − 1 = 0, output 10. Only the real rate counts. (5) Slide 33: in a normal quarter the bracket is zero, so the normal rate is −ln β = 1% a quarter. Take the normal line away: output = expected output − (1/σ)(i-hat − expected inflation), where a hat means the distance from normal. This is the New Keynesian IS curve. (6) With σ = 1: rate +1 → output 0 − 1 × (1 − 0) = −1%. Expected inflation +1 → 0 − 1 × (0 − 1) = +1%. Expected output +2 → 2 − 1 × (0 − 0) = +2%. Menus are fixed, so the cafés make what people order. (7) The rate rises by 1 point. σ = ½: −2 × 1 = −2%. σ = 1: −1 × 1 = −1%. σ = 2: −½ × 1 = −0.5%. A large σ means that people insist on a smooth path, so the bank moves them less. (8) Slide 34: take today's yardstick (output with free prices) away on both sides, take tomorrow's yardstick away on the right and add it again. Result: gap = expected gap − (1/σ) × real rate + u-hat, with u-hat = tomorrow's yardstick − today's. (9) Pause: new machines for one quarter only. The yardstick is +2% today and 0 in the next quarter, the real rate is normal, the expected gap is 0. How large is the gap today: +2, 0 or −2? (10) u-hat = 0 − 2 = −2, so the gap is −2. People know that the next quarter is normal, so they spend as always, and nobody buys the extra output. If the machines stay for good, u-hat = 2 − 2 = 0, people spend 2% more, and the gap is 0. (11) The real rate at which the gap is zero: 0 = 0 − (1/σ) × rate + u-hat, so (1/σ) × rate = u-hat, and rate = σ × u-hat = 1 × (−2) = −2. This is the natural rate. Put (1/σ) × natural rate in place of u-hat: gap = expected gap − (1/σ) × real rate + (1/σ) × natural rate. Short form: gap = expected gap − (1/σ)(real rate − natural rate). (12) The promise, real rate −1 in quarter 2, with σ = 1: gap = next gap − real rate. Backwards: quarter 3: 0 − 0 = 0, quarter 2: 0 − (−1) = 1, quarter 1: 1 − 0 = 1, today: 1 − 0 = 1. People spend 1% more today, although today's rate has not moved. (13) A promise works today if people believe it: they look ahead and want a smooth path. Next: the central bank's rule, the third equation.
+</video>
+
+The New Keynesian IS curve: from the Euler equation to the output gap, and what a promise does. Slides 32 to 34 (narrated, 5:35).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-is}
+
+::: {.examlink}
+**Exercises 2018, New Keynesian model.** Question (c): "Indicate and make the proof of the log-linear form of the Euler consumption equation." Question (f): "Obtain the IS curve, and explain its meaning. How the effect of the interest rate on current output depends on the parameter of risk aversion ($\sigma$)."
+:::
+
+::: {.callout-tip collapse="true"}
+## Exercise (c), full answer (open after trying)
+
+**1. The Euler equation**, with the real rate written out:
+
+$$
+\begin{aligned}
+C_t^{-\sigma} &= \beta\,\frac{1+i_t}{1+E_t\pi_{t+1}}\\[2pt]
+&\quad \times E_tC_{t+1}^{-\sigma}
+\end{aligned}
+$$
+
+**2. Logs.** Use $\ln(1+a) \approx a$ for small $a$, and $\ln E_tC_{t+1}^{-\sigma} \approx -\sigma\ln E_tC_{t+1}$ for small movements:
+
+$$
+\begin{aligned}
+-\sigma\ln C_t &= \ln\beta + i_t - E_t\pi_{t+1}\\
+&\quad - \sigma\ln E_tC_{t+1}
+\end{aligned}
+$$
+
+Divide by $-\sigma$:
+
+$$
+\begin{aligned}
+&\ln C_t = \ln E_tC_{t+1}\\
+&\quad - \tfrac1\sigma\,(i_t - E_t\pi_{t+1} + \ln\beta)
+\end{aligned}
+$$
+
+**3. The same line in the steady state,** with zero inflation:
+
+$$
+\ln C^{ss} = \ln C^{ss} - \tfrac1\sigma\,(i^{ss} + \ln\beta)
+$$
+
+**4. Subtract 3 from 2.** With $\hat c_t = \ln C_t - \ln C^{ss}$ and $\hat i_t = i_t - i^{ss}$:
+
+$$
+\hat c_t = E_t\hat c_{t+1} - \tfrac1\sigma\,(\hat i_t - E_t\pi_{t+1})
+$$
+
+This is the line "Log-linear Euler equation for consumption" on your formula sheet.
+:::
+
+::: {.callout-tip collapse="true"}
+## Exercise (f), full answer (open after trying)
+
+**1. The curve.** All output is consumed, so $\hat c_t = \hat y_t$ in the result of (c). Subtract $\hat y_t^f$ on both sides, and add and subtract $E_t\hat y_{t+1}^f$ on the right:
+
+$$
+\begin{aligned}
+&\hat y_t - \hat y_t^f = E_t\big(\hat y_{t+1} - \hat y_{t+1}^f\big)\\
+&\quad - \tfrac1\sigma\,(\hat i_t - E_t\pi_{t+1})\\
+&\quad + E_t\hat y_{t+1}^f - \hat y_t^f
+\end{aligned}
+$$
+
+With $x_t = \hat y_t - \hat y_t^f$ and $\hat u_t = E_t\hat y_{t+1}^f - \hat y_t^f$:
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+1}\\
+&\quad - \tfrac1\sigma\,(\hat i_t - E_t\pi_{t+1}) + \hat u_t
+\end{aligned}
+$$
+
+**2. Its meaning.** It is the demand side of the model. A higher *real* rate makes saving pay more, so households move consumption to later, and output falls today. If they expect a higher gap tomorrow, they spend more today, because they want a smooth path. $\hat u_t$ is the expected change of output with free prices. It depends only on productivity.
+
+**3. The role of $\sigma$.** The effect of the interest rate on output is $-\frac1\sigma$. A higher risk aversion makes it smaller. Such households do not like to have much in one period and little in another, so they are reluctant to move consumption to the future, even if it pays more.
+
+[The model answer in the exercise file says that a higher $\sigma$ "decreases the response of output to inflation". That is true as well: expected inflation stands in the same bracket, so its effect is $+\frac1\sigma$. But the question is about the interest rate.]{.small}
+:::
+
+**Practice.** A country has $\sigma = 2$, $\beta = 1$ and $\kappa = \frac14$.
+
+(a) People expect output of 1% above normal for the next quarter. The nominal rate is 3 points above normal, and expected inflation is 1%. Find $\hat y_t$.
+(b) The yardstick is 2% above normal today and will be 1% above normal in the next quarter. The real rate is normal, and everybody expects a zero gap for the next quarter. Find $\hat u_t$ and the gap.
+(c) Find the natural rate in (b). Which gap do we get if the bank sets the real rate there?
+(d) From now on the yardstick is normal. The bank promises a real rate 2 points *below* normal in quarters 1 and 2. Find the gap in quarters 0, 1 and 2.
+(e) How high is inflation today (quarter 0) in (d)?
+
+::: {.numq answer="-2" tol="0.02"}
+Part (c): the natural rate, in points from normal?
+
+::: {.explain}
+$\hat u_t = 1 - 2 = -1$, and $\hat r_t^f = 2 \times (-1) =$ **−2**.
+:::
+:::
+
+::: {.numq answer="1.25" tol="0.01"}
+Part (e): inflation today, in percent?
+
+::: {.explain}
+Gaps 2, 2 and 1. Their sum is 5, and $\frac14 \times 5 =$ **1.25**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** Real rate: $3 - 1 = 2$. $\hat y_t = 1 - \frac12 \times 2 = 0$. The good news and the strict bank cancel.
+
+**(b)** $\hat u_t = E_t\hat y_{t+1}^f - \hat y_t^f = 1 - 2 = -1$. The gap is $x_t = 0 - \frac12 \times 0 + (-1) = -1$%.
+
+**(c)** $\hat r_t^f = \sigma\hat u_t = 2 \times (-1) = -2$ points. At this rate $x_t = 0 - \frac12 \times (-2) - 1 = 1 - 1 = 0$.
+
+**(d)** Backwards, with $x_t = E_tx_{t+1} - \frac12\hat r_t$. Quarter 3: 0. Quarter 2: $0 + 1 = 1$. Quarter 1: $1 + 1 = 2$. Quarter 0: $2 + 0 = 2$. With @eq-is-forward in one step: $-\frac12 \times (0 - 2 - 2) = 2$ ✓.
+
+**(e)** With $\beta = 1$ inflation is $\kappa$ times the sum of today's gap and all expected gaps: $\frac14 \times (2 + 2 + 1) = 1.25$%. Backwards: 0.25, then 0.75, then 1.25 ✓.
+:::
+:::::
+
+::::: {.step}
+## Section 3 in brief {#brief-is}
+
+::: {.takeaways}
+- **Slides 32 and 33:** Euler equation, logs, $Y = C$, minus the steady state: $\hat y_t = E_t\hat y_{t+1} - \frac1\sigma(\hat i_t - E_t\pi_{t+1})$.
+- **Only the real rate counts.** A higher real rate makes people postpone consumption. There is no investment in this model.
+- **$\hat i_t$ is in percentage points** from the normal rate $-\ln\beta$, about 1% a quarter.
+- **Larger $\sigma$, weaker effect:** people insist on a smooth path.
+- **Slide 34:** $x_t = E_tx_{t+1} - \frac1\sigma(\hat i_t - E_t\pi_{t+1}) + \hat u_t$ with $\hat u_t = E_t\hat y_{t+1}^f - \hat y_t^f$, the expected change of the yardstick.
+- **Natural rate:** $\hat r_t^f = \sigma\hat u_t$ keeps the gap at zero.
+- **Solved forward,** today's gap depends on *all* expected real rates. So a believed promise works today.
+- **Still missing:** how the bank chooses the nominal rate.
+:::
+
+*Next: the central bank's Taylor rule closes the model (slides 35 and 36).*
+:::::
+
+::::: {.step}
+## 4. The central bank, and the model is closed {#rule}
+
+::: {.mcq answer="3" data-kind="Predict"}
+A report from the café town: the interest rate is **3 points above** normal, and output is **3% below** the yardstick. Did the central bank *start* this slump?
+
+- Yes: high rates lower spending
+- No: central banks only react
+- The two numbers cannot tell you
+
+::: {.explain}
+Two very different stories fit this report exactly. In one of them the bank started the slump. In the other it only answered some bad news. By the end of the section you can tell them apart with one more number.
+:::
+:::
+
+We have two equations, but three unknowns: the gap $x_t$, inflation $\pi_t$ and the interest rate $\hat i_t$. The missing equation must say how the central bank chooses $\hat i_t$.
+:::::
+
+::::: {.step}
+### 4.1 Slide 35: a rule for the interest rate {#rule-slide}
+
+The central bank looks at inflation and sets its rate [@lagoa2024nk, slide 35]:
+
+$$
+\hat i_t = \delta\,\pi_t + v_t
+$$ {#eq-taylor}
+
+| symbol | meaning |
+|---|---|
+| $\hat i_t$ | nominal interest rate, in points from normal |
+| $\pi_t$ | inflation in quarter $t$, in %; normal is 0 |
+| $\delta$ | the bank's **reaction**: points of interest for each point of inflation ("delta") |
+| $v_t$ | **policy shock**: the part that the rule does not explain |
+
+**In words:** when prices rise, the bank raises its rate by $\delta$ points for each point of inflation. Sometimes it sets the rate higher or lower than that, and this difference is $v_t$.
+
+Take $\delta = 1.5$, the value of slide 37, and a normal rate of 1% a quarter:
+
+::: {.tight}
+| | $\pi$ | $1.5\,\pi$ | $v$ | $\hat i$ | rate |
+|---|---|---|---|---|---|
+| A | 0 | 0 | 0 | 0 | 1.00% |
+| B | 0.5 | 0.75 | 0 | 0.75 | 1.75% |
+| C | 0.5 | 0.75 | 0.25 | 1.00 | 2.00% |
+| D | 0 | 0 | 0.25 | 0.25 | 1.25% |
+:::
+
+[$\hat i = 1.5\,\pi + v$. A to D are quarters. The last column is the rate itself: the normal 1% plus $\hat i$. Per quarter, illustrative numbers.]{.small}
+
+- **B** is the rule at work. Everybody who knows inflation and the rule can work out the rate. The bank only *answers*.
+- **C** has the same inflation, but the bank is stricter than its own rule. The extra 0.25 is a policy shock.
+- **D** is a pure policy shock: there is no inflation to answer.
+
+You know such a split from [topic 1.4](../01-evidence/04-lucas.qmd#rule-table): what follows from the rule, and the surprise.
+
+Walsh writes the same rule with the rate itself, $i_t = r + \delta\pi_t + v_t$, where $r$ is the normal rate [@walsh2017, ch. 8, p. 333, eq. 8.34].
+
+::: {.numq answer="-0.5" tol="0.01"}
+$\delta = 1.5$. Inflation is 1%, and the bank sets the rate 1 point above normal. How large is the policy shock $v$, in points?
+
+::: {.explain}
+The rule asks for $1.5 \times 1 = 1.5$. The bank sets 1, so $v = 1 - 1.5 =$ **−0.5**. The rate is above normal, and still the bank is *softer* than its rule.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 Where does the rule come from? {#taylor-origin}
+
+In [topic 1.4](../01-evidence/04-lucas.qmd#rule-table) you met John Taylor's rule for the United States [@mankiw2013, ch. 15, p. 435]. The gap is written $x$ here, and $i$ is the rate itself:
+
+$$
+\begin{aligned}
+i &= \pi + 2\\
+&\quad + 0.5\,(\pi - 2) + 0.5\,x
+\end{aligned}
+$$
+
+It looks different from the slide, but it is the same idea. Follow the algebra. First replace $\pi$ by $(\pi - 2) + 2$, which changes nothing:
+
+$$
+\begin{aligned}
+i &= (\pi - 2) + 2 + 2\\
+&\quad + 0.5\,(\pi - 2) + 0.5\,x
+\end{aligned}
+$$
+
+Now collect. The two 2s make 4, and $(\pi - 2)$ stands there once and one half more, so 1.5 times:
+
+$$
+i = 4 + 1.5\,(\pi - 2) + 0.5\,x
+$$
+
+Read it from the left:
+
+- **4** is the normal rate: with inflation at 2% and a gap of zero, the rate is 4% a year.
+- **1.5** is the reaction to inflation: each point *above the normal 2%* raises the rate by 1.5 points.
+- **0.5** is the reaction to output: each percent of gap raises the rate by half a point.
+
+Take the normal rate to the left and write hats for "distance from normal". Then $i - 4$ is $\hat i_t$, and $\pi - 2$ is $\pi_t$ in the model, where normal inflation is zero. This is the second rule on slide 35:
+
+$$
+\hat i_t = \delta_\pi\,\pi_t + \delta_x\,x_t + v_t
+$$ {#eq-taylor-x}
+
+with $\delta_\pi$ the reaction to inflation and $\delta_x$ the reaction to the output gap. The first rule, @eq-taylor, is the special case $\delta_x = 0$.
+
+::: {.numq answer="7" tol="0.01"}
+Inflation is 4% a year and output is at the yardstick. What rate does Taylor's rule give, in percent a year?
+
+::: {.explain}
+$4 + 1.5 \times (4-2) + 0 =$ **7**. With the first form: $4 + 2 + 0.5 \times 2 = 7$ ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### Per year or per quarter? {#rule-quarter}
+
+Taylor's numbers are for inflation and interest **per year**. Our model counts **per quarter**. To change over, divide the rate and inflation by four. The gap is no "per year" number: output is 1% above the yardstick, whatever the length of the period. So with $\hat i^{\,year} = 4\,\hat i_t$ and $\pi^{\,year} = 4\,\pi_t$:
+
+$$
+\begin{aligned}
+4\,\hat i_t &= 1.5 \times 4\,\pi_t + 0.5\,x_t\\[2pt]
+\hat i_t &= 1.5\,\pi_t + 0.125\,x_t
+\end{aligned}
+$$
+
+| | per year | per quarter |
+|---|---|---|
+| $\delta_\pi$ | 1.5 | 1.5 |
+| $\delta_x$ | 0.5 | 0.5 / 4 = **0.125** |
+
+The reaction to inflation stays, because the 4 stands on both sides. The reaction to the gap must be divided by four.
+
+**Does the rule fit the data?** Slide 35 says "good empirical fit". Taylor's numbers 1.5 and 0.5 matched the US policy rate in the years when Alan Greenspan led the central bank [@walsh2017, ch. 8, p. 334, footnote 24], and versions of the rule describe the policy of many central banks quite well [@walsh2017, ch. 8, p. 334]. In a picture from 1987 to 2011 the actual rate and the rate from the rule "tend to move together" [@mankiw2013, ch. 15, p. 436].
+
+One warning. The bank needs the gap *today*, but the first figures for output are often revised later. With the figures that the bank really had at the time, one study found a much weaker reaction to inflation in the years 1987 to 1999 [@walsh2017, ch. 8, p. 334].
+
+::: {.mcq answer="2"}
+A model for quarters uses $\delta_x = 0.5$ and says "this is Taylor's number". What is wrong?
+
+- Nothing: 0.5 is Taylor's number
+- The reaction to the gap is four times as strong as Taylor's
+- The reaction to the gap is four times as weak as Taylor's
+
+::: {.explain}
+Taylor's 0.5 is for a rate per year. Per quarter it is 0.125. With 0.5 per quarter, a gap of 1% would raise the yearly rate by 2 points instead of 0.5.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.3 Why must δ be larger than one? {#delta-one}
+
+Spending does not follow the nominal rate. It follows the **real** rate, $\hat r_t = \hat i_t - E_t\pi_{t+1}$ ([section 3.4](#is-read)). Suppose inflation rises to 1% and people expect it to stay there. What does the bank do to the real rate?
+
+| $\delta$ | $\hat i$ | expected inflation | $\hat r$ | spending |
+|---|---|---|---|---|
+| 0.8 | 0.8 | 1 | **−0.2** | rises |
+| 1 | 1 | 1 | **0** | stays |
+| 1.5 | 1.5 | 1 | **+0.5** | falls |
+
+[$\hat i = \delta \times 1$, and $\hat r = \hat i - 1 = \delta - 1$. In points, illustrative numbers.]{.small}
+
+With $\delta = 0.8$ the bank *raises* its rate, and still makes spending cheaper in real terms. It pours oil on the fire. Only with $\delta > 1$ does it slow spending down. You know this as the **Taylor principle** ([topic 1.8](../01-evidence/08-structural-models.qmd#taylor-principle), where the bank's reaction was called $\beta$; here $\beta$ is the discount factor).
+
+Slide 35 says something stronger: "A unique equilibrium is guaranteed if $\delta > 1$." That means the model then has exactly **one** calm answer: one in which inflation and the gap do not run away. For a bank that also reacts to the gap, the condition is
+
+$$
+\kappa(\delta_\pi - 1) + (1-\beta)\delta_x > 0
+$$ {#eq-unique}
+
+- Without a reaction to the gap ($\delta_x = 0$) only $\kappa(\delta_\pi - 1) > 0$ is left. Since $\kappa$ is positive, this is $\delta_\pi > 1$ again.
+- With $\delta_x > 0$ the second term helps a little, but $1-\beta$ is only 0.01. So "in general, $\delta_\pi$ needs to be larger than one".
+
+We prove both conditions in [topic 2.6](06-one-or-many.qmd#delta-proof). Until then we take $\delta = 1.5$, which is safe.
+
+::: {.mcq answer="1"}
+Inflation rises by 2 points, and everybody expects it to last. The bank raises its rate by 1.8 points. What happens to spending?
+
+- It rises: the real rate falls by 0.2 points
+- It falls: the rate is much higher
+- Nothing: the bank has answered
+
+::: {.explain}
+$1.8 - 2 = -0.2$. Here $\delta = 1.8/2 = 0.9$, below one.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.4 Slide 36: the complete model {#complete}
+
+Now we have everything [@lagoa2024nk, slide 36]:
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+1}\\
+&\quad - \tfrac1\sigma(\hat i_t - E_t\pi_{t+1}) + \hat u_t
+\end{aligned}
+$$ {#eq-m-is}
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \kappa x_t + \varepsilon_t
+$$ {#eq-m-pc}
+
+$$
+\hat i_t = \delta\pi_t + v_t
+$$ {#eq-m-rule}
+
+| equation | whose behaviour? | side |
+|---|---|---|
+| IS curve | households | demand |
+| Phillips curve | firms | supply |
+| Taylor rule | the central bank | policy |
+
+Three equations for **three unknowns**: $x_t$, $\pi_t$ and $\hat i_t$. Everything else is given: the fixed numbers ($\beta$, $\sigma$, $\kappa$, $\delta$) and three **shocks**, events from outside the model:
+
+| shock | where | if positive |
+|---|---|---|
+| $\hat u_t$ **demand** | IS curve | people want to spend more at the same real rate |
+| $\varepsilon_t$ **cost** (supply) | Phillips curve | prices rise more at the same output ("epsilon") |
+| $v_t$ **policy** | Taylor rule | the bank is stricter than its rule |
+
+[This $\hat u_t$ is a shock in the model. It is not the forecast error $u$ of the VAR in Part 1.]{.small}
+
+::: {.mcq answer="3"}
+Which of these is *not* one of the three unknowns?
+
+- inflation $\pi_t$
+- the interest rate $\hat i_t$
+- the policy shock $v_t$
+
+::: {.explain}
+$v_t$ comes from outside. The model takes it as given, and then finds the gap, inflation and the interest rate.
+:::
+:::
+:::::
+
+::::: {.step}
+### What is new on slide 36? {#new-letters}
+
+**The new letter is $\varepsilon_t$.** "We added a supply shock", says the slide. Think of dearer oil, or of firms that suddenly want a larger markup. Our derivation in [section 2](#slide31) did not produce such a term, so it is added by hand. Walsh calls it a **cost shock** [@walsh2017, ch. 8, p. 340].
+
+**And $\hat u_t$?** In [section 3.9](#is-u) it was the expected change of the yardstick. More generally it collects everything that moves spending at a given real rate, such as people's tastes or the spending of the government [@walsh2017, ch. 8, p. 339].
+
+**"Exogenous Taylor rule".** The first two equations come from people's best choices. The third does not. We simply *assume* how the bank behaves. A bank that chooses its best policy is another question [@walsh2017, ch. 8, p. 332, footnote 21].
+
+::: {.mcq answer="2"}
+The government suddenly spends more. Which letter in the model moves first?
+
+- $\varepsilon_t$
+- $\hat u_t$
+- $v_t$
+
+::: {.explain}
+More is bought at the same real rate: a demand shock. Inflation will move as well, but only *because* the gap moves.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.5 A demand shock, by hand {#demand-shock}
+
+We let one shock hit the café town and solve the three equations. Two things make this easy:
+
+- **The shock lasts one quarter.** From the next quarter on everything is normal again, and people know it. So $E_tx_{t+1} = 0$ and $E_t\pi_{t+1} = 0$. (Shocks that last longer come in [topic 2.7](07-rate-rise.qmd). That normal is the *only* thing people can expect needs $\delta > 1$, topic 2.6.)
+- **The café town's numbers:** $\sigma = 1$, $\kappa = \frac16$, $\delta = 1.5$.
+
+The model becomes three short lines:
+
+$$
+\begin{aligned}
+x &= -\hat i + \hat u\\
+\pi &= \tfrac16x + \varepsilon\\
+\hat i &= 1.5\,\pi + v
+\end{aligned}
+$$ {#eq-cafe-model}
+
+**The shock:** a festival. People want to spend 3.75% more than normal, $\hat u = 3.75$. The other two shocks are zero.
+
+**Step 1. What will the bank do?** Put the second line into the third:
+
+$$
+\hat i = 1.5 \times \tfrac16x = \tfrac14x
+$$
+
+For each percent of gap, the rate rises by a quarter of a point.
+
+**Step 2. Put this into the first line:**
+
+$$
+x = -\tfrac14x + 3.75
+$$
+
+The gap stands on both sides. That is no mistake: more spending brings a higher rate, and the higher rate brings less spending. Collect the $x$ on the left:
+
+$$
+\begin{aligned}
+x + \tfrac14x &= 3.75\\
+\tfrac54x &= 3.75\\
+x &= 3.75 \times \tfrac45 = 3
+\end{aligned}
+$$
+
+**Step 3. The other two:** $\pi = \frac16 \times 3 = 0.5$ and $\hat i = 1.5 \times 0.5 = 0.75$.
+
+**Check** with the first line: $-0.75 + 3.75 = 3$ ✓.
+
+| | gap | inflation | rate |
+|---|---|---|---|
+| bank does nothing | 3.75 | 0.625 | 0 |
+| bank follows its rule | **3** | **0.5** | **0.75** |
+
+[Percent and points. In the first row the rate stays at normal: $x = 3.75$ and $\pi = \frac16 \times 3.75$. Topic 2.6 shows why a rate that never moves is dangerous. Illustrative numbers.]{.small}
+
+**In words:** the festival brings a boom. The boom raises costs and prices. The bank answers with a higher rate, and this takes away one fifth of the boom.
+
+::: {.numq answer="6" tol="0.02"}
+A larger festival: $\hat u = 7.5$. How large is the gap, in percent?
+
+::: {.explain}
+$x = 7.5 \times \frac45 =$ **6**%. Twice the shock, twice the effect: the model is a straight-line model. Inflation is then 1%, just as in the boom of [section 2.2](#chain).
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.6 A cost shock, by hand {#cost-shock}
+
+Next quarter, another town with the same numbers has bad luck: coffee beans get dearer. At the same output, prices rise by 2.5% more: $\varepsilon = 2.5$. Spending wishes are normal, and the bank follows its rule: $\hat u = v = 0$.
+
+**Step 1. What will the bank do?** Now the shock is inside inflation, so the bank answers it directly:
+
+$$
+\begin{aligned}
+\hat i &= 1.5\,\big(\tfrac16x + 2.5\big)\\
+&= \tfrac14x + 3.75
+\end{aligned}
+$$
+
+**Step 2. Into the IS curve,** $x = -\hat i$:
+
+$$
+\begin{aligned}
+x &= -\tfrac14x - 3.75\\
+\tfrac54x &= -3.75\\
+x &= -3
+\end{aligned}
+$$
+
+**Step 3.** $\pi = \frac16 \times (-3) + 2.5 = -0.5 + 2.5 = 2$ and $\hat i = 1.5 \times 2 = 3$.
+
+**Check:** $x = -\hat i = -3$ ✓.
+
+| | gap | inflation | rate |
+|---|---|---|---|
+| bank does nothing | 0 | 2.5 | 0 |
+| bank follows its rule | **−3** | **2** | **3** |
+
+[Percent and points, illustrative numbers.]{.small}
+
+Look at the first row. In this model dearer beans alone do *not* lower output. Nobody spends less, because spending depends only on the real rate and on the future. It is the **bank's answer** that brings the slump. The bank pays 3% of output to get inflation down from 2.5 to 2.
+
+This is **stagflation** ([topic 1.4](../01-evidence/04-lucas.qmd#stagflation-model)): high inflation *and* low output.
+
+::: {.numq answer="-6" tol="0.02"}
+The beans get dearer still: $\varepsilon = 5$. How large is the gap, in percent?
+
+::: {.explain}
+$\hat i = \frac14x + 7.5$, so $\frac54x = -7.5$ and $x =$ **−6**%. Inflation is $-1 + 5 = 4$%, and the rate is 6 points above normal.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.7 A policy shock, by hand {#policy-shock}
+
+A third town. No festival, no dear beans. But the bank decides to be stricter than its rule by 3.75 points: $v = 3.75$, and $\hat u = \varepsilon = 0$.
+
+**Step 1.** $\hat i = 1.5 \times \frac16x + 3.75 = \frac14x + 3.75$.
+
+**Step 2.** The same line as for the cost shock, so the same answer: $x = -\hat i$ gives $\frac54x = -3.75$ and $x = -3$.
+
+**Step 3.** Here nothing is added to inflation: $\pi = \frac16 \times (-3) = -0.5$. The rate is $\hat i = 1.5 \times (-0.5) + 3.75 = 3$.
+
+**Check:** $x = -\hat i = -3$ ✓.
+
+The bank wanted 3.75 points more, and the rate rises by only **3**. Why? The slump lowers inflation, and the bank's own rule answers *that* with a lower rate: $1.5 \times (-0.5) = -0.75$.
+
+::: {.callout-warning}
+## Common mistake
+"A policy shock of 3.75 means that the rate rises by 3.75." No. $v_t$ is the part that the *rule does not explain*. The rate itself also contains the rule's answer to what the shock does to inflation. If a shock lasts for many quarters, the rate can even fall. We come back to this in [topic 2.7](07-rate-rise.qmd#low-rate).
+:::
+
+::: {.numq answer="2" tol="0.02"}
+The bank is stricter than its rule by 2.5 points. By how many points does the rate rise?
+
+::: {.explain}
+$\frac54x = -2.5$, so $x = -2$, and $\hat i = -x =$ **2**. Check: $\pi = -\frac13$, and $1.5 \times (-\frac13) + 2.5 = 2$ ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.8 Who did it? {#fingerprints}
+
+Put the three stories side by side:
+
+| shock | gap | inflation | rate |
+|---|---|---|---|
+| demand, $\hat u = 3.75$ | +3 | +0.5 | +0.75 |
+| cost, $\varepsilon = 2.5$ | −3 | **+2** | +3 |
+| policy, $v = 3.75$ | −3 | **−0.5** | +3 |
+
+[Percent and points from normal. Café town, one-quarter shocks, illustrative numbers.]{.small}
+
+Now read the report from the start of the section again: rate +3, output −3. **Two rows fit it exactly.** In both, output falls because of the higher rate. But in one of them the bank *answered* bad news, and in the other it *was* the bad news. What tells them apart is **inflation**. After a cost shock it is up, after a policy shock it is down.
+
+Each shock leaves its own pattern of signs, like a fingerprint:
+
+| | gap | inflation | rate |
+|---|---|---|---|
+| good demand news | + | + | + |
+| bad cost news | − | + | + |
+| a stricter bank | − | − | + |
+
+This is why the statistician's job in Part 1 was so hard. A higher rate goes with lower output in both of the last two rows, but only in the last one did the bank *start* it. **Sign restrictions** use exactly such a table to tell the shocks apart ([topic 1.6](../01-evidence/06-identification.qmd#sign-restrictions)).
+
+::: {.mcq answer="1"}
+Inflation is 0.5% below normal, output is 3% below the yardstick, and the interest rate is **below** normal. Which shock was it?
+
+- A demand shock, with a minus sign: people want to spend less
+- A cost shock with a minus sign: beans get cheaper
+- A policy shock: the bank is stricter than its rule
+
+::: {.explain}
+All three are down: the first row with every sign turned around. After a stricter policy the rate would be *up*. Cheaper beans would bring a boom, because the bank would lower its rate.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.9 The solution for any town {#general-solution}
+
+The same three steps with letters. The shock still lasts one quarter, so all expectations are zero:
+
+$$
+\begin{aligned}
+x &= -\tfrac1\sigma\hat i + \hat u\\
+\pi &= \kappa x + \varepsilon\\
+\hat i &= \delta\pi + v
+\end{aligned}
+$$
+
+**Step 1.** Inflation into the rule:
+
+$$
+\hat i = \delta\kappa x + \delta\varepsilon + v
+$$
+
+**Step 2.** This into the IS curve:
+
+$$
+x = -\tfrac{\delta\kappa}{\sigma}x - \tfrac1\sigma(\delta\varepsilon + v) + \hat u
+$$
+
+Bring the first term to the left:
+
+$$
+\Big(1 + \tfrac{\delta\kappa}{\sigma}\Big)x = \hat u - \tfrac1\sigma(\delta\varepsilon + v)
+$$
+
+Divide by the bracket:
+
+$$
+x = \frac{\hat u - \frac1\sigma(\delta\varepsilon + v)}{1 + \frac{\delta\kappa}{\sigma}}
+$$ {#eq-one-solution}
+
+**Step 3.** Then $\pi = \kappa x + \varepsilon$ and $\hat i = \delta\pi + v$.
+
+What does each piece do?
+
+- **$\hat u$** has a plus: people want more, so more is made.
+- **$\delta\varepsilon$** has a minus. A cost shock reaches output only through the bank. If the bank did not react ($\delta = 0$), it would drop out.
+- **$v$** has a minus: a strict bank slows spending.
+- **$\frac1\sigma$** stands in front of both, because both work through the interest rate.
+- **The denominator** is larger than 1. It is the **brake**: gap → costs → inflation → rate → less spending. In the café town it is $1 + \frac{1.5}{6} = \frac54$.
+
+::: {.numq answer="4" tol="0.02"}
+A town with $\sigma = 2$, $\kappa = \frac12$ and $\delta = 2$. A festival: $\hat u = 6$. How large is the gap, in percent?
+
+::: {.explain}
+The denominator is $1 + \frac{2 \times 0.5}{2} = 1.5$, and $6 / 1.5 =$ **4**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.10 The same in one picture {#cross}
+
+Three equations and only two axes? Put the rule into the IS curve, and two lines are left: one for **demand** (households and bank together), one for **supply** (firms).
+
+**Supply** is the Phillips curve, $\pi = \kappa x + \varepsilon$. It rises: a boom raises costs.
+
+**Demand.** Start from $x = -\frac1\sigma(\delta\pi + v) + \hat u$ and solve for inflation:
+
+$$
+\begin{aligned}
+\sigma x &= -\delta\pi - v + \sigma\hat u\\
+\delta\pi &= \sigma\hat u - v - \sigma x
+\end{aligned}
+$$
+
+$$
+\pi = \frac{\sigma\hat u - v}{\delta} - \frac{\sigma}{\delta}\,x
+$$ {#eq-demand-line}
+
+This line **falls**, with slope $-\frac\sigma\delta$. Why? When inflation is higher, the bank raises its rate. Expected inflation is zero here, so the real rate rises by just as much, and people spend less. In [topic 1.2](../01-evidence/02-money-output.qmd#sticky) the demand line fell because a fixed amount of money buys less at higher prices. Here money plays no part. The line falls because of the **bank's rule**.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {nkOne} from "../../js/helpers.js"
+```
+
+```{ojs}
+//| echo: false
+viewof ncU = Inputs.range([-6, 6], {value: 3.75, step: 0.25, label: "demand shock u-hat"})
+viewof ncE = Inputs.range([-3, 3], {value: 0, step: 0.25, label: "cost shock ε"})
+viewof ncV = Inputs.range([-6, 6], {value: 0, step: 0.25, label: "policy shock v"})
+viewof ncD = Inputs.range([1.25, 4], {value: 1.5, step: 0.25, label: "δ: the bank's reaction"})
+ncR = nkOne({u: ncU, e: ncE, v: ncV}, {dp: ncD})
+ncX = Math.max(6, 1.15 * Math.abs(ncR.x))
+ncF = (v) => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Gap **${ncF(ncR.x)}%**, inflation **${ncF(ncR.pi)}%**, interest rate **${ncF(ncR.i)}** points from normal.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-nk-cross
+//| fig-cap: "The closed model for one quarter in the café town (σ = 1, κ = 1/6). Blue: supply, the Phillips curve. Orange: demand, the IS curve with the bank's rule inside. Dashed grey: both lines without shocks. The dot is the solution. Illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 310, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "output gap, % →", domain: [-ncX, ncX]}, y: {label: "↑ inflation, %", domain: [-4, 4]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleX([0], {stroke: "currentColor"}),
+    Plot.line([-ncX, ncX], {x: d => d, y: d => d / 6, stroke: "#868e96", strokeWidth: 1.5, strokeDasharray: "5 4", clip: true}),
+    Plot.line([-ncX, ncX], {x: d => d, y: d => -d / ncD, stroke: "#868e96", strokeWidth: 1.5, strokeDasharray: "5 4", clip: true}),
+    Plot.line([-ncX, ncX], {x: d => d, y: d => d / 6 + ncE, stroke: "#4c6ef5", strokeWidth: 3, clip: true}),
+    Plot.line([-ncX, ncX], {x: d => d, y: d => (ncU - ncV - d) / ncD, stroke: "#e8590c", strokeWidth: 3, clip: true}),
+    Plot.dot([ncR], {x: "x", y: "pi", r: 7, fill: "currentColor"})
+  ]
+})
+```
+:::
+
+1. @fig-nk-cross starts with the festival: only the demand line has moved, and the dot is at (3, 0.5).
+2. Set the demand shock to 0 and the cost shock to 2.5. Now only the supply line has moved, and the dot is at (−3, 2).
+3. Set the cost shock to 0 and the policy shock to 3.75. Demand moves again, this time to the left: (−3, −0.5).
+4. Keep the policy shock and raise $\delta$. The demand line gets flatter, and the dot moves back towards the middle.
+
+::: {.numq answer="0" tol="0.02"}
+Set $\delta = 1.5$, a demand shock of 3 and a policy shock of 3. No cost shock. How large is the gap, in percent?
+
+::: {.explain}
+**0.** In @eq-one-solution they cancel (with $\sigma = 1$): the bank is stricter by just as much as people want to spend more. The rate is 3 points above normal, and nobody notices anything else.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.11 Should the bank look at output too? {#two-goals}
+
+So far the bank looks only at inflation. The second rule of slide 35 also reacts to the gap, $\hat i_t = \delta_\pi\pi_t + \delta_xx_t + v_t$. The steps are those of [section 4.9](#general-solution).
+
+**Step 1.** Inflation into the rule. There is one more term with $x$:
+
+$$
+\hat i = (\delta_\pi\kappa + \delta_x)x + \delta_\pi\varepsilon + v
+$$
+
+**Step 2.** This into the IS curve, $x = -\frac1\sigma\hat i + \hat u$:
+
+$$
+\begin{aligned}
+x &= -\tfrac1\sigma(\delta_\pi\kappa + \delta_x)x\\
+&\quad - \tfrac1\sigma(\delta_\pi\varepsilon + v) + \hat u
+\end{aligned}
+$$
+
+Bring the term with $x$ to the left and divide by the bracket in front of $x$:
+
+$$
+x = \frac{\hat u - \frac1\sigma(\delta_\pi\varepsilon + v)}{1 + \frac1\sigma(\delta_\pi\kappa + \delta_x)}
+$$ {#eq-two-solution}
+
+The numerator is the one of @eq-one-solution. Only the brake has got longer, by $\frac{\delta_x}{\sigma}$: now a boom raises the rate at once, and not only through inflation.
+
+::: {.numq answer="1.375" tol="0.002"}
+How large is the brake in the café town ($\sigma = 1$, $\kappa = \frac16$, $\delta_\pi = 1.5$) with Taylor's reaction to the gap per quarter, $\delta_x = 0.125$?
+
+::: {.explain}
+$1 + 1.5 \times \frac16 + 0.125 = 1 + 0.25 + 0.125 =$ **1.375**, against 1.25 without the gap in the rule.
+:::
+:::
+:::::
+
+::::: {.step}
+### One problem or two? {#one-or-two}
+
+Give the café town a bank with a strong reaction to the gap, $\delta_x = 1.25$. The brake is $1 + \frac14 + 1.25 = 2.5$, twice as large as before:
+
+| shock | $\delta_x$ | gap | inflation | rate |
+|---|---|---|---|---|
+| demand 3.75 | 0 | 3 | 0.5 | 0.75 |
+| demand 3.75 | 1.25 | 1.5 | 0.25 | 2.25 |
+| cost 2.5 | 0 | −3 | 2 | 3 |
+| cost 2.5 | 1.25 | −1.5 | 2.25 | 1.5 |
+
+[Illustrative numbers; Taylor's $\delta_x$ is only 0.125 a quarter.]{.small}
+
+The two new rows, step by step:
+
+- **demand:** $x = 3.75/2.5 = 1.5$. Then $\pi = \frac16 \times 1.5 = 0.25$. The rate: $1.5 \times 0.25 + 1.25 \times 1.5 = 2.25$.
+- **cost:** $x = -3.75/2.5 = -1.5$. Then $\pi = -0.25 + 2.5 = 2.25$. The rate: $1.5 \times 2.25 - 1.25 \times 1.5 = 1.5$.
+
+What do they say?
+
+- **Demand shock:** both the gap and inflation get smaller. The bank has *one* problem, and a higher rate solves it.
+- **Cost shock:** the gap gets smaller, but inflation gets **larger**. The bank has *two* problems, and one interest rate. This is a real **trade-off** [@walsh2017, ch. 8, p. 340].
+
+::: {.mcq answer="3"}
+Two banks face the same cost shock. Bank A reacts only to inflation, Bank B also reacts to the gap. What will we see?
+
+- Bank A has less inflation and a smaller slump
+- Bank B has less inflation and a smaller slump
+- Bank A has less inflation, Bank B a smaller slump
+
+::: {.explain}
+After a cost shock you cannot have both. Which bank does better depends on what you care about more.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: how far can the bank get? {#rule-widget}
+
+The bank would like to be at the green ring in @fig-rule-goal: no gap and no inflation. The dashed line shows all pairs that the firms allow, given the shock.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof rgS = Inputs.radio(["demand shock 3.75", "cost shock 2.5"], {value: "demand shock 3.75", label: "the shock"})
+viewof rgP = Inputs.range([1.25, 5], {value: 1.5, step: 0.25, label: "reaction to inflation"})
+viewof rgX = Inputs.range([0, 5], {value: 0, step: 0.25, label: "reaction to the gap"})
+rgC = rgS.startsWith("cost")
+rgR = nkOne(rgC ? {e: 2.5} : {u: 3.75}, {dp: rgP, dx: rgX})
+```
+
+```{ojs}
+//| echo: false
+md`Gap **${ncF(rgR.x)}%**, inflation **${ncF(rgR.pi)}%**, interest rate **${ncF(rgR.i)}** points from normal.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-rule-goal
+//| fig-cap: "Gap and inflation in the café town after a shock of one quarter. Orange dot: with your bank. Grey dot: if the bank did nothing. Dashed: the Phillips curve in this quarter. Green ring: no gap and no inflation. Illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "output gap, % →", domain: [-10, 5]}, y: {label: "↑ inflation, %", domain: [-0.5, 3]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleX([0], {stroke: "currentColor"}),
+    Plot.line([-10, 5], {x: d => d, y: d => d / 6 + (rgC ? 2.5 : 0), stroke: "#4c6ef5", strokeWidth: 2, strokeDasharray: "5 4", clip: true}),
+    Plot.dot([0], {x: 0, y: 0, r: 10, stroke: "#2f9e44", strokeWidth: 3}),
+    Plot.dot([0], {x: rgC ? 0 : 3.75, y: rgC ? 2.5 : 0.625, r: 5, fill: "#868e96"}),
+    Plot.dot([rgR], {x: "x", y: "pi", r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+1. Take the **demand shock** and raise either reaction. The orange dot slides down the dashed line, *towards the ring*. The line goes right through the ring. The dot never quite arrives, because this bank waits until inflation or the gap has moved. A bank that sees the festival coming can set $v = 3.75$ at once. Then it hits the ring, as in the question of [section 4.10](#cross).
+2. Take the **cost shock**. The dashed line now passes *above* the ring. With a stronger reaction to inflation the dot moves down and to the left: less inflation, deeper slump. With a stronger reaction to the gap it moves back up.
+3. After the cost shock *no* setting brings the dot into the ring, and no policy shock would either. The bank chooses only a *point on the line*.
+
+That one interest rate can bring both the gap and inflation to zero as long as there is no cost shock has a name, the "divine coincidence" [@walsh2017, ch. 8, p. 340]. Mankiw shows the same choice for the bank with steep and flat demand curves [@mankiw2013, ch. 15, pp. 453–454].
+
+::: {.numq answer="-5" tol="0.02"}
+Choose the cost shock, a reaction to inflation of 3, and no reaction to the gap. How large is the gap, in percent?
+
+::: {.explain}
+$x = -\frac{3 \times 2.5}{1 + \frac36} = -\frac{7.5}{1.5} =$ **−5**%. Inflation is 1.67% instead of 2%. Two more percent of output buy a third of a point of inflation.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.12 What the closed model leaves out {#rule-limits}
+
+1. **The rate cannot fall without limit.** The normal rate is only about 1% a quarter. If a very bad demand shock asks for $\hat i = -3$, the rate would have to be −2%, and people would rather hold cash [@mankiw2013, ch. 15, p. 437]. The rule then stops working. What banks do instead (unconventional policy) comes in Part 4. Walsh discusses what this does to the model [@walsh2017, ch. 8, p. 335].
+2. **Nothing lasts.** Our shocks were over after one quarter, and so were their effects. The model itself has no memory: if the shock lasts one quarter, everything is back to normal in the next one [@walsh2017, ch. 8, p. 337]. In [topic 2.7](07-rate-rise.qmd#shock-memory) the shocks fade slowly.
+3. **The rule is only a description.** Does the bank react to today's inflation, or to its forecast? With a forecast in the rule, a bank can also react *too strongly*: then there are again many possible answers [@walsh2017, ch. 8, p. 333, footnote 23].
+
+**And money?** Still nowhere. The bank sets the rate, and supplies the money that households want at this rate ([topic 2.3](03-household.qmd#money-role)). If the bank fixed the amount of money instead, we would need a fourth equation, money demand ([topic 2.7](07-rate-rise.qmd#set-money)).
+
+::: {.mcq answer="2"}
+In the quarter *after* the festival, what does our model say about output?
+
+- It is still a bit high, because booms fade slowly
+- It is back on the yardstick
+- It is below the yardstick, because people spent too much
+
+::: {.explain}
+Nothing in the three equations looks back: they contain today and the expected future, but no yesterday. Without a new shock the gap is zero.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-rule}
+
+@fig-t25-rule sets up the rule, closes the model and solves the case of the two identical slumps.
+
+:::: {#fig-t25-rule}
+<video controls playsinline preload="metadata" poster="../../media/t25-rule-poster.jpg" src="../../media/t25-rule.mp4">
+Your browser cannot play this video. Narrated clip (5:34), illustrative numbers. Transcript, step by step: (1) Puzzle: two towns. In both the interest rate is 3 points above normal and output is 3% below. The newspaper writes that the central bank started this slump. That is true in one town and false in the other. How can you tell? (2) Slide 35, the bank's rule: i-hat = δ × π + v. i-hat: the rate, in points from normal. π: inflation. δ: the bank's reaction, here 1.5. Inflation 0.5 raises the rate by 1.5 × 0.5 = 0.75. v: the policy shock, what the rule does not explain. (3) Why 1.5? Inflation rises by 1 point and people expect it to stay. δ = 0.8: rate +0.8, real rate 0.8 − 1 = −0.2, spending goes up. δ = 1.5: rate +1.5, real rate 1.5 − 1 = +0.5, spending slows down. δ must be above 1: the Taylor principle. (4) Slide 36, the complete model. Households, the IS curve: gap = expected gap − (1/σ)(i-hat − expected inflation) + u-hat. Firms, the Phillips curve: π = β × expected inflation + κ × gap + ε. The bank, the Taylor rule: i-hat = δπ + v. σ: how fast baskets lose their worth. β: how much the next quarter counts. κ: inflation for each percent of gap. E: what people expect today. Three unknowns: gap x, inflation π, rate i-hat. Three kinds of news: u-hat, people spend more; ε, costs go up; v, the bank gets strict. (5) The news lasts one quarter, then all is normal, so expected gap and expected inflation are 0. With σ = 1, κ = 1/6, δ = 1.5: x = −i-hat + u-hat; π = (1/6)x + ε; i-hat = 1.5π + v. (6) Town 1, a festival, u-hat = 3.75: i-hat = 1.5 × (1/6)x = (1/4)x. x = −(1/4)x + 3.75, so (5/4)x = 3.75 and x = 3. π = (1/6) × 3 = 0.5. i-hat = 1.5 × 0.5 = 0.75. (7) Pause: town 2, coffee beans get dearer, ε = 2.5. Does output rise, stay or fall? (8) It falls. i-hat = 1.5 × ((1/6)x + 2.5) = (1/4)x + 3.75. x = −(1/4)x − 3.75, so (5/4)x = −3.75 and x = −3. π = −0.5 + 2.5 = 2. i-hat = 1.5 × 2 = 3. If the bank did nothing, output would not move. (9) Town 3, the bank is stricter than its rule, v = 3.75: i-hat = (1/4)x + 3.75, the same line as in town 2, so x = −3. π = (1/6) × (−3) = −0.5. i-hat = 1.5 × (−0.5) + 3.75 = 3. (10) Compare gap, inflation, rate. Festival: +3, +0.5, +0.75. Dear beans: −3, +2, +3. Strict bank: −3, −0.5, +3. The last two have the same gap and the same rate. Inflation tells them apart: every shock leaves its own signs, like a fingerprint. (11) In a picture with the gap to the right and inflation upwards, supply rises (a boom raises costs) and demand falls (with more inflation the bank raises its rate, and people spend less). A festival moves demand to the right, to (3, 0.5). Dear beans move supply up, to (−3, 2). A strict bank moves demand to the left, to (−3, −0.5). (12) The bank could also react to the gap, with 1.25 points for each percent: i-hat = 1.5π + 1.25x. The brake is then x + (1/4)x + 1.25x = 2.5x; before it was x + (1/4)x = 1.25x. Festival, u-hat = 3.75: gap 3.75/2.5 = 1.5 instead of 3, inflation 0.25 instead of 0.5: both better. Dear beans, 1.5ε = 1.5 × 2.5 = 3.75: gap −3.75/2.5 = −1.5 instead of −3, but inflation −0.25 + 2.5 = 2.25 instead of 2: a trade-off. (13) A high rate alone does not tell who started the slump. If inflation is up, the bank was answering bad news. If inflation is down, the bank was the news. Next: is "everything normal" the only thing that people can expect?
+</video>
+
+The Taylor rule and the closed model: three shocks, three fingerprints. Slides 35 and 36 (narrated, 5:34).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-rule}
+
+::: {.examlink}
+**Exercises 2018, New Keynesian model.** "Explain what is the Taylor rule."
+:::
+
+::: {.callout-tip collapse="true"}
+## Full answer (open after trying)
+
+**1. What it is.** A description of how the central bank sets its nominal interest rate. The rate depends on inflation and on the output gap:
+
+$$
+\hat i_t = \delta_\pi\pi_t + \delta_xx_t + v_t
+$$
+
+$\hat i_t$ is the rate in points from normal, $\delta_\pi$ the reaction to inflation, $\delta_x$ the reaction to the output gap, and $v_t$ a policy shock: the part of the rate that the rule does not explain.
+
+**2. Taylor's numbers.** For the United States, per year: $i = 4 + 1.5(\pi - 2) + 0.5x$. This fits the behaviour of the central bank quite well.
+
+**3. Why $\delta_\pi$ must be above one.** Spending depends on the real rate. If inflation rises by one point and the nominal rate by less, the real rate falls, spending rises, and inflation is fed instead of stopped. This is the Taylor principle. In the New Keynesian model $\delta > 1$ guarantees a unique equilibrium. With a reaction to the gap the condition is $\kappa(\delta_\pi - 1) + (1-\beta)\delta_x > 0$.
+
+**4. Its place in the model.** The IS curve and the Phillips curve have three unknowns, $x_t$, $\pi_t$ and $\hat i_t$. The rule is the third equation and closes the model. It is not derived from a choice of the bank: it is assumed.
+:::
+
+**Practice.** A country has $\sigma = 2$, $\kappa = \frac12$ and $\delta = 2$ (the bank reacts only to inflation). All shocks last one quarter.
+
+(a) A cost shock $\varepsilon = 3$. Find the gap, inflation and the rate.
+(b) A policy shock $v = 6$. Find the same three numbers.
+(c) A newspaper sees only the rate and output in (a) and (b). Can it tell the two apart? What does it need?
+(d) In (a), the bank now also reacts to the gap with $\delta_x = 1$. Find the new gap and inflation.
+(e) What would happen in (a) if the bank did not react at all?
+
+::: {.numq answer="2" tol="0.01"}
+Part (a): inflation, in percent?
+
+::: {.explain}
+The brake is $1 + \frac{2 \times 0.5}{2} = 1.5$. $x = -\frac12 \times 2 \times 3 / 1.5 = -2$, and $\pi = \frac12 \times (-2) + 3 =$ **2**.
+:::
+:::
+
+::: {.numq answer="-1.5" tol="0.01"}
+Part (d): the gap, in percent?
+
+::: {.explain}
+The brake is now $1 + \frac12 \times (1 + 1) = 2$, and $-3/2 =$ **−1.5**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+The three lines are $x = -\frac12\hat i + \hat u$, $\pi = \frac12x + \varepsilon$ and $\hat i = 2\pi + v$.
+
+**(a)** $\hat i = 2(\frac12x + 3) = x + 6$. Into the IS curve: $x = -\frac12x - 3$, so $\frac32x = -3$ and $x = -2$%. Then $\pi = -1 + 3 = 2$% and $\hat i = 2 \times 2 = 4$ points. Check: $-\frac12 \times 4 = -2$ ✓.
+
+**(b)** $\hat i = 2 \times \frac12x + 6 = x + 6$: the same line, so again $x = -2$%. Now $\pi = \frac12 \times (-2) = -1$% and $\hat i = 2 \times (-1) + 6 = 4$ points. Check: $-\frac12 \times 4 = -2$ ✓.
+
+**(c)** No. The rate is +4 and the gap −2 in both. It needs inflation: +2 after the cost shock, −1 after the policy shock.
+
+**(d)** $\hat i = 2\pi + x = 2(\frac12x + 3) + x = 2x + 6$. Into the IS curve: $x = -x - 3$, so $2x = -3$ and $x = -1.5$%. Then $\pi = -0.75 + 3 = 2.25$%. The slump is smaller and inflation higher: the trade-off. (The rate: $2 \times 2.25 - 1.5 = 3$, and $-\frac12 \times 3 = -1.5$ ✓.)
+
+**(e)** Then $\hat i = 0$, so $x = 0$ and $\pi = 3$%. Inflation takes the whole shock and output none of it. (With $\delta = 0$ this is only *one* of many possible answers: topic 2.6.)
+:::
+:::::
+
+::::: {.step}
+## Section 4 in brief {#brief-rule}
+
+::: {.takeaways}
+- **Slide 35, the Taylor rule:** $\hat i_t = \delta\pi_t + v_t$, or with the gap $\hat i_t = \delta_\pi\pi_t + \delta_xx_t + v_t$. $v_t$ is the policy shock, the part that the rule does not explain.
+- **Taylor's numbers** are 1.5 and 0.5 per year. Per quarter: 1.5 and 0.125.
+- **Taylor principle:** $\delta > 1$, so that the *real* rate rises with inflation.
+- **Slide 36, the closed model:** IS curve, Phillips curve, Taylor rule. Three unknowns ($x_t$, $\pi_t$, $\hat i_t$) and three shocks ($\hat u_t$, $\varepsilon_t$, $v_t$).
+- **Fingerprints** (gap, inflation, rate): demand + + +, cost − + +, policy − − +. A high rate with low output may be the bank's fault or its answer. Inflation tells.
+- **The brake:** a boom raises inflation, the bank raises the rate, and part of the boom goes away.
+- **Cost shocks bring a trade-off:** less inflation or a smaller slump. After a demand shock there is none.
+:::
+:::::
+
+::::: {.step}
+## Topic 2.5 in one view {#topic-three-equations}
+
+**The IS curve.** Who: households. From: the Euler equation.
+
+$$
+\begin{aligned}
+x_t &= E_tx_{t+1}\\
+&\quad - \tfrac1\sigma(\hat i_t - E_t\pi_{t+1}) + \hat u_t
+\end{aligned}
+$$
+
+**The Phillips curve.** Who: firms. From: the Calvo lottery and the best price.
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + \kappa x_t + \varepsilon_t
+$$
+
+**The Taylor rule.** Who: the central bank. From: a description of what banks do.
+
+$$
+\hat i_t = \delta\pi_t + v_t
+$$
+
+| section | question | answer |
+|---|---|---|
+| 2 | How much inflation does a boom bring? | $\kappa$ for each percent of gap: little |
+| 3 | What moves spending? | the *real* rate, today's and all expected ones |
+| 4 | Who sets the rate? | the bank, with $\delta > 1$ |
+| 4 | Which shock was it? | look at three signs, not at two |
+
+The topic began with a boom that fell from the sky. Now the model can say where it came from, how the bank answered, and what it did to prices.
+
+*Next: [topic 2.6](06-one-or-many.qmd) asks whether this answer is the only one. What happens if the bank does not react at all?*
+:::::
+
+## References
+
+::: {#refs}
+:::

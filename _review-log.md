@@ -2411,3 +2411,808 @@ Entry format (newest at the bottom):
 - Suspicion: the cite was glued to the task.
 - Evidence: screenshot.
 - Tier 2: blank line before the cite.
+
+### R304 · 2026-12-29 · 2.3 s3 note 5.9 "The average of a product" · status: fixed (ed75bd4)
+- Where: site/sergio/02-new-keynesian/03-household.qmd, step {#euler-average}
+- Suspicion: the step blames the whole gap on "the average of a product is not the product of the averages", but the slides' form also replaces the average of 1/P by 1 over the average P. In the table E[10/P] = 1.042 (not 1), so the gap 0.108 − 0.100 is two effects: 1/P averaging (0.104 − 0.100) and the product (0.108 − 0.104). "With the averages of the pieces" uses 10/10, which is not the average of the first piece.
+- Evidence: recomputed in Python: average of 10/P = 1.0417, times 0.10 = 0.1042; true average 0.1083.
+- Confidence: medium
+- Suggested fix: name both steps, or say "the slides use P_t / E P_{t+1} times E C, which is not exactly the average of the product".
+- Tier 2: confirmed (1.0417 × 0.10 = 0.1042, true 0.1083). The step now has a column for P/P tomorrow and names both parts of the gap: 1/P under the line, and the two pieces moving together.
+
+### R305 · 2026-12-29 · 2.3 s3 lab h4-average · status: fixed (ed75bd4)
+- Where: site/sergio/02-new-keynesian/lab/03-household.qmd, screen h4-average
+- Suspicion: "The exact equation has the average of 1/P tomorrow" is incomplete: it has the average of 1/P times C to the power −σ together, both tomorrow. The screen shows only half of the approximation that the note explains.
+- Evidence: compared with @eq-euler in the note and the screen h4-order.
+- Confidence: medium
+- Suggested fix: say that tomorrow's consumption is taken as known here, so only 1/P is uncertain.
+- Tier 2: the screen now says that the exact equation averages 1/P and marginal utility together, and takes consumption tomorrow as known to look at 1/P alone.
+
+### R306 · 2026-12-29 · 2.3 s3 formula sheet and note 5.9, the two forms of the Euler equation · status: fixed (ed75bd4)
+- Where: site/formulas.qmd, "Euler equation (2.3, slides 20–21)"; note step {#euler-read}
+- Suspicion: the two forms are joined by "or" (formula sheet) and "With it, the Euler equation is slide 21" (note 5.9) as if they were equal; they are equal only without uncertainty. The note says so one step later, the formula sheet and glossary not at all.
+- Evidence: the note's own table in {#euler-average}.
+- Confidence: low
+- Suggested fix: add "approximately, under uncertainty" to the formula-sheet entry.
+- Tier 2: formula sheet, glossary and 5.9 now say that the slides' form is exact when the future is known and otherwise an approximation.
+
+### R307 · 2026-12-29 · 2.3 s3 clip t23-euler, step 5 · status: fixed (ed75bd4)
+- Where: manim/t23.py, class Euler, step 5
+- Suspicion: a lone "0", then "0 × 0.2", floats below the equation with no left-hand side for several seconds; the learner cannot tell what it is.
+- Evidence: frames at 55% and 80% of step 5 (checks/lib/stepframes.py).
+- Confidence: low
+- Suggested fix: show the whole number line's left side first, or put the 0 under its fraction.
+- Tier 2: dV/dw = and the plus sign now stand first, and every number sits under its own term. The direct effect 0.1 is recalled from step 3.
+
+### R308 · 2026-12-29 · 2.3 s3 clip t23-euler, step 10 · status: fixed (ed75bd4)
+- Where: manim/t23.py, class Euler, step 10
+- Suspicion: the four labels sit at fixed, wide positions and not under their terms ("lost today" is well left of C_t); only the colour links them.
+- Evidence: frames of step 10.
+- Confidence: low
+- Suggested fix: place each label under its term (next_to with DOWN), with short leader lines if they collide.
+- Tier 2: the terms of the equation are spread so that each label stands under its term; the line from step 9 is recalled above, and E_tP_t+1 is written as on slide 21.
+
+### R309 · 2026-12-29 · 2.3 s3 note 5.4, 5.8, 5.10 · status: fixed (ed75bd4)
+- Where: {#envelope-theorem}, {#euler-proof}, {#euler-today}
+- Suspicion: two long steps; the slides' own path to the Euler equation stood in one dense small line. Slide 20 says it divides by λ_t = V₁(B_t−1, M_t−1)/…, but then V₁ does not cancel; its equation (10) needs λ_t from (4). "A fourth reason to spend more" had no first three.
+- Evidence: slides 17–21 read as images; algebra redone.
+- Tier 2: two unnumbered steps split off (The theorem in Hugo's numbers; Check it, and find it on the slides), each with a question, the slides' path in four lines, the slip named. Note now 69 steps.
+
+### R310 · 2026-12-29 · 2.3 s3 lab h4-routes, h4-bad, h4-today, h4-rest · status: fixed (ed75bd4)
+- Where: lab lesson 4
+- Suspicion: the direct effect 0.125 and the worth 5/37.5 came without a reason; β and r used without their meaning.
+- Evidence: _lab-rules.md; each screen read alone.
+- Tier 2: reasons and meanings added on the screens.
+
+### R311 · 2026-12-29 · 2.3 s3 clip t23-euler, steps 2 and 11 · status: fixed (ed75bd4)
+- Where: manim/t23.py, class Euler
+- Suspicion: w′ was never explained and not in the table (rule: derived variables go in the table); step 11 showed the solved equation without the line it comes from.
+- Evidence: frames of steps 2 and 11.
+- Tier 2: column w′ (50, 51.25, 51) with its meaning; 1/C today = β(1 + r) × 1/C tomorrow shown and solved. Clip now 5:23.
+
+### R312 · 2026-12-29 · 2.3 s4 clip t23-work-cash, step 10 (note §6 clip) · status: fixed (d663940)
+- Where: manim/t23.py, class WorkCash, step 10; note {#money-proof}
+- Suspicion: the clip shows slide 23's money condition as a result, read in words, and never derives it, although slide 22 gets its proof in step 3. `_manim-rules.md` asks for a clip that explains every detail of its mini section; the course rule is never to skip algebra. The lecture learner meets the proof only in the note and lab (the lecture page now says so).
+- Evidence: narration and frames of steps 9–11; note 6.8 has six algebra steps.
+- Confidence: low
+- Suggested fix: either a short proof step (cash today plus its worth tomorrow equals the bond's) or accept the omission and record it.
+- Tier 2: the proof is now step 10 of the clip (bond λ/P, cash = help + worth tomorrow, divided by 1 + i, bracket simplified); step 11 turns it into slide 23. The lecture page no longer lists it as missing. Clip now 5:51.
+
+### R313 · 2026-12-29 · 2.3 s4 lab h5-demand · status: fixed (d663940)
+- Where: lab lesson 5, the `ok` text of h5-demand
+- Suspicion: "In lesson 3 he went down to €5 ... There he also consumed less, 6.67". Lesson 3 (h3-cash) never states a consumption of 6.67; it only changes the worth of a euro in bonds to 0.030. The reader cannot check the sentence and may think he missed it.
+- Evidence: grep of the lab: 6.67 first appears as a consumption in h4-today (lesson 4, for another question). The number itself is right (λ = 0.030 × 5 = 0.15, so C = 6.67).
+- Confidence: medium
+- Suggested fix: "There a basket was also worth more (0.15: he bought only 6.67)".
+- Tier 2: confirmed: lesson 3 never states 6.67. The text now derives it from lesson 3's own number: 0.030 utils per euro, a basket of €5 worth 0.15, so 1/0.15 = 6.67 baskets.
+
+### R314 · 2026-12-29 · 2.3 s4 note 6.5, labour widget, item 1 · status: fixed (d663940)
+- Where: {#labour-widget}
+- Suspicion: "move σ from 1 to 0 and then to 4 ... The orange one turns: rising, flat, falling". Following the instruction gives flat, rising, falling; the listed order is that of σ going from 0 to 4.
+- Evidence: workHours: the no-savings exponent is (1 − σ)/(η + σ), zero at σ = 1.
+- Confidence: low
+- Suggested fix: "move σ from 0 to 4. ... rising, flat (at 1), falling."
+- Tier 2: confirmed (exponent (1 − σ)/(η + σ)). Now "from 0 to 4: rising at first, flat at σ = 1, then falling".
+
+### R315 · 2026-12-29 · 2.3 s4 clip t23-work-cash, poster · status: fixed (d663940)
+- Where: site/media/t23-work-cash-poster.jpg (note 6 clip, lecture 4, lab h5-watch)
+- Suspicion: the poster is a frame of step 5 that already shows the answer to the opening puzzle (N = 0.625, she works more). `_manim-rules.md`: a frame from before the answer shows.
+- Evidence: poster as shown in the lab and note screenshots. The poster was left unchanged when tier 1 re-rendered the clip.
+- Confidence: medium
+- Suggested fix: take the poster from the end of step 1 (the two questions).
+- Tier 2: confirmed. The poster is now a frame at 21.8 s, the two questions of step 1.
+
+### R316 · 2026-12-30 · 2.3 s4 note 6.6 (boom) · status: fixed (d663940)
+- Where: {#boom}, @eq-wage-percent
+- Suspicion: the rule % W/P = η % N + σ % C came without a derivation (rule: never skip algebra).
+- Evidence: note read as a beginner; the two facts it needs are in 2.6 and topic 1.1.
+- Tier 2: three short points added: χ does not change, a power multiplies the percentage, percent changes of a product add.
+
+### R317 · 2026-12-30 · 2.3 s4 lab h5-tina, h5-temporary, h5-moneyproof, h5-moneycheck, h5-demand, h5-rate, h5-role, h5-both · status: fixed (d663940)
+- Where: lab lesson 5
+- Suspicion: symbols used without their meaning on the screen (the 4 in 4 × N × C, σ, b, γ, χ, η), and Tina's case not recalled.
+- Evidence: _lab-rules.md; each screen read alone.
+- Tier 2: meanings and the reason for 4 × N × C added on the screens.
+
+### R318 · 2026-12-30 · 2.3 s4 clip t23-work-cash, steps 3, 5, 8, 12 · status: fixed (d663940)
+- Where: manim/t23.py, class WorkCash
+- Suspicion: steps skipped on screen: from the condition to slide 22 in one jump; the cost 3.2 × N not recalled before 2/3.2; 3.2 × N × C without its reason; the solved money demand without the line it comes from, and 5 and 3.5 without their sums.
+- Evidence: frames of the steps.
+- Tier 2: each line added on screen and in the voice and transcripts.
+
+### R319 · 2026-12-30 · 2.4 s1 clip t24-cost, step 9 · status: fixed (9894867)
+- Where: manim/t24.py, class Cost, step 9 (the pause)
+- Suspicion: the pause screen gives the answer away: the table already has an empty row exactly where N = 0.5 belongs, and the two curves visibly cross halfway between the ticks 0.4 and 0.6.
+- Evidence: frames of step 9: rows 0.4 and 0.6 with a gap between them; 'people ask' crosses 'firms pay' in mid-chart.
+- Confidence: medium
+- Suggested fix: lay the table out with rows 0.4 and 0.6 adjacent and add the 0.5 row in step 10; end the curves short of the crossing (or draw only the two dots) until step 10.
+- Tier 2: Step 9 now shows the rows 0.4 and 0.6 next to each other and only two dots; the row 0.5 and the curve come in step 10.
+
+### R320 · 2026-12-30 · 2.4 s1 note widget fig-flex · status: fixed (9894867)
+- Where: note 'Try it: a town with free prices' and its question (answer 0.481)
+- Suspicion: the reader is never told which χ the widget uses, so the orange curve and the 0.481 cannot be rebuilt from eq. 6.
+- Evidence: helpers.flexTown sets chi = 10/(0.5^e · 10^s), i.e. N = 0.5 and Y = 10 at Z = 20, μ = 2 (0.2 for σ = 2, η = 1). Caption, list and explanation do not say so; only the small note under the σ table in 3.6 does.
+- Confidence: medium
+- Suggested fix: say in the caption that χ is set so that the town starts at N = 0.5 at Z = 20, μ = 2 for every σ and η, and give χ = 0.2 in the explanation.
+- Tier 2: The text above the widget says how χ is set; the explanation of 0.481 gives χ = 0.2 and checks it: 0.2 × 0.481 × 14.42² = 20.
+
+### R321 · 2026-12-30 · 2.4 s1 note, symbols · status: fixed (9894867)
+- Where: note 2.6 widget, 3.1, 3.2 and practice
+- Suspicion: σ, η, χ, μ and θ are used without their meaning in words on this page (project rule: every symbol defined at first use on each page).
+- Evidence: 3.2 reads 'σ = η = 1, and the weight of effort is χ = 2'; μ first appears in 3.1 step 2 as a formula; the practice gives θ = 5 and the step to μ = θ/(θ − 1) appears only as numbers in the solution.
+- Confidence: medium
+- Suggested fix: add a short 'recall' line in 3.1/3.2 for μ, σ, η, and in the practice for θ.
+- Tier 2: μ defined in 3.1, σ, η, χ in 3.2, the asked wage in words in 3.3, θ in the practice, μ = θ/(θ − 1) written out in the solution.
+
+### R322 · 2026-12-30 · 2.4 s1 lab m2-inout, m2-slide, m2-sigma · status: fixed (9894867)
+- Where: lab lesson 2
+- Suspicion: screens do not stand alone: symbols the task needs are not defined on them.
+- Evidence: m2-inout shows Y² = Z²/(χ × μ) with no symbol explained; m2-slide explains N, C, χ, η, σ but not W/P, Z, μ (W/P and Z/μ are answer categories); m2-sigma says η = 1 without saying what η is.
+- Confidence: medium
+- Suggested fix: one line of meanings on each of the three screens (without giving away which item is which on m2-inout).
+- Tier 2: One line of meanings on each of the three screens; also on m2-samephi and m2-exam.
+
+### R323 · 2026-12-30 · 2.4 s1 clip t24-cost, step 6 · status: fixed (9894867)
+- Where: manim/t24.py step 6 table
+- Suspicion: the column W/Z is never explained on screen or in the voice (it is the cost of a cup in euros), and the step from W/Z to φ (divide by P) is not said.
+- Evidence: the narration names only the φ values; frames show headers W, P, Z, W/Z, φ with φ_t = (W_t/P_t)/Z_t beside them.
+- Confidence: low
+- Suggested fix: header or caption 'W/Z: euros a cup' and one sentence 'divide by the price, four euros'.
+- Tier 2: Step 6: a line under the table says what W/Z is and that dividing by P gives φ; the voice says it with the first row.
+
+### R324 · 2026-12-30 · 2.4 s1 note and clip numbers · status: fixed (9894867)
+- Where: note hook, 2.2, 2.3, 2.6; clip steps 1 and 6
+- Suspicion: the opening puzzle says the better machine makes 20% more (10 → 12 cups), but note 2.2, 2.3 and 2.6 let the 'better machine' make 12.5 (25% more), while the clip uses 12 (1.67, 0.42 against the note's 1.60, 0.40). The clip is embedded in the note.
+- Evidence: recomputed: all values are right for their own inputs.
+- Confidence: low
+- Suggested fix: say in the note that the café tries a different machine (12.5), or use one value.
+- Tier 2: Kept 12.5 (round numbers, pinned answers); 2.2 says that it is another machine than the one in the opening question, and the note under the 2.6 table gives the clip's 1.67 and 0.42.
+
+### R325 · 2026-12-30 · 2.4 s1 lab m1-foc · status: fixed (9894867)
+- Where: lab lesson 1, ok message
+- Suspicion: it calls the four lines 'the full answer to exam question 2(b)', while m2-exam says a full answer also has the problem and an interpretation.
+- Evidence: lab text of m1-foc and m2-exam; the note's solution has problem, Lagrangian, condition, result, proof, interpretation.
+- Confidence: low
+- Suggested fix: 'This is the core of the answer to 2(b)'.
+- Tier 2: Now 'the core of the answer'; a full answer also states the problem and explains the result.
+
+### R326 · 2026-12-30 · 2.4 s1 note 2.7, lab m1-share · status: fixed (9894867)
+- Where: note {#wage-share}; lab screen 'Another face of φ'
+- Suspicion: 'That is how researchers measured φ' may overstate the match: in Walsh, marginal cost is proportional (not equal) to the labour share, under a Cobb-Douglas production function, and is used in percent deviations.
+- Evidence: walsh.pdf p. 305 'Measuring Marginal Cost'.
+- Confidence: low
+- Suggested fix: add 'under a slightly more general production function the two move in proportion'.
+- Tier 2: Walsh p. 305: with a Cobb-Douglas production function marginal cost is proportional to labour's share. Added in the note and in the lab feedback.
+
+### R327 · 2026-12-30 · 2.4 s1 note 2.5, lab m1-foc · status: fixed (9894867)
+- Where: note 2.5, lab m1-foc
+- Suspicion: The first-order condition was explained as 'the bottom of the valley', but the Lagrangian is a straight line in N, and N does not appear in the condition. (found by tier 2)
+- Tier 2: Reworded; new paragraph 'Where has N gone?': at a price of 0.6 a missing cup would pay for ever more hours, at 0.4 for none, only 0.5 balances.
+
+### R328 · 2026-12-30 · 2.4 s1 note 3.6 · status: fixed (9894867)
+- Where: note 3.6
+- Suspicion: That work stays at 0.5 was only checked for Z = 24, which looks like luck. (found by tier 2)
+- Tier 2: Added the reason: 2N × ZN = Z/2, Z cancels, N = 0.5 for every Z.
+
+### R329 · 2026-12-30 · 2.4 s1 note 3.3 and 3.6 · status: fixed (9894867)
+- Where: note 3.3 and 3.6
+- Suspicion: Two long steps. (found by tier 2)
+- Tier 2: Each split by an unnumbered step: The same on slide 25; Other wishes, other answers (24 steps).
+
+### R330 · 2026-12-30 · 2.4 s1 clip step 7, lab m2-ask, m2-toofew · status: fixed (9894867)
+- Where: clip step 7, lab m2-ask, m2-toofew
+- Suspicion: The clip used the best relative price μφ without saying where it comes from; m2-ask gave 2.5 × N × C without the division by 1/C; the first sentence of m2-toofew mixed an hour with all of the time. (found by tier 2)
+- Tier 2: Clip names topic 2.1 on screen and in the voice; the division is shown; the sentence rewritten.
+
+### R331 · 2026-12-30 · 2.4 s2 lab m3-ratio, m3-ratioproof · status: fixed (3342217)
+- Where: lab/04-marginal-cost.qmd, screens "Rule 2: ratios" and "Prove rule 2"
+- Suspicion: the first screen shows the whole proof that the second one asks for ("Call the ratio Q = X/Y. Then X = Q × Y is a product, so x-hat = q-hat + y-hat. Solve for q-hat."), with the result just above it, so the click-the-order task is copying.
+- Evidence: read both screens (source and 390/1280 px screenshots). _review-checklist.md: no screen gives away a later question's answer.
+- Confidence: high
+- Suggested fix: cut the "Why?" paragraph from m3-ratio and leave the reason to m3-ratioproof.
+- Tier 2: The proof is gone from m3-ratio; it now gives a reason that does not solve the next screen (all wages and prices +4%: 4 − 4 = 0).
+
+### R332 · 2026-12-30 · 2.4 s2 lab m3-line · status: fixed (3342217)
+- Where: lab/04-marginal-cost.qmd, screen "A curve becomes a line"
+- Suspicion: the screen does not stand on its own. It plots 1/C² and asks where "marginal utility is 20% above normal", but never says that C is consumption or that 1/C² is marginal utility (with σ = 2).
+- Evidence: screen text and screenshot; the only link is on the screen before (C to the power −σ, σ = 2).
+- Confidence: high
+- Suggested fix: "C is consumption. With σ = 2, one more basket is worth C to the power −2, that is 1/C² (marginal utility)."
+- Tier 2: Screen defines C, σ = 2 and 1/C² as marginal utility; the axis says so too.
+
+### R333 · 2026-12-30 · 2.4 s2 lab m3-error · status: fixed (3342217)
+- Where: lab/04-marginal-cost.qmd, screen "How fast does the error shrink?"
+- Suspicion: the screen says "the error of the rule is this percentage times itself" before asking what happens to the error when the deviations are halved, so the table is not needed.
+- Evidence: screen text; the same sentence comes again as the explanation.
+- Confidence: medium
+- Suggested fix: keep that sentence for the explanation; let the learner read the error column.
+- Tier 2: The sentence is now only in the explanation; the screen says what rule and error mean.
+
+### R334 · 2026-12-30 · 2.4 s2 note 4.1, 4.3 · status: fixed (3342217)
+- Where: note {#hat} ("In a steady state nothing moves any more ... every variable keeps its value") and the hats of the nominal W and P in 4.3, exercise (b), lab m3-ratio and m3-phi
+- Suspicion: a steady state for the nominal W and P needs zero average inflation, which the page does not say. With inflation, P and W grow in a steady state and have no fixed normal value.
+- Evidence: Walsh p. 327 (PDF 353) linearises "around a steady state in which the inflation rate is zero"; topic 2.3 #euler-level says only that all real variables have stopped moving.
+- Confidence: medium
+- Suggested fix: one sentence in 4.1: the slides' steady state has zero inflation [Walsh ch. 8, p. 327], so W and P also have a normal level.
+- Tier 2: Checked on Walsh p. 327. Note 4.1 has the zero-inflation steady state with the quote; one sentence in lab m3-ratio.
+
+### R335 · 2026-12-30 · 2.4 s2 clip t24-hats steps 1 and 11 · status: fixed (3342217)
+- Where: manim/t24.py, class Hats
+- Suspicion: (a) Z, χ, N, C, μ, η, σ appear in step 1 without names on screen or in the voice; N and C are named ("work and consumption") only at the end of step 11 and in step 12. (b) Step 11 gives -0.66% and +1.33% from "the exact formula", which the clip never shows.
+- Evidence: frames of every step (stepframes.py) and manim/Hats.txt; clip C1 and note 3.5 have the names and the formula.
+- Confidence: low
+- Suggested fix: a one-line key under the slide 25 equation in step 1; "the output formula of the first clip" or show Y = (Z^(1+η)/(χμ))^(1/(σ+η)) in step 11.
+- Tier 2: (a) Step 1 names Z, N, C and the fixed numbers, on screen and in the voice. (b) New step 12 shows the exact formula and works out 1.02²^(1/3) = 1.0133 and 1.0133/1.02 = 0.9934. Now 13 steps, 5:43.
+
+### R336 · 2026-12-30 · 2.4 s2 note 4.3, lab m3-ratio · status: fixed (3342217)
+- Where: note 4.3, lab m3-ratio
+- Suspicion: '5% more euros, but 3% of that is eaten up' says 3% of the 5%, which is not what is meant. (found by tier 2)
+- Tier 2: Reworded: each basket costs 3% (lab: 4%) more euros, about 2% is left.
+
+### R337 · 2026-12-30 · 2.4 s2 note 4.4 and 4.8 · status: fixed (3342217)
+- Where: note 4.4 and 4.8
+- Suspicion: Two long steps, each with two ideas. (found by tier 2)
+- Tier 2: Each split by an unnumbered step: Why does it work for every exponent?; Check it in three towns (40 steps). 4.8 is now 'What does each term say?'.
+
+### R338 · 2026-12-30 · 2.4 s2 clip step 6 · status: fixed (3342217)
+- Where: clip step 6
+- Suspicion: The line 'x-hat + x-hat = 2 x-hat' did not say what it is the hat of. (found by tier 2)
+- Tier 2: The hat of X² now stands on the left.
+
+### R339 · 2026-12-30 · 2.4 s3 lab lesson 4 · status: fixed (6a90edb)
+- Where: screens m4-solve (σ, η, z, c, n), m4-sigma (η), m4-gap (σ, η), m4-slide (σ, η), m4-why (σ, η), m4-remove (σ, η), m4-phi (σ, η)
+- Suspicion: these screens use symbols without saying on the screen what they mean, against "every lab screen stands on its own" (_lab-rules.md).
+- Evidence: lab source and screenshots at 390 px dark; neighbouring screens (m4-formula, m4-push, m4-count) do define them.
+- Confidence: high
+- Suggested fix: one short bracket per screen, as on m4-formula: "(σ: how fast baskets lose their worth, η: how fast work gets harder)"; on m4-solve also z, n, c, y.
+- Tier 2: One line of meanings on each of the seven screens; also on m4-survive (μ), m4-misprint, m4-gamma and m4-sticky.
+
+### R340 · 2026-12-30 · 2.4 s3 clip t24-gap step 9 · status: fixed (6a90edb)
+- Where: manim/t24.py, class Gap, `ms` ("slide, line 2: a misprint"); embed transcript step 9 (note, lecture, lab)
+- Suspicion: the screen text stands beside our third line, which is correct, and the voice never says what the misprint is, so a viewer may think our line is wrong. The transcript gives "(The second line on the slide has a misprint.)" as part of the narration, but it is not spoken.
+- Evidence: frames of step 9 (stepframes.py); manim/Gap.txt step 9 has no such sentence.
+- Confidence: medium
+- Suggested fix: show the printed line struck through, or say it in one sentence; or drop the label (the note and lab explain the misprint).
+- Tier 2: The clip now shows the printed bracket (η + σ)(ŷ − ẑ) struck through, and the voice says what it should be. Checked on slide 30. Transcript step 9 matches.
+
+### R341 · 2026-12-30 · 2.4 s3 clip t24-gap step 4 · status: fixed (6a90edb)
+- Where: manim/t24.py, class Gap, step 4, cells K[1][3] and K[2][3] (work: 0 and −0.67%)
+- Suspicion: the work column is highlighted without its inputs, and the rule work = output − machines (1.33 − 2) is not shown on this screen (clip rules: highlight the inputs with the result; bring back what a number comes from).
+- Evidence: code (`self.point(K[2][3])` without inputs) and frames of step 4.
+- Confidence: medium
+- Suggested fix: a small line "work = output − machines" and inputs=(output cell, k4) on both cues.
+- Tier 2: 'work = output − productivity' stands on the screen, the voice says both subtractions, and both cues box output and productivity.
+
+### R342 · 2026-12-30 · 2.4 s3 note 5.9 quick check "The central bank sees that output has grown a lot" · status: fixed (6a90edb)
+- Where: note {#read-gamma}, the last .mcq
+- Suspicion: the right option speaks of growth ("only if output has grown by more than it would have with free prices"), but the gap, and so marginal cost, depends on the level of output against the yardstick: a gap can stay positive with no growth, and fast growth from a negative gap leaves it negative or small. "Expect inflation to rise" is also loose (a positive gap means inflation higher than otherwise).
+- Evidence: the page's own x = y-hat − y-hat^f (5.6).
+- Confidence: medium
+- Suggested fix: option "Only if output is above what it would be with free prices".
+- Tier 2: Now 'output is well above normal. Does this mean that firms want to raise their prices?', with the option 'Only if output is also above what it would be with free prices'.
+
+### R343 · 2026-12-30 · 2.4 s3 note 5.2 · status: fixed (6a90edb)
+- Where: note {#yf-proof}, "The slide gives it the number 8.18 of Walsh's book. In the fourth edition it is 8.24"
+- Suspicion: that 8.18 is Walsh's number (in an earlier edition) is not checked; only the fourth edition is in books/.
+- Evidence: slide 27 prints (8.18) with no source line; walsh.pdf p. 329 has the formula as (8.24).
+- Confidence: low
+- Suggested fix: "The slide numbers it 8.18; in the fourth edition of Walsh it is 8.24", or mark the attribution "unverified".
+- Tier 2: Not verifiable: only the fourth edition is in books/, and sergio/Bibliography/NewKeynesianModel.pdf does not have it. Reworded: 'The slide numbers it 8.18. In the fourth edition of Walsh's book it is equation 8.24'.
+
+### R344 · 2026-12-30 · 2.4 s3 note fig-gap-cost · status: fixed (6a90edb)
+- Where: note {#gap-widget}, x domain [−22, 22]
+- Suspicion: at the starting values the bars (2, 0, 2, 4) are very short, above all at 390 px, so the widget shows little.
+- Evidence: screenshot at 390 px. The domain is needed only at the extreme slider settings (about ±21).
+- Confidence: low
+- Suggested fix: a narrower fixed domain (e.g. ±12) with clipping noted, or narrower slider ranges for σ and η.
+- Tier 2: Output and productivity now run from 0 to 3, the axis from −13 to 16 instead of ±22, and every bar carries its value. All 441 settings checked.
+
+### R345 · 2026-12-30 · 2.4 s3 clip t24-gap steps 2, 3 and 9 · status: fixed (6a90edb)
+- Where: clip t24-gap steps 2, 3 and 9
+- Suspicion: η and σ were never named, and two algebra lines were skipped in the voice or on screen (bring productivity to the left; multiply out on slide 30). (found by tier 2)
+- Tier 2: Step 2 names both, on screen and in the voice; step 3 says the move; step 9 has the multiplied-out line with its inputs boxed. Now 5:13, 13 steps.
+
+### R346 · 2026-12-30 · 2.4 s3 note 5.8 and 5.9 · status: fixed (6a90edb)
+- Where: note 5.8 and 5.9
+- Suspicion: Two long steps with several ideas each. (found by tier 2)
+- Tier 2: Split by two unnumbered steps, each with a quick check: Check it with numbers, and find a misprint; From the gap to inflation (60 steps on the page).
+
+### R347 · 2026-12-30 · 2.4 s3 lab m4-misprint, m4-remove, m4-chain · status: fixed (6a90edb)
+- Where: lab m4-misprint, m4-remove, m4-chain
+- Suspicion: m4-misprint relied on 'the line before', which is not on the screen; m4-remove needed the yardstick formula; m4-chain said inflation 'rises when' cost is above normal, but the Phillips curve is about its level. (found by tier 2)
+- Tier 2: The first line of the slide and its sum are shown; the yardstick formula is given; 'the higher real marginal cost is, the higher is inflation'.
+
+### R348 · 2026-12-30 · 2.5 s1 lab e1-two, e1-shift, e1-long · status: fixed (623b222)
+- Where: site/sergio/02-new-keynesian/lab/05-three-equations.qmd, gates e1-two, e1-shift, e1-long
+- Suspicion: screens do not stand alone (_lab-rules.md). e1-two asks which letter is "how much the next quarter counts" (β) without having said what β is (same for σ, η, k-tilde: it is a pure memory match). e1-shift and e1-long use β without saying what it is; e1-long also leaves κ unexplained.
+- Evidence: read of the screen texts; labshots at 390 px show no definition on those screens.
+- Confidence: medium
+- Suggested fix: on e1-two give the four meanings in the screen text (or make it a task that uses them); add "β: weight of the next quarter" (and "κ: slope on the gap") to e1-shift and e1-long.
+- Tier 2: e1-two gives the four meanings, and its task now uses them (which number is large in this country?). β, κ and the 0.1 are explained on e1-shift, e1-long, e1-sub, e1-slump, e1-forward, e1-sum and e1-disinf.
+
+### R349 · 2026-12-30 · 2.5 s1 lab e1-missing · status: fixed (623b222)
+- Where: lab gate e1-missing, success message "The next two lessons build the other two."
+- Suspicion: the lab has only lesson 1; the IS curve and Taylor rule are not on the site. The note says so ("not on the site yet"), the lab does not.
+- Evidence: the lab file has lesson="1" only; BUILD.md plans s2 (IS) and s3 (Taylor).
+- Confidence: medium
+- Suggested fix: "Later lessons, not on the site yet, build the other two."
+- Tier 2: 'The other two get their own lessons, which are not on the site yet.'
+
+### R350 · 2026-12-30 · 2.5 s1 note 2.9 · status: fixed (623b222)
+- Where: note {#one-equation}, "a new policy rule changes E_tπ_{t+1} ... but not κ"
+- Suspicion: stated without Walsh's own caveat. κ contains ω, and Walsh notes that the price-adjustment process is assumed, not derived, so it is not shown to be invariant to policy (a policy giving high inflation could make firms reprice more often).
+- Evidence: walsh.pdf p. 332, footnote 19: "The process for price adjustment, however, has not been derived from the underlying structure of the economic environment." The lab screen e1-lucas does say "Prices stay as sticky as before"; the note has no such condition.
+- Confidence: medium
+- Suggested fix: add "as long as ω stays the same; the model assumes ω and does not explain it (Walsh ch. 8, p. 332, footnote 19)".
+- Tier 2: Checked p. 332, footnote 19. The note now has 'One weak point': the model assumes ω, so the answer to Lucas holds as long as prices stay as sticky as before.
+
+### R351 · 2026-12-30 · 2.5 s1 note 2.3 · status: fixed (623b222)
+- Where: note {#kappa-size}, "But all agree on one thing: the curve is flat."
+- Suspicion: "all agree" is not supported by the cited page, which only lists values used or estimated by a few studies (0.01 to 0.05, 0.075, 0.1, 0.05).
+- Evidence: walsh.pdf p. 351.
+- Confidence: low
+- Suggested fix: "In all these studies the curve is flat."
+- Tier 2: p. 351 lists a few values only: 'in all these studies the curve is flat'.
+
+### R352 · 2026-12-30 · 2.5 s1 clip t25-kappa step 3 · status: fixed (623b222)
+- Where: clip, about 66 s (manim/t25.py, step 3, cue "gap" 2, pt=d[7])
+- Suspicion: the pointer box around x_t covers part of the κ to its left.
+- Evidence: full-resolution frame at 66.3 s: the box's left edge runs through κ.
+- Confidence: medium
+- Suggested fix: smaller box padding there, or a little space between κ and x_t; re-render (manim, narrate.py, remux.py).
+- Tier 2: A little space between κ and x, k-tilde and φ, k-tilde and the bracket (steps 2, 3, 8, 9). Frames checked.
+
+### R353 · 2026-12-30 · 2.5 s1 clip t25-kappa length · status: rejected
+- Where: whole clip (13 steps, 312 s)
+- Suspicion: _manim-rules.md asks for 2–4 minutes and one idea per clip ("split rather than run long"); this clip has κ, its size, expectations, a future boom and disinflation.
+- Evidence: ffprobe 311.9 s.
+- Confidence: low
+- Suggested fix: ask the user, or accept; a split (steps 1–8, 9–13) is a rebuild.
+- Tier 2: One idea from start to end (one equation, its slope and its shift). Earlier reviewed clips are as long (t23-work-cash 5:51, t24-hats 5:43); a split would be a rebuild.
+
+### R354 · 2026-12-30 · 2.5 s1 clip t25-kappa step 2 · status: fixed (623b222)
+- Where: clip steps 2–3
+- Suspicion: β and E_t appear and are spoken ("beta") but are never said to mean the weight of the next quarter and "expected"; σ, η and the gap get a line each. β's meaning is not given anywhere in the clip.
+- Evidence: manim/Kappa.txt and frames of steps 2, 7, 10.
+- Confidence: low
+- Suggested fix: add "β: how much the next quarter counts" to the notes of step 2.
+- Tier 2: Step 2 says and shows what β and k-tilde mean.
+
+### R355 · 2026-12-30 · 2.5 s1 lab coverage · status: fixed (623b222)
+- Where: lab lesson 1 against note §2 and the exam link
+- Suspicion: _lab-rules.md asks a lab to cover every method and worked result of its note. No screen covers the estimates of κ in the data (2.3), the slopes of κ as a derivation (2.4), or the proof φ̂ = (σ + η)x of Exercises 2018 (e) (the lab takes it as given from 2.4).
+- Evidence: the 23 screens read one by one.
+- Confidence: low
+- Suggested fix: decide whether 2.4's lab is enough for the proof; otherwise a short screen or two (new content).
+- Tier 2: The lab rules ask for every method of the note. Three new screens: e1-proof (proof of Exercises 2018 (e)), e1-data (0.3 at an annual rate = 0.075), e1-slope (κ rises by one k-tilde). 26 screens.
+
+### R356 · 2026-12-30 · 2.5 s1 note 2.1 symbol table · status: fixed (623b222)
+- Where: note {#slide31}, table of symbols
+- Suspicion: k̃ and γ, both in the formulas above the table, are not in it, and k̃ is nowhere said in words on this page (only by formula and a link to 2.2).
+- Evidence: read of §2.1–2.4.
+- Confidence: low
+- Suggested fix: two rows: k̃ "how strongly real marginal cost moves inflation", γ = σ + η "percent of cost for each percent of gap".
+- Tier 2: Two rows added: k-tilde and γ.
+
+### R357 · 2026-12-30 · 2.5 s1 clip t25-kappa steps 6, 7 and 12 · status: fixed (623b222)
+- Where: clip t25-kappa steps 6, 7 and 12
+- Suspicion: Results appeared without their sums (1/4, 1/3, 0.208, 0.25, and why a gap of −6 takes away one point). (found by tier 2)
+- Tier 2: The sums stand above the factors and are boxed with the result; step 12 shows 1/6 × (−6) = −1. Now 5:26.
+
+### R358 · 2026-12-30 · 2.5 s1 note 2.6 and the answer to exercise (e) · status: fixed (623b222)
+- Where: note 2.6 and the answer to exercise (e)
+- Suspicion: A line of algebra was skipped: from the sum of costs to the sum of gaps, and collecting (σ + η)y − (1 + η)z. (found by tier 2)
+- Tier 2: Both lines added.
+
+### R359 · 2026-12-30 · 2.5 s1 note 2.7 · status: fixed (623b222)
+- Where: note 2.7
+- Suspicion: Walsh (p. 284) shows the free disinflation for a plan announced one period ahead; the note did not say so. (found by tier 2)
+- Tier 2: Said in the text.
+
+### R360 · 2026-12-30 · 2.5 s1 note 2.7 and 2.9 · status: fixed (623b222)
+- Where: note 2.7 and 2.9
+- Suspicion: Two long steps with two ideas each. (found by tier 2)
+- Tier 2: Split by two unnumbered steps, each part with its own check: Too good to be true?; Is this just the old supply and demand? (17 steps on the page).
+
+### R361 · 2026-12-31 · 2.5 s2 note §3 Predict · status: fixed (9d7cc90)
+- Where: site/sergio/02-new-keynesian/05-three-equations.qmd:17 (What you'll learn) and :1110 (heading "3.10 A promise works today"), against the Predict at :645
+- Suspicion: the answer of the §3 Predict is given away before it is asked: the page intro says "why a promise of the central bank already works today", and the heading of 3.10 (also in the page's contents list) says "A promise works today".
+- Evidence: read of the note; checklist Pass A 5 ("no screen ... gives away a later question's answer"); R136 changed a heading for the same reason.
+- Confidence: medium
+- Suggested fix: "why a promise of the central bank may matter already today" (or "what a promise ... does today"); heading "3.10 What does a promise do today?".
+- Tier 2: The intro and heading 3.10 now ask ('What does a promise do today?'), the lecture page too. The same intro gave away the anticipated boom of 2.6; reworded.
+
+### R362 · 2026-12-31 · 2.5 s2 lab, lesson 2 · status: fixed (9d7cc90)
+- Where: screens i1-logs, i1-output, i1-curve, i1-proof (lab/05-three-equations.qmd:623, 646, 767, 849)
+- Suspicion: the screens use σ and/or β without saying what they are, so they do not stand on their own.
+- Evidence: 390 px screenshots of all 26 screens: "Take logs" shows ln β and σ with only C, π defined; "From consumption to output" gives "σ = 1 and ln β = −1%" without words; "Shift the curve" has "(σ = 1, ...)"; the proof screen has (1/σ) only. Other screens of the lesson do define both.
+- Confidence: medium
+- Suggested fix: add "(σ: how fast baskets lose their worth; β: how much tomorrow counts)" where each is used.
+- Tier 2: σ and β are explained on all four screens. i1-exam lacked the formula it asks about; added.
+
+### R363 · 2026-12-31 · 2.5 s2 formula sheet · status: fixed (9d7cc90)
+- Where: site/formulas.qmd:327 ("IS curve solved forward")
+- Suspicion: the sum holds only if the gap is expected to be zero in the far future; the note says so (3.10) and the lab says so, the formula sheet does not.
+- Evidence: read of the three texts; Walsh p. 337 solves (8.37) forward.
+- Confidence: low
+- Suggested fix: add "if the gap is expected to be zero in the far future".
+- Tier 2: Condition added.
+
+### R364 · 2026-12-31 · 2.5 s2 note and lab Predict · status: fixed (9d7cc90)
+- Where: note :646 and lab screen i1-predict
+- Suspicion: the Predict speaks of a lower real rate "next year", while the model is quarterly and the note's example, the clip's puzzle and the lab use quarters ("in two quarters", "quarter 2").
+- Evidence: read of note, lab and clip transcript.
+- Confidence: low
+- Suggested fix: "in two quarters" in both.
+- Tier 2: 'In two quarters' in both, as in the clip.
+
+### R365 · 2026-12-31 · 2.5 s2 note, promise widget · status: fixed (9d7cc90)
+- Where: note :1197, "Is step 1 believable?"
+- Suspicion: "step 1" means item 1 of the list above, but the page is built of reveal "steps" and the clip of "steps", so it can be read wrongly; the item is also a result ("a promise about quarter 6 works just as well").
+- Evidence: read of the page.
+- Confidence: low
+- Suggested fix: "Is it believable that a promise about quarter 6 works as well as a cut now?"
+- Tier 2: The question now says what it is about: 'Is it believable that a promise about quarter 6 works as well as a cut now?'
+
+### R366 · 2026-12-31 · 2.5 s2 clip t25-is step 3 · status: fixed (9d7cc90)
+- Where: clip t25-is step 3
+- Suspicion: The line with ln(1 + i) − ln(1 + π) was skipped: the small-rate line came at once, before the voice named the rule. (found by tier 2)
+- Tier 2: The log line is shown first, then the rule turns it into the short line.
+
+### R367 · 2026-12-31 · 2.5 s2 clip t25-is steps 4 and 7 · status: fixed (9d7cc90)
+- Where: clip t25-is steps 4 and 7
+- Suspicion: 9.90, −2%, −1% and −0.5% appeared without their sums. (found by tier 2)
+- Tier 2: 10 − 0.1 = 9.90; −2 × 1, −1 × 1, −½ × 1.
+
+### R368 · 2026-12-31 · 2.5 s2 clip t25-is step 11 · status: fixed (9d7cc90)
+- Where: clip t25-is step 11
+- Suspicion: Two lines skipped: from 0 = 0 − (1/σ)r + u to r = σu, and from u-hat to the short form. (found by tier 2)
+- Tier 2: Both lines shown and spoken. The clip is now 5:35.
+
+### R369 · 2026-12-31 · 2.5 s2 note 3.3 · status: fixed (9d7cc90)
+- Where: note 3.3
+- Suspicion: One long step with two ideas: the normal rate, and the subtraction with the hat on a rate. (found by tier 2)
+- Tier 2: Split by an unnumbered step, Take the normal line away; the first part has its own check (0.5%).
+
+### R370 · 2026-12-31 · 2.5 s2 note 3.10, The rate that keeps the gap at zero, answer to exercise (c) · status: fixed (9d7cc90)
+- Where: note 3.10, The rate that keeps the gap at zero, answer to exercise (c)
+- Suspicion: 3.10 held a derivation and an example, and the first substitution was not written out. The short form and the logs in exercise (c) also skipped a line. (found by tier 2)
+- Tier 2: 3.10 split by an unnumbered step, A promise, worked backwards; the derivation has its own check (three banks). The missing lines are written out (37 steps on the page).
+
+### R371 · 2026-12-31 · 2.5 s2 lab screens i1-strict and i1-sum · status: fixed (9d7cc90)
+- Where: lab screens i1-strict and i1-sum
+- Suspicion: The short form and the sum of the rates came without a reason. (found by tier 2)
+- Tier 2: One line of reasoning on each screen.
+
+### R372 · 2026-12-31 · 2.5 s3 clip t25-rule step 4 · status: fixed (656e3e8)
+- Where: manim/t25.py, `Closed`, step 4 (site/media/t25-rule.mp4, about 72 to 96 s)
+- Suspicion: The three equations of slide 36 show σ, β, κ and E_t, and neither the screen nor the voice says what they mean in this clip. Step 5 then gives numbers for σ and κ without naming them; β never gets a word. The earlier finding R354 was of the same kind.
+- Evidence: Narration of steps 4 and 5 and the frames of step 4.
+- Confidence: medium
+- Suggested fix: One small line under the equations (σ: how fast baskets lose their worth; β: discount factor; κ: inflation for each percent of gap; E_t: what people expect), spoken once.
+- Tier 2: Definitions of σ, β, κ and E on screen and spoken in step 4 (four short lines under the equations). The clip is now 5:34.
+
+### R373 · 2026-12-31 · 2.5 s3 lab symbols · status: fixed (656e3e8)
+- Where: lab 05-three-equations, lesson 3, screens `t1-slope` and `t1-parts`
+- Suspicion: `t1-slope` shows gap = u-hat − (1/σ) × (δ × inflation + v) without saying what u-hat, σ, δ and v are. `t1-parts` uses i-hat and δ without saying what they are. Lab rule: every screen stands on its own.
+- Evidence: Lab source and the 390 px screenshots.
+- Confidence: medium
+- Suggested fix: Add one line of definitions to each screen, as on `t1-general`.
+- Tier 2: One line of definitions on `t1-slope` and on `t1-parts`.
+
+### R374 · 2026-12-31 · 2.5 s3 lab fingerprints wording · status: fixed (656e3e8)
+- Where: lab 05-three-equations, screen `t1-who`
+- Suspicion: 'prices rise slowly' stands for inflation below normal. Normal inflation in the model is zero, so a beginner can read it as prices still rising, or ask why slow rises count as a minus. 'Prices rise fast' has no number to compare with either.
+- Evidence: Screen text against note 4.8, which says '0.5% below normal'.
+- Confidence: low
+- Suggested fix: 'inflation above normal' / 'inflation below normal'.
+- Tier 2: All four reports on `t1-who` now say 'inflation above / below normal', the hints say high or low inflation, and the table says what + and − mean. `t1-policy` said 'the falling prices': now 'the low inflation'.
+
+### R375 · 2026-12-31 · 2.5 s3 note table header on a phone · status: fixed (656e3e8)
+- Where: note 05-three-equations, 4.3, table of δ, at 390 px
+- Suspicion: The header î = δ × 1 breaks into four short lines (î, = δ, × 1) and is hard to read as one formula. No check reports it, since nothing is cut.
+- Evidence: Screenshot of §4 at 390 px, dark.
+- Confidence: low
+- Suggested fix: Header 'rate', and put î = δ × 1 in the note under the table, as the tables rule of CLAUDE.md says.
+- Tier 2: Header is now î alone; î = δ × 1 moved to the note under the table.
+
+### R376 · 2026-12-31 · 2.5 s3 note rate column · status: fixed (656e3e8)
+- Where: note 05-three-equations, 4.1, note under the table A to D
+- Suspicion: 'The last column is the rate itself, 1 + î' writes the normal rate as a bare 1. A reader who knows 1 + i from the Fisher equation can take it for a gross rate; the column shows 1.00% to 2.00%.
+- Evidence: Page text against the column.
+- Confidence: low
+- Suggested fix: 'the normal 1% plus î'.
+- Tier 2: Now 'the normal 1% plus î'.
+
+### R377 · 2026-12-31 · 2.5 s3 clip t25-rule steps 1 and 13, note Predict and 4.8, lab t1-ask · status: fixed (656e3e8)
+- Where: clip t25-rule steps 1 and 13, note Predict and 4.8, lab t1-ask
+- Suspicion: The newspaper says that the bank 'has caused' the slump, and this is called false in the town with the dear beans. But the piece itself shows that there the bank's answer is what lowers output (4.6: 'It is the bank's answer that brings the slump'). (found by tier 2)
+- Tier 2: The question is now who *started* the slump, everywhere. 4.8 says that in both towns output falls because of the higher rate.
+
+### R378 · 2026-12-31 · 2.5 s3 clip t25-rule step 12 · status: fixed (656e3e8)
+- Where: clip t25-rule step 12
+- Suspicion: The voice compares the brake with 'one and a quarter' and the table divides 3.75, but neither number is recalled on screen (rule: recall before reuse). (found by tier 2)
+- Tier 2: A line 'before: x + ¼x = 1.25x', and in the shock column û = 3.75 and 1.5ε = 3.75.
+
+### R379 · 2026-12-31 · 2.5 s3 note 4.11 · status: fixed (656e3e8)
+- Where: note 4.11
+- Suspicion: The formula with the reaction to the gap came without its algebra ('the steps are those of section 4.9' in small print), and the step also held the numbers and the trade-off. (found by tier 2)
+- Tier 2: Both steps written out, with a check of its own (brake 1.375 with Taylor's 0.125); the numbers are now an unnumbered step, One problem or two?, with the sums of both new rows.
+
+### R380 · 2026-12-31 · 2.5 s3 note 4.4 · status: fixed (656e3e8)
+- Where: note 4.4
+- Suspicion: One long step: three equations, two tables and three explanations. (found by tier 2)
+- Tier 2: Split by an unnumbered step, What is new on slide 36?; the first part has its own check (which one is not an unknown).
+
+### R381 · 2026-12-31 · 2.5 s3 note 4.12, third limit · status: fixed (656e3e8)
+- Where: note 4.12, third limit
+- Suspicion: 'The answer changes the model a little' is weaker than Walsh ch. 8, p. 333, footnote 23: with a rule on expected inflation, several solutions are possible again if the reaction is too strong. (found by tier 2)
+- Tier 2: Says that now. The first limit also cites Mankiw ch. 15, p. 437 for cash at negative rates.
+
+### R382 · 2026-12-31 · 2.5 s3 note, Try it: how far can the bank get? · status: fixed (656e3e8)
+- Where: note, Try it: how far can the bank get?
+- Suspicion: The text says that one rate can bring the gap and inflation to zero after a demand shock, but in the widget the dot never reaches the ring. (found by tier 2)
+- Tier 2: Explains why (the rule waits until something has moved) and how a bank gets there (v = 3.75 at once, as in the question of 4.10).
+
+### R383 · 2026-12-31 · 2.5 s3 note 4.10 · status: fixed (656e3e8)
+- Where: note 4.10
+- Suspicion: 'The bank raises its rate (by more than inflation, if δ > 1)' as the reason why the demand line falls: with expected inflation at zero it falls for every δ above 0. (found by tier 2)
+- Tier 2: The real rate rises by just as much as the rate, because expected inflation is zero.
+
+### R384 · 2026-12-31 · 2.5 s3 note 4.1 and 4.3, lab t1-unique · status: fixed (656e3e8)
+- Where: note 4.1 and 4.3, lab t1-unique
+- Suspicion: 'Anticipated part of policy' for an answer to today's inflation, which nobody knew yesterday; 'one calm answer' never said what calm means. (found by tier 2)
+- Tier 2: 'What follows from the rule, and the surprise'; calm = inflation and the gap do not run away.
+
+### R385 · 2026-12-31 · 2.5 s3 lab t1-general, t1-cross, t1-policy · status: fixed (656e3e8)
+- Where: lab t1-general, t1-cross, t1-policy
+- Suspicion: The brake formula, gap = (6 − v)/1.2 and the gap of −5 came without a reason on the screen. (found by tier 2)
+- Tier 2: One line of algebra on each.
+
+### R386 · 2026-12-31 · 2.6 s1 note widget fig-root-curve · status: fixed (a8f706b)
+- Where: site/sergio/02-new-keynesian/06-one-or-many.qmd, fig-root-curve (x domain [0, 2.8], y domain [-0.7, 1.2])
+- Suspicion: at the slider extremes part of the picture leaves the frame.
+- Evidence: recomputed at kappa 0.5, sigma 0.5, beta 0.9: larger root 2.83 (dot right of 2.8); p(1) = -1.11 and the minimum about -1.48, both below -0.7, so the curve is cut.
+- Confidence: high (numbers); how much it matters is a judgment.
+- Suggested fix: x domain [0, 2.9], line drawn to 2.9, y domain [-1.6, 1.2].
+- Tier 2: x to 2.9, y from -1.6 to 1.2, line drawn to 2.9; no dot or curve minimum is cut at any setting.
+
+### R387 · 2026-12-31 · 2.6 s1 note 2.10 and 2.7 · status: fixed (a8f706b)
+- Where: note "Any town: Walsh's matrix" (after "Multiply out"), and 2.7 Step 2
+- Suspicion: a line of algebra is skipped in 2.10 (the rule is never to skip); 2.7 cancels x times pi without saying both are not zero.
+- Evidence: 2.10 goes from the factored form to the quadratic without showing r^2 - (1 + k/(sb) + 1/b) r + (1 + k/(sb))/b - k/(sb^2) = 0, where the last two terms give 1/b.
+- Confidence: medium
+- Suggested fix: add the middle line; add "(x and pi are not zero)".
+- Tier 2: 2.10 shows the set-up lines, the substitution and the multiplied-out line with the two terms that cancel; 2.7 says why neither x nor pi is zero.
+
+### R388 · 2026-12-31 · 2.6 s1 clip t26-rumour steps 8 and 11 · status: fixed (a8f706b)
+- Where: manim/t26.py steps 8 and 11
+- Suspicion: some numbers appear without their sums.
+- Evidence: frames: quarters 2 and 3 (7.64, -1.81, 10.72, -3.08) appear bare; step 11 goes from (r - 7/6)(r - 1) = 1/6 to r^2 - 13/6 r + 1 = 0 without the multiplied-out line, and to r = 2/3, 3/2 without the factorisation that note 2.7 shows.
+- Confidence: medium
+- Suggested fix: show the sums, as earlier clip reviews did (R307, R318).
+- Tier 2: Step 8 shows the sums of quarters 2 and 3; step 11 the multiplied-out line, 1/6 taken over, and the product (r - 2/3)(r - 3/2) = 0. Clip now 5:28.
+
+### R389 · 2026-12-31 · 2.6 s1 lab o1-proof, o1-slip · status: fixed (a8f706b)
+- Where: lab screens "Why is one always below 1?" and "Check the proof file"
+- Suspicion: the screens do not stand on their own. o1-proof does not say what p(r) is (the left side of the equation for the eigenvalues, here with slide 37's numbers); o1-slip uses p(1) and never shows p(r).
+- Evidence: 390 px sheets; the previous screen with an r equation is about another town.
+- Confidence: medium
+- Suggested fix: one sentence on each screen.
+- Tier 2: o1-proof gives the general equation, defines kappa, sigma, beta and p(r), and shows 1 + 0.105 + 1.010 = 2.115; o1-slip says what an eigenvalue is in terms of p(r) and shows p(r).
+
+### R390 · 2026-12-31 · 2.6 s1 note §1 Predict · status: fixed (a8f706b)
+- Where: note §1
+- Suspicion: the question gives only expected inflation (2%), but the answer "people spend more, and prices rise today" also needs an assumption about the expected gap (with a low enough expected gap it fails).
+- Evidence: eq. 1: x = x' + pi'; the question says nothing about x'.
+- Confidence: low
+- Suggested fix: add "and they expect nothing else to change".
+- Tier 2: Question now adds 'and nobody expects a slump'.
+
+### R391 · 2026-12-31 · 2.6 s1 note 2.10 "Slide 37's numbers" · status: fixed (a8f706b)
+- Where: note 2.10 and fig-root-curve caption; formulas of the same topic
+- Suspicion: kappa = 0.104 is written as one of slide 37's numbers, but the slide lists beta, sigma, eta, delta, omega; kappa follows from them (lab o1-year fixed by tier 1 in 2c2d365).
+- Evidence: page image of lecture3_nkm_2025.pdf slide 37; (1+1)(0.2)(1 - 0.792)/0.8 = 0.104.
+- Confidence: medium
+- Suggested fix: "slide 37's beta, sigma, eta and omega, which give kappa = 0.104".
+- Tier 2: Note 2.10 lists the slide's beta, sigma, eta, omega, says they give kappa = 0.104 and links to 2.5; caption too. Formula sheet and glossary name no kappa for 2.6: no change there. Tier 1's 2c2d365 holds (kept; the screen now also defines the symbols).
+
+### R392 · 2026-12-31 · 2.6 s1 lecture page · status: fixed (a8f706b)
+- Where: lecture/06-one-or-many.qmd, "Only in the note and the lab"
+- Suspicion: the list leaves out "Wait: in Part 1 large roots were bad" (and the p(0) > 0 > p(1) argument after "any town"), which the clip does not cover either.
+- Evidence: t26.py has no step on either.
+- Confidence: low
+- Suggested fix: add them to the list.
+- Tier 2: Both added to the list, with links.
+
+### R393 · 2026-12-31 · 2.6 s1 note intro · status: fixed (a8f706b)
+- Where: note intro
+- Suspicion: 'how a rumour can make itself true' and 'why there are then endlessly many answers' gave away both Predict questions. (found by tier 2)
+- Tier 2: Reworded: 'what a rumour can do', 'how many answers the model then has'.
+
+### R394 · 2026-12-31 · 2.6 s1 note 2.8 · status: fixed (a8f706b)
+- Where: note 2.8
+- Suspicion: The widget and the check used a = (x + 3 pi)/5 and b = (x - 2 pi)/5 without deriving them. (found by tier 2)
+- Tier 2: New unnumbered step 'Find a and b for any start' with the algebra; new check in 2.8.
+
+### R395 · 2026-12-31 · 2.6 s1 note 2.10, 'Always one inside', 2.12 · status: fixed (a8f706b)
+- Where: note 2.10, 'Always one inside', 2.12
+- Suspicion: Steps too long for one reveal (matrix + equation for r + slide 37; proof + widget + warning + question; table + limits). (found by tier 2)
+- Tier 2: Split by unnumbered steps: 'The equation for r, and slide 37'; 'Try other towns'; 'What the result does not say'. Three new checks. 25 steps on the page.
+
+### R396 · 2026-12-31 · 2.6 s1 note 2.5, 2.1 · status: fixed (a8f706b)
+- Where: note 2.5, 2.1
+- Suspicion: The runaway path (a boom with falling prices) came without a reason, one line of algebra was skipped, and the shocks were missing from the symbol table. (found by tier 2)
+- Tier 2: Reason, line and table row added.
+
+### R397 · 2026-12-31 · 2.6 s1 note fig-sunspot · status: fixed (a8f706b)
+- Where: note fig-sunspot
+- Suspicion: At size 1 about 1 history in 10 (28 of 300) left the frame of +-8, while the text gave the larger number. (found by tier 2)
+- Tier 2: Frame +-12 (largest of 300 histories 11.4).
+
+### R398 · 2026-12-31 · 2.6 s1 clip t26-rumour steps 2, 9, 12 · status: fixed (a8f706b)
+- Where: clip t26-rumour steps 2, 9, 12
+- Suspicion: sigma, kappa, beta and E were not named; the step from (2, 1) to (1.33, 0.67) had no sum; the counting rule was on screen but never spoken, without the reason why an eigenvalue above 1 fixes something. (found by tier 2)
+- Tier 2: All added; three transcripts updated, identical.
+
+### R399 · 2026-12-31 · 2.6 s1 lab o1-fwd, o1-run, o1-eigen, o1-year · status: fixed (a8f706b)
+- Where: lab o1-fwd, o1-run, o1-eigen, o1-year
+- Suspicion: Screens used rules or symbols that stood only on an earlier screen. (found by tier 2)
+- Tier 2: Rule or meaning of the symbols added on each.
+
+### R400 · 2026-12-31 · 2.6 s2 strong bank: "the boom grows every quarter" · status: fixed (d0c7598)
+- Where: clip t26-principle step 7 (caption "above normal in every quarter: the boom has to grow", spoken "grow, and grow") and step 8; note 3.4, "Why the belief breaks down" (table and "tomorrow the same is true again … larger and larger rumours without end"), section 3 brief and exam full answer; lab o2-strongpath, o2-why ("the next one larger still, without end"), o2-see, lesson 2 recap; the three transcripts; manim/t26.py line 303
+- Suspicion: the claim is false for this bank. At δ = 1.5 the roots are waves, so the real rate does not stay above normal and the boom does not grow every quarter. Only the swings grow. Only for 1 < δ < 25/24 is the growth steady.
+- Evidence: recomputed. Café town from (2.4, 2.4): real rate 1.6, 1.67, 1.61, 1.41, 1.04, 0.48, −0.25, −1.14; gap peaks at 10.2 in quarter 6, then falls. Village (κ ¼) from (4, 4): real rate −2.10 in quarter 6, gap peaks at 17.9, then −8.5 in quarter 10. Note 3.4 says itself "Later the path turns round, into a slump", and the next step says the boom is larger every quarter without end.
+- Confidence: high
+- Suggested fix: say "larger and larger swings: a boom, then a deeper slump, without end", and drop "in every quarter" (clip caption: "above normal while the boom lasts"; needs a re-render). The step-by-step argument can stay for the first quarters if it says the path later turns. Not fixed in tier 1: it rewrites the argument and the clip.
+- Tier 2: Opus 5.6, 2026-12-31: confirmed and corrected everywhere. Café town from (2.4, 2.4): gap 10.2 in quarter 6, −41.5 in quarter 19, 168 in quarter 31; village: 17.9 in quarter 6, −40.5 in quarter 12. Clip steps 7–8 rewritten (path drawn, 'wider and wider swings', now 5:18), three transcripts, note 3.4 (turning points), 'Why the belief breaks down' (why the real rate is above normal only while there is a boom with inflation), common mistake, exam answer, brief, topic table; lab o2-strongpath, o2-why, o2-see (its hint 'this bank never allows a real rate below normal' was false too), recap.
+
+### R401 · 2026-12-31 · 2.6 s2 note "The guard dog" · status: fixed (d0c7598)
+- Where: note, "That has two consequences, both noted by Walsh [ch. 8, p. 335]"
+- Suspicion: the second consequence ("The rule must be believed … a bank that nobody expects to act on it is a bank with a small δ") is our inference more than Walsh's statement.
+- Evidence: p. 335 says determinacy relies on assumptions about how the bank would respond out of equilibrium (Cochrane) and that estimated rules may not reveal it. It does not discuss a rule that is written down but not believed.
+- Confidence: low
+- Suggested fix: "Walsh notes the first; the second follows from it."
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. Walsh p. 335 says that δ cannot be identified and that determinacy rests on assumptions about the bank's response out of equilibrium (Cochrane); the point about belief is now marked as our own conclusion.
+
+### R402 · 2026-12-31 · 2.6 s2 note 3.11 and lab o2-fed: the Fed's 0.86 and 1.72 · status: fixed (d0c7598)
+- Where: note 3.11 ("as reported by Mankiw"); lab o2-fed
+- Suspicion: a reader who opens Mankiw p. 459 does not find 0.86 or 1.72.
+- Evidence: Mankiw p. 459 (PDF page read) reports θπ = −0.14 (1960–78) and 0.72 (after 1979). The page's numbers are 1 + θπ. Topic 1.8 explains this; 2.6 does not.
+- Confidence: low
+- Suggested fix: add "(Mankiw reports the reaction minus 1: −0.14 and 0.72)".
+- Tier 2: Opus 5.6, 2026-12-31: confirmed (Mankiw p. 459: −0.14 and 0.72). The mapping (add 1) is now under the table in 3.11 and in the source line of lab o2-fed.
+
+### R403 · 2026-12-31 · 2.6 s2 lab o2-turn · status: fixed (d0c7598)
+- Where: lab lesson 2, screen "Turn the reaction up"
+- Suspicion: the task says "both dots above the line", but in the wave region the blue line and dot lie exactly on the orange ones, so at the answer δ = 1.1 only one dot is seen.
+- Evidence: screenshots of the screen; ruleRoots gives two equal sizes (1.129) at δ = 1.1, κ = ¼. The note's figure caption says the lines lie on top of each other; the lab screen does not.
+- Confidence: medium
+- Suggested fix: add "In waves both have the same size, so the blue dot hides the orange one."
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. The screen says that in waves the blue dot covers the orange one, and the task asks for both eigenvalues above the line.
+
+### R404 · 2026-12-31 · 2.7 s1 note: intro and headings give the Predicts away · status: fixed (52b22ea)
+- Where: site/sergio/02-new-keynesian/07-rate-rise.qmd, "What you'll learn" (line 17); headings "Why 1 and not 2.5, …" and "2.10 A strict bank with a low rate"
+- Suspicion: "why the bank's rate moves much less than the shock" stands above the first Predict (answer: "By less than 2.5 points"). "Why a strict bank can have a low interest rate" and the 2.10 heading (in the table of contents) answer the widget question "What happened to the bank's rate" and the clip's pause.
+- Evidence: read on the page; _review-checklist.md A5 ("every predict question sits above the answer it reveals", no hint gives away a later answer). Same kind of issue as R361.
+- Confidence: high for the intro line, medium for the headings
+- Suggested fix: neutral wording, e.g. "what the bank's rate does when it is stricter than its rule"; heading "2.10 A bank whose shock lasts longer".
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. The intro now says 'what the bank's own rule does to its rate' and 'how to tell whether a bank is really strict'; headings 'Two odd numbers in the chain' and '2.10 A bank that stays strict for longer' (anchors unchanged); the lecture page's summary no longer names the low rate.
+
+### R405 · 2026-12-31 · 2.7 s1 lab: screens use symbols they do not define · status: fixed (52b22ea)
+- Where: lab r1-solve (x, π), r1-rate (i), r1-sum and r1-lasting (σ; "real rate"), r1-formula (ρ, β, σ), r1-read (ρ, v), r1-calib (κ, D, v: the table lacks them), r1-long (π, x, i only through "rule i = 1.5π + v")
+- Suspicion: _lab-rules.md asks that every screen stands on its own, with terms and symbols defined there.
+- Evidence: source and screenshots at 390 px dark.
+- Confidence: medium
+- Suggested fix: add the meaning of each symbol in a few words on these screens.
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. Meaning of every symbol added on r1-news, r1-solve, r1-rate, r1-sum, r1-lasting, r1-formula, r1-read, r1-delta, r1-calib, r1-long, r1-border, r1-watch; r1-long now shows the IS line and the sum behind the gap of −4 (it said only 'one finds').
+
+### R406 · 2026-12-31 · 2.7 s1 clip poster points at "less?" · status: fixed (52b22ea)
+- Where: site/media/t27-travel-poster.jpg (used on note, lecture page, lab r1-watch)
+- Suspicion: the poster is the pause frame with the gold pointer box on "less?", which reads as the marked answer.
+- Evidence: the image; the pointer is on "less?" only because that word was just spoken.
+- Confidence: medium
+- Suggested fix: take the poster during the countdown (about 250 s), where nothing is boxed.
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. New poster, taken during the countdown: nothing is boxed.
+
+### R407 · 2026-12-31 · 2.7 s1 clip steps 10 and 13: rule and symbol not on screen · status: fixed (52b22ea)
+- Where: clip t27-travel step 10 ("Where do the 3% come from?") and step 13
+- Suspicion: step 10 adds up the real rates and gets 3 but never shows the rule that the gap is minus that sum (with σ = 1); the narrator only says people "look at all the real rates to come". Step 13 lists ω 0.8 without saying what ω is, and no step names it.
+- Evidence: frames every 5 s; manim/Travel.txt.
+- Confidence: low to medium
+- Suggested fix: a line "x = −(r today + all expected r)" in step 10; "ω: firms that keep their price" in step 13. Needs a re-render.
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. Step 10 shows and says the rule x = −(r₀ + r₁ + r₂ + …) with σ = 1 and that each rate is half of the one before; step 13 says what ω, η and ρ are. Three transcripts updated, identical.
+
+### R408 · 2026-12-31 · 2.7 s1 clip step 4: one late pointer · status: fixed (52b22ea)
+- Where: manim/t27.py step 4, cue("today")
+- Suspicion: the pointer on "today" comes 0.33 s after its trigger time (the two animations before it take 0.9 s).
+- Evidence: checks/lib/cueaudit.py dry run: 113 cues, 1 LATE (step 4, 0.33 s).
+- Confidence: high (measured), very small effect
+- Suggested fix: shorten the clear/transform at the start of step 4, together with any other re-render.
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. The first two animations of step 4 are shorter; the cue audit finds no late cue.
+
+### R409 · 2026-12-31 · 2.7 s1 note 2.8 and "Read the formula" · status: fixed (52b22ea)
+- Where: note 2.8 step 2; "Read the formula"
+- Suspicion: collecting x and multiplying by σ was one jump; the bank's rate in letters came without saying what is put in; the step was too long for one reveal (table, two questions, two derivations). (found by tier 2)
+- Tier 2: middle line added; the two rates are their own unnumbered step 'The two rates, in letters' with a new check (café town: 0.4 per point, so 1 for the shock of 2.5). 24 steps on the page.
+
+### R410 · 2026-12-31 · 2.7 s2 clip and transcripts write the cost shock as e, the page writes ε · status: fixed (291af74)
+- Where: manim/t27.py class Shocks (on-screen "e", "cost shock e, %"); manim/Shocks.txt line 2; transcript in the note (#clip-shocks), lab r2-watch and lecture page
+- Suspicion: notation differs from the same pages. Note 3.1–3.11, lab r2-which/r2-who/r2-formula, glossary, formulas and slide 36 use $\varepsilon_t$; the clip and its transcript say "e" and no page gives the mapping (Walsh eq. 8.43 uses e).
+- Evidence: frames every 5 s; grep of the transcript.
+- Confidence: high (that they differ)
+- Suggested fix: ε on screen and "epsilon" in the narration (re-render), or at least one sentence by the clip: "the clip writes e, as Walsh does, for ε". Not fixed in tier 1: needs a re-render or new wording.
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. The clip now shows and says epsilon in steps 2, 3, 4 and 7; the three transcripts and `manim/Shocks.txt` agree. Clip 5:35.
+
+### R411 · 2026-12-31 · 2.7 s2 note 3.11 "adds up to 10% on prices" · status: fixed (291af74)
+- Where: site/sergio/02-new-keynesian/07-rate-rise.qmd, "Why is the slump after the cost shock so huge?", first bullet
+- Suspicion: a learner will read it as "prices end up 10% higher", but by 3.6's own rule (π₀/(1 − ρ)) prices end up 1.364/0.1 = 13.6% higher. 10 is only the sum of the cost shocks.
+- Evidence: recomputed with D = 0.0733.
+- Confidence: medium
+- Suggested fix: "the pushes themselves add up to 10 points of inflation; with firms' expectations and the slump, prices end up about 13.6% higher".
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. The passage is now its own step 'Why is the slump so huge?': without a slump inflation today would be 1/(1 − βρ) = 9.2%; prices end up 13.6% higher; new check (shock of 0.2 → −1.64).
+
+### R412 · 2026-12-31 · 2.7 s2 lab r2-slide40: symbols and "a real economy" · status: fixed (291af74)
+- Where: lab lesson 2, screen r2-slide40
+- Suspicion: "the numbers of a real economy" overstates a calibration (slide 37 says some values come from microeconomic evidence, others are choices). The small line lists β, η, ω, δ without saying on the screen what they are (lab screens should stand alone).
+- Evidence: screenshot at 390 px; slide 37.
+- Confidence: low to medium
+- Suggested fix: "realistic numbers, as on slide 37", and a few words per symbol in the small line.
+- Tier 2: Opus 5.6, 2026-12-31: confirmed. The screen says 'realistic numbers, chosen as on slide 37' and the small line names β, σ, η, ω and δ.
+
+### R413 · 2026-12-31 · 2.7 s2 note: the intro gives the section 3 Predict away · status: fixed (291af74)
+- Suspicion: 'What you'll learn' said that the same rise of the rate can go with a boom or a slump, which is the answer to the Predict of section 3, and that somebody 'makes' the slump (Predict of 3.4). (found by tier 2)
+- Tier 2: Reworded without the answers.
+
+### R414 · 2026-12-31 · 2.7 s2 note 3.1, 3.8, 3.9, 3.10: small gaps · status: fixed (291af74)
+- Suspicion: 3.1 did not say that taste shocks also move free-price output in the full model (Walsh p. 340, n. 34). 3.8 was too long for one step. 3.9 stated the limit of −7.5% without a reason. 3.10 spoke of a 'first' and a 'second' town that do not match the two towns of the Predict, and gave the three sign pairs without naming the shocks. (found by tier 2)
+- Tier 2: Remark and cite added; 'The real rate after both shocks' split off with a check; the limit follows from the Phillips curve with zero inflation; 3.10 names the shocks. 45 steps on the page.
+
+### R415 · 2026-12-31 · 2.7 s2 clip steps 6, 9, 12, 13, 14 · status: fixed (291af74)
+- Suspicion: Steps 6 and 9 used the summing rules without showing them. Step 12 called a halved boom 'solved' and did not show where −7π comes from. Step 13 did not name ω and η or say that the shock is very large. Step 14 left out that the rate is up. (found by tier 2)
+- Tier 2: Rules, algebra and names on screen; 'a stronger answer helps with everything'; one new sentence in step 13.
+
+### R416 · 2026-12-31 · 2.7 s3 lecture page: section intro gives the Predicts away · status: fixed (tier 2, 5b93998)
+- Where: site/sergio/02-new-keynesian/lecture/07-rate-rise.qmd, "## 3. What if the bank sets the money?" (also the clip's step 1, which states the answer)
+- Suspicion: the intro says "three strict banks, one with a rate that goes up, one with a rate that stays, and one with a rate that goes down". The note's Predict (section 4) and lab lesson 3 "Predict first" ask what the rate does, and study order is lecture first. R404 and R413 removed this kind of giveaway.
+- Evidence: page text; the clip's puzzle also says "it does not move at all" (its design).
+- Confidence: medium
+- Suggested fix: "three strict banks, and what each one does to the interest rate"; decide whether clip step 1 should keep the answer open.
+- Tier 2: The lecture intro says "what each of them does to the interest rate". The clip's step 1 leaves the rate open ("most people: it goes up. Is that right?"), answered in step 5; the poster is now the puzzle itself.
+
+### R417 · 2026-12-31 · 2.7 s3 clip steps 9 and 11 · status: fixed (tier 2, 5b93998)
+- Where: manim/t27.py scene Money; t27-money at about 3:14 and 3:45–4:03
+- Suspicion: step 11 shows "cafés: −0.08 − 0.42 = −0.5", but −0.08 (next quarter's inflation) is never on screen or explained; "spending −3 = gap −2.5 and prices −0.5" appears without showing how it is found (clip rule "recall before reuse"). Step 9's voice says "the real rate is zero, plus one", which is hard to follow for 0 − (−1) = 1.
+- Evidence: frames at 3:21 and 4:03; note 4.7 computes −0.08 = −0.58 − (−0.50); the clip does not.
+- Confidence: medium
+- Suggested fix: show "π′ = −0.08 (from next quarter's prices −0.58)" or drop the check line; say "zero minus minus one, that is one".
+- Tier 2: Step 9 recalls the prices (−1.5, −2.5, −3.17, −3.61), shows 0 − (−1) = 1 and says it. Step 11 shows π′ = −0.58 − (−0.5) = −0.08 and the whole café line. The split was not derived anywhere, so note 4.7 has a new unnumbered step, "How do the 3% divide?" (see R420).
+
+### R418 · 2026-12-31 · 2.7 s3 lab lesson 3: prime not defined on some screens · status: fixed (tier 2, 5b93998)
+- Where: screens r3-cut, r3-back, r3-slow, r3-rumour
+- Suspicion: n′ is used without saying on the screen that a prime means "expected for the next quarter" (defined on r3-two only). Lab rule: every screen stands on its own.
+- Evidence: screen text; screenshots at 390 px.
+- Confidence: medium
+- Suggested fix: add "(n′: expected for the next quarter)" on the four screens.
+- Tier 2: n′ defined on the four screens; also m, n, i on r3-wish and "last x = x/s" on r3-share.
+
+### R419 · 2026-12-31 · 2.7 s3 note "Does money have a role?": "several studies found" · status: fixed (tier 2, 5b93998)
+- Where: site/sergio/02-new-keynesian/07-rate-rise.qmd, step {#money-role-now}
+- Suspicion: "Walsh reports that several studies found these effects to be 'quite small'". Walsh p. 338 says McCallum and Nelson (1999) and Woodford (2003a) *argued* that the effects are quite small; Ireland (2004) found little evidence of non-separable preferences.
+- Evidence: rendered page of walsh.pdf (PDF p. 364, printed p. 338).
+- Confidence: low to medium
+- Suggested fix: "Walsh reports that these effects have been argued to be 'quite small', and that one estimate on US data found little sign of them".
+- Tier 2: Confirmed on p. 338 (McCallum and Nelson, Woodford argued; Ireland estimated). Now: "several economists argued that these effects are 'quite small', and one study with US data found little evidence for them".
+
+### R420 · 2026-12-31 · 2.7 s3 note 4.7: the split −2.5 / −0.5 without a derivation · status: fixed (tier 2, 5b93998)
+- Suspicion: The table gave gap and prices, and only a check that uses the next row of the same table. (found by tier 2)
+- Tier 2: New step "How do the 3% divide?" (a mix of ½ and ⅔: a = 1.5, b = −2) with one new check (18% → −5); the note now has 64 steps.
+
+### R421 · 2026-12-31 · 2.7 s3 lab r3-tool: what scarce cash does · status: fixed (tier 2, 5b93998)
+- Suspicion: "Scarce cash moves the rate, and that moves spending" is wrong for the example of the screen before it: a wish for cash that stays leaves the rate where it is. (found by tier 2)
+- Tier 2: "A new wish for cash works like a cut of the money: people spend less to get the cash."
+
+### R422 · 2026-12-31 · 2.7 s3 note 4.8 and 4.9 wording; clip steps 7 and 12 · status: fixed (tier 2, 5b93998)
+- Suspicion: "If the money comes back soon, the rate rises": it rises whenever the money comes back. "Grow by a quarter each quarter" is ambiguous. The clip skipped the step to 6(1 − s)² = s, (1/3)² = 1/9 and 4 × 1.5 = 6. (found by tier 2)
+- Tier 2: Reworded; the clip shows and says these steps (now 5:35).

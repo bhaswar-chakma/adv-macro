@@ -1,0 +1,1804 @@
+---
+title: "Lab 2.5: The three equations"
+subtitle: "A hands-on version of note 2.5, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 2.5](../lecture/05-three-equations.qmd) (the narrated clips), then this lab, then the full written note, [2.5 The three equations](../05-three-equations.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="From the gap to inflation" gate="e1-predict"}
+### Predict first
+
+In a town of hair salons, business is good: output is 5% above what it would be with free prices. It lasts for one quarter. Each quarter only one salon in five may print a new price list.
+
+[By how much do prices rise in this quarter, on average?]{.task}
+
+```{ojs}
+choice("e1-predict", [
+  {label: "By about 5%", msg: "A natural guess. But most price lists stay as they are. This lesson follows the boom step by step."},
+  {label: "By about 1%, because one salon in five may change its price", msg: "Good thinking, but there is a second brake: a new price list must also fit the normal quarters that follow. This lesson shows both."},
+  {label: "By about 0.5%", ok: true, msg: "Right. This lesson shows where this small number comes from."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="e1-two"}
+### Two results you already have
+
+- **Phillips curve:** inflation = β × expected inflation + k-tilde × φ-hat
+- **Cost of a boom:** φ-hat = (σ + η) × x
+
+φ-hat is real marginal cost, in percent from normal: what it costs to make one more unit, measured in goods. x is the **output gap**: output against the **yardstick**, output with free prices, in percent.
+
+The four fixed numbers: **β** says how much the next quarter counts, **k-tilde** how strongly the firms' costs move inflation, **σ** how fast one more basket loses its worth, **η** how fast work gets harder.
+
+[Each sentence describes a country in which one of the four numbers is **large**. Which one?]{.task}
+
+```{ojs}
+sortItems("e1-two", {
+  cats: ["σ", "η", "β", "k-tilde"],
+  items: [
+    {text: "After a good year, one more basket is worth much less to people than before", cat: "σ", why: "Baskets lose their worth fast, so richer people ask for more pay.", hint: "Is this about consuming or about working?"},
+    {text: "One more hour of work is much harder than the hour before it", cat: "η", why: "Work gets harder fast, so tired people ask for more pay.", hint: "Is this about consuming or about working?"},
+    {text: "Firms care about the next quarter almost as much as about this one", cat: "β", why: "β is the discount factor. It stands in front of expected inflation.", hint: "Which number is about the next quarter?"},
+    {text: "A small rise of the firms' costs already brings a lot of inflation", cat: "k-tilde", why: "It stands in front of φ-hat, the cost.", hint: "Which number stands in front of the cost, φ-hat?"}
+  ],
+  ok: "σ and η describe people, β and k-tilde describe how firms set their prices."})
+```
+<small>[@lagoa2024nk, slides 10 and 30]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-proof"}
+### Why does cost follow the gap?
+
+This is the proof that question (e) of the Exercises 2018 asks for. **σ** says how fast baskets lose their worth, **η** how fast work gets harder. The other letters are in percent from normal: **y** output, **n** work, **z** productivity, **yf** output with free prices.
+
+- Real marginal cost: **φ-hat = η × n + σ × y − z**. (The pay people ask for, minus what better machines save.)
+- Work follows from output: **n = y − z**.
+- With free prices real marginal cost is always normal: **φ-hat = 0**.
+
+[Click the lines of the proof in the right order.]{.task}
+
+```{ojs}
+clickOrder("e1-proof", {
+  items: [
+    {label: "φ-hat = (σ + η) × (y − yf) = (σ + η) × x", why: "Take the free-price line away from the line before. The z drops out.", hint: "This is the result. First you need the line for free prices."},
+    {label: "φ-hat = (σ + η) × y − (1 + η) × z", why: "Collect the terms with y and the terms with z.", hint: "First put in n = y − z."},
+    {label: "φ-hat = η × (y − z) + σ × y − z", why: "Put in n = y − z."},
+    {label: "Free prices: 0 = (σ + η) × yf − (1 + η) × z", why: "The same line, with cost at normal and output at yf.", hint: "This is the collected line, used for free prices. Collect the terms first."}
+  ],
+  order: ["φ-hat = η × (y − z) + σ × y − z", "φ-hat = (σ + η) × y − (1 + η) × z", "Free prices: 0 = (σ + η) × yf − (1 + η) × z", "φ-hat = (σ + η) × (y − yf) = (σ + η) × x"],
+  explain: "<b>Put in, collect, write it for free prices, take away.</b>",
+  ok: "So real marginal cost depends only on the output gap x = y − yf."})
+```
+<small>[@lagoa2024nk, slide 30; @walsh2017, ch. 8, p. 329, eqs. 8.24 and 8.25]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-sub"}
+### Slide 31: put one into the other
+
+Start: **inflation = β × expected inflation + k-tilde × φ-hat**. You know that φ-hat = (σ + η) × x (φ-hat: real marginal cost. x: output gap. β: how much the next quarter counts. k-tilde: how strongly costs move inflation. σ, η: how fast baskets lose their worth and work gets harder).
+
+The slide gives the product of the fixed numbers one name, **κ** ("kappa").
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("e1-sub", {
+  items: [
+    {label: "inflation = β × expected inflation + κ × x", why: "κ is short for k-tilde × (σ + η).", hint: "This is the result."},
+    {label: "inflation = β × expected inflation + k-tilde × (σ + η) × x", why: "Put in the cost of a boom."},
+    {label: "κ = k-tilde × (σ + η)", why: "Give the two fixed numbers one name.", hint: "First replace φ-hat."}
+  ],
+  order: ["inflation = β × expected inflation + k-tilde × (σ + η) × x", "κ = k-tilde × (σ + η)", "inflation = β × expected inflation + κ × x"],
+  explain: "<b>Put in, name, write again.</b>",
+  ok: "This is the first of the three equations of the New Keynesian model."})
+```
+<small>[@lagoa2024nk, slide 31; @walsh2017, ch. 8, p. 329, eqs. 8.26 and 8.27]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-cost"}
+### Follow the boom: costs
+
+Back to the hair salons. Output is **5%** above the yardstick, and the tools are the old ones. So people work 5% more and consume 5% more. Here σ = 1 and η = 1.
+
+The real wage people ask for rises by **η × work + σ × consumption**. (η: how fast work gets harder, σ: how fast baskets lose their worth.) An hour makes no more than before, so the cost of a haircut rises by the same percentage.
+
+[By how many percent does the cost of a haircut rise?]{.task}
+
+```{ojs}
+numberBox("e1-cost", 10, 0.05, {
+  hints: [[(x) => Math.abs(x - 5) < 0.05, "That is only one of the two reasons. People work more and they consume more."],
+          [(x) => Math.abs(x - 2) < 0.05, "That is σ + η. Now multiply by the 5%."]],
+  hint: "1 × 5 + 1 × 5.",
+  explain: "1 × 5 + 1 × 5 = <b>10</b> percent.",
+  ok: "Twice the gap. In general (σ + η) times the gap."})
+```
+<small>[@lagoa2024nk, slides 29 and 30. Illustrative numbers.]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-lead"}
+### Follow the boom: the new price lists
+
+The cost of a haircut is 10% above normal, for this quarter only. A salon keeps its price with chance **ω = 0.8**. The others, the **winners**, may print a new price list. It must also fit the normal quarters that follow. So this quarter's cost counts only with the weight
+
+**1 − ω × β** (β = 1 here: later quarters count in full)
+
+[By how many percent do the winners stand above the average price? This is their **lead**.]{.task}
+
+```{ojs}
+numberBox("e1-lead", 2, 0.02, {
+  hints: [[(x) => Math.abs(x - 8) < 0.05, "0.8 is the weight of all later quarters together. Today gets the rest."],
+          [(x) => Math.abs(x - 10) < 0.05, "That would be right if the price list were for this quarter only."],
+          [(x) => Math.abs(x - 0.2) < 0.01, "That is the weight. Multiply it by the 10%."]],
+  hint: "(1 − 0.8 × 1) × 10.",
+  explain: "0.2 × 10 = <b>2</b> percent.",
+  ok: "The first brake: only a fifth of the higher cost goes into the new prices."})
+```
+<small>[@walsh2017, ch. 8, p. 328]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-average"}
+### Follow the boom: the average price
+
+The winners have a lead of 2% over the average price. But only one salon in five is a winner. In topic 2.2 you saw what that means:
+
+**inflation = (1 − ω)/ω × lead** (ω = 0.8: the chance to keep the price)
+
+[How high is inflation in this quarter, in percent?]{.task}
+
+```{ojs}
+numberBox("e1-average", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 8) < 0.05, "You turned the fraction upside down. 1 − ω = 0.2 stands on top."],
+          [(x) => Math.abs(x - 0.4) < 0.005, "The lead is measured from the new average price, so divide by ω: 0.2/0.8, not 0.2."],
+          [(x) => Math.abs(x - 0.25) < 0.005, "That is the fraction. Multiply it by the lead of 2%."]],
+  hint: "0.2/0.8 × 2.",
+  explain: "0.25 × 2 = <b>0.5</b> percent.",
+  ok: "The second brake. A boom of 5%, costs up by 10%, new prices 2% ahead, and inflation of only 0.5%."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-factors"}
+### κ answers three questions
+
+All the steps in one number:
+
+**κ = (σ + η) × (1 − ωβ) × (1 − ω)/ω**
+
+σ: how fast baskets lose their worth. η: how fast work gets harder. ω: chance to keep the price. β: weight of the next quarter.
+
+[Which factor answers which question?]{.task}
+
+```{ojs}
+sortItems("e1-factors", {
+  cats: ["σ + η", "1 − ωβ", "(1 − ω)/ω"],
+  items: [
+    {text: "How much dearer does production get, for 1% of gap?", cat: "σ + η", why: "People ask for more pay.", hint: "Think of the pay people ask for."},
+    {text: "How much of the higher cost goes into a new price?", cat: "1 − ωβ", why: "This is the weight of today in a price that must last.", hint: "Think of a price list that must last."},
+    {text: "How far do the new prices move the average price?", cat: "(1 − ω)/ω", why: "Only some firms may change their price.", hint: "Think of how many firms may change their price."}
+  ],
+  ok: "The first factor makes the effect larger, the other two make it smaller."})
+```
+::::
+
+:::: {.screen lesson="1" gate="e1-kappa"}
+### Calculate κ
+
+**κ = (σ + η) × (1 − ωβ) × (1 − ω)/ω**
+
+For the hair salons σ = 1, η = 1, ω = 0.8 and β = 1. (σ, η: people's reactions. ω: chance to keep the price. β: weight of the next quarter.)
+
+[How large is κ?]{.task}
+
+```{ojs}
+numberBox("e1-kappa", 0.1, 0.0005, {
+  hints: [[(x) => Math.abs(x - 0.05) < 0.0005, "That is k-tilde, the last two factors. Multiply by σ + η = 2."],
+          [(x) => Math.abs(x - 0.4) < 0.0005, "The last factor is missing: (1 − 0.8)/0.8 = 0.25."],
+          [(x) => Math.abs(x - 0.5) < 0.0005, "The middle factor is missing: 1 − 0.8 × 1 = 0.2."]],
+  hint: "2 × 0.2 × 0.25.",
+  explain: "2 × 0.2 × 0.25 = <b>0.1</b>.",
+  ok: "Check: 0.1 × 5 = 0.5% inflation for a gap of 5%, just as in the walk through the boom."})
+```
+<small>[@lagoa2024nk, slides 31 and 36]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-annual"}
+### Per quarter or per year?
+
+Slide 37 uses β = 0.99, σ = η = 1 and ω = 0.8. Then the slope is **κ = 0.104**: for each percent of output gap, prices rise by 0.104% **in that quarter**. News reports give inflation per year. To compare, multiply by four (an **annual rate**).
+
+Output is 2.5% above the yardstick for one quarter, and no inflation is expected afterwards.
+
+[How high is inflation in that quarter, at an annual rate, in percent?]{.task}
+
+```{ojs}
+numberBox("e1-annual", 1.04, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.26) < 0.002, "That is inflation in the quarter. Multiply by four."],
+          [(x) => Math.abs(x - 0.416) < 0.002, "That is for a gap of 1%. Here it is 2.5%."],
+          [(x) => Math.abs(x - 10) < 0.05, "Do not forget κ = 0.104."]],
+  hint: "0.104 × 2.5 × 4.",
+  explain: "0.104 × 2.5 = 0.26 in the quarter, and 4 × 0.26 = <b>1.04</b> percent.",
+  ok: "The curve is flat: even a boom of 2.5% brings only about 1% at an annual rate while it lasts."})
+```
+<small>[@lagoa2024nk, slide 37]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-data"}
+### What do studies find?
+
+κ says how many points of inflation go with 1% of output gap, **in one quarter**. With slide 37's numbers it is 0.104.
+
+One study finds that 1% of gap goes with 0.3 points of inflation **at an annual rate**. An annual rate is four times the rate of one quarter.
+
+[Which κ, per quarter, did the study find? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("e1-data", 0.075, 0.0005, {
+  hints: [[(x) => Math.abs(x - 1.2) < 0.01, "You multiplied by four. The quarter is the smaller number, so divide."],
+          [(x) => Math.abs(x - 0.3) < 0.002, "That is the annual rate. One quarter is a fourth of it."]],
+  hint: "0.3/4.",
+  explain: "0.3/4 = <b>0.075</b>.",
+  ok: "Another study gives a range from 0.01 to 0.05. In all these studies the curve is flat, and 0.104 is on the high side."})
+```
+<small>[@walsh2017, ch. 8, p. 351]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-steep"}
+### Steep or flat?
+
+**κ = (σ + η) × (1 − ωβ) × (1 − ω)/ω** is the slope of the Phillips curve. (σ: how fast baskets lose their worth. η: how fast work gets harder. ω: chance to keep the price. β: weight of the next quarter.)
+
+[Does each change make the curve steeper or flatter?]{.task}
+
+```{ojs}
+sortItems("e1-steep", {
+  cats: ["steeper", "flatter"],
+  items: [
+    {text: "Work gets hard faster (η up)", cat: "steeper", why: "In a boom people ask for much more pay, so costs jump.", hint: "What happens to the pay people ask for in a boom?"},
+    {text: "Firms may change their price less often (ω up)", cat: "flatter", why: "Fewer new prices, and those must last longer.", hint: "Look at the two factors with ω: both get smaller."},
+    {text: "One more basket quickly loses its worth (σ up)", cat: "steeper", why: "People who are richer in a boom ask for much more pay.", hint: "What happens to the pay people ask for in a boom?"},
+    {text: "Firms look further ahead (β up)", cat: "flatter", why: "Today's cost gets less weight: 1 − ωβ falls.", hint: "Look at 1 − ωβ."}
+  ],
+  ok: "People's reactions make the curve steep, sticky prices make it flat."})
+```
+<small>[@lagoa2024nk, slides 31 and 41; @walsh2017, ch. 8, p. 328]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-slope"}
+### How much steeper?
+
+**κ = (σ + η) × k-tilde**, where k-tilde = (1 − ωβ) × (1 − ω)/ω holds everything about sticky prices. (σ: how fast baskets lose their worth. η: how fast work gets harder.)
+
+So each time σ or η rises by 1, κ rises by one k-tilde. In other words, the slope of κ in σ, and also in η, is k-tilde.
+
+A country has k-tilde = 0.05 and σ = 1. Now η rises from 1 to 3.
+
+[By how much does κ rise?]{.task}
+
+```{ojs}
+numberBox("e1-slope", 0.1, 0.0005, {
+  hints: [[(x) => Math.abs(x - 0.2) < 0.0005, "That is the new κ: 4 × 0.05. How much larger is it than the old one, 2 × 0.05?"],
+          [(x) => Math.abs(x - 0.05) < 0.0005, "That is for a rise of η by 1. Here it rises by 2."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is the rise of η. Multiply it by k-tilde."]],
+  hint: "2 × 0.05.",
+  explain: "From (1 + 1) × 0.05 = 0.10 to (1 + 3) × 0.05 = 0.20: a rise of <b>0.1</b>.",
+  ok: "κ has doubled, although prices are just as sticky as before."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-omega"}
+### Turn ω
+
+The blue line is the Phillips curve when no inflation is expected: **inflation = κ × gap**. Here σ = η = 1 and β = 1, so κ = 2 × (1 − ω) × (1 − ω)/ω. (ω: chance that a firm must keep its price.)
+
+```{ojs}
+sliderGate("e1-omega", {label: "ω", min: 0.4, max: 0.9, step: 0.1, value: 0.8, digits: 1,
+  readout: (v) => `κ = 2 × ${(1 - v).toFixed(1)} × ${((1 - v) / v).toFixed(3)} = <b>${(2 * (1 - v) ** 2 / v).toFixed(3)}</b>`,
+  plot: (v) => Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "output gap, %", domain: [-5, 5]}, y: {label: "inflation, % per quarter", grid: true, domain: [-5, 5]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.ruleX([0], {stroke: "var(--lab-ink)"}), Plot.line([-1, 1], {x: d => d * Math.min(5, 5 / (2 * (1 - v) ** 2 / v)), y: d => d * Math.min(5, 5 / (2 * (1 - v) ** 2 / v)) * 2 * (1 - v) ** 2 / v, stroke: "#4c6ef5", strokeWidth: 3})]}),
+  test: (v) => Math.abs(v - 0.5) < 0.01,
+  hint: (v) => (v > 0.5 ? "The curve is still too flat: κ is below 1. Prices must be less sticky." : "Now κ is above 1. Go back a little."),
+  ok: "At ω = 0.5 a price lasts two quarters on average, and each percent of gap brings 1% of inflation. At ω = 0.8 it was only 0.1%."})
+```
+
+[Find the ω at which each percent of gap brings exactly 1% of inflation (κ = 1).]{.task}
+::::
+
+:::: {.screen lesson="1" gate="e1-shift"}
+### Along the curve, or a new curve?
+
+In the picture with the gap to the right and inflation upwards, the curve is a line:
+
+**inflation = β × expected inflation + κ × gap**
+
+Its slope is **κ**: points of inflation for each percent of gap. κ is made of σ, η (people), ω (chance that a firm must keep its price) and β (how much the next quarter counts). The height of the line at a gap of zero is β × expected inflation.
+
+[What happens to the line, or to our place on it?]{.task}
+
+```{ojs}
+sortItems("e1-shift", {
+  cats: ["we move along the line", "the whole line shifts", "the line tilts"],
+  items: [
+    {text: "People buy more, and the gap rises from 0 to 3%", cat: "we move along the line", why: "Only the gap changes.", hint: "Which part of the formula changes?"},
+    {text: "Firms now expect 2% inflation instead of 0", cat: "the whole line shifts", why: "The height changes, the slope does not.", hint: "Which part of the formula changes?"},
+    {text: "Firms change their prices more often than before", cat: "the line tilts", why: "ω is inside κ, the slope.", hint: "ω is inside which part of the formula?"}
+  ],
+  ok: "The gap moves us, expectations shift the line, and ω, β, σ, η set its slope."})
+```
+::::
+
+:::: {.screen lesson="1" gate="e1-both"}
+### Fear and boom together
+
+For the hair salons β = 1 and κ = 0.1:
+
+**inflation = expected inflation + 0.1 × gap** (all in percent)
+
+This quarter output is 10% above the yardstick, and everybody expects inflation of 1.5% for the next quarter.
+
+[How high is inflation this quarter, in percent?]{.task}
+
+```{ojs}
+numberBox("e1-both", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "That is the part from the gap. Add what is expected."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "That is the part from expectations. Add 0.1 × 10."],
+          [(x) => Math.abs(x - 11.5) < 0.05, "Multiply the gap by κ = 0.1 first."]],
+  hint: "1.5 + 0.1 × 10.",
+  explain: "1.5 + 1 = <b>2.5</b> percent.",
+  ok: "Even without the boom prices would rise by 1.5%: firms that may change their price start now, because the others will be dearer soon."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-slump"}
+### The price of stopping inflation today
+
+**inflation = expected inflation + 0.1 × gap** (hair salons, in percent; 0.1 is κ, the slope of their Phillips curve)
+
+Everybody expects inflation of 1% for the next quarter. The central bank wants **zero** inflation in this quarter.
+
+[Which output gap does it need, in percent? (A slump is a negative number.)]{.task}
+
+```{ojs}
+numberBox("e1-slump", -10, 0.05, {
+  hints: [[(x) => Math.abs(x - 10) < 0.05, "Check the sign: the gap must pull inflation down."],
+          [(x) => Math.abs(x + 1) < 0.02, "The gap works only with the weight 0.1: 0.1 × gap must be −1."],
+          [(x) => Math.abs(x + 0.1) < 0.005, "Divide by 0.1, do not multiply."]],
+  hint: "0 = 1 + 0.1 × gap.",
+  explain: "0.1 × gap = −1, so the gap is <b>−10</b> percent.",
+  ok: "A flat curve has two sides. A boom brings little inflation, but a slump also takes little of it away."})
+```
+::::
+
+:::: {.screen lesson="1" gate="e1-forward"}
+### A boom in the future
+
+A trade fair comes to town in **quarter 2**. Then the salons will have a gap of 10%, for one quarter. All other gaps are zero, and everybody knows this today, in quarter 0.
+
+**inflation = next quarter's inflation + 0.1 × gap** (in percent; 0.1 is κ, the slope of the salons' Phillips curve, and β = 1)
+
+```{ojs}
+dataTable(["quarter", "gap", "0.1 × gap", "inflation"], [["3", "0", "0", "0"], ["2", "10", "1", "1"], ["1", "0", "0", "?"], ["0 (today)", "0", "0", "?"]])
+```
+
+[Fill in the table from top to bottom. How high is inflation **today**, in percent?]{.task}
+
+```{ojs}
+numberBox("e1-forward", 1, 0.01, {
+  hints: [[(x) => Math.abs(x) < 0.01, "Today's gap is zero. But next quarter's inflation is not."],
+          [(x) => Math.abs(x - 2) < 0.02, "Each quarter adds only its own 0.1 × gap. Quarters 0 and 1 add nothing."],
+          [(x) => Math.abs(x - 10) < 0.05, "That is the gap, not inflation."]],
+  hint: "Quarter 1: 1 + 0. Today: that number + 0.",
+  explain: "Quarter 1: 1 + 0 = 1. Today: 1 + 0 = <b>1</b> percent.",
+  ok: "Nothing has happened yet, and prices already rise. The news is enough."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-sum"}
+### Add up the gaps
+
+With β = 1 the last screen has a shortcut: **inflation today = κ × (today's gap + all expected gaps)**. (With β below 1, later gaps count a little less.)
+
+(κ: points of inflation for each percent of gap. β: how much the next quarter counts.)
+
+The salons have κ = 0.1. Everybody expects these gaps, in percent: **4** today, **4** next quarter, **−3** the quarter after, then 0.
+
+[How high is inflation today, in percent?]{.task}
+
+```{ojs}
+numberBox("e1-sum", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 0.4) < 0.005, "That is today's gap only. The expected ones count too."],
+          [(x) => Math.abs(x - 0.8) < 0.005, "You left out the slump. It pulls inflation down already today."],
+          [(x) => Math.abs(x - 1.1) < 0.005, "The slump has a minus sign: 4 + 4 − 3."],
+          [(x) => Math.abs(x - 5) < 0.02, "That is the sum of the gaps. Multiply by κ = 0.1."]],
+  hint: "0.1 × (4 + 4 − 3).",
+  explain: "0.1 × 5 = <b>0.5</b> percent.",
+  ok: "A slump that is still far away already holds prices down."})
+```
+<small>[@walsh2017, ch. 8, p. 328, with the gap in place of marginal cost]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-disinf"}
+### Lower inflation without a slump?
+
+Prices have been rising by 2% a quarter. Now the central bank says: "From now on we keep the gap at zero and inflation at zero."
+
+**inflation = expected inflation + 0.1 × gap** (0.1 is κ, the slope of the salons' Phillips curve)
+
+[Match each situation with inflation in this quarter, if the bank keeps the gap at zero.]{.task}
+
+```{ojs}
+sortItems("e1-disinf", {
+  cats: ["0%", "1%", "2%"],
+  items: [
+    {text: "Everybody believes the bank", cat: "0%", why: "0 + 0.1 × 0 = 0.", hint: "What do people expect if they believe the bank?"},
+    {text: "Nobody believes the bank: they still expect 2%", cat: "2%", why: "2 + 0.1 × 0 = 2.", hint: "Put 2 in for expected inflation."},
+    {text: "People expect 1%, halfway", cat: "1%", why: "1 + 0.1 × 0 = 1.", hint: "Put 1 in for expected inflation."}
+  ],
+  ok: "With a zero gap, inflation is just what people expect. So a believed promise costs nothing in this model."})
+```
+<small>[@walsh2017, ch. 7, p. 284, shows this for a closely related model]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-doubt"}
+### Too good to be true?
+
+In the model, lower inflation is free if everybody believes the central bank. In the United States under Volcker (1981 to 1985) it was not: it cost about 2.8% of a year's output for each point of inflation.
+
+[What is a good explanation?]{.task}
+
+```{ojs}
+choice("e1-doubt", [
+  {label: "Prices were completely free at that time", msg: "Then money would have been neutral, and there would have been no loss of output at all."},
+  {label: "People did not fully believe it, and real inflation moves more slowly than this curve says", ok: true, msg: "Yes. If people still expect high inflation, a slump is needed. And in the data inflation carries some of its own past with it, which the pure curve leaves out."},
+  {label: "The central bank had kept the output gap at zero", msg: "There was a deep recession: the gap was far below zero."}
+], {explain: "<b>Doubts, and slow inflation.</b> The curve is a clear first model, not the last word."})
+```
+<small>[@mankiw2013, ch. 14, p. 417; @walsh2017, ch. 7, p. 306]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-long"}
+### And in the long run?
+
+Now inflation is the **same in every quarter**, and everybody knows it. So expected inflation = inflation:
+
+inflation = β × inflation + κ × gap (β: how much the next quarter counts, κ: points of inflation for each percent of gap)
+
+Bring the first term to the left and divide by κ: **gap = (1 − β)/κ × inflation**
+
+A country has β = 0.99 and κ = 0.1. Prices rise by 2% in every quarter.
+
+[How large is the output gap, in percent?]{.task}
+
+```{ojs}
+numberBox("e1-long", 0.2, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.1) < 0.002, "That is (1 − β)/κ. Multiply by inflation, 2%."],
+          [(x) => Math.abs(x - 20) < 0.1, "Expected inflation is missing: only (1 − β) × 2 = 0.02 is left for the gap."],
+          [(x) => Math.abs(x - 0.02) < 0.001, "Now divide by κ = 0.1."]],
+  hint: "0.01/0.1 × 2.",
+  explain: "0.01/0.1 = 0.1, and 0.1 × 2 = <b>0.2</b> percent.",
+  ok: "About 8% inflation a year, for ever, and almost no extra output. The long-run curve is almost vertical. With β = 1 it is exactly vertical."})
+```
+::::
+
+:::: {.screen lesson="1" gate="e1-lucas"}
+### What can a central bank change?
+
+**inflation = β × expected inflation + κ × gap**, with κ = (σ + η) × (1 − ωβ) × (1 − ω)/ω. (σ, η, β: people's tastes. ω: chance to keep the price.)
+
+A new central bank promises to fight inflation harder. Prices stay as sticky as before.
+
+[Which parts of the equation can move because of this? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("e1-lucas", {
+  columns: ["part"],
+  rows: [["the slope κ"], ["expected inflation"], ["the output gap"], ["the discount factor β"]],
+  correct: [1, 2],
+  hint: (s) => s.has(0) ? "Look inside κ: only tastes and ω. No policy." : s.has(3) ? "β is how patient people are. That is a taste." : "Two parts can move. What do people expect, and how much do they buy?",
+  explain: "<b>Expected inflation and the output gap.</b> κ and β are made of tastes and price stickiness.",
+  ok: "This is the answer to the Lucas critique: the policy works through parts that stand openly in the equation, not through a hidden change of the slope."})
+```
+<small>[@walsh2017, ch. 8, pp. 331–332]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-missing"}
+### One equation is not enough
+
+The Phillips curve says which *pairs* of gap and inflation are possible. It cannot say which pair comes true. The model has three unknowns: the output gap, inflation and the interest rate.
+
+[Which equation answers which question?]{.task}
+
+```{ojs}
+sortItems("e1-missing", {
+  cats: ["Phillips curve", "IS curve", "Taylor rule"],
+  items: [
+    {text: "How do firms set their prices?", cat: "Phillips curve", why: "The supply side: slide 31.", hint: "Which one have you just learned?"},
+    {text: "How much do people spend today, at this interest rate?", cat: "IS curve", why: "The demand side: slides 32 to 34. It comes from the Euler equation.", hint: "This one is about demand."},
+    {text: "Which interest rate does the central bank choose?", cat: "Taylor rule", why: "Slide 35.", hint: "This one is about policy."}
+  ],
+  ok: "Three equations for three unknowns. The IS curve is the next lesson, and the Taylor rule is the one after it."})
+```
+<small>[@lagoa2024nk, slides 31 to 36; @walsh2017, ch. 8, p. 331]</small>
+::::
+
+:::: {.screen lesson="1" gate="e1-watch"}
+### Watch: from the output gap to inflation
+
+The clip follows a boom of 6% in the café town of topic 2.2 (ω = ¾, β = 1, σ = η = 1, so κ = 1/6).
+
+<video controls playsinline preload="metadata" poster="../../../media/t25-kappa-poster.jpg" src="../../../media/t25-kappa.mp4">
+Your browser cannot play this video. Narrated clip (5:26), illustrative numbers. Transcript, step by step: (1) Puzzle: in the café town everybody makes 6% more than they would with free prices (the yardstick), for one quarter. One café in four may print a new menu each quarter. How much inflation does this boom bring? (2) Two results. Topic 2.2: inflation = β × expected inflation of the next quarter + k-tilde × real marginal cost. β: how much the next quarter counts, k-tilde: how costs move inflation. Topic 2.4: real marginal cost = (σ + η) × x. σ: how fast baskets lose their worth, η: how fast work gets harder, x: the output gap, output against output with free prices, in percent. (3) Slide 31: put the second line into the first. The two fixed numbers k-tilde × (σ + η) get one name, κ (kappa): inflation = β × expected inflation + κ × x. (4) Follow the boom, with σ = η = 1: gap 6, so work +6% and consumption +6%. People ask for 6 + 6 = 12% more pay. The machines are the old ones, so a cup costs 12% more to make. (5) The winners, the cafés that may print a new menu, count today's cost with 1/4 only: 1/4 × 12 = 3. They stand 3% above the average price. One café in four is a winner, and inflation is 1/3 of the lead: 1/3 × 3 = 1%. (6) κ answers three questions. How much dearer does production get? σ + η = 1 + 1 = 2. How much of that goes into a new menu? 1 − ωβ = 1 − 3/4 × 1 = 1/4. How far do new menus move the average? (1 − ω)/ω = (1/4)/(3/4) = 1/3. κ = 1/6, and 1/6 × 6 = 1. (7) Slide 37 (ω = 0.8, β = 0.99, σ = η = 1): 1 + 1 = 2, 1 − 0.8 × 0.99 = 0.208, 0.2/0.8 = 0.25, so κ = 2 × 0.208 × 0.25 = 0.104. One percent more output brings 0.1 points of inflation in the quarter, 0.416 at an annual rate. The curve is flat. (8) In a picture with the gap to the right and inflation upwards, κ is the slope. Large σ or η: steep, people ask for much more pay in a boom. Large ω: flat, few new menus, and those look further ahead. A larger β also makes it a little flatter. (9) Pause: the gap is 0, but everybody expects 2% inflation for the next quarter (β = 1). How high is inflation today? (10) 2 + 1/6 × 0 = 2%. The winners start now, because the others will be dearer soon. The gap moves us along the line, expectations move the whole line. For zero inflation today the gap would have to be −12: 2 + 1/6 × (−12) = 0. (11) A festival in two quarters brings a gap of 6 for one quarter. Backwards: quarter 3: 0, quarter 2: 0 + 1 = 1, quarter 1: 1 + 0 = 1, today: 1 + 0 = 1. Prices rise today, before anything has happened. (12) Prices rise by 2% a quarter and the bank wants 0. If people look back: a gap of −6 takes away 1 point (1/6 × (−6) = −1), so gaps −6 and −6, inflation 2, 1, 0. If they look ahead and believe the bank: gap 0, inflation 0 at once. If they do not believe it: gap −12. In real data inflation comes down slowly, and at a cost. (13) A boom of 6% brings 1% of inflation, because sticky prices damp it twice. Where does the gap come from? Next: how much people spend, the IS curve.
+</video>
+
+[Another quarter in the café town (inflation = expected inflation + 1/6 × gap): the gap is **3%**, and everybody expects inflation of **1%** for the next quarter. How high is inflation today, in percent?]{.task}
+
+```{ojs}
+numberBox("e1-watch", 1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "That is the part from the gap. Add expected inflation."],
+          [(x) => Math.abs(x - 1) < 0.01, "That is the part from expectations. Add 1/6 × 3."],
+          [(x) => Math.abs(x - 4) < 0.02, "Multiply the gap by κ = 1/6 first."]],
+  hint: "1 + 1/6 × 3.",
+  explain: "1 + 0.5 = <b>1.5</b> percent.",
+  ok: "Expected inflation counts in full, the gap only with one sixth."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: from the gap to inflation
+
+```{ojs}
+recap(["Slide 31: put φ-hat = (σ + η) × x into the Phillips curve. Then inflation = β × expected inflation + κ × x.",
+  "κ = (σ + η) × (1 − ωβ) × (1 − ω)/ω: how much dearer production gets, how much of that goes into a new price, how far new prices move the average.",
+  "With the numbers of slide 37 κ = 0.104 in a quarter: the curve is flat.",
+  "Larger σ and η make it steeper, larger ω and β make it flatter.",
+  "The gap moves us along the curve. Expected inflation shifts the whole curve.",
+  "A boom that is only expected already raises prices today.",
+  "If everybody believes the central bank, inflation can fall without a slump in this model. In the data it is slow and costly.",
+  "In the long run the curve is almost vertical: gap = (1 − β)/κ × inflation.",
+  "Still missing: how much people spend (the IS curve), and what the central bank does (the Taylor rule)."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="The IS curve: how much do people spend?" gate="i1-predict"}
+### Predict first
+
+The central bank does nothing today. But it promises that the real interest rate will be lower in two quarters, and everybody believes it. (The **real** rate is what a saver really earns, after prices have risen.)
+
+[What happens to spending today?]{.task}
+
+```{ojs}
+choice("i1-predict", [
+  {label: "Nothing: people react when the rate changes", msg: "That would be true if people looked only at today. In our model they plan ahead. This lesson shows what follows from that."},
+  {label: "It falls, because people wait for the low rate", msg: "In our model the opposite happens: people who expect a good time start to spend already now. This lesson shows why."},
+  {label: "It rises at once", ok: true, msg: "Right, in our model it does. By the end of this lesson you can calculate by how much."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="i1-euler"}
+### Slide 32: the household's rule
+
+The best plan of a household obeys the **Euler equation**. In words:
+
+worth of a basket today = (1 + i)/(1 + expected inflation) × β × worth of a basket tomorrow
+
+(**i** is the interest rate. The **worth** of a basket falls when people consume more, and **σ** says how fast.)
+
+[What does each piece stand for?]{.task}
+
+```{ojs}
+sortItems("i1-euler", {
+  cats: ["the cost", "the real interest", "patience", "the gain"],
+  items: [
+    {text: "Worth of a basket today", cat: "the cost", why: "This is what you give up if you save one basket.", hint: "You save one basket. What do you lose today?"},
+    {text: "(1 + i)/(1 + expected inflation)", cat: "the real interest", why: "So many baskets come back tomorrow for one basket saved.", hint: "It has the interest rate and inflation in it."},
+    {text: "β", cat: "patience", why: "The discount factor: how much tomorrow counts today.", hint: "This number says how much tomorrow counts."},
+    {text: "Worth of a basket tomorrow", cat: "the gain", why: "This is what each returned basket is worth then.", hint: "You save one basket. What do you get for it later?"}
+  ],
+  ok: "At the best plan, moving one more basket to tomorrow costs exactly what it brings."})
+```
+<small>[@lagoa2024nk, slides 21 and 32]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-logs"}
+### Take logs
+
+Three rules for logs: a product becomes a sum, a ratio becomes a difference, and an exponent comes down. For small rates, ln(1 + i) is about i.
+
+The start is **C<sup>−σ</sup> = (1 + i)/(1 + π) × β × C′<sup>−σ</sup>**. Here C is consumption today, C′ consumption expected for tomorrow, i the interest rate, π expected inflation. β says how much tomorrow counts, and σ how fast baskets lose their worth.
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("i1-logs", {
+  items: [
+    {label: "ln C = ln C′ − (1/σ) × (i − π + ln β)", why: "Divided by −σ: every sign has turned around.", hint: "This is the result. First take the logs."},
+    {label: "−σ ln C = ln(1 + i) − ln(1 + π) + ln β − σ ln C′", why: "Exponents down, products into sums, ratios into differences."},
+    {label: "−σ ln C = i − π + ln β − σ ln C′", why: "For small rates ln(1 + i) is about i.", hint: "First write the logs of all four pieces."}
+  ],
+  order: ["−σ ln C = ln(1 + i) − ln(1 + π) + ln β − σ ln C′", "−σ ln C = i − π + ln β − σ ln C′", "ln C = ln C′ − (1/σ) × (i − π + ln β)"],
+  explain: "<b>Logs, small rates, divide by −σ.</b>",
+  ok: "Consumption today = consumption tomorrow, minus something that grows with the real rate."})
+```
+<small>[@lagoa2024nk, slide 32]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-output"}
+### From consumption to output
+
+A village makes bread, and all of it is eaten: no machines to buy, no government, no foreign trade. So **output = consumption**:
+
+ln Y = ln Y′ − (1/σ) × (i − π + ln β)
+
+Y is output today, Y′ output expected for tomorrow, i the interest rate, π expected inflation, β how much tomorrow counts, σ how fast baskets lose their worth. The village has σ = 1 and ln β = −1%. It expects **200** loaves for the next quarter. The rate is **4%**, and expected inflation is **1%**.
+
+If the bracket is 1%, output today is about 1% below Y′.
+
+[How many loaves does the village make today?]{.task}
+
+```{ojs}
+numberBox("i1-output", 196, 0.3, {
+  hints: [[(x) => Math.abs(x - 2) < 0.05, "That is the bracket, in percent. Now take 2% off the 200 loaves."],
+          [(x) => Math.abs(x - 198) < 0.3, "The bracket is not 1%. Calculate 4 − 1 − 1."],
+          [(x) => Math.abs(x - 194) < 0.3, "You left out ln β = −1%: the bracket is 4 − 1 − 1."],
+          [(x) => Math.abs(x - 204) < 0.3, "Check the sign: a high rate makes people spend less today."]],
+  hint: "Bracket: 4 − 1 − 1 = 2 percent. Then 200 minus 2%.",
+  explain: "The bracket is 4 − 1 − 1 = 2%, and 200 − 2% of 200 = <b>196</b> loaves.",
+  ok: "The rate pays more than people's impatience, so they move some spending to tomorrow."})
+```
+<small>Illustrative numbers. [@walsh2017, ch. 8, p. 331]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-normal"}
+### The normal rate
+
+In a **steady state** nothing moves: output is the same today and tomorrow, and there is no inflation. The equation
+
+ln Y = ln Y′ − (1/σ) × (i − π + ln β)
+
+then has the same Y on both sides, so the bracket must be zero: i − 0 + ln β = 0. (i: interest rate, π: expected inflation, β: how much tomorrow counts, σ: how fast baskets lose their worth.)
+
+A country of impatient people has ln β = **−2%**.
+
+[How high is its normal interest rate, in percent a quarter?]{.task}
+
+```{ojs}
+numberBox("i1-normal", 2, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.02, "Check the sign: i + (−2) = 0."],
+          [(x) => Math.abs(x) < 0.01, "The bracket is zero, not the rate: i + ln β = 0."],
+          [(x) => Math.abs(x - 8) < 0.05, "That is for a year. The question asks for a quarter."]],
+  hint: "i − 2 = 0.",
+  explain: "i = −ln β = <b>2</b> percent.",
+  ok: "Impatient people need a higher rate to be willing to wait. With the slides' β = 0.99 the normal rate is about 1% a quarter."})
+```
+<small>[@lagoa2024nk, slide 33]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-hat"}
+### A hat on a rate
+
+From now on everything is measured from normal, and a **hat** marks that. For output the hat is in **percent**. For the interest rate it is in percentage **points**: i-hat = today's rate − normal rate.
+
+The normal rate is 1% a quarter. The central bank sets **1.5%**.
+
+[How large is i-hat, in percentage points?]{.task}
+
+```{ojs}
+numberBox("i1-hat", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x - 50) < 0.5, "The rate is 50% higher than before, but i-hat counts points: today's rate minus the normal rate."],
+          [(x) => Math.abs(x - 1.5) < 0.005, "That is the rate itself. How far is it from normal?"]],
+  hint: "1.5 − 1.",
+  explain: "1.5 − 1 = <b>0.5</b> points.",
+  ok: "Savings grow by the factor 1 + i. It has gone from 1.01 to 1.015, by about half a percent."})
+```
+::::
+
+:::: {.screen lesson="2" gate="i1-is"}
+### Slide 33: the New Keynesian IS curve
+
+In a normal quarter the bracket (i − π + ln β) is zero. Take this normal line away, and ln β is gone:
+
+**output = expected output − (1/σ) × (i-hat − expected inflation)**
+
+(Output and expected output: in percent from normal. i-hat: the rate, in points from normal. σ: how fast baskets lose their worth.)
+
+σ = 1. For the next quarter people expect output **1%** above normal and inflation of **0.5%**. The rate is **3** points above normal.
+
+[How far is output from normal today, in percent? (Below normal is a negative number.)]{.task}
+
+```{ojs}
+numberBox("i1-is", -1.5, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.02, "Expected inflation is missing. The bracket is 3 − 0.5."],
+          [(x) => Math.abs(x + 2.5) < 0.02, "That is the effect of the rate. Add the 1% that people expect."],
+          [(x) => Math.abs(x + 3.5) < 0.02, "Good news about tomorrow raises spending today: +1, not −1."],
+          [(x) => Math.abs(x - 1.5) < 0.02, "Check the sign: 1 − 2.5."]],
+  hint: "1 − (3 − 0.5).",
+  explain: "1 − 2.5 = <b>−1.5</b> percent.",
+  ok: "The good news alone would bring +1. The strict bank turns it into −1.5."})
+```
+<small>[@lagoa2024nk, slide 33; @walsh2017, ch. 8, p. 331, eq. 8.30]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-read"}
+### Who spends more, who spends less?
+
+**output = expected output − (1/σ) × (i-hat − expected inflation)**
+
+(i-hat: the interest rate, in points from normal. The bracket is the real rate. σ: how fast baskets lose their worth.)
+
+Everything starts from normal. Then one thing happens.
+
+[What happens to spending today?]{.task}
+
+```{ojs}
+sortItems("i1-read", {
+  cats: ["rises", "stays", "falls"],
+  items: [
+    {text: "The bank raises the rate by 1 point", cat: "falls", why: "Saving pays more, so people move spending to later.", hint: "What happens to the real rate?"},
+    {text: "The rate and expected inflation both rise by 1 point", cat: "stays", why: "The real rate has not moved.", hint: "Calculate the bracket: 1 − 1."},
+    {text: "People expect higher prices, and the bank does nothing", cat: "rises", why: "The real rate falls. Goods are cheap now.", hint: "Calculate the bracket: 0 − 1."},
+    {text: "People expect a good next quarter", cat: "rises", why: "They want a smooth path, so they start spending now.", hint: "Look at the first term on the right."}
+  ],
+  ok: "Only the real rate and the outlook count. And since prices are sticky, output follows spending."})
+```
+<small>[@walsh2017, ch. 8, p. 336]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-curve"}
+### Shift the curve
+
+The blue line is the IS curve: output to the right, the interest rate upwards. σ (how fast baskets lose their worth) is 1, and expected output is normal. The orange dot is the village at a rate of **2 points above normal**.
+
+output = 0 − (2 − expected inflation)
+
+```{ojs}
+sliderGate("i1-curve", {label: "expected inflation, %", min: 0, max: 3, step: 0.5, value: 0, digits: 1,
+  readout: (v) => `output = 0 − (2 − ${v.toFixed(1)}) = <b>${(v - 2).toFixed(1).replace("-", "−")}%</b>`,
+  plot: (v) => Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "output, % from normal", domain: [-4, 6]}, y: {label: "interest rate, points from normal", grid: true, domain: [-3, 3]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.ruleX([0], {stroke: "var(--lab-ink)"}), Plot.line([-3, 3], {x: i => -i, y: i => i, stroke: "#868e96", strokeDasharray: "5 4", strokeWidth: 2, clip: true}), Plot.line([-3, 3], {x: i => v - i, y: i => i, stroke: "#4c6ef5", strokeWidth: 3, clip: true}), Plot.dot([0], {x: v - 2, y: 2, r: 7, fill: "#e8590c"})]}),
+  test: (v) => Math.abs(v - 2) < 0.01,
+  hint: (v) => (v < 2 ? "Output is still below normal: the real rate is above normal." : "Now output is above normal. Go back a little."),
+  ok: "Expected inflation of 2% eats the 2 points of interest. The whole line has moved to the right, and the bank's high rate does nothing."})
+```
+
+[Move expected inflation until output is back at normal.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="i1-name"}
+### The old IS curve and the new one
+
+**IS** stands for "investment" and "saving". In the old textbook curve a higher rate makes loans dearer, so firms buy fewer machines. The new curve comes from the Euler equation: households choose between today and later.
+
+[Which curve does each sentence describe?]{.task}
+
+```{ojs}
+sortItems("i1-name", {
+  cats: ["old IS curve", "new IS curve"],
+  items: [
+    {text: "A higher rate: firms invest less", cat: "old IS curve", why: "In the new model of the slides there is no investment.", hint: "Who reacts here: firms or households?"},
+    {text: "A higher rate: people postpone consumption", cat: "new IS curve", why: "This is the Euler equation at work.", hint: "Who reacts here: firms or households?"},
+    {text: "Expected output for the next quarter counts", cat: "new IS curve", why: "Households look ahead and want a smooth path.", hint: "Which curve comes from a plan for today and later?"},
+    {text: "Only today's rate and income appear in it", cat: "old IS curve", why: "It has no expectations.", hint: "Which curve leaves out the future?"}
+  ],
+  ok: "Same shape, same name, another story behind it."})
+```
+<small>[@mankiw2013, ch. 11, pp. 305 and 315; @lagoa2024nk, slide 37]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-sigma"}
+### How strong is the bank?
+
+**output = expected output − (1/σ) × (real rate, in points from normal)**
+
+σ says how fast baskets lose their worth. With a large σ a lean quarter hurts a lot. Expected output is normal (0).
+
+The real rate rises by **2 points** in two countries. Anna's country has σ = 1, so output falls by 2%. Bruno's country has σ = **4**.
+
+[How far is output from normal in Bruno's country, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-sigma", -0.5, 0.005, {
+  hints: [[(x) => Math.abs(x + 8) < 0.05, "You multiplied by σ. The effect is 1/σ times the rate."],
+          [(x) => Math.abs(x - 0.5) < 0.005, "Check the sign: a higher real rate lowers spending."],
+          [(x) => Math.abs(x + 0.25) < 0.005, "That is for 1 point. Here the real rate rises by 2."]],
+  hint: "−(1/4) × 2.",
+  explain: "−0.25 × 2 = <b>−0.5</b> percent.",
+  ok: "People with a large σ insist on a smooth path. A bit more interest does not make them give it up, so the bank has less power."})
+```
+<small>[@lagoa2024nk, slide 33]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-exam"}
+### In the exam: explain it
+
+"How does the effect of the interest rate on current output depend on the parameter of risk aversion σ?"
+
+The IS curve: **output = expected output − (1/σ) × (real rate, in points from normal)**. σ also says how fast baskets lose their worth: with a large σ a lean quarter hurts a lot.
+
+[Which answer is right **and** gives the right reason?]{.task}
+
+```{ojs}
+choice("i1-exam", [
+  {label: "Larger σ, stronger effect: careful people save more when the rate rises", msg: "The formula has 1/σ, so a larger σ makes the effect smaller."},
+  {label: "Larger σ, weaker effect: people are reluctant to move consumption to the future", ok: true, msg: "Yes. The effect is −1/σ. Such people want a smooth path and do not give it up for a bit more interest."},
+  {label: "Larger σ, weaker effect: firms change their prices less often", msg: "The direction is right, but the reason is not. How often prices change is ω, and it is not in this equation."},
+  {label: "σ does not matter, because only the real rate counts", msg: "The real rate is what moves people. σ says how much they move."}
+], {explain: "<b>Weaker, because people are reluctant to move consumption to the future.</b> The effect is −1/σ."})
+```
+<small>Exercises 2018, New Keynesian model, question (f).</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-proof"}
+### Slide 34: from output to the output gap
+
+The Phillips curve uses the **output gap x**: output **y** minus the **yardstick yf** (output with free prices). So the IS curve needs the gap too. A prime (′) marks the values expected for tomorrow. r is the real rate, in points from normal, and σ says how fast baskets lose their worth.
+
+Start: y = y′ − (1/σ) × r
+
+[Click the lines of the proof in the right order.]{.task}
+
+```{ojs}
+clickOrder("i1-proof", {
+  items: [
+    {label: "x = x′ − (1/σ) × r + u", why: "Names: y − yf is x, y′ − yf′ is x′, and yf′ − yf is u.", hint: "This is the result. First build the gaps."},
+    {label: "y − yf = y′ − (1/σ) × r − yf", why: "Take today's yardstick away on both sides."},
+    {label: "y − yf = (y′ − yf′) − (1/σ) × r + (yf′ − yf)", why: "Take tomorrow's yardstick away and add it again. Nothing changes, but the expected gap appears.", hint: "First take today's yardstick away on both sides."}
+  ],
+  order: ["y − yf = y′ − (1/σ) × r − yf", "y − yf = (y′ − yf′) − (1/σ) × r + (yf′ − yf)", "x = x′ − (1/σ) × r + u"],
+  explain: "<b>Subtract, subtract and add, name.</b>",
+  ok: "This is the second equation of the model. The last term u (on the slide u-hat) is the expected change of the yardstick."})
+```
+<small>[@lagoa2024nk, slide 34; @walsh2017, ch. 8, p. 331, eq. 8.31]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-u"}
+### What is u-hat?
+
+**u-hat = yardstick tomorrow − yardstick today** (the yardstick is output with free prices, in percent from normal)
+
+A drought hits the village. With free prices it would make **4% less** than normal today, and **1% less** in the next quarter.
+
+[How large is u-hat, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-u", 3, 0.02, {
+  hints: [[(x) => Math.abs(x + 3) < 0.03, "Tomorrow minus today, not today minus tomorrow: −1 − (−4)."],
+          [(x) => Math.abs(x + 5) < 0.03, "Take today's −4 away: minus a minus is plus."],
+          [(x) => Math.abs(x - 5) < 0.03, "Both numbers are below normal: −1 − (−4)."]],
+  hint: "−1 − (−4).",
+  explain: "−1 + 4 = <b>3</b> percent.",
+  ok: "Things will get better, so u-hat is positive. It depends on productivity only: no central bank can move it."})
+```
+<small>Illustrative numbers. [@lagoa2024nk, slide 34]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-gapu"}
+### Why a drought can bring a boom
+
+**gap = expected gap − (1/σ) × real rate + u-hat**
+
+(Gap: output minus the yardstick, output with free prices. Real rate: in points from normal. u-hat: expected change of the yardstick. σ = 1.)
+
+The drought gives u-hat = **3**. The central bank keeps the real rate at normal (0). For the next quarter everybody expects a gap of zero.
+
+[How large is the output gap today, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-gapu", 3, 0.02, {
+  hints: [[(x) => Math.abs(x + 3) < 0.03, "Check the sign: u-hat is added."],
+          [(x) => Math.abs(x + 4) < 0.03, "That is the fall of the yardstick. The gap is output against this lower yardstick."],
+          [(x) => Math.abs(x) < 0.01, "The first two terms are zero. The third is not."]],
+  hint: "0 − 0 + 3.",
+  explain: "0 − 0 + 3 = <b>3</b> percent.",
+  ok: "People know that better times come, so they cut their spending by only 1%. But the village can make 4% less. They want more than it can comfortably make: a gap of +3."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-machines"}
+### Three kinds of news
+
+The bank keeps the real rate at normal, and σ = 1. For the next quarter everybody expects a gap of zero. So **gap today = u-hat = yardstick tomorrow − yardstick today** (yardstick: output with free prices).
+
+[What is the gap today?]{.task}
+
+```{ojs}
+sortItems("i1-machines", {
+  cats: ["below zero", "zero", "above zero"],
+  items: [
+    {text: "New ovens, rented for this quarter only", cat: "below zero", why: "The yardstick is high today and normal tomorrow. People spend as always, and nobody buys the extra bread.", hint: "Tomorrow's yardstick minus today's: is it positive or negative?"},
+    {text: "New ovens that stay for good", cat: "zero", why: "People are richer for good and spend more. Demand grows with the yardstick.", hint: "Does the yardstick change between today and tomorrow?"},
+    {text: "New ovens that arrive in the next quarter", cat: "above zero", why: "People already spend more, but the ovens are not here yet.", hint: "Tomorrow's yardstick minus today's: is it positive or negative?"}
+  ],
+  ok: "Good news for today only makes u-hat negative. That is easy to get wrong."})
+```
+::::
+
+:::: {.screen lesson="2" gate="i1-natural"}
+### The rate that closes the gap
+
+Which real rate keeps the gap at zero, today and tomorrow? Put zeros into gap = expected gap − (1/σ) × real rate + u-hat:
+
+0 = 0 − (1/σ) × real rate + u-hat, so **real rate = σ × u-hat**
+
+This is the **natural rate**, in points from normal. (σ: how fast baskets lose their worth. u-hat: expected change of the yardstick, output with free prices.)
+
+A country has σ = **2** and u-hat = **−1.5**.
+
+[How large is its natural rate, in points from normal?]{.task}
+
+```{ojs}
+numberBox("i1-natural", -3, 0.02, {
+  hints: [[(x) => Math.abs(x - 3) < 0.03, "Check the sign of u-hat."],
+          [(x) => Math.abs(x + 0.75) < 0.01, "You divided by σ. Multiply both sides by σ instead."]],
+  hint: "2 × (−1.5).",
+  explain: "2 × (−1.5) = <b>−3</b> points.",
+  ok: "The bank must push the real rate 3 points below normal. Then people buy the extra output now."})
+```
+<small>[@walsh2017, ch. 8, p. 337]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-strict"}
+### Is this bank strict?
+
+The natural rate is σ × u-hat, so u-hat = (1/σ) × natural rate. Put this into gap = expected gap − (1/σ) × real rate + u-hat, and both rates go into one bracket:
+
+**gap = expected gap − (1/σ) × (real rate − natural rate)**
+
+(Rates in points from normal. σ: how fast baskets lose their worth. The natural rate is the real rate at which the gap is zero. u-hat: expected change of output with free prices.)
+
+σ = 1, and everybody expects a gap of zero for tomorrow. The real rate is **2** points above normal. The natural rate is **2.5** points above normal.
+
+[How large is the gap today, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-strict", 0.5, 0.005, {
+  hints: [[(x) => Math.abs(x + 0.5) < 0.005, "Check the signs: −(2 − 2.5)."],
+          [(x) => Math.abs(x + 2) < 0.02, "You compared the rate with normal. Compare it with the natural rate."],
+          [(x) => Math.abs(x + 4.5) < 0.02, "Take the natural rate away: 2 − 2.5."]],
+  hint: "0 − (2 − 2.5).",
+  explain: "−(−0.5) = <b>0.5</b> percent.",
+  ok: "The rate looks high, and still the bank is too loose. What counts is the distance to the natural rate."})
+```
+<small>Illustrative numbers. [@walsh2017, ch. 8, p. 337, eq. 8.37]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-forward"}
+### A promise, worked backwards
+
+The bank promises to push the real rate **2 points below** normal in **quarter 2**, and only then. The natural rate is normal, and σ = 1. So
+
+**gap = next quarter's gap − real rate** (gap: output against output with free prices, in percent; rate in points from normal)
+
+```{ojs}
+dataTable(["quarter", "real rate", "next gap", "gap"], [["3", "0", "0", "0"], ["2", "−2", "0", "2"], ["1", "0", "2", "?"], ["0 (today)", "0", "?", "?"]])
+```
+
+[Fill in the table from top to bottom. How large is the gap **today**, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-forward", 2, 0.02, {
+  hints: [[(x) => Math.abs(x) < 0.01, "Today's rate is normal. But the next gap is not zero."],
+          [(x) => Math.abs(x - 4) < 0.05, "Each quarter adds only its own rate. Quarters 0 and 1 add nothing."],
+          [(x) => Math.abs(x + 2) < 0.03, "Quarter 2: 0 − (−2) = +2."]],
+  hint: "Quarter 1: 2 − 0. Today: that number − 0.",
+  explain: "Quarter 1: 2 − 0 = 2. Today: 2 − 0 = <b>2</b> percent.",
+  ok: "People will spend more in quarter 2. They like a smooth path, so they spend more in the quarters before it too, also today."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-sum"}
+### Add up the rates
+
+Working backwards has a shortcut. Each quarter's gap is the next gap − (1/σ) × its own rate, so the rates simply add up. If everybody expects a gap of zero in the far future:
+
+**gap today = −(1/σ) × (sum of all real rates, today's and the expected ones)**
+
+(Rates in points from the natural rate. σ: how fast baskets lose their worth.)
+
+A country has σ = **2**. Everybody expects these real rates: **0** today, then **1**, **1**, **1** and **−1**, and after that 0.
+
+[How large is the gap today, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-sum", -1, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.02, "That is minus the sum. Now multiply by 1/σ = 1/2."],
+          [(x) => Math.abs(x - 1) < 0.02, "Check the sign: high rates lower the gap."],
+          [(x) => Math.abs(x + 1.5) < 0.02, "You left out the last quarter, with −1."],
+          [(x) => Math.abs(x) < 0.01, "Today's rate is normal, but the expected rates count too."]],
+  hint: "Sum: 0 + 1 + 1 + 1 − 1 = 2. Then −(1/2) × 2.",
+  explain: "The sum is 2, and −0.5 × 2 = <b>−1</b> percent.",
+  ok: "A rate that stays high for a long time does much more than a short jump."})
+```
+<small>[@walsh2017, ch. 8, p. 337]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-far"}
+### Too strong to be true?
+
+In the IS curve a promise about quarter 6 moves spending today just as much as a promise about quarter 1: every expected real rate has the same weight, 1/σ. (σ: how fast baskets lose their worth.)
+
+[Which of these would make a far promise work **less** well in a real country? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("i1-far", {
+  columns: ["reason"],
+  rows: [["Some do not believe the bank"], ["Some cannot borrow to spend early"], ["All look many years ahead"], ["Some plan only a few weeks"]],
+  correct: [0, 1, 3],
+  hint: (s) => s.has(2) ? "Looking far ahead is what makes the promise work in the model." : "Three rows break something that the model takes for granted: belief, borrowing, looking ahead.",
+  explain: "<b>No belief, no borrowing, no looking ahead.</b> The model assumes that everybody can do all three.",
+  ok: "So take the direction from the model, and be careful with the size."})
+```
+::::
+
+:::: {.screen lesson="2" gate="i1-both"}
+### Two equations together
+
+- **IS:** gap = next gap − real rate (σ = 1, real rate in points from the natural rate)
+- **Phillips curve:** inflation = next inflation + 0.1 × gap (0.1 is κ: points of inflation for each percent of gap)
+
+The real rate will be **5 points above** normal in quarter 1. All else is normal. First all gaps, then inflation, in percent:
+
+```{ojs}
+dataTable(["quarter", "real rate", "gap", "inflation"], [["2", "0", "0", "0"], ["1", "5", "−5", "−0.5"], ["0 (today)", "0", "?", "?"]])
+```
+
+[How high is inflation **today**, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-both", -1, 0.01, {
+  hints: [[(x) => Math.abs(x + 0.5) < 0.01, "Today has a gap too. The IS curve gives −5 − 0 = −5, and that adds 0.1 × (−5)."],
+          [(x) => Math.abs(x + 5) < 0.05, "That is the gap today. Now use the Phillips curve."],
+          [(x) => Math.abs(x + 5.5) < 0.05, "Multiply the gap by 0.1 first."],
+          [(x) => Math.abs(x - 1) < 0.02, "Check the sign: people spend less, so prices fall."]],
+  hint: "Gap today: −5 − 0 = −5. Inflation: −0.5 + 0.1 × (−5).",
+  explain: "The gap today is −5, and −0.5 − 0.5 = <b>−1</b> percent.",
+  ok: "The chain: real rate → spending → output → costs → prices."})
+```
+<small>Illustrative numbers. [@walsh2017, ch. 8, p. 336]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-nominal"}
+### Which rate must the bank set?
+
+The real rate decides about spending. But the bank sets the **nominal** rate:
+
+**real rate = nominal rate − expected inflation** (rates in points from normal)
+
+The bank wants the real rate to be **1** point above normal. People expect inflation of **−2%** for the next quarter: prices will fall.
+
+[Which nominal rate must the bank set, in points from normal?]{.task}
+
+```{ojs}
+numberBox("i1-nominal", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.03, "Check the sign: nominal rate = real rate + expected inflation, and expected inflation is −2."],
+          [(x) => Math.abs(x - 1) < 0.02, "That is the real rate. Falling prices already add to what savers earn."]],
+  hint: "1 = nominal − (−2).",
+  explain: "Nominal rate = 1 + (−2) = <b>−1</b>.",
+  ok: "A nominal rate below normal, and still a strict bank: falling prices make the real rate high."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-limits"}
+### What the simple curve leaves out
+
+In the simple IS curve output is only consumption, and spending falls **at once** when the real rate jumps up. Then it climbs back.
+
+In the data (a VAR for the United States, slide 31 of lecture 1), output fell slowly after a surprise rise of the rate, with its low point in the fifth quarter.
+
+[What does the simple model get wrong?]{.task}
+
+```{ojs}
+choice("i1-limits", [
+  {label: "The direction: in the data output rises", msg: "The direction is the same: output falls in both."},
+  {label: "The timing: in the data the effect builds up slowly", ok: true, msg: "Yes. Richer models let people have habits, so that they change their spending step by step."},
+  {label: "Nothing: both fall at once", msg: "In the data the low point comes in the fifth quarter, not at once."}
+], {explain: "<b>The timing.</b> The model's output jumps, the output in the data moves slowly."})
+```
+<small>[@lagoa2025, slide 31; @walsh2017, ch. 8, p. 336]</small>
+::::
+
+:::: {.screen lesson="2" gate="i1-watch"}
+### Watch: how much do people spend?
+
+The clip goes from the Euler equation to the IS curve, and then lets the bank make a promise.
+
+<video controls playsinline preload="metadata" poster="../../../media/t25-is-poster.jpg" src="../../../media/t25-is.mp4">
+Your browser cannot play this video. Narrated clip (5:35), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank leaves the rate alone today, but promises that in two quarters the real interest rate will be one point lower. Does anybody spend more today? (2) Slide 32, the Euler equation: the worth of a basket today = (1 + i)/(1 + expected inflation) × β × the worth of a basket tomorrow. Left: what it costs to give up one basket today. Right: what it brings. (1 + i)/(1 + expected inflation) is the real interest, β says how much tomorrow counts, σ how fast baskets lose their worth. (3) Take logs: −σ ln C = ln(1 + i) − ln(1 + π) + ln β − σ ln C tomorrow. For small rates ln(1 + i) is about i: −σ ln C = i − π + ln β − σ ln C tomorrow. Divide by −σ: ln C = ln C tomorrow − (1/σ)(i − π + ln β). (4) Everything made is consumed, Y = C. The town normally makes 10 baskets, σ = 1, ln β = −1%. Rate 1: bracket 1 − 0 − 1 = 0, output 10. Rate 2: bracket 2 − 0 − 1 = 1, output 1% lower, 10 − 0.1 = 9.90. Rate 2 with 1% expected inflation: bracket 2 − 1 − 1 = 0, output 10. Only the real rate counts. (5) Slide 33: in a normal quarter the bracket is zero, so the normal rate is −ln β = 1% a quarter. Take the normal line away: output = expected output − (1/σ)(i-hat − expected inflation), where a hat means the distance from normal. This is the New Keynesian IS curve. (6) With σ = 1: rate +1 → output 0 − 1 × (1 − 0) = −1%. Expected inflation +1 → 0 − 1 × (0 − 1) = +1%. Expected output +2 → 2 − 1 × (0 − 0) = +2%. Menus are fixed, so the cafés make what people order. (7) The rate rises by 1 point. σ = ½: −2 × 1 = −2%. σ = 1: −1 × 1 = −1%. σ = 2: −½ × 1 = −0.5%. A large σ means that people insist on a smooth path, so the bank moves them less. (8) Slide 34: take today's yardstick (output with free prices) away on both sides, take tomorrow's yardstick away on the right and add it again. Result: gap = expected gap − (1/σ) × real rate + u-hat, with u-hat = tomorrow's yardstick − today's. (9) Pause: new machines for one quarter only. The yardstick is +2% today and 0 in the next quarter, the real rate is normal, the expected gap is 0. How large is the gap today: +2, 0 or −2? (10) u-hat = 0 − 2 = −2, so the gap is −2. People know that the next quarter is normal, so they spend as always, and nobody buys the extra output. If the machines stay for good, u-hat = 2 − 2 = 0, people spend 2% more, and the gap is 0. (11) The real rate at which the gap is zero: 0 = 0 − (1/σ) × rate + u-hat, so (1/σ) × rate = u-hat, and rate = σ × u-hat = 1 × (−2) = −2. This is the natural rate. Put (1/σ) × natural rate in place of u-hat: gap = expected gap − (1/σ) × real rate + (1/σ) × natural rate. Short form: gap = expected gap − (1/σ)(real rate − natural rate). (12) The promise, real rate −1 in quarter 2, with σ = 1: gap = next gap − real rate. Backwards: quarter 3: 0 − 0 = 0, quarter 2: 0 − (−1) = 1, quarter 1: 1 − 0 = 1, today: 1 − 0 = 1. People spend 1% more today, although today's rate has not moved. (13) A promise works today if people believe it: they look ahead and want a smooth path. Next: the central bank's rule, the third equation.
+</video>
+
+[Another promise: the real rate will be **1 point below** normal in **each** of the quarters 1, 2 and 3. Today's rate is normal, and so is the natural rate. With σ = 1 the rule is: gap = next gap − real rate. How large is the gap **today**, in percent?]{.task}
+
+```{ojs}
+numberBox("i1-watch", 3, 0.02, {
+  hints: [[(x) => Math.abs(x - 1) < 0.02, "That is for one quarter. Here the rate is low for three quarters."],
+          [(x) => Math.abs(x) < 0.01, "Today's rate is normal, but the next gap is not zero."],
+          [(x) => Math.abs(x + 3) < 0.03, "Check the sign: a low rate raises spending."],
+          [(x) => Math.abs(x - 4) < 0.03, "Today's rate is normal, so only quarters 1, 2 and 3 add something."]],
+  hint: "Quarter 3: 0 − (−1) = 1. Quarter 2: 1 − (−1) = 2. Go on.",
+  explain: "Quarter 3: 1. Quarter 2: 2. Quarter 1: 3. Today: 3 − 0 = <b>3</b> percent.",
+  ok: "Three quarters with a low rate work three times as strongly as one."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: the IS curve
+
+```{ojs}
+recap(["Slides 32 and 33: take logs of the Euler equation, put output for consumption, take the normal line away.",
+  "The IS curve: output = expected output − (1/σ) × (i-hat − expected inflation).",
+  "Only the real rate counts. A higher real rate makes people postpone consumption. There is no investment in this model.",
+  "i-hat is in percentage points from the normal rate, which is −ln β: about 1% a quarter.",
+  "The larger σ, the weaker the effect of the rate: people insist on a smooth path.",
+  "Slide 34: gap = expected gap − (1/σ) × (i-hat − expected inflation) + u-hat. u-hat is the expected change of output with free prices.",
+  "The natural rate, σ × u-hat, keeps the gap at zero.",
+  "Today's gap depends on all expected real rates. So a promise that people believe works today.",
+  "Still missing: how the central bank chooses the interest rate. That is lesson 3, the Taylor rule."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="The central bank, and the closed model" gate="t1-predict"}
+### Predict first
+
+In the hair salon town prices start to rise: inflation goes up by **1 point**, and everybody expects it to stay there. The central bank reacts. It raises its interest rate by **0.8 points**.
+
+[Does this slow spending down?]{.task}
+
+```{ojs}
+choice("t1-predict", [
+  {label: "Yes: a higher rate always slows spending", msg: "That is what most people would say. But spending follows the real rate, the rate minus expected inflation. This lesson does the sum."},
+  {label: "No: spending even goes up", ok: true, msg: "Right. The rate went up by less than inflation, so borrowing got cheaper in real terms. This lesson shows the sum."},
+  {label: "It does nothing at all", msg: "Something does happen, and it may surprise you. This lesson does the sum."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="t1-rule"}
+### Slide 35: a rule for the rate
+
+The central bank looks at inflation and sets its rate by a rule:
+
+**i-hat = δ × inflation + v**
+
+- **i-hat:** the interest rate, in points from normal
+- **δ** ("delta"): the bank's reaction, points of interest for each point of inflation
+- **v:** the **policy shock**, the part of the rate that the rule does not explain
+
+In the salon town δ = **2**. Inflation is **0.5%**. This quarter the bank is softer than its rule: v = **−0.25**.
+
+[How far is the rate from normal, in points?]{.task}
+
+```{ojs}
+numberBox("t1-rule", 0.75, 0.005, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "That is the rule's part, 2 × 0.5. The bank is softer than that: add v = −0.25."],
+          [(x) => Math.abs(x - 1.25) < 0.01, "Check the sign of v: softer means minus 0.25."],
+          [(x) => Math.abs(x - 0.25) < 0.01, "You used the inflation of 0.5 without δ. The rule doubles it."]],
+  hint: "2 × 0.5, then −0.25.",
+  explain: "2 × 0.5 − 0.25 = <b>0.75</b> points.",
+  ok: "The rate is above normal, and still the bank is softer than its own rule."})
+```
+<small>Illustrative numbers, per quarter. [@lagoa2024nk, slide 35; @walsh2017, ch. 8, p. 333, eq. 8.34]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-parts"}
+### The rule, or a shock?
+
+**i-hat = δ × inflation + v**
+
+(i-hat: the interest rate, in points from normal. δ: the bank's reaction, points of interest for each point of inflation.)
+
+The first part is the bank's **answer** to the economy. Whoever knows the rule and inflation can work it out. The second part, v, is a **policy shock**: the bank does something that the rule does not explain.
+
+[Which part of the rate moves in each story?]{.task}
+
+```{ojs}
+sortItems("t1-parts", {
+  cats: ["the rule's answer", "policy shock"],
+  items: [
+    {text: "Inflation goes up, and the bank raises its rate as it always does", cat: "the rule's answer", why: "δ × inflation went up. No surprise.", hint: "Could you have worked this out from the rule?"},
+    {text: "Inflation is normal, but the new head of the bank raises the rate", cat: "policy shock", why: "There is nothing to answer, so all of it is v.", hint: "Is there any inflation to answer?"},
+    {text: "Inflation goes up, and this time the bank does nothing", cat: "policy shock", why: "The rule asks for a higher rate. Doing nothing is a negative v.", hint: "What would the rule have done?"},
+    {text: "Inflation falls, and the bank lowers its rate by δ times as much", cat: "the rule's answer", why: "Exactly what the rule says, so v = 0.", hint: "Compare the move with δ × inflation."}
+  ],
+  ok: "A bank that does nothing can be a policy shock too: what counts is the distance from the rule."})
+```
+::::
+
+:::: {.screen lesson="3" gate="t1-taylor"}
+### Taylor's own numbers
+
+John Taylor proposed this rule for the United States. Everything is in percent **a year**, and i is the rate itself:
+
+**i = 4 + 1.5 × (inflation − 2) + 0.5 × gap**
+
+- **4** is the normal rate, **2** the normal inflation
+- **1.5** is the reaction to inflation
+- **0.5** is the reaction to the **output gap**: output against the yardstick (output with free prices), in percent
+
+Inflation is **5%** and the gap is **−2%**.
+
+[What rate does the rule give, in percent a year?]{.task}
+
+```{ojs}
+numberBox("t1-taylor", 7.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 9.5) < 0.02, "A gap of −2 lowers the rate: 0.5 × (−2) = −1."],
+          [(x) => Math.abs(x - 8.5) < 0.02, "You left out the gap: add 0.5 × (−2)."],
+          [(x) => Math.abs(x - 10.5) < 0.02, "Inflation counts from its normal value: 5 − 2 = 3."]],
+  hint: "4 + 1.5 × 3 + 0.5 × (−2).",
+  explain: "4 + 4.5 − 1 = <b>7.5</b> percent.",
+  ok: "High inflation pulls the rate up, the slump pulls it down a little."})
+```
+<small>Taylor's rule as in [@mankiw2013, ch. 15, p. 435], with the terms collected.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-collect"}
+### Two ways to write one rule
+
+In books Taylor's rule often looks like this (π is inflation, x the output gap):
+
+**i = π + 2 + 0.5 × (π − 2) + 0.5 × x**
+
+It is the same rule as i = 4 + 1.5 × (π − 2) + 0.5 × x, and the same idea as slide 35.
+
+[Click the lines in the right order, from the book's rule to the slide's rule.]{.task}
+
+```{ojs}
+clickOrder("t1-collect", {
+  items: [
+    {label: "i-hat = 1.5 × π-hat + 0.5 × x", why: "Take the normal rate 4 to the left, and write hats for the distance from normal.", hint: "This is the result. First collect."},
+    {label: "i = (π − 2) + 2 + 2 + 0.5 × (π − 2) + 0.5 × x", why: "π is the same as (π − 2) + 2."},
+    {label: "i = 4 + 1.5 × (π − 2) + 0.5 × x", why: "2 + 2 = 4, and (π − 2) stands there 1 + 0.5 times.", hint: "First rewrite π as (π − 2) + 2."}
+  ],
+  order: ["i = (π − 2) + 2 + 2 + 0.5 × (π − 2) + 0.5 × x", "i = 4 + 1.5 × (π − 2) + 0.5 × x", "i-hat = 1.5 × π-hat + 0.5 × x"],
+  explain: "<b>Rewrite, collect, take the normal rate away.</b>",
+  ok: "Slide 35 calls the two reactions δ with a small π and δ with a small x."})
+```
+<small>π-hat = π − 2, i-hat = i − 4. [@lagoa2024nk, slide 35]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-quarter"}
+### From years to quarters
+
+Taylor's rule uses rates **per year**. Our model counts **per quarter**. A yearly rate is four times a quarterly one. The gap is in percent of output, so it has no "per year".
+
+A bank follows, per year: rate = 1.5 × inflation + **0.8** × gap (all from normal). Write this with quarterly numbers:
+
+4 × i-hat = 1.5 × 4 × inflation + 0.8 × gap
+
+[Divide by 4. Which number stands in front of the gap in the quarterly rule?]{.task}
+
+```{ojs}
+numberBox("t1-quarter", 0.2, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.8) < 0.002, "That is the yearly number. The 4 on the left must go, so divide by 4."],
+          [(x) => Math.abs(x - 3.2) < 0.01, "Divide by 4, do not multiply."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "That is the reaction to inflation. It stays 1.5, because the 4 stands on both sides."]],
+  hint: "0.8 / 4.",
+  explain: "0.8 / 4 = <b>0.2</b>.",
+  ok: "The reaction to inflation stays 1.5. Only the reaction to the gap is divided by four."})
+```
+<small>Taylor's own 0.5 becomes 0.125 a quarter. The numbers 1.5 and 0.5 are for yearly rates: [@walsh2017, ch. 8, p. 334, footnote 24].</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-real"}
+### How strong must the reaction be?
+
+Spending follows the **real rate = nominal rate − expected inflation** (in points from normal).
+
+Inflation is up by **1 point**, and people expect it to stay there. The bank follows its rule: nominal rate = δ × 1.
+
+```{ojs}
+sliderGate("t1-real", {label: "δ: the bank's reaction", min: 0, max: 2, step: 0.1, value: 0.8, digits: 1,
+  readout: (v) => `real rate = ${v.toFixed(1)} − 1 = <b>${(Math.abs(v - 1) < 0.01 ? 0 : v - 1).toFixed(1).replace("-", "−")}</b> points`,
+  plot: (v) => Plot.plot({width: 340, height: 210, marginLeft: 90, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "points from normal", domain: [-1, 2], grid: true}, y: {label: null, domain: ["nominal rate", "inflation", "real rate"]},
+      marks: [Plot.barX([{n: "nominal rate", v}, {n: "inflation", v: 1}, {n: "real rate", v: v - 1}], {x: "v", y: "n", fill: (d) => d.n === "real rate" ? "#e8590c" : "#4c6ef5", insetTop: 6, insetBottom: 6}), Plot.ruleX([0], {stroke: "var(--lab-ink)"})]}),
+  test: (v) => Math.abs(v - 1.5) < 0.01,
+  hint: (v) => (v < 0.95 ? "The real rate is below normal: the bank raises its rate, and still people spend more." : v < 1.05 ? "Exactly on the line: the real rate has not moved." : v < 1.5 ? "Now the real rate rises. A bit more." : "That is more than half a point. Go back a little."),
+  ok: "δ = 1.5 raises the real rate by half a point. Below δ = 1 the bank feeds the fire. This is the Taylor principle: δ must be above 1."})
+```
+
+[Move δ until the real rate is **0.5 points above** normal.]{.task}
+
+<small>Illustrative numbers. [@walsh2017, ch. 8, pp. 333–334]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-unique"}
+### Slide 35: the condition
+
+Slide 35 says when the model has only **one** calm answer (one in which inflation and the gap do not run away), and not many. The bank reacts to inflation (δπ) and to the output gap (δx). Then this sum must be **above zero**:
+
+**κ × (δπ − 1) + (1 − β) × δx**
+
+(κ: points of inflation for each percent of gap. β: how much the next quarter counts.)
+
+A country has κ = **0.1** and β = **0.99**. Its bank uses δπ = **0.9** and δx = **0.5**.
+
+[Is there one calm answer?]{.task}
+
+```{ojs}
+choice("t1-unique", [
+  {label: "Yes: 0.9 is almost 1, and the bank also reacts to the gap", msg: "Do the sum: 0.1 × (0.9 − 1) = −0.01, and 0.01 × 0.5 = +0.005."},
+  {label: "Yes: both reactions are positive", msg: "Positive reactions are not enough. The first bracket is δπ − 1, and here it is negative."},
+  {label: "No: the sum is −0.01 + 0.005, below zero", ok: true, msg: "Yes. The reaction to the gap helps a little, because 1 − β is only 0.01. So in general δπ needs to be larger than one."}
+], {explain: "0.1 × (−0.1) + 0.01 × 0.5 = −0.01 + 0.005 = <b>−0.005</b>, below zero: <b>no</b>."})
+```
+<small>Topic 2.6 shows where the condition comes from. [@lagoa2024nk, slide 35; @walsh2017, ch. 8, p. 334, eq. 8.36]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-three"}
+### Slide 36: the complete model
+
+Three equations:
+
+- **IS curve:** gap = expected gap − (1/σ) × (i-hat − expected inflation) + u-hat
+- **Phillips curve:** inflation = β × expected inflation + κ × gap + ε
+- **Taylor rule:** i-hat = δ × inflation + v
+
+(σ: how fast baskets lose their worth. β: how much the next quarter counts. κ: points of inflation for each percent of gap. δ: the bank's reaction.) The letters **u-hat**, **ε** ("epsilon") and **v** are **shocks**: events from outside the model.
+
+[Whose behaviour does each sentence describe?]{.task}
+
+```{ojs}
+sortItems("t1-three", {
+  cats: ["IS curve", "Phillips curve", "Taylor rule"],
+  items: [
+    {text: "“Money is dear in real terms, so I buy later.”", cat: "IS curve", why: "A household. It looks at the real rate.", hint: "Who buys?"},
+    {text: "“Our costs are up. The new price list will be dearer.”", cat: "Phillips curve", why: "A firm that sets its price.", hint: "Who prints a price list?"},
+    {text: "“Inflation is up, so we raise our rate.”", cat: "Taylor rule", why: "The central bank.", hint: "Who sets a rate?"},
+    {text: "“Next quarter all others will be dearer, so I go up now.”", cat: "Phillips curve", why: "A firm again: this is expected inflation in the Phillips curve.", hint: "Who can “go up”?"}
+  ],
+  ok: "Three equations for three unknowns: the gap, inflation and the interest rate. The model is closed."})
+```
+<small>[@lagoa2024nk, slide 36; @walsh2017, ch. 8, pp. 331–333]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-shocks"}
+### Three kinds of news
+
+- **u-hat, demand shock:** people want to spend more (or less) at the same real rate
+- **ε, cost shock:** prices rise more (or less) at the same output
+- **v, policy shock:** the bank is stricter (or softer) than its rule
+
+[Which shock is it?]{.task}
+
+```{ojs}
+sortItems("t1-shocks", {
+  cats: ["demand", "cost", "policy"],
+  items: [
+    {text: "Oil gets much dearer", cat: "cost", why: "Firms' prices go up at the same output.", hint: "Does it change what people want to buy, or what things cost to make?"},
+    {text: "The government suddenly spends more", cat: "demand", why: "More is bought at the same real rate.", hint: "Who buys more?"},
+    {text: "The bank raises the rate although nothing has happened", cat: "policy", why: "The rule does not explain it.", hint: "Does the rule ask for this?"},
+    {text: "Firms suddenly want a larger markup", cat: "cost", why: "Prices rise at the same output.", hint: "Has anybody's wish to buy changed?"},
+    {text: "People get tired of saving and want to enjoy life now", cat: "demand", why: "They spend more at the same real rate.", hint: "Has anybody's wish to buy changed?"}
+  ],
+  ok: "Each shock enters exactly one equation first. The others then follow."})
+```
+<small>[@walsh2017, ch. 8, pp. 339–341]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-answer"}
+### Solve it, step 1: what will the bank do?
+
+Now we solve the model by hand. The shock lasts **one quarter**, and people know that everything is normal afterwards. So expected gap and expected inflation are **0**. The salon town has σ = 1, κ = 0.1 and δ = 2:
+
+- **gap = −i-hat + u-hat**
+- **inflation = 0.1 × gap + ε**
+- **i-hat = 2 × inflation + v**
+
+A festival comes to town: people want to spend 6% more, **u-hat = 6**. No other shock: ε = 0 and v = 0.
+
+Put the second line into the third.
+
+[By how many points does the bank raise its rate for **each percent** of gap?]{.task}
+
+```{ojs}
+numberBox("t1-answer", 0.2, 0.002, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "That is for each point of inflation. How much inflation does 1% of gap bring?"],
+          [(x) => Math.abs(x - 0.1) < 0.001, "That is the inflation from 1% of gap. The bank answers with 2 times as much."],
+          [(x) => Math.abs(x - 1.2) < 0.01, "You used the gap of 6. The question asks for 1% of gap."]],
+  hint: "2 × 0.1.",
+  explain: "i-hat = 2 × 0.1 × gap = <b>0.2</b> × gap.",
+  ok: "So i-hat = 0.2 × gap. The bank does not look at the gap, but the gap makes inflation, and that is what it answers."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-demand"}
+### Step 2: the gap
+
+Same town, same festival. We have:
+
+- **gap = −i-hat + 6** (the IS curve with σ = 1 and u-hat = 6)
+- **i-hat = 0.2 × gap** (the bank's answer, from step 1)
+
+Put the second into the first: gap = −0.2 × gap + 6. The gap stands on **both** sides. Bring both to the left: **1.2 × gap = 6**.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("t1-demand", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 6) < 0.03, "That would be the gap if the bank did nothing. Divide 6 by 1.2."],
+          [(x) => Math.abs(x - 7.2) < 0.05, "Divide by 1.2, do not multiply."],
+          [(x) => Math.abs(x - 4.8) < 0.03, "You used 0.8 instead of dividing by 1.2: 6 / 1.2."],
+          [(x) => Math.abs(x - 7.5) < 0.05, "The sign: gap + 0.2 × gap = 1.2 × gap."]],
+  hint: "6 / 1.2.",
+  explain: "6 / 1.2 = <b>5</b> percent.",
+  ok: "Without the bank the boom would be 6%. The bank takes 1 of these 6 away. The number 1.2 is the brake."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-rest"}
+### Step 3: inflation and the rate
+
+The gap is **5%**. Now the other two follow:
+
+- inflation = 0.1 × gap (ε = 0)
+- i-hat = 2 × inflation (v = 0)
+
+[How far is the interest rate above normal, in points?]{.task}
+
+```{ojs}
+numberBox("t1-rest", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "That is inflation, 0.1 × 5. The bank answers with 2 times as much."],
+          [(x) => Math.abs(x - 10) < 0.05, "The bank reacts to inflation, not to the gap. First find inflation."],
+          [(x) => Math.abs(x - 1.2) < 0.01, "The gap is 5, not 6: the bank has already slowed the boom."]],
+  hint: "Inflation is 0.1 × 5 = 0.5. Then 2 × 0.5.",
+  explain: "Inflation 0.5%, rate 2 × 0.5 = <b>1</b> point.",
+  ok: "Check with the IS curve: −1 + 6 = 5 ✓. After good demand news all three go up: gap, inflation and rate."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-cost"}
+### Now shampoo gets dearer
+
+A **cost shock**: at the same output prices rise by 3% more, **ε = 3**. No festival (u-hat = 0), and the bank follows its rule (v = 0).
+
+- gap = −i-hat
+- inflation = 0.1 × gap + 3
+- i-hat = 2 × inflation = **0.2 × gap + 6**
+
+Put the last line into the first: gap = −0.2 × gap − 6.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("t1-cost", -5, 0.02, {
+  hints: [[(x) => Math.abs(x - 5) < 0.03, "Check the sign: 1.2 × gap = −6."],
+          [(x) => Math.abs(x + 6) < 0.03, "Bring 0.2 × gap to the left first: 1.2 × gap = −6."],
+          [(x) => Math.abs(x) < 0.01, "The gap would be 0 if the bank did nothing. But it raises its rate."],
+          [(x) => Math.abs(x + 2.5) < 0.03, "The bank answers with 2 × 3 = 6 points, not 3."]],
+  hint: "1.2 × gap = −6.",
+  explain: "−6 / 1.2 = <b>−5</b> percent.",
+  ok: "The dear shampoo itself does not lower output. The bank's answer does."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-costpi"}
+### What does the slump buy?
+
+The cost shock is ε = **3**, and the gap is **−5%** because the bank raised its rate.
+
+inflation = 0.1 × gap + 3
+
+[How high is inflation, in percent?]{.task}
+
+```{ojs}
+numberBox("t1-costpi", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is without the slump. The gap of −5 takes something away."],
+          [(x) => Math.abs(x - 3.5) < 0.02, "The gap is negative: 0.1 × (−5) = −0.5."],
+          [(x) => Math.abs(x + 0.5) < 0.01, "That is only the part of the gap. Add the shock of 3."],
+          [(x) => Math.abs(x + 2) < 0.02, "Multiply the gap by 0.1 first."]],
+  hint: "0.1 × (−5) + 3.",
+  explain: "−0.5 + 3 = <b>2.5</b> percent.",
+  ok: "Five percent of output, for half a point less inflation. High inflation and low output together: stagflation."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-policy"}
+### The bank gets strict
+
+No festival, normal shampoo. But the bank is stricter than its rule by 6 points: **v = 6**.
+
+- gap = −i-hat
+- inflation = 0.1 × gap
+- i-hat = 2 × inflation + 6 = **0.2 × gap + 6**
+
+This is the same line as for the cost shock, so again 1.2 × gap = −6, and the gap is **−5%**. Inflation is 0.1 × (−5) = **−0.5%**.
+
+[How far is the interest rate above normal, in points?]{.task}
+
+```{ojs}
+numberBox("t1-policy", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 6) < 0.03, "That is the shock v. The rule also answers the lower inflation: 2 × (−0.5) = −1."],
+          [(x) => Math.abs(x - 7) < 0.03, "Inflation is negative, so the rule pulls the rate down: 2 × (−0.5) = −1."],
+          [(x) => Math.abs(x + 1) < 0.02, "That is only the rule's part. Add v = 6."],
+          [(x) => Math.abs(x + 5) < 0.03, "That is the gap. The IS curve says gap = −i-hat."]],
+  hint: "2 × (−0.5) + 6.",
+  explain: "−1 + 6 = <b>5</b> points.",
+  ok: "The bank was 6 points stricter than its rule, and the rate rises by only 5: the rule answers the low inflation."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-ask"}
+### The report
+
+Two towns, same model:
+
+```{ojs}
+dataTable(["town", "gap", "rate"], [["A: dear shampoo", "−5", "+5"], ["B: strict bank", "−5", "+5"]])
+```
+
+A journalist sees only the gap and the rate, and writes about **both** towns: "The central bank started this slump."
+
+[Which number should the journalist ask for, to tell the towns apart?]{.task}
+
+```{ojs}
+choice("t1-ask", [
+  {label: "The number of haircuts", msg: "That is output, and output is the same in both towns."},
+  {label: "Inflation", ok: true, msg: "Yes: +2.5% in town A, −0.5% in town B. In A the bank answered bad news. In B the bank was the news."},
+  {label: "The real interest rate", msg: "Nobody expects inflation here, so the real rate is +5 in both towns."}
+], {explain: "<b>Inflation:</b> +2.5% after dear shampoo, −0.5% after a strict bank."})
+```
+::::
+
+:::: {.screen lesson="3" gate="t1-who"}
+### Fingerprints
+
+Each shock leaves its own signs (+ above normal, − below normal):
+
+```{ojs}
+dataTable(["news", "gap", "inflation", "rate"], [["people spend more", "+", "+", "+"], ["costs go up", "−", "+", "+"], ["strict bank", "−", "−", "+"]])
+```
+
+For the opposite news, turn all signs around.
+
+[Which news fits each report?]{.task}
+
+```{ojs}
+sortItems("t1-who", {
+  cats: ["demand", "cost", "policy"],
+  items: [
+    {text: "Output high, inflation above normal, rate high", cat: "demand", why: "+ + +: people want to spend more.", hint: "Three times plus."},
+    {text: "Output low, inflation below normal, rate low", cat: "demand", why: "− − −: people want to spend less.", hint: "Turn all signs around. Which row is that?"},
+    {text: "Output high, inflation above normal, rate low", cat: "policy", why: "+ + −: the bank is softer than its rule.", hint: "Turn all signs around: low output, low inflation, high rate."},
+    {text: "Output high, inflation below normal, rate low", cat: "cost", why: "+ − −: something got cheaper, and the bank could lower its rate.", hint: "Turn all signs around: low output, high inflation, high rate."}
+  ],
+  ok: "Two signs are not enough, three are. This is the idea of sign restrictions in topic 1.6."})
+```
+::::
+
+:::: {.screen lesson="3" gate="t1-general"}
+### One formula for any town
+
+The same steps with letters, for a demand shock of one quarter:
+
+- 1% of gap brings κ points of inflation, and the bank answers with δ × κ points of interest
+- this makes people spend δ × κ / σ percent less: gap = u-hat − (δ × κ / σ) × gap
+
+**gap = u-hat / brake, with brake = 1 + δ × κ / σ**
+
+(δ: the bank's reaction. κ: points of inflation for each percent of gap. σ: how fast baskets lose their worth.)
+
+Another town has δ = **2.5**, κ = **0.2** and σ = **2**. People want to spend more: u-hat = **5**.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("t1-general", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.02, "That is the shock without the brake. Brake: 1 + 2.5 × 0.2 / 2."],
+          [(x) => Math.abs(x - 3.33) < 0.02, "Divide δ × κ by σ = 2 as well: 0.5 / 2 = 0.25."],
+          [(x) => Math.abs(x - 20) < 0.1, "The brake is 1 + 0.25, not 0.25."],
+          [(x) => Math.abs(x - 6.25) < 0.03, "Divide by the brake, do not multiply."]],
+  hint: "Brake: 1 + 0.5 / 2 = 1.25. Then 5 / 1.25.",
+  explain: "5 / 1.25 = <b>4</b> percent.",
+  ok: "A strong reaction δ and steep prices κ make the brake stronger. A large σ makes it weaker: the rate then moves people less."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-slope"}
+### Why does the demand line fall?
+
+Put the bank's rule into the IS curve, and the three equations become two lines. Supply (the Phillips curve) rises. **Demand** falls: at higher inflation less is bought.
+
+gap = u-hat − (1/σ) × (δ × inflation + v)
+
+(u-hat: the demand shock. σ: how fast baskets lose their worth. The bracket is the bank's rule, the rate in points from normal: δ is the bank's reaction, v the policy shock.)
+
+[Why is less bought when inflation is higher?]{.task}
+
+```{ojs}
+choice("t1-slope", [
+  {label: "Because a fixed amount of money buys less", msg: "That was the reason in topic 1.2. Here there is no money in the equations."},
+  {label: "Because the bank answers with a higher rate, and people postpone spending", ok: true, msg: "Yes. The rule stands inside this line. With a stronger reaction δ the line is flatter."},
+  {label: "Because people do not like high prices", msg: "Not in this model. What moves their spending is the real interest rate, and the bank sets the rate."}
+], {explain: "<b>Because of the bank's rule:</b> more inflation → higher rate → less spending."})
+```
+<small>[@lagoa2024nk, slide 36]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-cross"}
+### Stop the boom
+
+The salon town again. Blue: supply. Orange: demand. A festival (u-hat = 6) has moved demand to the right, and the dot shows a boom of 5%. The mayor asks the central bank for help: be stricter than your rule!
+
+The IS curve with the rule inside is gap = 6 − v − 0.2 × gap, so gap = (6 − v) / 1.2.
+
+```{ojs}
+sliderGate("t1-cross", {label: "policy shock v, points", min: 0, max: 9, step: 0.5, value: 0, digits: 1,
+  readout: (v) => { const x = (6 - v) / 1.2, f = (z) => (Math.abs(z) < 0.005 ? 0 : z).toFixed(2).replace("-", "−"); return `gap <b>${f(x)}%</b>, inflation <b>${f(0.1 * x)}%</b>, rate <b>${f(0.2 * x + v)}</b>`; },
+  plot: (v) => Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "output gap, %", domain: [-8, 8]}, y: {label: "inflation, %", grid: true, domain: [-4, 4]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.ruleX([0], {stroke: "var(--lab-ink)"}), Plot.line([-8, 8], {x: d => d, y: d => 0.1 * d, stroke: "#4c6ef5", strokeWidth: 3, clip: true}), Plot.line([-8, 8], {x: d => d, y: d => -d / 2, stroke: "#868e96", strokeDasharray: "5 4", strokeWidth: 2, clip: true}), Plot.line([-8, 8], {x: d => d, y: d => (6 - v - d) / 2, stroke: "#e8590c", strokeWidth: 3, clip: true}), Plot.dot([0], {x: (6 - v) / 1.2, y: 0.1 * (6 - v) / 1.2, r: 7, fill: "var(--lab-ink)"})]}),
+  test: (v) => Math.abs(v - 6) < 0.01,
+  hint: (v) => (v < 6 ? "There is still a boom. A stricter bank moves the orange line to the left." : "Too strict: now there is a slump."),
+  ok: "v = 6 takes away exactly what the festival brings. The gap and inflation are both zero, and the rate is 6 points above normal."})
+```
+
+[Move v until the gap is zero.]{.task}
+
+<small>Dashed grey: demand without any shock. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-gap"}
+### A bank that also looks at output
+
+The second rule of slide 35 reacts to the output gap too:
+
+**i-hat = 2 × inflation + 0.8 × gap**
+
+Shampoo gets dearer again: inflation = 0.1 × gap + 3. Put this into the rule: i-hat = 0.2 × gap + 6 + 0.8 × gap = **1 × gap + 6**.
+
+The IS curve is gap = −i-hat, so **2 × gap = −6**.
+
+[How large is the gap now, in percent?]{.task}
+
+```{ojs}
+numberBox("t1-gap", -3, 0.01, {
+  hints: [[(x) => Math.abs(x + 5) < 0.03, "That was the bank that looks only at inflation. Here 2 × gap = −6."],
+          [(x) => Math.abs(x - 3) < 0.02, "Check the sign: −6 / 2."],
+          [(x) => Math.abs(x + 6) < 0.03, "The gap stands on both sides: gap + 1 × gap = 2 × gap."]],
+  hint: "−6 / 2.",
+  explain: "−6 / 2 = <b>−3</b> percent.",
+  ok: "The slump is 3% instead of 5%, because the bank now also cares about output."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-trade"}
+### Is that a free lunch?
+
+The same cost shock, two banks:
+
+```{ojs}
+dataTable(["bank looks at", "gap", "inflation"], [["inflation only", "−5", "2.5"], ["both", "−3", "2.7"]])
+```
+<small>Inflation = 0.1 × gap + 3.</small>
+
+And after a festival (u-hat = 6):
+
+```{ojs}
+dataTable(["bank looks at", "gap", "inflation"], [["inflation only", "5", "0.5"], ["both", "3", "0.3"]])
+```
+
+[What do the two tables say?]{.task}
+
+```{ojs}
+choice("t1-trade", [
+  {label: "Looking at output is always better", msg: "Look at the first table again: inflation went from 2.5 to 2.7."},
+  {label: "Looking at output is always worse", msg: "Look at the second table: both the gap and inflation got smaller."},
+  {label: "After a cost shock the bank must choose, after a demand shock it need not", ok: true, msg: "Yes. After a cost shock a smaller slump costs more inflation: a trade-off. After a demand shock one higher rate helps both."}
+], {explain: "<b>Cost shock: a trade-off.</b> Demand shock: both get better."})
+```
+<small>Illustrative numbers. [@walsh2017, ch. 8, p. 340]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-next"}
+### And the quarter after?
+
+The three equations contain today's values, the values that people **expect**, and today's shocks:
+
+- gap = expected gap − (1/σ) × (i-hat − expected inflation) + u-hat
+- inflation = β × expected inflation + κ × gap + ε
+- i-hat = δ × inflation + v
+
+(σ, β, κ and δ are the fixed numbers of households, firms and bank.) The festival lasted one quarter. There is no new shock.
+
+[What is true in the quarter after the festival?]{.task}
+
+```{ojs}
+choice("t1-next", [
+  {label: "Half of the boom is left", msg: "For that something in the model must remember yesterday. Look for a value from last quarter in the equations: there is none."},
+  {label: "Everything is back at normal", ok: true, msg: "Yes. The model has no memory of its own. In topic 2.7 the shocks fade slowly, and then so do their effects."},
+  {label: "A slump, because people have spent too much", msg: "Nothing in the equations looks back at what was spent."}
+], {explain: "<b>Back at normal:</b> no equation contains a value from last quarter."})
+```
+<small>[@walsh2017, ch. 8, p. 337]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-exam"}
+### In the exam: "Explain what is the Taylor rule"
+
+This is a question from the 2018 exercises. (The rule: i-hat = δ × inflation + v, or with the output gap added. δ: the bank's reaction. v: the policy shock.)
+
+[Which sentences belong in a correct answer? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("t1-exam", {
+  columns: ["sentence"],
+  rows: [["It says how the bank sets its rate"], ["The rate reacts to inflation"], ["The rate may react to the gap"], ["The rule fixes the money supply"], ["δ should be above one"], ["It closes the model"]],
+  correct: [0, 1, 2, 4, 5],
+  hint: (s) => s.has(3) ? "The rule sets the interest rate. The amount of money then follows from what people want to hold." : "Five of the six sentences are right.",
+  explain: "<b>All but the one about money.</b> The rule sets the interest rate, and money follows.",
+  ok: "Add the reason for δ > 1 and you have a full answer: only then does the real rate rise when inflation rises."})
+```
+<small>[@lagoa2024nk, slides 35 and 36]</small>
+::::
+
+:::: {.screen lesson="3" gate="t1-watch"}
+### Watch: who made the slump?
+
+The clip builds the rule, closes the model, and solves the case of two slumps that look the same.
+
+<video controls playsinline preload="metadata" poster="../../../media/t25-rule-poster.jpg" src="../../../media/t25-rule.mp4">
+Your browser cannot play this video. Narrated clip (5:34), illustrative numbers. Transcript, step by step: (1) Puzzle: two towns. In both the interest rate is 3 points above normal and output is 3% below. The newspaper writes that the central bank started this slump. That is true in one town and false in the other. How can you tell? (2) Slide 35, the bank's rule: i-hat = δ × π + v. i-hat: the rate, in points from normal. π: inflation. δ: the bank's reaction, here 1.5. Inflation 0.5 raises the rate by 1.5 × 0.5 = 0.75. v: the policy shock, what the rule does not explain. (3) Why 1.5? Inflation rises by 1 point and people expect it to stay. δ = 0.8: rate +0.8, real rate 0.8 − 1 = −0.2, spending goes up. δ = 1.5: rate +1.5, real rate 1.5 − 1 = +0.5, spending slows down. δ must be above 1: the Taylor principle. (4) Slide 36, the complete model. Households, the IS curve: gap = expected gap − (1/σ)(i-hat − expected inflation) + u-hat. Firms, the Phillips curve: π = β × expected inflation + κ × gap + ε. The bank, the Taylor rule: i-hat = δπ + v. σ: how fast baskets lose their worth. β: how much the next quarter counts. κ: inflation for each percent of gap. E: what people expect today. Three unknowns: gap x, inflation π, rate i-hat. Three kinds of news: u-hat, people spend more; ε, costs go up; v, the bank gets strict. (5) The news lasts one quarter, then all is normal, so expected gap and expected inflation are 0. With σ = 1, κ = 1/6, δ = 1.5: x = −i-hat + u-hat; π = (1/6)x + ε; i-hat = 1.5π + v. (6) Town 1, a festival, u-hat = 3.75: i-hat = 1.5 × (1/6)x = (1/4)x. x = −(1/4)x + 3.75, so (5/4)x = 3.75 and x = 3. π = (1/6) × 3 = 0.5. i-hat = 1.5 × 0.5 = 0.75. (7) Pause: town 2, coffee beans get dearer, ε = 2.5. Does output rise, stay or fall? (8) It falls. i-hat = 1.5 × ((1/6)x + 2.5) = (1/4)x + 3.75. x = −(1/4)x − 3.75, so (5/4)x = −3.75 and x = −3. π = −0.5 + 2.5 = 2. i-hat = 1.5 × 2 = 3. If the bank did nothing, output would not move. (9) Town 3, the bank is stricter than its rule, v = 3.75: i-hat = (1/4)x + 3.75, the same line as in town 2, so x = −3. π = (1/6) × (−3) = −0.5. i-hat = 1.5 × (−0.5) + 3.75 = 3. (10) Compare gap, inflation, rate. Festival: +3, +0.5, +0.75. Dear beans: −3, +2, +3. Strict bank: −3, −0.5, +3. The last two have the same gap and the same rate. Inflation tells them apart: every shock leaves its own signs, like a fingerprint. (11) In a picture with the gap to the right and inflation upwards, supply rises (a boom raises costs) and demand falls (with more inflation the bank raises its rate, and people spend less). A festival moves demand to the right, to (3, 0.5). Dear beans move supply up, to (−3, 2). A strict bank moves demand to the left, to (−3, −0.5). (12) The bank could also react to the gap, with 1.25 points for each percent: i-hat = 1.5π + 1.25x. The brake is then x + (1/4)x + 1.25x = 2.5x; before it was x + (1/4)x = 1.25x. Festival, u-hat = 3.75: gap 3.75/2.5 = 1.5 instead of 3, inflation 0.25 instead of 0.5: both better. Dear beans, 1.5ε = 1.5 × 2.5 = 3.75: gap −3.75/2.5 = −1.5 instead of −3, but inflation −0.25 + 2.5 = 2.25 instead of 2: a trade-off. (13) A high rate alone does not tell who started the slump. If inflation is up, the bank was answering bad news. If inflation is down, the bank was the news. Next: is "everything normal" the only thing that people can expect?
+</video>
+
+[The café town of the clip: gap = −i-hat, inflation = (1/6) × gap + ε, i-hat = 1.5 × inflation. So i-hat = 0.25 × gap + 1.5 × ε. Now coffee beans get dearer by **ε = 1.25**, half as much as in the clip. How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("t1-watch", -1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.02, "Check the sign: the bank raises its rate, so people spend less."],
+          [(x) => Math.abs(x + 3) < 0.03, "That was the clip's shock of 2.5. This one is half as large."],
+          [(x) => Math.abs(x + 1.875) < 0.02, "Bring 0.25 × gap to the left: 1.25 × gap = −1.875."],
+          [(x) => Math.abs(x + 1) < 0.02, "The bank answers with 1.5 × 1.25 = 1.875 points, not 1.25."]],
+  hint: "gap = −0.25 × gap − 1.875, so 1.25 × gap = −1.875.",
+  explain: "−1.875 / 1.25 = <b>−1.5</b> percent.",
+  ok: "Half the shock, half the slump. And inflation is −0.25 + 1.25 = 1%."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: the central bank, and the closed model
+
+```{ojs}
+recap(["Slide 35, the Taylor rule: i-hat = δ × inflation + v. With the gap: i-hat = δπ × inflation + δx × gap + v.",
+  "v is the policy shock: the part of the rate that the rule does not explain.",
+  "Taylor's numbers are 1.5 and 0.5 for yearly rates. Per quarter: 1.5 and 0.125.",
+  "Taylor principle: δ above 1. Only then does the real rate rise when inflation rises.",
+  "Slide 36, the closed model: IS curve, Phillips curve, Taylor rule. Three unknowns: gap, inflation, rate.",
+  "Three shocks: demand (u-hat), cost (ε), policy (v).",
+  "Signs of gap, inflation, rate: demand + + +, cost − + +, strict bank − − +.",
+  "A high rate with a slump does not say who did it. Inflation does.",
+  "After a cost shock the bank must choose between less inflation and a smaller slump. After a demand shock it need not.",
+  "Next, topic 2.6: is this answer the only one?"])
+```
+::::
+
+
+:::::::::

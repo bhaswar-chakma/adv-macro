@@ -874,3 +874,122 @@ export function fourDoors(C, m, N, i, {P = 10, w = 16, other = 8, b = 0.8, g = 0
   return {goods: 1 / (C * P), bond, cash: g / (m * P) + b * l1 / P, work: chi * N / (w * P), bonds: w * N + other - C - m,
     best: {C: 1 / lam, m: g / (lam - b * l1), N: lam * w / chi}};
 }
+// 2.3 §5: consumption today from the Euler equation, given expected consumption tomorrow cN, bond rate i, expected inflation pe, patience b, curvature s.
+export function eulerToday(cN, i, pe, b, s) {
+  const r = (1 + i) / (1 + pe) - 1, g = b * (1 + r);
+  return {r, g, c: cN * g ** (-1 / s)};
+}
+// 2.3 §6: share of time worked at real wage w. given: consumption held still; nosave: consumption = wage income. Both N0 at w0; curvature s, effort e.
+export function workHours(w, s, e, {w0 = 16, N0 = 0.5} = {}) {
+  const v = w / w0;
+  return {given: N0 * v ** (1 / e), nosave: N0 * v ** ((1 - s) / (e + s))};
+}
+// 2.3 §6: cost of holding money i/(1+i), and real money demand for consumption C with log utility (weight set so that she holds 2 baskets at i = 25%, C = 10).
+export function moneyDemand(C, i, b) {
+  const cost = i / (1 + i);
+  return {cost, m: 2 * ((C / 10) * (0.2 / cost)) ** (1 / b)};
+}
+// 2.4 §2: cost of one more unit. W wage per hour, Z units made per hour, P price level, mu wanted markup. wants: best price, mu x MC.
+export function unitCost(W, Z, P, mu = 2) {
+  const mc = W / Z;
+  return {hours: 1 / Z, mc, phi: mc / P, wants: mu * mc, has: P / mc};
+}
+// 2.4 §3: a town with flexible prices (slide 25). Z baskets for all of the time, markup mu, curvature s, effort e. The weight of effort is set so that
+// N = 0.5 and C = 10 at Z = 20, mu = 2. asks(N): real wage the households ask for when they work N and consume Z*N.
+export function flexTown(Z, mu, s, e) {
+  const chi = 10 / (0.5 ** e * 10 ** s), N = (Z ** (1 - s) / (chi * mu)) ** (1 / (s + e));
+  return {chi, wage: Z / mu, N, Y: Z * N, asks: n => chi * n ** e * (Z * n) ** s};
+}
+// 2.4 §4: the hat rules of slide 26, everything in percent from normal. hatBox: a product (sum = the rule, corner = what it drops). hatPower: a power a.
+export function hatBox(x, y) {
+  return {sum: x + y, corner: x * y / 100, exact: x + y + x * y / 100};
+}
+export function hatPower(x, a) {
+  return {rule: a * x, exact: 100 * ((1 + x / 100) ** a - 1)};
+}
+// 2.4 §5: slides 27-30, everything in percent from normal. y output, z productivity. yf = (1+eta)/(sigma+eta) z, nf = yf - z, x = y - yf, phi = eta n + sigma y - z.
+export function gapCost(y, z, s, e) {
+  const yf = (1 + e) / (s + e) * z, n = y - z;
+  return {yf, nf: yf - z, n, x: y - yf, phi: e * n + s * y - z, gamma: s + e};
+}
+// 2.4 §5.6: hysteresis, our own illustration. Gap x_t given (years 1-2: -4, then 0); every year yf falls by h times last year's gap.
+export function scarPath(h, gaps = [-4, -4, 0, 0, 0, 0]) {
+  let yf = 0; return gaps.map((x, i) => { if (i > 0) yf += h * gaps[i - 1]; return {year: i + 1, x, yf: yf + 0, y: yf + x}; });
+}
+// 2.5 §2: slope of the New Keynesian Phillips curve on the output gap (slide 31), in three factors: cost per gap, today's weight, how far a lead moves the average.
+export function kappa(s, e, w, b) {
+  const gamma = s + e, today = 1 - w * b, move = (1 - w) / w;
+  return {gamma, today, move, kt: today * move, k: gamma * today * move};
+}
+// 2.5 §3: the IS curve in hats (slides 33-34), percent and points per quarter. yN expected output next quarter, i rate and pe expected inflation (points from normal), s = sigma.
+export function isGap(yN, i, pe, s) {
+  const real = i - pe;
+  return {real, y: yN - real / s};
+}
+// 2.5 §3: the IS curve solved forward. The real rate is `size` points away from normal in quarters from … from + len − 1; gap 0 after quarter n − 1. Works backwards.
+export function isPath(size, from, len, s, n = 9) {
+  const r = Array.from({length: n}, (_, t) => (t >= from && t < from + len ? size : 0)), x = Array(n).fill(0);
+  for (let t = n - 1, next = 0; t >= 0; t--) { x[t] = next - r[t] / s; next = x[t]; }
+  return r.map((v, t) => ({t, r: v, x: x[t] + 0}));
+}
+
+// Topic 2.5 §4: the closed New Keynesian model for ONE quarter (after it everything is normal, so all expected values are 0).
+// IS x = -(1/s) i + u; Phillips curve pi = k x + e; rule i = dp pi + dx x + v. Solved for x, then pi and i follow.
+export function nkOne({u = 0, e = 0, v = 0}, {dp = 1.5, dx = 0, s = 1, k = 1 / 6} = {}) {
+  const x = (u - (dp * e + v) / s) / (1 + (k * dp + dx) / s), pi = k * x + e;
+  return {x, pi, i: dp * pi + dx * x + v};
+}
+
+// Topic 2.6 §2: the New Keynesian model without shocks when the bank never moves its rate (i-hat = 0). Solved for the next quarter:
+// pi' = (pi - k x) / b,  x' = x - pi' / s.  pegPath follows the two equations from a start (x, pi).
+export function pegPath(x, pi, {s = 1, k = 1 / 6, b = 1} = {}, T = 8) {
+  const out = [];
+  for (let t = 0; t <= T; t++) { out.push({t, x, pi}); pi = (pi - k * x) / b; x = x - pi / s; }
+  return out;
+}
+// the two eigenvalues: roots of r^2 - (1 + k/(s b) + 1/b) r + 1/b = 0, smaller one first
+export function pegRoots({s = 1, k = 1 / 6, b = 1} = {}) {
+  const tr = 1 + k / (s * b) + 1 / b, d = Math.sqrt(Math.max(0, tr * tr - 4 / b));
+  return [(tr - d) / 2, (tr + d) / 2];
+}
+// rumours that come at random: two thirds of last quarter's inflation is left, plus a new rumour of standard deviation sd; the gap is twice inflation
+export function sunspot(seed, sd, n = 40) {
+  const z = randn(rng(seed)), out = [];
+  for (let t = 0, pi = 0; t < n; t++) { const e = sd * z(); pi = 2 / 3 * pi + e; out.push({t, e, pi, x: 2 * pi}); }
+  return out;
+}
+
+// Topic 2.6 §3: the same model without shocks, but the bank follows i-hat = d pi + dx x. Solved for the next quarter:
+// pi' = (pi - k x) / b,  x' = x + (d pi + dx x - pi') / s.
+export function rulePath(x, pi, {d = 1.5, dx = 0, s = 1, k = 1 / 6, b = 1} = {}, T = 8) {
+  const out = [];
+  for (let t = 0; t <= T; t++) { out.push({t, x, pi, i: d * pi + dx * x}); const n = (pi - k * x) / b; x = x + (d * pi + dx * x - n) / s; pi = n; }
+  return out;
+}
+// the two eigenvalues: roots of r^2 - sum r + prod = 0. wave: they are complex, and `size` holds their common size; otherwise the roots, smaller one first
+export function ruleRoots({d = 1.5, dx = 0, s = 1, k = 1 / 6, b = 1} = {}) {
+  const sum = 1 + dx / s + k / (s * b) + 1 / b, prod = (1 + (dx + k * d) / s) / b, disc = sum * sum - 4 * prod, wave = disc < -1e-12, q = Math.sqrt(Math.max(0, disc));
+  return {sum, prod, wave, size: wave ? [Math.sqrt(prod), Math.sqrt(prod)] : [(sum - q) / 2, (sum + q) / 2]};
+}
+
+// Topic 2.7: the closed New Keynesian model after ONE shock that fades: next quarter it is rho times as large, and people know it.
+// Guess: everything is a fixed multiple of the shock, so E x' = rho x and E pi' = rho pi. v: policy, u: demand, e: cost shock (one at a time or together).
+// IS s(1-rho)x = s u - v - (d - rho)pi;  Phillips curve (1 - b rho)pi = k x + e;  rule i = d pi + v;  real rate r = i - rho pi.
+export function nkFade({v = 0, u = 0, e = 0}, {rho = 0.5, d = 1.5, s = 1, k = 1 / 6, b = 1} = {}, T = 12) {
+  const D = s * (1 - rho) * (1 - b * rho) + k * (d - rho);
+  const x0 = ((1 - b * rho) * (s * u - v) - (d - rho) * e) / D, p0 = (k * x0 + e) / (1 - b * rho), i0 = d * p0 + v, out = [];
+  for (let t = 0; t <= T; t++) { const f = rho ** t; out.push({t, shock: f * (v || u || e), x: f * x0, pi: f * p0, i: f * i0, r: f * (i0 - rho * p0)}); }
+  return out;
+}
+// 2.7 §4: the bank sets the path of money, not the rate. sigma = b = beta = 1, money demand m - p = x - h i, h = 1/(b i_ss).
+// n = p + x is spending in euros: n = (m + h n')/(1 + h), rate i = n' - n. Prices: p' - (2 + k)p + p_(-1) = -k n, calm root s with (1 - s)^2 = k s.
+// kind "once": m = -size for good; "fades": m = -size rho^t; "slower": m = -size (t + 1), growth lower for good.
+export function moneyTown(kind, size, {h = 4, rho = 0.5, k = 1 / 6} = {}, T = 12) {
+  const s = 1 + k / 2 - Math.sqrt(k + k * k / 4), q = kind === "fades" ? rho : 1, g = kind === "slower" ? size : 0, out = [];
+  const m = t => kind === "slower" ? -size * (t + 1) : -size * q ** t;
+  const n = t => kind === "slower" ? -size * (t + 1 + h) : -size * q ** t / (1 + h * (1 - q));
+  const P = [0];   // P[0] is the price level before quarter 0
+  for (let t = 0; t <= T + 1; t++) P.push(s * P[t] + k * s * (n(t) / (1 - s * q) - g * s / (1 - s) ** 2));
+  for (let t = 0; t <= T; t++) { const p = P[t + 1], i = n(t + 1) - n(t); out.push({t, m: m(t), n: n(t), p, x: n(t) - p, pi: p - P[t], i, r: i - (P[t + 2] - p)}); }
+  return out;
+}

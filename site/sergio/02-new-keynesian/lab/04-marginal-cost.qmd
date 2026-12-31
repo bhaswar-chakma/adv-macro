@@ -1,0 +1,1775 @@
+---
+title: "Lab 2.4: Marginal cost and flexible-price output"
+subtitle: "A hands-on version of note 2.4, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 2.4](../lecture/04-marginal-cost.qmd) (the narrated clips), then this lab, then the full written note, [2.4 Marginal cost and flexible-price output](../04-marginal-cost.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="The cost of one more" gate="m1-predict"}
+### Predict first
+
+A pizza stand pays its cook €24 an hour. It gets a better oven: the same hour now makes **50% more** pizzas. The wage stays the same.
+
+[By how much does the cost of one more pizza fall?]{.task}
+
+```{ojs}
+choice("m1-predict", [
+  {label: "By 50%", msg: "A natural guess. But the cost is divided by 1.5, and that is not the same as taking half away. This lesson shows it with numbers."},
+  {label: "By one third", ok: true, msg: "Right: dividing by 1.5 leaves two thirds. This lesson shows where the division comes from."},
+  {label: "Not at all: the cook earns the same", msg: "The hour costs the same. But more pizzas share that hour. This lesson puts numbers on it."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="m1-production"}
+### From hours to pizzas
+
+A **production function** says how much a firm makes with the work it uses. Slide 24:
+
+**c = Z × N**
+
+- c: what is made (pizzas)
+- N: hours of work
+- Z: **productivity**, what one hour makes
+
+Machines and buildings are left out: work is the only input. At the pizza stand an hour makes Z = 6 pizzas. On a normal day it sells 27.
+
+[How many hours of work does it need? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("m1-production", 4.5, 0.02, {
+  hints: [[(x) => Math.abs(x - 162) < 0.5, "You multiplied. An hour makes 6 pizzas, so how often does 6 fit into 27?"],
+          [(x) => Math.abs(x - 0.222) < 0.005, "Upside down. Divide the pizzas by the pizzas per hour."]],
+  hint: "Turn it around: N = c / Z = 27 / 6.",
+  explain: "27 / 6 = <b>4.5</b> hours.",
+  ok: "c = Z × N, turned around: N = c / Z. You will need this form several times."})
+```
+<small>[@lagoa2024nk, slide 24; @walsh2017, ch. 8, p. 323]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-scale"}
+### Constant returns to scale
+
+**Constant returns to scale** means: if all inputs rise by the same percentage, output rises by that percentage too. Twice the hours, twice the pizzas.
+
+Four firms try out 2 hours and 4 hours of work.
+
+[Which firms have constant returns to scale? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("m1-scale", {
+  columns: ["firm", "2 hours", "4 hours"],
+  rows: [["A", "12", "24"], ["B", "12", "20"], ["C", "5", "10"], ["D", "12", "30"]],
+  correct: [0, 2],
+  hint: (s) => s.has(1) ? "Firm B: twice 12 is 24, but it makes only 20." : s.has(3) ? "Firm D: twice 12 is 24, and it makes 30. That is more than double." : "Look for rows in which the last number is exactly twice the number before it.",
+  explain: "<b>A and C.</b> 24 = 2 × 12 and 10 = 2 × 5.",
+  ok: "The level does not matter, only the doubling. In c = Z × N every firm is like A or C."})
+```
+<small>[@mankiw2013, ch. 3, p. 50; @lagoa2024nk, slide 24]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-shock"}
+### What is a technology shock?
+
+In c = Z × N, output can change for two reasons: more or fewer hours (N), or a different amount made in each hour (Z). A sudden change of Z is called a **technology shock**.
+
+[Which letter changes?]{.task}
+
+```{ojs}
+sortItems("m1-shock", {
+  cats: ["Z", "N"],
+  items: [
+    {text: "A better oven bakes faster", cat: "Z", why: "The same hour makes more.", hint: "Does the cook work longer, or does each hour make more?"},
+    {text: "The stand opens two hours longer", cat: "N", why: "More hours, and each makes as much as before.", hint: "Has an hour become more productive?"},
+    {text: "The gas is weak today, the oven stays cool", cat: "Z", why: "The hours are the same, but each makes less. A shock can be bad, too.", hint: "The cook is there all day. What comes out of an hour?"},
+    {text: "A second cook comes to help", cat: "N", why: "There are more hours of work in total.", hint: "N counts the hours of all cooks."}
+  ],
+  ok: "Z is the same for all firms on the slides: they all know the same recipes. That is why it has no firm index j."})
+```
+<small>[@lagoa2024nk, slide 24; @chugh2015, ch. 9, p. 144]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-units"}
+### Why does the slide say E(Z) = 1?
+
+Slide 24 says that Z is 1 on average: E(Z) = 1. (E means the average that people expect.) But the pizza stand makes 6 an hour!
+
+It is a matter of **units**. If we count work in shorter pieces, each piece makes less.
+
+[How many **minutes** must one piece of work have, so that it makes exactly 1 pizza?]{.task}
+
+```{ojs}
+numberBox("m1-units", 10, 0.05, {
+  hints: [[(x) => Math.abs(x - 6) < 0.05, "6 is the number of pizzas in an hour. How many minutes for one of them?"],
+          [(x) => Math.abs(x - 60) < 0.05, "In 60 minutes the stand makes 6 pizzas, not 1."]],
+  hint: "60 minutes / 6 pizzas.",
+  explain: "60 / 6 = <b>10</b> minutes.",
+  ok: "Measured in pieces of 10 minutes, Z = 1 on a normal day. Then Z = 1.02 means: 2% better than normal. That is all the slide wants to say."})
+```
+<small>[@lagoa2024nk, slide 24]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-cost"}
+### What does one more pizza cost?
+
+The cook earns **€24** an hour and makes **6** pizzas in that hour. Work is the only cost.
+
+- One pizza takes 1/6 of an hour.
+- An hour costs €24.
+
+[What does one more pizza cost, in euros?]{.task}
+
+```{ojs}
+numberBox("m1-cost", 4, 0.02, {
+  hints: [[(x) => Math.abs(x - 24) < 0.05, "That is the cost of a whole hour. It makes 6 pizzas."],
+          [(x) => Math.abs(x - 144) < 0.5, "You multiplied. One pizza needs only a part of an hour."]],
+  hint: "24 / 6.",
+  explain: "24 / 6 = <b>4</b> euros.",
+  ok: "Marginal cost = wage / productivity. In topic 2.1 you were simply told that a pizza costs €4. Now you know why."})
+```
+::::
+
+:::: {.screen lesson="1" gate="m1-bill"}
+### Does it depend on how many?
+
+The stand pays €24 an hour, and an hour makes 6 pizzas.
+
+```{ojs}
+dataTable(["pizzas", "hours", "wages, €"], [["6", "1", "24"], ["27", "4.5", "108"], ["28", "28/6", "?"]])
+```
+
+[What is the wage bill for 28 pizzas, in euros?]{.task}
+
+```{ojs}
+numberBox("m1-bill", 112, 0.3, {
+  hints: [[(x) => Math.abs(x - 132) < 0.3, "You added a whole hour, €24. One more pizza needs only a sixth of an hour."],
+          [(x) => Math.abs(x - 109) < 0.3, "You added €1. One more pizza takes a sixth of an hour at €24."]],
+  hint: "28/6 hours × 24, or simply 108 plus one more pizza.",
+  explain: "28 / 6 × 24 = <b>112</b> euros.",
+  ok: "112 − 108 = 4, the same as for every other pizza. With constant returns the marginal cost does not depend on how many the firm makes."})
+```
+::::
+
+:::: {.screen lesson="1" gate="m1-real"}
+### The real marginal cost
+
+A pizza costs P = €6 in the whole town. The cook earns W = €24 an hour, and an hour makes Z = 6 pizzas.
+
+- **Real wage** W/P: what an hour costs, in pizzas: 24/6 = 4.
+- **Real marginal cost** φ ("phi"): what one more pizza costs, in pizzas:
+
+**φ = (W/P) / Z**: what an hour costs, divided by what an hour makes.
+
+[How large is φ? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("m1-real", 0.67, 0.006, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "Upside down: divide what an hour costs, 4, by what it makes, 6."],
+          [(x) => Math.abs(x - 4) < 0.01, "That is the real wage, the cost of a whole hour. Divide by the 6 pizzas it makes."]],
+  hint: "4 / 6.",
+  explain: "4 / 6 = <b>0.67</b>.",
+  ok: "Two thirds of a pizza. The same comes out in euros: 4 / 6. This is the last line of slide 24."})
+```
+<small>[@lagoa2024nk, slide 24; @walsh2017, ch. 8, p. 323, eq. 8.11]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-three"}
+### Three rules for the firm
+
+Slide 24: the firm maximizes its profit, "subject to three constraints". A constraint is a rule that it cannot break.
+
+- **production function:** pizzas need work
+- **demand function:** dearer pizzas mean fewer customers
+- **adjustment in prices:** it may not always change its price
+
+[Which rule is speaking?]{.task}
+
+```{ojs}
+sortItems("m1-three", {
+  cats: ["production", "demand", "price adjustment"],
+  items: [
+    {text: "\"I would like to charge more, but the new menus come in March.\"", cat: "price adjustment", why: "The Calvo lottery of topic 2.2: not every firm may change its price today.", hint: "What stops this firm?"},
+    {text: "\"Six pizzas an hour, more is not possible.\"", cat: "production", why: "c = Z × N, with Z = 6.", hint: "Is this about customers or about the kitchen?"},
+    {text: "\"One euro more, and half of my customers walk away.\"", cat: "demand", why: "The demand curve of topic 2.1.", hint: "Who reacts here?"}
+  ],
+  ok: "Only the first rule is needed to find the cost of a pizza. The other two are about the price, and you know them from topics 2.1 and 2.2."})
+```
+<small>[@lagoa2024nk, slide 24]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-missing"}
+### Read the Lagrangian
+
+Slide 24 asks for the smallest wage bill that still gets all pizzas made. It adds the rule with a price tag φ, the **multiplier**:
+
+**(W/P) × N + φ × (c − Z × N)**
+
+- W/P: real wage, N: hours, Z: pizzas per hour, c: pizzas ordered
+- the bracket: ordered minus made
+
+Today c = 27 pizzas are ordered. An hour makes Z = 6. The owner plans N = 4 hours.
+
+[How large is the bracket, c − Z × N?]{.task}
+
+```{ojs}
+numberBox("m1-missing", 3, 0.02, {
+  hints: [[(x) => Math.abs(x - 24) < 0.05, "24 pizzas are made. How many of the 27 are still missing?"],
+          [(x) => Math.abs(x - 23) < 0.05, "You subtracted the hours. First turn them into pizzas: 6 × 4."]],
+  hint: "27 − 6 × 4.",
+  explain: "27 − 24 = <b>3</b> pizzas.",
+  ok: "Three pizzas are missing. The bracket counts them, and each is charged at φ. In the right plan it is zero."})
+```
+<small>[@lagoa2024nk, slide 24]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-foc"}
+### Derive slide 24
+
+The function to minimise, by choosing the hours N:
+
+**(W/P) × N + φ × (c − Z × N)**
+
+(W/P: real wage. φ: multiplier. c: pizzas ordered, a given number. Z: pizzas per hour.) In the best plan the slope for N is zero: a few minutes more or less change nothing.
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("m1-foc", {
+  items: [
+    {label: "φ × Z = W/P", why: "φ × Z moves to the other side.", hint: "Here φ × Z is already on its own. What does the line with the zero look like?"},
+    {label: "W/P − φ × Z = 0", why: "The slope of the second part: c is given, so only −φ × Z × N counts.", hint: "This line needs the two slopes first."},
+    {label: "slopes for N: W/P, and −φ × Z", why: "One slope for each part of the function."},
+    {label: "φ = (W/P) / Z", why: "Both sides divided by Z.", hint: "This is the result."}
+  ],
+  order: ["slopes for N: W/P, and −φ × Z", "W/P − φ × Z = 0", "φ × Z = W/P", "φ = (W/P) / Z"],
+  explain: "<b>Two slopes, sum equal to zero, move, divide.</b>",
+  ok: "This is the core of the answer to exam question 2(b) of 2018: \"Obtain the expression of the marginal cost.\" A full answer also states the problem and explains the result."})
+```
+<small>[@lagoa2024nk, slide 24]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-why"}
+### Why is the multiplier the marginal cost?
+
+To make c pizzas the firm needs c/Z hours. So the smallest real wage bill is
+
+**cost = (W/P) × c / Z**
+
+(W/P: real wage. Z: pizzas per hour.) **Marginal cost** is how much this rises when c rises by one.
+
+[What is the marginal cost, and what does it have to do with φ = (W/P)/Z?]{.task}
+
+```{ojs}
+choice("m1-why", [
+  {label: "It is (W/P) × c: the cost grows with c", msg: "That still contains c and has lost Z. Look at what stands in front of c in the formula: that is the slope."},
+  {label: "It is (W/P)/Z, the same as φ", ok: true, msg: "Everything in front of c is constant, so it is the slope. And it is exactly φ. The multiplier tells what one more unit of the rule costs."},
+  {label: "It is 1/Z: the hours for one more", msg: "Those are the extra hours. Each of them costs W/P. Multiply."}
+], {explain: "<b>(W/P)/Z.</b> The cost is this number times c, so one more pizza adds just this number."})
+```
+<small>[@walsh2017, ch. 8, p. 323]</small>
+::::
+
+:::: {.screen lesson="1" gate="m1-moves"}
+### What moves φ?
+
+**φ = (W/P) / Z**
+
+W: wage in euros, P: price level, Z: what an hour makes. In each case everything else stays the same.
+
+[What happens to the real marginal cost φ of the pizza stand?]{.task}
+
+```{ojs}
+sortItems("m1-moves", {
+  cats: ["φ rises", "φ falls", "no change"],
+  items: [
+    {text: "The wage rises by 5%", cat: "φ rises", why: "An hour costs more, and makes the same.", hint: "Where does W stand in the formula?"},
+    {text: "An hour makes 5% more", cat: "φ falls", why: "The same hour is shared by more pizzas.", hint: "Z stands below the line."},
+    {text: "Twice as many customers come", cat: "no change", why: "The number of pizzas is not in the formula. One stand is too small to move the wage in town.", hint: "Do you see c in the formula?"},
+    {text: "All prices rise by 5%, the wage does not", cat: "φ falls", why: "In pizzas the cook has become cheaper.", hint: "What happens to the real wage W/P?"},
+    {text: "Wage and productivity both rise by 5%", cat: "no change", why: "1.05/1.05 = 1.", hint: "One pushes φ up, the other down. By how much each?"}
+  ],
+  ok: "Careful with the third one: it is true for one stand. If all firms want more work at once, people ask for a higher wage, and φ rises for everybody. That is lesson 2."})
+```
+::::
+
+:::: {.screen lesson="1" gate="m1-hold"}
+### How much productivity pays for a raise?
+
+The cook gets a raise from €24 to **€30** an hour. A pizza still sells for €6. Before the raise an hour made 6 pizzas, and φ was 24/6/6 = **0.667**.
+
+```{ojs}
+sliderGate("m1-hold", {label: "Z, pizzas an hour", min: 5, max: 10, step: 0.5, value: 6, digits: 1,
+  readout: (z) => `one more pizza: 30/${z.toFixed(1)} = €<b>${(30 / z).toFixed(2)}</b>, so φ = <b>${(5 / z).toFixed(3)}</b>`,
+  plot: (z) => Plot.plot({width: 340, height: 110, marginLeft: 12, marginRight: 12, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "euros a pizza (sells for 6)", domain: [0, 6.2]}, y: {axis: null, domain: [0, 1]},
+      marks: [Plot.rect([0], {x1: 0, x2: 30 / z, y1: 0.15, y2: 0.85, fill: "#e8590c"}), Plot.rect([0], {x1: 30 / z, x2: 6, y1: 0.15, y2: 0.85, fill: "#4c6ef5"}), Plot.ruleX([4], {stroke: "var(--lab-ink)", strokeWidth: 2.5, strokeDasharray: "5 4"})]}),
+  test: (z) => Math.abs(z - 7.5) < 0.01,
+  hint: (z) => (z < 7.5 ? "A pizza still costs more than €4 to make. The cook must make more in an hour." : "Now a pizza costs less than before. Lower Z a little."),
+  ok: "Z = 7.5. The wage rose by 25%, and so must productivity. Then a pizza costs €4 as before."})
+```
+
+[Find the productivity at which φ is back at 0.667 (the orange cost bar ends at the dashed line).]{.task}
+::::
+
+:::: {.screen lesson="1" gate="m1-share"}
+### Another face of φ
+
+Take the wages of a whole day and divide them by the sales:
+
+**W × N / (P × c)**. With c = Z × N the hours cancel, and (W/P)/Z is left. That is φ!
+
+So in this model **φ = the share of wages in sales**. (W: wage, N: hours, P: price, c: pieces sold, Z: pieces an hour.)
+
+A bakery sells bread for €200 a day and pays €120 in wages.
+
+[How large is its φ?]{.task}
+
+```{ojs}
+numberBox("m1-share", 0.6, 0.004, {
+  hints: [[(x) => Math.abs(x - 1.667) < 0.01, "Upside down: wages divided by sales."],
+          [(x) => Math.abs(x - 0.4) < 0.004, "That is the share that the owner keeps."]],
+  hint: "120 / 200.",
+  explain: "120 / 200 = <b>0.6</b>.",
+  ok: "Nobody publishes marginal costs, but the wage share is in the statistics. That is how researchers have measured φ. (With machines in the model the two are not equal, but they still move in proportion.)"})
+```
+<small>[@walsh2017, ch. 7, p. 305]</small>
+::::
+
+:::: {.screen lesson="1"}
+### Recap: the cost of one more
+
+```{ojs}
+recap(["Production function: c = Z × N. Work is the only input, and twice the work makes twice the output.",
+  "Z is productivity. A sudden change of Z is a technology shock. E(Z) = 1 only fixes the units.",
+  "One more unit takes 1/Z of an hour, and an hour costs the wage. So the marginal cost is W/Z in euros.",
+  "Real marginal cost: φ = (W/P)/Z, what an hour costs divided by what an hour makes.",
+  "It is the multiplier of the cost minimisation problem on slide 24.",
+  "It rises with the real wage and falls with productivity. One firm's own sales do not move it.",
+  "It also equals the share of wages in sales."])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="When all prices are free" gate="m2-predict"}
+### Predict first
+
+A whole village gets better machines: an hour of work now makes 25% more, everywhere. All prices can change at once.
+
+[What will happen to the amount of **work** people do?]{.task}
+
+```{ojs}
+choice("m2-predict", [
+  {label: "They work more: the pay is better", msg: "That is one force. But they are also richer now. This lesson weighs the two for a whole village."},
+  {label: "They work less: they need fewer hours", msg: "That is one force. But each hour also pays better now. This lesson weighs the two for a whole village."},
+  {label: "It depends on what they want", ok: true, msg: "Yes. This lesson finds the exact answer with one equation, that of slide 25."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-phi"}
+### Everybody charges the same
+
+If all prices are free, all firms charge the same price, because they are all alike. So each firm's **relative price** (its own price divided by the average price) is 1.
+
+From topic 2.1 you know the best relative price: the **markup** μ times the real marginal cost φ. Together:
+
+**1 = μ × φ**
+
+In our village the markup is μ = 1.6.
+
+[How large is φ? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("m2-phi", 0.625, 0.002, {
+  hints: [[(x) => Math.abs(x - 1.6) < 0.01, "That is the markup itself. Solve 1 = 1.6 × φ."],
+          [(x) => Math.abs(x - 0.6) < 0.004, "Close, but do not subtract 1. Divide 1 by 1.6."]],
+  hint: "1 / 1.6.",
+  explain: "1 / 1.6 = <b>0.625</b>.",
+  ok: "With free prices φ is always 1/μ. No single firm decides this. It follows because all of them cannot be dearer than the average."})
+```
+<small>[@lagoa2024nk, slide 25; @walsh2017, ch. 8, p. 325]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-pay"}
+### What firms can pay
+
+Two facts about φ, the real marginal cost:
+
+- free prices: φ = 1/μ (μ: markup)
+- slide 24: φ = (W/P)/Z (W/P: real wage, Z: productivity)
+
+Set them equal and multiply by Z:
+
+**W/P = Z/μ**
+
+In the village, somebody who worked **all** of the time would make Z = 24 baskets. The markup is μ = 1.6.
+
+[Which real wage do the firms pay, in baskets?]{.task}
+
+```{ojs}
+numberBox("m2-pay", 15, 0.05, {
+  hints: [[(x) => Math.abs(x - 38.4) < 0.1, "You multiplied by the markup. The firms keep something for themselves, so they pay less than 24."],
+          [(x) => Math.abs(x - 24) < 0.05, "That is all that the work makes. The firms keep a markup."]],
+  hint: "24 / 1.6.",
+  explain: "24 / 1.6 = <b>15</b> baskets.",
+  ok: "The work makes 24, the worker gets 15. The larger the markup, the lower the real wage."})
+```
+<small>[@lagoa2024nk, slide 25]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-farmer"}
+### Without market power
+
+In the next village everybody grows wheat. A wheat farmer cannot choose a price: all sell at the market price, so there is no markup, μ = 1. Work makes Z = 24 baskets there as well.
+
+Firms pay W/P = Z/μ (real wage = productivity / markup).
+
+[What does a worker get there?]{.task}
+
+```{ojs}
+choice("m2-farmer", [
+  {label: "15 baskets, as in our village", msg: "That was with a markup of 1.6. Here μ = 1."},
+  {label: "24 baskets: everything the work makes", ok: true, msg: "24/1 = 24. In perfect competition the real wage equals what one more unit of work makes, its marginal product. A markup drives the two apart."},
+  {label: "Nothing is left for the worker, because farmers earn no profit", msg: "No profit means that the owner gets nothing extra. All that is made goes to the worker."}
+], {explain: "<b>24 baskets.</b> With μ = 1 the real wage equals productivity."})
+```
+<small>[@mankiw2013, ch. 3, p. 55; @walsh2017, ch. 8, p. 325]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-circle"}
+### Who gets the rest?
+
+In our village all of the time would make 24 baskets, and firms pay 15 for it. People work N = 0.5, half of their time.
+
+```{ojs}
+dataTable(["", "baskets"], [["made: 24 × 0.5", "12"], ["wages: 15 × 0.5", "7.5"], ["profits", "?"]])
+```
+
+[How many baskets of profit are there?]{.task}
+
+```{ojs}
+numberBox("m2-circle", 4.5, 0.03, {
+  hints: [[(x) => Math.abs(x - 9) < 0.03, "That would be the profit if people worked all of their time: 24 − 15. They work half of it."],
+          [(x) => Math.abs(x - 19.5) < 0.03, "You added. Profit is what is left after the wages."]],
+  hint: "12 − 7.5.",
+  explain: "12 − 7.5 = <b>4.5</b> baskets.",
+  ok: "The firms belong to the households, so they get the profits too: 7.5 + 4.5 = 12. In the model everything that is made is consumed: C = Y = Z × N."})
+```
+<small>[@lagoa2024nk, slide 27]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-ask"}
+### What people ask for
+
+From topic 2.3: for a bit more work, people ask for the harm of the work, divided by the worth of one more basket. In our village (σ = η = 1) the harm is 2.5 × N, and one more basket is worth 1/C. Dividing by 1/C is the same as multiplying by C:
+
+**ask = 2.5 × N × C** baskets
+
+2.5: weight of effort. N: share of time worked. C: baskets consumed. And C = 24 × N, because they consume what they make.
+
+Suppose they work N = 0.6.
+
+[How many baskets do they ask for? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("m2-ask", 21.6, 0.06, {
+  hints: [[(x) => Math.abs(x - 36) < 0.06, "You used C = 24. At N = 0.6 they make and consume only 24 × 0.6 = 14.4."],
+          [(x) => Math.abs(x - 14.4) < 0.06, "That is C, what they consume. Now put it into 2.5 × N × C."]],
+  hint: "C = 24 × 0.6 = 14.4. Then 2.5 × 0.6 × 14.4.",
+  explain: "2.5 × 0.6 × 14.4 = <b>21.6</b> baskets.",
+  ok: "In general: 2.5 × N × 24 × N = 60 × N². The square is there because more work tires people and also makes them richer."})
+```
+<small>[@lagoa2024nk, slides 22 and 25]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-table"}
+### Asked and paid
+
+N is the share of time worked. For a bit more work, people ask for 60 × N² baskets (their effort and their consumption are both in there). The firms pay 15.
+
+[At which N would people **gladly work more**? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("m2-table", {
+  columns: ["work N", "ask", "pay"],
+  rows: [["0.3", "5.4", "15"], ["0.4", "9.6", "15"], ["0.5", "15", "15"], ["0.6", "21.6", "15"]],
+  correct: [0, 1],
+  hint: (s) => s.has(3) ? "At 0.6 they want 21.6 and get 15. That is too much work already." : s.has(2) ? "At 0.5 they get exactly what they ask for. There is no reason to change." : "They gladly work more when the pay is higher than what they ask for.",
+  explain: "<b>0.3 and 0.4.</b> The firms offer more than people ask for.",
+  ok: "And at 0.6 they would rather work less. Only at N = 0.5 do both sides agree. The village works half of its time."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-slide"}
+### Slide 25 in one line
+
+**W/P = Z/μ = χ N^η / C^(−σ)**
+
+(On the slide the powers are printed small. W/P: real wage, Z: productivity, μ: markup, N: work, C: consumption, χ and η: how tiring work is, σ: how fast the worth of baskets falls.)
+
+[Which part is it?]{.task}
+
+```{ojs}
+sortItems("m2-slide", {
+  cats: ["W/P", "Z/μ", "χ N^η / C^(−σ)"],
+  items: [
+    {text: "What firms can pay and still have their markup", cat: "Z/μ", why: "Productivity divided by the markup.", hint: "Which part contains the markup?"},
+    {text: "What households ask for a bit more work", cat: "χ N^η / C^(−σ)", why: "The harm of work, divided by the worth of a basket.", hint: "Which part contains the wishes of people?"},
+    {text: "The pay on which both sides agree", cat: "W/P", why: "The real wage: the same number for both.", hint: "Which part is the price of work, in baskets?"}
+  ],
+  ok: "Firms on one side, households on the other, and the real wage in between."})
+```
+<small>[@lagoa2024nk, slide 25; @walsh2017, ch. 8, p. 325]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-toomuch"}
+### And if they work too much?
+
+Suppose the village works N = 0.6 for a moment, and people get the 21.6 baskets they ask for. The work of all of their time makes Z = 24.
+
+Real marginal cost: φ = (real wage)/Z.
+
+[How large is φ now? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("m2-toomuch", 0.9, 0.004, {
+  hints: [[(x) => Math.abs(x - 1.111) < 0.01, "Upside down: the wage goes on top."],
+          [(x) => Math.abs(x - 0.625) < 0.003, "That is φ in balance, with the real wage 15. Now the real wage is 21.6."]],
+  hint: "21.6 / 24.",
+  explain: "21.6 / 24 = <b>0.9</b>.",
+  ok: "In balance φ is 1/1.6 = 0.625. At 0.9 costs are too high for the markup that firms want: each wants the relative price 1.6 × 0.9 = 1.44."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-chain"}
+### The way back
+
+The village works too much, N = 0.6. The real marginal cost φ is 0.9, but in balance it is 0.625. All prices are free to move.
+
+[Click what happens, in the right order.]{.task}
+
+```{ojs}
+clickOrder("m2-chain", {
+  items: [
+    {label: "People want to work less", why: "They are paid fewer baskets for the same work.", hint: "Why would they? Something must happen to their pay first."},
+    {label: "Every firm wants a price above the average", why: "φ is above 1/μ, so the markup is too small for all of them."},
+    {label: "φ is back at 0.625", why: "The real wage is again 15, and N is 0.5.", hint: "This is where the story ends."},
+    {label: "All prices rise", why: "Not everybody can be above the average, so the average itself goes up.", hint: "Who starts to raise prices, and why?"},
+    {label: "The real wage W/P shrinks", why: "P is larger, so the same euros buy fewer baskets.", hint: "P must move first."}
+  ],
+  order: ["Every firm wants a price above the average", "All prices rise", "The real wage W/P shrinks", "People want to work less", "φ is back at 0.625"],
+  explain: "<b>Firms want more, prices rise, the real wage shrinks, less work, balance.</b>",
+  ok: "With free prices this happens at once. With sticky prices it takes time, and meanwhile there is inflation. Remember this chain: φ too high → prices rise."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-solve"}
+### Solve for output
+
+We want one formula for the output Y. Take σ = η = 1, so slide 25 reads **Z/μ = χ × N × C**. (Z: productivity, μ: markup, χ: weight of effort, N: work, C: consumption.)
+
+Two helpers: everything is consumed, **C = Y**, and the production function turned around, **N = Y/Z**.
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("m2-solve", {
+  items: [
+    {label: "Y² = Z² / (χ × μ)", why: "Multiplied by Z and divided by χ.", hint: "Here Y² already stands alone."},
+    {label: "Z/μ = χ × (Y/Z) × Y", why: "N and C replaced with the two helpers."},
+    {label: "Y = the square root of Z² / (χ × μ)", why: "The root of both sides.", hint: "This is the result."},
+    {label: "Z/μ = χ × Y² / Z", why: "Y × Y = Y².", hint: "Here the two Y have been put together. What did it look like before?"}
+  ],
+  order: ["Z/μ = χ × (Y/Z) × Y", "Z/μ = χ × Y² / Z", "Y² = Z² / (χ × μ)", "Y = the square root of Z² / (χ × μ)"],
+  explain: "<b>Replace N and C, collect Y, solve for Y², take the root.</b>",
+  ok: "Economists write Y with an f, for flexible prices. The note does the same for any σ and η."})
+```
+<small>[@walsh2017, ch. 8, p. 325, eq. 8.16]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-machines"}
+### The new machines
+
+Output with free prices (σ = η = 1): **Y² = Z² / (χ × μ)**
+
+Z: productivity. χ = 2.5: weight of effort. μ = 1.6: markup. So χ × μ = 4.
+
+Before: Z = 24, so Y² = 576/4 = 144 and Y = 12. Now the machines raise productivity by 25%, to Z = **30**.
+
+[How many baskets does the village make now?]{.task}
+
+```{ojs}
+numberBox("m2-machines", 15, 0.05, {
+  hints: [[(x) => Math.abs(x - 225) < 0.5, "That is Y². Now take the square root."],
+          [(x) => Math.abs(x - 7.5) < 0.05, "You used Z instead of Z²: 30/4. First 30 × 30 = 900."]],
+  hint: "30 × 30 / 4 = 225. Which number times itself is 225?",
+  explain: "900/4 = 225, and the root is <b>15</b>.",
+  ok: "From 12 to 15 baskets: 25% more, just as much as productivity."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-work"}
+### Do they work more?
+
+```{ojs}
+dataTable(["", "before", "after"], [["productivity Z", "24", "30"], ["output Y", "12", "15"], ["work N = Y/Z", "12/24", "15/30"]])
+```
+
+(In this village σ = 1: 1% more consumption makes a basket worth 1% less.)
+
+[What happened to the amount of work, and why?]{.task}
+
+```{ojs}
+choice("m2-work", [
+  {label: "It rose, because the real wage is 25% higher", msg: "The real wage did rise by 25%. But compare 12/24 with 15/30."},
+  {label: "It fell, because fewer hours are needed", msg: "They could make the old 12 baskets in less time. But compare 12/24 with 15/30: they did something else."},
+  {label: "It stayed at one half: better pay and being richer cancel", ok: true, msg: "12/24 = 15/30 = 0.5. Better pay pulls people to work, being richer pulls them back. With σ = 1 the two are equally strong."}
+], {explain: "<b>It stayed at one half.</b> 12/24 = 15/30."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-sigma"}
+### Other wishes, other answers
+
+σ says how fast a basket loses its worth when people consume more. Three villages get the same machines (productivity +25%). All of them worked half of their time before.
+
+```{ojs}
+dataTable(["σ", "work after", "output after"], [["0.5", "0.539", "16.16"], ["1", "0.500", "15.00"], ["2", "0.464", "13.92"]])
+```
+
+<small>Output before: 12 baskets in each village. η = 1 (how fast work gets harder).</small>
+
+[Why do people in the last village work **less**?]{.task}
+
+```{ojs}
+choice("m2-sigma", [
+  {label: "They are poorer than before", msg: "They make 13.92 baskets instead of 12. They are richer."},
+  {label: "More baskets soon mean little to them, so they take free time instead", ok: true, msg: "With σ = 2 the worth of a basket falls fast. They take part of the gain as baskets and part as free time."},
+  {label: "Their firms pay less", msg: "The real wage is Z/μ, and it rose by 25% in all three villages."}
+], {explain: "<b>They take free time instead.</b> σ = 2 means that a basket loses its worth fast."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-samephi"}
+### One firm or all firms?
+
+Real marginal cost is φ = (W/P)/Z: real wage divided by productivity. (μ in the answers is the markup.)
+
+- **One** stand gets a better oven. The wage in town does not move, so its φ **falls**.
+- **All** firms get better machines, and all prices are free.
+
+[What happens to φ in the second case?]{.task}
+
+```{ojs}
+choice("m2-samephi", [
+  {label: "It falls for all firms: everybody makes things more cheaply", msg: "If φ fell for all, each firm would want to be cheaper than the average. Prices fall, and the real wage rises, until φ is back."},
+  {label: "It stays at 1/μ: the real wage rises as much as productivity", ok: true, msg: "Yes. W/P = Z/μ: 25% more productivity, 25% more real wage. The gain goes to the people, as wages and profits, not into lower costs."},
+  {label: "It rises, because wages rise", msg: "Wages rise, but so does what an hour makes, by the same 25%."}
+], {explain: "<b>It stays at 1/μ.</b> With free prices the real wage follows productivity one for one."})
+```
+<small>[@lagoa2024nk, slide 25]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-markup"}
+### What the markup costs
+
+Productivity is Z = 24, and the weight of effort is 2.5. Firms pay the real wage Z/μ. The village makes Y baskets, with Y² = Z²/(2.5 × μ).
+
+```{ojs}
+sliderGate("m2-markup", {label: "markup μ", min: 1, max: 2.4, step: 0.1, value: 1.6, digits: 1,
+  readout: (m) => `firms pay <b>${(24 / m).toFixed(2)}</b> baskets, the village makes <b>${(24 / Math.sqrt(2.5 * m)).toFixed(2)}</b>`,
+  plot: (m) => Plot.plot({width: 340, height: 220, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "markup μ", domain: [1, 2.4]}, y: {label: "baskets made", grid: true, domain: [0, 18]},
+      marks: [Plot.line(d3.range(1, 2.401, 0.05), {x: d => d, y: d => 24 / Math.sqrt(2.5 * d), stroke: "#e8590c", strokeWidth: 3}), Plot.dot([m], {x: d => d, y: d => 24 / Math.sqrt(2.5 * d), r: 6, fill: "#4c6ef5"})]}),
+  test: (m) => Math.abs(m - 1.2) < 0.01,
+  hint: (m) => (m > 1.2 ? "The firms pay less than 20. A smaller markup leaves more for the workers." : "Now they pay more than 20. Raise the markup a little."),
+  ok: "μ = 1.2. The village makes 13.86 baskets instead of the 12 at μ = 1.6. A smaller markup means better pay, more work and more output."})
+```
+
+[Find the markup at which the firms pay **20** baskets.]{.task}
+::::
+
+:::: {.screen lesson="2" gate="m2-toofew"}
+### But they get the profits too!
+
+In our village work makes more than it pays: somebody who worked all of the time would make 24 baskets and get 15. The other 9 go to the owners as profit. But the owners **are** the households.
+
+[So why do people not work more, if in the end they get all 24?]{.task}
+
+```{ojs}
+choice("m2-toofew", [
+  {label: "They do not know that they own the firms", msg: "They know it, and they spend the profits. The question is what they get for one more hour of their own work."},
+  {label: "Somebody who works more gets only the wage for it. The profits come whether that person works more or not", ok: true, msg: "That is it. The person decides with 15 in mind, although the village gains 24. So the village works and makes too little."},
+  {label: "Because profits are paid out only when prices are sticky", msg: "There are profits with free prices as well: 4.5 baskets in our village."}
+], {explain: "<b>Extra work brings only the wage.</b> A single household cannot raise the profits of the whole village by working more."})
+```
+<small>[@walsh2017, ch. 8, p. 324]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-inout"}
+### What is in it, and what is not
+
+With free prices: **Y² = Z² / (χ × μ)** (for σ = η = 1).
+
+Y: output. Z: what the work of all of the time makes. χ: how much effort weighs. μ: how many times their cost the firms charge.
+
+[Which of these are in the formula?]{.task}
+
+```{ojs}
+sortItems("m2-inout", {
+  cats: ["in the formula", "not in it"],
+  items: [
+    {text: "How productive work is", cat: "in the formula", why: "That is Z.", hint: "Which letter stands for it?"},
+    {text: "The quantity of money", cat: "not in it", why: "No M anywhere.", hint: "Is there an M in the formula?"},
+    {text: "How tiring people find work", cat: "in the formula", why: "That is χ, the weight of effort.", hint: "Which letter stands for the weight of effort?"},
+    {text: "The interest rate of the central bank", cat: "not in it", why: "No i anywhere.", hint: "Is there an i in the formula?"},
+    {text: "The market power of firms", cat: "in the formula", why: "That is μ, the markup.", hint: "What does market power let a firm charge?"}
+  ],
+  ok: "Everything a central bank works with is missing. If all prices are free, it cannot change output. It needs prices that stay put for a while."})
+```
+<small>[@lagoa2024nk, slides 25 and 27]</small>
+::::
+
+:::: {.screen lesson="2" gate="m2-double"}
+### Everything doubles
+
+The central bank creates a lot of money. In the end all prices **and** wages have doubled.
+
+At the pizza stand the wage is now W = €48 an hour, a pizza costs P = €12, and an hour still makes Z = 6 pizzas. Before, it was W = 24, P = 6 and φ = 0.67.
+
+[How large is φ = (W/P)/Z now? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("m2-double", 0.67, 0.006, {
+  hints: [[(x) => Math.abs(x - 1.333) < 0.01, "You doubled the wage, but the price of a pizza has doubled as well: 48/12 = 4."],
+          [(x) => Math.abs(x - 4) < 0.01, "That is the real wage. Divide by the 6 pizzas an hour makes."]],
+  hint: "48/12 = 4, then 4/6.",
+  explain: "48/12 = 4, and 4/6 = <b>0.67</b>.",
+  ok: "Nothing real has moved, so nobody works or makes more. Money only changes the numbers on the price tags."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-watch"}
+### Watch: from one cup to a whole town
+
+The clip tells both lessons with a café and its town. In that town productivity is Z = 20, the markup is 2, so firms pay Z/2. People ask for 2 × N × C baskets, with N the share of time worked and C = Z × N what they consume.
+
+<video controls playsinline preload="metadata" poster="../../../media/t24-cost-poster.jpg" src="../../../media/t24-cost.mp4">
+Your browser cannot play this video. Narrated clip (4:49), illustrative numbers. Transcript, step by step: (1) Puzzle: a barista earns €20 an hour and makes 10 cups in that hour. A better machine arrives everywhere in town: the same hour makes 20% more. When all prices have settled, will the town work more? How much more will it produce? (2) One café: 1 hour makes 10 cups, 2 hours 20, 4 hours 40. Twice the work, twice the cups. Slide 24: output = Z × N, with N the hours and Z the productivity, cups per hour. (3) One more cup takes 1/10 of an hour, and an hour costs €20: 20/10 = €2. A cup sells for €4, so in cups it is 2/4 = 0.5. This is the real marginal cost φ. (4) Slide 24 with a Lagrangian: minimise the real wage × hours + φ × (cups ordered − Z × N). The bracket holds the cups still missing, and φ is the price of a missing cup. (5) The slopes for the hours: W/P for the first part, −φ × Z for the second. The sum is zero, so φ × Z = W/P, and φ = (W/P)/Z: real wage divided by productivity. Café: 20/4 = 5 cups, and 5/10 = 0.5. (6) W/Z is the cost of a cup in euros; divided by the price, €4, it is φ. Normal: 20/10 = 2.00 and 2/4 = 0.50. Wage 22: W/Z = 2.20, φ = 0.55. New machine, 12 cups an hour: W/Z = 1.67, φ = 0.42. The number of cups is not in the formula. (7) All prices free: all firms charge the same, so the relative price is 1. The best relative price is μ × φ (topic 2.1). So 1 = μ × φ, and φ = 1/μ. Put in φ = (W/P)/Z and multiply by Z: W/P = Z/μ. With a markup μ of 2 the worker gets half of what the hour makes. (8) The town: all of the time makes Z = 20 baskets, so firms pay 20/2 = 10. People ask for 2 × N divided by 1/C, that is 2N × C. They consume what they make, C = 20 × N, so they ask for 2N × 20N = 40 N². N is the share of time worked. (9) Pause: at N = 0.4 they ask for 6.4 and firms pay 10. At N = 0.6 they ask for 14.4 and firms pay 10. How much will the town work? (10) N = 0.5: they ask for 10 and get 10. Slide 25: Z/μ = χN to the power η, divided by C to the power −σ. At 0.6 φ would be 14.4/20 = 0.72, above 1/μ = 0.5: every firm raises its price, the real wage shrinks, people work less, until φ is back at 0.5. (11) New machines: Z = 24, firms pay 24/2 = 12. Test N = 0.5: they make and consume 12 baskets and ask for 2 × 0.5 × 12 = 12, just what firms pay. Work stays at 0.5, output rises from 10 to 12. (12) So the town does not work more: higher pay pulls people to work, being richer pulls them back, and with σ = 1 the two cancel. It makes 20% more, because every hour makes more. Money and the interest rate are nowhere in these equations. Next: how to say all this in percent.
+</video>
+
+[Now a **still better** machine arrives in the clip's town: Z = 30. How many baskets does the town make?]{.task}
+
+```{ojs}
+numberBox("m2-watch", 15, 0.05, {
+  hints: [[(x) => Math.abs(x - 12) < 0.05, "That is the clip's answer, for Z = 24. Now Z is 30."],
+          [(x) => Math.abs(x - 30) < 0.05, "That is what they would make if they worked all of their time."]],
+  hint: "Firms pay 30/2 = 15. People ask 2 × N × 30 × N. Try N = 0.5. Then output is 30 × N.",
+  explain: "At N = 0.5 people ask 2 × 0.5 × 15 = 15, and firms pay 30/2 = 15. Output is 30 × 0.5 = <b>15</b>.",
+  ok: "They still work half of their time. With σ = 1 only the output follows the machines."})
+```
+::::
+
+:::: {.screen lesson="2" gate="m2-exam"}
+### Exam: interpret the marginal cost
+
+The 2018 exam asks for the expression of the marginal cost, and a good answer also explains it. The result: **φ = (W/P)/Z** (real wage divided by productivity), with the production function c = Z × N (output = productivity × work).
+
+[Which sentences belong in your answer?]{.task}
+
+```{ojs}
+sortItems("m2-exam", {
+  cats: ["true", "false"],
+  items: [
+    {text: "One more unit needs 1/Z units of work", cat: "true", why: "Turn c = Z × N around.", hint: "How much work does c = 1 need?"},
+    {text: "It rises when the firm sells more", cat: "false", why: "Returns to scale are constant, so the firm's own output is not in the formula.", hint: "Is c in the formula?"},
+    {text: "It is the same for all firms", cat: "true", why: "Same technology, same wage, so the same φ.", hint: "Does W, P or Z have a firm index j?"},
+    {text: "A positive technology shock raises it", cat: "false", why: "Z stands below the line: a higher Z lowers φ, for a given real wage.", hint: "A positive shock means a higher Z. Where does Z stand?"}
+  ],
+  ok: "Problem, Lagrangian, first-order condition, result, interpretation: that is a full answer."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: when all prices are free
+
+```{ojs}
+recap(["All firms charge the same price, so 1 = μ × φ. Real marginal cost is 1/μ.",
+  "With φ = (W/P)/Z this gives the real wage that firms pay: Z/μ, less than what the work makes.",
+  "Households ask for the harm of work divided by the worth of a basket. Slide 25: what firms pay equals what people ask.",
+  "If people work too much, φ is above 1/μ, all firms raise their prices, and the real wage shrinks.",
+  "Output with flexible prices depends on productivity, the markup and people's wishes.",
+  "When all firms become more productive, the real wage rises with it, and φ stays at 1/μ. With σ = 1 people work as much as before.",
+  "Money, prices and the interest rate are not in the equation.",
+  "Next in this topic: the same in percent, with the hats of slide 26."])
+```
+::::
+
+:::: {.screen lesson="3" ltitle="Everything in percent" gate="m3-predict"}
+### Predict first
+
+A pizza gets 10% **longer** and 10% **wider** (it is a rectangle, baked in a tray).
+
+[By how much does its area grow?]{.task}
+
+```{ojs}
+choice("m3-predict", [
+  {label: "By 10%", msg: "That would be right if only one side grew. This lesson adds up what both sides do."},
+  {label: "By 20%", msg: "Very close. There is a small extra piece in one corner. This lesson shows when you may forget it."},
+  {label: "By 21%", ok: true, msg: "Right: 1.1 × 1.1 = 1.21. This lesson shows why 20% is still a very useful answer."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="m3-hat"}
+### The hat
+
+A **steady state** is the normal situation, in which nothing moves any more. We mark its values with "ss".
+
+The **hat** says how far a variable is from there, in percent of the normal value:
+
+**x-hat = (x − xˢˢ) / xˢˢ**
+
+In our village output is normally Yˢˢ = 12 baskets. Today it is Y = 12.6.
+
+[How large is y-hat, in percent?]{.task}
+
+```{ojs}
+numberBox("m3-hat", 5, 0.03, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.02, "That is the distance in baskets. Divide it by the normal value, 12."],
+          [(x) => Math.abs(x - 0.05) < 0.002, "Right as a fraction. The box wants percent: times 100."],
+          [(x) => Math.abs(x - 4.76) < 0.03, "You divided by today's value, 12.6. Divide by the normal one, 12."]],
+  hint: "(12.6 − 12) / 12, then times 100.",
+  explain: "0.6 / 12 = 0.05 = <b>5</b> percent.",
+  ok: "Output is 5% above normal."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-back"}
+### The slide writes it backwards
+
+Slide 26 starts from the hat and goes back to the variable:
+
+**x = xˢˢ × (1 + x-hat)**
+
+Today's value is the normal value (xˢˢ), times one plus the deviation (x-hat, as a fraction: 2% is 0.02).
+
+The real wage in the village is normally 15 baskets. Today its hat is −2%.
+
+[How many baskets is the real wage today?]{.task}
+
+```{ojs}
+numberBox("m3-back", 14.7, 0.02, {
+  hints: [[(x) => Math.abs(x - 15.3) < 0.02, "The hat is negative: the wage is below normal."],
+          [(x) => Math.abs(x - 13) < 0.02, "You took away 2 baskets. Take away 2 percent of 15."]],
+  hint: "15 × (1 − 0.02).",
+  explain: "15 × 0.98 = <b>14.7</b>.",
+  ok: "This form is the key to all the proofs of this lesson."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-notgrowth"}
+### A hat is not a growth rate
+
+- **growth rate:** compares with *last year*
+- **hat:** compares with the *steady state*, the normal level
+
+Normal output is 12 baskets.
+
+[In which years is the hat of output zero? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("m3-notgrowth", {
+  columns: ["year", "output"],
+  rows: [["1", "11.4"], ["2", "12"], ["3", "12"], ["4", "12.6"]],
+  correct: [1, 2],
+  hint: (s) => s.has(0) ? "In year 1 output is 0.6 below normal. Its hat is −5%." : s.has(3) ? "In year 4 output is 0.6 above normal. Its hat is +5%." : "Look for every year in which output is at its normal level, 12.",
+  explain: "<b>Years 2 and 3.</b> There output is exactly 12.",
+  ok: "In year 2 output has grown by about 5%, and yet its hat is zero: it has come back to normal."})
+```
+::::
+
+:::: {.screen lesson="3" gate="m3-product"}
+### Rule 1: products
+
+The village makes Y = Z × N (output = productivity × work). Normally Z = 24 and N = 0.5. Today Z is 1% and N is 4% above normal:
+
+```{ojs}
+dataTable(["", "normal", "today"], [["Z", "24", "24.24"], ["N", "0.5", "0.52"], ["Y = Z × N", "12", "12.605"]])
+```
+
+[By how many percent is output Y above normal? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("m3-product", 5.04, 0.012, {
+  hints: [[(x) => Math.abs(x - 5) < 0.004, "That is 1 + 4, a very good guess. Now calculate it exactly: (12.605 − 12) / 12."],
+          [(x) => Math.abs(x - 4) < 0.004, "Do not multiply the two percentages. Use the last row of the table."],
+          [(x) => Math.abs(x - 0.605) < 0.01, "That is the distance in baskets. Divide by 12."]],
+  hint: "(12.605 − 12) / 12, times 100.",
+  explain: "0.605 / 12 = 0.0504 = <b>5.04</b> percent.",
+  ok: "Nearly 1 + 4 = 5. The hat of a product is about the sum of the hats: that is the first rule of slide 26."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-corner"}
+### What are the extra 0.04?
+
+Write both variables as normal × (1 + hat). Then the brackets multiply out to
+
+**(1 + x-hat) × (1 + y-hat) = 1 + x-hat + y-hat + x-hat × y-hat**
+
+Think of a rectangle: two strips, x-hat and y-hat, and one small **corner**, x-hat × y-hat.
+
+Before, Z was 1% above normal and N was 4%. So the corner was 0.01 × 0.04 = 0.0004, or 0.04%.
+
+[Now Z is 3% and N is 5% above normal. How large is the corner, in **percent**?]{.task}
+
+```{ojs}
+numberBox("m3-corner", 0.15, 0.0008, {
+  hints: [[(x) => Math.abs(x - 15) < 0.05, "Multiply fractions, not percentages: 0.03 × 0.05."],
+          [(x) => Math.abs(x - 0.0015) < 0.0001, "Right as a fraction. In percent, multiply by 100."],
+          [(x) => Math.abs(x - 8) < 0.05, "That is the sum, the two strips. The corner is the product."]],
+  hint: "0.03 × 0.05 = 0.0015. In percent: times 100.",
+  explain: "0.03 × 0.05 = 0.0015 = <b>0.15</b> percent.",
+  ok: "The rule says 8%, the truth is 8.15%. We drop the corner: that is the only trick in log-linearisation."})
+```
+<small>[@walsh2017, ch. 2, p. 85]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-area"}
+### Make the corner big
+
+Now both sides grow by the same percentage. The grey square is the normal product, blue and orange are the two strips, green is the corner that the rule leaves out.
+
+```{ojs}
+sliderGate("m3-area", {label: "both up by, %", min: 0, max: 100, step: 5, value: 5, digits: 0,
+  readout: (v) => `the rule says <b>${2 * v}%</b>, the truth is <b>${(2 * v + v * v / 100).toFixed(2)}%</b>`,
+  plot: (v) => Plot.plot({width: 300, height: 280, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "normal = 100", domain: [0, 200]}, y: {label: "normal = 100", domain: [0, 200]},
+      marks: [Plot.rect([0], {x1: 0, x2: 100, y1: 0, y2: 100, fill: "#868e96", fillOpacity: 0.45}), Plot.rect([0], {x1: 100, x2: 100 + v, y1: 0, y2: 100, fill: "#4c6ef5"}), Plot.rect([0], {x1: 0, x2: 100, y1: 100, y2: 100 + v, fill: "#e8590c"}), Plot.rect([0], {x1: 100, x2: 100 + v, y1: 100, y2: 100 + v, fill: "#2f9e44"})]}),
+  test: (v) => Math.abs(v - 50) < 0.1,
+  hint: (v) => (v < 50 ? "The corner is still smaller than 25% of the grey square." : "Now the corner is larger than 25%. Go back a little."),
+  ok: "At 50% the rule says 100% and the truth is 125%: the rule misses 25 points. At 5% it misses only 0.25 points."})
+```
+
+[Find the point at which the rule is wrong by **25** percentage points.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="m3-error"}
+### How fast does the error shrink?
+
+Both variables of a product are above normal by the same percentage. The **rule** adds the two hats. The **error** is the exact answer minus the rule, in percentage points.
+
+```{ojs}
+dataTable(["both", "rule", "exact", "error"], [["10%", "20%", "21%", "1"], ["5%", "10%", "10.25%", "0.25"], ["2.5%", "5%", "?", "?"]])
+```
+
+[When the deviations are cut in half, what happens to the error?]{.task}
+
+```{ojs}
+choice("m3-error", [
+  {label: "It is cut in half", msg: "Look at the first two rows. From 10% to 5% the deviation is halved, but the error falls from 1 to 0.25."},
+  {label: "It falls to one quarter", ok: true, msg: "Yes. At 2.5% the error is only 0.06 points. For a normal recession, a few percent, the rules are excellent. For very large changes they are not."},
+  {label: "It stays the same", msg: "Compare 1 with 0.25 in the last column."}
+], {explain: "<b>One quarter.</b> The error is the deviation times itself: half times half is a quarter."})
+```
+::::
+
+:::: {.screen lesson="3" gate="m3-ratio"}
+### Rule 2: ratios
+
+A product adds the hats. A ratio **subtracts** them: the hat of X/Y is x-hat − y-hat.
+
+This makes sense: if the wage in euros and all prices are 4% above normal, people can buy just as much as normally, and 4 − 4 = 0. On the next screen you prove the rule.
+
+In the village the nominal wage W (in euros) is 6% above normal, and the price level P is 4% above normal. (Normally there is no inflation in this model, so W and P have a normal level too.)
+
+[By how many percent is the real wage W/P above normal? Use the rule.]{.task}
+
+```{ojs}
+numberBox("m3-ratio", 2, 0.02, {
+  hints: [[(x) => Math.abs(x - 10) < 0.05, "That is the rule for a product. In a ratio you subtract."],
+          [(x) => Math.abs(x - 1.5) < 0.02, "Do not divide the two percentages. Subtract them."],
+          [(x) => Math.abs(x + 2) < 0.02, "The other way round: the top minus the bottom."]],
+  hint: "6 − 4.",
+  explain: "6 − 4 = <b>2</b> percent. (Exactly: 1.06/1.04 = 1.0192.)",
+  ok: "6% more euros, but each basket costs 4% more euros. About 2% is left."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-ratioproof"}
+### Prove rule 2
+
+You may use only rule 1: the hat of a product is the sum of the hats. Q is the name of the ratio X/Y.
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("m3-ratioproof", {
+  items: [
+    {label: "x-hat = q-hat + y-hat", why: "Rule 1, for the product Q × Y.", hint: "Rule 1 needs a product. Do you have one yet?"},
+    {label: "Q = X / Y", why: "Give the ratio a name."},
+    {label: "q-hat = x-hat − y-hat", why: "Bring y-hat to the other side.", hint: "This is the result."},
+    {label: "X = Q × Y", why: "Multiply by Y. Now X is a product.", hint: "First give the ratio a name."}
+  ],
+  order: ["Q = X / Y", "X = Q × Y", "x-hat = q-hat + y-hat", "q-hat = x-hat − y-hat"],
+  explain: "<b>Name it, turn it into a product, use rule 1, solve.</b>",
+  ok: "The slide only says \"it can be shown\". Now you have shown it."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-power"}
+### Rule 3: powers
+
+X² is X × X, so by rule 1 its hat is x-hat + x-hat = 2 × x-hat. In general:
+
+**the hat of Xᵃ is a × x-hat**: the exponent comes down.
+
+This is true for every exponent, also for negative ones. **Marginal utility** (what one more basket is worth) is C to the power −σ, where C is consumption and σ says how fast a basket loses its worth.
+
+In the village σ = 2. People consume 1.5% more than normal.
+
+[By how many percent does marginal utility differ from normal? (Mind the sign.)]{.task}
+
+```{ojs}
+numberBox("m3-power", -3, 0.02, {
+  hints: [[(x) => Math.abs(x - 3) < 0.02, "The size is right. But the exponent is −σ, so the sign is negative."],
+          [(x) => Math.abs(x - 2.25) < 0.02, "You squared 1.5. The exponent does not stay up there: it comes down as a factor."]],
+  hint: "The exponent is −2, so −2 × 1.5.",
+  explain: "−2 × 1.5 = <b>−3</b> percent.",
+  ok: "In topic 2.3 you learned: 1% more consumption means about σ percent less marginal utility. That was rule 3."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-line"}
+### A curve becomes a line
+
+C is consumption. In the village σ = 2, so **marginal utility** (what one more basket is worth) is C to the power −2, that is 1/C².
+
+The orange curve shows it exactly, in percent from normal. The blue dashed line is rule 3: −2 times the deviation of C.
+
+```{ojs}
+sliderGate("m3-line", {label: "C from normal, %", min: -30, max: 30, step: 1, value: 20, digits: 0,
+  readout: (v) => `the rule says <b>${(-2 * v).toFixed(0).replace("-", "−")}%</b>, exact is <b>${(100 * ((1 + v / 100) ** -2 - 1)).toFixed(2).replace("-", "−")}%</b>`,
+  plot: (v) => Plot.plot({width: 340, height: 240, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "C, % from normal", domain: [-30, 30]}, y: {label: "marginal utility 1/C², % from normal", grid: true, domain: [-70, 110]},
+      marks: [Plot.line([-30, 30], {x: d => d, y: d => -2 * d, stroke: "#4c6ef5", strokeWidth: 2.5, strokeDasharray: "6 4"}), Plot.line(d3.range(-30, 30.1, 1), {x: d => d, y: d => 100 * ((1 + d / 100) ** -2 - 1), stroke: "#e8590c", strokeWidth: 3}), Plot.dot([v], {x: d => d, y: d => -2 * d, r: 5, fill: "#4c6ef5"}), Plot.dot([v], {x: d => d, y: d => 100 * ((1 + d / 100) ** -2 - 1), r: 5, fill: "#e8590c"})]}),
+  test: (v) => Math.abs(v + 10) < 0.1,
+  hint: (v) => (v > -10 ? "Move further to the left. The rule must say +20%." : "Too far: the rule says more than 20% now."),
+  ok: "The rule says 20%, the exact answer is 23.46%. The line touches the curve at the steady state and leaves it slowly. That is the \"linear\" in log-linearisation."})
+```
+
+[Find the point at which the **rule** says that marginal utility is 20% above normal.]{.task}
+::::
+
+:::: {.screen lesson="3" gate="m3-constant"}
+### Constants have no hat
+
+The markup μ (how many times their cost firms charge) is a fixed number. It is always at its normal value, so its hat is 0.
+
+In the village firms pay the real wage Z/μ, with μ = 1.6. Normally Z = 24, so they pay 15. Now Z rises to 24.72, that is by 3%.
+
+[By how many percent does the real wage rise?]{.task}
+
+```{ojs}
+numberBox("m3-constant", 3, 0.02, {
+  hints: [[(x) => Math.abs(x - 1.875) < 0.01, "You divided the 3% by μ. But both, 24/1.6 and 24.72/1.6, are divided by μ."],
+          [(x) => Math.abs(x - 0.45) < 0.01, "That is the rise in baskets, from 15 to 15.45. In percent of 15?"],
+          [(x) => Math.abs(x - 1.4) < 0.01, "You subtracted μ. The rule subtracts its hat, and that is 0."]],
+  hint: "The rule for ratios: 3 − 0. Or: 24.72/1.6 = 15.45, against 15.",
+  explain: "3 − 0 = <b>3</b> percent. Check: 15.45 / 15 = 1.03.",
+  ok: "A constant that multiplies or divides disappears. It decides where normal is, not how far you are from it."})
+```
+::::
+
+:::: {.screen lesson="3" gate="m3-sum"}
+### There is no rule for sums
+
+The three rules are for products, ratios and powers. A bakery sells bread for €60 and cakes for €40, €100 in all. Both rise by 5%.
+
+[By how many percent do total sales rise?]{.task}
+
+```{ojs}
+numberBox("m3-sum", 5, 0.02, {
+  hints: [[(x) => Math.abs(x - 10) < 0.05, "You added the hats. But this is a sum, not a product: 63 + 42 = 105."]],
+  hint: "Bread 63, cakes 42. Compare the total with 100.",
+  explain: "63 + 42 = 105, that is <b>5</b> percent more.",
+  ok: "The hat of a sum is not the sum of the hats. In our model we are lucky: the equation of slide 25 has only products, ratios and powers."})
+```
+::::
+
+:::: {.screen lesson="3" gate="m3-logs"}
+### Why "log"-linearisation?
+
+For small deviations a hat is the distance between two logs: **x-hat ≈ ln x − ln xˢˢ**. So the rules for hats are the rules for logs:
+
+- ln(X × Y) = ln X + ln Y
+- ln(X / Y) = ln X − ln Y
+- ln(Xᵃ) = a × ln X
+
+[Which rule do you need for the hat of each expression?]{.task}
+
+```{ojs}
+sortItems("m3-logs", {
+  cats: ["add", "subtract", "exponent comes down"],
+  items: [
+    {text: "Z × N (output)", cat: "add", why: "z-hat + n-hat.", hint: "Is it a product, a ratio or a power?"},
+    {text: "W / P (real wage)", cat: "subtract", why: "w-hat − p-hat.", hint: "Is it a product, a ratio or a power?"},
+    {text: "N to the power η (how hard work is)", cat: "exponent comes down", why: "η × n-hat.", hint: "What happens to an exponent?"},
+    {text: "M / P (real money)", cat: "subtract", why: "m-hat − p-hat.", hint: "Is it a product, a ratio or a power?"}
+  ],
+  ok: "Three rules are enough for every equation of slides 24 and 25."})
+```
+<small>[@walsh2017, ch. 2, p. 85, eq. 2.83]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-phi"}
+### Exercise (b) of 2018
+
+"Obtain the expression of the marginal cost in deviations from the steady-state."
+
+Real marginal cost is **φ = (W/P) / Z**. (W: wage, P: price level, Z: productivity. A hat is the percentage deviation from normal.)
+
+[What is phi-hat?]{.task}
+
+```{ojs}
+choice("m3-phi", [
+  {label: "w-hat − p-hat + z-hat", msg: "Z stands below the line, so its hat is subtracted."},
+  {label: "w-hat − p-hat − z-hat", ok: true, msg: "Yes. Rule 2 twice: first W/P, then divided by Z. Marginal cost rises when the real wage grows more than productivity."},
+  {label: "(w-hat − p-hat) / z-hat", msg: "In hats nothing is divided any more. A ratio becomes a difference."}
+], {explain: "<b>w-hat − p-hat − z-hat.</b> P and Z both stand below a line, so both are subtracted."})
+```
+::::
+
+:::: {.screen lesson="3" gate="m3-left"}
+### Slide 25, the left side
+
+With free prices, what firms pay equals what people ask:
+
+**Z/μ = χ × N^η^ / C^−σ^**
+
+Z: productivity. N: work. C: consumption. The Greek letters are fixed numbers: μ (markup), χ (weight of effort), η (how fast work gets harder), σ (how fast baskets lose their worth).
+
+[What is the hat of the **left** side, Z/μ?]{.task}
+
+```{ojs}
+choice("m3-left", [
+  {label: "z-hat", ok: true, msg: "Yes: z-hat − 0. The markup is a constant."},
+  {label: "z-hat / μ", msg: "The constant does not stay. Its hat is 0, and a ratio subtracts the hats."},
+  {label: "z-hat − μ", msg: "You subtract the hat of μ, not μ itself. And the hat of a constant is 0."}
+], {explain: "<b>z-hat.</b> Rule 2 gives z-hat minus the hat of μ, which is 0."})
+```
+<small>[@lagoa2024nk, slides 25 and 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-right"}
+### Slide 25, the right side
+
+**χ × N^η^ / C^−σ^** (χ, η, σ: fixed numbers. N: work. C: consumption.)
+
+- top: χ × N^η^
+- bottom: C^−σ^
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("m3-right", {
+  items: [
+    {label: "η × n-hat − (−σ × c-hat)", why: "Rule 2: top minus bottom.", hint: "First you need the hats of the top and of the bottom."},
+    {label: "top: 0 + η × n-hat", why: "χ is a constant, and the exponent η comes down."},
+    {label: "η × n-hat + σ × c-hat", why: "Minus times minus is plus.", hint: "This is the result."},
+    {label: "bottom: −σ × c-hat", why: "The exponent −σ comes down.", hint: "Start with the top."}
+  ],
+  order: ["top: 0 + η × n-hat", "bottom: −σ × c-hat", "η × n-hat − (−σ × c-hat)", "η × n-hat + σ × c-hat"],
+  explain: "<b>Top, bottom, subtract, clean up the signs.</b>",
+  ok: "Both sides are always equal, so they move by the same percentage: z-hat = η × n-hat + σ × c-hat. This is equation (12) of the slides."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-use"}
+### Use equation (12)
+
+**z-hat = η × n-hat + σ × c-hat**
+
+z-hat: productivity, n-hat: work, c-hat: consumption, all in percent from normal, with free prices. η: how fast work gets harder. σ: how fast baskets lose their worth.
+
+A village has η = 1 and σ = 3. Its machines are 4% better than normal. People consume 2% more than normal.
+
+[By how many percent does their **work** differ from normal?]{.task}
+
+```{ojs}
+numberBox("m3-use", -2, 0.02, {
+  hints: [[(x) => Math.abs(x - 10) < 0.05, "You added 4 and 6. But 4 is the total: 4 = n-hat + 6."],
+          [(x) => Math.abs(x - 2) < 0.02, "Check the sign: 4 = n-hat + 6."]],
+  hint: "4 = 1 × n-hat + 3 × 2. Solve for n-hat.",
+  explain: "4 = n-hat + 6, so n-hat = <b>−2</b> percent.",
+  ok: "They are richer, and with σ = 3 they take part of the gain as free time. Check with Y = Z × N: 4 − 2 = 2 ✓."})
+```
+<small>[@lagoa2024nk, slide 26]</small>
+::::
+
+:::: {.screen lesson="3" gate="m3-terms"}
+### Read the terms
+
+**z-hat = η × n-hat + σ × c-hat**, all in percent from normal. (z: productivity, n: work, c: consumption.)
+
+[What does each part say?]{.task}
+
+```{ojs}
+sortItems("m3-terms", {
+  cats: ["z-hat", "η × n-hat", "σ × c-hat"],
+  items: [
+    {text: "How much more firms can pay", cat: "z-hat", why: "An hour makes more, so its pay can rise by the same percentage.", hint: "Which side of slide 25 belongs to the firms?"},
+    {text: "People ask for more because they are more tired", cat: "η × n-hat", why: "More work makes each further bit of work harder.", hint: "Tired of what? Of working more."},
+    {text: "People ask for more because they are richer", cat: "σ × c-hat", why: "They consume more, so one more basket tempts them less.", hint: "Being richer shows in consumption."}
+  ],
+  ok: "What firms can pay and what people ask must rise by the same percentage."})
+```
+::::
+
+:::: {.screen lesson="3" gate="m3-watch"}
+### Watch: from slide 25 to slide 26
+
+The clip shows the three rules with a rectangle and then uses them on slide 25. Its town makes Y = Z × N, normally with Z = 20 and N = 0.5.
+
+<video controls playsinline preload="metadata" poster="../../../media/t24-hats-poster.jpg" src="../../../media/t24-hats.mp4">
+Your browser cannot play this video. Narrated clip (5:43), illustrative numbers. Transcript, step by step: (1) Puzzle: slide 25 says that what firms pay, Z/μ, equals what people ask, χN to the power η divided by C to the power −σ. Z is productivity, N work, C consumption; μ, χ, η and σ are fixed numbers. Slide 26 turns this into a simple sum: z-hat = η × n-hat + σ × c-hat. How? (2) The hat: normal output, the steady state, is 10. Today it is 10.3. That is 0.3 more, and 0.3/10 = 3%. The hat is the distance from normal, in percent. Backwards: today's value = normal value × (1 + hat). (3) Rule 1, products: output = Z × N = 20 × 0.5 = 10, drawn as a rectangle. Z rises by 2%: a strip of 2%. N rises by 3%: a strip of 3%. 2% + 3% = 5%. (4) The corner is 2% of 3% = 0.06%, so the exact answer is 5.06%. In symbols: (1 + x-hat)(1 + y-hat) = 1 + x-hat + y-hat + x-hat × y-hat. The last term is tiny, we drop it. The hat of a product is the sum of the hats. (5) Rule 2, ratios: wages +5%, prices +3%. Q = X/Y, so X = Q × Y, and by rule 1 x-hat = q-hat + y-hat. Solve: q-hat = x-hat − y-hat. The real wage is up by 5 − 3 = 2%; exactly 1.94%. (6) Rule 3, powers: X squared is X × X, so its hat is x-hat + x-hat = 2 × x-hat. The exponent comes down, for every exponent a. Marginal utility, C to the power −σ, with σ = 2 and consumption +3%: −2 × 3% = −6%; exactly −5.74%. (7) A constant such as the markup μ = 2 never moves, so its hat is 0. Z from 20 to 20.4: firms pay 10.2 instead of 10. Both are up by 2%. (8) Pause: both sides of the rectangle double, +100% each. The rule says +200%. What is the truth? (9) +300%: the corner is as big as the normal rectangle. With +10% each: rule 20%, truth 21%. With +1% each: 2% and 2.01%. Hats are for small changes. (10) Slide 25, left side: z-hat − 0 = z-hat. Right side, top: 0 + η × n-hat; bottom: −σ × c-hat. Top minus bottom: η × n-hat + σ × c-hat. Both sides are always equal, so they move by the same percentage: equation (12), z-hat = η × n-hat + σ × c-hat. (11) Left: how much more firms can pay. Right: how much more people ask, because they work more and because they are richer. Together the two parts must be as large as the left side. (12) Test with η = 1, σ = 2 and Z +2%. The exact formula: output = (Z to the power 1 + η, divided by χμ) to the power 1/(σ + η), here (Z²/(χμ)) to the power 1/3. χ and μ do not move, so output and consumption are multiplied by (1.02²) to the power 1/3 = 1.0133: +1.33%. Work is output over Z: 1.0133/1.02 = 0.9934, that is −0.66%. Equation (12): 1 × (−0.66) + 2 × 1.33 = 2.00 ✓. (13) Products add, ratios subtract, exponents come down, constants disappear. But this is one equation with two unknowns, work and consumption. Next: the production function, and output.
+</video>
+
+[In the clip, Z rises by 2% and N by 3%. Now let **Z rise by 4% and N fall by 1%**. What does the rule say for output, in percent?]{.task}
+
+```{ojs}
+numberBox("m3-watch", 3, 0.02, {
+  hints: [[(x) => Math.abs(x - 5) < 0.02, "N falls, so its hat is −1."],
+          [(x) => Math.abs(x + 4) < 0.02, "Do not multiply the two. A product adds the hats."]],
+  hint: "4 + (−1).",
+  explain: "4 − 1 = <b>3</b> percent. (Exactly: 1.04 × 0.99 = 1.0296.)",
+  ok: "One strip is added, another one is cut off, and the corner is only 0.04%."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: everything in percent
+
+```{ojs}
+recap(["A hat is the percentage deviation from the steady state: x = xˢˢ × (1 + x-hat). It is not a growth rate.",
+  "Products add: the hat of X × Y is x-hat + y-hat.",
+  "Ratios subtract: the hat of X / Y is x-hat − y-hat.",
+  "Exponents come down: the hat of X to the power a is a × x-hat.",
+  "Constants that multiply or divide have no hat. For sums there is no such rule.",
+  "The rules drop the corner, the product of two deviations. That is fine for a few percent.",
+  "Real marginal cost: phi-hat = w-hat − p-hat − z-hat.",
+  "Slide 25 becomes equation (12): z-hat = η × n-hat + σ × c-hat.",
+  "Next lesson: solve it for output, and find out why marginal cost rises with the output gap."])
+```
+::::
+
+:::: {.screen lesson="4" ltitle="The output gap" gate="m4-predict"}
+### Predict first
+
+In two villages output is 3% above normal. In village A people simply want to buy more. In village B new machines make every hour 3% more productive.
+
+[In which village do firms want to raise their prices?]{.task}
+
+```{ojs}
+choice("m4-predict", [
+  {label: "In both", msg: "A natural guess: output is high in both. But what it costs to make is not the same. This lesson works it out."},
+  {label: "Only in A", ok: true, msg: "Right. This lesson shows why, with one formula for the costs of a whole village."},
+  {label: "Only in B: the machines must be paid for", msg: "In our model work is the only cost. This lesson shows what better machines do to that cost."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="4" gate="m4-prod"}
+### Output in percent
+
+The village makes Y = Z × N (output = productivity × work). For a product the hats add. A **hat** is the percentage deviation from normal:
+
+**y-hat = n-hat + z-hat**
+
+With free prices, productivity is 5% above normal, and output is 4% above normal.
+
+[By how many percent does **work** differ from normal?]{.task}
+
+```{ojs}
+numberBox("m4-prod", -1, 0.02, {
+  hints: [[(x) => Math.abs(x - 9) < 0.05, "You added the two. But 4 is the sum: 4 = n-hat + 5."],
+          [(x) => Math.abs(x - 1) < 0.02, "Check the sign: 4 = n-hat + 5."]],
+  hint: "4 = n-hat + 5. Solve for n-hat.",
+  explain: "n-hat = 4 − 5 = <b>−1</b> percent.",
+  ok: "Turned around: n-hat = y-hat − z-hat. You need this form twice in this lesson."})
+```
+<small>[@lagoa2024nk, slide 27]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-count"}
+### Three equations
+
+With free prices (small f), all in percent from normal:
+
+1. z-hat = η × n-hatᶠ + σ × c-hatᶠ (what firms can pay = what people ask)
+2. c-hatᶠ = y-hatᶠ
+3. y-hatᶠ = n-hatᶠ + z-hat
+
+z: productivity, n: work, c: consumption, y: output. η says how fast work gets harder, σ how fast baskets lose their worth.
+
+[Why is equation 2 true?]{.task}
+
+```{ojs}
+choice("m4-count", [
+  {label: "Because everything that is made is eaten", ok: true, msg: "Yes: C = Y, always. There is no investment, no state and no foreign trade. So both move by the same percentage."},
+  {label: "Because people save nothing for later", msg: "Each person may want to save by buying bonds. But for the whole village goods cannot be stored: what is made is eaten."},
+  {label: "Because productivity is constant", msg: "Productivity z-hat moves here. Equation 2 is about who gets the output."}
+], {explain: "<b>What is made is eaten:</b> C = Y."})
+```
+<small>[@lagoa2024nk, slides 26 and 27]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-solve"}
+### Solve it
+
+Start: **z-hat = η × n-hat + σ × c-hat**. You also know c-hat = y-hat and n-hat = y-hat − z-hat. We look for output, y-hat. (All with free prices, in percent from normal. z: productivity, n: work, c: consumption, y: output. σ: how fast baskets lose their worth, η: how fast work gets harder.)
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("m4-solve", {
+  items: [
+    {label: "(1 + η) × z-hat = (σ + η) × y-hat", why: "Collect z-hat on the left and y-hat on the right.", hint: "First the bracket must be multiplied out."},
+    {label: "z-hat = η × (y-hat − z-hat) + σ × y-hat", why: "Put in work and consumption."},
+    {label: "y-hat = (1 + η) / (σ + η) × z-hat", why: "Divide by σ + η.", hint: "This is the result."},
+    {label: "z-hat + η × z-hat = η × y-hat + σ × y-hat", why: "Multiply out, and bring −η × z-hat to the left.", hint: "First put in what you know about work and consumption."}
+  ],
+  order: ["z-hat = η × (y-hat − z-hat) + σ × y-hat", "z-hat + η × z-hat = η × y-hat + σ × y-hat", "(1 + η) × z-hat = (σ + η) × y-hat", "y-hat = (1 + η) / (σ + η) × z-hat"],
+  explain: "<b>Put in, multiply out, collect, divide.</b>",
+  ok: "This is the formula of slide 27. The slide leaves it as an exercise, and the exam of 2018 asks for it."})
+```
+<small>[@lagoa2024nk, slide 27; @walsh2017, ch. 8, p. 329, eq. 8.24]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-formula"}
+### Use the formula
+
+**y-hatᶠ = (1 + η) / (σ + η) × z-hat**
+
+This is output with free prices, our **yardstick**, in percent from normal. (σ: how fast baskets lose their worth. η: how fast work gets harder. z-hat: productivity.)
+
+A village has σ = 3 and η = 1. Its machines are 4% better than normal.
+
+[By how many percent is output with free prices above normal?]{.task}
+
+```{ojs}
+numberBox("m4-formula", 2, 0.02, {
+  hints: [[(x) => Math.abs(x - 8) < 0.05, "You turned the fraction upside down. 1 + η = 2 stands on top."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "That is the fraction. Now multiply by the 4%."],
+          [(x) => Math.abs(x - 4) < 0.02, "That would be right for σ = 1. Here σ = 3."]],
+  hint: "(1 + 1) / (3 + 1) × 4.",
+  explain: "2/4 = 0.5, and 0.5 × 4 = <b>2</b> percent.",
+  ok: "Work is 2 − 4 = −2%: with σ = 3, people take half of the gain as free time."})
+```
+<small>[@lagoa2024nk, slide 27]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-push"}
+### Push and brake
+
+**(1 + η) × z-hat = (σ + η) × y-hatᶠ**
+
+On the left stands the **push** of better machines, on the right the **brake** that grows with output. (z: productivity, y: output. η: how fast work gets harder. σ: how fast baskets lose their worth.)
+
+[Where does each reason belong?]{.task}
+
+```{ojs}
+sortItems("m4-push", {
+  cats: ["push: 1", "push: η", "brake: η", "brake: σ"],
+  items: [
+    {text: "An hour makes more, so firms can pay more", cat: "push: 1", why: "1% more output an hour allows 1% more pay.", hint: "Is it about what firms pay or about what people ask?"},
+    {text: "The old output needs fewer hours, so people are less tired", cat: "push: η", why: "They ask for η% less.", hint: "Tiredness goes with η. Does it help or hinder here?"},
+    {text: "More output needs more work, so people are more tired", cat: "brake: η", why: "They ask for η% more.", hint: "Tiredness goes with η. Does it help or hinder here?"},
+    {text: "More output makes people richer", cat: "brake: σ", why: "One more basket tempts them less, so they ask for σ% more.", hint: "Being richer goes with σ."}
+  ],
+  ok: "Output grows until the brake is as strong as the push."})
+```
+::::
+
+:::: {.screen lesson="4" gate="m4-sigma"}
+### Turn σ
+
+Machines are 3% better than normal, and η = 1. The blue line shows output with free prices for every σ, **y-hatᶠ = (1 + η) / (σ + η) × 3**. (σ: how fast baskets lose their worth. η: how fast work gets harder.)
+
+```{ojs}
+sliderGate("m4-sigma", {label: "σ", min: 0.5, max: 5, step: 0.5, value: 1, digits: 1,
+  readout: (v) => `output is up by <b>${(2 / (v + 1) * 3).toFixed(2)}%</b>, work by <b>${(2 / (v + 1) * 3 - 3).toFixed(2).replace("-0.00", "0.00").replace("-", "−")}%</b>`,
+  plot: (v) => Plot.plot({width: 340, height: 230, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "σ", domain: [0.5, 5]}, y: {label: "output, % from normal", grid: true, domain: [0, 4.5]},
+      marks: [Plot.ruleY([3], {stroke: "var(--lab-ink)", strokeOpacity: 0.5, strokeDasharray: "5 4"}), Plot.line(d3.range(0.5, 5.01, 0.1), {x: d => d, y: d => 6 / (d + 1), stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([v], {x: d => d, y: d => 6 / (d + 1), r: 6, fill: "#2f9e44"})]}),
+  test: (v) => Math.abs(v - 3) < 0.1,
+  hint: (v) => (v < 3 ? "Output still rises by more than 1.5%. Make σ larger." : "Now output rises by less than 1.5%. Go back a little."),
+  ok: "At σ = 3 the fraction is 2/4. Half of the gain is output, the other half is free time. At σ = 1 you are on the dashed line: output rises by the full 3%."})
+```
+
+[Find the σ at which output rises by only **half** as much as productivity, 1.5%.]{.task}
+::::
+
+:::: {.screen lesson="4" gate="m4-neutral"}
+### What is not in the formula?
+
+**y-hatᶠ = (1 + η) / (σ + η) × z-hat** is output with free prices. (z: productivity. σ, η: people's wishes.)
+
+[Which of these can change output when all prices are free? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("m4-neutral", {
+  columns: ["what happens"],
+  rows: [["the central bank creates more money"], ["better machines arrive"], ["the interest rate goes up"], ["a drought makes work less productive"]],
+  correct: [1, 3],
+  hint: (s) => s.has(0) ? "Money is not in the formula. It only changes prices and wages in euros." : s.has(2) ? "The interest rate is not in the formula." : "Look for everything that changes productivity, z-hat.",
+  explain: "<b>Machines and drought.</b> Both change productivity. Money and the interest rate are not in the formula.",
+  ok: "Money is neutral here: it changes only things counted in euros."})
+```
+<small>[@lagoa2024nk, slide 27]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-longrun"}
+### The exam question
+
+Exam 2018: "Is it money neutral in the long run?" Money is **neutral** if it changes only prices and wages in euros, not output or work.
+
+With sticky prices, only some firms can change their price today. As time goes by, more and more have done it.
+
+[What is the answer in our model?]{.task}
+
+```{ojs}
+choice("m4-longrun", [
+  {label: "Neutral in the short run and in the long run", msg: "In the short run some prices are stuck, so more money means more output for a while."},
+  {label: "Neutral in the long run, not in the short run", ok: true, msg: "Yes. In the long run all prices have adjusted, and output is where it is with free prices. That formula has no money in it."},
+  {label: "Never neutral", msg: "Once all prices have adjusted, only productivity and people's wishes decide output."}
+], {explain: "<b>In the long run, not in the short run.</b> The difference is whether prices have had time to move."})
+```
+<small>[@mankiw2013, ch. 5, p. 127]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-hyst"}
+### Can a recession leave a scar?
+
+Slide 28 doubts this result. **Hysteresis** means that a recession has effects that stay after it is over. The slide names three ways.
+
+[What stays behind in each case?]{.task}
+
+```{ojs}
+sortItems("m4-hyst", {
+  cats: ["people", "machines and ideas", "customers abroad"],
+  items: [
+    {text: "After two years without a job, a welder has forgotten a lot", cat: "people", why: "Lost skills: it is harder to find a job, and the normal rate of unemployment rises.", hint: "Who has lost something here?"},
+    {text: "A firm closes its research department", cat: "machines and ideas", why: "Fewer inventions later: productivity stays lower.", hint: "What does research produce?"},
+    {text: "A shoe factory gives up its shops in Spain", cat: "customers abroad", why: "Lost market shares: others have taken the place.", hint: "Where were these shops?"}
+  ],
+  ok: "In all three cases output with free prices itself is lower afterwards. Economists still argue about how strong these effects are. Our model leaves them out."})
+```
+<small>[@lagoa2024nk, slide 28; @mankiw2013, ch. 14, p. 418]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-scar"}
+### How deep is the scar?
+
+A small example of our own, not from the slides. In a recession output is below the yardstick (output with free prices): this distance is the **gap**. Each year the yardstick then falls by **h × gap** for good. h is the strength of hysteresis.
+
+A village has h = 0.2. The gap is −5% in year 1, −5% in year 2, and 0 afterwards.
+
+[By how many percent is output below the old normal in the end? (Give a negative number.)]{.task}
+
+```{ojs}
+numberBox("m4-scar", -2, 0.02, {
+  hints: [[(x) => Math.abs(x - 2) < 0.02, "The size is right. Output is lower, so the sign is negative."],
+          [(x) => Math.abs(x + 1) < 0.02, "That is the loss from one year. The recession lasts two."],
+          [(x) => Math.abs(x + 10) < 0.05, "Only a part, h = 0.2, of each year's gap stays."]],
+  hint: "0.2 × (−5) for each of the two years.",
+  explain: "0.2 × (−5) + 0.2 × (−5) = <b>−2</b> percent.",
+  ok: "The gap is closed, and still the village makes 2% less. With h = 0, as in our model, nothing would be left of the recession."})
+```
+::::
+
+:::: {.screen lesson="4" gate="m4-gap"}
+### The output gap
+
+With sticky prices output can differ from the yardstick, output with free prices. The distance is the **output gap**:
+
+**x = y-hat − y-hatᶠ**
+
+(y: output. z: productivity. σ: how fast baskets lose their worth, η: how fast work gets harder.)
+
+A village has σ = 1 and η = 1, so y-hatᶠ = (1 + 1)/(1 + 1) × z-hat = z-hat. A better oven raises productivity by 4%. Output is 1% above normal.
+
+[How large is the output gap, in percent?]{.task}
+
+```{ojs}
+numberBox("m4-gap", -3, 0.02, {
+  hints: [[(x) => Math.abs(x - 1) < 0.02, "That compares output with normal. Compare it with the yardstick, 4%."],
+          [(x) => Math.abs(x - 3) < 0.02, "Output minus yardstick: 1 − 4."],
+          [(x) => Math.abs(x - 5) < 0.02, "Subtract the yardstick, do not add it."]],
+  hint: "The yardstick is 4%. So 1 − 4.",
+  explain: "1 − 4 = <b>−3</b> percent.",
+  ok: "Output is above normal, and yet the gap is negative: with the new ovens the village could make 4% more. The yardstick moves."})
+```
+<small>[@lagoa2024nk, slide 27]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-boom"}
+### Which one is a boom?
+
+A **boom** means a positive output gap: output (y-hat) above the yardstick (y-hatᶠ, output with free prices).
+
+[Which villages are in a boom? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("m4-boom", {
+  columns: ["village", "y-hat", "y-hatᶠ"],
+  rows: [["1", "3", "0"], ["2", "3", "5"], ["3", "−1", "−2"], ["4", "2", "2"]],
+  correct: [0, 2],
+  hint: (s) => s.has(1) ? "Village 2 makes more than normal, but less than its yardstick: 3 − 5 = −2." : s.has(3) ? "In village 4 the gap is 2 − 2 = 0." : "Calculate y-hat minus y-hatᶠ in every row.",
+  explain: "<b>Villages 1 and 3.</b> Their gaps are 3 − 0 = 3 and −1 − (−2) = 1.",
+  ok: "Village 3 makes less than normal, and still it makes more than it would with free prices."})
+```
+::::
+
+:::: {.screen lesson="4" gate="m4-survive"}
+### What still holds with sticky prices?
+
+Now we want the cost of the firms when prices are sticky. **Real marginal cost** φ is what one more basket costs, measured in baskets. μ is the markup a firm wants: price divided by cost. Wages can still change freely.
+
+[Which statement fails when prices are sticky?]{.task}
+
+```{ojs}
+choice("m4-survive", [
+  {label: "Every firm has the markup it wants, so φ = 1/μ", ok: true, msg: "Yes. A firm that is stuck with an old price cannot keep its markup μ. So φ can move, and that is what we want to study."},
+  {label: "φ is the real wage divided by productivity", msg: "This is just what one more basket costs. It is true whatever prices do."},
+  {label: "People get the real wage they ask for", msg: "Wages are free, so this still holds. Only prices are stuck."}
+], {explain: "<b>The markup rule.</b> It needs prices that can change at any moment."})
+```
+<small>[@walsh2017, ch. 8, p. 328]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-phi"}
+### Slide 29: the cost formula
+
+In percent from normal:
+
+- people ask for the real wage η × n-hat + σ × y-hat (n: work, y: output, which is also consumption, η: how fast work gets harder, σ: how fast baskets lose their worth)
+- real marginal cost = real wage − z-hat (z: productivity)
+
+Together: **φ-hat = η × n-hat + σ × y-hat − z-hat**
+
+A village has η = 1 and σ = 2. Work is 1% above normal, output 3%, productivity 2%.
+
+[By how many percent is real marginal cost above normal?]{.task}
+
+```{ojs}
+numberBox("m4-phi", 5, 0.03, {
+  hints: [[(x) => Math.abs(x - 7) < 0.03, "That is the real wage. Now subtract productivity."],
+          [(x) => Math.abs(x - 9) < 0.03, "Productivity makes a basket cheaper, so it is subtracted."],
+          [(x) => Math.abs(x - 2) < 0.03, "Do not forget to multiply output by σ = 2."]],
+  hint: "1 × 1 + 2 × 3 − 2.",
+  explain: "1 + 6 − 2 = <b>5</b> percent.",
+  ok: "People are more tired and richer, so pay rises by 7%. An hour makes 2% more. The rest is higher cost."})
+```
+<small>[@lagoa2024nk, slide 29]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-remove"}
+### Slide 30: remove work
+
+Start: **φ-hat = η × n-hat + σ × y-hat − z-hat** (φ: real marginal cost, n: work, y: output, z: productivity, η: how fast work gets harder, σ: how fast baskets lose their worth). You know n-hat = y-hat − z-hat, and the yardstick y-hatᶠ = (1 + η)/(σ + η) × z-hat.
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("m4-remove", {
+  items: [
+    {label: "(σ + η) × [y-hat − (1 + η)/(σ + η) × z-hat]", why: "Take σ + η out of both terms.", hint: "First collect the terms."},
+    {label: "η × (y-hat − z-hat) + σ × y-hat − z-hat", why: "Put in work."},
+    {label: "(σ + η) × (y-hat − y-hatᶠ)", why: "The last part is the yardstick, output with free prices.", hint: "This is the result."},
+    {label: "(σ + η) × y-hat − (1 + η) × z-hat", why: "Multiply out and collect.", hint: "First replace n-hat."}
+  ],
+  order: ["η × (y-hat − z-hat) + σ × y-hat − z-hat", "(σ + η) × y-hat − (1 + η) × z-hat", "(σ + η) × [y-hat − (1 + η)/(σ + η) × z-hat]", "(σ + η) × (y-hat − y-hatᶠ)"],
+  explain: "<b>Put in, collect, take out, recognise.</b>",
+  ok: "φ-hat = (σ + η) × x: only the output gap x counts. The slide writes γ for σ + η."})
+```
+<small>[@lagoa2024nk, slide 30; @walsh2017, ch. 8, p. 329, eq. 8.25]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-misprint"}
+### Find the misprint
+
+The second line of slide 30 is printed as **(η + σ)(y-hat − z-hat) − (1 + η) z-hat**. It should be **(η + σ) y-hat − (1 + η) z-hat**.
+
+Both should be real marginal cost φ-hat (y: output, z: productivity). Test them with η = 1, σ = 2, y-hat = 3 and z-hat = 2. The first line of the slide, η(y-hat − z-hat) + σ y-hat − z-hat, is right and gives 1 × 1 + 2 × 3 − 2 = 5.
+
+[What does the **printed** line give?]{.task}
+
+```{ojs}
+numberBox("m4-misprint", -1, 0.02, {
+  hints: [[(x) => Math.abs(x - 5) < 0.02, "That is the correct line: 3 × 3 − 2 × 2. Now use the printed one, with the bracket (3 − 2)."],
+          [(x) => Math.abs(x - 3) < 0.02, "That is the first part. Now subtract (1 + η) × z-hat = 4."]],
+  hint: "3 × (3 − 2) − 2 × 2.",
+  explain: "3 × 1 − 4 = <b>−1</b>, not 5.",
+  ok: "A quick test with numbers finds such slips. The last line of the slide is correct."})
+```
+<small>[@lagoa2024nk, slide 30]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-gamma"}
+### Cost from the gap
+
+**φ-hat = (σ + η) × x**
+
+φ-hat: real marginal cost, in percent from normal. x: the output gap, output minus the yardstick y-hatᶠ = (1 + η)/(σ + η) × z-hat (z: productivity). (σ: how fast baskets lose their worth, η: how fast work gets harder).
+
+A village has σ = 3 and η = 1. Productivity is 2% above normal, output 3% above normal.
+
+[By how many percent is real marginal cost above normal?]{.task}
+
+```{ojs}
+numberBox("m4-gamma", 8, 0.03, {
+  hints: [[(x) => Math.abs(x - 2) < 0.02, "That is the gap, 3 − 1. Now multiply by σ + η."],
+          [(x) => Math.abs(x - 12) < 0.03, "You used output itself, 4 × 3. Use the gap: output minus the yardstick."],
+          [(x) => Math.abs(x - 4) < 0.02, "The yardstick is 2/4 × 2 = 1, not 2."]],
+  hint: "Yardstick: 2/4 × 2 = 1. Gap: 3 − 1 = 2. Then 4 × 2.",
+  explain: "4 × 2 = <b>8</b> percent.",
+  ok: "Check with the long formula: work is 3 − 2 = 1, and 1 × 1 + 3 × 3 − 2 = 8 ✓."})
+```
+<small>[@lagoa2024nk, slide 30]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-slide"}
+### More output, same cost
+
+Output is 3% above normal, and σ = η = 1 (σ: how fast baskets lose their worth, η: how fast work gets harder). So the yardstick, output with free prices, is as high as productivity: (1 + 1)/(1 + 1) = 1. And real marginal cost is (σ + η) × gap = 2 × gap.
+
+```{ojs}
+sliderGate("m4-slide", {label: "productivity, %", min: 0, max: 6, step: 0.5, value: 0, digits: 1,
+  readout: (v) => `gap: 3 − ${v.toFixed(1)} = <b>${(3 - v).toFixed(1).replace("-", "−")}%</b>, cost: <b>${(2 * (3 - v)).toFixed(1).replace("-", "−")}%</b>`,
+  plot: (v) => Plot.plot({width: 340, height: 200, marginLeft: 78, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "% from normal", domain: [-7, 7], grid: true}, y: {label: null, domain: ["output", "yardstick", "gap", "cost"]},
+      marks: [Plot.barX([["output", 3, "#868e96"], ["yardstick", v, "#4c6ef5"], ["gap", 3 - v, "#2f9e44"], ["cost", 2 * (3 - v), "#e8590c"]], {y: d => d[0], x: d => d[1], fill: d => d[2], insetTop: 4, insetBottom: 4}), Plot.ruleX([0], {stroke: "var(--lab-ink)"})]}),
+  test: (v) => Math.abs(v - 3) < 0.1,
+  hint: (v) => (v < 3 ? "Costs are still above normal. Better machines are needed." : "Now costs are below normal: firms want to be cheaper. Go back a little."),
+  ok: "With 3% better machines, 3% more output costs nothing extra. People consume 3% more and ask for 3% more pay, and each hour makes 3% more."})
+```
+
+[Raise productivity until no firm wants to change its price (cost exactly normal, 0).]{.task}
+::::
+
+:::: {.screen lesson="4" gate="m4-why"}
+### One stand, a whole village
+
+For one pizza stand, one more pizza always costs the same: twice the hours, twice the pizzas. And yet, if the whole village makes 1% more than its yardstick, real marginal cost rises by (σ + η)%. (σ: how fast baskets lose their worth, η: how fast work gets harder.)
+
+[Where does the extra cost come from?]{.task}
+
+```{ojs}
+choice("m4-why", [
+  {label: "The machines wear out faster", msg: "There are no machines that wear out in this model. An hour makes as much as before."},
+  {label: "Everybody works and consumes more, so people ask for a higher real wage", ok: true, msg: "Yes. η is for being more tired, σ for being richer. One stand is too small to change that, the whole village is not."},
+  {label: "The firms want a larger markup", msg: "The markup is on top of the cost. Here the cost itself rises."}
+], {explain: "<b>The real wage.</b> More work (η) and more consumption (σ) make people ask for more."})
+```
+::::
+
+:::: {.screen lesson="4" gate="m4-chain"}
+### From the gap to inflation
+
+The New Keynesian Phillips curve says: the higher real marginal cost is, the higher is inflation. Now you can add what comes before.
+
+[Click the links of the chain in the right order.]{.task}
+
+```{ojs}
+clickOrder("m4-chain", {
+  items: [
+    {label: "Real marginal cost is above normal", why: "An hour costs more, but makes no more.", hint: "What makes production dearer?"},
+    {label: "People want to buy more, and output rises above the yardstick", why: "The output gap is positive."},
+    {label: "Firms that may change their price raise it: inflation", why: "This is the Phillips curve.", hint: "This is the end of the chain."},
+    {label: "People work more and are richer: they ask for a higher real wage", why: "By σ + η percent for each percent of output.", hint: "Start with what people want to buy."}
+  ],
+  order: ["People want to buy more, and output rises above the yardstick", "People work more and are richer: they ask for a higher real wage", "Real marginal cost is above normal", "Firms that may change their price raise it: inflation"],
+  explain: "<b>Demand, wage, cost, prices.</b>",
+  ok: "This is how a boom turns into inflation in the New Keynesian model."})
+```
+<small>[@lagoa2024nk, slides 29 to 31]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-sticky"}
+### "Only valid in some cases"
+
+Slide 30 warns: φ-hat = (σ + η) × x needs **flexible wages**. What is always true is **φ-hat = real wage − z-hat** (in percent from normal; φ: real marginal cost, z: productivity).
+
+In a village the output gap x is 2, σ = η = 1 (σ: how fast baskets lose their worth, η: how fast work gets harder), and productivity is normal (z-hat = 0). People ask for 4% more. But their pay is fixed by contract: the real wage rises by only 1%.
+
+[By how many percent does real marginal cost rise?]{.task}
+
+```{ojs}
+numberBox("m4-sticky", 1, 0.02, {
+  hints: [[(x) => Math.abs(x - 4) < 0.02, "That would be right with flexible wages. Here people do not get what they ask for."],
+          [(x) => Math.abs(x - 3) < 0.02, "That is how much is missing in their pay. The firm's cost is what it really pays."]],
+  hint: "Real wage − z-hat = 1 − 0.",
+  explain: "1 − 0 = <b>1</b> percent, not 4.",
+  ok: "With sticky wages the gap alone does not tell you the cost. Our model has flexible wages, so there the formula holds."})
+```
+<small>[@lagoa2024nk, slide 30; @walsh2017, ch. 8, pp. 328 and 367]</small>
+::::
+
+:::: {.screen lesson="4" gate="m4-watch"}
+### Watch: same output, different costs
+
+The clip follows two towns with the same output, +2%. In town B productivity is also +2%, in town A it is normal. Both have σ = η = 1. (σ: how fast baskets lose their worth, η: how fast work gets harder.)
+
+<video controls playsinline preload="metadata" poster="../../../media/t24-gap-poster.jpg" src="../../../media/t24-gap.mp4">
+Your browser cannot play this video. Narrated clip (5:13), illustrative numbers. Transcript, step by step: (1) Puzzle: two towns, output 2% above normal in both. In town A people want to buy more. In town B new machines make every hour 2% more productive. In one of them firms want to raise their prices. Which one, and why? (2) The yardstick is output with free prices. Slide 26: z-hat = η × n-hat + σ × c-hat (productivity, work, consumption, in percent from normal; η: how fast work gets harder, σ: how fast baskets lose their worth). Slide 27 adds two facts: what is made is eaten, so c-hat = y-hat; and output = Z × N, so y-hat = n-hat + z-hat. (3) Solve: z-hat = η × n-hat + σ × y-hat. With n-hat = y-hat − z-hat: z-hat = η(y-hat − z-hat) + σ × y-hat. Multiply out: z-hat = η × y-hat − η × z-hat + σ × y-hat. Bring productivity to the left and collect: (1 + η) × z-hat = (σ + η) × y-hat. Divide: y-hat = (1 + η)/(σ + η) × z-hat. (4) Productivity +2%, η = 1. Work = output − productivity. With σ = 1 the fraction is 2/2: output +2%, work 2 − 2 = 0. With σ = 2 it is 2/3: output +1.33%, work 1.33 − 2 = −0.67%. (5) Money, the interest rate and prices are not in the formula. With free prices the central bank cannot change output. In the long run all prices have moved, so money is neutral. (6) Slide 28: a recession may leave a scar. Lost skills, less investment and research, lost customers abroad: the yardstick falls, and output does not come back all the way. This is hysteresis. It is disputed, and not in our model. (7) Sticky prices: the output gap is x = output − yardstick. With σ = η = 1 the yardstick equals z-hat. Town A: 2 − 0 = 2. Town B: 2 − 2 = 0. (8) Slide 29: people ask for the real wage η × n-hat + σ × y-hat. Real marginal cost is the real wage over productivity: φ-hat = η × n-hat + σ × y-hat − z-hat. (9) Slide 30: put in n-hat = y-hat − z-hat and multiply out: φ-hat = η × y-hat − η × z-hat + σ × y-hat − z-hat. Collect: φ-hat = (σ + η) × y-hat − (1 + η) × z-hat. (Here the slide has a misprint: it prints y-hat − z-hat in the first bracket. It should be just y-hat.) Take out σ + η: φ-hat = (σ + η) × [y-hat − (1 + η)/(σ + η) × z-hat]. The last part is the yardstick, so φ-hat = (σ + η) × x. (10) Pause: by how much does real marginal cost rise in each town? (11) Town A: 2 × 2 = 4%. Work +2 and consumption +2, so people ask for 4% more pay, and an hour makes no more. Town B: 2 × 0 = 0. People ask for 2% more, and an hour makes 2% more. (12) In town A prices rise, in town B they stay. This needs flexible wages: if pay is fixed in a contract, the gap alone does not tell the cost. (13) Do not ask whether output is high. Ask whether it is above the yardstick. Next: the Phillips curve with the output gap.
+</video>
+
+[A third town, C, also has output +2%, but productivity is **+3%**. By how many percent does its real marginal cost differ from normal? Use yardstick = productivity, and cost = 2 × gap.]{.task}
+
+```{ojs}
+numberBox("m4-watch", -2, 0.02, {
+  hints: [[(x) => Math.abs(x + 1) < 0.02, "That is the gap, 2 − 3. Now multiply by σ + η = 2."],
+          [(x) => Math.abs(x - 2) < 0.02, "Check the sign: output is below the yardstick."],
+          [(x) => Math.abs(x - 4) < 0.02, "That is town A. In town C the yardstick is 3."]],
+  hint: "Gap: 2 − 3 = −1. Then 2 × (−1).",
+  explain: "2 × (2 − 3) = <b>−2</b> percent.",
+  ok: "Output is above normal, and still firms in town C want to lower their prices."})
+```
+::::
+
+:::: {.screen lesson="4"}
+### Recap: the output gap
+
+```{ojs}
+recap(["Output with free prices, the yardstick: y-hatᶠ = (1 + η)/(σ + η) × z-hat (slide 27).",
+  "It moves with productivity only. Money and the interest rate are not in it: in the long run money is neutral.",
+  "Hysteresis (slide 28): lost skills, less research and lost customers abroad could lower the yardstick for good. This is disputed, and not in our model.",
+  "The output gap is x = y-hat − y-hatᶠ. Output above normal is not enough for a boom: the yardstick moves.",
+  "Real marginal cost (slide 29): φ-hat = η × n-hat + σ × y-hat − z-hat.",
+  "The same with the gap (slide 30): φ-hat = (σ + η) × x.",
+  "The reason is people, not machines: more work (η) and more consumption (σ) raise the real wage they ask for.",
+  "Condition: wages must be flexible.",
+  "Next topic: put this into the Phillips curve, and get the three equations of the New Keynesian model."])
+```
+::::
+
+:::::::::

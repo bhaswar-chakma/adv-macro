@@ -1,0 +1,1232 @@
+---
+title: "Lab 2.6: One equilibrium or many?"
+subtitle: "A hands-on version of note 2.6, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 2.6](../lecture/06-one-or-many.qmd) (the narrated clips), then this lab, then the full written note, [2.6 One equilibrium or many?](../06-one-or-many.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {pegPath, ruleRoots} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="A bank that never moves its rate" gate="o1-predict"}
+### Predict first
+
+In a harbour town full of fish restaurants everything is normal. Then a rumour goes round: *prices will soon rise faster*. There is no reason for it. The central bank keeps its interest rate fixed, whatever happens.
+
+[What will happen to the rumour?]{.task}
+
+```{ojs}
+choice("o1-predict", [
+  {label: "It dies out at once, because it has no reason", msg: "That sounds sensible. But with a fixed rate the rumour changes what people do today. This lesson follows it step by step."},
+  {label: "It comes true", ok: true, msg: "Yes, and nobody will ever notice that it had no reason. This lesson shows how."},
+  {label: "It makes people spend less", msg: "With a fixed rate, expected inflation makes borrowing cheaper, so people spend more. This lesson follows it step by step."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="o1-gap"}
+### The gap today
+
+The **output gap** is output against output with free prices, in percent. How much do people spend today? With a rate that stays at normal, the IS curve of this town is short:
+
+**gap today = expected gap + expected inflation**
+
+- **expected gap:** if people see good times ahead, they spend more now
+- **expected inflation:** the rate does not move, so inflation makes borrowing cheaper in real terms
+
+The rumour says: in the next quarter the gap will be **2%** and inflation **2%**.
+
+[How large is the gap today, in percent?]{.task}
+
+```{ojs}
+numberBox("o1-gap", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "You used only one of the two. Good times ahead (2) and cheaper borrowing (2) both count."],
+          [(x) => Math.abs(x) < 0.01, "The two do not cancel: both make people spend more."]],
+  hint: "2 + 2.",
+  explain: "2 + 2 = <b>4</b> percent.",
+  ok: "A boom of 4% today, and nothing has happened but a rumour."})
+```
+<small>IS curve with σ = 1 (how much people insist on a smooth path) and no shocks. Illustrative numbers. [@walsh2017, ch. 8, pp. 331–332]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-infl"}
+### Inflation today
+
+The restaurants set their prices. The Phillips curve of this town is
+
+**inflation today = expected inflation + κ × gap today**
+
+**κ** ("kappa") says how many points of inflation each percent of gap brings. Here κ = **0.5**.
+
+Expected inflation is **2%**, and the gap today is **4%** (from the last screen: 2 + 2).
+
+[How high is inflation today, in percent?]{.task}
+
+```{ojs}
+numberBox("o1-infl", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "You have one of the two parts. Expected inflation is 2, and the boom adds 0.5 × 4."],
+          [(x) => Math.abs(x - 6) < 0.01, "The gap counts only half: 0.5 × 4 = 2, not 4."],
+          [(x) => Math.abs(x - 3) < 0.01, "Use today's gap, 4, not the expected gap of 2."]],
+  hint: "2 + 0.5 × 4.",
+  explain: "2 + 0.5 × 4 = 2 + 2 = <b>4</b> percent.",
+  ok: "So prices do rise today, by 4%. The rumour was about tomorrow, and it already works."})
+```
+<small>Phillips curve with β = 1 (the next quarter counts in full). Illustrative numbers. [@walsh2017, ch. 8, p. 329]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-right"}
+### Were people right?
+
+Today: gap 4%, inflation 4%. The rumour said that the next quarter brings a gap of 2% and inflation of 2%. It can only be right if both lines hold in the **next** quarter as well:
+
+- gap = expected gap + expected inflation
+- inflation = expected inflation + 0.5 × gap
+
+Suppose that in the next quarter people expect half of everything again: a gap of **1%** and inflation of **1%**.
+
+[Work out inflation in the next quarter, in percent. Is it the 2% of the rumour?]{.task}
+
+```{ojs}
+numberBox("o1-right", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "That is what they expect for the quarter after. Add the boom: 0.5 × gap, with gap = 1 + 1."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "You used the expected gap of 1. First find that quarter's own gap: 1 + 1 = 2."],
+          [(x) => Math.abs(x - 3) < 0.01, "The gap of 2 counts half: 1 + 0.5 × 2."]],
+  hint: "Gap: 1 + 1 = 2. Inflation: 1 + 0.5 × 2.",
+  explain: "Gap 1 + 1 = 2, inflation 1 + 0.5 × 2 = <b>2</b> percent.",
+  ok: "Gap 2 and inflation 2: exactly the rumour. And so it goes on: 4, 2, 1, 0.5, … People are right in every quarter."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-loop"}
+### The loop in words
+
+A path on which both lines hold in every quarter **and** people are right about tomorrow is called an **equilibrium**. Our rumour is one. It is **self-fulfilling**: the belief makes itself true.
+
+(The **real rate** is the interest rate minus expected inflation.)
+
+[Click the links of the chain in the right order.]{.task}
+
+```{ojs}
+clickOrder("o1-loop", {
+  items: [
+    {label: "People spend more", why: "The boom has started.", hint: "Why would they? Something must get cheaper first."},
+    {label: "People expect inflation", why: "The rumour. What does it do to the real rate, if the bank sits still?"},
+    {label: "Prices rise", why: "The belief was right.", hint: "First there must be a boom."},
+    {label: "The real rate falls", why: "The bank's rate has not moved, but expected inflation is up.", hint: "What makes the real rate fall?"},
+    {label: "Production gets dearer", why: "A boom raises costs.", hint: "Costs rise because of a boom. Is there one yet?"}
+  ],
+  order: ["People expect inflation", "The real rate falls", "People spend more", "Production gets dearer", "Prices rise"],
+  explain: "<b>Belief, real rate, spending, costs, prices.</b>",
+  ok: "The chain ends where it began. A bank could break it at the second link, by raising its rate."})
+```
+<small>[@walsh2017, ch. 8, p. 333]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-any"}
+### Does every belief work?
+
+In this town a calm path has two marks: the gap is **as large as** inflation, and both **halve** each quarter. (Check, with inflation π today: expected gap ½π + expected inflation ½π = π ✓, and ½π + 0.5 × π = π ✓.)
+
+[Which of these starts lie on such a path? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("o1-any", {
+  columns: ["gap", "inflation"],
+  rows: [["8", "8"], ["6", "0"], ["−3", "−3"], ["2", "−2"], ["0", "0"]],
+  correct: [0, 2, 4],
+  hint: (s) => s.has(1) || s.has(3) ? "The gap must be the same number as inflation, with the same sign." : "Look again: a slump with falling prices also works, and so does a completely normal quarter.",
+  explain: "<b>(8, 8), (−3, −3) and (0, 0):</b> the gap equals inflation.",
+  ok: "Any size works, up or down. The normal path (0, 0) is only one of endlessly many calm answers."})
+```
+<small>In percent. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-size"}
+### Make a slump out of nothing
+
+On a calm path of the harbour town everything halves each quarter. So if people expect inflation of **e** for the next quarter, then today inflation is 2 × e, and the gap is 2 × e as well.
+
+```{ojs}
+sliderGate("o1-size", {label: "expected inflation e, %", min: -2, max: 2, step: 0.25, value: 2, digits: 2,
+  readout: (v) => `today: gap <b>${(2 * v).toFixed(1).replace("-", "−")}%</b>, inflation <b>${(2 * v).toFixed(1).replace("-", "−")}%</b>`,
+  plot: (v) => Plot.plot({width: 340, height: 220, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarter", domain: [0, 6], ticks: [0, 1, 2, 3, 4, 5, 6], tickFormat: d => String(d)}, y: {label: "gap = inflation, %", domain: [-4.4, 4.4], grid: true},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line([0, 1, 2, 3, 4, 5, 6], {x: d => d, y: d => 2 * v * 0.5 ** d, stroke: "#e8590c", strokeWidth: 3}), Plot.dot([0, 1, 2, 3, 4, 5, 6], {x: d => d, y: d => 2 * v * 0.5 ** d, r: 4, fill: "#e8590c"})]}),
+  test: (v) => Math.abs(v + 1.5) < 0.01,
+  hint: (v) => (v > 0 ? "This is a boom. For a slump people must expect falling prices." : v > -1.4 ? "Not deep enough yet." : "Too deep. Go back a little."),
+  ok: "People expect prices to fall by 1.5%. With a fixed rate borrowing gets dearer in real terms, they spend less, and prices do fall. Nobody caused this slump."})
+```
+
+[Move the slider until today's gap is **−3%**.]{.task}
+
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-indet"}
+### What is the problem?
+
+A model with endlessly many calm answers is called **indeterminate**: its equations do not determine what happens.
+
+A politician asks you: "The bank will keep its rate fixed for ever. How high will inflation be?"
+
+[What can you say with this model?]{.task}
+
+```{ojs}
+choice("o1-indet", [
+  {label: "Zero, because there are no shocks", msg: "Zero is one of the answers. But 4, 2, 1, … is an answer too, and so is −3, −1.5, …"},
+  {label: "It will certainly rise", msg: "It may rise, fall, or stay. All three fit the equations."},
+  {label: "The model cannot tell: it depends on what people happen to believe", ok: true, msg: "Yes. And beliefs may change for no reason at all, so output and inflation may swing for no reason."}
+], {explain: "<b>The model cannot tell.</b> Every size of the rumour fits."})
+```
+<small>[@walsh2017, ch. 8, p. 333]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-fwd"}
+### Other starts: solve for tomorrow
+
+What about a start that is *not* on a calm path? Take the two lines of this town and solve them for **tomorrow**:
+
+- Phillips curve: inflation today = inflation tomorrow + 0.5 × gap today. So **inflation tomorrow = inflation today − 0.5 × gap today**
+- IS curve: gap today = gap tomorrow + inflation tomorrow. So **gap tomorrow = gap today − inflation tomorrow**
+
+Start: gap **3%**, inflation **0%**.
+
+[How high is inflation tomorrow, in percent?]{.task}
+
+```{ojs}
+numberBox("o1-fwd", -1.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "Check the sign: 0 minus 0.5 × 3."],
+          [(x) => Math.abs(x + 3) < 0.01, "The gap counts half: 0.5 × 3."],
+          [(x) => Math.abs(x) < 0.01, "Inflation is 0 today, but the boom of 3 stands in the formula too."]],
+  hint: "0 − 0.5 × 3.",
+  explain: "0 − 0.5 × 3 = <b>−1.5</b> percent.",
+  ok: "Strange at first: a boom, but no inflation today. That fits only if firms expect falling prices tomorrow."})
+```
+<small>Illustrative numbers. No shocks, so what people expect is what comes.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-fwdgap"}
+### And the gap tomorrow?
+
+Same start: gap today **3%**, and inflation tomorrow is **−1.5%** (0 − 0.5 × 3).
+
+**gap tomorrow = gap today − inflation tomorrow**
+
+[How large is the gap tomorrow, in percent?]{.task}
+
+```{ojs}
+numberBox("o1-fwdgap", 4.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.01, "Two minus signs: 3 − (−1.5) = 3 + 1.5."],
+          [(x) => Math.abs(x - 3) < 0.01, "Inflation tomorrow is not zero. Subtract −1.5."]],
+  hint: "3 − (−1.5).",
+  explain: "3 − (−1.5) = 3 + 1.5 = <b>4.5</b> percent.",
+  ok: "The boom has grown from 3 to 4.5. The next screen shows how this goes on."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-run"}
+### Where does it lead?
+
+Inflation tomorrow = inflation − 0.5 × gap, and gap tomorrow = gap − inflation tomorrow. The same two lines, again and again:
+
+```{ojs}
+dataTable(["quarter", "gap", "inflation"], [["0", "3", "0"], ["1", "4.5", "−1.5"], ["2", "8.25", "−3.75"], ["3", "16.13", "−7.88"]])
+```
+<small>For example quarter 2: inflation −1.5 − 0.5 × 4.5 = −3.75, gap 4.5 + 3.75 = 8.25. Rounded.</small>
+
+Both lines hold in every quarter.
+
+[Is this a **calm** answer, one in which nothing runs away?]{.task}
+
+```{ojs}
+choice("o1-run", [
+  {label: "Yes: both lines hold, so it is as good as the rumour path", msg: "Both lines hold, that is true. But look at the size of the numbers."},
+  {label: "No: the gap and inflation grow without limit", ok: true, msg: "Right. We only accept paths that stay bounded. This one is crossed off."},
+  {label: "No: one of the two lines fails", msg: "Check quarter 2 in the small line under the table: both hold."}
+], {explain: "<b>No:</b> it runs away."})
+```
+::::
+
+:::: {.screen lesson="1" gate="o1-eigen"}
+### A direction that only stretches
+
+Some starts are special: tomorrow's pair is just today's pair **times a number**. The calm start is one:
+
+(gap, inflation) = (1, 1) → (0.5, 0.5), so **× 0.5**.
+
+Try the start **(2, −1)**, a gap of 2 and inflation of −1. Use inflation tomorrow = inflation − 0.5 × gap, and gap tomorrow = gap − inflation tomorrow:
+
+- inflation tomorrow = −1 − 0.5 × 2 = **−2**
+- gap tomorrow = 2 − (−2) = **4**
+
+[By which number was the pair (2, −1) multiplied?]{.task}
+
+```{ojs}
+numberBox("o1-eigen", 2, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.01, "The gap went from 2 to 4, with the same sign. And inflation from −1 to −2."],
+          [(x) => Math.abs(x - 0.5) < 0.01, "That was the calm start. This pair got larger."],
+          [(x) => Math.abs(x - 4) < 0.01, "4 is the new gap. The old one was 2."]],
+  hint: "4 / 2, and −2 / −1.",
+  explain: "4 / 2 = 2 and −2 / −1 = 2, so the number is <b>2</b>.",
+  ok: "Such a number is called an eigenvalue, and the pair is its direction (eigenvector). This town has two: 0.5 and 2."})
+```
+<small>[@chiang2005, ch. 11, pp. 307–308]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-sizes"}
+### Shrink or grow?
+
+An **eigenvalue** tells what happens along its direction: each quarter the pair is multiplied by it. After ten quarters by its tenth power.
+
+[What happens to a path along a direction with this eigenvalue?]{.task}
+
+```{ojs}
+sortItems("o1-sizes", {
+  cats: ["shrinks", "grows"],
+  items: [
+    {text: "0.9", cat: "shrinks", why: "It loses a tenth each quarter.", hint: "Take 10 and multiply by 0.9. Larger or smaller?"},
+    {text: "1.1", cat: "grows", why: "A tenth more each quarter, without end.", hint: "Take 10 and multiply by 1.1."},
+    {text: "−0.5", cat: "shrinks", why: "The sign changes each quarter, but the size halves.", hint: "Take 8: −4, 2, −1, … What happens to the size?"},
+    {text: "2", cat: "grows", why: "It doubles each quarter.", hint: "Take 1: 2, 4, 8, …"},
+    {text: "−1.5", cat: "grows", why: "The sign changes, and the size grows by half.", hint: "Take 2: −3, 4.5, −6.75, … What happens to the size?"}
+  ],
+  ok: "Only the size counts, not the sign. Economists say “inside” or “outside the unit circle” for smaller or larger than 1 in size."})
+```
+::::
+
+:::: {.screen lesson="1" gate="o1-mix"}
+### Every start is a mix
+
+The harbour town has two directions: the calm one, **(1, 1)**, which halves, and the runaway one, **(2, −1)**, which doubles. *Every* start is a mix of the two. For example
+
+(3, 0) = **1** × (1, 1) + **1** × (2, −1)
+
+Now take the start **(5, 2)**: a gap of 5 and inflation of 2. The calm part is **3** × (1, 1) = (3, 3).
+
+[How many times (2, −1) must you add to reach (5, 2)?]{.task}
+
+```{ojs}
+numberBox("o1-mix", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "The gap still needs 5 − 3 = 2, and one runaway part already brings 2."],
+          [(x) => Math.abs(x) < 0.01, "Without it you are at (3, 3), not at (5, 2)."],
+          [(x) => Math.abs(x + 1) < 0.01, "Then the gap would be 3 − 2 = 1. It must go up."]],
+  hint: "(5, 2) − (3, 3) = (2, −1).",
+  explain: "(5, 2) − (3, 3) = (2, −1), which is <b>1</b> time the runaway pair.",
+  ok: "This part doubles each quarter, and soon it is all you see. So a calm start needs a runaway part of exactly zero."})
+```
+<small>Pairs are (gap, inflation), in percent. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-plane"}
+### Find the calm start
+
+The gap today is **4%**. The green line is the calm direction (gap = inflation), the orange line the runaway direction. The ring is today, the dots are the next quarters.
+
+```{ojs}
+sliderGate("o1-plane", {label: "inflation today, %", min: -2, max: 6, step: 0.5, value: 0, digits: 1,
+  readout: (v) => { const p = pegPath(4, v, {k: 0.5}, 5)[5], f = (z) => (Math.abs(z) < 0.05 ? 0 : z).toFixed(1).replace("-", "−"); return `after five quarters: gap <b>${f(p.x)}%</b>, inflation <b>${f(p.pi)}%</b>`; },
+  plot: (v) => { const P = pegPath(4, v, {k: 0.5}, 5); return Plot.plot({width: 340, height: 260, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "gap, %", domain: [-10, 10]}, y: {label: "inflation, %", grid: true, domain: [-7, 7]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.ruleX([0], {stroke: "var(--lab-ink)"}), Plot.line([-7, 7], {x: d => d, y: d => d, stroke: "#2f9e44", strokeWidth: 3}), Plot.line([-10, 10], {x: d => d, y: d => -d / 2, stroke: "#e8590c", strokeWidth: 3}),
+        Plot.line(P, {x: "x", y: "pi", stroke: "var(--lab-ink)", strokeDasharray: "4 3", clip: true}), Plot.dot(P.slice(1).filter(d => Math.abs(d.x) <= 10 && Math.abs(d.pi) <= 7), {x: "x", y: "pi", r: 4, fill: "var(--lab-ink)"}), Plot.dot(P.slice(0, 1), {x: "x", y: "pi", r: 7, stroke: "var(--lab-ink)", strokeWidth: 3})]}); },
+  test: (v) => Math.abs(v - 4) < 0.01,
+  hint: (v) => (v < 4 ? "The dots run away to the lower right. Try more inflation." : "Now they run away to the upper left. Too much inflation."),
+  ok: "Only inflation of exactly 4% is calm. Half a point more or less, and the path runs away. But a different gap would have its own calm inflation, so there are still endlessly many calm starts."})
+```
+
+[Move the slider until the path walks to the middle.]{.task}
+
+<small>Harbour town: κ = 0.5, fixed rate. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-derive"}
+### Find the eigenvalues by hand
+
+Nobody has to guess the numbers. In one line each, tomorrow in the harbour town is
+
+- gap: 1.5 × gap − inflation
+- inflation: −0.5 × gap + inflation
+
+(The first one: gap − inflation tomorrow = gap − inflation + 0.5 × gap.) Write x for the gap and π for inflation, and ask that tomorrow is **r times** today.
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("o1-derive", {
+  items: [
+    {label: "(r − 1.5)(r − 1) = 0.5", why: "Left times left, right times right, and x × π cancels.", hint: "This multiplies two lines. First you need them."},
+    {label: "r × x = 1.5x − π and r × π = −0.5x + π", why: "Tomorrow is r times today, in both lines."},
+    {label: "r = 0.5 or r = 2", why: "Check: 0.25 − 1.25 + 1 = 0 and 4 − 5 + 1 = 0.", hint: "This is the result."},
+    {label: "(r − 1.5)x = −π and (r − 1)π = −0.5x", why: "x to the left in the first line, π to the left in the second.", hint: "This collects terms. Which line comes before?"},
+    {label: "r² − 2.5r + 1 = 0", why: "Multiplied out: 1.5 − 0.5 = 1.", hint: "This is a product, multiplied out. Which product?"}
+  ],
+  order: ["r × x = 1.5x − π and r × π = −0.5x + π", "(r − 1.5)x = −π and (r − 1)π = −0.5x", "(r − 1.5)(r − 1) = 0.5", "r² − 2.5r + 1 = 0", "r = 0.5 or r = 2"],
+  explain: "<b>Set up, collect, multiply, multiply out, solve.</b>",
+  ok: "The line r² − 2.5r + 1 = 0 is called the characteristic equation."})
+```
+<small>The same steps as for the VAR in topic 1.5. [@chiang2005, ch. 19, p. 595]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-root"}
+### Your turn: another town
+
+In a village where prices react less, the equation for the eigenvalues is
+
+**r² − 2.05r + 1 = 0**
+
+A shortcut: in an equation r² − (sum) × r + (product) = 0 the two solutions add up to the *sum* and multiply to the *product*. Here the product is **1**. One solution is **1.25**.
+
+[What is the other one?]{.task}
+
+```{ojs}
+numberBox("o1-root", 0.8, 0.002, {
+  hints: [[(x) => Math.abs(x - 1.05) < 0.002, "2.05 is the sum: 2.05 − 1.25."],
+          [(x) => Math.abs(x - 1) < 0.002, "1 is the product of the two: 1.25 × ? = 1."],
+          [(x) => Math.abs(x - 2.05) < 0.002, "That is the sum of the two."]],
+  hint: "1.25 × ? = 1, or 2.05 − 1.25.",
+  explain: "1 / 1.25 = <b>0.8</b>, and 2.05 − 1.25 = 0.8 ✓.",
+  ok: "Again one below 1 and one above 1. In this village a rumour loses only a fifth each quarter."})
+```
+<small>κ = 0.05, σ = 1, β = 1. Illustrative.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-count"}
+### The counting rule
+
+Two things are **free** today: the gap and inflation. Nothing from yesterday fixes them, they can jump when beliefs change. They are called **forward-looking** variables.
+
+Each eigenvalue **above 1** in size forbids a part of the start (it would run away), and so it fixes one free thing. So there is exactly **one** calm answer if
+
+**number of eigenvalues above 1 in size = number of forward-looking variables**
+
+All models below have **two** forward-looking variables.
+
+[One calm answer, or endlessly many?]{.task}
+
+```{ojs}
+sortItems("o1-count", {
+  cats: ["one answer", "endlessly many"],
+  items: [
+    {text: "eigenvalues 0.5 and 2", cat: "endlessly many", why: "Only one is above 1. One thing stays free: the rumour.", hint: "How many of the two are above 1?"},
+    {text: "eigenvalues 1.2 and 1.4", cat: "one answer", why: "Two above 1, two free things: nothing is left free.", hint: "Both are above 1. How many free things are left?"},
+    {text: "eigenvalues 0.7 and 0.9", cat: "endlessly many", why: "None above 1: both things stay free.", hint: "Which one forbids anything?"},
+    {text: "eigenvalues −1.3 and 1.1", cat: "one answer", why: "Only the size counts: 1.3 and 1.1 are both above 1.", hint: "Look at the size, not at the sign."}
+  ],
+  ok: "This is the rule of Blanchard and Kahn. You can count the answers without solving the model."})
+```
+<small>[@walsh2017, ch. 8, p. 332 and ch. 2, p. 91]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-var"}
+### But in the VAR small roots were good?
+
+In Part 1 a VAR was stable if all its roots (another word for eigenvalues) were **below** 1. In this model we want them **above** 1.
+
+- **VAR:** today's start is given by yesterday. You cannot choose it.
+- **New Keynesian model:** today's gap and inflation are free. They follow from what people expect.
+
+[Why do we want large eigenvalues here?]{.task}
+
+```{ojs}
+choice("o1-var", [
+  {label: "Because then shocks die out faster", msg: "That is what small roots do in a VAR. Here the question is how many starts are calm."},
+  {label: "Because then only one start does not run away", ok: true, msg: "Yes. If every direction runs away, only the normal start is calm, and people have only one thing they can expect."},
+  {label: "Because then the economy grows faster", msg: "Eigenvalues say how far a path moves away from normal, not how fast output grows."}
+], {explain: "<b>Only one start is left</b> that does not run away."})
+```
+<small>Think of a ball: in a bowl it calms down wherever you put it. On top of a hill it stays calm at one point only.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-year"}
+### With the numbers of slide 37
+
+Slide 37 uses β = 0.99 (weight of the next quarter), σ = η = 1 (taste for a smooth path; how fast work gets harder) and ω = 0.8 (share of prices that stay). These give a Phillips curve with slope κ = 0.104: each percent of gap adds 0.104 points of inflation. With a fixed rate the two eigenvalues are
+
+**0.728** and **1.387**
+
+One below, one above: endlessly many answers here too. A rumour is multiplied by 0.728 each quarter, so after a year by 0.728 × 0.728 × 0.728 × 0.728 = **0.28**.
+
+A rumour brings inflation of **2%** today.
+
+[How much inflation is left after one year, in percent?]{.task}
+
+```{ojs}
+numberBox("o1-year", 0.56, 0.006, {
+  hints: [[(x) => Math.abs(x - 1.456) < 0.01, "That is after one quarter. A year has four."],
+          [(x) => Math.abs(x - 0.28) < 0.005, "That is the share that is left. Multiply by the 2% of today."],
+          [(x) => Math.abs(x - 1.44) < 0.005, "That is how much has gone. The question asks what is left."]],
+  hint: "0.28 × 2.",
+  explain: "0.28 × 2 = <b>0.56</b> percent.",
+  ok: "So a rumour can keep an economy busy for more than a year."})
+```
+<small>[@lagoa2024nk, slide 37; @walsh2017, ch. 8, pp. 332–333]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-proof"}
+### Why is one always below 1?
+
+With a fixed rate, the two eigenvalues r of any town solve
+
+**r² − (1 + κ/(σβ) + 1/β) × r + 1/β = 0**
+
+(κ: slope of the Phillips curve, σ: taste for a smooth path, β: weight of the next quarter). Slide 37's numbers give 1 + 0.105 + 1.010 = 2.115 and 1/β = 1.010. Call the left side **p(r)**:
+
+**p(r) = r² − 2.115 × r + 1.010**
+
+The eigenvalues are where this curve crosses zero.
+
+- At r = 0 it is **1.010**, above zero.
+- At r = 1 …
+
+[How large is p(1)?]{.task}
+
+```{ojs}
+numberBox("o1-proof", -0.105, 0.001, {
+  hints: [[(x) => Math.abs(x - 0.105) < 0.001, "The sign: 1 − 2.115 is −1.115, and adding 1.010 does not bring it above zero."],
+          [(x) => Math.abs(x + 1.115) < 0.002, "You left out the last number: add 1.010."],
+          [(x) => Math.abs(x - 2.01) < 0.002, "Subtract 2.115 × 1."]],
+  hint: "1 − 2.115 + 1.010.",
+  explain: "1 − 2.115 + 1.010 = <b>−0.105</b>.",
+  ok: "Above zero at 0, below zero at 1: so the curve crosses zero in between. One eigenvalue is always below 1 with a fixed rate."})
+```
+<small>In general p(1) = −κ/(σβ), below zero in every town. The curve then turns up again, so the other one is above 1.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-slip"}
+### Check the proof file
+
+The proof file of the course (section 15.1) says that the two eigenvalues are **1** and **1/β**, and that only 1/β is above 1, so the equilibrium is not unique.
+
+The eigenvalues are the numbers r for which p(r) = 0. With slide 37's numbers p(r) = r² − 2.115 × r + 1.010. So if 1 were an eigenvalue, p(1) would be zero. But p(1) = 1 − 2.115 + 1.010 = **−0.105**. In general p(1) = −κ/(σβ), where κ is the slope of the Phillips curve, σ the taste for a smooth path and β the weight of the next quarter.
+
+[What do you think of the proof file?]{.task}
+
+```{ojs}
+choice("o1-slip", [
+  {label: "All of it is right", msg: "Put r = 1 into p(r): you get −0.105, not 0. So 1 is not an eigenvalue."},
+  {label: "All of it is wrong", msg: "The two numbers are not right. But look at the conclusion: how many are above 1?"},
+  {label: "The numbers are a slip, the conclusion is right", ok: true, msg: "Yes. The numbers 1 and 1/β would need κ = 0. But it is true that only one is above 1, so the equilibrium is not unique."}
+], {explain: "<b>The numbers are a slip</b> (they need κ = 0), but the conclusion is right: only one is above 1."})
+```
+::::
+
+:::: {.screen lesson="1" gate="o1-sun"}
+### Rumours at random
+
+A new rumour may come in any quarter. Then inflation is *half of last quarter's, plus today's surprise*, and the gap is as large as inflation. People cannot foresee the next surprise, so they expect half of today's inflation. That is all that the check of a calm path needs. So this is an equilibrium too.
+
+Economists call it a **sunspot** equilibrium: something that everybody sees, and that has no effect of its own, moves the economy.
+
+[Which of these could be a "sunspot"?]{.task}
+
+```{ojs}
+sortItems("o1-sun", {
+  cats: ["sunspot", "real shock"],
+  items: [
+    {text: "A famous fortune teller predicts inflation", cat: "sunspot", why: "It changes no cost and no wish. It works only through beliefs.", hint: "Does it change costs, or what people want to buy?"},
+    {text: "Fishing boats need dearer fuel", cat: "real shock", why: "Costs go up, whatever people believe.", hint: "Would this matter if nobody talked about it?"},
+    {text: "The national team loses a match, and people get gloomy about prices", cat: "sunspot", why: "Nothing in the economy has changed, only the mood.", hint: "What has changed in the economy itself?"},
+    {text: "The government buys more fish", cat: "real shock", why: "Demand goes up: more is bought at the same rate.", hint: "Would this matter if nobody talked about it?"}
+  ],
+  ok: "With a fixed rate the first kind can move output and inflation as well."})
+```
+<small>[@walsh2017, ch. 8, p. 333]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-shock"}
+### A shock and a rumour
+
+A festival comes to the harbour town: for one quarter people want to spend 2% more. The bank does nothing.
+
+- If people expect a normal quarter afterwards: gap = 0 + 0 + 2 = **2**, inflation = 0 + 0.5 × 2 = **1**.
+- If there is a rumour as well, it simply adds up: **a × (1, 1)**, for any number a.
+
+A rumour of size **a = 1.5** comes with the festival.
+
+[How large is the gap today, in percent?]{.task}
+
+```{ojs}
+numberBox("o1-shock", 3.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "That is the festival alone. Add the rumour's gap, 1.5 × 1."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "That is the rumour alone. Add the festival's gap of 2."],
+          [(x) => Math.abs(x - 2.5) < 0.01, "That is inflation: 1 + 1.5. The question asks for the gap."],
+          [(x) => Math.abs(x - 3) < 0.01, "They add up, they do not multiply: 2 + 1.5."]],
+  hint: "2 + 1.5 × 1.",
+  explain: "2 + 1.5 = <b>3.5</b> percent.",
+  ok: "Check: next quarter has gap 0.75 and inflation 0.75, and 0.75 + 0.75 + 2 = 3.5 ✓. So the model cannot even say what a festival does."})
+```
+<small>Pairs are (gap, inflation). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-exam"}
+### In the exam
+
+Slide 35 says: "A unique equilibrium is guaranteed if δ > 1" (δ is the bank's reaction to inflation). A possible question: *"Why can there be many equilibria if the bank keeps its rate fixed?"*
+
+[Which sentences belong in a correct answer? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("o1-exam", {
+  columns: ["sentence"],
+  rows: [["Expected inflation cuts the real rate"], ["People spend more, prices rise"], ["So the belief confirms itself"], ["People make mistakes each time"], ["Two variables look ahead"], ["Only one eigenvalue is above 1"]],
+  correct: [0, 1, 2, 4, 5],
+  hint: (s) => s.has(3) ? "On these paths people are right in every quarter. That is the point." : "Five of the six sentences are right.",
+  explain: "<b>All but the one about mistakes.</b> People are right in every quarter.",
+  ok: "First the story, then the counting rule: that is a full answer."})
+```
+<small>[@lagoa2024nk, slide 35]</small>
+::::
+
+:::: {.screen lesson="1" gate="o1-watch"}
+### Watch: can a rumour make itself true?
+
+The clip follows a rumour through the café town, where κ = 1/6. There the calm direction is **gap = 2 × inflation**, and both are multiplied by **2/3** each quarter.
+
+<video controls playsinline preload="metadata" poster="../../../media/t26-rumour-poster.jpg" src="../../../media/t26-rumour.mp4">
+Your browser cannot play this video. Narrated clip (5:28), illustrative numbers. Transcript, step by step: (1) Puzzle: a normal quarter in the café town, no festival, no dear coffee beans. But a rumour goes round: prices will soon rise faster. The central bank never moves its rate, whatever happens. Can the rumour come true, only because people believe it? (2) The model of slide 36 without shocks: gap = expected gap − (1/σ)(i-hat − expected inflation), inflation = β × expected inflation + κ × gap. The rate stays at normal, so i-hat = 0. x is the output gap, π inflation, E means expected. σ = 1 is the taste for a smooth path, κ = 1/6 says how strongly a boom moves prices, β = 1 is the weight of the next quarter. Two short lines are left; a prime (′) means: expected for the next quarter. x = x′ + π′: the gap people expect, plus the inflation they expect, because it makes borrowing cheaper. π = π′ + (1/6)x: expected inflation plus one sixth of today's gap. (3) The rumour: for the next quarter everybody expects π′ = 2 and x′ = 4. Today x = 4 + 2 = 6 and π = 2 + (1/6) × 6 = 3: a boom and inflation, from nothing but a belief. (4) Are people right? The path of (gap, inflation) is (6, 3), (4, 2), (2.67, 1.33), (1.78, 0.89): times 2/3 each quarter. Check quarter 1: x = 2.67 + 1.33 = 4, π = 1.33 + (1/6) × 4 = 2. It fits: people get exactly what they expected, in every quarter. (5) The loop: people expect inflation; the bank does not move, so the real rate falls; people spend more; the boom raises costs; prices rise. The belief was right. Economists call it self-fulfilling. (6) The size does not matter. Half the rumour works (gap 3), and so does a slump (gap −6). Only x = 2π matters. So there are endlessly many calm answers, and the normal path, zero everywhere, is only one of them. (7) Pause: start with x = 5 and π = 0. Does this boom fade, or does it grow? (8) Solve for tomorrow: π′ = π − (1/6)x and x′ = x − π′. Quarter 1: π = 0 − 5/6 = −0.83 and x = 5 + 0.83 = 5.83. Quarter 2: π = −5/6 − 5.83/6 = −1.81 and x = 5.83 + 1.81 = 7.64. Quarter 3: π = −1.81 − 7.64/6 = −3.08 and x = 7.64 + 3.08 = 10.72. Not calm: it runs away. (9) In a picture with the gap to the right and inflation upwards there are two special lines. Green, start (2, 1): π′ = 1 − 2/6 = 0.67 and x′ = 2 − 0.67 = 1.33, so (2, 1) × 2/3 = (1.33, 0.67). Orange, start (3, −1): π′ = −1 − 3/6 = −1.5 and x′ = 3 + 1.5 = 4.5, so (3, −1) × 3/2 = (4.5, −1.5). Such a number is called an eigenvalue. Below 1 things shrink, above 1 they grow. (10) Every start is a mix: (5, 0) = (2, 1) + (3, −1). The green part of the gap is 2, 1.33, 0.89, 0.59, the orange part 3, 4.5, 6.75, 10.13; together 5, 5.83, 7.64, 10.72. A calm answer needs an orange part of 0, but the green part can have any size: that is the rumour. (11) Find the numbers by hand. Tomorrow x′ = (7/6)x − π and π′ = −(1/6)x + π. Ask that tomorrow is r times today: r x = (7/6)x − π and r π = −(1/6)x + π. Collect: (r − 7/6)x = −π and (r − 1)π = −(1/6)x. Multiply, and x times π cancels, because neither is zero: (r − 7/6)(r − 1) = 1/6. Multiply out: r² − (13/6)r + 7/6 = 1/6. Take 1/6 over: r² − (13/6)r + 1 = 0. As a product: (r − 2/3)(r − 3/2) = 0. So r = 2/3 or r = 3/2. (12) The counting rule of Blanchard and Kahn: there is one calm answer if the number of eigenvalues above 1 equals the number of things that are free today. Free today: two, the gap and inflation. Every eigenvalue above 1 fixes one of them, because its part must be zero. With a fixed rate only one eigenvalue is above 1 (café town 0.67 and 1.5; slide 37: 0.73 and 1.39). So one thing stays free, the rumour, and there are endlessly many answers. (13) If the bank never moves its rate, a rumour can make itself true. For one answer both eigenvalues must be above 1. The bank can do that, if it raises its rate when inflation rises. Next: by how much?
+</video>
+
+[In the café town a rumour brings a gap of **9%** today, on a calm path. How high is inflation in the **next** quarter, in percent?]{.task}
+
+```{ojs}
+numberBox("o1-watch", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 4.5) < 0.01, "That is inflation today, half of the gap. The question asks for the next quarter: times 2/3."],
+          [(x) => Math.abs(x - 6) < 0.01, "That is the gap in the next quarter. Inflation is half of it."],
+          [(x) => Math.abs(x - 2.25) < 0.01, "In the harbour town things halve. In the café town they are multiplied by 2/3."]],
+  hint: "Inflation today: 9 / 2 = 4.5. Then times 2/3.",
+  explain: "9 / 2 = 4.5 today, and 4.5 × 2/3 = <b>3</b> percent.",
+  ok: "Check with the IS curve: next quarter gap 6 and inflation 3, and 6 + 3 = 9 ✓."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: a bank that never moves its rate
+
+```{ojs}
+recap(["An equilibrium is a path: both equations hold in every quarter, and people are right about tomorrow.",
+  "With a fixed rate a belief makes itself true: expected inflation, lower real rate, more spending, higher prices.",
+  "This works for any size, up or down. So there are endlessly many calm answers: the model is indeterminate.",
+  "An eigenvalue is the number by which a pair is multiplied each quarter along its direction. Below 1 in size it shrinks, above 1 it grows.",
+  "Every start is a mix of the calm and the runaway direction. Calm needs a runaway part of zero.",
+  "Counting rule: one calm answer if the eigenvalues above 1 are as many as the forward-looking variables. Here: two.",
+  "With a fixed rate only one eigenvalue is above 1, in every town. Slide 37's numbers: 0.728 and 1.387.",
+  "Sunspots: booms and slumps without any cause.",
+  "Next: how strongly must the bank react, so that only one answer is left?"])
+```
+::::
+
+:::: {.screen lesson="2" ltitle="A bank that reacts" gate="o2-predict"}
+### Predict first
+
+A mountain village. A rumour goes round that prices will rise. This time the central bank **does** react, but weakly: for each point of inflation it raises its rate by only **half a point**.
+
+[Compare it with a bank that keeps its rate fixed. What happens to the rumour?]{.task}
+
+```{ojs}
+choice("o2-predict", [
+  {label: "It cannot come true any more", msg: "Many people think so. This lesson follows the rumour step by step and finds something else."},
+  {label: "It comes true, but fades sooner", msg: "That sounds sensible. This lesson follows the rumour step by step and finds something else."},
+  {label: "It comes true, and lasts longer", ok: true, msg: "Yes, surprising as it is. This lesson shows why, and how strong the bank must be to stop rumours."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="o2-real"}
+### What does the weak bank do to the real rate?
+
+The bank follows a rule: **rate = δ × inflation**, where the rate is counted in points from normal. **δ** ("delta") is the bank's reaction. Here δ = **0.5**.
+
+Spending depends on the **real rate**: the rate minus the inflation that people expect.
+
+Inflation is **4%** today. For the next quarter people expect **3%**.
+
+[How far is the real rate from normal, in points? (With sign.)]{.task}
+
+```{ojs}
+numberBox("o2-real", -1, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "The sign: 2 − 3 is below zero."],
+          [(x) => Math.abs(x - 2) < 0.01, "That is the rate, 0.5 × 4. Now subtract expected inflation, 3."],
+          [(x) => Math.abs(x + 2) < 0.01, "You subtracted 4. People look ahead: they expect 3 for the next quarter."]],
+  hint: "Rate: 0.5 × 4 = 2. Then minus 3.",
+  explain: "0.5 × 4 = 2, and 2 − 3 = <b>−1</b>.",
+  ok: "The bank has raised its rate, and still borrowing has become cheaper in real terms."})
+```
+<small>Illustrative numbers. [@lagoa2024nk, slide 35]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-move"}
+### What does that do to the gap?
+
+The IS curve says: gap today = gap tomorrow − real rate. (The **gap** is output against output with free prices, in percent.) Turn it round:
+
+**gap tomorrow = gap today + real rate**
+
+A low real rate means: people spend much *today* compared with tomorrow. So the boom is on its way down.
+
+The gap is **4%** today. The real rate is **−1** (rate 2 minus expected inflation 3).
+
+[How large is the gap tomorrow, in percent?]{.task}
+
+```{ojs}
+numberBox("o2-move", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 5) < 0.01, "You subtracted. Add the real rate, and it is negative: 4 + (−1)."],
+          [(x) => Math.abs(x - 4) < 0.01, "It would stay at 4 only with a real rate of zero."]],
+  hint: "4 + (−1).",
+  explain: "4 + (−1) = <b>3</b> percent.",
+  ok: "The boom fades by exactly the fall in the real rate."})
+```
+<small>With σ = 1 (how much people insist on a smooth path) and no shocks. “Tomorrow” is the next quarter. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-infl"}
+### Does the rumour come true?
+
+The rumour said: inflation of 3% tomorrow. And the gap tomorrow is 3% as well. Look at the village's Phillips curve. It says what inflation is **today**:
+
+**inflation today = expected inflation + κ × gap today**
+
+κ ("kappa") says how many points of inflation each percent of gap brings. Here κ = **0.25**. The gap today is **4%**, expected inflation **3%**.
+
+[How high is inflation today, in percent?]{.task}
+
+```{ojs}
+numberBox("o2-infl", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 7) < 0.01, "The gap counts only a quarter: 0.25 × 4 = 1."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is expected inflation. The boom adds 0.25 × 4."],
+          [(x) => Math.abs(x - 3.75) < 0.01, "You used tomorrow's gap. Today's gap is 4."]],
+  hint: "3 + 0.25 × 4.",
+  explain: "3 + 0.25 × 4 = 3 + 1 = <b>4</b> percent.",
+  ok: "That is the 4% we started from, so everything fits: (4, 4) today and (3, 3) tomorrow, in both lines. The rumour comes true, although the bank has raised its rate."})
+```
+<small>With β = 1 (the next quarter counts in full). Pairs are (gap, inflation). Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-fade"}
+### How fast does it fade?
+
+In the village with the weak bank (δ = 0.5) the rumour path is
+
+(gap, inflation) = (4, 4), (3, 3), (2.25, 2.25), …
+
+Each pair is **0.75** times the one before.
+
+[How high is inflation one quarter later, after the 2.25? (In percent, two decimals.)]{.task}
+
+```{ojs}
+numberBox("o2-fade", 1.69, 0.006, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.006, "It does not fall by the same amount, but by the same share: times 0.75."],
+          [(x) => Math.abs(x - 3) < 0.006, "You divided by 0.75. Multiply."]],
+  hint: "2.25 × 0.75.",
+  explain: "2.25 × 0.75 = <b>1.69</b> percent.",
+  ok: "4, 3, 2.25, 1.69: a quarter of the rumour goes away each time."})
+```
+<small>Rounded, illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-longer"}
+### Compare it with a bank that does nothing
+
+What is left of a rumour after one quarter in the village?
+
+```{ojs}
+dataTable(["bank", "δ", "left after a quarter"], [["does nothing", "0", "61%"], ["weak", "0.5", "75%"]])
+```
+<small>Rounded.</small>
+
+Remember: the gap falls by as much as the real rate is *below* normal. The weak bank raises its rate a bit, so the real rate falls **less** than with a fixed rate.
+
+[Why does the rumour last longer with the weak bank?]{.task}
+
+```{ojs}
+choice("o2-longer", [
+  {label: "Because people are angry about the higher rate", msg: "Nothing in the model is about anger. Think of the size of the fall in the real rate."},
+  {label: "Because the real rate falls less, so the boom steps down more slowly", ok: true, msg: "Yes. A boom fades only as fast as the real rate lets it. The half-hearted bank makes the steps smaller."},
+  {label: "Because the bank makes prices more sticky", msg: "The share of sticky prices does not depend on the bank here. κ is the same for both banks."}
+], {explain: "<b>The real rate falls less</b>, so the boom steps down more slowly."})
+```
+::::
+
+:::: {.screen lesson="2" gate="o2-one"}
+### One for one
+
+Now δ = **1**: the rate rises by exactly as much as inflation. People believe that inflation will be **3% for ever**, with a gap of zero.
+
+[How far is the real rate from normal, in points?]{.task}
+
+```{ojs}
+numberBox("o2-one", 0, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is the rate, 1 × 3. Subtract expected inflation."],
+          [(x) => Math.abs(x + 3) < 0.01, "The rate has moved too: 1 × 3 = 3. Then minus 3."]],
+  hint: "1 × 3 − 3.",
+  explain: "1 × 3 − 3 = <b>0</b>.",
+  ok: "So the gap does not move (gap tomorrow = gap today + 0), and inflation stays at 3% (3 + 0.25 × 0). The belief comes true and never fades. And 5% or −1% would work just as well."})
+```
+<small>rate = δ × inflation, real rate = rate − expected inflation. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-strongreal"}
+### A strong bank
+
+Now δ = **1.5**. Let the village start in the same place: gap **4%**, inflation **4%**. By the Phillips curve, inflation tomorrow = inflation today − 0.25 × gap = 4 − 1 = **3%**.
+
+- rate = δ × inflation today
+- real rate = rate − inflation tomorrow
+
+[How far is the real rate from normal, in points?]{.task}
+
+```{ojs}
+numberBox("o2-strongreal", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "That is the rate, 1.5 × 4. Subtract inflation tomorrow, 3."],
+          [(x) => Math.abs(x - 2) < 0.01, "You subtracted 4. The real rate uses inflation tomorrow, 3."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "You used 1.5 × 3. The bank answers today's inflation, 4."]],
+  hint: "1.5 × 4 − 3.",
+  explain: "1.5 × 4 = 6, and 6 − 3 = <b>3</b>.",
+  ok: "Above normal! With the weak bank it was −1. Borrowing is now dear in real terms."})
+```
+<small>Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-strongmove"}
+### Where must the gap go?
+
+**gap tomorrow = gap today + real rate**
+
+The gap is **4%** today, and the strong bank has brought the real rate to **+3**.
+
+[How large must the gap be tomorrow, in percent?]{.task}
+
+```{ojs}
+numberBox("o2-strongmove", 7, 0.01, {
+  hints: [[(x) => Math.abs(x - 1) < 0.01, "It feels as if the gap should fall. But the line says plus: 4 + 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "That was the weak bank. Here the real rate is +3."]],
+  hint: "4 + 3.",
+  explain: "4 + 3 = <b>7</b> percent.",
+  ok: "Borrowing is dear, so people spend 4% more today only if they expect to spend even more tomorrow."})
+```
+<small>IS curve with σ = 1, no shocks. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-strongpath"}
+### What would people have to believe?
+
+The same two steps, again and again, with the strong bank (δ = 1.5):
+
+```{ojs}
+dataTable(["quarter", "gap", "inflation", "real rate"], [["0", "4", "4", "3"], ["1", "7", "3", "3.25"], ["2", "10.25", "1.25", "3.19"], ["3", "13.44", "−1.31", ""]])
+```
+<small>Quarter 1: inflation tomorrow 3 − 0.25 × 7 = 1.25, real rate 1.5 × 3 − 1.25 = 3.25, next gap 7 + 3.25 = 10.25. Rounded.</small>
+
+Later the path turns round: the gap is at its largest, 18, in quarter 6, and has fallen to **−40** by quarter 12, with no end in sight.
+
+A start counts as an answer only if the path stays bounded.
+
+[Is this start an equilibrium?]{.task}
+
+```{ojs}
+choice("o2-strongpath", [
+  {label: "Yes: both lines hold in every quarter", msg: "They do hold. But the path is not bounded: up to 18, down to −40, and on to larger and larger swings."},
+  {label: "No: it needs a belief in wider and wider swings", ok: true, msg: "Right. Nobody believes in booms and slumps that get larger without end, so this path never begins."},
+  {label: "Yes: the boom is over after some quarters", msg: "The boom ends, but it turns into a slump that is much deeper, −40 in quarter 12. The path does not come to rest."}
+], {explain: "<b>No:</b> it would need wider and wider swings."})
+```
+::::
+
+:::: {.screen lesson="2" gate="o2-why"}
+### Put the argument in order
+
+Why can a rumour not come true if δ is above 1? (δ: points of interest for each point of inflation.)
+
+[Click the steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("o2-why", {
+  items: [
+    {label: "So tomorrow's boom must be larger", why: "gap tomorrow = gap today + real rate.", hint: "This follows from the real rate. What happens to it first?"},
+    {label: "Suppose people believe in inflation", why: "We try out a belief, and see where it leads."},
+    {label: "So nobody holds the belief", why: "Only the normal path is left.", hint: "This is the end of the argument."},
+    {label: "The bank raises its rate by more than inflation", why: "δ is above 1.", hint: "What does the bank answer to? Start with the belief."},
+    {label: "The real rate is above normal", why: "The rate has gone up by more than expected inflation.", hint: "What does the bank do first?"},
+    {label: "And the path runs away, without end", why: "At δ = 1.5: a growing boom, then an even deeper slump, and so on.", hint: "First: what about tomorrow?"}
+  ],
+  order: ["Suppose people believe in inflation", "The bank raises its rate by more than inflation", "The real rate is above normal", "So tomorrow's boom must be larger", "And the path runs away, without end", "So nobody holds the belief"],
+  explain: "<b>Belief, rate, real rate, larger boom, no end, no belief.</b>",
+  ok: "This is the economics behind slide 35: “A unique equilibrium is guaranteed if δ > 1”."})
+```
+<small>[@lagoa2024nk, slide 35]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-see"}
+### What do we see?
+
+The strong bank (δ = 1.5) rules the village. A rumour goes round, but there is no shock. A path that starts anywhere but at normal would have to swing wider and wider, without end.
+
+[What happens in the village?]{.task}
+
+```{ojs}
+choice("o2-see", [
+  {label: "Booms and slumps that get larger and larger", msg: "That is what people would have to expect. They do not, so it never starts."},
+  {label: "A short boom, until the bank wins", msg: "Under this bank no path calms down: once it has left normal, it swings wider and wider."},
+  {label: "Nothing: gap, inflation and rate stay at normal", ok: true, msg: "Yes. The strong bank does not calm the rumour down. It leaves no room for it."}
+], {explain: "<b>Nothing.</b> The normal path is the only calm answer."})
+```
+::::
+
+:::: {.screen lesson="2" gate="o2-sign"}
+### Up or down?
+
+What counts is the **real rate**: the change in the bank's rate minus the change in expected inflation.
+
+[Does borrowing become cheaper or dearer in real terms?]{.task}
+
+```{ojs}
+sortItems("o2-sign", {
+  cats: ["cheaper", "dearer"],
+  items: [
+    {text: "rate +2, expected inflation +3", cat: "cheaper", why: "2 − 3 = −1.", hint: "2 − 3 = ?"},
+    {text: "rate +3, expected inflation +2", cat: "dearer", why: "3 − 2 = +1.", hint: "3 − 2 = ?"},
+    {text: "rate 0, expected inflation +1", cat: "cheaper", why: "0 − 1 = −1: the bank that does nothing.", hint: "0 − 1 = ?"},
+    {text: "rate −1, expected inflation −2", cat: "dearer", why: "−1 − (−2) = +1: a cut that is too small.", hint: "−1 − (−2) = −1 + 2 = ?"},
+    {text: "rate −3, expected inflation −2", cat: "cheaper", why: "−3 − (−2) = −1: a strong cut.", hint: "−3 − (−2) = −3 + 2 = ?"}
+  ],
+  ok: "A strong bank moves its rate by more than inflation, in both directions."})
+```
+<small>In points. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-product"}
+### The two eigenvalues
+
+An **eigenvalue** r is a number by which a path is multiplied each quarter: below 1 in size it shrinks, above 1 it grows. In the village the two eigenvalues solve
+
+**r² − 2.25 × r + (1 + 0.25 × δ) = 0**
+
+In such an equation the number in front of r (without the minus) is the **sum** of the two solutions, and the last number is their **product**. So the bank changes only the product.
+
+Check with δ = 0.5: the product is 1.125, and 0.75 + 1.5 = 2.25 ✓, 0.75 × 1.5 = 1.125 ✓.
+
+[What is the product for the strong bank, δ = 1.5? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("o2-product", 1.375, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.375) < 0.002, "That is 0.25 × 1.5. Add the 1."],
+          [(x) => Math.abs(x - 1.125) < 0.002, "That was δ = 0.5."],
+          [(x) => Math.abs(x - 2.5) < 0.002, "Multiply δ by 0.25 before you add 1."]],
+  hint: "1 + 0.25 × 1.5.",
+  explain: "1 + 0.25 × 1.5 = <b>1.375</b>.",
+  ok: "The stronger the bank, the larger the product."})
+```
+<small>The 0.25 is κ, the slope of the Phillips curve; σ = β = 1. [@walsh2017, ch. 8, p. 333]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-size"}
+### When the path makes waves
+
+For the strong bank the equation is r² − 2.25r + 1.375 = 0. No ordinary number solves it. As in topic 1.5, this means that the path moves in **waves**. Then both eigenvalues have the same size R, and their product is R × R = **1.375**.
+
+[How large is R? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("o2-size", 1.17, 0.006, {
+  hints: [[(x) => Math.abs(x - 0.69) < 0.01, "You took half. R times R is 1.375, so take the square root."],
+          [(x) => Math.abs(x - 1.375) < 0.004, "That is R × R. Take the square root."],
+          [(x) => Math.abs(x - 1.89) < 0.01, "That is 1.375 squared. Take the square root."]],
+  hint: "√1.375.",
+  explain: "√1.375 = <b>1.17</b>.",
+  ok: "Above 1, for both eigenvalues: waves that would grow by 17% a quarter."})
+```
+<small>[@walsh2017, ch. 8, p. 333]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-turn"}
+### Turn the reaction up
+
+The blue dot is the smaller eigenvalue of the village, the orange dot the larger one. There is one calm answer only if **both** are above the dashed line at 1. When the path makes waves, both have the **same** size: then the blue dot covers the orange one, and you see only one. (Two things are free today, the gap and inflation, so two eigenvalues above 1 are needed.)
+
+```{ojs}
+sliderGate("o2-turn", {label: "δ: the bank's reaction", min: 0, max: 2, step: 0.1, value: 0, digits: 1,
+  readout: (v) => { const z = ruleRoots({d: v, k: 0.25}).size; return `sizes: <b>${z[0].toFixed(2)}</b> and <b>${z[1].toFixed(2)}</b>`; },
+  plot: (v) => { const C = d3.range(0, 2.0001, 0.01).map(d => ({d, z: ruleRoots({d, k: 0.25}).size})), z = ruleRoots({d: v, k: 0.25}).size; return Plot.plot({width: 340, height: 240, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "δ", domain: [0, 2]}, y: {label: "size", grid: true, domain: [0.5, 1.8]},
+      marks: [Plot.ruleY([1], {stroke: "var(--lab-ink)", strokeWidth: 2, strokeDasharray: "5 4"}), Plot.line(C, {x: "d", y: d => d.z[1], stroke: "#e8590c", strokeWidth: 3}), Plot.line(C, {x: "d", y: d => d.z[0], stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([z[1]], {x: v, y: d => d, r: 7, fill: "#e8590c"}), Plot.dot([z[0]], {x: v, y: d => d, r: 7, fill: "#4c6ef5"})]}); },
+  test: (v) => Math.abs(v - 1.1) < 0.01,
+  hint: (v) => (v < 0.95 ? "The blue dot is still below the line: rumours are possible, and they last longer as δ goes up." : v < 1.05 ? "Exactly on the line: a rumour stays for ever. One step more." : "Both are above 1, but a smaller δ would do. Go back as far as you can."),
+  ok: "At 1.1 both are above 1, at 1.0 the smaller one is exactly 1. The border is δ = 1: the Taylor principle."})
+```
+
+[Find the smallest δ on the slider with both eigenvalues above the line.]{.task}
+
+<small>Village: κ = 0.25, σ = β = 1. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-count"}
+### One answer, or many?
+
+Four banks follow the rule rate = δ × inflation. Slide 35: exactly one calm answer if **δ is above 1**.
+
+[One calm answer, or endlessly many?]{.task}
+
+```{ojs}
+sortItems("o2-count", {
+  cats: ["one answer", "endlessly many"],
+  items: [
+    {text: "+0.9 for +1 of inflation", cat: "endlessly many", why: "δ = 0.9: the real rate still falls.", hint: "Is 0.9 above 1?"},
+    {text: "+3 for +2 of inflation", cat: "one answer", why: "δ = 3/2 = 1.5.", hint: "Divide: 3 / 2."},
+    {text: "+4 for +5 of inflation", cat: "endlessly many", why: "δ = 4/5 = 0.8. A big step, but not big enough.", hint: "Divide: 4 / 5."},
+    {text: "+1.2 for +1 of inflation", cat: "one answer", why: "δ = 1.2.", hint: "Is 1.2 above 1?"}
+  ],
+  ok: "What counts is not how much the bank moves, but how much compared with inflation."})
+```
+<small>Rate and inflation in points. [@lagoa2024nk, slide 35]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-p1"}
+### The heart of the proof
+
+Call the left side of the equation for the eigenvalues p(r). In any town its value at r = 1 is
+
+**p(1) = κ × (δ − 1) / (σ × β)**
+
+κ: slope of the Phillips curve. σ: taste for a smooth path. β: weight of the next quarter. All three are above zero.
+
+At r = 0 the curve is always above zero. So if p(1) is *below* zero, the curve must cross zero between 0 and 1: one eigenvalue is too small.
+
+Take κ = **0.25**, σ = β = **1** and δ = **0.6**.
+
+[How large is p(1)? (With sign.)]{.task}
+
+```{ojs}
+numberBox("o2-p1", -0.1, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.1) < 0.002, "The sign: 0.6 − 1 is below zero."],
+          [(x) => Math.abs(x + 0.4) < 0.002, "That is δ − 1. Multiply by κ = 0.25."],
+          [(x) => Math.abs(x - 0.15) < 0.002, "First subtract 1 from δ, then multiply by 0.25."]],
+  hint: "0.25 × (0.6 − 1).",
+  explain: "0.25 × (−0.4) = <b>−0.1</b>.",
+  ok: "Below zero, so one eigenvalue is between 0 and 1. The sign of p(1) is the sign of δ − 1. That is where the 1 in “δ > 1” comes from."})
+```
+::::
+
+:::: {.screen lesson="2" gate="o2-proof"}
+### The proof for a strong bank
+
+Now δ is above 1. We want to show that **both** eigenvalues are above 1. Take the case where they are ordinary positive numbers. Two facts:
+
+- p(1) = κ(δ − 1)/(σβ), where p(r) is the left side of the equation for r
+- the product of the two eigenvalues is (1 + κδ/σ)/β
+
+[Click the steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("o2-proof", {
+  items: [
+    {label: "So both are above 1", why: "Two eigenvalues above 1, two free things: one answer.", hint: "This is the result."},
+    {label: "So 1 does not lie between the two", why: "Between its two zeros the curve is below zero.", hint: "This follows from the sign of p(1)."},
+    {label: "δ is above 1, so p(1) is above zero", why: "κ, σ and β are all positive."},
+    {label: "Both below 1? Then the product is below 1", why: "Two numbers between 0 and 1 make an even smaller one.", hint: "This tests one of two cases. Which cases are there?"},
+    {label: "So both are below 1, or both are above 1", why: "They lie on the same side of 1.", hint: "What do we know about the point 1?"},
+    {label: "But the product is above 1", why: "(1 + κδ/σ)/β: the bracket is above 1, and β is at most 1.", hint: "The “but” answers something. What?"}
+  ],
+  order: ["δ is above 1, so p(1) is above zero", "So 1 does not lie between the two", "So both are below 1, or both are above 1", "Both below 1? Then the product is below 1", "But the product is above 1", "So both are above 1"],
+  explain: "<b>Sign of p(1), same side, product above 1, so both above.</b>",
+  ok: "And if they are waves, both have the size √product, which is above 1 as well."})
+```
+<small>[@walsh2017, ch. 8, pp. 332–333]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-gapcond"}
+### A bank that also looks at output
+
+The second rule of slide 35: rate = δπ × inflation + δx × gap. Then there is one calm answer if
+
+**κ × (δπ − 1) + (1 − β) × δx > 0**
+
+A bank reacts to inflation with δπ = **0.9**. Take κ = **0.1** (slope of the Phillips curve) and β = **0.99** (weight of the next quarter), so 1 − β = 0.01.
+
+[Above which δx is there one calm answer?]{.task}
+
+```{ojs}
+numberBox("o2-gapcond", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.01) < 0.001, "That is 0.1 × 0.1, the hole that must be filled. Divide it by 0.01."],
+          [(x) => Math.abs(x - 0.1) < 0.01, "The gap term counts only 0.01 for each point of δx."],
+          [(x) => Math.abs(x - 9) < 0.05, "Use δπ − 1 = −0.1, not 0.9."]],
+  hint: "0.1 × (0.9 − 1) = −0.01. So 0.01 × δx must be more than 0.01.",
+  explain: "0.01 × δx > 0.01, so δx > <b>1</b>.",
+  ok: "A full point for each percent of gap, only to make up for the 0.1 missing in δπ. Taylor's own number is 0.125 a quarter."})
+```
+<small>Rounded κ. [@lagoa2024nk, slide 35; @walsh2017, ch. 8, p. 334]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-gapwhy"}
+### Why does the gap help so little?
+
+Suppose inflation is 1 point higher **for ever**. Then the gap is higher by (1 − β)/κ percent for ever: with β = 0.99 and κ = 0.1 that is 0.01/0.1 = **0.1** percent. So in the end the bank's rate rises by
+
+**δπ + δx × 0.1**
+
+and the condition for one calm answer says that this must be more than **1**.
+
+[What does the condition say in words?]{.task}
+
+```{ojs}
+choice("o2-gapwhy", [
+  {label: "The bank must react more to output than to inflation", msg: "Look at the numbers: one point of δx counts only a tenth of one point of δπ."},
+  {label: "The bank must keep the gap at zero", msg: "The condition is about how strongly the rate answers lasting inflation, not about reaching a gap of zero."},
+  {label: "A lasting rise in inflation must be answered more than one for one", ok: true, msg: "Yes: the Taylor principle again. The gap helps little because lasting inflation hardly moves the gap."}
+], {explain: "<b>More than one for one</b>, counting both reactions."})
+```
+<small>[@walsh2017, ch. 8, p. 334]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-map"}
+### Cross the border
+
+Each point of this map is a bank. To the right: its reaction to inflation, δπ. Up: its reaction to the gap, δx. **Orange:** endlessly many calm answers. **Green:** exactly one. This bank has δπ = **0.7**, too little. The country has κ = 0.1 and β = 0.95, so the condition is 0.1 × (0.7 − 1) + 0.05 × δx > 0.
+
+```{ojs}
+sliderGate("o2-map", {label: "δx: reaction to the gap", min: 0, max: 2, step: 0.1, value: 0, digits: 1,
+  readout: (v) => { const c = 0.1 * (0.7 - 1) + 0.05 * v; return `condition: <b>${(Math.abs(c) < 1e-9 ? 0 : c).toFixed(3).replace("-", "−")}</b>`; },
+  plot: (v) => { const e = (d) => d >= 1 ? 0 : 2 * (1 - d), G = [0, 0.25, 0.5, 0.75, 1, 1.5].map(d => ({d, e: e(d)})); return Plot.plot({width: 340, height: 240, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "δπ", domain: [0, 1.5]}, y: {label: "δx", domain: [0, 2]},
+      marks: [Plot.areaY(G, {x: "d", y1: 0, y2: "e", fill: "#e8590c", fillOpacity: 0.35}), Plot.areaY(G, {x: "d", y1: "e", y2: 2, fill: "#2f9e44", fillOpacity: 0.35}), Plot.line(G, {x: "d", y: "e", stroke: "var(--lab-ink)", strokeWidth: 2.5}), Plot.dot([v], {x: 0.7, y: d => d, r: 7, fill: "var(--lab-ink)", clip: false})]}); },
+  test: (v) => Math.abs(v - 0.7) < 0.01,
+  hint: (v) => (v < 0.55 ? "Still orange. Higher." : v < 0.65 ? "Exactly on the border: the condition is 0, and it must be above 0." : "Green, but a smaller δx would do."),
+  ok: "0.1 × (−0.3) + 0.05 × 0.7 = +0.005. With β = 0.99, as on slide 37, the border would be five times as high, at 3. A higher δπ is much easier."})
+```
+
+[Find the smallest δx on the slider that takes the bank into the green region.]{.task}
+
+<small>σ = 1. Illustrative numbers.</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-festival"}
+### One festival, one answer
+
+With a fixed rate, the model could not say what a festival does: any rumour could be added. With the strong bank there is only one calm answer. It is
+
+**gap = u / (1 + κ × δ)**
+
+where **u** is the extra spending of the festival, in percent, for one quarter. The village has κ = **0.25**, δ = **1.5**. The festival brings u = **2.75**.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("o2-festival", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 2.75) < 0.01, "That would be without the bank. Divide by 1 + 0.25 × 1.5."],
+          [(x) => Math.abs(x - 7.33) < 0.02, "You divided by 0.375. Do not forget the 1."],
+          [(x) => Math.abs(x - 3.78) < 0.02, "You multiplied. The bank makes the boom smaller: divide."]],
+  hint: "1 + 0.375 = 1.375. Then 2.75 / 1.375.",
+  explain: "2.75 / 1.375 = <b>2</b> percent.",
+  ok: "Not “2, or 5, or −1”. Just 2. Now the model can be used to answer questions."})
+```
+<small>The solution of topic 2.5 with σ = 1. Illustrative numbers. [@walsh2017, ch. 8, pp. 331–333]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-dog"}
+### The guard dog
+
+Two villages without shocks. In A the rate is fixed, and by luck there is no rumour. In B the bank has δ = 1.5. In both, the gap and inflation are 0, and the rate never moves.
+
+[Can you tell from ten years of data which village has the strong bank?]{.task}
+
+```{ojs}
+choice("o2-dog", [
+  {label: "Yes: the strong bank moves its rate more", msg: "It moves its rate when inflation moves. Here inflation never moves."},
+  {label: "No: the strong rule works without ever being used", ok: true, msg: "Yes. Like a guard dog, it works through what it would do. But only in B is the calm safe."},
+  {label: "Yes: inflation is lower in B", msg: "It is zero in both, as long as no rumour goes round in A."}
+], {explain: "<b>No.</b> The data of the two villages are the same."})
+```
+<small>[@walsh2017, ch. 8, p. 335]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-fed"}
+### The 1970s
+
+For 1960–1978 the US central bank is estimated to have raised its rate by only **0.86** points for each point of inflation. After 1979 it was 1.72.
+
+With 0.86 and the other numbers of slide 37, the smaller eigenvalue is 0.923. So after one year (four quarters) a rumour still has 0.923 × 0.923 × 0.923 × 0.923 = **0.73** of its size.
+
+A rumour brings inflation of **4%** today.
+
+[How much of it is left after one year, in percent? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("o2-fed", 2.9, 0.06, {
+  hints: [[(x) => Math.abs(x - 3.69) < 0.03, "That is after one quarter. After a year 0.73 is left."],
+          [(x) => Math.abs(x - 1.08) < 0.03, "That is what has gone. The question asks what is left."],
+          [(x) => Math.abs(x - 0.73) < 0.01, "That is the share. Multiply by the 4% of today."]],
+  hint: "0.73 × 4.",
+  explain: "0.73 × 4 = <b>2.9</b> percent.",
+  ok: "So such a bank leaves much room for beliefs. It is a plausible part of the story of the 1970s, not a proof: oil prices rose as well."})
+```
+<small>Estimates from [@mankiw2013, ch. 15, p. 459], which prints them minus 1: −0.14 and 0.72; numbers of slide 37 [@lagoa2024nk].</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-limits"}
+### What does slide 35 promise?
+
+"A unique equilibrium is guaranteed if δ > 1." The result is about this model, near normal, with a bank that answers today's inflation.
+
+[Which sentences are right? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("o2-limits", {
+  columns: ["sentence"],
+  rows: [["Rumours alone move nothing"], ["There are no booms any more"], ["People must believe the rule"], ["It holds in every model"], ["Shocks do not change the count"]],
+  correct: [0, 2, 4],
+  hint: (s) => s.has(1) ? "Shocks still bring booms and slumps. Only the ones without a cause are gone." : s.has(3) ? "With a cost channel, or with high normal inflation, the condition is a different one." : "Three of the five are right.",
+  explain: "<b>Rows 1, 3 and 5.</b> Shocks still move the economy, and other models have other conditions.",
+  ok: "The rule works through what people expect the bank to do. And shocks drop out when you compare two answers, so they do not change the count."})
+```
+<small>[@walsh2017, ch. 8, pp. 333–335]</small>
+::::
+
+:::: {.screen lesson="2" gate="o2-watch"}
+### Watch: how strongly must the bank react?
+
+In the clip the same kind of rumour meets three banks in the café town, where κ = 1/6. With the weak bank there, δ = 2/3, the gap is as large as inflation, and both are multiplied by **5/6** each quarter.
+
+<video controls playsinline preload="metadata" poster="../../../media/t26-principle-poster.jpg" src="../../../media/t26-principle.mp4">
+Your browser cannot play this video. Narrated clip (5:18), illustrative numbers. Transcript, step by step: (1) Puzzle: a rumour of inflation goes round in the café town. When the bank never moved its rate, the rumour came true. Now the bank raises its rate by 2/3 of a point for each point of inflation. Does the rumour die sooner? (2) One short line. IS curve: x = x′ − r-hat, the gap today is the gap tomorrow minus the real rate, with r-hat = i-hat − π′, the bank's rate minus expected inflation (rates in points from normal, σ = 1, no shocks; a prime means: next quarter). Turned round: x′ = x + r-hat. A real rate below normal lets a boom fade, a real rate above normal means that the boom must grow. (3) A weak bank, δ = 2/3 (points of interest for each point of inflation). A rumour has brought x = 6 and π = 6, and people expect π′ = 5. The rate rises by 2/3 × 6 = 4, the real rate is 4 − 5 = −1, and the gap tomorrow is 6 − 1 = 5. The rate went up, and borrowing still got cheaper. (4) The path of gap and inflation is 6, 5, 4.17, 3.47: times 5/6 each quarter. The real rate is −1, −0.83, −0.69, −0.58. With a bank that did nothing it was times 2/3, so the rumour now lasts longer: the real rate falls less, so the boom steps down more slowly. (5) One for one, δ = 1: everybody believes in inflation of 2% for ever, with a gap of 0. The rate is 1 × 2 = 2, the real rate 2 − 2 = 0, the gap tomorrow 0 + 0 = 0, inflation 2 + (1/6) × 0 = 2. It never fades, and 3% or 5% would work as well. (6) Pause: a strong bank, δ = 1.5, with x = 2.4 and π = 2.4. Does the boom fade, or does it grow? (7) Inflation tomorrow is 2.4 − 0.4 = 2, the rate 1.5 × 2.4 = 3.6, the real rate 3.6 − 2 = 1.6, above normal. So the gap tomorrow must be 2.4 + 1.6 = 4. Then 4 + 1.67 = 5.67 and 5.67 + 1.61 = 7.28. The boom does not fade, it has to grow. (8) Borrowing is dear, so people spend much today only if they expect to spend even more tomorrow. And the path does not settle later. The gap reaches 10.2 in quarter 6. Inflation falls below normal, the bank cuts its rate, and the path turns into a slump of −41.5 in quarter 19. Then an even larger boom: wider and wider swings, without end. Nobody believes that. The rumour never begins: it is not calmed down, there is no room for it. (9) The eigenvalues. Tomorrow x′ = (7/6)x + (δ − 1)π and π′ = −(1/6)x + π. Ask that tomorrow is r times today, and collect: (r − 7/6)x = (δ − 1)π and (r − 1)π = −(1/6)x. Multiply: (r − 7/6)(r − 1) = −(1/6)(δ − 1). Multiply out: r² − (13/6)r + 7/6 = −(1/6)δ + 1/6, so r² − (13/6)r + 1 + δ/6 = 0. The sum of the two solutions is always 13/6, the product is 1 + δ/6: that is the bank. (10) The sizes of the two solutions against δ: 2/3 and 3/2 with a fixed rate. The lower one climbs and reaches 1 at δ = 1. A little further the two meet, and from there on they are waves of the same size. Both are above 1, and two things are free today, the gap and inflation: exactly one calm answer. (11) Any town: p(r) = r² − (1 + κ/(σβ) + 1/β)r + (1/β)(1 + κδ/σ), and p(1) = 1 − 1 − κ/(σβ) − 1/β + 1/β + κδ/(σβ) = κ/(σβ) × (δ − 1). If δ is below 1, the curve is below zero at 1, so one solution is smaller than 1. If δ is above 1, both lie on the same side of 1, and their product is larger than 1, so both are above 1. (12) With the gap in the rule, i-hat = δπ π + δx x, the condition is κ(δπ − 1) + (1 − β)δx > 0. The weight of the gap is 1 − β = 1 − 0.99 = 0.01. With δπ = 0.9 and κ = 0.104: 0.104 × (−0.1) + 0.01 δx > 0, so δx > 0.0104/0.01 = 1.04. In general the reaction to inflation must be above 1. (13) δ below 1: rumours come true, and last. δ above 1: the real rate rises, and one answer is left. When it works you never see it: the bank is a guard dog that never has to bite. Next: how a rate rise travels through the economy.
+</video>
+
+[In the café town with this weak bank, a rumour brings inflation of **3.6%** today. How high is inflation in the next quarter, in percent?]{.task}
+
+```{ojs}
+numberBox("o2-watch", 3, 0.01, {
+  hints: [[(x) => Math.abs(x - 2.4) < 0.01, "That is 2/3 of it, as with a fixed rate. The weak bank leaves 5/6."],
+          [(x) => Math.abs(x - 2.7) < 0.01, "0.75 belongs to the mountain village. In the café town it is 5/6."],
+          [(x) => Math.abs(x - 0.6) < 0.01, "That is what goes away. The question asks what is left."]],
+  hint: "3.6 × 5/6.",
+  explain: "3.6 × 5/6 = <b>3</b> percent.",
+  ok: "Check: the rate is 2/3 × 3.6 = 2.4 points above normal, the real rate 2.4 − 3 = −0.6, and the gap goes from 3.6 to 3 ✓."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: a bank that reacts
+
+```{ojs}
+recap(["Gap tomorrow = gap today + real rate. A low real rate lets a boom fade, a high one forces it to grow.",
+  "A weak bank (δ below 1) raises its rate, but the real rate still falls. Rumours come true and last longer than with a fixed rate.",
+  "One for one (δ = 1): any steady inflation can go on for ever.",
+  "A strong bank (δ above 1): a rumour path would run away (at δ = 1.5 in wider and wider swings), so it never begins. Only the normal path is left.",
+  "The proof: p(1) = κ(δ − 1)/(σβ), and the product of the two eigenvalues is above 1. So both are above 1.",
+  "With the gap in the rule: κ(δπ − 1) + (1 − β)δx > 0. A lasting rise in inflation must be answered more than one for one.",
+  "The rule works like a guard dog: through what people think the bank would do.",
+  "Next: with one answer, we can follow a shock through the economy (topic 2.7)."])
+```
+::::
+
+:::::::::
