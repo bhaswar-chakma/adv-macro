@@ -3217,7 +3217,7 @@ Entry format (newest at the bottom):
 - Suspicion: "If the money comes back soon, the rate rises": it rises whenever the money comes back. "Grow by a quarter each quarter" is ambiguous. The clip skipped the step to 6(1 − s)² = s, (1/3)² = 1/9 and 4 × 1.5 = 6. (found by tier 2)
 - Tier 2: Reworded; the clip shows and says these steps (now 5:35).
 
-### R423 · 2026-12-31 · 2.7 s4 lab lesson 4: four screens do not stand on their own · status: fixed (tier 2, f84c9b9)
+### R423 · 2026-12-31 · 2.7 s4 lab lesson 4: four screens do not stand on their own · status: fixed (tier 2, 9a80387)
 - Where: site/sergio/02-new-keynesian/lab/07-rate-rise.qmd, gates r4-proof, r4-asked, r4-constants, r4-sigma
 - Suspicion: symbols are used without being said on the screen. r4-proof: C, N, χ, W/P, σ, η (only two conditions shown). r4-asked: χ, η, σ (values only). r4-constants: Z, N, C, η, σ, the hats. r4-sigma: ẑ and η are not defined, and the formula behind the two curves (ŷ = (1 + η)/(σ + η) × ẑ, n-hat = ŷ − ẑ) is not on the screen.
 - Evidence: screen text and 390 px dark sheet of lesson 4; `_lab-rules.md` "Every lab screen stands on its own".
@@ -3225,7 +3225,7 @@ Entry format (newest at the bottom):
 - Suggested fix: one short line of meanings on each screen; put the two formulas on r4-sigma.
 - Tier 2: All four screens (and r4-slopes, r4-order, r4-solve, r4-yf, r4-check, r4-errors, r4-map, r4-slide41) now say what their symbols mean; r4-sigma shows both formulas; r4-watch shows the two rules its task needs.
 
-### R424 · 2026-12-31 · 2.7 s4 clip step 13: symbols of the Phillips curve not named · status: fixed (tier 2, f84c9b9)
+### R424 · 2026-12-31 · 2.7 s4 clip step 13: symbols of the Phillips curve not named · status: fixed (tier 2, 9a80387)
 - Where: manim/t27.py scene Exam, step 13 (t27-exam, about 5:00); step 3 for U_t
 - Suspicion: π_t = β E_t π_(t+1) + κ x_t appears with only the label "the Phillips curve"; π, β, E and κ are never named, on screen or by the voice, and φ-hat only as "marginal cost follows the gap". U_t in step 3 is called "utility" by the voice only.
 - Evidence: frames of steps 3 and 13; SAY lines 3 and 13. The transcript says "expected π" but not that π is inflation.
@@ -3233,7 +3233,7 @@ Entry format (newest at the bottom):
 - Suggested fix: one small line under the curve: "π: inflation, β: weight of the next quarter, κ: how strongly inflation answers the gap" (needs a re-render).
 - Tier 2: Step 13 names π, E, β and κ on screen, and the voice reads the curve; step 3 names U and W/P. Clip rendered again (5:46).
 
-### R425 · 2026-12-31 · 2.7 s4 note "Part 2 in one view": "who stands behind each" is not shown · status: fixed (tier 2, f84c9b9)
+### R425 · 2026-12-31 · 2.7 s4 note "Part 2 in one view": "who stands behind each" is not shown · status: fixed (tier 2, 9a80387)
 - Where: site/sergio/02-new-keynesian/07-rate-rise.qmd, step {#part-two-view}
 - Suspicion: the lead-in says "The three equations (slide 36), and who stands behind each", but the display has no names; the table below is by topic, and the takeaway only says that two come from choices. (The lab screen r4-map and fig-part2-map do show it.)
 - Evidence: page text.
@@ -3241,7 +3241,7 @@ Entry format (newest at the bottom):
 - Suggested fix: add "IS curve: households; Phillips curve: firms (and the wage households ask for); rule: the central bank", or drop the half sentence.
 - Tier 2: The step now has a list, one line each: IS curve (households), Phillips curve (firms, and the wage households ask for), rule (central bank), with the letters and the three shocks.
 
-### R426 · 2026-12-31 · 2.7 s4 note 5.8: the model answer does not explain every symbol it asks the reader to explain · status: fixed (tier 2, f84c9b9)
+### R426 · 2026-12-31 · 2.7 s4 note 5.8: the model answer does not explain every symbol it asks the reader to explain · status: fixed (tier 2, 9a80387)
 - Where: step {#exam-sheet}, callout "Exam 2018, question 2: a full answer"
 - Suspicion: right after it the note asks "Is every symbol explained that is not on the sheet, such as λ_t, μ and φ_t?". The callout never says what λ_t is (multiplier of the budget) and never calls μ the markup; only φ_t is explained.
 - Evidence: callout text in the source.
@@ -3249,10 +3249,10 @@ Entry format (newest at the bottom):
 - Suggested fix: "with a multiplier λ_t (what one basket in the budget is worth)" in (a), "the markup μ" in (c).
 - Tier 2: (a) says what λ is, (c) calls μ the markup, defines θ, the hat and f.
 
-### R427 · 2026-12-31 · 2.7 s4 clip steps 5, 7 and 10: algebra only spoken, or skipped · status: fixed (tier 2, f84c9b9)
+### R427 · 2026-12-31 · 2.7 s4 clip steps 5, 7 and 10: algebra only spoken, or skipped · status: fixed (tier 2, 9a80387)
 - Suspicion: step 5 went from 0.5^(−2) to 4 without the way; step 7 used the 2/4 of step 5 without recalling it; step 10 jumped from η(ŷ − ẑ) + σŷ to (1 + η)ẑ = (σ + η)ŷ. (found by tier 2)
 - Tier 2: 0.5^(−2) = 1/0.5² = 1/0.25 = 4 on screen; ½ = 2/4 = ½ in step 7, also spoken; the line ẑ + ηẑ = ηŷ + σŷ in step 10. manim/Exam.txt (the script) was missing: added.
 
-### R428 · 2026-12-31 · 2.7 s4 note 5.3, 5.5, 5.10 and lab r4-pay, r4-phi: steps without a reason · status: fixed (tier 2, f84c9b9)
+### R428 · 2026-12-31 · 2.7 s4 note 5.3, 5.5, 5.10 and lab r4-pay, r4-phi: steps without a reason · status: fixed (tier 2, 9a80387)
 - Suspicion: the two slopes in 5.3 appear without the rule; φ = 1/μ follows from "all prices are equal" only if one writes P = μPφ; in 5.10 the step to (σ + η)x skips the collecting, and the lab says "this gives". (found by tier 2)
 - Tier 2: One sentence or line of algebra added at each place.
