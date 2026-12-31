@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Lecture 2.5: The three equations – Advanced Macro, Step by Step</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-4c16e6a7dd9201d93b95fe55a277f674.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-29f00846dc0b6c361e78d357ae7c4662.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-50d75e338fd5d51a47faf70395acf37d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-852aa0535d90d55b99a7786dd5050232.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed fullcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Advanced Macro, Step by Step</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../glossary.html"> 
+<span class="menu-text">Glossary</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../formulas.html"> 
+<span class="menu-text">Formula sheet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Lecture 2.5: The three equations</li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Advanced Macro, Step by Step</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 1: Empirical evidence</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/01-money-inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.1 Money and inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/02-money-output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.2 Money, output and the Phillips curve</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/03-granger.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.3 Timing and Granger causality</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/04-lucas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.4 Anticipated policy and the Lucas critique</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/05-var.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.5 The vector autoregression (VAR)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/06-identification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.6 Identification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/07-var-evidence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.7 What VARs find, and their puzzles</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/08-structural-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.8 Structural models and DSGE</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/09-event-studies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.9 Announcements and event studies</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/01-evidence/10-summary-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1.10 Summary and exercises</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Sérgio · Part 2: New Keynesian model</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/02-new-keynesian/01-price-setters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Firms that set prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/02-new-keynesian/02-calvo-nkpc.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2 Calvo and the New Keynesian Phillips curve</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/02-new-keynesian/03-household.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.3 The household</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/02-new-keynesian/04-marginal-cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.4 Marginal cost and flexible-price output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/02-new-keynesian/05-three-equations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.5 The three equations</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/02-new-keynesian/06-one-or-many.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.6 One equilibrium or many?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../sergio/02-new-keynesian/07-rate-rise.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.7 How a rate rise travels</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 2.5: The three equations</h1>
+<p class="subtitle lead">The narrated clips of topic 2.5, in order. Then do the lab, then read the note.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Each clip explains one part of <a href="../../../sergio/02-new-keynesian/05-three-equations.html">note 2.5</a> step by step. Captions are on screen, so the clips also work muted. Next: <a href="../../../sergio/02-new-keynesian/lab/05-three-equations.html">Lab 2.5</a>.</p>
+<section id="from-the-output-gap-to-inflation" class="level2">
+<h2 class="anchored" data-anchor-id="from-the-output-gap-to-inflation">1. From the output gap to inflation</h2>
+<p>Note sections: <a href="../../../sergio/02-new-keynesian/05-three-equations.html#slide31">2.1 Slide 31</a> to <a href="../../../sergio/02-new-keynesian/05-three-equations.html#disinflation">2.7 What does it cost to bring inflation down?</a>. How a boom turns into inflation, what the slope κ is made of, and what expectations do to the curve (slide 31, with the numbers of slide 37). (Only in the note and the lab: <a href="../../../sergio/02-new-keynesian/05-three-equations.html#kappa-moves">the slopes of κ</a>, <a href="../../../sergio/02-new-keynesian/05-three-equations.html#kappa-size">what the data say about κ</a>, <a href="../../../sergio/02-new-keynesian/05-three-equations.html#long-run">the long run</a>, and <a href="../../../sergio/02-new-keynesian/05-three-equations.html#one-equation">why one equation is not enough</a>.) 5:26.</p>
+<video controls="" playsinline="" preload="metadata" poster="../../../media/t25-kappa-poster.jpg" src="../../../media/t25-kappa.mp4">
+Your browser cannot play this video. Narrated clip (5:26), illustrative numbers. Transcript, step by step: (1) Puzzle: in the café town everybody makes 6% more than they would with free prices (the yardstick), for one quarter. One café in four may print a new menu each quarter. How much inflation does this boom bring? (2) Two results. Topic 2.2: inflation = β × expected inflation of the next quarter + k-tilde × real marginal cost. β: how much the next quarter counts, k-tilde: how costs move inflation. Topic 2.4: real marginal cost = (σ + η) × x. σ: how fast baskets lose their worth, η: how fast work gets harder, x: the output gap, output against output with free prices, in percent. (3) Slide 31: put the second line into the first. The two fixed numbers k-tilde × (σ + η) get one name, κ (kappa): inflation = β × expected inflation + κ × x. (4) Follow the boom, with σ = η = 1: gap 6, so work +6% and consumption +6%. People ask for 6 + 6 = 12% more pay. The machines are the old ones, so a cup costs 12% more to make. (5) The winners, the cafés that may print a new menu, count today’s cost with 1/4 only: 1/4 × 12 = 3. They stand 3% above the average price. One café in four is a winner, and inflation is 1/3 of the lead: 1/3 × 3 = 1%. (6) κ answers three questions. How much dearer does production get? σ + η = 1 + 1 = 2. How much of that goes into a new menu? 1 − ωβ = 1 − 3/4 × 1 = 1/4. How far do new menus move the average? (1 − ω)/ω = (1/4)/(3/4) = 1/3. κ = 1/6, and 1/6 × 6 = 1. (7) Slide 37 (ω = 0.8, β = 0.99, σ = η = 1): 1 + 1 = 2, 1 − 0.8 × 0.99 = 0.208, 0.2/0.8 = 0.25, so κ = 2 × 0.208 × 0.25 = 0.104. One percent more output brings 0.1 points of inflation in the quarter, 0.416 at an annual rate. The curve is flat. (8) In a picture with the gap to the right and inflation upwards, κ is the slope. Large σ or η: steep, people ask for much more pay in a boom. Large ω: flat, few new menus, and those look further ahead. A larger β also makes it a little flatter. (9) Pause: the gap is 0, but everybody expects 2% inflation for the next quarter (β = 1). How high is inflation today? (10) 2 + 1/6 × 0 = 2%. The winners start now, because the others will be dearer soon. The gap moves us along the line, expectations move the whole line. For zero inflation today the gap would have to be −12: 2 + 1/6 × (−12) = 0. (11) A festival in two quarters brings a gap of 6 for one quarter. Backwards: quarter 3: 0, quarter 2: 0 + 1 = 1, quarter 1: 1 + 0 = 1, today: 1 + 0 = 1. Prices rise today, before anything has happened. (12) Prices rise by 2% a quarter and the bank wants 0. If people look back: a gap of −6 takes away 1 point (1/6 × (−6) = −1), so gaps −6 and −6, inflation 2, 1, 0. If they look ahead and believe the bank: gap 0, inflation 0 at once. If they do not believe it: gap −12. In real data inflation comes down slowly, and at a cost. (13) A boom of 6% brings 1% of inflation, because sticky prices damp it twice. Where does the gap come from? Next: how much people spend, the IS curve.
+</video>
+</section>
+<section id="the-is-curve-how-much-do-people-spend" class="level2">
+<h2 class="anchored" data-anchor-id="the-is-curve-how-much-do-people-spend">2. The IS curve: how much do people spend?</h2>
+<p>Note sections: <a href="../../../sergio/02-new-keynesian/05-three-equations.html#is-logs">3.1 The Euler equation in logs</a> to <a href="../../../sergio/02-new-keynesian/05-three-equations.html#is-forward">3.10 What does a promise do today?</a>. From the Euler equation to the IS curve, what σ does, the proof with the output gap, the natural rate, and what a promise about later does today (slides 32 to 34). (Only in the note and the lab: <a href="../../../sergio/02-new-keynesian/05-three-equations.html#is-widget">the curve in a picture</a>, <a href="../../../sergio/02-new-keynesian/05-three-equations.html#is-name">why it is called IS</a>, <a href="../../../sergio/02-new-keynesian/05-three-equations.html#is-pc">two equations together</a>, and <a href="../../../sergio/02-new-keynesian/05-three-equations.html#is-limits">what the curve leaves out</a>.) 5:35.</p>
+<video controls="" playsinline="" preload="metadata" poster="../../../media/t25-is-poster.jpg" src="../../../media/t25-is.mp4">
+Your browser cannot play this video. Narrated clip (5:35), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank leaves the rate alone today, but promises that in two quarters the real interest rate will be one point lower. Does anybody spend more today? (2) Slide 32, the Euler equation: the worth of a basket today = (1 + i)/(1 + expected inflation) × β × the worth of a basket tomorrow. Left: what it costs to give up one basket today. Right: what it brings. (1 + i)/(1 + expected inflation) is the real interest, β says how much tomorrow counts, σ how fast baskets lose their worth. (3) Take logs: −σ ln C = ln(1 + i) − ln(1 + π) + ln β − σ ln C tomorrow. For small rates ln(1 + i) is about i: −σ ln C = i − π + ln β − σ ln C tomorrow. Divide by −σ: ln C = ln C tomorrow − (1/σ)(i − π + ln β). (4) Everything made is consumed, Y = C. The town normally makes 10 baskets, σ = 1, ln β = −1%. Rate 1: bracket 1 − 0 − 1 = 0, output 10. Rate 2: bracket 2 − 0 − 1 = 1, output 1% lower, 10 − 0.1 = 9.90. Rate 2 with 1% expected inflation: bracket 2 − 1 − 1 = 0, output 10. Only the real rate counts. (5) Slide 33: in a normal quarter the bracket is zero, so the normal rate is −ln β = 1% a quarter. Take the normal line away: output = expected output − (1/σ)(i-hat − expected inflation), where a hat means the distance from normal. This is the New Keynesian IS curve. (6) With σ = 1: rate +1 → output 0 − 1 × (1 − 0) = −1%. Expected inflation +1 → 0 − 1 × (0 − 1) = +1%. Expected output +2 → 2 − 1 × (0 − 0) = +2%. Menus are fixed, so the cafés make what people order. (7) The rate rises by 1 point. σ = ½: −2 × 1 = −2%. σ = 1: −1 × 1 = −1%. σ = 2: −½ × 1 = −0.5%. A large σ means that people insist on a smooth path, so the bank moves them less. (8) Slide 34: take today’s yardstick (output with free prices) away on both sides, take tomorrow’s yardstick away on the right and add it again. Result: gap = expected gap − (1/σ) × real rate + u-hat, with u-hat = tomorrow’s yardstick − today’s. (9) Pause: new machines for one quarter only. The yardstick is +2% today and 0 in the next quarter, the real rate is normal, the expected gap is 0. How large is the gap today: +2, 0 or −2? (10) u-hat = 0 − 2 = −2, so the gap is −2. People know that the next quarter is normal, so they spend as always, and nobody buys the extra output. If the machines stay for good, u-hat = 2 − 2 = 0, people spend 2% more, and the gap is 0. (11) The real rate at which the gap is zero: 0 = 0 − (1/σ) × rate + u-hat, so (1/σ) × rate = u-hat, and rate = σ × u-hat = 1 × (−2) = −2. This is the natural rate. Put (1/σ) × natural rate in place of u-hat: gap = expected gap − (1/σ) × real rate + (1/σ) × natural rate. Short form: gap = expected gap − (1/σ)(real rate − natural rate). (12) The promise, real rate −1 in quarter 2, with σ = 1: gap = next gap − real rate. Backwards: quarter 3: 0 − 0 = 0, quarter 2: 0 − (−1) = 1, quarter 1: 1 − 0 = 1, today: 1 − 0 = 1. People spend 1% more today, although today’s rate has not moved. (13) A promise works today if people believe it: they look ahead and want a smooth path. Next: the central bank’s rule, the third equation.
+</video>
+</section>
+<section id="who-made-the-slump-the-taylor-rule-closes-the-model" class="level2">
+<h2 class="anchored" data-anchor-id="who-made-the-slump-the-taylor-rule-closes-the-model">3. Who made the slump? The Taylor rule closes the model</h2>
+<p>Note sections: <a href="../../../sergio/02-new-keynesian/05-three-equations.html#rule-slide">4.1 A rule for the interest rate</a> to <a href="../../../sergio/02-new-keynesian/05-three-equations.html#two-goals">4.11 Should the bank look at output too?</a>. The central bank’s rule, the complete model of slide 36, and one quarter solved by hand for a demand, a cost and a policy shock (slides 35 and 36). (Only in the note and the lab: <a href="../../../sergio/02-new-keynesian/05-three-equations.html#taylor-origin">where Taylor’s numbers come from</a>, <a href="../../../sergio/02-new-keynesian/05-three-equations.html#rule-quarter">per year or per quarter</a>, <a href="../../../sergio/02-new-keynesian/05-three-equations.html#general-solution">the solution for any town</a>, and <a href="../../../sergio/02-new-keynesian/05-three-equations.html#rule-limits">what the closed model leaves out</a>.) 5:34.</p>
+<video controls="" playsinline="" preload="metadata" poster="../../../media/t25-rule-poster.jpg" src="../../../media/t25-rule.mp4">
+Your browser cannot play this video. Narrated clip (5:34), illustrative numbers. Transcript, step by step: (1) Puzzle: two towns. In both the interest rate is 3 points above normal and output is 3% below. The newspaper writes that the central bank started this slump. That is true in one town and false in the other. How can you tell? (2) Slide 35, the bank’s rule: i-hat = δ × π + v. i-hat: the rate, in points from normal. π: inflation. δ: the bank’s reaction, here 1.5. Inflation 0.5 raises the rate by 1.5 × 0.5 = 0.75. v: the policy shock, what the rule does not explain. (3) Why 1.5? Inflation rises by 1 point and people expect it to stay. δ = 0.8: rate +0.8, real rate 0.8 − 1 = −0.2, spending goes up. δ = 1.5: rate +1.5, real rate 1.5 − 1 = +0.5, spending slows down. δ must be above 1: the Taylor principle. (4) Slide 36, the complete model. Households, the IS curve: gap = expected gap − (1/σ)(i-hat − expected inflation) + u-hat. Firms, the Phillips curve: π = β × expected inflation + κ × gap + ε. The bank, the Taylor rule: i-hat = δπ + v. σ: how fast baskets lose their worth. β: how much the next quarter counts. κ: inflation for each percent of gap. E: what people expect today. Three unknowns: gap x, inflation π, rate i-hat. Three kinds of news: u-hat, people spend more; ε, costs go up; v, the bank gets strict. (5) The news lasts one quarter, then all is normal, so expected gap and expected inflation are 0. With σ = 1, κ = 1/6, δ = 1.5: x = −i-hat + u-hat; π = (1/6)x + ε; i-hat = 1.5π + v. (6) Town 1, a festival, u-hat = 3.75: i-hat = 1.5 × (1/6)x = (1/4)x. x = −(1/4)x + 3.75, so (5/4)x = 3.75 and x = 3. π = (1/6) × 3 = 0.5. i-hat = 1.5 × 0.5 = 0.75. (7) Pause: town 2, coffee beans get dearer, ε = 2.5. Does output rise, stay or fall? (8) It falls. i-hat = 1.5 × ((1/6)x + 2.5) = (1/4)x + 3.75. x = −(1/4)x − 3.75, so (5/4)x = −3.75 and x = −3. π = −0.5 + 2.5 = 2. i-hat = 1.5 × 2 = 3. If the bank did nothing, output would not move. (9) Town 3, the bank is stricter than its rule, v = 3.75: i-hat = (1/4)x + 3.75, the same line as in town 2, so x = −3. π = (1/6) × (−3) = −0.5. i-hat = 1.5 × (−0.5) + 3.75 = 3. (10) Compare gap, inflation, rate. Festival: +3, +0.5, +0.75. Dear beans: −3, +2, +3. Strict bank: −3, −0.5, +3. The last two have the same gap and the same rate. Inflation tells them apart: every shock leaves its own signs, like a fingerprint. (11) In a picture with the gap to the right and inflation upwards, supply rises (a boom raises costs) and demand falls (with more inflation the bank raises its rate, and people spend less). A festival moves demand to the right, to (3, 0.5). Dear beans move supply up, to (−3, 2). A strict bank moves demand to the left, to (−3, −0.5). (12) The bank could also react to the gap, with 1.25 points for each percent: i-hat = 1.5π + 1.25x. The brake is then x + (1/4)x + 1.25x = 2.5x; before it was x + (1/4)x = 1.25x. Festival, u-hat = 3.75: gap 3.75/2.5 = 1.5 instead of 3, inflation 0.25 instead of 0.5: both better. Dear beans, 1.5ε = 1.5 × 2.5 = 3.75: gap −3.75/2.5 = −1.5 instead of −3, but inflation −0.25 + 2.5 = 2.25 instead of 2: a trade-off. (13) A high rate alone does not tell who started the slump. If inflation is up, the bank was answering bad news. If inflation is down, the bank was the news. Next: is “everything normal” the only thing that people can expect?
+</video>
+<p>Next: <a href="../../../sergio/02-new-keynesian/lab/05-three-equations.html">Lab 2.5</a>, then <a href="../../../sergio/02-new-keynesian/05-three-equations.html">note 2.5</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Same parser as answer-box.js: accepts 0,5 and 0.5, Unicode minus, thousands separators.
+function parseAnswer(v) {
+  let s = String(v).trim().replace(/[−‒–—]/g, "-").replace(/[\s ']/g, "");
+  const commas = (s.match(/,/g) || []).length, dots = (s.match(/\./g) || []).length;
+  if (commas >= 2 && dots <= 1) s = s.replace(/,/g, "");
+  else if (dots >= 2 && commas <= 1) s = s.replace(/\./g, "").replace(",", ".");
+  else if (commas === 1 && dots === 1) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(".", "").replace(",", ".") : s.replace(",", "");
+  else if (commas === 1) s = s.replace(",", ".");
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+// Small interaction layer: multiple-choice (.mcq), numeric answers (.numq), and step-by-step reveal (.step).
+document.addEventListener("DOMContentLoaded", () => {
+  // ---------- Multiple choice ----------
+  document.querySelectorAll(".mcq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Quick check";
+    const ans = parseInt(q.dataset.answer, 10); // 1-based
+    const list = q.querySelector(":scope > ul, :scope > ol");
+    if (!list) return;
+    const ul = document.createElement("ul");
+    ul.className = "mcq-options";
+    [...list.children].forEach(li => ul.appendChild(li));
+    list.replaceWith(ul);
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    if (explain) q.insertBefore(verdict, explain); else q.appendChild(verdict);
+    [...ul.children].forEach((li, i) => {
+      li.addEventListener("click", () => {
+        if (q.classList.contains("answered")) return;
+        q.classList.add("answered");
+        const right = i + 1 === ans;
+        li.classList.add(right ? "correct" : "wrong");
+        ul.children[ans - 1].classList.add("correct");
+        verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. The right answer is highlighted in green.";
+        verdict.classList.add(right ? "ok" : "no");
+      });
+    });
+  });
+
+  // ---------- Numeric answer ----------
+  document.querySelectorAll(".numq").forEach(q => {
+    if (!q.dataset.kind) q.dataset.kind = "Your turn";
+    const ans = parseFloat(q.dataset.answer);
+    const tol = parseFloat(q.dataset.tol || "0.01");
+    const row = document.createElement("div");
+    row.className = "num-row";
+    row.innerHTML = '<input type="text" placeholder="your answer"><button class="num-btn" style="margin:0">Check</button>';
+    const verdict = document.createElement("div");
+    verdict.className = "verdict";
+    const explain = q.querySelector(":scope > .explain");
+    q.insertBefore(row, explain || null);
+    q.insertBefore(verdict, explain || null);
+    const input = row.querySelector("input");
+    const check = () => {
+      const v = parseAnswer(input.value);
+      if (isNaN(v)) { verdict.textContent = "Type a number, e.g. 0.5 or 0,5."; verdict.className = "verdict no"; return; }
+      const right = Math.abs(v - ans) <= tol;
+      verdict.textContent = right ? "✓ Correct!" : "✗ Not quite. Try again, or read the explanation below.";
+      verdict.className = "verdict " + (right ? "ok" : "no");
+      q.classList.add("answered");
+    };
+    row.querySelector("button").addEventListener("click", check);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  });
+
+  // ---------- Step-by-step reveal ----------
+  const steps = [...document.querySelectorAll("main .step")];
+  if (steps.length > 1) {
+    const KEY = "steps:" + location.pathname;
+    let shown = Math.max(1, parseInt(localStorage.getItem(KEY) || "1", 10));
+    if (new URLSearchParams(location.search).has("all")) shown = steps.length;
+    const render = () => {
+      steps.forEach((s, i) => {
+        s.classList.toggle("hidden-step", i >= shown);
+        const b = s.querySelector(":scope > .step-btn");
+        if (b) b.style.display = i === shown - 1 && i < steps.length - 1 ? "" : "none";
+      });
+      localStorage.setItem(KEY, shown);
+      window.dispatchEvent(new Event("resize")); // let OJS plots re-measure
+    };
+    steps.forEach((s, i) => {
+      if (i === steps.length - 1) return;
+      const b = document.createElement("button");
+      b.className = "step-btn";
+      b.textContent = "Continue →";
+      b.addEventListener("click", () => {
+        shown = i + 2; render();
+        steps[i + 1].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      s.appendChild(b);
+    });
+    const all = document.createElement("span");
+    all.className = "show-all";
+    all.textContent = "show whole page";
+    all.addEventListener("click", () => { shown = steps.length; render(); });
+    const title = document.querySelector("main header, #title-block-header");
+    (title || steps[0]).appendChild(all);
+    // Jumping to a heading (TOC link) reveals everything up to it
+    const reveal = () => {
+      if (!location.hash) return;
+      const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!t) return;
+      const idx = steps.findIndex(s => s.contains(t));
+      if (idx >= shown) { shown = idx + 1; render(); t.scrollIntoView(); }
+    };
+    window.addEventListener("hashchange", reveal);
+    render(); reveal();
+  }
+});
+</script>
+<!-- Show slider values with a dot decimal, whatever the browser's region.
+     Observable's Inputs.range pairs each slider with an <input type=number>,
+     which Chrome displays in the OS region format (e.g. 0,01 in Portugal).
+     We hide that box and show its value (always dot-formatted) as text. -->
+<style>
+  form input[type=number][name=number].sv-hidden { display: none !important; }
+  .sv-value { display: inline-block; min-width: 3.5em; margin-left: .6em;
+              font-variant-numeric: tabular-nums; font-weight: 600; }
+</style>
+<script>
+(() => {
+  const SEL = "input[type=number][name=number]";
+  const fix = (num) => {
+    if (num.dataset.svFixed) return;
+    num.dataset.svFixed = "1";
+    const out = document.createElement("output");
+    out.className = "sv-value";
+    num.classList.add("sv-hidden");
+    num.after(out);
+    const sync = () => { out.textContent = num.value; };
+    sync();
+    (num.form || num.parentElement).addEventListener("input", () => requestAnimationFrame(sync));
+  };
+  const scan = (root) => root.querySelectorAll(SEL).forEach(fix);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches(SEL)) fix(n);
+    scan(n);
+  }))).observe(document.body, {childList: true, subtree: true});
+  scan(document);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bhaswar-chakma\.github\.io\/adv-macro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

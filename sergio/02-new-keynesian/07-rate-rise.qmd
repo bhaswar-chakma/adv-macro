@@ -1,0 +1,962 @@
+---
+title: "2.7 How a rate rise travels"
+subtitle: "Part 2 · The New Keynesian model"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 2.7 →](lecture/07-rate-rise.qmd) · [Lab 2.7 →](lab/07-rate-rise.qmd)
+:::
+
+::: {.hook}
+On Monday the central bank of the café town becomes stricter. Everybody knows that it will relax again, a little each quarter. The bank moves one number in its computer. The cafés make coffee.
+**How does a number in a computer get into a coffee cup?**
+:::
+
+In [topic 2.5](05-three-equations.qmd#complete) we solved the three equations for shocks that last one quarter. In [topic 2.6](06-one-or-many.qmd#one-festival) we saw that there is exactly one calm answer if the bank reacts strongly enough. Now we use both. A shock hits, it fades slowly, and we follow it quarter by quarter. This is the last part of the lecture, slides 37 to 42 [@lagoa2024nk]. The book is @walsh2017 [ch. 8, §8.3.4, pp. 336–338].
+
+**What you'll learn in this session:** how to solve the model by hand when a shock lasts; the chain from the bank to prices (slide 38), with a number on every link; why the bank's rate moves much less than the shock; where slide 37's numbers come from and what they give; and why a strict bank can have a *low* interest rate.
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="2" data-kind="Predict"}
+The bank decides to be stricter than its usual rule by **2.5 points**. The extra strictness will fade: 2.5 now, half of that in the next quarter, and so on. Everybody knows this. By how much does the interest rate rise today?
+
+- By 2.5 points
+- By less than 2.5 points
+- By more than 2.5 points
+
+::: {.explain}
+The bank still follows its rule as well. Output and inflation fall, and the rule answers this with a *lower* rate. What is left of the 2.5 points? You will calculate it in section 2.4.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. A rate rise that fades slowly {#fade}
+
+::: {.mcq answer="1" data-kind="Predict"}
+In this model, when is output at its lowest after such a decision?
+
+- In the first quarter, at once
+- After about a year
+- When the bank's rate is back at normal
+
+::: {.explain}
+Nothing in the three equations looks back to yesterday. People see the whole path ahead and react today. (The data tell another story. We compare the two in section 2.11.)
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.1 Slide 37: a shock with a memory {#shock-memory}
+
+The bank follows its rule, and on top of it comes the policy shock $v_t$ (read "vee"):
+
+$$
+\hat i_t = \delta\pi_t + v_t
+$$ {#eq-r-rule}
+
+- $\hat i_t$ is the bank's rate, in points from normal.
+- $\delta\pi_t$ is the rule's answer to inflation $\pi_t$. We keep $\delta = 1.5$.
+- $v_t$ is what the rule does not explain. If it is positive, the bank is stricter than its rule.
+
+In topic 2.5 the shock was gone after one quarter. Slide 37 gives it a memory: "$v_t = 0.5v_{t-1} + \varepsilon_t$" [@lagoa2024nk, slide 37].
+
+::: {.callout-note}
+## Basics: persistence
+
+Read the line from the right. **$\varepsilon_t$** is the news of this quarter: a new decision that nobody could foresee. **$0.5v_{t-1}$** is what is left of the past: half of last quarter's shock.
+
+Say the bank becomes stricter by 2.5 points in quarter 0, and after that there is no more news:
+
+| quarter | news | left over | $v_t$ |
+|---|---|---|---|
+| 0 | 2.5 | 0 | **2.5** |
+| 1 | 0 | 0.5 × 2.5 | **1.25** |
+| 2 | 0 | 0.5 × 1.25 | **0.625** |
+| 3 | 0 | 0.5 × 0.625 | **0.3125** |
+
+The share that is left from one quarter to the next is the **persistence** of the shock. We call it $\rho$ ("rho"), so in general $v_t = \rho v_{t-1} + \varepsilon_t$. With $\rho = 0$ the shock is over at once. With $\rho = 0.9$ it hardly fades. A series like this is the AR(1) of [topic 1.3](../01-evidence/03-granger.qmd#own-past). ($\rho$ was a correlation in Part 1. Here it is a share.)
+:::
+
+**What do people expect?** News is, by definition, not foreseeable: the expected news is zero. So in quarter $t$ people expect
+
+$$
+E_tv_{t+1} = \rho\,v_t
+$$ {#eq-r-expect}
+
+With $\rho = 0.5$: whatever the shock is today, they expect half of it tomorrow.
+
+**A warning about letters.** Slide 36 uses $\varepsilon_t$ for the cost shock in the Phillips curve. Slide 37 uses the same letter for the news in $v_t$. They are two different things. In this section there is no cost shock at all.
+
+::: {.numq answer="0.16" tol="0.001"}
+A shock has persistence $\rho = 0.4$, and it is 1 point in quarter 0. How large is it in quarter 2, without further news?
+
+::: {.explain}
+$1 \times 0.4 = 0.4$ in quarter 1, and $0.4 \times 0.4 =$ **0.16** in quarter 2.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 What changes when the shock lasts? {#tomorrow-counts}
+
+Only the policy shock is active. The other two shocks are zero. With the café town's numbers, $\sigma = 1$, $\beta = 1$, $\kappa = \frac16$ and $\delta = 1.5$, the model of slide 36 is
+
+$$
+\begin{aligned}
+x_t &= E_tx_{t+1}\\
+&\quad - (\hat i_t - E_t\pi_{t+1})
+\end{aligned}
+$$ {#eq-r-is}
+
+$$
+\pi_t = E_t\pi_{t+1} + \tfrac16x_t
+$$ {#eq-r-pc}
+
+$$
+\hat i_t = 1.5\,\pi_t + v_t
+$$ {#eq-r-taylor}
+
+| symbol | meaning |
+|---|---|
+| $x_t$ | output gap, in percent |
+| $\pi_t$ | inflation per quarter, in percent |
+| $E_t$ | what people expect today |
+| $\sigma$ | how much people insist on a smooth path |
+| $\beta$ | how much the next quarter counts for a firm |
+| $\kappa$ | points of inflation for each percent of gap |
+
+**IS curve:** people spend less today if they expect less tomorrow, or if the real rate is high. **Phillips curve:** prices rise today if they are expected to rise tomorrow, or if there is a boom.
+
+For a shock of one quarter we could write zeros for all expectations. Now we cannot. In the next quarter the bank will still be strict, by 1.25 points. So people expect a weak economy tomorrow as well. To know today we need tomorrow. To know tomorrow we need the day after. Where does it end?
+
+::: {.mcq answer="3"}
+Why can we no longer put $E_tx_{t+1} = 0$?
+
+- Because people make mistakes about the future
+- Because the bank may surprise them again
+- Because part of the shock is still there tomorrow, and people know it
+
+::: {.explain}
+People make no systematic mistake here. They know that half of the strictness is left. New surprises may come, but on average they are zero.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 A good guess: tomorrow is half of today {#half-rule}
+
+Here is a way out. Ask: **what could make tomorrow different from today?**
+
+- The equations are the same in every quarter.
+- They contain no yesterday: nobody carries anything over.
+- So the only thing that differs is the size of the shock. Tomorrow it is half as large.
+
+And the model is a straight-line model: half the shock, half the effect ([topic 2.5](05-three-equations.qmd#demand-shock)). So we **guess** that everything tomorrow is expected to be half of today:
+
+$$
+\begin{aligned}
+E_tx_{t+1} &= \tfrac12x_t\\
+E_t\pi_{t+1} &= \tfrac12\pi_t
+\end{aligned}
+$$ {#eq-half}
+
+In letters: we guess that gap and inflation are fixed multiples of the shock, $x_t = a\,v_t$ and $\pi_t = b\,v_t$, with two numbers $a$ and $b$ that we do not know yet. Then
+
+$$
+\begin{aligned}
+E_tx_{t+1} &= a\,E_tv_{t+1}\\
+&= a\,\rho\,v_t = \rho\,x_t
+\end{aligned}
+$$
+
+and the same for inflation. This is the method of **undetermined coefficients** that you know from [topic 1.8](../01-evidence/08-structural-models.qmd#solve-guess): guess the form, then find the numbers.
+
+**May we simply guess?** Yes, if the guess passes two tests. First, all three equations must hold; we check that below. Second, there must be no other calm answer. [Topic 2.6](06-one-or-many.qmd#one-festival) showed this: with $\delta > 1$ there is exactly one. So if we *find* a calm answer, it is **the** answer.
+
+::: {.numq answer="-0.75" tol="0.005"}
+Suppose the gap is −3% in quarter 0, with $\rho = \frac12$. What do people in quarter 0 expect for quarter 2, in percent?
+
+::: {.explain}
+Half of half: $-3 \times \frac12 \times \frac12 =$ **−0.75**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 Solve the first quarter {#first-quarter}
+
+The shock is $v = 2.5$. We put the halves of @eq-half into the equations. (All letters now mean today, so we drop the $t$.)
+
+**Step 1. Phillips curve.** $\pi = \frac12\pi + \frac16x$. Bring the $\frac12\pi$ to the left, and multiply by 2:
+
+$$
+\begin{aligned}
+\tfrac12\pi &= \tfrac16x\\
+\pi &= \tfrac13x
+\end{aligned}
+$$
+
+For a one-quarter shock it was $\frac16x$. The effect on prices is **twice as large**, because firms see that the slump will last.
+
+**Step 2. IS curve.** $x = \frac12x - (\hat i - \frac12\pi)$. Again bring the half to the left, and multiply by 2:
+
+$$
+\begin{aligned}
+\tfrac12x &= -\hat i + \tfrac12\pi\\
+x &= -2\,\hat i + \pi
+\end{aligned}
+$$
+
+**Step 3. Put in the bank's rule,** $\hat i = 1.5\pi + 2.5$:
+
+$$
+\begin{aligned}
+x &= -2\,(1.5\pi + 2.5) + \pi\\
+&= -3\pi - 5 + \pi\\
+&= -2\pi - 5
+\end{aligned}
+$$
+
+**Step 4. Put in step 1,** $\pi = \frac13x$, and collect:
+
+$$
+\begin{aligned}
+x &= -\tfrac23x - 5\\
+\tfrac53x &= -5\\
+x &= -3
+\end{aligned}
+$$
+
+**Step 5. Go back.** $\pi = \frac13 \times (-3) = -1$. The rate: $\hat i = 1.5 \times (-1) + 2.5 = 1$. The real rate is the bank's rate minus expected inflation. People expect $\frac12 \times (-1) = -0.5$, so $\hat r = 1 - (-0.5) = 1.5$.
+
+| | gap | inflation | rate | real rate |
+|---|---|---|---|---|
+| quarter 0 | **−3** | **−1** | **1** | **1.5** |
+
+[Café town, in percent and points from normal. Illustrative numbers.]{.small}
+
+So here is the answer to the first question. The bank is stricter by 2.5 points, and its rate rises by only **1** point.
+
+::: {.numq answer="-6" tol="0.02"}
+Suppose the bank is stricter by 5 points instead of 2.5, with the same $\rho = \frac12$. How large is the gap in quarter 0, in percent?
+
+::: {.explain}
+Twice the shock, twice the effect: $2 \times (-3) =$ **−6**. In step 3 the 5 becomes a 10.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 All the quarters {#all-quarters}
+
+The first quarter was the hard part. Everything else is half of the quarter before:
+
+| quarter | $v$ | $x$ | $\pi$ | $\hat i$ | $\hat r$ |
+|---|---|---|---|---|---|
+| 0 | 2.5 | −3 | −1 | 1 | 1.5 |
+| 1 | 1.25 | −1.5 | −0.5 | 0.5 | 0.75 |
+| 2 | 0.63 | −0.75 | −0.25 | 0.25 | 0.38 |
+| 3 | 0.31 | −0.38 | −0.13 | 0.13 | 0.19 |
+
+[Rounded, illustrative numbers.]{.small}
+
+**First test: do all three equations hold?** Take quarter 0, with quarter 1 as what people expect:
+
+- IS curve: $-1.5 - (1 - (-0.5)) = -1.5 - 1.5 = -3$ ✓
+- Phillips curve: $-0.5 + \frac16 \times (-3) = -0.5 - 0.5 = -1$ ✓
+- Rule: $1.5 \times (-1) + 2.5 = 1$ ✓
+
+In every later quarter each number is halved, on both sides, so the equations hold there too. The path fades, so it is calm. The guess was right.
+
+Such a path is an **impulse response**, as in [topic 1.5](../01-evidence/05-var.qmd#read-irf). There we *estimated* it from data. Here we *derived* it from the choices of households, firms and the bank.
+
+::: {.numq answer="-0.5" tol="0.01"}
+Check quarter 1 yourself. People expect a gap of −0.75% and inflation of −0.25% for quarter 2. Use the Phillips curve: how high is inflation in quarter 1, in percent?
+
+::: {.explain}
+$-0.25 + \frac16 \times (-1.5) = -0.25 - 0.25 =$ **−0.5** ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### The same slump, from a short and from a long shock {#one-vs-lasting}
+
+In [topic 2.5](05-three-equations.qmd#policy-shock) a bank was stricter by 3.75 points for one quarter. The slump was also 3%. Put the two banks side by side:
+
+| | short ($\rho = 0$) | lasting ($\rho = \frac12$) |
+|---|---|---|
+| shock $v$ | 3.75 | 2.5 |
+| gap | −3 | −3 |
+| inflation | −0.5 | −1 |
+| rate | 3 | 1 |
+| real rate | 3 | 1.5 |
+
+[First quarter only. Café town, illustrative numbers.]{.small}
+
+The lasting shock needs a much smaller move of the rate to bring the same slump today, and it lowers inflation twice as much. Walsh draws the same conclusion: persistent changes "should have stronger effects" on today's gap than temporary ones [@walsh2017, ch. 8, p. 337]. Section 2.7 shows exactly why.
+
+::: {.mcq answer="2"}
+Two banks raise their rate by 1 point today. Bank A will be back at normal in the next quarter. Bank B comes back slowly, by half each quarter. Where is the slump deeper today?
+
+- In A: people know that it ends soon, so they wait with their spending
+- In B: people also look at the high rates to come
+- The same: today's rate is the same
+
+::: {.explain}
+With a rate of 1 point, B has a gap of −3%. A has a gap of −1% in the café town: for one quarter $x = -\hat i$.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 Slide 38: the chain {#chain-slide38}
+
+Slide 38 is a single line [@lagoa2024nk, slide 38]:
+
+> Policy shock → ↑ $i_t$ → ↑ $r_t$ → ↓ $C_t$ → ↓ $x_t$ → ↓ $\pi_t$
+
+Now we can put a number and a reason on every link:
+
+| link | who? | café town |
+|---|---|---|
+| policy shock | the bank decides | $v = 2.5$ |
+| ↑ $i$ | the bank's rate | +1 |
+| ↑ $r$ | prices are sticky | +1.5 |
+| ↓ $C$ | households postpone spending | −3 |
+| ↓ $x$ | cafés make what is ordered | −3 |
+| ↓ $\pi$ | a slump makes production cheap | −1 |
+
+- **$i$ to $r$.** This link needs **sticky prices**. Only one firm in four gets a new menu each quarter. So inflation cannot move enough to undo the bank's step, and the bank moves the *real* rate. That is slide 42: the interest rate has a real effect "because prices are sticky" [@lagoa2024nk, slide 42].
+- **$r$ to $C$.** The Euler equation of [topic 2.3](03-household.qmd#euler-level): a high real rate pays people for waiting.
+- **$C$ to $x$.** Everything that is made is eaten, $Y = C$. With flexible-price output unchanged, one percent less consumption is one percent less gap.
+- **$x$ to $\pi$.** Less output needs less work, wages fall, and cups get cheaper to make ([topic 2.4](04-marginal-cost.qmd#read-gamma)). Firms that may change their price choose a lower one.
+
+"The main channel of monetary transmission is the real interest rate" [@lagoa2024nk, slide 42].
+
+::: {.callout-important}
+## Common mistake
+
+The arrows are links of **reasoning**, not steps in **time**. In this model all links happen in the same quarter, as the table in section 2.5 shows: output, prices and the rate all jump in quarter 0.
+:::
+
+::: {.mcq answer="1"}
+Suppose every firm could change its price every day, for free. At which link would the chain break?
+
+- From $i$ to $r$: prices would adjust, and the real rate would stay at normal
+- From $r$ to $C$: people would not care about the real rate
+- From $C$ to $x$: firms would produce more than people buy
+
+::: {.explain}
+With flexible prices the gap is always zero, whatever the bank does ([topic 2.4](04-marginal-cost.qmd#neutral)). The IS curve then says that the real rate is at normal. Inflation does all the adjusting.
+:::
+:::
+:::::
+
+::::: {.step}
+### Why 1 and not 2.5, and why 1.5 and not 1 {#real-more}
+
+Two numbers in the chain look odd. Take them one after the other.
+
+**Why does the rate rise by 1 only, if the bank is stricter by 2.5?** Because the bank has not thrown its rule away. Inflation falls by 1, and the rule answers with a cut of $1.5 \times 1 = 1.5$:
+
+$$
+\underbrace{2.5}_{\text{shock}} - \underbrace{1.5}_{\text{rule}} = 1
+$$
+
+**Why does the real rate rise by *more* than the bank's rate?** The real rate is what borrowing costs after inflation. People expect prices to *fall* by 0.5% in the next quarter. Whoever borrows now pays back in euros that buy more. So
+
+$$
+\hat r = 1 - (-0.5) = 1.5
+$$
+
+A third of the squeeze does not come from the bank's computer. It comes from what people expect about prices.
+
+::: {.numq answer="0.5" tol="0.01"}
+Another town: the bank's rate is 0.8 points **above** normal, and people expect inflation to be 0.3% **above** normal in the next quarter. How far is the real rate above normal, in points?
+
+::: {.explain}
+$0.8 - 0.3 =$ **0.5**. Here expected inflation makes borrowing cheaper. After a policy shock expected inflation is negative, and it works the other way.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 Where do the 3% come from? {#sum-of-rates}
+
+Today's real rate is 1.5 points above normal. In the café town each point costs 1% of spending. That explains 1.5% of the slump. Where is the other half?
+
+In [topic 2.5](05-three-equations.qmd#is-forward) we solved the IS curve forward: today's gap depends on **all** real rates, today's and the expected ones. (There is no demand shock, so the natural rate is at normal.)
+
+$$
+x_t = -\frac1\sigma\sum_{j=0}^{\infty}E_t\hat r_{t+j}
+$$ {#eq-r-forward}
+
+(The small $j$ counts the quarters from today.) Add up the last column of the table in section 2.5:
+
+| quarter | $\hat r$ | sum so far |
+|---|---|---|
+| 0 | 1.5 | 1.5 |
+| 1 | 0.75 | 2.25 |
+| 2 | 0.375 | 2.625 |
+| 3 | 0.1875 | 2.8125 |
+| … | … | → **3** |
+
+This is a geometric series ([topic 1.5](../01-evidence/05-var.qmd#geometric)): each number is half of the one before, so the sum is $\frac{1.5}{1 - 0.5} = 3$. With $\sigma = 1$ the gap is **−3** ✓.
+
+So **half** of today's slump is the answer to today's rate. The other half is the answer to rates that people only *expect*. That is why a central bank talks so much about its plans.
+
+**Inflation works the same way.** With $\beta = 1$ it is $\frac16$ times the sum of all gaps, today's and the expected ones ([topic 2.5](05-three-equations.qmd#gap-forward)). The gaps add up to $\frac{-3}{1 - 0.5} = -6$, and $\frac16 \times (-6) = -1$ ✓.
+
+Now look at the short shock again: a real rate of 3 for one quarter. The sum is also 3, so the slump is the same. But the gaps add up to −3 only, so inflation falls only half as much.
+
+::: {.numq answer="-4" tol="0.02"}
+In the café town the real rate is 1 point above normal today, and three quarters of it are left each quarter ($\rho = 0.75$). How large is the gap today, in percent?
+
+::: {.explain}
+The sum is $\frac{1}{1 - 0.75} = 4$, so the gap is **−4**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.8 Any town {#general-ab}
+
+Now the same five steps with letters. The shock keeps the share $\rho$ each quarter, so $E_tx_{t+1} = \rho x$ and $E_t\pi_{t+1} = \rho\pi$.
+
+**Step 1. Phillips curve.** $\pi = \beta\rho\pi + \kappa x$. Collect $\pi$:
+
+$$
+\begin{aligned}
+(1 - \beta\rho)\,\pi &= \kappa x\\
+\pi &= \frac{\kappa}{1 - \beta\rho}\,x
+\end{aligned}
+$$ {#eq-r-step1}
+
+**Step 2. IS curve with the rule in it.** $x = \rho x - \frac1\sigma(\delta\pi + v - \rho\pi)$. Collect $x$ on the left and $\pi$ on the right, and multiply by $\sigma$:
+
+$$
+\begin{aligned}
+&\sigma(1 - \rho)\,x\\
+&\quad = -(\delta - \rho)\,\pi - v
+\end{aligned}
+$$
+
+**Step 3. Put step 1 into step 2,** and multiply by $1 - \beta\rho$:
+
+$$
+\begin{aligned}
+&\sigma(1-\rho)(1-\beta\rho)\,x\\
+&\quad = -(\delta-\rho)\,\kappa x\\
+&\qquad - (1-\beta\rho)\,v
+\end{aligned}
+$$
+
+**Step 4. Collect $x$.** The number in front of it gets a name, $D$:
+
+$$
+\begin{aligned}
+D &= \sigma(1-\rho)(1-\beta\rho)\\
+&\quad + \kappa(\delta-\rho)
+\end{aligned}
+$$ {#eq-r-d}
+
+Then $D\,x = -(1-\beta\rho)\,v$, so
+
+$$
+x = -\frac{1-\beta\rho}{D}\,v
+$$ {#eq-r-x}
+
+**Step 5. Inflation,** from @eq-r-step1. The bracket $1-\beta\rho$ cancels:
+
+$$
+\pi = -\frac{\kappa}{D}\,v
+$$ {#eq-r-pi}
+
+These are the two numbers that we were looking for: $a = -\frac{1-\beta\rho}{D}$ and $b = -\frac\kappa D$.
+
+**Check with the café town:** $D = \frac12 \times \frac12 + \frac16 \times (1.5 - 0.5) = \frac14 + \frac16 = \frac5{12}$. So $a = -\frac12 \times \frac{12}5 = -1.2$ and $b = -\frac16 \times \frac{12}5 = -0.4$. Times $v = 2.5$: gap −3 and inflation −1 ✓.
+
+::: {.numq answer="0.9" tol="0.005"}
+A town has $\sigma = 1$, $\beta = 1$, $\kappa = 0.1$, $\delta = 1.5$, and a shock with $\rho = 0$. Its $D$ is $1 \times 1 \times 1 + 0.1 \times 1.5 = 1.15$. How large is $D$ if both $\rho$ and $\kappa$ are 0.2 instead?
+
+::: {.explain}
+$0.8 \times 0.8 + 0.2 \times (1.5 - 0.2) = 0.64 + 0.26 =$ **0.9**.
+:::
+:::
+:::::
+
+::::: {.step}
+### Read the formula {#read-ab}
+
+| piece | what it says |
+|---|---|
+| minus signs | a strict bank lowers output and inflation |
+| $\delta - \rho$ | the brake: how strongly the rule answers, net of what inflation itself will do |
+| $\sigma$ in $D$ | large $\sigma$: people insist on a smooth path, so output moves less |
+| $1 - \rho$ in $D$ | a shock that lasts makes $D$ small, so inflation falls more |
+| $\kappa$ on top | steep Phillips curve: prices react more |
+
+**Does a shock that lasts longer always lower output more?** For inflation the answer is yes: $\rho$ stands only in $D$. For output it is "yes, up to a point": $1-\beta\rho$ stands on top as well. If the shock hardly fades, inflation falls so much that the bank's own rule takes most of the strictness back. With slide 37's numbers and a shock of 1, the gap is −0.87% for $\rho = 0$, −1.42% for 0.5, −1.81% for 0.75, but −1.49% for 0.9.
+
+**Is $D$ always positive?** Yes, with a bank that satisfies the Taylor principle. $\rho$ and $\beta\rho$ are below 1, so the first part is positive. And $\delta > 1 > \rho$, so the second part is positive too. So after a policy shock output and inflation *always* fall. The signs of slide 38 hold in every town, not only in ours.
+
+**The real rate.** From the IS curve, $x = \rho x - \frac1\sigma\hat r$, so $\hat r = -\sigma(1-\rho)\,x$. The gap is negative, so the real rate is **always above normal**:
+
+$$
+\hat r = \frac{\sigma(1-\rho)(1-\beta\rho)}{D}\,v
+$$ {#eq-r-real}
+
+**And the bank's rate?** It is the real rate plus expected inflation, $\hat i = \hat r + \rho\pi$:
+
+$$
+\begin{aligned}
+\hat i &= \frac1D\,\big[\sigma(1-\rho)\\
+&\quad\times(1-\beta\rho) - \rho\kappa\big]\,v
+\end{aligned}
+$$ {#eq-r-i}
+
+Look at the bracket: a plus **minus** a plus. Its sign is not clear. Keep this in mind for section 2.10.
+
+::: {.mcq answer="3"}
+Prices become more flexible, so $\kappa$ rises. What happens to the slump after a policy shock?
+
+- It gets deeper: prices react more
+- Nothing: $\kappa$ belongs to prices, not to output
+- It gets smaller: $\kappa$ makes $D$ larger, and $D$ is at the bottom
+
+::: {.explain}
+Inflation falls more, so the bank's rule takes more of the shock back. In the limit of flexible prices the bank can no longer move output at all.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.9 Slide 37: numbers for a real economy {#slide37}
+
+Our café town has round numbers so that you can calculate by hand. To say something about a real economy, the model needs realistic ones. Choosing them is called **calibration**: "We give values to the parameters. Some are obtained from microeconomic evidence" [@lagoa2024nk, slide 37].
+
+| | value | what it means |
+|---|---|---|
+| $\beta$ | 0.99 | normal real rate: about 1% a quarter, 4% a year |
+| $\sigma$ | 1 | utility is $\ln C$; 1 point of real rate costs 1% of spending |
+| $\eta$ | 1 | 1% more work asks for a 1% higher real wage |
+| $\omega$ | 0.8 | 80% of firms keep their price each quarter |
+| $\delta$ | 1.5 | the bank's reaction to inflation (Taylor's number) |
+| $\rho$ | 0.5 | half of the policy shock is left each quarter |
+
+[Slide 37; the same numbers stand in Walsh, ch. 8, p. 336. Second row: at a given expected future. Third row: at given consumption.]{.small}
+
+- $\omega = 0.8$ means that a price lasts $\frac1{1 - 0.8} = 5$ quarters on average ([topic 2.2](02-calvo-nkpc.qmd#average-life)).
+- The slope of the Phillips curve is not on the list, because it follows from the others: $\kappa = (\sigma+\eta)\frac{(1-\omega)(1-\omega\beta)}{\omega} = 2 \times \frac{0.2 \times 0.208}{0.8} = 0.104$ ([topic 2.5](05-three-equations.qmd#kappa-size)).
+
+::: {.mcq answer="2"}
+Which of these numbers describes a *person's* taste, and could be studied with data on single households?
+
+- $\omega$ and $\delta$
+- $\sigma$ and $\eta$
+- $\rho$ and $\delta$
+
+::: {.explain}
+$\sigma$ and $\eta$ stand in the utility function. $\omega$ belongs to firms, $\delta$ and $\rho$ to the central bank.
+:::
+:::
+:::::
+
+::::: {.step}
+### The answer with slide 37's numbers {#slide37-answer}
+
+Put them into the formulas for a shock of **1 point**, $v = 1$:
+
+$$
+\begin{aligned}
+D &= 0.5 \times (1 - 0.99 \times 0.5)\\
+&\quad + 0.104 \times (1.5 - 0.5)\\
+&= 0.2525 + 0.104 = 0.3565
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+x &= -\frac{0.505}{0.3565} = -1.42\\[4pt]
+\pi &= -\frac{0.104}{0.3565} = -0.29
+\end{aligned}
+$$
+
+The rule gives the rate, $\hat i = 1.5 \times (-0.2917) + 1 = 0.56$, and the real rate is $0.56 - 0.5 \times (-0.2917) = 0.71$.
+
+| quarter | gap | inflation | rate | real rate |
+|---|---|---|---|---|
+| 0 | −1.42 | −0.29 | 0.56 | 0.71 |
+| 1 | −0.71 | −0.15 | 0.28 | 0.35 |
+| 2 | −0.35 | −0.07 | 0.14 | 0.18 |
+| 3 | −0.18 | −0.04 | 0.07 | 0.09 |
+
+[Our calculation, by hand from the formulas; in percent and points from normal, per quarter.]{.small}
+
+Slide 39 says: "To get the previous graph run the file" for Dynare. The graph itself is missing on the slides. It is Figure 8.1 in Walsh [-@walsh2017, ch. 8, p. 336], and the first row of our table is exactly where its four curves start. A computer is handy for larger models. For this one you need only the two formulas.
+
+**Per year:** the model counts per quarter. A rate of 0.56 per quarter is $4 \times 0.56 = 2.2$ points at an annual rate, and inflation of −0.29 per quarter is −1.2% at an annual rate. The gap stays −1.42%.
+
+::: {.numq answer="0.87" tol="0.006"}
+With slide 37's numbers but a shock of one quarter ($\rho = 0$) and size 1, $D = 1 + 0.104 \times 1.5 = 1.156$. How far does the bank's rate rise, in points? Use @eq-r-i. (Two decimals.)
+
+::: {.explain}
+With $\rho = 0$ the bracket is $1 \times 1 \times 1 - 0 = 1$. So $\hat i = \frac1{1.156} =$ **0.87**. More than the 0.56 of the lasting shock, and still the slump is smaller (−0.87 against −1.42).
+:::
+:::
+:::::
+
+::::: {.step}
+### Turn the dials {#irf-widget}
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {nkFade, kappa} from "../../js/helpers.js"
+```
+
+```{ojs}
+//| echo: false
+viewof faR = Inputs.range([0, 0.9], {value: 0.5, step: 0.05, label: "ρ: share of the shock left"})
+viewof faD = Inputs.range([1.1, 3], {value: 1.5, step: 0.1, label: "δ: the bank's reaction"})
+viewof faW = Inputs.range([0.5, 0.95], {value: 0.8, step: 0.05, label: "ω: firms that keep prices"})
+faP = nkFade({v: 1}, {rho: faR, d: faD, k: kappa(1, 1, faW, 0.99).k, b: 0.99}, 10)
+faF = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace("-", "−")
+```
+
+```{ojs}
+//| echo: false
+md`Quarter 0: gap **${faF(faP[0].x)}%**, inflation **${faF(faP[0].pi)}%**, rate **${faF(faP[0].i)}**, real rate **${faF(faP[0].r)}** points.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-policy-irf
+//| fig-cap: "A policy shock of 1 point that fades. Orange: output gap. Blue: inflation. Green: the bank's rate. Purple, dashed: the real rate. β = 0.99, σ = η = 1. The sliders start at slide 37's numbers. Model calculation, per quarter."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 320, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "quarter →", domain: [0, 10], ticks: d3.range(0, 11, 2), tickFormat: d => String(d)}, y: {label: "↑ percent, points", domain: [-3, 1.2]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}),
+    Plot.line(faP, {x: "t", y: "x", stroke: "#e8590c", strokeWidth: 3}), Plot.dot(faP, {x: "t", y: "x", fill: "#e8590c", r: 4}),
+    Plot.line(faP, {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot(faP, {x: "t", y: "pi", fill: "#4c6ef5", r: 4}),
+    Plot.line(faP, {x: "t", y: "i", stroke: "#2f9e44", strokeWidth: 3}), Plot.dot(faP, {x: "t", y: "i", fill: "#2f9e44", r: 4}),
+    Plot.line(faP, {x: "t", y: "r", stroke: "#ae3ec9", strokeWidth: 3, strokeDasharray: "6 4"}), Plot.dot(faP, {x: "t", y: "r", fill: "#ae3ec9", r: 4})
+  ]
+})
+```
+:::
+
+1. @fig-policy-irf starts with the four curves of Walsh's figure.
+2. Set $\rho$ to 0. Everything is over after one quarter. The model has no memory of its own: "all the persistence" comes from the shock [@walsh2017, ch. 8, p. 337].
+3. Back to $\rho = 0.5$. Raise $\delta$. A bank that reacts more strongly takes back more of its own shock, so all four curves get flatter.
+4. Raise $\omega$ to 0.95. Stickier prices: inflation hardly moves, and the slump is deeper.
+5. Now raise $\rho$ to 0.9 and watch the **green** line.
+
+::: {.mcq answer="3"}
+What happened to the bank's rate in the last experiment?
+
+- It rose more, because the bank is strict for longer
+- It stayed at normal
+- It fell below normal, although the bank is strict
+
+::: {.explain}
+With $\rho = 0.9$ (and the other sliders at their start) the rate *falls* by 1.13 points. Strange? The next section explains it.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.10 A strict bank with a low rate {#low-rate}
+
+Back to the café town. A third bank is stricter by 2.25 points, and this strictness fades very slowly: three quarters of it are left each quarter, $\rho = 0.75$. The same steps as before, now with "tomorrow is $\frac34$ of today":
+
+- Phillips curve: $\pi = \frac34\pi + \frac16x$, so $\frac14\pi = \frac16x$ and $\pi = \frac23x$.
+- IS curve: $x = \frac34x - (\hat i - \frac34\pi)$, so $x = -4\,\hat i + 3\pi$.
+- Rule: $\hat i = 1.5\pi + 2.25$, so $x = -6\pi - 9 + 3\pi = -3\pi - 9$.
+- Together: $x = -2x - 9$, so $x = -3$ and $\pi = -2$.
+- The rate: $\hat i = 1.5 \times (-2) + 2.25 = \mathbf{-0.75}$.
+
+All three banks bring the same slump of 3%:
+
+| $\rho$ | 0 | $\frac12$ | $\frac34$ |
+|---|---|---|---|
+| shock $v$ | 3.75 | 2.5 | 2.25 |
+| gap | −3 | −3 | −3 |
+| inflation | −0.5 | −1 | −2 |
+| **rate** | **3** | **1** | **−0.75** |
+| expected inflation | 0 | −0.5 | −1.5 |
+| **real rate** | **3** | **1.5** | **0.75** |
+
+[First quarter. Expected inflation is $\rho \times \pi$, and the real rate is the rate minus this. Illustrative numbers.]{.small}
+
+The third bank **cuts** its rate, and is strict all the same. People know that the strictness will last. They expect prices to go on falling, by 1.5% in the next quarter. So a rate of −0.75 is still a *real* rate of +0.75. And the real rate stays up for a long time: $\frac{0.75}{1 - 0.75} = 3$, the same sum as for the other two.
+
+::: {.callout-important}
+## Common mistake: "low rates mean loose policy"
+
+The bank's rate alone does not tell you whether policy is strict. Compare the **real** rate with its normal value, now and in the future. In the table the real rate is above normal for every bank. The bank's rate has all possible signs.
+:::
+
+You have met this in the data. A policy of low inflation that lasts brings low interest rates in the end ([topic 1.7](../01-evidence/07-var-evidence.qmd#liquidity-then-fisher)). There the rate first rose and later fell. Here people see the whole path at once, so the lower rate comes on the first day.
+
+::: {.mcq answer="2"}
+A newspaper writes: "The central bank has cut its rate by three quarters of a point. It wants to help the economy." Which extra number would you ask for first?
+
+- The amount of money
+- Expected inflation
+- Output in the last quarter
+
+::: {.explain}
+The rate minus expected inflation is the real rate. If expected inflation has fallen by more than the rate, borrowing has become dearer, not cheaper.
+:::
+:::
+:::::
+
+::::: {.step}
+### Where is the border? {#rate-border}
+
+For which $\rho$ does the rate rise, and for which does it fall? From @eq-r-i, the rate rises as long as
+
+$$
+\sigma(1-\rho)(1-\beta\rho) > \kappa\rho
+$$ {#eq-r-border}
+
+**In words:** the left side is the real rate that the slump needs. The right side is the fall in expected inflation. If the second is larger, the bank's rate must go down.
+
+In the café town this is $(1-\rho)^2 > \frac16\rho$. At the border both sides are equal:
+
+$$
+\begin{aligned}
+1 - 2\rho + \rho^2 &= \tfrac16\rho\\
+\rho^2 - \tfrac{13}6\rho + 1 &= 0\\
+\left(\rho - \tfrac23\right)\left(\rho - \tfrac32\right) &= 0
+\end{aligned}
+$$
+
+A share cannot be larger than 1, so the border is $\rho = \frac23$. Below it the rate rises, above it the rate falls. The bank's reaction $\delta$ does not matter for the border: it only stands in $D$.
+
+**Have you seen this equation before?** It is the one from [topic 2.6](06-one-or-many.qmd#find-roots), with the same $\frac23$. That is no accident. At the border the rate does not move at all. And a path on which the rate never moves, with gap and inflation shrinking to $\frac23$ each quarter, is exactly the rumour path under a fixed rate, only with the sign turned round. With slide 37's numbers the border is 0.728, the eigenvalue that we found there.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof boR = Inputs.range([0, 0.9], {value: 0.5, step: 0.05, label: "ρ: share of the shock left"})
+viewof boD = Inputs.range([1.1, 3], {value: 1.5, step: 0.1, label: "δ: the bank's reaction"})
+boP = nkFade({v: 1}, {rho: boR, d: boD}, 0)[0]
+boC = d3.range(0, 0.9001, 0.01).map(r => ({r, ...nkFade({v: 1}, {rho: r, d: boD}, 0)[0], real: nkFade({v: 1}, {rho: r, d: boD}, 0)[0].r}))
+```
+
+```{ojs}
+//| echo: false
+md`Shock of 1 point: gap **${faF(boP.x)}%**, rate **${faF(boP.i)}**, real rate **${faF(boP.r)}** points. The bank's rate ${Math.abs(boP.i) < 0.005 ? "does not move" : boP.i > 0 ? "goes up" : "goes down"}.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-rate-border
+//| fig-cap: "The first quarter after a policy shock of 1 point in the café town, for shocks that last short (left) or long (right). Green: the bank's rate. Purple: the real rate. The dashed line is the border, two thirds. Illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "ρ: share of the shock left each quarter →", domain: [0, 0.9]}, y: {label: "↑ points from normal", domain: [-1.8, 1]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleX([2 / 3], {stroke: "currentColor", strokeDasharray: "4 4"}),
+    Plot.line(boC, {x: "r", y: "i", stroke: "#2f9e44", strokeWidth: 3}), Plot.line(boC, {x: "r", y: "real", stroke: "#ae3ec9", strokeWidth: 3}),
+    Plot.dot([[boR, boP.i]], {fill: "#2f9e44", r: 6}), Plot.dot([[boR, boP.r]], {fill: "#ae3ec9", r: 6})
+  ]
+})
+```
+:::
+
+Move $\rho$ in @fig-rate-border from left to right. The purple line never touches zero. The green line crosses it at $\frac23$. Then change $\delta$: the curves bend, but the crossing stays where it is.
+
+::: {.numq answer="0.5" tol="0.005"}
+In another town $\sigma = 1$, $\beta = 1$ and $\kappa = \frac12$. The border solves $\rho^2 - \frac52\rho + 1 = 0$. Where is it?
+
+::: {.explain}
+$(\rho - \frac12)(\rho - 2) = 0$, so the border is at **0.5**. Steeper prices, earlier border: expected inflation falls more.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.11 Does the model look like the data? {#model-vs-var}
+
+In [topic 1.7](../01-evidence/07-var-evidence.qmd#four-charts) a VAR for the United States showed what happens after a surprise rise of the policy rate. Compare:
+
+| | VAR (slide 31 of lecture 1) | model |
+|---|---|---|
+| output falls | yes | yes |
+| lowest point | quarter 5 | **quarter 0** |
+| shape | a hump | a jump, then back |
+| prices | wait more than a year | inflation falls **at once** |
+
+**Direction: good.** Both say that a higher rate lowers output, and in the end prices. **Timing: poor.** In the model everybody sees the whole path on the first day and reacts on the first day. Walsh explains why. If the real rate is above normal, the IS curve says that spending must *rise* from this quarter to the next. So it has to fall at once, to have room to climb back [@walsh2017, ch. 8, p. 336, footnote 28]. The data show the opposite: output goes on falling for a year.
+
+**What helps?** Something that ties people to yesterday. In [topic 1.8](../01-evidence/08-structural-models.qmd#whole-path) a share of last quarter's gap was carried over, and then the model could draw the hump. Larger models have such pieces, for example habits in spending and slow investment.
+
+::: {.mcq answer="1"}
+In the café town the gap is −3% in quarter 0 and −1.5% in quarter 1, with a real rate of 1.5. How does the IS curve connect these numbers?
+
+- A real rate of 1.5 above normal means that the gap must rise by 1.5 until the next quarter
+- A real rate of 1.5 above normal means that the gap must fall by 1.5 until the next quarter
+- They are not connected
+
+::: {.explain}
+$x_t = E_tx_{t+1} - \hat r_t$, so $E_tx_{t+1} - x_t = \hat r_t$: from −3 to −1.5 is $+1.5$ ✓. People postpone spending, so they spend *more* later than now.
+:::
+:::
+:::::
+
+::::: {.step}
+### Which roads are missing? {#other-channels}
+
+In our model monetary policy travels on one road only: the real interest rate, and through it consumption. Walsh lists other roads that have been proposed [@walsh2017, ch. 8, pp. 337–338]:
+
+| road | idea | in our model? |
+|---|---|---|
+| consumption | high real rate, people wait | **yes** |
+| investment | high real rate, fewer new machines | no: there is no capital |
+| credit | banks lend less | no (Part 4) |
+| wealth in money | more real money, people feel richer | no: likely small |
+
+::: {.callout-note}
+## Basics: capital and investment
+
+**Capital** is what firms use to produce for a long time: ovens, machines, buildings. **Investment** is buying new capital. Firms often borrow for it, so a high real rate makes it dearer [@mankiw2013, ch. 3, pp. 49, 64].
+:::
+
+The real interest rate works on the first two roads in the same way: in both cases "monetary policy effects are transmitted through interest rates" [@walsh2017, ch. 8, p. 337]. So adding investment would make the effect of a rate rise stronger, but the road stays the same.
+
+::: {.mcq answer="2"}
+What is the main channel of monetary transmission in the New Keynesian model?
+
+- The amount of money: more money, more spending
+- The real interest rate: it moves consumption, and with it output and prices
+- The exchange rate
+
+::: {.explain}
+Slides 37, 38 and 42 all say so. It works because prices are sticky: otherwise the bank could not move the *real* rate.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-fade}
+
+@fig-t27-travel follows the 2.5 points through the café town, and then compares three banks that bring the same slump.
+
+:::: {#fig-t27-travel}
+<video controls playsinline preload="metadata" poster="../../media/t27-travel-poster.jpg" src="../../media/t27-travel.mp4">
+Your browser cannot play this video. Narrated clip (5:31), illustrative numbers. Transcript, step by step: (1) Puzzle: the central bank of the café town is 2.5 points stricter than its rule. Half of this strictness is left each quarter, and everybody knows it. The rate rises by only 1 point, and still the cafés sell 3% less coffee. How can that be? (2) The extra strictness is called a policy shock, v: 2.5 today, then 1.25, 0.63 and 0.31. Next quarter's shock is half of today's, v′ = ½v (a prime means: expected for the next quarter). People know it, so they look ahead. (3) The three lines of the model with the town's numbers. People: x = x′ − (i − π′), the gap they expect minus the real rate, which is the bank's rate i minus expected inflation. Cafés: π = π′ + (1/6)x. Bank: i = 1.5π + v, its rule plus the shock. x is the output gap, π inflation, i the bank's rate in points from normal; σ = 1 is the taste for a smooth path, β = 1 the weight of the next quarter, κ = 1/6 the slope of the Phillips curve, δ = 1.5 the bank's reaction. (4) To know today we need tomorrow, and so on. The way out: the town works in the same way every quarter, only the shock is half as large. So guess x′ = ½x and π′ = ½π. (5) Inflation: π = ½π + (1/6)x, so ½π = (1/6)x, times 2: π = (1/3)x. The gap: x = ½x − i + ½π, so ½x = −i + ½π, times 2: x = −2i + π. (6) Put in the rule with v = 2.5: x = −2(1.5π + 2.5) + π = −3π − 5 + π = −2π − 5. With π = (1/3)x: x = −(2/3)x − 5, so (5/3)x = −5 and x = −3. A slump of 3%. (7) Go back: π = (1/3) × (−3) = −1. i = 1.5 × (−1) + 2.5 = 1: the bank's own rule takes 1.5 points back. Expected inflation is ½ × (−1) = −½, so the real rate is r = 1 − (−½) = 1.5. (8) Check the guess with half of everything in quarter 1 (v 1.25, x −1.5, π −0.5, i 0.5, r 0.75). The gap: x′ − r = −1.5 − 1.5 = −3 ✓. Inflation: π′ + (1/6)x = −0.5 + (1/6) × (−3) = −1 ✓. And δ = 1.5 is above 1, so there is no other calm answer. (9) The chain on slide 38: the bank's rate goes up (+1); prices are sticky, so the real rate goes up (+1.5); waiting pays, so consumption falls (−3%); cafés make what is ordered, so the output gap falls (−3%); in a slump a cup gets cheap to make, so inflation falls (−1%). These arrows are reasons, not dates: all of this happens in the same quarter. (10) Where do the 3% come from? People look at all the real rates to come: 1.5 + 0.75 + 0.38 + … = 1.5/(1 − 0.5) = 3. Today's rate gives 1.5, the rates that people only expect give the other 1.5. (11) Pause: a second bank has a shock of 2.25, but three fourths of it are left each quarter. The slump is 3% again. Does its rate rise by more than 1 point, or by less? (12) It goes down. ¼π = (1/6)x, so π = (2/3)x = −2. i = 1.5 × (−2) + 2.25 = −0.75, a rate cut. Expected inflation is ¾ × (−2) = −1.5, so the real rate is −0.75 − (−1.5) = +0.75: above normal, and for long. A low rate can hide a strict bank. (13) With the numbers of slide 37 (β 0.99, σ 1, η 1, ω 0.8, δ 1.5, ρ 0.5) and a shock of 1 point: the gap starts at −1.42, inflation at −0.29, the bank's rate at +0.56, the real rate at +0.71. Then all four halve each quarter. A warning: in real data the slump comes slowly, like a hump; this simple model jumps at once. (14) Policy works through the real interest rate: today's, and all the rates that people expect. Never judge a bank by its rate alone. Next: what if people suddenly want more coffee, or the beans get dearer?
+</video>
+
+From the bank's computer to the coffee cup: a policy shock that fades, solved by hand. Slides 37 to 39 (narrated, 5:31).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-fade}
+
+::: {.examlink}
+**Exercises 2018, section 2:** *"What is the main channel of monetary transmission in the NK model."* And slide 38 in a longer form: *explain what a policy shock does to the interest rate, consumption, the output gap and inflation.*
+:::
+
+::: {.callout-tip collapse="true"}
+## Full answer (open after trying)
+
+**The channel is the real interest rate.** The bank sets the nominal rate $i_t$. Because many prices stay fixed for a while (Calvo pricing), inflation and expected inflation do not adjust enough to undo the change, so the real rate $r_t = i_t - E_t\pi_{t+1}$ moves as well. From here on the chain is
+
+1. **Euler equation:** a higher real rate rewards waiting, so households lower $C_t$ relative to $E_tC_{t+1}$.
+2. **Market clearing:** $Y_t = C_t$. Firms with fixed prices make what is ordered, so output falls. Flexible-price output has not changed, so the gap $x_t$ falls.
+3. **Marginal cost:** less output, less work, lower real wages. Marginal cost falls by $(\sigma+\eta)$ percent for each percent of gap.
+4. **Phillips curve:** firms that may change their price choose a lower one. $\pi_t$ falls.
+
+**Expectations** make the effect stronger. Solved forward, $x_t = -\frac1\sigma\sum_jE_t\hat r_{t+j}$: a high real rate that is expected to last lowers spending more.
+
+**The rule** makes the change of the nominal rate smaller than the shock, because the bank answers the lower inflation. For a very persistent shock the nominal rate can even fall, while the real rate is still above normal.
+
+**With slide 37's numbers** a shock of 1 point gives, in the first quarter: gap −1.42%, inflation −0.29%, rate +0.56, real rate +0.71 points. All of them then halve each quarter.
+
+**If prices were flexible,** the real rate would stay at its natural value, and the bank would move only inflation.
+:::
+
+**Practice.** A country has $\sigma = 2$, $\kappa = \frac12$, $\beta = 1$ and $\delta = 1.5$. The bank is stricter than its rule by $v = 4$ points, and half of the shock is left each quarter.
+
+(a) Write the Phillips curve and the IS curve with "tomorrow is half of today", and simplify them.
+(b) Find the gap, inflation, the rate and the real rate in quarter 0.
+(c) Write down quarter 1, and check the IS curve of quarter 0.
+(d) Add up all real rates, and check the gap with @eq-r-forward.
+(e) Now the shock keeps $\frac34$ each quarter. Find $D$, the gap, inflation and the rate. Is policy strict?
+(f) Where is the border between "the rate rises" and "the rate falls"?
+
+::: {.numq answer="-2" tol="0.02"}
+Part (b): the gap in quarter 0, in percent?
+
+::: {.explain}
+$\pi = x$ and $x = -\hat i + \frac12\pi$, so $x = -1.5x - 4 + \frac12x = -x - 4$ and $x =$ **−2**.
+:::
+:::
+
+::: {.numq answer="-2" tol="0.02"}
+Part (e): the bank's rate in quarter 0, in points from normal?
+
+::: {.explain}
+$\pi = -4$, so $\hat i = 1.5 \times (-4) + 4 =$ **−2**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** Phillips curve: $\pi = \frac12\pi + \frac12x$, so $\frac12\pi = \frac12x$ and $\pi = x$. IS curve: $x = \frac12x - \frac12(\hat i - \frac12\pi)$. Take $\frac12x$ to the left and multiply by 2: $x = -\hat i + \frac12\pi$.
+
+**(b)** Rule: $\hat i = 1.5\pi + 4$. With $\pi = x$:
+
+$$
+\begin{aligned}
+x &= -(1.5x + 4) + \tfrac12x\\
+&= -x - 4\\
+2x &= -4\\
+x &= -2
+\end{aligned}
+$$
+
+So $\pi = -2$, $\hat i = 1.5 \times (-2) + 4 = 1$, and $\hat r = 1 - \frac12 \times (-2) = 2$.
+
+**(c)** Everything is halved: gap −1, inflation −1, rate 0.5, real rate 1. IS curve of quarter 0: $-1 - \frac12 \times (1 - (-1)) = -1 - 1 = -2$ ✓.
+
+**(d)** The real rates are 2, 1, 0.5, …, with the sum $\frac2{1 - 0.5} = 4$. Then $x = -\frac12 \times 4 = -2$ ✓. (Here $\frac1\sigma = \frac12$: people insist more on a smooth path, so each point costs only half a percent.)
+
+**(e)** $D = 2 \times \frac14 \times \frac14 + \frac12 \times (1.5 - 0.75) = 0.125 + 0.375 = 0.5$. Then $x = -\frac{0.25}{0.5} \times 4 = -2$ and $\pi = -\frac{0.5}{0.5} \times 4 = -4$. The rate is $1.5 \times (-4) + 4 = -2$: two points **below** normal. The real rate is $-2 - \frac34 \times (-4) = 1$, above normal. So policy is strict, although the rate has been cut.
+
+**(f)** $2(1-\rho)^2 = \frac12\rho$. Divide by 2 and multiply out: $\rho^2 - \frac94\rho + 1 = 0$, so $\rho = \frac{2.25 - \sqrt{2.25^2 - 4}}2 = \frac{2.25 - 1.031}2 = 0.61$. With $\rho = \frac12$ the rate rises, with $\rho = \frac34$ it falls ✓.
+:::
+:::::
+
+::::: {.step}
+## Section 2 in brief {#brief-fade}
+
+::: {.takeaways}
+- **Slide 37:** $v_t = 0.5v_{t-1} + \varepsilon_t$. The shock has a memory, the model has none. So everything halves each quarter.
+- **The method:** guess $E_tx_{t+1} = \rho x_t$ and $E_t\pi_{t+1} = \rho\pi_t$, put it into the three equations, solve, check. With $\delta > 1$ it is the only calm answer.
+- **Slide 38:** shock ↑ → $i$ ↑ → $r$ ↑ → $C$ ↓ → $x$ ↓ → $\pi$ ↓, all in the same quarter. The link from $i$ to $r$ needs sticky prices.
+- **The solution:** $x = -\frac{1-\beta\rho}{D}v$ and $\pi = -\frac\kappa Dv$ with $D = \sigma(1-\rho)(1-\beta\rho) + \kappa(\delta-\rho)$.
+- **Slide 37's numbers,** shock of 1: gap −1.42, inflation −0.29, rate 0.56, real rate 0.71. This is Walsh's Figure 8.1.
+- **Today's slump = the sum of all real rates,** now and expected. A high real rate that lasts works more strongly.
+- **Do not judge policy by the nominal rate.** If the shock is persistent enough, a strict bank has a *lower* rate. The real rate is always above normal.
+- **Against the data:** right direction, wrong timing. The model jumps, the VAR shows a hump.
+:::
+
+*Next: the same method for demand and cost shocks, the exercise on slide 40. It is not on the site yet.*
+:::::
+
+
+## References
+
+::: {#refs}
+:::
