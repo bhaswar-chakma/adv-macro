@@ -14,3 +14,5 @@ Pushed (181f582, the 28 commits squashed) and published 2.2 s2–s3 and 2.3 s1�
 Pushed (bab5a85, the 87 commits squashed) and published 2.3 s3–s4, 2.4 s1–s3, 2.5 s1–s3, 2.6 s1–s2 and 2.7 s1–s3.
 
 Pushed (9a80387, the 7 commits squashed) and published 2.7 s4 (Part 2 complete).
+
+Pushed (6c58ce8, the 25 commits squashed) and published 3.1 s1–s3 and 3.2 s1.
