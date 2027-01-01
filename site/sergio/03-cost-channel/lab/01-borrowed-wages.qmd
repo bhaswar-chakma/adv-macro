@@ -1,0 +1,1591 @@
+---
+title: "Lab 3.1: When firms borrow to pay wages"
+subtitle: "A hands-on version of note 3.1, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 3.1](../lecture/01-borrowed-wages.qmd) (the narrated clips), then this lab, then the full written note, [3.1 When firms borrow to pay wages](../01-borrowed-wages.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="The bank in the wage bill" gate="w1-predict"}
+### Predict first
+
+A flower shop pays its florist €30 an hour. She makes 5 bouquets in that hour. The central bank raises its interest rate. The wage and the florist's speed stay exactly the same.
+
+[Does one more bouquet now cost the shop more to make?]{.task}
+
+```{ojs}
+choice("w1-predict", [
+  {label: "No: the wage and the speed are the same", msg: "In Part 2 this was the right answer. This lesson adds one fact about the shop's money, and looks again."},
+  {label: "Yes, always", msg: "It depends on one fact about the shop's money. This lesson looks for it."},
+  {label: "It depends on when the shop gets its money", ok: true, msg: "Good thinking. Keep that idea: this lesson turns it into a formula."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-stage"}
+### What stays, and what is new?
+
+Part 3 takes the New Keynesian model of Part 2 and changes one thing: **firms must borrow the money for wages**, because they pay their staff before they sell. The slides say that without this change "the model has a standard structure".
+
+[Is this part of the model as before, or new?]{.task}
+
+```{ojs}
+sortItems("w1-stage", {
+  cats: ["as in Part 2", "new"],
+  items: [
+    {text: "Households compare spending today and tomorrow (Euler equation)", cat: "as in Part 2", why: "The household does not care how firms pay their wages.", hint: "Is this about firms and their wage loans?"},
+    {text: "Banks lend money to firms for wages", cat: "new", why: "In Part 2 firms needed no loan at all.", hint: "Did any firm borrow in Part 2?"},
+    {text: "Each quarter only some firms may change their price (Calvo)", cat: "as in Part 2", why: "The lottery of topic 2.2 is still there.", hint: "You played this lottery in topic 2.2."},
+    {text: "The interest rate is a cost of production", cat: "new", why: "This is the cost channel.", hint: "In Part 2, did the rate stand in the formula for marginal cost?"},
+    {text: "The central bank follows a Taylor rule", cat: "as in Part 2", why: "Its rate answers inflation, as in topic 2.5.", hint: "Remember the third equation of topic 2.5."}
+  ],
+  ok: "One new assumption, and one new cost. (Slide 4 also adds a government. It comes in lesson 2.)"})
+```
+<small>[@lagoa2025cc, slides 3–6]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-inter"}
+### Who lends?
+
+A **financial intermediary** stands between people with money to spare and people who need some. A bank around the corner is one: it takes in savings and makes loans.
+
+[Who is an intermediary?]{.task}
+
+```{ojs}
+choice("w1-inter", [
+  {label: "Rita, who has €100 in her savings account", msg: "Rita is a saver. She stands at one end of the chain, not in the middle."},
+  {label: "The bank that takes Rita's €100 and lends it to the flower shop", ok: true, msg: "It stands in the middle. In our model it keeps nothing for itself: the shop's interest goes on to Rita."},
+  {label: "The flower shop, which borrows €100", msg: "The shop is the borrower, at the other end of the chain."}
+], {explain: "<b>The bank.</b> It takes money from the saver and gives it to the borrower."})
+```
+<small>[@mankiw2013, ch. 20, p. 571; @ravenna2006, working paper pp. 5–6]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-order"}
+### One quarter in the shop
+
+The florist wants her wage at the start of the quarter. Most customers of this shop are hotels, and they pay at the end.
+
+[Click the events in the order in which they happen.]{.task}
+
+```{ojs}
+clickOrder("w1-order", {
+  items: [
+    {label: "The hotels pay for the bouquets", why: "Only now is there money in the account.", hint: "The hotels pay at the end of the quarter. The florist wants her money before."},
+    {label: "The shop borrows the wage money", why: "The account is empty at the start."},
+    {label: "The shop repays the loan with interest", why: "The sales pay for the loan.", hint: "With which money? Something must come in first."},
+    {label: "The shop pays the florist", why: "Wages come first, sales later.", hint: "The account is still empty. Where does the wage come from?"}
+  ],
+  order: ["The shop borrows the wage money", "The shop pays the florist", "The hotels pay for the bouquets", "The shop repays the loan with interest"],
+  explain: "<b>Borrow, pay wages, sell, repay.</b>",
+  ok: "The loan bridges the time between paying and being paid. All four events lie in the same quarter. That will matter later."})
+```
+<small>[@lagoa2025cc, slide 3]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-interest"}
+### What does the loan cost?
+
+The shop needs 300 hours in the quarter, at €30 an hour. So it borrows 300 × 30 = **€9,000**. The bank asks for **5%** for the quarter. (That is very high. It makes the effect easy to see.)
+
+[How much interest does the shop pay, in euros?]{.task}
+
+```{ojs}
+numberBox("w1-interest", 450, 0.5, {
+  hints: [[(x) => Math.abs(x - 45) < 0.5, "That is 0.5%. Take 0.05 × 9,000."],
+          [(x) => Math.abs(x - 1.5) < 0.05, "That is the interest for one hour's wage: 5% of €30. The shop borrows for 300 hours."]],
+  hint: "0.05 × 9000.",
+  explain: "0.05 × 9,000 = <b>450</b> euros.",
+  ok: "At the end of the quarter it pays back 9,000 + 450 = €9,450."})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-gross"}
+### The gross rate R
+
+The shop borrows €9,000 at 5% and pays back 9,000 + 450 = 9,450. That is 9,000 × **1.05**.
+
+The number 1.05 is the **gross interest rate** R: what goes back for each euro borrowed.
+
+**R = 1 + i**
+
+- i: the interest rate as a number, 5% = 0.05
+- 1: the borrowed euro itself
+
+Next quarter the bank asks for only **2.5%**.
+
+[How large is R then? (Three decimals.)]{.task}
+
+```{ojs}
+numberBox("w1-gross", 1.025, 0.0004, {
+  hints: [[(x) => Math.abs(x - 0.025) < 0.0004, "That is i, the interest alone. The borrowed euro goes back too."],
+          [(x) => Math.abs(x - 1.25) < 0.0004, "That would be 25%. 2.5% is 0.025."],
+          [(x) => Math.abs(x - 3.5) < 0.01, "First write 2.5% as a number: 0.025. Then add 1."]],
+  hint: "1 + 0.025.",
+  explain: "1 + 0.025 = <b>1.025</b>.",
+  ok: "For each euro, €1.025 goes back. If the rate is zero, R = 1."})
+```
+<small>[@lagoa2025cc, slide 7]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-hour"}
+### What does an hour cost now?
+
+- W = 30: the florist's wage for an hour, in euros
+- R = 1.05: the gross interest rate (5% for the quarter)
+
+The shop borrows the whole wage. So for each hour it pays back **R × W**.
+
+[What does one hour of work cost the shop, in euros?]{.task}
+
+```{ojs}
+numberBox("w1-hour", 31.5, 0.02, {
+  hints: [[(x) => Math.abs(x - 30) < 0.02, "That is what the florist gets. The shop also pays interest on it."],
+          [(x) => Math.abs(x - 1.5) < 0.02, "That is only the interest. Add the wage."],
+          [(x) => Math.abs(x - 31.05) < 0.02, "Do not add 1.05 to the wage. Multiply."]],
+  hint: "1.05 × 30.",
+  explain: "1.05 × 30 = <b>31.50</b> euros.",
+  ok: "The florist gets €30, the shop pays €31.50. The bank stands in between."})
+```
+<small>[@lagoa2025cc, slide 7]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-cost"}
+### One more bouquet
+
+An hour of work costs the shop R × W = 1.05 × 30 = **€31.50**. The florist makes A = **5** bouquets in an hour. (A is productivity. In Part 2 it was called Z.)
+
+[What does one more bouquet cost, in euros?]{.task}
+
+```{ojs}
+numberBox("w1-cost", 6.3, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "That is 30 / 5, the cost without the loan. An hour now costs 31.50."],
+          [(x) => Math.abs(x - 157.5) < 0.1, "You multiplied. One bouquet needs only a fifth of an hour."]],
+  hint: "31.50 / 5.",
+  explain: "31.50 / 5 = <b>6.30</b> euros.",
+  ok: "Without the loan it was €6. The same florist, the same wage, the same speed: the 30 cents go to the bank."})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-real"}
+### Real marginal cost
+
+A bouquet costs €6.30 to make and sells for P = **€10**. **Real marginal cost** φ ("phi") is what one more bouquet costs, counted in bouquets.
+
+**φ = R × (W/P) / A**
+
+- R = 1.05: gross interest rate
+- W/P = 30/10 = 3: the real wage, an hour's pay in bouquets
+- A = 5: bouquets made in an hour
+
+[How large is φ? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("w1-real", 0.63, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.6) < 0.002, "That is 3 / 5, the Part 2 answer. Multiply by R = 1.05."],
+          [(x) => Math.abs(x - 1.587) < 0.004, "Upside down: divide the cost by the price, not the price by the cost."]],
+  hint: "1.05 × 3 / 5, or 6.30 / 10.",
+  explain: "1.05 × 3 / 5 = <b>0.63</b>.",
+  ok: "This is equation (6) of the slides. Without the cost channel R is missing, and φ would be 0.60."})
+```
+<small>[@lagoa2025cc, slide 7; @ravenna2006, working paper p. 6]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-moves"}
+### What moves φ?
+
+**φ = R × (W/P) / A**
+
+R: gross interest rate, W/P: real wage, A: productivity. All wages are borrowed. In each case everything else stays the same.
+
+[What happens to the shop's real marginal cost φ?]{.task}
+
+```{ojs}
+sortItems("w1-moves", {
+  cats: ["φ rises", "φ falls", "no change"],
+  items: [
+    {text: "The central bank raises its rate", cat: "φ rises", why: "R goes up, and with it the cost of each hour.", hint: "Which letter is the central bank's?"},
+    {text: "The florist gets faster", cat: "φ falls", why: "The same hour is shared by more bouquets.", hint: "A stands below the line."},
+    {text: "Twice as many hotels order flowers", cat: "no change", why: "The loan is twice as large, but so are the bouquets. For one bouquet nothing changes.", hint: "Is the number of bouquets in the formula?"},
+    {text: "The real wage rises", cat: "φ rises", why: "Dearer hours, and a larger loan for each.", hint: "W/P stands above the line."},
+    {text: "The central bank cuts its rate", cat: "φ falls", why: "Cheaper loans, cheaper hours.", hint: "The first case, backwards."}
+  ],
+  ok: "In Part 2 the central bank did not appear in this formula at all. Now it does."})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-find"}
+### Find the rate
+
+The florist earns €30 an hour and makes 5 bouquets. So the wage in one bouquet is always €6. The rest is interest.
+
+```{ojs}
+sliderGate("w1-find", {label: "rate, % a quarter", min: 0, max: 15, step: 0.5, value: 0, digits: 1,
+  readout: (i) => `one bouquet: €6 wage + €${(0.06 * i).toFixed(2)} interest = €<b>${(6 * (1 + i / 100)).toFixed(2)}</b>`,
+  plot: (i) => Plot.plot({width: 340, height: 110, marginLeft: 12, marginRight: 12, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "euros a bouquet", domain: [5, 7]}, y: {axis: null, domain: [0, 1]},
+      marks: [Plot.rect([0], {x1: 5, x2: 6, y1: 0.15, y2: 0.85, fill: "#e8590c"}), Plot.rect([0], {x1: 6, x2: 6 * (1 + i / 100), y1: 0.15, y2: 0.85, fill: "#c92a2a"}), Plot.ruleX([6.45], {stroke: "var(--lab-ink)", strokeWidth: 2.5, strokeDasharray: "5 4"})]}),
+  test: (i) => Math.abs(i - 7.5) < 0.01,
+  hint: (i) => (i < 7.5 ? "Still below €6.45. The interest must be 45 cents." : "Too much. The interest should be 45 cents."),
+  ok: "7.5%: 0.075 × 6 = €0.45. The red part is the central bank's share in the cost of a bouquet."})
+```
+
+[Find the interest rate at which one more bouquet costs exactly €6.45 (the dashed line).]{.task}
+
+<small>The axis starts at €5, not at zero, so that the red part is easier to see.</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-foc"}
+### Derive slide 7
+
+The firm makes an ordered amount y as cheaply as possible, by choosing the hours N:
+
+**R × (W/P) × N + φ × (y − A × N)**
+
+- R × (W/P): what one hour costs, the gross interest rate R times the real wage W/P
+- N: hours of work
+- φ: the **multiplier**, the price tag on each missing piece
+- y: pieces ordered, a given number. A: pieces an hour.
+
+In the best plan the slope for N is zero.
+
+[Click the lines in the right order.]{.task}
+
+```{ojs}
+clickOrder("w1-foc", {
+  items: [
+    {label: "φ × A = R × (W/P)", why: "φ × A moves to the other side.", hint: "Here φ × A is already on its own. First you need the line with the zero."},
+    {label: "slopes for N: R × (W/P), and −φ × A", why: "One slope for each part. y is given, so its slope is zero."},
+    {label: "φ = R × (W/P) / A", why: "Both sides divided by A.", hint: "This is the result."},
+    {label: "R × (W/P) − φ × A = 0", why: "The two slopes add up to zero.", hint: "First you need the two slopes."}
+  ],
+  order: ["slopes for N: R × (W/P), and −φ × A", "R × (W/P) − φ × A = 0", "φ × A = R × (W/P)", "φ = R × (W/P) / A"],
+  explain: "<b>Two slopes, sum equal to zero, move, divide.</b>",
+  ok: "The same four steps as in topic 2.4. Only the cost of an hour is new: R × (W/P) in place of W/P. This is the first question of section 3 in Exercises 2018."})
+```
+<small>[@lagoa2025cc, slide 7]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-forget"}
+### If the shop forgets the loan
+
+In the firm's problem φ is the price charged for each ordered bouquet that is still **missing**. The shop still uses the old number, φ = 0.60. Is it worth making the bouquets?
+
+- An hour costs R × (W/P), gross rate times real wage: 1.05 × 3 = **3.15** bouquets.
+- An hour makes A = 5 bouquets. Each one that is no longer missing saves **0.60**.
+
+[How many bouquets does the shop gain (+) or lose (−) with that hour? (Two decimals, with the sign.)]{.task}
+
+```{ojs}
+numberBox("w1-forget", -0.15, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.15) < 0.004, "The right size, but which is larger: what the hour brings, or what it costs?"],
+          [(x) => Math.abs(x - 3) < 0.004, "That is what the hour brings: 5 × 0.60. Now subtract its cost, 3.15."],
+          [(x) => Math.abs(x - 0) < 0.004, "That was true without the loan: 3 − 3. Now an hour costs 3.15."]],
+  hint: "5 × 0.60 − 3.15.",
+  explain: "5 × 0.60 = 3, and 3 − 3.15 = <b>−0.15</b>.",
+  ok: "Every hour loses a little. So it would be cheaper to leave the bouquets missing than to make them, and the hotels would get no flowers. So 0.60 is the wrong price. With φ = 0.63 the hour brings 5 × 0.63 = 3.15. Only this number fits."})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-percent"}
+### In percent
+
+Normally the rate is 1% for a quarter, so R = 1.01. The central bank raises it to 2%: R = 1.02. The wage and the speed stay the same: €6 of wage in each bouquet. With interest a bouquet costs R × 6.
+
+```{ojs}
+dataTable(["", "R", "a bouquet, €"], [["before", "1.01", "6.06"], ["after", "1.02", "6.12"]])
+```
+
+[By how many percent does the cost of a bouquet rise? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("w1-percent", 0.99, 0.011, {
+  hints: [[(x) => Math.abs(x - 0.06) < 0.004, "Those are euros. Divide them by the cost before, 6.06, and write percent."],
+          [(x) => Math.abs(x - 100) < 0.5, "The rate has doubled, but R has not: 1.02 against 1.01."],
+          [(x) => Math.abs(x - 2) < 0.011, "2% is the new rate. The cost was already 1% above the wage before."]],
+  hint: "6.12 / 6.06 − 1.",
+  explain: "6.12 / 6.06 = 1.0099, so <b>0.99</b>%.",
+  ok: "About 1%. One point more on the rate, for the time of the loan, is like a wage rise of 1%."})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-quarter"}
+### One point per what?
+
+Interest rates in the news are for a **year**. The shop needs its loan for one quarter, so it pays about a quarter of the annual rate.
+
+The annual rate rises from 4% to 8%.
+
+```{ojs}
+dataTable(["a year", "a quarter", "R"], [["4%", "1%", "1.01"], ["8%", "?", "?"]])
+```
+
+[By about how many percent does the cost of a bouquet rise? (Whole number.)]{.task}
+
+```{ojs}
+numberBox("w1-quarter", 1, 0.02, {
+  hints: [[(x) => Math.abs(x - 4) < 0.05, "4 points per year. How many points per quarter?"],
+          [(x) => Math.abs(x - 2) < 0.02, "2% is the new quarterly rate. By how much has it risen?"],
+          [(x) => Math.abs(x - 0.25) < 0.01, "That would be one point more per year. Here it is four points more."]],
+  hint: "8% / 4 = 2% a quarter. Compare with 1%.",
+  explain: "From 1% to 2% a quarter: about <b>1</b>%.",
+  ok: "4 points on the annual rate raise costs by about 1% only. The model counts in quarters, so always ask: one point per what?"})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-hats"}
+### Three things at once
+
+A **hat** says how far something is from normal, in percent. In a product the hats add up, in a ratio the bottom one is subtracted:
+
+**φ-hat = R-hat + w-hat − A-hat**
+
+- R-hat: gross interest rate
+- w-hat: real wage
+- A-hat: productivity
+
+Today R is 1% above normal, the real wage is 2% above normal, and the florists are 0.5% faster than normal.
+
+[How far is real marginal cost φ from normal, in percent? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("w1-hats", 2.5, 0.02, {
+  hints: [[(x) => Math.abs(x - 3.5) < 0.02, "Faster florists make bouquets cheaper. Subtract 0.5."],
+          [(x) => Math.abs(x - 1.5) < 0.02, "That is wage minus productivity, as in Part 2. The loans are missing."]],
+  hint: "1 + 2 − 0.5.",
+  explain: "1 + 2 − 0.5 = <b>2.5</b>.",
+  ok: "Part 2 would have said 1.5. The missing 1 is the cost channel."})
+```
+<small>[@lagoa2025cc, slides 7 and 12]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-nominal"}
+### Nominal or real?
+
+The **nominal** rate is the one the bank writes on the contract. The **real** rate is the nominal rate minus expected inflation. When households decide between shopping now and *next* quarter, the real rate counts: prices change in between.
+
+The shop borrows at the start of this quarter and repays at its end, out of flowers sold in *this* quarter.
+
+[Which rate belongs in the shop's costs, and why?]{.task}
+
+```{ojs}
+choice("w1-nominal", [
+  {label: "The real rate, because inflation makes the debt smaller", msg: "Inflation between two quarters would do that. But this loan is over before the next quarter begins."},
+  {label: "The nominal rate, because loan and sales lie in the same quarter", ok: true, msg: "Sales and debt are both in this quarter's euros. No price change lies between them, so there is nothing to subtract."},
+  {label: "Neither: the rate is only for savers", msg: "The shop borrows the wages, and the bank wants its interest."}
+], {explain: "<b>The nominal rate.</b> Everything happens at this quarter's prices."})
+```
+<small>[@lagoa2025cc, slide 7]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-share"}
+### The share of wages
+
+The **share of wages** S is what part of the sales goes to the workers: S = wages / sales. In Part 2 it was the same number as real marginal cost φ. Now interest comes on top, so S is multiplied by the gross interest rate R:
+
+**φ = R × S**
+
+A small restaurant pays €15,000 in wages a quarter and sells for €20,000. It borrows all wages for the quarter, at R = 1.04.
+
+[How large is its real marginal cost φ? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("w1-share", 0.78, 0.002, {
+  hints: [[(x) => Math.abs(x - 0.75) < 0.002, "That is S = 15,000 / 20,000. The interest is missing: multiply by R."],
+          [(x) => Math.abs(x - 1.387) < 0.004, "You divided sales by wages. The share is wages divided by sales."],
+          [(x) => Math.abs(x - 0.79) < 0.002, "Do not add 0.04. Multiply 0.75 by 1.04."]],
+  hint: "15,000 / 20,000 = 0.75, then × 1.04.",
+  explain: "15,000 / 20,000 = 0.75, and 0.75 × 1.04 = <b>0.78</b>.",
+  ok: "S and R can both be found in statistics. So researchers can test whether R belongs in the formula. That is topic 3.4."})
+```
+<small>[@lagoa2025cc, slide 7; @ravenna2006, working paper p. 6]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-split"}
+### Who gets the €10?
+
+A bouquet sells for €10. The florist gets €6 of it. The loan for the wage costs 5%.
+
+```{ojs}
+dataTable(["", "euros"], [["wage", "6.00"], ["interest: 0.05 × 6", "0.30"], ["left for the owner", "?"], ["price", "10.00"]])
+```
+
+[How much is left for the owner, in euros?]{.task}
+
+```{ojs}
+numberBox("w1-split", 3.7, 0.01, {
+  hints: [[(x) => Math.abs(x - 4) < 0.01, "That is 10 − 6. The bank wants its 30 cents too."],
+          [(x) => Math.abs(x - 6.3) < 0.01, "That is the cost. How much of the €10 is left after it?"]],
+  hint: "10 − 6 − 0.30.",
+  explain: "10 − 6 − 0.30 = <b>3.70</b> euros.",
+  ok: "With a higher rate, the owner keeps less of each bouquet. If she could choose her price freely, she would like to raise it."})
+```
+::::
+
+:::: {.screen lesson="1" gate="w1-wedge"}
+### Where does the interest go?
+
+The bank passes the interest on to the savers. In our model the savers, the workers and the owners are all the same people: the households. So no money is lost.
+
+For the shop, one more hour of work costs €31.50. For the florist, one more hour brings €30.
+
+[Why does the interest still matter?]{.task}
+
+```{ojs}
+choice("w1-wedge", [
+  {label: "Because the bank keeps it", msg: "In the model the bank passes everything on to the savers."},
+  {label: "Because it comes for saving, not for working one more hour", ok: true, msg: "When shop and florist decide about one more hour, the shop sees 31.50 and the florist sees 30. Economists call such a gap a wedge. It makes the shop less keen to hire."},
+  {label: "It does not: households get everything back", msg: "They do. But a decision about one more hour looks only at what this hour costs and brings."}
+], {explain: "<b>Because it comes for saving.</b> One more hour still costs the shop more than it brings the florist."})
+```
+<small>[@walsh2017, ch. 5, p. 211; @ravenna2006, working paper pp. 5–6]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-roads"}
+### Two roads
+
+The central bank raises its rate. Now two things happen to a firm's costs:
+
+- **cost road** (new): loans become dearer. R-hat = **+1** (gross rate 1% above normal).
+- **demand road** (Part 2): people shop less, firms need less work, and the real wage falls. How far, w-hat, is not known yet. Here you choose it.
+
+Productivity is normal. So real marginal cost is, in percent from normal, **φ-hat = R-hat + w-hat**.
+
+```{ojs}
+sliderGate("w1-roads", {label: "real wage, w-hat (%)", min: -3, max: 0, step: 0.25, value: 0, digits: 2,
+  readout: (w) => `cost: 1 ${w < 0 ? "− " + (-w).toFixed(2) : "+ 0.00"} = <b>${(1 + w < 0 ? "−" : 1 + w > 0 ? "+" : "") + Math.abs(1 + w).toFixed(2)}</b>% from normal`,
+  plot: (w) => Plot.plot({width: 340, height: 140, marginLeft: 76, marginRight: 12, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "% from normal", domain: [-3, 3]}, y: {label: null, domain: ["loans", "real wage", "cost"]},
+      marks: [Plot.barX([{k: "loans", v: 1, c: "#c92a2a"}, {k: "real wage", v: w, c: "#e8590c"}, {k: "cost", v: 1 + w, c: "#4c6ef5"}], {x: "v", y: "k", fill: "c", insetTop: 3, insetBottom: 3}), Plot.ruleX([0], {stroke: "var(--lab-ink)"})]}),
+  test: (w) => Math.abs(w + 1) < 0.01,
+  hint: (w) => (w > -1 ? "Costs are above normal: the dearer loans win. Let the real wage fall more." : "Costs are below normal: the lower wage wins. Let it fall less."),
+  ok: "At −1 the two roads cancel. If the real wage falls by more, costs fall after all. If it falls by less, production gets dearer. Here you chose the wage. In the full model it follows from the same rate rise, and topic 3.2 finds out how far it falls."})
+```
+
+[Find the real wage at which the firm's costs do not change at all.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="w1-where"}
+### Who has a cost channel?
+
+The channel is there when a firm must pay for its work **before** its own money comes in. A firm that bridges this time with its own savings has a cost too: it gives up the interest that the savings could have earned.
+
+The table says when each firm **pays** its staff (at the end of the month or week) and when it **is paid** by its customers.
+
+[Which firms feel a higher interest rate in their costs? Click the rows, then press Check.]{.task}
+
+```{ojs}
+pickSet("w1-where", {
+  columns: ["firm", "pays", "is paid"],
+  rows: [["shipyard", "monthly", "in a year"], ["ice cream", "monthly", "at once"], ["winery", "in autumn", "in spring"], ["taxi", "weekly", "at once"]],
+  correct: [0, 2],
+  hint: (s) => s.has(1) ? "The ice cream stand has its money long before it pays the staff. It has nothing to bridge." : s.has(3) ? "The taxi is paid at once, and pays its driver later." : "Look for firms that pay first and get their money later.",
+  explain: "<b>Shipyard and winery.</b> They pay first and are paid later.",
+  ok: "The model takes the extreme case: every firm borrows all its wages for the whole quarter. How strong the channel really is must be estimated."})
+```
+<small>[@ravenna2006, working paper pp. 3–4; @mankiw2013, ch. 17, p. 515]</small>
+::::
+
+:::: {.screen lesson="1" gate="w1-watch"}
+### Watch: the bank in the coffee cup
+
+::: {#fig-lab-loan}
+<video controls playsinline preload="metadata" poster="../../../media/t31-loan-poster.jpg" src="../../../media/t31-loan.mp4">
+Your browser cannot play this video. Narrated clip (5:16), illustrative numbers. Transcript, step by step: (1) Puzzle: a barista earns €20 an hour and makes 10 cups in that hour. Wage and machine stay the same, but the central bank has raised its interest rate. Can that make a cup of coffee dearer to produce? (2) Part 2 said no: an hour costs €20 and makes 10 cups, so one more cup costs 20/10 = €2. A cup sells for €4, so in cups it costs 2/4 = 0.5. This is real marginal cost φ, the real wage divided by productivity (now written A). No interest rate is in it. (3) One quarter of a year: the staff wants its wages at the start, €8,000. The customers bring €16,000, but only at the end. The café has a gap to bridge and takes a loan. This is the one new assumption of Part 3. (4) The bank asks for 5% for the quarter: 0.05 × 8,000 = €400 interest, and €8,400 go back. For each borrowed euro that is 1.05, the gross interest rate R = 1 + i. (5) One hour: the barista gets €20, the café pays back R × W = 1.05 × 20 = €21. The difference, 21 − 20 = €1, goes to the bank. (6) Pause: an hour costs €21, makes 10 cups, and a cup sells for €4. What does one more cup cost, in euros and in cups? (7) 21/10 = €2.10, and 2.10/4 = 0.525. Before, it was 0.5. In letters: φ = R × (W/P) / A, gross rate times real wage, divided by productivity. (8) Slide 7 with a Lagrangian: minimise R × (W/P) × hours + φ × (cups ordered − A × hours). The bracket counts the missing cups, and φ is the price of a missing cup. One more hour: the first part rises by R × (W/P), the second falls by φ × A. The sum is zero, so φ × A = R × (W/P), and φ = R × (W/P) / A. (9) If the café still believes in φ = 0.5: an hour costs 1.05 × 5 = 5.25 cups and makes 10 × 0.5 = 5. 5 − 5.25 = −0.25: every hour would lose a quarter of a cup, so it would be cheaper to leave the cups missing than to make them. But they are ordered, so 0.5 is the wrong price. With 0.525 an hour makes 10 × 0.525 = 5.25: it fits. (10) In percent: the rate goes from 1% to 2% for the quarter, and a cup from €2.02 to €2.04, about 1% more. One point on the rate works like 1% on the wage. With hats: φ-hat = R-hat + w-hat − A-hat. The first term is new. (11) The price of a cup in shares: barista 2/4 = 0.5, bank 0.10/4 = 0.025, café 1 − 0.5 − 0.025 = 0.475. In Part 2 φ was the share of wages S. Now φ = R × S = 1.05 × 0.5 = 0.525. (12) Two roads from a higher rate to the cost: customers shop less, firms need less work, the real wage falls, costs go down. And loans for wages get dearer, costs go up. Which one wins depends on how far the wage falls. We may not simply choose that, the model has to tell us: topic 3.2. (13) So yes: with the same wage and the same machine, a higher rate makes a cup dearer to produce, if the café must pay its staff before it sells. Then the interest rate is a cost, like the wage. This is the cost channel. Next: what does it do to output, when all prices are free?
+</video>
+
+The café of Part 2 borrows its wages. Slides 3 and 7 (narrated, 5:16).
+:::
+
+In @fig-lab-loan a barista earns €20 an hour and makes 10 cups. Suppose the rate is **10%** for the quarter, not 5%.
+
+[What does one more cup cost, in euros? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("w1-watch", 2.2, 0.004, {
+  hints: [[(x) => Math.abs(x - 2.1) < 0.004, "That is the clip's number, for 5%. Now R = 1.10."],
+          [(x) => Math.abs(x - 2) < 0.004, "That is the cost without a loan. Multiply the wage by R = 1.10 first."],
+          [(x) => Math.abs(x - 0.55) < 0.004, "That is φ, the cost in cups. The question asks for euros."]],
+  hint: "1.10 × 20 = 22 euros an hour. An hour makes 10 cups.",
+  explain: "1.10 × 20 / 10 = <b>2.20</b> euros.",
+  ok: "Twice the rate, twice the bank's part: 20 cents a cup in place of 10."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: the bank in the wage bill
+
+```{ojs}
+recap(["Firms pay wages before they sell. They borrow the wage bill from intermediaries.",
+  "Gross rate: R = 1 + i, what goes back for each euro borrowed.",
+  "An hour costs the firm R × W. The worker gets W. This gap is a wedge.",
+  "Real marginal cost: φ = R × (W/P) / A. In Part 2 there was no R.",
+  "In percent: φ-hat = R-hat + w-hat − A-hat. One point more for the time of the loan is like 1% more pay.",
+  "It is the nominal rate, because the loan begins and ends in the same quarter.",
+  "φ = R × S: the share of wages S alone is no longer the whole cost.",
+  "A higher rate now takes two roads to a firm's costs: weaker demand pulls them down, dearer loans push them up."])
+```
+<small>Next: lesson 2 asks whether the central bank can now change output even when all prices are free.</small>
+::::
+
+:::: {.screen lesson="2" ltitle="Free prices, and borrowed wages" gate="w2-predict"}
+### Predict first
+
+Leave the shop and look at a whole village. Every firm there can change its price at any moment. In Part 2 the central bank could not change **output** in such a village, only prices.
+
+Now firms must borrow the money for wages, and the interest rate goes up.
+
+[What happens to the village's output?]{.task}
+
+```{ojs}
+choice("w2-predict", [
+  {label: "Nothing: firms just put the interest into their prices", msg: "They do raise their prices. This lesson follows what that does to the workers."},
+  {label: "It falls", ok: true, msg: "Right. Now find out why, and by how much."},
+  {label: "It rises", msg: "Keep your guess in mind and compare it with the numbers of this lesson."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-phi"}
+### All prices are equal
+
+A firm with a free price takes its **markup** Φ ("capital phi") times its real marginal cost φ. So its price, compared with the average price, is
+
+**p / P = Φ × φ**
+
+All firms in the village are alike, so all take the same price, and p / P = **1**. Their markup is Φ = **2**.
+
+[How large must real marginal cost φ be?]{.task}
+
+```{ojs}
+numberBox("w2-phi", 0.5, 0.002, {
+  hints: [[(x) => Math.abs(x - 2) < 0.002, "That is the markup. Which φ makes 2 × φ equal to 1?"],
+          [(x) => Math.abs(x - 1) < 0.002, "Then p / P would be 2: every firm would be twice as dear as the average. That is impossible."]],
+  hint: "1 = 2 × φ.",
+  explain: "1 = 2 × φ, so φ = <b>0.5</b>.",
+  ok: "φ = 1/Φ. With free prices this always holds, whatever the interest rate is. Keep this: it decides who pays the interest."})
+```
+<small>[@lagoa2025cc, slide 8]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-pay"}
+### What is left for the worker?
+
+- A = 30: baskets that a person would make by working all of the time
+- Φ = 2: the markup. So firms hand out A / Φ = 30 / 2 = **15** baskets
+- R = 1.05: the gross interest rate. The wage is borrowed, so each basket of wage costs the firm 1.05 baskets
+
+The 15 baskets must pay for the wage w **and** the interest on it:
+
+**R × w = A / Φ**
+
+[How large is the real wage w, in baskets? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("w2-pay", 14.29, 0.011, {
+  hints: [[(x) => Math.abs(x - 15) < 0.011, "That is what the firms hand out. Part of it goes to the bank."],
+          [(x) => Math.abs(x - 15.75) < 0.011, "You multiplied. The firms have 15 baskets, and 1.05 × w must fit into them."],
+          [(x) => Math.abs(x - 14.25) < 0.011, "Close: you took 5% of 15. But the interest is 5% of the wage. Divide 15 by 1.05."]],
+  hint: "15 / 1.05.",
+  explain: "15 / 1.05 = <b>14.29</b> baskets.",
+  ok: "The bank gets 0.71, the worker 14.29. Without loans the worker got all 15."})
+```
+<small>[@lagoa2025cc, slide 8, equation 9a]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-prices"}
+### But prices are free!
+
+Why don't the firms simply charge more? They do. In euros:
+
+```{ojs}
+dataTable(["", "before", "after"], [["wage, €", "30", "30"], ["a basket, €", "2.00", "2.10"], ["wage in baskets", "15.00", "14.29"]])
+```
+
+<small>After the rate has gone from 0 to 5%, every firm asks 5% more: 2 × 1.05 = 2.10. And 30 / 2.10 = 14.29.</small>
+
+[Who pays the interest in the end?]{.task}
+
+```{ojs}
+choice("w2-prices", [
+  {label: "The firms: their markup gets smaller", msg: "Their markup is still 2: cost 1.05 × 30 / 30 = €1.05 a basket, price €2.10."},
+  {label: "The workers: their wage buys less", ok: true, msg: "The firms pass the interest on to their customers. And their customers are the workers. This is the same 14.29 as on the last screen."},
+  {label: "Nobody: wage and prices cancel", msg: "The wage is still €30, but a basket costs 5% more. Look at the last row."}
+], {explain: "<b>The workers.</b> €30 buys 14.29 baskets in place of 15."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-ask"}
+### What do people ask for?
+
+People want more pay the more they work and eat. In this village they ask for
+
+**60 × N²** baskets, where N is the share of their time that they work.
+
+<small>From topic 2.4: they ask χ × N × C with χ = 2 (the weight of work). They eat what they make, C = 30 × N. So 2 × N × 30 × N = 60 × N².</small>
+
+Before the loans, they worked half of their time, N = 0.5, and firms paid 15 baskets. Now firms pay 14.29.
+
+[At N = 0.5, do people get what they ask for?]{.task}
+
+```{ojs}
+choice("w2-ask", [
+  {label: "Yes: they ask for exactly 14.29", msg: "Put 0.5 into the formula: 60 × 0.25. Is that 14.29?"},
+  {label: "They ask for less than 14.29, so they will work more", msg: "60 × 0.5² = 60 × 0.25 = 15. Is that less than 14.29?"},
+  {label: "No: they ask for 15, so they will work less", ok: true, msg: "60 × 0.25 = 15, and nobody pays that any more. The last bit of work is not worth it to them."}
+], {explain: "60 × 0.5² = <b>15</b>, more than the 14.29 they are offered. So they work less."})
+```
+<small>[@lagoa2025cc, slides 5 and 9, equation 4]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-work"}
+### Find the new balance
+
+Firms pay **14.29** baskets (the blue line). People ask for **60 × N²** (the orange curve). N is the share of time worked.
+
+```{ojs}
+sliderGate("w2-work", {label: "N, share of time", min: 0.46, max: 0.52, step: 0.002, value: 0.5, digits: 3,
+  readout: (n) => `they ask for 60 × ${n.toFixed(3)}² = <b>${(60 * n * n).toFixed(2)}</b>, firms pay 14.29`,
+  plot: (n) => Plot.plot({width: 340, height: 190, marginLeft: 36, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "share of time worked, N", domain: [0.44, 0.54], ticks: 5}, y: {label: "baskets", domain: [11, 18]},
+      marks: [Plot.ruleY([14.286], {stroke: "#4c6ef5", strokeWidth: 3}), Plot.line(d3.range(0.44, 0.5401, 0.005), {x: d => d, y: d => 60 * d * d, stroke: "#e8590c", strokeWidth: 3}), Plot.dot([n], {x: d => d, y: 60 * n * n, r: 6, fill: "#2f9e44"})]}),
+  test: (n) => Math.abs(n - 0.488) < 0.0005,
+  hint: (n) => (n > 0.488 ? "They ask for more than the firms pay. Let them work less." : "Now they would gladly work more: they ask for less than they are offered."),
+  ok: "At 0.488 both sides agree. The village works a little less than half of its time."})
+```
+
+[Move N until people ask for exactly what firms pay.]{.task}
+
+<small>The axes do not start at zero, so that the small change is easier to see.</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-output"}
+### How much does the village make?
+
+Working all of the time makes 30 baskets. The village now works N = **0.488** of its time. Before the rate rise it worked 0.5 and made 15 baskets.
+
+[How many baskets does it make now? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("w2-output", 14.64, 0.011, {
+  hints: [[(x) => Math.abs(x - 14.29) < 0.004, "That is the real wage for all of the time. Output is 30 × N."],
+          [(x) => Math.abs(x - 15) < 0.011, "That was before. N is now 0.488."]],
+  hint: "30 × 0.488.",
+  explain: "30 × 0.488 = <b>14.64</b> baskets.",
+  ok: "2.4% less, although every price is free and no machine is broken. In Part 2 this could not happen."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-chain"}
+### The chain of slide 11
+
+All prices are free, and firms borrow the wages.
+
+[Click the links of the chain in the right order.]{.task}
+
+```{ojs}
+clickOrder("w2-chain", {
+  items: [
+    {label: "Firms want less work", why: "At the old real wage an hour costs them too much.", hint: "First something must happen to the cost of work."},
+    {label: "The central bank raises its rate", why: "This starts the chain."},
+    {label: "The village makes less", why: "Fewer hours, fewer baskets.", hint: "This is the end of the chain."},
+    {label: "Work gets dearer for firms", why: "They pay R × w for it, and R has gone up.", hint: "What makes work dearer?"}
+  ],
+  order: ["The central bank raises its rate", "Work gets dearer for firms", "Firms want less work", "The village makes less"],
+  explain: "<b>Rate, cost of work, demand for work, output.</b>",
+  ok: "The slide writes: increase R → increase cost of labour → decrease demand for labour → decrease output."})
+```
+<small>[@lagoa2025cc, slide 11; @walsh2017, ch. 5, p. 211, note 22]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-gamma"}
+### A part for the state
+
+All that a country makes is used by somebody. In our model there are only two users: households (**consumption** C) and the state (**government purchases**, such as roads or the work of teachers).
+
+The households keep the share **γ** ("gamma") of output Y:
+
+**C = γ × Y**
+
+The village makes Y = 15 baskets. The state takes **36%** of them.
+
+[How many baskets can the households consume?]{.task}
+
+```{ojs}
+numberBox("w2-gamma", 9.6, 0.02, {
+  hints: [[(x) => Math.abs(x - 5.4) < 0.02, "That is the state's part. What is left for the households?"],
+          [(x) => Math.abs(x - 0.64) < 0.002, "That is γ, the share. Multiply it by 15 baskets."]],
+  hint: "γ = 1 − 0.36 = 0.64. Then 0.64 × 15.",
+  explain: "γ = 0.64, and 0.64 × 15 = <b>9.6</b> baskets.",
+  ok: "Careful with the letter: γ is the part that the households <i>keep</i>, not the part of the state."})
+```
+<small>[@lagoa2025cc, slide 9; @mankiw2013, ch. 2, p. 27]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-poorer"}
+### Poorer people work more
+
+People ask for 2 × N × C baskets (N: share of time worked, C: consumption). The interest rate is zero again, so firms pay 15.
+
+```{ojs}
+dataTable(["at N = 0.5", "C", "they ask"], [["no state", "15", "15"], ["state takes 36%", "9.6", "9.6"]])
+```
+
+<small>They ask: 2 × 0.5 × C.</small>
+
+[What will the people do when the state takes 36%?]{.task}
+
+```{ojs}
+choice("w2-poorer", [
+  {label: "Work less: part of their work goes to the state", msg: "Many people expect this. But look at the last column: they now ask for only 9.6, and are offered 15."},
+  {label: "Work more: one more basket is now worth more to them", ok: true, msg: "They ask for 9.6 and are offered 15. So they work more, until they ask for 15 again. That happens at N = 0.625: consumption is then 0.64 × 30 × 0.625 = 12, and 2 × 0.625 × 12 = 15."},
+  {label: "Work the same: the wage has not changed", msg: "The wage has not, but what they ask for has: 9.6 in place of 15."}
+], {explain: "<b>Work more.</b> They ask for only 9.6 baskets and are offered 15."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-state"}
+### More work, less to eat
+
+With the state, people work N = **0.625** of their time. All of the time makes 30 baskets, so output is 30 × 0.625 = **18.75**. The households keep the share γ = **0.64**.
+
+[How many baskets do the households consume?]{.task}
+
+```{ojs}
+numberBox("w2-state", 12, 0.03, {
+  hints: [[(x) => Math.abs(x - 18.75) < 0.01, "That is all the village makes. The households keep 64% of it."],
+          [(x) => Math.abs(x - 6.75) < 0.01, "That is the state's part: 0.36 × 18.75."],
+          [(x) => Math.abs(x - 9.6) < 0.02, "That was at the old amount of work. Now they make 18.75."]],
+  hint: "0.64 × 18.75.",
+  explain: "0.64 × 18.75 = <b>12</b> baskets.",
+  ok: "Without a state they had 15. So output is higher, consumption is lower. A larger γ would do the opposite: richer households, less work, less output."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-taste"}
+### A cheerful quarter
+
+The **taste shock** ξ (a Greek letter, read "ksi") says how much joy a basket gives. Normally ξ = 1. People ask for
+
+**2 × N × C / ξ** baskets for their work.
+
+(N: share of time worked. C: consumption.) With ξ = 1 the people worked N = 0.5 of their time, made and ate C = 15 baskets, and asked for 2 × 0.5 × 15 = 15, just what firms pay.
+
+Now ξ rises to 1.21. There is no state (C = 30 × N), and firms still pay 15 baskets.
+
+[What happens to work and output?]{.task}
+
+```{ojs}
+choice("w2-taste", [
+  {label: "Both rise: people ask for less, because a basket is worth more to them", ok: true, msg: "At N = 0.5 they now ask for 15 / 1.21 = 12.40 and are offered 15. So they work more, until they ask for 15 again. That is at N = 0.55: C = 30 × 0.55 = 16.5, and 2 × 0.55 × 16.5 / 1.21 = 15."},
+  {label: "Both fall: people enjoy life instead of working", msg: "ξ is joy from baskets, not from free time. To get more baskets they must work."},
+  {label: "Nothing: tastes do not make baskets", msg: "Tastes decide how much people want to work, and work makes baskets."}
+], {explain: "<b>Both rise.</b> ξ stands below the line, so people ask for less."})
+```
+<small>[@lagoa2025cc, slides 4, 5 and 9]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-side"}
+### Which side moves?
+
+Two sides meet in the labour market:
+
+- what firms **pay**: A / (Φ × R)
+- what people **ask**: 2 × N × C / ξ, with C = γ × Y
+
+A: productivity, Φ: markup, R: gross interest rate, N: work, C: consumption, ξ: tastes, γ: the households' share of output Y.
+
+[Which side does each change move first?]{.task}
+
+```{ojs}
+sortItems("w2-side", {
+  cats: ["what firms pay", "what people ask"],
+  items: [
+    {text: "The central bank raises its rate", cat: "what firms pay", why: "R stands in A / (Φ × R).", hint: "Which side has an R in it?"},
+    {text: "The state takes a larger part of output", cat: "what people ask", why: "γ falls, so C falls, and people ask for less.", hint: "The state changes γ, and γ changes consumption."},
+    {text: "People enjoy baskets more", cat: "what people ask", why: "ξ is theirs.", hint: "Look for ξ."},
+    {text: "Customers switch more easily, so markups fall", cat: "what firms pay", why: "A smaller Φ leaves more for the worker.", hint: "Look for Φ."}
+  ],
+  ok: "So a rate rise lowers the real wage and work. A larger state raises work, but leaves the real wage where it was."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-solve"}
+### Solve for output
+
+Start: what firms pay = what people ask, **A / (ΦR) = χ N^η / (ξ C^(−σ))**.
+
+Letters: A productivity, Φ markup, R gross interest rate, χ weight of work, N work, η how fast work gets harder, ξ tastes, C consumption, σ how fast a basket loses its worth, γ the households' share, Y output.
+
+[Click the steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("w2-solve", {
+  items: [
+    {label: "take the root: power 1/(σ + η)", why: "Now Y stands alone.", hint: "This is the last step. First Y must be collected on one side."},
+    {label: "put in N = Y/A and C = γY", why: "Now Y is the only unknown."},
+    {label: "ξ γ^(−σ) A^(1+η) / (χΦR) = Y^(σ+η)", why: "Everything that is not Y went to the left.", hint: "Here all Y are on one side. First collect them."},
+    {label: "collect: Y^η × Y^σ = Y^(σ+η)", why: "The powers add up.", hint: "First N and C must be written with Y."}
+  ],
+  order: ["put in N = Y/A and C = γY", "collect: Y^η × Y^σ = Y^(σ+η)", "ξ γ^(−σ) A^(1+η) / (χΦR) = Y^(σ+η)", "take the root: power 1/(σ + η)"],
+  explain: "<b>Put in, collect, move the rest, take the root.</b>",
+  ok: "This is the way from slide 10 to slide 11. The slides leave it out."})
+```
+<small>[@lagoa2025cc, slides 10–11]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-formula"}
+### Use the formula
+
+In our village σ = η = 1 (baskets and work are valued in the simplest way), so the root is a square root:
+
+**Y = √( ξ × A² / (γ × χ × Φ × R) )**
+
+- A = 30 (productivity), χ = 2 (weight of work), Φ = 2 (markup)
+- ξ = 1 (normal tastes)
+- γ = 0.64 (households keep 64%) and R = 1.05 (rate 5%), **both at once**
+
+[How many baskets does the village make? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("w2-formula", 18.3, 0.06, {
+  hints: [[(x) => Math.abs(x - 18.75) < 0.02, "That is without interest. Put R = 1.05 below the line too."],
+          [(x) => Math.abs(x - 14.64) < 0.02, "That is without a state. Put γ = 0.64 below the line too."],
+          [(x) => Math.abs(x - 334.8) < 0.6, "Almost done: take the square root."]],
+  hint: "A² = 900. Below: 0.64 × 2 × 2 × 1.05 = 2.688. Then the square root of 900 / 2.688.",
+  explain: "900 / 2.688 = 334.8, and the square root is <b>18.3</b>.",
+  ok: "Without interest it was 18.75. The rate takes 2.4% again, the same percentage as from the village without a state."})
+```
+<small>[@lagoa2025cc, slide 11; @ravenna2006, working paper p. 7]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-signs"}
+### Four forces
+
+In percent from normal (a **hat**), slide 11 says:
+
+**Y-hat = [ (1 + η) × A-hat − σ × γ-hat + ξ-hat − R-hat ] / (σ + η)**
+
+A: productivity, γ: the households' share, ξ: tastes, R: gross interest rate. σ and η are positive numbers.
+
+[Does free-price output rise or fall?]{.task}
+
+```{ojs}
+sortItems("w2-signs", {
+  cats: ["rises", "falls"],
+  items: [
+    {text: "Better machines", cat: "rises", why: "A-hat has a plus.", hint: "Which letter are the machines?"},
+    {text: "Dearer loans", cat: "falls", why: "R-hat has a minus. This is the cost channel.", hint: "Which letter is the interest rate, and which sign does it have?"},
+    {text: "The state takes less", cat: "falls", why: "Then γ rises, and γ-hat has a minus: richer households work less.", hint: "Careful: if the state takes less, γ goes up. Which sign has γ-hat?"},
+    {text: "People enjoy baskets less", cat: "falls", why: "ξ-hat is negative.", hint: "ξ-hat has a plus. And is ξ-hat itself positive or negative here?"},
+    {text: "The central bank cuts its rate", cat: "rises", why: "Minus a negative R-hat is a plus.", hint: "R-hat is negative now, with a minus in front."}
+  ],
+  ok: "In Part 2 only the first force was there."})
+```
+<small>[@lagoa2025cc, slide 11, equation 1]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-hats"}
+### All four at once
+
+Another country has σ = **2** and η = **2**. So
+
+**Y-hat = [ 3 × A-hat − 2 × γ-hat + ξ-hat − R-hat ] / 4**
+
+```{ojs}
+dataTable(["", "% from normal"], [["A-hat: productivity", "+2"], ["γ-hat: households' share", "−1"], ["ξ-hat: tastes", "+1"], ["R-hat: gross rate", "+1"]])
+```
+
+[How many percent is free-price output above normal?]{.task}
+
+```{ojs}
+numberBox("w2-hats", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 8) < 0.01, "That is the bracket. Divide it by 4."],
+          [(x) => Math.abs(x - 1) < 0.01, "Check the sign of γ-hat: −2 × (−1) = +2."],
+          [(x) => Math.abs(x - 2.5) < 0.01, "R-hat has a minus: dearer loans lower output."]],
+  hint: "3 × 2 = 6, then +2, +1, −1. Divide by 4.",
+  explain: "(6 + 2 + 1 − 1) / 4 = 8 / 4 = <b>2</b>.",
+  ok: "Here tastes (+1) and loans (−1) cancel exactly."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-eta"}
+### When has the bank little power?
+
+Only the rate moves: the gross rate is 1% above normal. Then
+
+**Y-hat = −1 / (σ + η)**
+
+σ = 1 here: how fast a basket loses its worth. η says how fast work gets harder. With a large η people want to work about the same hours, whatever the pay.
+
+```{ojs}
+sliderGate("w2-eta", {label: "η: work gets harder", min: 0, max: 6, step: 0.5, value: 1, digits: 1,
+  readout: (e) => `output: −1 / (1 + ${e.toFixed(1)}) = <b>−${(1 / (1 + e)).toFixed(2)}</b>%`,
+  plot: (e) => Plot.plot({width: 340, height: 120, marginLeft: 70, marginRight: 12, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "% from normal", domain: [-1.05, 0.1]}, y: {label: null, domain: ["real wage", "output"]},
+      marks: [Plot.barX([{k: "real wage", v: -1, c: "#e8590c"}, {k: "output", v: -1 / (1 + e), c: "#4c6ef5"}], {x: "v", y: "k", fill: "c", insetTop: 3, insetBottom: 3}), Plot.ruleX([0], {stroke: "var(--lab-ink)"}), Plot.ruleX([-0.2], {stroke: "var(--lab-ink)", strokeDasharray: "5 4"})]}),
+  test: (e) => Math.abs(e - 4) < 0.01,
+  hint: (e) => (e < 4 ? "Output still falls by more than 0.2%. Work must get harder faster." : "Too much: output now falls by less than 0.2%."),
+  ok: "−1 / (1 + 4) = −0.2. The real wage falls by 1% in every case. But if people hardly change their hours, output hardly moves."})
+```
+
+[Find the η at which output falls by exactly 0.2% (the dashed line).]{.task}
+<small>[@lagoa2025cc, slide 11; @ravenna2006, working paper p. 8]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-neutral"}
+### Is money still neutral?
+
+Money is **neutral** if a change in its amount changes only things counted in euros, not output or work. With free prices and borrowed wages:
+
+**Y = √( ξ × A² / (γ × χ × Φ × R) )**
+
+ξ tastes, A productivity, γ the households' share, χ weight of work, Φ markup, R gross interest rate.
+
+The central bank doubles the amount of money, **once**. All prices and wages double. The interest rate is as before.
+
+[What happens to output?]{.task}
+
+```{ojs}
+choice("w2-neutral", [
+  {label: "It falls: firms must now borrow twice as much", msg: "Twice as many euros, yes. But they also sell for twice as many euros. For one basket nothing changes, and R is the same."},
+  {label: "It doubles, like everything else", msg: "Only things counted in euros double. Output is counted in baskets. Is the price level in the formula?"},
+  {label: "Nothing: neither money nor the price level is in the formula", ok: true, msg: "In this sense money is still neutral. But the nominal interest rate is in the formula, and it is not neutral."}
+], {explain: "<b>Nothing.</b> Real wage and interest rate are as before."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-fisher"}
+### A higher rate for good
+
+Can the nominal rate stay high when all prices are free? Yes, together with inflation:
+
+**nominal rate = real rate + expected inflation** (the Fisher equation)
+
+In the long run the real rate has a normal value, which depends on people's patience. Here it is **1%** a quarter. The nominal rate is **5%** a quarter, for good.
+
+[How much inflation do people expect, in percent a quarter?]{.task}
+
+```{ojs}
+numberBox("w2-fisher", 4, 0.06, {
+  hints: [[(x) => Math.abs(x - 6) < 0.06, "You added. The 5% already contains the inflation."],
+          [(x) => Math.abs(x - 5) < 0.05, "That is the nominal rate. Take the real rate off."]],
+  hint: "5 − 1.",
+  explain: "5 − 1 = <b>4</b>.",
+  ok: "So in this village lasting inflation comes with R = 1.05 in place of 1.01, and so with less work and less output, even though every price is free. Without loans for wages it would not matter."})
+```
+::::
+
+:::: {.screen lesson="2" gate="w2-wedge"}
+### Two wedges
+
+Working all of the time makes A = 30 baskets. The worker gets **A / (Φ × R)**: the markup Φ and the gross rate R both take something off.
+
+With Φ = 2 and R = 1.05 that is 30 / (2 × 1.05).
+
+[A village without loans pays the same real wage. What is its markup? (One decimal.)]{.task}
+
+```{ojs}
+numberBox("w2-wedge", 2.1, 0.004, {
+  hints: [[(x) => Math.abs(x - 3.05) < 0.004, "Do not add them. The worker's pay is divided by Φ and by R, so by their product."],
+          [(x) => Math.abs(x - 2.05) < 0.004, "5% of 2 is 0.1, not 0.05. Multiply 2 by 1.05."],
+          [(x) => Math.abs(x - 2) < 0.004, "Then the worker would get 15, not 14.29."]],
+  hint: "2 × 1.05.",
+  explain: "2 × 1.05 = <b>2.1</b>.",
+  ok: "The interest works like a slightly larger markup. Both keep the pay below what the work makes, and without a state both make output too small."})
+```
+<small>[@ravenna2006, working paper p. 8]</small>
+::::
+
+:::: {.screen lesson="2" gate="w2-watch"}
+### Watch: is the central bank powerless?
+
+::: {#fig-lab-free}
+<video controls playsinline preload="metadata" poster="../../../media/t31-free-poster.jpg" src="../../../media/t31-free.mp4">
+Your browser cannot play this video. Narrated clip (5:54), illustrative numbers. Transcript, step by step: (1) Puzzle: in this town every price is free. In Part 2 the central bank was powerless here: it could move prices, but not output. Now firms borrow the money for wages, and the interest rate goes up. Is the bank still powerless? (2) The town of Part 2: working all of the time makes 20 baskets, the markup is 2, so firms hand out 20/2 = 10. People ask for 40 × N², where N is the share of their time that they work. At N = 0.5 that is 40 × 0.25 = 10. Both sides agree, and the town makes 20 × 0.5 = 10 baskets. (3) Now the 10 baskets must pay for the wage and the interest: R × w = A/Φ = 20/2 = 10. At 5% the real wage is 10/1.05 = 9.52, and 10 − 9.52 = 0.48 goes to the bank. (4) Why not charge more? They do. A café pays €20 an hour and wants 4 × 1.05 = €4.20 for a cup. All firms do the same. So €20 buy 20/4.20 = 4.76 cups, before 20/4 = 5. The customers who pay the interest are the workers. (5) Pause: the town is offered 9.52 instead of 10. Will it work more, less, or the same? (6) The labour market: people ask 40 N² (rising curve), firms pay 10, then 9.52 (flat line). At N = 0.5 people still ask for 10, and nobody pays that. They work less, until both agree at N = 0.488: 0.488 × 0.488 = 0.238, and 40 × 0.238 = 9.52. (7) Output: 20 × 0.488 = 9.76 baskets, before 10. Slide 11 as a chain: the rate goes up, work gets dearer, firms want less of it, output goes down. (8) The state: households keep the share γ, C = γY. With γ = 0.64 and a rate of zero they ask for 40 N² × 0.64. They work N = 0.625, where 40 × 0.625² × 0.64 = 10, what firms pay. The town makes 20 × 0.625 = 12.5 baskets, and the households get 0.64 × 12.5 = 8. More work, less to eat. (9) Tastes: a basket gives 21% more joy, ξ = 1.21. People ask for 40 N²/1.21. They work N = 0.55, where 40 × 0.55²/1.21 = 10, and the town makes 20 × 0.55 = 11. The rate changes what firms pay; the state and tastes change what people ask. (10) For any town: A/(ΦR) = χN^η/(ξC^(−σ)). η says how fast work gets harder, σ how fast a basket loses its worth, χ is the weight of work. Put in N = Y/A and C = γY. The powers of output add up: A/(ΦR) = χA^(−η)/(ξγ^(−σ)) × Y^(σ+η). Bring the rest to the other side, Y^(σ+η) = ξγ^(−σ)A^(1+η)/(χΦR), and take the root: the formula of slide 11. New is the gross rate R below the line. (11) In percent: Y-hat = [(1 + η) A-hat − σ γ-hat + ξ-hat − R-hat]/(σ + η). With σ = η = 1 the fraction is 1/2, so 1% more on the gross rate gives 1/2 × (−1) = −0.5% output. Part 2 had only the first term. (12) Is money still neutral? In the town with a rate of 5% the bank doubles the money, once: the wage goes from €20 to €40, a cup from €4.20 to €8.40, the real wage stays 20/4.20 = 40/8.40 = 4.76 cups, the interest rate is still 5%, so output stays at 9.76. In this sense money is neutral. But the interest rate is not. (13) So the central bank is not powerless, if firms borrow their wages: a higher rate makes work dearer, the real wage falls, people work less, and the town makes less. Next: sticky prices, and from which output do we measure the gap?
+</video>
+
+A town with free prices, whose firms borrow the wages. Slides 8 to 11 (narrated, 5:54).
+:::
+
+In @fig-lab-free the town has σ = η = 1, so Y-hat = −R-hat / 2. Suppose the gross rate goes **3%** above normal, and nothing else changes.
+
+[How far is free-price output from normal, in percent? (One decimal, with the sign.)]{.task}
+
+```{ojs}
+numberBox("w2-watch", -1.5, 0.02, {
+  hints: [[(x) => Math.abs(x - 1.5) < 0.02, "The right size. But dearer loans do not raise output."],
+          [(x) => Math.abs(x + 3) < 0.02, "That is the fall of the real wage. Output falls by half of it."],
+          [(x) => Math.abs(x + 0.5) < 0.02, "That is the clip's number, for 1%. Here it is 3%."]],
+  hint: "−3 / 2.",
+  explain: "−3 / 2 = <b>−1.5</b>.",
+  ok: "Dearer loans, a lower real wage, less work, less output: with every price free."})
+```
+::::
+
+:::: {.screen lesson="2"}
+### Recap: free prices, and borrowed wages
+
+```{ojs}
+recap(["With free prices all firms charge the same, so φ = 1/Φ, whatever the interest rate is.",
+  "So R × w = A / Φ: the interest comes out of the real wage.",
+  "Firms do raise their prices. But their customers are the workers.",
+  "A higher rate → dearer work → less work → less output, even with free prices.",
+  "The state (γ falls) makes people poorer: more work, more output, less consumption.",
+  "A taste for baskets (ξ rises) makes people work more.",
+  "In percent: Y-hat = [(1 + η) A-hat − σ γ-hat + ξ-hat − R-hat] / (σ + η).",
+  "The amount of money is still neutral. The nominal interest rate is not.",
+  "Markup and interest are two wedges. Both keep the pay below what the work makes. Without a state this makes output too small."])
+```
+<small>Next: lesson 3 brings back sticky prices, and asks from which output the gap is measured.</small>
+::::
+
+:::: {.screen lesson="3" ltitle="Sticky prices, and two curves" gate="w3-predict"}
+### Predict first
+
+Sticky prices are back: in each quarter only some firms may change their price. In Part 2 this gave two curves:
+
+- the **IS curve**: how much people buy, given the real interest rate
+- the **Phillips curve**: how fast prices rise, given the firms' costs
+
+Now firms borrow the money for wages.
+
+[Which curve gets a new term because of the loans?]{.task}
+
+```{ojs}
+choice("w3-predict", [
+  {label: "The IS curve", msg: "Keep your guess in mind. Ask yourself: who takes the loan, the people who buy or the firms that produce?"},
+  {label: "The Phillips curve", ok: true, msg: "The loans are a cost of firms, and firms' costs drive prices. This lesson finds the new term, and a trap that comes with it."},
+  {label: "Both", msg: "Keep your guess in mind. This lesson builds both curves, one after the other."}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="3" gate="w3-cost"}
+### Prices follow costs
+
+Inflation today is expected inflation plus **k** times real marginal cost:
+
+**π = expected π + k × φ-hat**
+
+And the cost has two parts: **φ-hat = R-hat + s-hat**
+
+- R-hat: the gross interest rate, s-hat: the share of wages. Both in percent from normal.
+- k says how strongly prices follow costs. In our village k = **1/6**.
+
+This quarter R-hat = **3** and s-hat = **3**. Nobody expects inflation.
+
+[How much inflation is there, in percent?]{.task}
+
+```{ojs}
+numberBox("w3-cost", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "You used only one of the two parts. Add R-hat and s-hat first."],
+          [(x) => Math.abs(x - 6) < 0.01, "That is the cost. Multiply it by k = 1/6."]],
+  hint: "φ-hat = 3 + 3. Then times 1/6.",
+  explain: "3 + 3 = 6, and 6 × 1/6 = <b>1</b>.",
+  ok: "For prices it does not matter who gets the money, the workers or the bank. Only the size of the cost counts."})
+```
+<small>[@lagoa2025cc, slide 12]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-k"}
+### Where does k come from?
+
+It is the number from topic 2.2, there called k-tilde:
+
+**k = (1 − ω) × (1 − ω × β) / ω**
+
+ω is the share of firms that must keep their price, β the discount factor (how much the next quarter counts). In the village ω = **2/3** and β = **1**.
+
+[Calculate k. (As a decimal, two digits.)]{.task}
+
+```{ojs}
+numberBox("w3-k", 0.17, 0.0051, {
+  hints: [[(x) => Math.abs(x - 0.11) < 0.0051, "That is 1/3 × 1/3. Now divide by ω = 2/3."],
+          [(x) => Math.abs(x - 0.33) < 0.0051, "That is 1 − ω. You need it twice, and then divide by ω."]],
+  hint: "1/3 × 1/3 = 1/9. Divided by 2/3.",
+  explain: "1/9 divided by 2/3 is 1/6 = <b>0.17</b>.",
+  ok: "k = 1/6. Loans for wages do not change it. The lottery does not ask what a firm's cost is made of."})
+```
+<small>[@lagoa2025cc, slide 12]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-wage"}
+### The village by hand: the wage
+
+This quarter, in percent from normal: output Y-hat = **2**, machines A-hat = **1**.
+
+- work: N-hat = Y-hat − A-hat = 2 − 1 = **1**
+- baskets eaten: C-hat = Y-hat = **2** (no state this quarter)
+
+People ask for more pay if they work more and if they eat more:
+
+**w-hat = η × N-hat + σ × C-hat**
+
+η = **2**: how fast work gets harder. σ = **1**: how fast a basket loses its worth.
+
+[How many percent above normal is the real wage w-hat?]{.task}
+
+```{ojs}
+numberBox("w3-wage", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "You added work and baskets. Work counts η = 2 times."],
+          [(x) => Math.abs(x - 5) < 0.01, "η = 2 belongs to work (1), and σ = 1 to baskets (2)."]],
+  hint: "2 × 1 + 1 × 2.",
+  explain: "2 × 1 + 1 × 2 = <b>4</b>.",
+  ok: "This line holds although prices are sticky, because wages are still free."})
+```
+::::
+
+:::: {.screen lesson="3" gate="w3-true"}
+### The village by hand: the cost
+
+```{ojs}
+dataTable(["", "% from normal"], [["real wage w-hat", "4"], ["machines A-hat", "1"], ["gross rate R-hat", "3"]])
+```
+
+- The share of wages: **s-hat = w-hat − A-hat**. Dearer hours, but each hour makes more.
+- Real marginal cost: **φ-hat = R-hat + s-hat**
+
+[How many percent above normal is real marginal cost?]{.task}
+
+```{ojs}
+numberBox("w3-true", 6, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is the share of wages alone. The loans are missing."],
+          [(x) => Math.abs(x - 7) < 0.01, "Better machines make a basket cheaper. Take A-hat off."],
+          [(x) => Math.abs(x - 8) < 0.01, "Better machines lower the cost: 4 − 1, not 4 + 1."]],
+  hint: "4 − 1 = 3. Then plus 3 for the loans.",
+  explain: "(4 − 1) + 3 = <b>6</b>.",
+  ok: "Keep this 6 in mind. On the next screens two people try to get it with the output gap."})
+```
+::::
+
+:::: {.screen lesson="3" gate="w3-ann"}
+### Ann's way
+
+Slide 12 writes the same cost with the **output gap**:
+
+**φ-hat = (σ + η) × gap + R-hat**, with gap = Y-hat − yardstick
+
+The **yardstick** is what the village would make with free prices. Ann takes it at the **normal** interest rate. Then only the machines (A-hat = 1) count this quarter:
+
+yardstick = (1 + η) × A-hat / (σ + η) = 3 × 1 / 3 = **1**
+
+- φ-hat: real marginal cost. Output Y-hat = **2**, gross rate R-hat = **3**. All in percent from normal.
+- σ = 1: how fast a basket loses its worth. η = 2: how fast work gets harder. So σ + η = **3**.
+
+[Which cost does Ann get?]{.task}
+
+```{ojs}
+numberBox("w3-ann", 6, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is 3 × gap. Now add the rate."],
+          [(x) => Math.abs(x - 9) < 0.01, "You used output in place of the gap. The gap is 2 − 1."],
+          [(x) => Math.abs(x - 4) < 0.01, "The gap is 1, but it counts σ + η = 3 times."]],
+  hint: "Gap 2 − 1 = 1. Then 3 × 1 + 3.",
+  explain: "3 × 1 + 3 = <b>6</b>.",
+  ok: "6, the same as by hand: wage 4, minus machines 1, plus loans 3."})
+```
+<small>[@lagoa2025cc, slide 12; @ravenna2006, working paper p. 16]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-ben"}
+### Ben's way
+
+Ben takes the yardstick from slide 11, with **today's** rate in it:
+
+yardstick = ((1 + η) × A-hat − R-hat) / (σ + η) = (3 × 1 − 3) / 3 = **0**
+
+Then he uses the same formula as Ann: **real marginal cost = (σ + η) × gap + R-hat**, with gap = Y-hat − yardstick.
+
+- Output Y-hat = **2**, machines A-hat = 1, gross rate R-hat = **3**. All in percent from normal.
+- σ = 1: how fast a basket loses its worth. η = 2: how fast work gets harder. So σ + η = **3**.
+
+[Which cost does Ben get?]{.task}
+
+```{ojs}
+numberBox("w3-ben", 9, 0.01, {
+  hints: [[(x) => Math.abs(x - 6) < 0.01, "That is the true cost, and 3 × Ben's gap. But Ben goes on and adds R-hat = 3."],
+          [(x) => Math.abs(x - 5) < 0.01, "His gap of 2 counts σ + η = 3 times."]],
+  hint: "Gap 2 − 0 = 2. Then 3 × 2 + 3.",
+  explain: "3 × 2 + 3 = <b>9</b>.",
+  ok: "9, but the true cost is 6. Ben is 3 too high, exactly the size of R-hat."})
+```
+<small>[@lagoa2025cc, slides 11–12]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-twice"}
+### What went wrong?
+
+The true real marginal cost is **6**% above normal. Ann and Ben both calculate 3 × gap + R-hat. R-hat is the gross interest rate, **3**% above normal this quarter. The gap is output minus the yardstick, output with free prices. Here are both ways:
+
+```{ojs}
+dataTable(["", "Ann", "Ben"], [["rate in the yardstick?", "no", "yes"], ["yardstick", "1", "0"], ["gap (output 2)", "1", "2"], ["3 × gap", "3", "6"], ["plus R-hat", "6", "9"]])
+```
+
+[Where is Ben's mistake?]{.task}
+
+```{ojs}
+choice("w3-twice", [
+  {label: "His yardstick is wrong in every case", msg: "Look at his row “3 × gap”: it is 6, the true cost. His yardstick is fine, if he stops there."},
+  {label: "He counts the rate twice: in the yardstick, and then again", ok: true, msg: "The high rate lowers his yardstick from 1 to 0. That makes his gap larger by 1, and 3 × 1 = 3 is just the cost of the loans. Then he adds the 3 again."},
+  {label: "He should take R-hat off at the end", msg: "Then he would get 3. But his “3 × gap” is already the true 6."}
+], {explain: "<b>He counts the rate twice.</b> It is already in his gap."})
+```
+::: {.after}
+So on slide 12 the yardstick must be output with free prices at the *normal* rate. From here on, "gap" means this gap.
+:::
+::::
+
+:::: {.screen lesson="3" gate="w3-clean"}
+### Two clean ways, one mistake
+
+Output is measured against a yardstick: output with free prices, either at the normal rate or at today's rate. The gap is the distance between them.
+
+(R-hat: gross interest rate. σ: how fast a basket loses its worth, η: how fast work gets harder.)
+
+[Right or wrong as a formula for real marginal cost?]{.task}
+
+```{ojs}
+sortItems("w3-clean", {
+  cats: ["right", "wrong"],
+  items: [
+    {text: "Yardstick at the normal rate: (σ + η) × gap + R-hat", cat: "right", why: "Ann's way, and slide 12.", hint: "Is the rate already in this yardstick?"},
+    {text: "Yardstick at today's rate: (σ + η) × gap", cat: "right", why: "The rate is inside the gap, and nothing is added.", hint: "The rate is in the yardstick. Is it also counted a second time?"},
+    {text: "Yardstick at today's rate: (σ + η) × gap + R-hat", cat: "wrong", why: "Ben's way: the rate is counted twice.", hint: "Count how often the rate comes in."},
+    {text: "Yardstick at the normal rate: (σ + η) × gap", cat: "wrong", why: "Now the loans are missing completely. This was the formula of Part 2.", hint: "Count how often the rate comes in. Must it be zero times?"}
+  ],
+  ok: "The rate must come in exactly once."})
+```
+<small>[@ravenna2006, working paper pp. 9 and 16]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-proof"}
+### The proof, step by step
+
+We want the share of wages s-hat with the gap. Letters, all in percent from normal: w real wage, A machines, N work, C consumption, Y output, γ the households' share, ξ joy of a basket. And two fixed numbers: η says how fast work gets harder, σ how fast a basket loses its worth. Start:
+
+**s-hat = w-hat − A-hat**
+
+[Click the steps in the right order.]{.task}
+
+```{ojs}
+clickOrder("w3-proof", {
+  items: [
+    {label: "see free-price output at the normal rate in the bracket", why: "So s-hat = (σ + η) × gap.", hint: "First there must be a bracket to look at."},
+    {label: "put in what people ask for: w = ηN + σC − ξ", why: "Labour supply, in hats."},
+    {label: "collect: (σ + η)Y − [(1 + η)A − σγ + ξ]", why: "Output in front, news in the bracket. No rate in it!", hint: "First N and C must be written with Y."},
+    {label: "put in N = Y − A and C = γ + Y", why: "Production, and the households' share.", hint: "N and C must be in the line before you can replace them."}
+  ],
+  order: ["put in what people ask for: w = ηN + σC − ξ", "put in N = Y − A and C = γ + Y", "collect: (σ + η)Y − [(1 + η)A − σγ + ξ]", "see free-price output at the normal rate in the bracket"],
+  explain: "<b>Wage, work and consumption, collect, name the bracket.</b>",
+  ok: "No interest rate came in anywhere, because the worker gets W, not R × W. The loan joins only at the end: φ-hat = R-hat + s-hat."})
+```
+<small>[@lagoa2025cc, slide 12]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-pc"}
+### The Phillips curve of slide 12
+
+Put the two parts of the cost into the first line of this lesson:
+
+**π = expected π + k(σ + η) × gap + k × R-hat**
+
+- π: inflation today. R-hat: the gross interest rate, in percent from normal.
+- k = 1/6: how strongly prices follow costs.
+- σ + η = 3: how much more pay people ask for when output rises by 1%.
+
+So in the village k(σ + η) = **1/2**:
+
+**π = expected π + 1/2 × gap + 1/6 × R-hat**
+
+Gap = **1**, R-hat = **3**, and nobody expects inflation.
+
+[How much inflation is there, in percent?]{.task}
+
+```{ojs}
+numberBox("w3-pc", 1, 0.01, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.01, "Each of the two parts is 0.5. Add them."],
+          [(x) => Math.abs(x - 2) < 0.01, "The rate counts only 1/6, not 1/2."]],
+  hint: "1/2 × 1 = 0.5 and 1/6 × 3 = 0.5.",
+  explain: "0.5 + 0.5 = <b>1</b>.",
+  ok: "And 1/6 × 6, the cost by hand, is also 1. Half of this inflation comes from the boom, half from the dear loans."})
+```
+<small>[@lagoa2025cc, slide 12; @ravenna2006, working paper p. 16, eq. 28]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-terms"}
+### Old or new?
+
+The Phillips curve is π = β × expected π + k(σ + η) × gap + k × R-hat.
+
+(β: discount factor, k: how strongly prices follow costs, σ and η: how people value baskets and effort, R-hat: gross interest rate.)
+
+[Was it there in Part 2, or is it new?]{.task}
+
+```{ojs}
+sortItems("w3-terms", {
+  cats: ["Part 2", "new"],
+  items: [
+    {text: "Firms look ahead, so expected inflation counts", cat: "Part 2", why: "The Calvo lottery: today's price must last.", hint: "Think of topic 2.2."},
+    {text: "A boom makes people ask for more pay", cat: "Part 2", why: "The term with the gap.", hint: "Which term has people's effort η in it?"},
+    {text: "Dearer loans raise prices at the same gap", cat: "new", why: "k × R-hat, the cost channel.", hint: "Did firms in Part 2 take loans?"},
+    {text: "The bank can move the whole curve", cat: "new", why: "Its rate stands in the curve.", hint: "In Part 2, was the bank's rate in this curve?"}
+  ],
+  ok: "One new term, k × R-hat. It makes the bank a part of the firms' costs."})
+```
+::::
+
+:::: {.screen lesson="3" gate="w3-shift"}
+### A dear quarter
+
+The gross interest rate is R-hat = **3**% above normal, and nobody expects inflation. One percent of gap adds 1/2 to inflation π, one percent on the rate adds 1/6. So in the village
+
+**π = 1/2 × gap + 1/6 × 3 = 1/2 × gap + 0.5**
+
+```{ojs}
+sliderGate("w3-shift", {label: "output gap, %", min: -3, max: 3, step: 0.5, value: 0, digits: 1,
+  readout: (x) => `inflation: 1/2 × ${x < 0 ? "(−" + Math.abs(x).toFixed(1) + ")" : x.toFixed(1)} + 0.5 = <b>${(x / 2 + 0.5).toFixed(2).replace("-", "−")}</b>%`,
+  plot: (x) => Plot.plot({width: 340, height: 200, marginLeft: 36, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "output gap, %", domain: [-3.3, 3.3]}, y: {label: "inflation, %", domain: [-1.7, 2.2]},
+      marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.ruleX([0], {stroke: "var(--lab-ink)"}), Plot.line([-3, 3], {x: d => d, y: d => d / 2, stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}), Plot.line([-3, 3], {x: d => d, y: d => d / 2 + 0.5, stroke: "#4c6ef5", strokeWidth: 3}), Plot.dot([x], {x: d => d, y: x / 2 + 0.5, r: 6, fill: "#e8590c"})]}),
+  test: (x) => Math.abs(x + 1) < 0.01,
+  hint: (x) => (x > -1 ? "Prices still rise. The gap must be lower." : "Now prices fall. That is too much slump."),
+  ok: "A gap of −1: 1/2 × (−1) + 0.5 = 0. With dear loans it takes a slump to keep prices still."})
+```
+
+[Find the gap with zero inflation.]{.task}
+
+<small>Blue: the curve at R-hat = 3. Dashed: at the normal rate.</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-shock"}
+### Like a cost shock, but not the same
+
+Dear coffee beans also push the whole Phillips curve up. In topic 2.5 that was a **cost shock**, news from outside the model. The new term k × R-hat (k: how strongly prices follow costs, R-hat: gross interest rate) looks the same in the picture.
+
+[What is the difference?]{.task}
+
+```{ojs}
+choice("w3-shock", [
+  {label: "None: both are costs", msg: "In the picture, yes. But ask where each of them comes from."},
+  {label: "The bank itself decides how large k × R-hat is", ok: true, msg: "No bank can make the harvest better. But the rate is the bank's own decision. And if the bank gets stricter to fight inflation, this term gets larger."},
+  {label: "Loans matter only when prices are free", msg: "With free prices they lower output (lesson 2). With sticky prices they also move inflation, as you have just seen."}
+], {explain: "<b>The bank decides it.</b> The rate is its own tool."})
+```
+::::
+
+:::: {.screen lesson="3" gate="w3-joy"}
+### The other curve: what people buy
+
+Slide 13 takes the Euler equation: people compare a basket today with a basket in the next quarter. In percent from normal:
+
+**output today = expected output − (1/σ) × real rate + (1/σ) × (joy today − joy in the next quarter)**
+
+"Joy" is the taste shock ξ-hat: how much a basket is worth to people. σ says how fast a basket loses its worth when people have more of them.
+
+In the village σ = **1**. Joy is **+3** today and 0 in the next quarter. Expected output and the real rate are normal (0).
+
+[How far is output from normal, in percent?]{.task}
+
+```{ojs}
+numberBox("w3-joy", 3, 0.01, {
+  hints: [[(x) => Math.abs(x + 3) < 0.01, "The sign: if today is the good quarter, people buy more today."],
+          [(x) => Math.abs(x - 0) < 0.01, "The real rate is normal, but joy is not: 3 today against 0 later."]],
+  hint: "0 − 0 + 1 × (3 − 0).",
+  explain: "1 × (3 − 0) = <b>3</b>.",
+  ok: "Only the change counts. If joy were +3 in both quarters, nobody would have a reason to buy more today than later."})
+```
+<small>[@lagoa2025cc, slide 13]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-state"}
+### When the state buys more
+
+The households keep the share γ of output, so C-hat = γ-hat + Y-hat (consumption, their share, output). This adds one more term to the curve: **− (γ-hat today − γ-hat in the next quarter)**.
+
+Today the state takes more: γ-hat = **−3**. In the next quarter all is normal. The real rate is normal too. So output is
+
+Y-hat = −(−3 − 0) = **+3**
+
+[How far is the households' consumption from normal, in percent?]{.task}
+
+```{ojs}
+numberBox("w3-state", 0, 0.01, {
+  hints: [[(x) => Math.abs(x + 3) < 0.01, "Their share is 3% smaller, but output is 3% larger."],
+          [(x) => Math.abs(x - 6) < 0.01, "γ-hat is negative: −3 + 3."],
+          [(x) => Math.abs(x - 3) < 0.01, "That is output. Households get γ-hat + Y-hat."]],
+  hint: "C-hat = γ-hat + Y-hat = −3 + 3.",
+  explain: "−3 + 3 = <b>0</b>.",
+  ok: "People smooth their consumption, and the state's extra purchases come on top. So demand and output rise by 3%."})
+```
+<small>[@lagoa2025cc, slides 9 and 13]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-gap"}
+### The gap of the cheerful quarter
+
+Joy is ξ-hat = **+3**, for one quarter. At a normal real rate people want to buy **3%** more. But they are also ready to work more, so the yardstick (output with free prices, at the normal rate) moves too:
+
+yardstick = ξ-hat / (σ + η) = 3 / 3 = **1**
+
+(σ = 1: how fast a basket loses its worth. η = 2: how fast work gets harder.)
+
+[How large is the output gap, in percent?]{.task}
+
+```{ojs}
+numberBox("w3-gap", 2, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "That is output. Measure it from the yardstick."],
+          [(x) => Math.abs(x - 4) < 0.01, "Gap = output minus yardstick, not plus."]],
+  hint: "3 − 1.",
+  explain: "3 − 1 = <b>2</b>.",
+  ok: "People want 3% more, and the village can make 1% more without strain. The other 2% are a boom."})
+```
+::::
+
+:::: {.screen lesson="3" gate="w3-natural"}
+### The rate that closes the gap
+
+The IS curve with the gap:
+
+**gap = expected gap − (1/σ) × (real rate − natural rate)**
+
+The **natural rate** is the real rate at which the gap is zero. In the village σ = 1, and the expected gap is 0. At a normal real rate (0) the cheerful quarter brings a gap of **2**.
+
+```{ojs}
+sliderGate("w3-natural", {label: "real rate, points from normal", min: -1, max: 4, step: 0.5, value: 0, digits: 1,
+  readout: (r) => `wanted: 3 − ${r < 0 ? "(−" + Math.abs(r).toFixed(1) + ")" : r.toFixed(1)} = ${(3 - r).toFixed(1)}%, yardstick 1%, gap <b>${(2 - r).toFixed(1).replace("-", "−")}</b>%`,
+  plot: (r) => Plot.plot({width: 340, height: 130, marginLeft: 76, marginRight: 12, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "% from normal", domain: [-1, 4.2]}, y: {label: null, domain: ["wanted", "yardstick"]},
+      marks: [Plot.barX([{k: "wanted", v: 3 - r, c: "#e8590c"}, {k: "yardstick", v: 1, c: "#4c6ef5"}], {x: "v", y: "k", fill: "c", insetTop: 4, insetBottom: 4}), Plot.ruleX([0], {stroke: "var(--lab-ink)"})]}),
+  test: (r) => Math.abs(r - 2) < 0.01,
+  hint: (r) => (r < 2 ? "People still want more than the yardstick. Saving must pay better." : "Too strict: now they want less than the village can make."),
+  ok: "Two points above normal: this is the natural rate of the cheerful quarter."})
+```
+
+[Find the real rate at which the gap is zero.]{.task}
+
+<small>[@lagoa2025cc, slide 13]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-who"}
+### Who moves the natural rate?
+
+The natural rate is the real rate at which the gap is zero. News moves it if it makes today **different from the next quarter**.
+
+[Up, down, or no change?]{.task}
+
+```{ojs}
+sortItems("w3-who", {
+  cats: ["up", "down", "no change"],
+  items: [
+    {text: "A festival this quarter: baskets give more joy", cat: "up", why: "People want to buy more now, and only part of it is matched by more work.", hint: "Do people want to buy more or less today?"},
+    {text: "The state buys more, this quarter only", cat: "up", why: "More demand today, as with the festival.", hint: "Does demand today rise or fall?"},
+    {text: "Better machines, this quarter only", cat: "down", why: "People spread the gain over time. To make them buy it now, the rate must be low.", hint: "The village can make more today. What makes people buy it today?"},
+    {text: "Baskets give more joy, for good", cat: "no change", why: "Today and the next quarter are alike, so there is no reason to move spending.", hint: "Is today different from the next quarter?"},
+    {text: "Firms must borrow their wages", cat: "no change", why: "That is a cost of firms. It is in the Phillips curve, not in the IS curve.", hint: "Which curve do the loans belong to?"}
+  ],
+  ok: "Slide 14: the only difference from the standard IS curve is the taste and government shocks."})
+```
+<small>[@lagoa2025cc, slides 13–14]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-count"}
+### Count the unknowns
+
+Two curves:
+
+- IS curve: gap = expected gap − (1/σ) × (real rate − natural rate)
+- Phillips curve: π = β × expected π + k(σ + η) × gap + k × R-hat
+
+(π: inflation, R-hat: gross interest rate. The other letters are fixed numbers: β discount factor, k how strongly prices follow costs, σ and η how people value baskets and effort.)
+
+Expectations and the natural rate are given. The real rate is R-hat minus expected inflation.
+
+[What is still missing?]{.task}
+
+```{ojs}
+choice("w3-count", [
+  {label: "Nothing: two curves, two unknowns (gap and inflation)", msg: "There is a third unknown in both curves: the interest rate R-hat."},
+  {label: "A line that says how the bank sets its rate", ok: true, msg: "Three unknowns: gap, inflation and rate. The third line is a Taylor rule, or another description of what the bank does."},
+  {label: "A line for the amount of money", msg: "One could use one, as in topic 2.7. But slide 14 lets the bank set the rate, so the line that is missing is the bank's rule."}
+], {explain: "<b>A rule for the bank.</b> Three unknowns need three lines."})
+```
+<small>[@lagoa2025cc, slide 14]</small>
+::::
+
+:::: {.screen lesson="3" gate="w3-check"}
+### Check an answer
+
+A festival for one quarter, with a natural rate of **2**. Nobody expects a gap or inflation for the next quarter. The three lines of the village:
+
+- IS curve: gap = −(R-hat − 2)
+- Phillips curve: π = 1/2 × gap + 1/6 × R-hat
+- the bank's rule: R-hat = 1.5 × π
+
+(π: inflation. R-hat: gross interest rate, in percent from normal.)
+
+Somebody says: the gap is **1** and R-hat is **1**. The first line fits: −(1 − 2) = 1.
+
+[Which π does the second line give? (Two decimals.)]{.task}
+
+```{ojs}
+numberBox("w3-check", 0.67, 0.0051, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.0051, "That is the gap's part. Add 1/6 × 1 for the loans."],
+          [(x) => Math.abs(x - 0.17) < 0.0051, "That is the loans' part. Add 1/2 × 1 for the gap."]],
+  hint: "1/2 + 1/6 = 3/6 + 1/6.",
+  explain: "3/6 + 1/6 = 4/6 = <b>0.67</b>.",
+  ok: "And the third line: 1.5 × 4/6 = 1, just the rate we started with. All three lines fit, so this is the answer of the village."})
+```
+::::
+
+:::: {.screen lesson="3" gate="w3-watch"}
+### Watch: count the rate once
+
+::: {#fig-lab-curves}
+<video controls playsinline preload="metadata" poster="../../../media/t31-curves-poster.jpg" src="../../../media/t31-curves.mp4">
+Your browser cannot play this video. Narrated clip (6:37), illustrative numbers. Transcript, step by step: (1) Puzzle: Ann and Ben measure the same town in the same quarter, with the same formula from slide 12. Ann says that the cost of a cup is 3% above normal, Ben says 4%. Who made a mistake, and where? (2) Why it matters: prices are sticky, only one café in four may change its price. Inflation today is expected inflation plus k times real marginal cost φ, here k = 1/12. New is what is inside the cost: φ-hat = s-hat + R-hat, the share of wages plus the gross interest rate. If the cost is wrong, inflation is wrong too. (3) By hand, in percent from normal: output 3, machines 2, gross rate 1. Work 3 − 2 = 1. Baskets eaten 3. Wage they ask for: 1 + 3 = 4. Share of wages: 4 − 2 = 2. Cost: 2 + 1 = 3. (4) Pause: the same town, output 3, machines 2, gross rate 1. Both use φ-hat = 2 × gap + R-hat. The 2 is σ + η = 1 + 1: σ says how fast a basket loses its worth, η how fast work gets harder. The gap is output minus a yardstick, output with free prices. Ann takes the yardstick at the normal rate (rate 0), Ben at today's rate (rate 1). Why does Ben get one percent too much? (5) Ann: yardstick (1 + η) A-hat / (σ + η) = 1/2 × (2 × 2) = 2, gap 3 − 2 = 1, 2 × 1 = 2, plus the rate 2 + 1 = 3. It fits. (6) Ben: yardstick [(1 + η) A-hat − R-hat] / (σ + η) = 1/2 × (2 × 2 − 1) = 1.5, gap 3 − 1.5 = 1.5, 2 × 1.5 = 3. That is already the true cost: the high rate has lowered his yardstick, so the loans are already in his gap. He adds them again: 3 + 1 = 4. He has counted the rate twice. (7) Any town: s-hat = w-hat − A-hat and w-hat = η N-hat + σ C-hat − ξ-hat (more pay for more work, η, and for more baskets, σ; less if baskets give more joy), with N-hat = Y-hat − A-hat and C-hat = Y-hat + γ-hat. Put both in and collect: s-hat = (σ + η) Y-hat − [(1 + η) A-hat − σ γ-hat + ξ-hat]. The bracket is that of slide 11, but without an interest rate. So s-hat = (σ + η)(Y-hat − Y-hat^f), with the yardstick at the normal rate. (8) Slide 12: π = β × expected π + k(σ + η) x + k R-hat. The last term is new. With x = 1 and R-hat = 1: 1/6 × 1 + 1/12 × 1 = 0.25. By hand 1/12 × 3 = 0.25, the same. (9) Inflation against the gap: in Part 2 a higher rate moved the town only along the line. With a rate 3% above normal the whole line moves up by 1/12 × 3 = 0.25. Even with a gap of zero prices rise. (10) Slide 13, the IS curve: output today is expected output minus 1/σ times the real rate (Part 2), plus 1/σ times joy today compared with tomorrow, minus the households' share today compared with tomorrow. If the state takes more today, γ-hat is low and output is high. The loans for wages are not here: they are a cost of firms. (11) One cheerful quarter, joy 2 today and 0 tomorrow: people want to buy 1/σ × 2 = 2% more, the yardstick rises by 1/2 × 2 = 1, the gap is 2 − 1 = 1. With σ = 1, each point on the real rate takes 1% off what people buy. So one point above normal closes the gap: 1 − 1 = 0. This is the natural rate. (12) Slide 14: two equations, three unknowns (gap, inflation, rate). The missing line is the bank's rule, say R-hat = 1.5 π. A bigger festival with a natural rate of 2.7: x = 2.1, π = 0.4, R-hat = 0.6. Check: 2.7 − 0.6 = 2.1; 1/6 × 2.1 + 1/12 × 0.6 = 0.4; 1.5 × 0.4 = 0.6. All three lines fit. (13) Ben put the rate into the yardstick and added it again. Keep the yardstick at the normal rate, then the rate has its own place in the Phillips curve, with a plus. The bank's rate now has two effects: it lowers the gap, which pulls inflation down, and it makes loans dearer, which pushes inflation up. Which one wins? That is topic 3.2.
+</video>
+
+One town, one formula, two answers. Slides 12 to 14 (narrated, 6:37).
+:::
+
+In @fig-lab-curves the town has π = 1/6 × gap + 1/12 × R-hat, with no expected inflation. Suppose the gap is **1**, as in the clip, but the gross rate is **4%** above normal.
+
+[How much inflation is there, in percent?]{.task}
+
+```{ojs}
+numberBox("w3-watch", 0.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.25) < 0.004, "That is the clip's number, for a rate of 1%. Here it is 4%."],
+          [(x) => Math.abs(x - 0.33) < 0.006, "That is the loans' part, 4/12. Add 1/6 for the gap."],
+          [(x) => Math.abs(x - 0.83) < 0.006, "The rate counts 1/12, not 1/6."]],
+  hint: "1/6 + 4/12 = 2/12 + 4/12.",
+  explain: "2/12 + 4/12 = 6/12 = <b>0.5</b>.",
+  ok: "At this rate the loans do more to prices than the boom."})
+```
+::::
+
+:::: {.screen lesson="3"}
+### Recap: sticky prices, and two curves
+
+```{ojs}
+recap(["Prices follow costs, as in Part 2. New is the cost: φ-hat = R-hat + s-hat.",
+  "The share of wages: s-hat = (σ + η) × gap, measured from free-price output at the normal rate.",
+  "Count the rate once: in the yardstick, or as an extra term. Never both.",
+  "Phillips curve: π = β × expected π + k(σ + η) × gap + k × R-hat.",
+  "A higher rate shifts this curve up. At the same gap it means more inflation.",
+  "IS curve: the same form as in Part 2. Tastes and the state move the natural rate, if they change over time.",
+  "Two curves, three unknowns. A rule for the bank closes the model."])
+```
+<small>Next: [Lab 3.2](02-two-roads.qmd) puts both effects of a rate rise against each other. Which one wins?</small>
+::::
+
+:::::::::

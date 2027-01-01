@@ -414,3 +414,19 @@ tidylearning repo (dates in brackets are from there); add new ones here.
 - After `TransformFromCopy` between two `MathTex` with different numbers of parts, manim puts empty parts into the target, so `eq[2]` then points at another part (the box sat on "="). Start the next step with a fresh copy of the equation.
 - `grep -r --include=*.qmd` fails in zsh ("no matches found"): quote the pattern.
 - `hidden-chart.mjs` works for Part 2 with `PART=02-new-keynesian` exported.
+
+## Added 2026-12-31 (3.1 s1)
+- A label placed beside a formula in a clip needs the formula's real half-width: `R(W/P)/A` at size 70 reaches ±2.7, so labels start at ±3.5.
+- `sheet.mjs note` takes a CSS selector (`"#stage"`), not a bare id.
+- The whole site renders in about 90 s in an APFS clone, so a sidebar change can be checked on every page.
+
+## Added 2027-01-01 (3.1 s2)
+- A bar chart with a fixed axis: compute the largest sum over all slider corners first (σ 0.5, η 0 gave 14 on a ±10 axis). A checker that compares bar *ratios* does not see bars that leave the frame: also check x and width against the svg.
+- `\left[ … \right]` inline cannot break, so a long bracket sticks out of a takeaways box at 390 px, and the page-overflow check does not see it. Compare each `mjx-container` with its box, with folded answers opened.
+- The exit code of the checkers is 0 even when something failed: read the last line of every log.
+
+## Added 2027-01-01 (3.1 s3 review)
+- In zsh `rm -f dir/*` with an empty folder is an error ("no matches found") that skips the rest of the line, so variables set after it stay empty and the checks run against nothing. Look at the job file before reading the results.
+
+## Added 2027-01-01 (3.2 s1)
+- A condition in words behind an equation, `\quad (\text{loan town only})`, pushes the whole page sideways at 390 px. Put the words under the term with `\underbrace`. A table with six columns overflows too: turn it round (parts as rows, towns as columns).

@@ -993,3 +993,39 @@ export function moneyTown(kind, size, {h = 4, rho = 0.5, k = 1 / 6} = {}, T = 12
   for (let t = 0; t <= T; t++) { const p = P[t + 1], i = n(t + 1) - n(t); out.push({t, m: m(t), n: n(t), p, x: n(t) - p, pi: p - P[t], i, r: i - (P[t + 2] - p)}); }
   return out;
 }
+
+// Topic 3.1 §2: the cost of one more unit when wages are paid with a loan (slide 7). i in percent for the period of the loan; phi = R (W/P) / A = R * share.
+export function loanCost(W, A, P, i, mu = 2) {
+  const R = 1 + i / 100, mc = R * W / A;
+  return {R, hour: R * W, wage: W / A, interest: mc - W / A, mc, phi: mc / P, share: W / A / P, wants: mu * mc, left: P - mc};
+}
+// 3.1 §3: a town with free prices whose firms borrow the wages (slides 8-11). R gross rate, g share of output for households, xi taste shock.
+// chi is set so that N = 0.5, Y = 10 at A 20, Phi 2, R = g = xi = 1. asks(n): the real wage households ask for.
+export function loanTown({A = 20, Phi = 2, s = 1, e = 1, R = 1, g = 1, xi = 1} = {}) {
+  const chi = 10 / (0.5 ** e * 10 ** s), Y = (xi * g ** -s * A ** (1 + e) / (chi * Phi * R)) ** (1 / (s + e));
+  return {chi, wage: A / (Phi * R), Y, N: Y / A, C: g * Y, asks: n => chi * n ** e * (g * A * n) ** s / xi};
+}
+// 3.1 §3: equation (1) of slide 11 in percent from normal: the four parts, their sum Y, work N and the real wage w.
+export function freeOutput({A = 0, g = 0, xi = 0, R = 0, s = 1, e = 1} = {}) {
+  const k = 1 / (s + e), pA = k * (1 + e) * A, pg = -k * s * g, px = k * xi, pR = -k * R, Y = pA + pg + px + pR;
+  return {pA, pg, px, pR, Y, N: Y - A, w: A - R};
+}
+// 3.1 §4: the Phillips curve with a cost channel (slide 12). Gap x against free-price output at the NORMAL rate, R gross rate, pe expected inflation.
+export function pcLoan({x = 0, R = 0, pe = 0, s = 1, e = 1, k = 1 / 12, b = 1} = {}) {
+  const gap = k * (s + e) * x, loan = k * R;
+  return {cost: (s + e) * x + R, gap, loan, pi: b * pe + gap + loan};
+}
+// 3.1 §4: slide 13. Shocks today, a share rho of them is left next quarter. Yf: free-price output at the normal rate, r: flexible-price real rate,
+// Y: output people buy if the real rate stays normal and next quarter's gap is 0. So Y - Yf = r / s.
+export function naturalLoan({A = 0, g = 0, xi = 0, rho = 0, s = 1, e = 1} = {}) {
+  const Yf = ((1 + e) * A - s * g + xi) / (s + e), d = 1 - rho, r = d * xi - s * d * Yf - s * d * g;
+  return {Yf, r, Y: Yf + r / s};
+}
+// 3.2 §2: a policy shock v that fades by rho, when a share a of the wage bill's interest enters costs (a = 0: Part 2, a = 1: slide 12).
+// Guess E(tomorrow) = rho x today: s(1-rho)x = rho pi - R, (1-b rho)pi = k(s+e)x + a k R, R = d pi + v.
+export function loanFade({v = 1} = {}, {rho = 0, d = 1.5, s = 1, e = 1, k = 1 / 12, b = 1, a = 1} = {}, T = 10) {
+  const K = k * (s + e), g = K - a * k * s * (1 - rho), p0 = -g * v / (s * (1 - rho) * (1 - b * rho) - K * rho + d * g);
+  const R0 = d * p0 + v, x0 = (rho * p0 - R0) / (s * (1 - rho)), out = [];
+  for (let t = 0; t <= T; t++) { const f = rho ** t; out.push({t, x: f * x0, pi: f * p0, R: f * R0, real: f * (R0 - rho * p0)}); }
+  return out;
+}

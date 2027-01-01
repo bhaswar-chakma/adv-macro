@@ -1,0 +1,708 @@
+---
+title: "3.2 A rate rise with two roads"
+subtitle: "Part 3 · The New Keynesian model with a cost channel"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 3.2 →](lecture/02-two-roads.qmd) · [Lab 3.2 →](lab/02-two-roads.qmd)
+:::
+
+::: {.hook}
+Two towns are twins. Same people, same machines, same sticky prices, the same strict central bank. There is one difference. In **cash town** the cafés pay wages out of today's sales. In **loan town** they borrow the wages from a bank. One morning the central bank surprises everybody with a higher interest rate.
+**In which town does inflation fall more? And which town has the deeper slump?**
+:::
+
+In [topic 3.1](01-borrowed-wages.qmd) you built the model with borrowed wages. A higher rate now takes two roads to prices. The **demand road** pulls inflation down: people buy less. The **cost road** pushes it up: loans for wages get dearer. We left the question open which one wins. Now we calculate it.
+
+The task comes from the first exercise on slide 25 [@lagoa2025cc, slide 25]. We also use slides 12 to 14 and 20, and the paper behind them [@ravenna2006].
+
+**What you'll learn in this part:** how to run one experiment in two models; which of the two roads is stronger after a short surprise, and why; what the loans do to the bank's rate and to output; what one point less inflation costs in each town; how to compare the impulse responses; and whether a strict bank always makes loans dearer.
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="1" data-kind="Predict"}
+Both towns get the same surprise from the same central bank. In which town does inflation fall **more**?
+
+- In cash town
+- In loan town
+- The same in both: it is the same surprise
+
+::: {.explain}
+In loan town dearer loans push prices up, against the bank. So inflation falls less there. But *how much* less? Could it even rise? And what happens to output? That needs a calculation.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. The same surprise in two towns {#twin-towns}
+
+### 2.1 Slide 25: the experiment {#experiment}
+
+The exercise says: "introduce the cost channel in the model simulated in classes. Compare the reaction of the economy to an interest rate shock with and without the cost channel" [@lagoa2025cc, slide 25]. It asks for Dynare, a program that solves such models. We solve it by hand, so that you see *why* the answer comes out as it does.
+
+The "model simulated in classes" is the one of [topic 2.5](../02-new-keynesian/05-three-equations.qmd#complete), our cash town. Loan town has the lines of [topic 3.1](01-borrowed-wages.qmd#close-loan):
+
+| line | cash town | loan town |
+|---|---|---|
+| households | IS curve | the same |
+| firms | $\kappa x_t$ | $\kappa x_t + k\hat R_t$ |
+| bank | rule $+\,v_t$ | the same |
+
+Written out, with $\sigma = \eta = 1$, $\beta = 1$ and $k = \frac1{12}$, so $\kappa = k(\sigma+\eta) = \frac16$:
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+1}\\
+&\quad - \big(\hat R_t - E_t\pi_{t+1}\big)
+\end{aligned}
+$$ {#eq-two-is}
+
+$$
+\begin{aligned}
+&\pi_t = E_t\pi_{t+1} + \tfrac16x_t\\
+&\quad + \underbrace{\tfrac1{12}\hat R_t}_{\text{loan town only}}
+\end{aligned}
+$$ {#eq-two-pc}
+
+$$
+\hat R_t = 1.5\,\pi_t + v_t
+$$ {#eq-two-rule}
+
+- $x_t$: output gap, in percent, measured from free-price output at the normal rate ([3.1](01-borrowed-wages.qmd#star-yardstick)).
+- $\pi_t$: inflation per quarter, in percent. $E_t$: what people expect today.
+- $\hat R_t$: the bank's rate, in points from normal. (It is the gross rate in percent, which is almost the same number.)
+- $\sigma$: how fast a basket loses its worth. $\eta$: how fast work gets harder. $\beta$: how much the next quarter counts.
+- $k$: how strongly prices follow costs.
+- $v_t$: the **policy shock**. The bank is stricter than its rule says.
+
+There is no other news: machines, tastes and the state are normal, so the natural rate is normal too. Compare the two towns in everything, and the difference can only come from **one term**.
+
+::: {.mcq answer="2"}
+Why do we not simply compare Portugal with a country whose firms borrow less?
+
+- Because both are in the euro area
+- Because two real countries differ in many things at once
+- Because Portugal is too small
+
+::: {.explain}
+In a model we can change one single term and leave the rest as it is. That is the advantage of an experiment on paper. The price: it is only as good as the model.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 First hold the rate fixed: +3 in both {#same-rate}
+
+Start with the simplest case. In both towns the rate is 3 points above normal, for this quarter only. From the next quarter on all is normal, and everybody knows it. So all expectations are zero. (For a moment we forget the rule. In 2.5 it comes back.)
+
+**Demand.** @eq-two-is has no loans in it. In both towns
+
+$$
+x = 0 - (3 - 0) = -3
+$$
+
+**Prices.** @eq-two-pc differs:
+
+| | from the gap, $\frac16x$ | from the loans, $\frac1{12}\hat R$ | $\pi$ |
+|---|---|---|---|
+| cash town | −0.50 | 0 | **−0.50** |
+| loan town | −0.50 | +0.25 | **−0.25** |
+
+[In percent per quarter. Illustrative numbers.]{.small}
+
+So with the same rate and the same slump, inflation falls in both towns. In loan town it falls **half** as much. The demand road is the stronger one here, but the cost road takes back a large part.
+
+::: {.numq answer="-0.5" tol="0.004"}
+Now the rate is 6 points above normal for one quarter. How much is inflation in loan town, in percent?
+
+::: {.explain}
+$x = -6$. From the gap $-1$, from the loans $+0.5$. Together **−0.5**. Twice the rate, twice the effect.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 Why half? Open the cost of a cup {#open-cost}
+
+Inflation follows real marginal cost, $\pi = \frac1{12}\hat\varphi$. So look at the cost. With normal machines, output, work and baskets eaten all fall by the same 3% ([3.1](01-borrowed-wages.qmd#town-by-hand)). How much less pay do people ask for?
+
+- They **eat** 3% less. A basket is worth more to them, so they work for less: $\sigma \times (-3) = -3$.
+- They **work** 3% less. An hour is less of a burden: $\eta \times (-3) = -3$.
+
+The real wage falls by 6%. Now add the loans:
+
+| % | cash | loan |
+|---|---|---|
+| fewer baskets | −3 | −3 |
+| less work | −3 | −3 |
+| loans | 0 | **+3** |
+| cost $\hat\varphi$ | **−6** | **−3** |
+| inflation $\pi$ | −0.50 | −0.25 |
+
+::: {.small}
+In percent from normal. Cost = the sum of the three rows above it, and $\pi = \frac1{12}\hat\varphi$. Illustrative numbers.
+:::
+
+Look at the loan town. The loans (+3) cancel the **first** row exactly. What is left is only the second: less work. Is that an accident of our numbers?
+
+::: {.mcq answer="3" data-kind="Predict"}
+In another town $\sigma = 2$: people react less to the rate. Do the loans still cancel the part "fewer baskets" exactly?
+
+- No, they now cancel only half of it
+- No, they are now larger than that part
+- Yes, exactly
+
+::: {.explain}
+With $\sigma = 2$ people buy only $\frac12 \times 3 = 1.5\%$ less. But each percent counts twice in the wage: $2 \times 1.5 = 3$. So again −3 against +3. The next step shows why it is always like this.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 Any town: what is left of the demand road {#net-road}
+
+Raise the rate by $\hat R$ for one quarter, as a surprise. Nothing is expected for the next quarter.
+
+**Spending and work.** The IS curve gives $x = -\frac1\sigma\hat R$. Baskets and work fall by the same percent.
+
+**The wage.** People ask for $\hat w = \sigma x + \eta x$. Put $x$ in, each part by itself:
+
+$$
+\begin{aligned}
+\sigma x &= -\sigma\cdot\tfrac1\sigma\hat R = -\hat R\\
+\eta x &= -\tfrac\eta\sigma\hat R
+\end{aligned}
+$$
+
+In the first line $\sigma$ cancels. That is no accident. $\sigma x$ is how much the worth of a basket changes. And the Euler equation says: people cut their spending until a basket today is worth exactly as much more as saving now pays more. So that part always equals the rate rise.
+
+**The cost.** Add the loans, $+\hat R$:
+
+$$
+\hat\varphi = -\hat R - \tfrac\eta\sigma\hat R + \hat R
+$$
+
+The first and the last term cancel:
+
+$$
+\hat\varphi = -\tfrac\eta\sigma\hat R
+$$ {#eq-net-cost}
+
+**In words:** the dearer loans eat up the part of the demand road that comes from fewer baskets. The part that comes from less work survives. So inflation is
+
+$$
+\pi = -k\,\tfrac\eta\sigma\,\hat R
+$$ {#eq-net-pi}
+
+In cash town it is $\pi = -k\big(1 + \frac\eta\sigma\big)\hat R$. The only difference is the 1.
+
+**In our town:** $-\frac1{12} \times 1 \times 3 = -0.25$ ✓.
+
+The paper says the same about the two roads: "the negative effect operating through output dominates" [@ravenna2006, working paper p. 9, footnote 4].
+
+::: {.numq answer="-0.4" tol="0.004"}
+Another loan town has $k = 0.1$, $\sigma = 1$ and $\eta = 2$. The rate is 2 points above normal, for one quarter. How much is inflation, in percent?
+
+::: {.explain}
+$-0.1 \times \frac21 \times 2 =$ **−0.4**. In a cash town it would be $-0.1 \times 3 \times 2 = -0.6$.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: which part survives? {#split-widget}
+
+Here you choose the rate and the two habits of the people. The bars show the parts of a loan town's cost after a surprise of one quarter.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {loanFade} from "../../js/helpers.js"
+viewof spR = Inputs.range([0, 3], {value: 3, step: 0.5, label: "R-hat: rate, points"})
+viewof spE = Inputs.range([0, 2], {value: 1, step: 0.25, label: "η: work gets harder"})
+viewof spS = Inputs.range([1, 3], {value: 1, step: 0.5, label: "σ: a basket loses worth"})
+```
+
+```{ojs}
+//| echo: false
+spG = (v, d = 2) => { const r = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(d); }
+spX = -spR / spS
+spP = [{k: "fewer baskets", v: spS * spX, c: "#e8590c"}, {k: "less work", v: spE * spX, c: "#f59f00"}, {k: "loans", v: spR, c: "#c92a2a"}, {k: "sum: cost", v: (spS + spE) * spX + spR, c: "#4c6ef5"}]
+```
+
+```{ojs}
+//| echo: false
+md`Output gap: **${spG(spX)}**%. Inflation in cash town: **${spG((spS + spE) * spX / 12, 3)}**%, in loan town: **${spG(spP[3].v / 12, 3)}**%.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-split-cost
+//| fig-cap: "The parts of real marginal cost in a loan town after a surprise rate rise of one quarter, and their sum. In percent from normal. Computed from the model with k = 1/12, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 210, marginLeft: 100, marginRight: 14, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "% from normal →", domain: [-6.5, 3.5]}, y: {label: null, domain: ["fewer baskets", "less work", "loans", "sum: cost"]},
+  marks: [
+    Plot.barX(spP, {x: "v", y: "k", fill: "c", insetTop: 4, insetBottom: 4}),
+    Plot.ruleX([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+In @fig-split-cost:
+
+1. Move the rate. The first and the third bar always have the same length.
+2. Move $\sigma$. The first bar does not change at all, although the gap does.
+3. Move $\eta$ up. More is left of the demand road.
+4. Now move $\eta$ down to 0. What happens to the cost?
+
+::: {.mcq answer="2"}
+With $\eta = 0$ an hour of work is never harder than the hour before. What does a surprise rate rise of one quarter do to inflation in loan town?
+
+- It raises inflation
+- Nothing
+- It lowers inflation as in cash town
+
+::: {.explain}
+The sum is zero: the loans cancel all that is left. So in this experiment the cost road can at best draw level. It cannot win. Keep this in mind: it will matter when we come back to the price puzzle.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 But the bank reacts {#rule-reacts}
+
+So far the rate was fixed at +3. Real banks follow inflation. Now the rule is back: $\hat R = 1.5\pi + v$. The bank is stricter than its rule by $v = 3.75$, for one quarter. You know the answer for cash town from [topic 2.5](../02-new-keynesian/05-three-equations.qmd#policy-shock): gap −3, inflation −0.5, rate 3. Check the last one: $1.5 \times (-0.5) + 3.75 = 3$ ✓.
+
+**Does the rate of 3 also fit in loan town?** Inflation there would be −0.25. Then the rule asks for
+
+$$
+1.5 \times (-0.25) + 3.75 = 3.375
+$$
+
+and not 3. Inflation has fallen less, so the bank sees less reason to take its strictness back. The rate must be higher. How high?
+
+**Solve it.** From @eq-net-pi we know $\pi = -\frac1{12}\hat R$ in loan town. Put it into the rule:
+
+$$
+\begin{aligned}
+\hat R &= 1.5 \times \left(-\tfrac1{12}\hat R\right) + 3.75\\
+&= -\tfrac18\hat R + 3.75
+\end{aligned}
+$$
+
+Bring $\frac18\hat R$ to the left:
+
+$$
+\begin{aligned}
+\tfrac98\hat R &= 3.75\\
+\hat R &= \tfrac{10}3 = 3.33
+\end{aligned}
+$$
+
+Then $x = -3.33$ and $\pi = -\frac1{12} \times 3.33 = -0.28$.
+
+| | rate | gap | inflation |
+|---|---|---|---|
+| cash town | 3 | −3 | −0.50 |
+| loan town | **3.33** | **−3.33** | **−0.28** |
+
+[One quarter, $v = 3.75$ in both towns. In percent and points from normal. Illustrative numbers.]{.small}
+
+**The same surprise: a higher rate, a deeper slump, and less to show for it.** That answers the question from the top.
+
+::: {.numq answer="4" tol="0.01"}
+The bank of loan town is stricter by 4.5 instead of 3.75, for one quarter. How many points above normal is its rate?
+
+::: {.explain}
+$\frac98\hat R = 4.5$, so $\hat R =$ **4**. Check: $\pi = -\frac4{12} = -0.33$, and $1.5 \times (-0.33) + 4.5 = 4$ ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 The price of lower inflation {#price-of-calm}
+
+How much output does each town give up to press inflation down by one point? Divide the gap by inflation. Take the numbers of 2.2, where the rate was the same:
+
+| | gap | inflation | gap for each point |
+|---|---|---|---|
+| cash town | −3 | −0.50 | $3/0.50 = \mathbf{6}$ |
+| loan town | −3 | −0.25 | $3/0.25 = \mathbf{12}$ |
+
+[Shock of one quarter. Illustrative numbers.]{.small}
+
+With borrowed wages the same success costs **twice** as much.
+
+**For any town.** We have $x = -\frac1\sigma\hat R$ in both. Divide it by inflation, $-k\frac{\sigma+\eta}\sigma\hat R$ in cash town and $-k\frac\eta\sigma\hat R$ in loan town. The rate and $\sigma$ below the line cancel:
+
+$$
+\begin{aligned}
+\text{cash: }&\ \frac{1}{k(\sigma+\eta)}\\[4pt]
+\text{loan: }&\ \frac{1}{k\eta}
+\end{aligned}
+$$ {#eq-price-calm}
+
+In our town: $\frac{1}{2/12} = 6$ and $\frac1{1/12} = 12$ ✓. The second is always larger, because $\eta < \sigma+\eta$.
+
+Slide 20 looks at another case, a bank that chooses the best policy it can ("optimal discretion"). It finds the same two fractions, with a $\lambda$ on top: "To obtain the same reduction in inflation it is necessary to reduce more the output gap" [@lagoa2025cc, slide 20]. The paper says about the same case: "stabilizing inflation has become more costly" [@ravenna2006, working paper p. 17]. What the $\lambda$ is, and what a clever bank does about it, is topic 3.3.
+
+::: {.numq answer="6" tol="0.02"}
+Loan town's bank wants inflation of −0.5% for one quarter, as in cash town. How many percent of output must it give up? (A positive number.)
+
+::: {.explain}
+$12 \times 0.5 =$ **6**. Cash town gets the same for 3. And the rate must be 6 points above normal instead of 3.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 A shock that fades slowly {#fading-two}
+
+Slide 37 of Part 2 uses a shock that lasts. In [topic 2.7](../02-new-keynesian/07-rate-rise.qmd#first-quarter) the café town's bank was stricter by $v = 2.5$, and each quarter half of it was left, $\rho = \frac12$. The answer for the first quarter was gap −3, inflation −1, rate 1. Now loan town, with the same method.
+
+**The guess.** The equations are the same in every quarter, and only the shock shrinks. So people expect half of today: $E_tx_{t+1} = \frac12x$ and $E_t\pi_{t+1} = \frac12\pi$ ([topic 2.7](../02-new-keynesian/07-rate-rise.qmd#half-rule)).
+
+**IS curve.** $x = \frac12x - (\hat R - \frac12\pi)$. Bring $\frac12x$ to the left and multiply by 2:
+
+$$
+x = -2\hat R + \pi
+$$ {#eq-fade-is}
+
+**Phillips curve of loan town.** $\pi = \frac12\pi + \frac16x + \frac1{12}\hat R$. Bring $\frac12\pi$ to the left and multiply by 2:
+
+$$
+\pi = \tfrac13x + \tfrac16\hat R
+$$ {#eq-fade-pc}
+
+Firms know that the loans will stay dear for a while. So the loans count twice as much as in a one-quarter shock, just like the gap.
+
+**Put the first into the second.**
+
+$$
+\begin{aligned}
+\pi &= \tfrac13\big({-2\hat R} + \pi\big) + \tfrac16\hat R\\
+&= \tfrac13\pi - \tfrac46\hat R + \tfrac16\hat R\\
+&= \tfrac13\pi - \tfrac12\hat R
+\end{aligned}
+$$
+
+So $\frac23\pi = -\frac12\hat R$, and
+
+$$
+\pi = -\tfrac34\hat R
+$$
+
+Without the loans the term $\frac16\hat R$ is missing. Then $\frac23\pi = -\frac23\hat R$, so $\pi = -\hat R$: one point for each point on the rate. In loan town it is three quarters of a point.
+
+::: {.numq answer="-2.75" tol="0.005"}
+Use $\pi = -\frac34\hat R$ in @eq-fade-is. How many percent is the gap in loan town for each point on the rate?
+
+::: {.explain}
+$x = -2\hat R - \frac34\hat R =$ **−2.75** times $\hat R$. In cash town it is $-2\hat R - \hat R = -3\hat R$.
+:::
+:::
+:::::
+
+::::: {.step}
+### The rule decides how high {#fading-rule}
+
+For each point on the rate we have $\pi = -\frac34\hat R$ and $x = -2\frac34\hat R$. The rule says how many points there are:
+
+$$
+\begin{aligned}
+\hat R &= 1.5 \times \left(-\tfrac34\hat R\right) + 2.5\\
+\tfrac{17}8\hat R &= 2.5\\
+\hat R &= \tfrac{20}{17} = 1.18
+\end{aligned}
+$$
+
+($1 + 1.5 \times \frac34 = 1 + \frac98 = \frac{17}8$.) Then $\pi = -\frac34 \times 1.18 = -0.88$ and $x = -2.75 \times 1.18 = -3.24$.
+
+Every later quarter is half of the one before:
+
+| quarter | gap, cash | gap, loan | $\pi$, cash | $\pi$, loan |
+|---|---|---|---|---|
+| 0 | −3 | −3.24 | −1 | −0.88 |
+| 1 | −1.50 | −1.62 | −0.50 | −0.44 |
+| 2 | −0.75 | −0.81 | −0.25 | −0.22 |
+| 3 | −0.38 | −0.40 | −0.13 | −0.11 |
+
+[In percent, $v = 2.5$ and $\rho = \frac12$. Rounded, illustrative numbers.]{.small}
+
+**Do the lines hold in quarter 0?**
+
+- IS curve: $-1.62 - (1.18 + 0.44) = -3.24$ ✓
+- Phillips curve: $-0.44 - 0.54 + 0.10 = -0.88$ ✓ (that is $\frac16 \times (-3.24) = -0.54$ and $\frac1{12} \times 1.18 = 0.10$)
+- Rule: $1.5 \times (-0.88) + 2.5 = 1.18$ ✓
+
+The same pattern as before: a higher rate, a deeper slump, a smaller fall in inflation. But the towns are now **closer** to each other. Why? The bank's rate moves much less (1.18 points, not 3.33), so the loans get only a little dearer.
+
+[Is this the *only* calm answer? In cash town yes, because the bank reacts by more than one to one ([topic 2.6](../02-new-keynesian/06-one-or-many.qmd#one-festival)). We checked loan town with the same method: both numbers are larger than one (1.06), so there is one calm answer here too.]{.small}
+
+::: {.mcq answer="1"}
+Somebody asks you: "Which town takes longer to recover?" What do the paths say?
+
+- Neither: in both towns half of the slump is left after each quarter
+- Loan town, because its slump is deeper
+- Cash town, because its prices fall more
+
+::: {.explain}
+The loans change how **large** the effects are, not how **long** they last. In both towns all the memory sits in the shock. And no line of the model remembers yesterday.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.8 The impulse responses {#irf-two}
+
+"Explain and show the impulse response functions", says slide 25. Here they are. An impulse response shows, quarter by quarter, how far a variable is from normal after one surprise ([topic 1.5](../01-evidence/05-var.qmd#read-irf)).
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof twW = Inputs.radio(["inflation", "output gap", "the bank's rate"], {value: "inflation", label: "show"})
+viewof twR = Inputs.range([0, 0.9], {value: 0.5, step: 0.05, label: "ρ: share of the shock left"})
+viewof twD = Inputs.range([1.1, 3], {value: 1.5, step: 0.1, label: "the bank's reaction to π"})
+viewof twE = Inputs.range([0.5, 3], {value: 1, step: 0.25, label: "η: work gets harder"})
+```
+
+```{ojs}
+//| echo: false
+twK = ({"inflation": "pi", "output gap": "x", "the bank's rate": "R"})[twW]
+twA = loanFade({v: 2.5}, {rho: twR, d: twD, e: twE, a: 0}, 8)
+twB = loanFade({v: 2.5}, {rho: twR, d: twD, e: twE, a: 1}, 8)
+twN = [...twA, ...twB].map(d => d[twK])
+```
+
+```{ojs}
+//| echo: false
+md`Quarter 0, cash town: gap **${spG(twA[0].x)}**, inflation **${spG(twA[0].pi)}**, rate **${spG(twA[0].R)}**. Loan town: gap **${spG(twB[0].x)}**, inflation **${spG(twB[0].pi)}**, rate **${spG(twB[0].R)}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-two-irf
+//| fig-cap: "One policy shock of 2.5 points in two towns. Red: loan town. Blue, dashed: cash town. In percent or points from normal. Model calculation with σ = 1, β = 1 and k = 1/12, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 290, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "quarter →", domain: [0, 8], ticks: d3.range(0, 9, 2), tickFormat: d => String(d)}, y: {label: `↑ ${twW}, from normal`, domain: [Math.min(-0.2, 1.08 * Math.min(...twN)), Math.max(0.2, 1.08 * Math.max(...twN))]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}),
+    Plot.line(twB, {x: "t", y: twK, stroke: "#c92a2a", strokeWidth: 3}), Plot.dot(twB, {x: "t", y: twK, fill: "#c92a2a", r: 4}),
+    Plot.line(twA, {x: "t", y: twK, stroke: "#4c6ef5", strokeWidth: 3, strokeDasharray: "6 4"}), Plot.dot(twA, {x: "t", y: twK, fill: "#4c6ef5", r: 4})
+  ]
+})
+```
+:::
+
+1. @fig-two-irf starts with the table of 2.7. Look at all three variables, one after the other.
+2. Set $\rho$ to 0, and back to *inflation*. Now the towns are far apart: the rate jumps, and the loans with it.
+3. Keep $\rho = 0$ and raise $\eta$ to 3. More of the demand road survives, so the towns come closer.
+4. Put $\eta$ back to 1. Raise $\rho$ slowly to 0.65, and look at *the bank's rate*. What happens to the distance between the towns?
+5. Go on to 0.75, and switch to *inflation*. In which town does it fall more now?
+
+**With the numbers of slide 37** ($\beta = 0.99$, $\omega = 0.8$, $\rho = 0.5$, a shock of 1 point), the program of the exercise gives in quarter 0:
+
+| | gap | inflation | rate |
+|---|---|---|---|
+| without | −1.42 | −0.29 | 0.56 |
+| with | −1.51 | −0.25 | 0.63 |
+
+[In percent and points per quarter. $k = 0.052$. The first row is the answer of [topic 2.7](../02-new-keynesian/07-rate-rise.qmd#slide37-answer), the second is our calculation.]{.small}
+:::::
+
+::::: {.step}
+### 2.9 When the nominal rate goes down {#loans-help}
+
+At $\rho = 0.75$ something odd happened in @fig-two-irf: the strict bank's rate went *down*. Let us see what that means for the loans. Take the third bank of [topic 2.7](../02-new-keynesian/07-rate-rise.qmd#low-rate). It is stricter by 2.25 points, and three quarters of that are left each quarter, $\rho = \frac34$. In cash town its rate **fell** to −0.75, because expected inflation fell by even more. The real rate was still high.
+
+::: {.mcq answer="2" data-kind="Predict"}
+The same strict bank in loan town. What do the loans do to inflation now?
+
+- They push it up, as before
+- They pull it down further
+- Nothing, because policy is strict
+
+::: {.explain}
+Loans cost the *nominal* rate. It is below normal, so loans are **cheap**. That lowers costs. Now the cost road points in the same direction as the demand road.
+:::
+:::
+
+:::::
+
+::::: {.step}
+### Solve the long surprise {#solve-long}
+
+Tomorrow is three quarters of today. In the first two lines, bring the $\frac34$ of today's variable to the left. One quarter of it is left there, so multiply by 4.
+
+- IS curve: $x = \frac34x - (\hat R - \frac34\pi)$, so $x = -4\hat R + 3\pi$.
+- Phillips curve: $\pi = \frac34\pi + \frac16x + \frac1{12}\hat R$, so $\pi = \frac23x + \frac13\hat R$.
+- Put the first into the second: $\pi = -\frac83\hat R + 2\pi + \frac13\hat R = 2\pi - \frac73\hat R$, so $\pi = \frac73\hat R$.
+- Rule: $\hat R = 1.5 \times \frac73\hat R + 2.25 = 3.5\hat R + 2.25$, so $-2.5\hat R = 2.25$ and $\hat R = -0.9$.
+
+Then $\pi = \frac73 \times (-0.9) = -2.1$ and $x = -4 \times (-0.9) + 3 \times (-2.1) = -2.7$.
+
+| $\rho = \frac34$ | rate | gap | inflation |
+|---|---|---|---|
+| cash town | −0.75 | −3 | −2 |
+| loan town | **−0.90** | **−2.7** | **−2.1** |
+
+[First quarter, in percent and points from normal. Illustrative numbers.]{.small}
+
+Everything has turned round: in loan town inflation now falls **more**, and the slump is **milder**.
+
+**Why milder?** Cheap loans press inflation down further, so the rule takes the rate down further, too. What people look at is the real rate, $\hat R - \frac34\pi$:
+
+- cash town: $-0.75 + 1.5 = 0.75$
+- loan town: $-0.9 + 1.575 = 0.675$
+
+It is a little lower in loan town, so people there cut their spending a little less.
+:::::
+
+::::: {.step}
+### Exactly on the border {#no-difference}
+
+Between the two cases lies a shock after which the bank's rate does not move at all. In our towns this is $\rho = \frac23$ ([topic 2.7](../02-new-keynesian/07-rate-rise.qmd#rate-border)). Then $\hat R_t = 0$, the new term $k\hat R_t$ is zero in every quarter, and the two towns do exactly the same.
+
+So the rule for the whole section is short. **The cost road follows the nominal rate:**
+
+| the nominal rate | loans get | loan town's inflation falls |
+|---|---|---|
+| goes up | dearer | less than cash town's |
+| stays | neither | as much |
+| goes down | cheaper | more |
+
+::: {.mcq answer="3"}
+A friend says: "Policy is strict, so loans for wages are dear." What is missing?
+
+- Nothing, that is right
+- The friend must look at the real rate to know what the loans cost
+- The friend must look at the nominal rate: policy can be strict while it is low
+
+::: {.explain}
+Strict means a high **real** rate, and that drives the demand road. What a firm pays for its wage loan is the **nominal** rate ([3.1](01-borrowed-wages.qmd#which-rate)). After a lasting shock the two can move in opposite directions.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-two-roads}
+
+@fig-t32-two-roads sends the same surprise to both towns.
+
+:::: {#fig-t32-two-roads}
+<video controls playsinline preload="metadata" poster="../../media/t32-two-roads-poster.jpg" src="../../media/t32-two-roads.mp4">
+Your browser cannot play this video. Narrated clip (6:11), illustrative numbers. Transcript, step by step: (1) Puzzle: cash town pays wages out of today's sales, loan town borrows them. Everything else is the same. The central bank surprises both with a higher rate. Where does inflation fall more, and where is the slump deeper? (2) One quarter of surprise, tomorrow all is normal. Households, in both towns: gap x = −R-hat. Firms: π = 1/6 × x in cash town, π = 1/6 × x + 1/12 × R-hat in loan town. The bank, in both: R-hat = 1.5 π + v. Only one term differs. (3) First the rate is fixed at 3 points above normal in both towns. The gap is −3 in both, because no household borrows wages. (4) Cash town: 1/6 × (−3) = −0.5. Loan town: −0.5 (the demand road: people buy less) + 1/12 × 3 (the cost road: dearer loans) = −0.5 + 0.25 = −0.25. Inflation falls only half as much. (5) Pause: inflation is 1/12 of the cost. Cash town's cost falls by 6, loan town's by 6 − 3 = 3. The 6 has two parts: people eat less, and people work less. Which part do the loans cancel? (6) Fewer baskets −3, less work −3, loans +3. The loans cancel the baskets. Less work is left: −3. (7) Any town: x = −(1/σ) R-hat, where σ says how fast a basket loses its worth. In the wage it counts σ times: σx = −R-hat. So cost = −R-hat − (η/σ) R-hat + R-hat = −(η/σ) R-hat, where η says how fast work gets harder. In our town −1 × 3 = −3. After a short surprise the loans can never win. (8) Now the bank follows its rule, R-hat = 1.5 π + 3.75. Cash town: 1.5 × (−0.5) + 3.75 = 3, it fits. Loan town: 1.5 × (−0.25) + 3.75 = 3.38, not 3. Inflation falls less, so the bank stays stricter. (9) Solve for loan town: the cost is −R-hat, so π = −1/12 R-hat, so R-hat = −1/8 R-hat + 3.75, 9/8 R-hat = 3.75, R-hat = 3.33. Cash town against loan town: rate 3 and 3.33, gap −3 and −3.33, inflation −0.5 and −0.28. (10) Back to the same rate of 3: gap −3 in both towns, inflation −0.5 and −0.25. Gap for one point of inflation: 3/0.5 = 6 in cash town, 3/0.25 = 12 in loan town, twice as much. Slide 20 says the same about the best policy. (11) A surprise of 2.5 of which half is left each quarter: the rate rises by 1 in cash town and 1.18 in loan town, inflation falls by 1 and 0.88. The bank's rule fits: 1.5 × (−1) + 2.5 = 1 and 1.5 × (−0.88) + 2.5 = 1.18. Then everything halves each quarter. The towns are close, because the rate moves only a little. (12) If the surprise is 2.25 and three quarters of it are left each quarter, the bank's rate goes down: −0.75 and −0.9. Policy is still strict, because the real rate is high, but firms pay the bank's rate, so their loans are cheap. Inflation falls more in loan town: −2.1 against −2. The rule fits again: 1.5 × (−2) + 2.25 = −0.75 and 1.5 × (−2.1) + 2.25 = −0.9. (13) After a short surprise inflation falls more in cash town, and the slump is deeper in loan town. The demand road is stronger, the cost road takes a part of it back, and it follows the bank's rate: dear loans push prices up, cheap loans pull them down. Next: can the cost road ever win?
+</video>
+
+One surprise, two towns (narrated, 6:11).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-two-roads}
+
+::: {.examlink}
+**Slide 25, first exercise:** "introduce the cost channel in the model simulated in classes. Compare the reaction of the economy to an interest rate shock with and without the cost channel. Explain and show the impulse response functions." For the program only one line changes: the Phillips curve gets the term $+k\hat R_t$. Everything you need for the explanation is in this section. Try to write it yourself before you open the answer.
+:::
+
+::: {.callout-tip collapse="true"}
+## Full answer (open after trying)
+
+**What changes in the model.** Firms borrow the wage bill, so the gross nominal rate enters real marginal cost, $\hat\varphi_t = (\sigma+\eta)x_t + \hat R_t$. The Phillips curve becomes
+
+$$
+\begin{aligned}
+&\pi_t = \beta E_t\pi_{t+1}\\
+&\quad + k(\sigma+\eta)x_t + k\hat R_t
+\end{aligned}
+$$
+
+The IS curve and the Taylor rule stay the same.
+
+**What the responses show** (slide 37's numbers, shock of 1 point, $\rho = 0.5$). In both models the nominal and the real rate rise, output falls, and inflation falls. All variables return to normal at the speed of the shock. With the cost channel inflation falls less on impact (−0.25 instead of −0.29), the nominal rate rises more (0.63 instead of 0.56), and the output gap falls more (−1.51 instead of −1.42).
+
+**Why inflation falls less.** The higher rate works in two ways. *Demand:* households postpone spending, output and work fall, the real wage falls, and so does marginal cost. *Cost:* loans for wages become dearer, and this raises marginal cost. The second effect takes back a part of the first. It does not turn it round here: after a one-quarter surprise the net effect on marginal cost is $-\frac\eta\sigma\hat R_t$, which is not positive.
+
+**Why output falls more.** The Taylor rule reacts to inflation. Inflation falls less, so the rule lowers the rate less after the shock. The rate stays higher, and demand falls more.
+
+**What it means for policy.** The same fall in inflation costs more output, $\frac1{k\eta}$ instead of $\frac1{k(\sigma+\eta)}$ percent of gap for each point, after a shock of one quarter.
+
+**One more sentence for full marks:** the result depends on the *nominal* rate. If the shock lasts so long that expected inflation pulls the nominal rate below normal, loans become cheaper, and the cost channel makes inflation fall more, not less.
+:::
+
+**Practice.** A loan town has $\sigma = 2$, $\eta = 1$, $\beta = 1$ and $k = \frac14$. Its bank follows $\hat R_t = 2\pi_t + v_t$.
+
+(a) The bank is stricter by $v = 3.5$ for one quarter. Find the rate, the gap and inflation.
+(b) The same for its twin without loans.
+(c) How much gap does each town pay for one point of lower inflation?
+(d) Now $v = 9$, and half of the shock is left each quarter. Find the rate, the gap and inflation of the loan town in the first quarter.
+
+::: {.numq answer="2.8" tol="0.01"}
+Part (a): the rate in the loan town, in points from normal?
+
+::: {.explain}
+$\pi = -k\frac\eta\sigma\hat R = -\frac18\hat R$. Rule: $\hat R = -\frac28\hat R + 3.5$, so $\frac54\hat R = 3.5$ and $\hat R =$ **2.8**.
+:::
+:::
+
+::: {.numq answer="-0.75" tol="0.005"}
+Part (b): inflation in the town without loans, in percent?
+
+::: {.explain}
+$\pi = -\frac14 \times \frac32\hat R = -\frac38\hat R$. Rule: $\hat R = -\frac34\hat R + 3.5$, so $\hat R = 2$ and $\pi = -\frac38 \times 2 =$ **−0.75**.
+:::
+:::
+
+::: {.numq answer="-4" tol="0.02"}
+Part (d): inflation in the loan town in the first quarter, in percent?
+
+::: {.explain}
+IS curve: $x = -\hat R + \frac12\pi$. Phillips curve: $\pi = \frac32x + \frac12\hat R$. Together $\frac14\pi = -\hat R$, so $\pi = -4\hat R$. Rule: $\hat R = -8\hat R + 9$, so $\hat R = 1$ and $\pi =$ **−4**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** One quarter: $x = -\frac12\hat R$, and $\pi = -\frac14 \times \frac12\hat R = -\frac18\hat R$ from @eq-net-pi. Rule: $\hat R = 2 \times (-\frac18\hat R) + 3.5$, so $\frac54\hat R = 3.5$ and $\hat R = 2.8$. Then $x = -1.4$ and $\pi = -0.35$.
+Check with the Phillips curve: $\frac14 \times 3 \times (-1.4) + \frac14 \times 2.8 = -1.05 + 0.7 = -0.35$ ✓.
+
+**(b)** Without loans $\pi = \frac34x = -\frac38\hat R$. Rule: $\hat R = -\frac34\hat R + 3.5$, so $\frac74\hat R = 3.5$ and $\hat R = 2$. Then $x = -1$ and $\pi = -0.75$.
+The loan town has the higher rate, the deeper slump and the smaller fall in inflation.
+
+**(c)** With loans $\frac1{k\eta} = 4$: check $1.4/0.35 = 4$ ✓. Without loans $\frac1{k(\sigma+\eta)} = \frac43 = 1.33$: check $1/0.75 = 1.33$ ✓. Here the loans make it three times as dear, because $\frac{\sigma+\eta}\eta = 3$.
+
+**(d)** Tomorrow is half of today.
+
+- IS curve: $x = \frac12x - \frac12(\hat R - \frac12\pi)$, so $x = -\hat R + \frac12\pi$.
+- Phillips curve: $\pi = \frac12\pi + \frac34x + \frac14\hat R$, so $\pi = \frac32x + \frac12\hat R$.
+- Together: $\pi = -\frac32\hat R + \frac34\pi + \frac12\hat R$, so $\frac14\pi = -\hat R$ and $\pi = -4\hat R$.
+- Rule: $\hat R = 2 \times (-4\hat R) + 9$, so $9\hat R = 9$ and $\hat R = 1$.
+
+So $\pi = -4$ and $x = -1 - 2 = -3$.
+:::
+:::::
+
+::::: {.step}
+## Section 2 in brief {#brief-two-roads}
+
+::: {.takeaways}
+- **The experiment:** one surprise, two models. They differ in one term, $+k\hat R_t$ in the Phillips curve.
+- **Two roads:** the demand road lowers the real wage, the cost road makes loans dearer.
+- **A surprise of one quarter:** the loans cancel the part of the wage fall that comes from fewer baskets. The part from less work survives: $\hat\varphi = -\frac\eta\sigma\hat R$.
+- **With the bank's rule,** the cost channel gives a higher rate, a deeper slump, and a smaller fall in inflation.
+- **Lower inflation costs more output:** $\frac1{k\eta}$ instead of $\frac1{k(\sigma+\eta)}$ for each point.
+- **The cost road follows the nominal rate.** If a lasting shock pulls that rate down, loans get cheaper, and the cost road helps the bank.
+:::
+
+*Next in this topic: can the cost road ever win, so that inflation rises after a rate rise? That would explain the price puzzle of [topic 1.7](../01-evidence/07-var-evidence.qmd#price-puzzle). (Slides 24 and 25. It is not on the site yet.)*
+:::::
+
+## References
+
+::: {#refs}
+:::

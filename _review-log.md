@@ -3256,3 +3256,243 @@ Entry format (newest at the bottom):
 ### R428 · 2026-12-31 · 2.7 s4 note 5.3, 5.5, 5.10 and lab r4-pay, r4-phi: steps without a reason · status: fixed (tier 2, 9a80387)
 - Suspicion: the two slopes in 5.3 appear without the rule; φ = 1/μ follows from "all prices are equal" only if one writes P = μPφ; in 5.10 the step to (σ + η)x skips the collecting, and the lab says "this gives". (found by tier 2)
 - Tier 2: One sentence or line of algebra added at each place.
+
+### R429 · 2026-12-31 · 3.1 §2.9 two roads: the model cannot produce the "wages react weakly" case · status: fixed (tier 2, 7e88df6)
+- Where: site/sergio/03-cost-channel/01-borrowed-wages.qmd 2.9 (table row "wages react weakly", and "So could a rate rise make inflation go up? That depends on how strongly the real wage reacts ... η and σ decide it"); clip t31-loan step 12 ("Which one wins? That depends on how much the wage reacts"); lab gate w1-roads ("If it falls by less, the bank's rate rise makes production dearer")
+- Suspicion: in the slides' own model the cost road never wins after a rate rise, so η and σ decide only by how much costs fall, not which road wins. The learner is led to expect both outcomes.
+- Evidence: one-quarter rate shock with expectations fixed: x = −R/σ, φ-hat = R + (σ + η)x = −(η/σ)R < 0 for any η > 0 (Python: w-hat = −(σ + η)/σ per point, never above −1). BUILD.md's Part 3 plan, "Price puzzle" trap, says the same and needs a pass-through α > 1 + η/σ for a rise. Persistent shocks not re-derived here.
+- Confidence: medium
+- Suggested fix: say that the two examples are free assumptions, that in the plain model the demand road turns out the stronger one (topic 3.2 shows why and when that can change), or leave the teaser but drop "η and σ decide it"; the clip line would need a re-render.
+- Tier 2: Confirmed, and for lasting shocks too. With v = ρv₋₁ + e the IS curve gives i = ρπ − σ(1 − ρ)x, so φ-hat = i + (σ + η)x = ρπ + (σρ + η)x and π(1 − βρ − kρ) = k(σρ + η)x. Checked in Python: φ-hat < 0 in all 12,000 parameter sets (σ 0.2–5, η 0.05–5, k 0.01–0.5, δ 1.01–3, ρ 0–0.99) and in all 89,943 quarters of 20,000 announced rate rises that fade. So η and σ decide how far costs fall, not which road wins. Note 2.9 now says that we chose the wage in the table, that the model picks the row and perhaps never picks one of them, and leaves the answer to 3.2; same in the lab (w1-roads), clip step 12 and the brief. The result is in BUILD.md for 3.2.
+
+### R430 · 2026-12-31 · 3.1 lab w1-share: a one-day loan at the quarterly rate · status: fixed (tier 2, 7e88df6)
+- Where: site/sergio/03-cost-channel/lab/01-borrowed-wages.qmd, gate w1-share
+- Suspicion: "A restaurant pays €600 a day in wages and sells for €800 ... at R = 1.04". R is a gross rate for a quarter everywhere else, and w1-quarter (two screens earlier) teaches "one point per what?". The same question in note 2.8 says "€60,000 a quarter".
+- Evidence: screen text against note 2.8 numq.
+- Confidence: medium
+- Suggested fix: say "a quarter" with larger amounts, for example €6,000 in wages and €8,000 in sales (same S = 0.75).
+- Tier 2: Now a small restaurant with €15,000 in wages a quarter and €20,000 in sales, loan for the quarter; S and R named on the screen; hints with the new numbers.
+
+### R431 · 2026-12-31 · 3.1 clip t31-loan steps 5 and 11: computed numbers without their sums · status: fixed (tier 2, 7e88df6)
+- Where: manim/t31.py scene Loan, step 5 ("€1" for the bank), step 11 ("bank 0.025", "café 0.475")
+- Suspicion: €1 = 21 − 20, 0.025 = 0.10/4 and 0.475 = 1 − 0.5 − 0.025 are boxed or spoken with no sum on screen and no box on the inputs ("highlight the inputs with the result", "never show a bare result").
+- Evidence: frames of steps 5 and 11; note 2.8 has the table with these shares, the clip does not.
+- Confidence: low to medium
+- Suggested fix: "21 − 20 = 1" under the bank card; "0.10 / 4 = 0.025" and "1 − 0.5 − 0.025 = 0.475" under the bar (needs a re-render).
+- Tier 2: Step 5 shows 21 − 20 = 1 with both inputs boxed and says it; step 11 shows 2/4 = 0.5, 0.10/4 = 0.025, 1 − 0.5 − 0.025 = 0.475 and says the numbers on screen; step 9 shows 5 − 5.25 = −0.25; step 8 names N (hours) and the bracket (ordered − made).
+
+### R432 · 2026-12-31 · 3.1 §2.4 widget: a cost above the price breaks "the bar is the price of one cup" · status: fixed (tier 2, 7e88df6)
+- Where: site/sergio/03-cost-channel/01-borrowed-wages.qmd, fig-loan-cup
+- Suspicion: with slider values such as W = 30, A = 8, i = 20 a cup costs €4.50 (wage 3.75 + interest 0.75). The bar then runs past €4, the café's part disappears, and nothing says it loses 50 cents a cup.
+- Evidence: 1.2 × 30/8 = 4.50; code draws blue from min(mc, 4) to 4.
+- Confidence: low
+- Suggested fix: add "if the cost is above €4, the café loses money on each cup" to the readout, or mark the price line at 4.
+- Tier 2: The readout now says how much the café loses on each cup when the cost is above €4, and the text above says what the bar does then.
+
+### R433 · 2026-12-31 · 3.1 §2.10: Mankiw's opportunity cost is measured by the real rate · status: fixed (tier 2, 7e88df6)
+- Where: site/sergio/03-cost-channel/01-borrowed-wages.qmd 2.10, "What about a firm with its own savings?"
+- Suspicion: the quoted passage (Mankiw ch. 17, p. 515) goes on to say that the real interest rate measures this cost (goods held in storage, sold later at later prices). Section 2.7 has just argued that the cost channel uses the nominal rate. A learner who looks it up may be confused.
+- Evidence: PDF 555 (printed 515): "the real interest rate measures the opportunity cost of holding inventories". The quoted words themselves match.
+- Confidence: low
+- Suggested fix: one bracket: "(Mankiw's goods are sold later at later prices, so he uses the real rate; wages and sales of one quarter have the same prices, see 2.7.)"
+- Tier 2: Checked on p. 515: Mankiw does use the real rate, for goods sold at later prices. One bracket added, with a link to 2.7.
+
+### R434 · 2026-12-31 · 3.1 "What if the café forgets the loan?": "would hire nobody" · status: fixed (tier 2, 7e88df6)
+- Where: note step {#too-low}; lab gate w1-forget; clip step 9
+- Suspicion: the café has cups on order (y is given in the cost problem), so a beginner may ask why a café with an outdated number stops hiring. The statement is about φ as the price tag on a missing cup in the Lagrangian; the note says so briefly, the lab only calls φ "the worth of one more bouquet" and the screen on the Lagrangian comes just before it.
+- Evidence: screen and step text.
+- Confidence: low
+- Suggested fix: one sentence: "This is a test of the multiplier: at a price of 0.5 per missing cup it would be cheaper to leave the cup missing than to make it."
+- Tier 2: Note, lab and clip step 9 now recall that φ is the price of a missing cup: at 0.5 it is cheaper to leave the cup missing than to make it, but the cups are ordered, so 0.5 is the wrong price.
+
+### R435 · 2026-12-31 · 3.1 clip step 13 and note 2.4: "the central bank can make a cup dearer" without "same wage" · status: fixed (tier 2, 7e88df6)
+- Suspicion: the payoff answers yes without saying that the wage is held fixed, although step 12 has just shown that a rate rise also lowers the wage (and in the plain model by more, R429). (found by tier 2)
+- Tier 2: Step 13 and the answer in note 2.4 now say that the wage stays the same. Glossary "Cost channel": a higher rate "by itself" pushes costs up.
+
+### R436 · 2026-12-31 · 3.1 note 2.6 and 2.9: two ideas in one reveal step; lab w1-foc, w1-forget, w1-percent: symbols or inputs not on the screen · status: fixed (tier 2, 7e88df6)
+- Suspicion: 2.6 goes from a two-row table to hats and R-hat in one step; 2.9 has the roads, two examples and a widget with a question. On the lab screens R, W/P, N, φ or the €6 wage are used without their meaning. (found by tier 2)
+- Tier 2: New unnumbered steps "The same with hats" and "Try it: where do the two roads cancel?" (20 steps in all); the lab screens name their symbols and inputs.
+
+### R437 · 2027-01-01 · 3.1 s2 headings give the Predicts away · status: fixed (tier 2, 1270afa)
+- Where: note `## 3. Free prices again: now the rate moves output` (above the section's Predict, key "It falls"); lab lesson 2 title "Free prices, and a rate that matters" (above w2-predict); note step heading "Why does the town work more?" (answer to the 3.4 Predict, visible in the table of contents or with ?all)
+- Suspicion: the reader learns the answer from the heading before guessing.
+- Evidence: read against the Predict keys. Earlier tier 2 reviews changed headings of this kind (R136, R361, R404).
+- Confidence: medium
+- Suggested fix: neutral headings, e.g. "3. Free prices again: can the rate move output?", "Free prices, and borrowed wages", "After the Predict: the new balance".
+- Tier 2: Confirmed. Note: "3. Free prices again: is the central bank still powerless?" and "The new balance, with a state"; lab lesson 2: "Free prices, and borrowed wages" (title and recap).
+
+### R438 · 2027-01-01 · 3.1 s2 clip steps 8 and 9: N appears without its sum · status: fixed (tier 2, 1270afa)
+- Where: site/media/t31-free.mp4 (manim/t31.py, class Free), steps 8 (state) and 9 (tastes)
+- Suspicion: N = 0.625 and N = 0.55 appear with no sum on screen or in the voice; only the asking curve ("40N^2 x 0.64", "40N^2 / 1.21") and the pay line 10 are shown. Step 6 does show its check for 0.488.
+- Evidence: frame sheet of all 13 steps; the transcript has the same gap. Numbers are right: 25.6 x 0.625^2 = 10, 40 x 0.55^2 / 1.21 = 10.
+- Confidence: medium
+- Suggested fix: add the check line, "25.6 x 0.625^2 = 10" and "40 x 0.3025 / 1.21 = 10" (and in the transcripts).
+- Tier 2: Steps 8 and 9 show and say the check: 40 × 0.625² × 0.64 = 10 and 40 × 0.55²/1.21 = 10. Step 6 shows 0.488 × 0.488 = 0.238, step 11 shows ½ × (−1) = −0.5.
+
+### R439 · 2027-01-01 · 3.1 s2 clip step 10: sigma and eta used before they are named · status: fixed (tier 2, 1270afa)
+- Where: clip t31-free, step 10 (formula with chi N^eta / (xi C^-sigma)); sigma and eta are first named in step 11 ("how fast a basket loses its worth", "how fast work gets harder"), N, C and xi in earlier steps, chi only as "the weight of work" with no symbol
+- Suspicion: a beginner watching sees two unexplained letters through the whole derivation.
+- Evidence: frame sheet and SAY text.
+- Confidence: low
+- Suggested fix: move the line naming sigma and eta from step 11 to step 10.
+- Tier 2: Step 10 now names η, σ and χ before the algebra, and shows the line that was skipped (the powers of output add up).
+
+### R440 · 2027-01-01 · 3.1 s2 note 3.10 and lab: "output too small" holds only without the state · status: fixed (tier 2, 1270afa)
+- Where: note 3.10 ("hours are left out that would be worth it for the town"; brief "Two wedges"); lab w2-wedge ("both make output too small") and the lesson 2 recap ("Markup and interest are two wedges, and both make output too small")
+- Suspicion: the same section has just put the state into the model. The paper says that with the state, output without markup and interest (R = Phi = 1) is too HIGH, because households ignore that part of each extra basket goes to the government; the efficient level is gamma^(1/(sigma+eta)) times that output. So "too small" is true in the no-state table, but not in general.
+- Evidence: Ravenna and Walsh, working paper pp. 8-9, eq. (12) and the sentence after it. With sigma = eta = 1, output is too small only if Phi x R > 1/gamma (2.1 > 1.56 at gamma = 0.64, so still true in the note's own numbers).
+- Confidence: medium
+- Suggested fix: add "without a state" (the lab recap and w2-wedge), or one sentence in 3.10 about the state pushing the other way.
+- Tier 2: Checked in the paper, pp. 8–9, eq. (12): with a state, output without the two wedges is too high. Note 3.10 and the lab (w2-wedge, recap) now say "without a state". New unnumbered step "With a state, one force pushes the other way": γ 0.64 gives 17.68 without wedges, 14.14 best, 12.20 with both; too small as long as ΦR > 1/γ. The brief was right (it speaks about the real wage) and stays.
+
+### R441 · 2027-01-01 · 3.1 s2 note 3.7 opening points at a hidden sentence · status: fixed (tier 2, 1270afa)
+- Where: note 3.7, "The last remark is a hint: in percent, everything becomes simpler."
+- Suspicion: the "last remark" (the rate takes the same percentage from a rich and a poor town) is inside the explanation of the number box in the previous step. A reader who has not answered it does not see any remark.
+- Evidence: source and rendered page.
+- Confidence: medium
+- Suggested fix: "The rate took 2.4% from both towns. That is a hint: ..." or move the sentence into the running text.
+- Tier 2: Confirmed. 3.7 now opens with the numbers themselves: 10 → 9.76 and 12.5 → 12.2, both 2.4% less.
+
+### R442 · 2027-01-01 · 3.1 s2 lab w2-taste: the old N is not on the screen · status: fixed (tier 2, 1270afa)
+- Where: lab lesson 2, screen w2-taste
+- Suspicion: the feedback says "At the old N they ask for 15 / 1.21 = 12.40 ... N goes to 0.55, and output to 16.5", but the screen never says that the old N is 0.5, that it gave output 15 in this village, or where 0.55 comes from.
+- Evidence: screen source and screenshot at 390 px (lab rule: every screen stands on its own).
+- Confidence: low
+- Suggested fix: add "Before, they worked N = 0.5 of their time" to the screen.
+- Tier 2: The screen gives the old balance (N = 0.5, C = 15, they ask for 15), the feedback checks 0.55: 2 × 0.55 × 16.5/1.21 = 15. Same kind of check added for 0.625 in w2-poorer.
+
+### R443 · 2027-01-01 · 3.1 s2 note 3.9 and clip step 12: a real wage of 5 cups next to a rate of 5% · status: fixed (tier 2, 1270afa)
+- Suspicion: the table of 3.9 had W/P = 5 (a cup at €4) in a town with R = 1.05. With free prices the cup costs €4.20 there and the real wage is 4.76, as 3.2 shows. The clip had the same 5 cups, without saying which rate. (found by tier 2)
+- Tier 2: Both now double €20 and €4.20 to €40 and €8.40: 4.76 cups before and after, rate 5%, output 9.76.
+
+### R444 · 2027-01-01 · 3.1 s2 note 3.9: two ideas in one reveal step; formula sheet: equation (4) under a star · status: fixed (tier 2, 1270afa)
+- Suspicion: 3.9 had the doubling of money and the lasting higher rate (Euler, Fisher, a second table) in one step. Formulas_2021 §2.1 has equation (4), but our sheet marked it as an extra. (found by tier 2)
+- Tier 2: New unnumbered step "And another interest rate?" (40 steps in all). Equation (4) has its own line without a star. Tier 1's stars (4615385) are right: equation (1) is on the sheet, the level formula is not.
+
+### R445 · 2027-01-01 · 3.1 s3 lab lesson 3: symbols not defined on the screen that uses them · status: fixed (tier 2, bcbd751)
+- Where: lab screens w3-ann and w3-ben (σ, η given only as numbers, never said what they are), w3-clean (σ, η, R-hat), w3-twice (R-hat), w3-pc (π, k), w3-check (π, R-hat)
+- Suspicion: `_lab-rules.md` / checklist: every screen stands on its own, terms and symbols defined there. Screens w3-terms and w3-proof do define their letters.
+- Evidence: screen source and 390 px screenshots.
+- Confidence: medium
+- Suggested fix: one short line of names on each screen, as on w3-terms.
+- Tier 2: Confirmed in the source. w3-ann, w3-ben, w3-twice, w3-clean, w3-pc and w3-check now name every letter; so do w3-proof, w3-shift, w3-shock, w3-joy, w3-gap and w3-count, which had the same gap. In w3-twice the sentence under the task gave the answer away; it now appears after the answer.
+
+### R446 · 2027-01-01 · 3.1 s3 clip t31-curves: σ and η never named; natural rate +1 without its line · status: fixed (tier 2, bcbd751)
+- Where: clip steps 4, 7, 8, 10 (σ, η on screen; narration says only "sigma plus eta"; the key of step 7 lists s, w, N, ξ, γ but not σ, η, A, C); step 11 ("r-hat-f = +1 point" follows the gap bar with no line saying that one point closes a gap of 1/σ = 1%)
+- Suspicion: the same defect as R439 (clip t31-free); a beginner cannot tell why the rate is 1 and not something else.
+- Evidence: frame sheets of the HD clip and the SAY text in manim/t31.py.
+- Confidence: medium
+- Suggested fix: name σ and η in step 4 or 7; in step 11 show "gap = rate above natural / σ" or say it.
+- Tier 2: Confirmed. Step 4 names σ and η (2 = σ + η = 1 + 1), step 7 points at each when the voice says it and its key lists all letters, step 10 says "divided by sigma" and shows the name. Step 11 has the missing line: σ = 1, so one point on the real rate takes 1% off what people buy, 1 − 1 = 0. Clip now 6:37.
+
+### R447 · 2027-01-01 · 3.1 s3 clip step 4: the pause asks "why one percent too much" with the numbers off screen · status: fixed (tier 2, bcbd751)
+- Where: clip step 4 (pause): Y-hat = 3, A-hat = 2, R-hat = 1 are cleared; the only number is "Ben: yardstick at today's rate, +1", where "+1" means the rate and can be read as Ben's surplus
+- Suspicion: a viewer who pauses has nothing to calculate with.
+- Evidence: frames of step 4 (and the poster, which is this screen).
+- Confidence: low
+- Suggested fix: keep the three inputs on the pause screen; write "today's rate (R-hat = +1)".
+- Tier 2: Confirmed. The pause keeps output 3, machines 2, gross rate 1 on screen; the labels say "the normal rate (rate 0)" and "today's rate (rate 1)". New poster.
+
+### R448 · 2027-01-01 · 3.1 s3 lecture page: "Not in the clip ... the Euler equation with tastes" · status: fixed (tier 2, bcbd751)
+- Where: lecture/01-borrowed-wages.qmd section 3
+- Suspicion: clip step 10 says "Slide thirteen takes the Euler equation, and adds tastes and the state" and shows the result; only the derivation (4.7) is not in the clip.
+- Evidence: transcript on the same page.
+- Confidence: low
+- Suggested fix: "the derivation from the Euler equation (4.7)".
+- Tier 2: Confirmed: step 10 shows the equation, only the way to it is missing. The page now says "how the IS curve follows from the Euler equation".
+
+### R449 · 2027-01-01 · 3.1 s3 note exam link: the second half of the exam question is about the divine coincidence · status: fixed (tier 2, bcbd751)
+- Where: note, "Exam link and practice" of section 4: "(The second half asks what this means for policy. That is topic 3.3.)"
+- Suspicion: the exercise says "and its implication for the divine coincidence"; the learner is not told this name, which the exam may use. Whether topic 3.3 should be the only place for it is a judgment call.
+- Evidence: Exercises_2018, section 3, pdftotext.
+- Confidence: low
+- Suggested fix: quote the second half too.
+- Tier 2: Quoted in full (Exercises 2018, section 3). The name was explained in topic 2.5, so the note recalls it in one sentence with a link and leaves the consequence to 3.3.
+
+### R450 · 2027-01-01 · 3.1 s3 note "Which rate does each quarter need?": the result column of the table has no header · status: fixed (tier 2, bcbd751)
+- Where: table "news today | Y-hat^f | r-hat^f | (empty)"; caption: "Third column: the sum of the brackets"
+- Suspicion: the third column shows the unadded sum and the natural rate itself stands in an unnamed fourth column.
+- Evidence: rendered page at 390 and 1280 px.
+- Confidence: low
+- Suggested fix: head the columns "brackets" and "r-hat^f".
+- Tier 2: Confirmed. Columns are now "brackets" (three terms in the order of the equation, 2 − 1 + 0) and the natural rate.
+
+### R451 · 2027-01-01 · 3.1 s3 note: steps that are too heavy, and a formula that is not on the page · status: fixed (tier 2, bcbd751)
+- Suspicion: 4.3 uses equation (1) for Ann's and Ben's yardstick without showing it; 4.4, 4.5, 4.7 and 4.10 each have two ideas in one reveal step. (found by tier 2)
+- Tier 2: 4.3 shows equation (1) with a link to 3.7. Four new unnumbered steps: Look at the bracket (4.4, after a check with the town: 2 × 3 − 4 = 2); Four quarters in our town (4.5); In percent from normal (4.7); Check an answer: a festival for one quarter (4.10). 63 steps in all.
+
+### R452 · 2027-01-01 · 3.1 s3 note: three sentences that Part 2 contradicts · status: fixed (tier 2, bcbd751)
+- Suspicion: 4.5 said that town B (gap 0, prices rise) "could not happen in Part 2", but a cost shock does it there. 4.9 said that only machines could move the natural rate in Part 2, but the festivals of 2.5 and 2.7 did. 4.9 also said that the last three lines do not depend on the bank, while slide 13 takes Y^f from equation (1), which has the rate in it. (found by tier 2)
+- Tier 2: 4.5 adds "unless a cost shock hit the firms"; 4.9 says that the formula of Part 2 had only free-price output in it and that a festival was simply assumed; and that the yardstick is taken at the normal rate here, too.
+
+### R453 · 2027-01-01 · 3.2 s1 note intro: the "What you'll learn" line stands above the Predict and points to its answer · status: fixed (tier 2, f508698)
+- Where: site/sergio/03-cost-channel/02-two-roads.qmd, intro paragraph above section 1 ("why the demand road is the stronger one ...; why the bank ends up with a higher rate; why lower inflation costs more output with a cost channel")
+- Suspicion: the Predict of section 1 asks in which town inflation falls more, and the hook asks which slump is deeper. The intro already says that the bank ends with a higher rate and that lower inflation costs more output with a cost channel. Earlier reviews treated this as giving the Predict away (2.7 s2).
+- Evidence: read on the rendered page; the rule "every predict question sits above the answer it reveals".
+- Confidence: medium
+- Suggested fix: phrase the intro as questions.
+- Tier 2: confirmed. The line now lists questions (which road is stronger, what the loans do to rate and output, what one point costs, whether a strict bank always makes loans dearer); none of the answers is in it.
+
+### R454 · 2027-01-01 · 3.2 s1 clip t32-two-roads step 10: 3.33/0.28 = 12 on screen · status: fixed (tier 2, f508698)
+- Where: manim/t32.py, step 10 (l10); narration "three point three three over zero point two eight is twelve"; the same sum in the transcripts (note, lab, lecture)
+- Suspicion: with the rounded numbers shown, 3.33/0.28 = 11.9, not 12. The exact values (10/3 over 5/18) give 12, so the result is right but a learner who recomputes gets 11.9.
+- Evidence: Python: 3.33/0.28 = 11.89; (10/3)/(5/18) = 12.
+- Confidence: medium
+- Suggested fix: show "≈ 12" or the fractions, or use the fixed-rate numbers of 2.6 (3/0.25 = 12).
+- Tier 2: confirmed (3.33/0.28 = 11.89). Step 10 goes back to the fixed rate of 3, as note 2.6 does: a recall line (gap -3, inflation -0.5 and -0.25), then 3/0.5 = 6 and 3/0.25 = 12, both exact. Voice, script and the three transcripts follow.
+
+### R455 · 2027-01-01 · 3.2 s1 lab screen r1-point: the households' line "gap = −2 × R + inflation" appears without its derivation · status: fixed (tier 2, f508698)
+- Where: site/sergio/03-cost-channel/lab/02-two-roads.qmd, gate r1-point (also r1-half)
+- Suspicion: the lab never shows how the half-left shock turns the households' line gap = −R into gap = −2R + inflation (the note derives it: IS curve with half expected, bring ½x to the left, times 2). "gap" and "R" are also not restated on r1-half and r1-point. Screens should stand alone and CLAUDE.md asks for no skipped steps.
+- Evidence: all 23 screens read; r1-half derives only the firms' line.
+- Confidence: medium
+- Suggested fix: add the two lines of algebra on r1-point.
+- Tier 2: confirmed. r1-point now derives the households' line from gap = ½ gap − (R − ½ inflation) and says what R is; r1-half restates R.
+
+### R456 · 2027-01-01 · 3.2 s1 note 2.9: "In experiment 5" is hard to follow · status: fixed (tier 2, f508698)
+- Where: note, section 2.9, first sentence
+- Suspicion: "experiment 5" means item 5 of the numbered list under the widget of 2.8, but between the two stands the slide 37 table, and no "experiment" is named as such.
+- Evidence: read of the rendered page.
+- Confidence: low
+- Suggested fix: "In task 5 of the widget above".
+- Tier 2: confirmed. 2.9 now opens with "At ρ = 0.75 something odd happened in Figure 2"; the last widget task says to switch to inflation.
+
+### R457 · 2027-01-01 · 3.2 s1 clip t32-two-roads step 5 opens on an empty screen · status: fixed (tier 2, f508698)
+- Where: manim/t32.py step 5; about 96 to 99 s in the video
+- Suspicion: after the screen is cleared, nothing but title and caption is shown for about 3 s ("Exactly half. Is that an accident?"); the first formula arrives at about 99.5 s.
+- Evidence: frames at 97.5, 98.5, 99.5, 100.5 s.
+- Confidence: low
+- Suggested fix: keep the two results of step 4 until "follows".
+- Tier 2: confirmed. Step 5 opens with "inflation: −0.5 in cash town, −0.25 in loan town" and keeps it until the formula arrives.
+
+### R458 · 2027-01-01 · 3.2 s1 note 2.6 and clip step 10: slide 20 and the paper speak about optimal policy · status: fixed (tier 2, f508698)
+- Where: note 2.6 ("Slide 20 has the same two fractions"); clip step 10 ("Slide twenty says the same")
+- Suspicion: slide 20 is headed "Optimal discretion" and its fractions λ/(kη) and λ/(k(σ+η)) are coefficients of inflation variability under optimal policy; the paper's p. 17 sentence is about the same case. Here the ratio is for a one-quarter shock under a Taylor rule. The note says that λ comes in 3.3; the clip does not say that the slide is about another kind of policy.
+- Evidence: slide 20 rendered from the PDF; working paper p. 17.
+- Confidence: low
+- Suggested fix: one half sentence ("slide 20, for the best policy, has the same fractions").
+- Tier 2: confirmed on the slide image (title "Optimal discretion") and working paper p. 17. Note 2.6 says that slide and paper look at a bank that chooses its best policy; the clip says "about the best possible policy", the screen "slide 20, best policy".
+
+### R459 · 2027-01-01 · 3.2 s1 clip steps 11 and 12: results without a sum, and a surprise without a size · status: fixed (tier 2, f508698)
+- Suspicion: Step 11 showed 1, −1, 1.18, −0.88 and step 12 showed −0.75, −0.9, −2, −2.1 as bare results. Step 12 did not say that the surprise is 2.25 (a viewer takes the 2.5 of step 11, which gives −0.83 and −1). (found by tier 2)
+- Tier 2: both steps check the bank's rule on screen, 1.5 × π + surprise = rate, for both towns; the voice points to the note for the solution; step 12 names 2.25.
+
+### R460 · 2027-01-01 · 3.2 s1 clip: the two roads of the title are named only in the last step · status: fixed (tier 2, f508698)
+- Suspicion: Caption 6 said "demand road" without an explanation; "cost road" came in step 13. (found by tier 2)
+- Tier 2: step 4 names both under their numbers (−0.5 and 1/12 × 3) and the voice says what each is.
+
+### R461 · 2027-01-01 · 3.2 s1 clip steps 2, 3, 7 and 9: small gaps in the algebra · status: fixed (tier 2, f508698)
+- Suspicion: 1/6 had no source, x = −3 did not show x = −R-hat, the voice said "one times three: minus three", and π = −1/12 R-hat in step 9 came without its reason. (found by tier 2)
+- Tier 2: κ = k(σ + η) = 1/6 in the key; x = −R-hat = −3; "minus one, times three"; "cost = −R-hat in loan town" in step 9. Clip now 6:11.
+
+### R462 · 2027-01-01 · 3.2 s1 lab: demand road and cost road used before they are defined · status: fixed (tier 2, f508698)
+- Suspicion: r1-net, r1-eta, r1-chain and r1-sign use the words; only the recap explained them. r1-solve used cost = −R without saying why. (found by tier 2)
+- Tier 2: defined on r1-loan, cost road again on r1-sign; r1-solve says η = σ = 1.
+
+### R463 · 2027-01-01 · 3.2 s1 note 2.9: Predict and solution in one reveal step, algebra shortened · status: fixed (tier 2, f508698)
+- Suspicion: The solution stood open right under the Predict, and "times 4" was skipped. (found by tier 2)
+- Tier 2: new unnumbered step "Solve the long surprise" (17 steps in all) that names the two moves.
+
+### R464 · 2027-01-01 · 3.2 s1 note 2.9: why the slump is milder in loan town was not explained · status: fixed (tier 2, f508698)
+- Suspicion: The table shows −2.7 against −3 with no reason. (found by tier 2)
+- Tier 2: short paragraph with the real rate R-hat − ¾π: 0.75 against 0.675 (check: 0.75/0.25 = 3, 0.675/0.25 = 2.7).

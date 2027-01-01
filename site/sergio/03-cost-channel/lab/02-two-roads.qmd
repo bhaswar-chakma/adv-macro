@@ -1,0 +1,549 @@
+---
+title: "Lab 3.2: A rate rise with two roads"
+subtitle: "A hands-on version of note 3.2, in short lessons."
+toc: false
+code-copy: false
+css: ../../../lab.css
+execute:
+  echo: false
+---
+
+One small step per screen. **Continue** unlocks when the task is done, and your place is remembered in this browser.
+Study order: [Lecture 3.2](../lecture/02-two-roads.qmd) (the narrated clips), then this lab, then the full written note, [3.2 A rate rise with two roads](../02-two-roads.qmd).
+
+```{ojs}
+import {initLab, choice, numberBox, unlock, dataTable, sortItems, clickOrder, pickSet} from "../../../lab.js"
+import {sliderGate, recap} from "../../../js/labkit.js"
+import {loanFade} from "../../../js/helpers.js"
+```
+
+```{ojs}
+initLab(document.getElementById("lab"))
+```
+
+::::::::: {#lab}
+
+:::: {.screen lesson="1" ltitle="One surprise, two villages" gate="r1-predict"}
+### Predict first
+
+Two villages are twins. Same people, same machines, same sticky prices, the same strict central bank. One thing differs:
+
+- **Cash village:** firms pay wages out of today's sales.
+- **Loan village:** firms borrow the wages from a bank.
+
+The central bank surprises both with a higher interest rate.
+
+[In which village is the slump deeper?]{.task}
+
+```{ojs}
+choice("r1-predict", [
+  {label: "In cash village", msg: "Keep your guess in mind. This lesson calculates both villages, line by line."},
+  {label: "In loan village", ok: true, msg: "Keep the guess, and look for the reason. It is not that people there are afraid of debt. It has to do with what the central bank sees."},
+  {label: "The same: people react to the same bank", msg: "A good start: people do react in the same way to the same rate. But does the rate end up the same?"}
+], {anyUnlocks: true})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-line"}
+### One term makes the difference
+
+Both villages live by three lines:
+
+```{ojs}
+dataTable(["", "cash", "loan"], [["households", "IS curve", "the same"], ["firms", "¼ × gap", "¼ × gap + ⅛ × R"], ["bank", "its rule", "the same"]])
+```
+
+- **gap:** how far output is from output with free prices, in percent.
+- **R:** the central bank's rate, in points from normal.
+- The firms' line says how much inflation there is today, if nobody expects any for the next quarter.
+
+[What does the extra term ⅛ × R stand for?]{.task}
+
+```{ojs}
+choice("r1-line", [
+  {label: "People save more when the rate is high", msg: "That is the households' line, and it is the same in both villages."},
+  {label: "Dearer loans for wages make production dearer", ok: true, msg: "Yes. Dearer production means higher prices, so the term has a plus. Everything else is equal, so any difference between the villages comes from this term."},
+  {label: "The bank reacts more strongly in loan village", msg: "The bank follows the same rule in both villages."}
+], {explain: "<b>Dearer loans for wages.</b> They are a cost of firms."})
+```
+<small>[@lagoa2025cc, slides 12–14 and 25]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-gap"}
+### The same rate in both: how large is the slump?
+
+First we hold the rate fixed. It is R = **2** points above normal, for one quarter. In the next quarter all is normal again.
+
+The households' line is then, in both villages:
+
+**gap = −(1/σ) × R**
+
+σ says how fast a basket loses its worth when people have more of them. In the villages σ = **1**.
+
+[How large is the gap, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-gap", -2, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "The size is right. But with a high rate people buy less, so the gap is negative."],
+          [(x) => Math.abs(x + 1) < 0.01, "That is the effect of one point. The rate is two points above normal."]],
+  hint: "−1 × 2.",
+  explain: "−(1/1) × 2 = <b>−2</b>.",
+  ok: "Output is 2% below the yardstick, in both villages. Nobody's loan is in this line."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-cash"}
+### Inflation in cash village
+
+The firms' line of cash village: **inflation = ¼ × gap**
+
+The gap is **−2**. Nobody expects inflation for the next quarter.
+
+[How much inflation is there, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-cash", -0.5, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.5) < 0.004, "Mind the sign: the gap is negative, so prices fall."],
+          [(x) => Math.abs(x + 0.25) < 0.004, "That would be the answer for a gap of −1."]],
+  hint: "¼ × (−2).",
+  explain: "¼ × (−2) = <b>−0.5</b>.",
+  ok: "This is Part 2: the rate lowers the gap, and the gap lowers inflation. Only one road."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-loan"}
+### Inflation in loan village
+
+Same rate, R = **2**. Same gap, **−2**. But here the loans count:
+
+**inflation = ¼ × gap + ⅛ × R**
+
+So a higher rate takes two roads to prices:
+
+- The **demand road**, ¼ × gap: people buy less, and prices fall.
+- The **cost road**, ⅛ × R: loans for wages get dearer, and prices rise.
+
+[How much inflation is there, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-loan", -0.25, 0.004, {
+  hints: [[(x) => Math.abs(x + 0.5) < 0.004, "That is the gap's part. Now add the loans, ⅛ × 2."],
+          [(x) => Math.abs(x + 0.75) < 0.004, "The loans push prices up, so they come with a plus."],
+          [(x) => Math.abs(x - 0.25) < 0.004, "That is the loans' part alone. The gap takes 0.5 away."]],
+  hint: "−0.5 + 0.25.",
+  explain: "¼ × (−2) + ⅛ × 2 = −0.5 + 0.25 = <b>−0.25</b>.",
+  ok: "Inflation still falls, but only half as much as in cash village (−0.5). The demand road is the stronger one here."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-wage"}
+### Open the cost: the wage
+
+Why just half? Look at what people ask for. The rate is 2 points above normal, and the gap is −2. So people eat 2% less, and they work 2% less.
+
+- Eating less makes a basket dear to them: they ask for **σ × 2%** less pay. σ = **1**.
+- Working less makes an hour easier: they ask for **η × 2%** less pay. η = **1** says how fast work gets harder.
+
+[By how many percent does the real wage fall in all? (A positive number.)]{.task}
+
+```{ojs}
+numberBox("r1-wage", 4, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "That is only one of the two reasons. Add the other."],
+          [(x) => Math.abs(x + 4) < 0.01, "The size is right. The question asks for it as a positive number."]],
+  hint: "1 × 2 + 1 × 2.",
+  explain: "1 × 2 + 1 × 2 = <b>4</b>.",
+  ok: "Two percent for each reason. Keep the two parts apart: on the next screen one of them disappears."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-cancel"}
+### What do the loans cancel?
+
+The cost of one more unit in loan village, in percent from normal:
+
+```{ojs}
+dataTable(["fewer baskets", "less work", "loans"], [["−2", "−2", "+2"]])
+```
+
+The central bank's rate is 2 points above normal, so loans are 2% dearer. In another village people react less to the rate: σ = 2, so they buy only 1% less. The part "fewer baskets" is then σ × 1 = 2, with a minus.
+
+[So what is the rule?]{.task}
+
+```{ojs}
+choice("r1-cancel", [
+  {label: "The loans cancel the part “less work”", msg: "Here both parts are 2, so you cannot see it. But in the other village people work 1% less, and “less work” is only η × 1 = 1. Which part is still 2?"},
+  {label: "The loans cancel the part “fewer baskets”, in any village", ok: true, msg: "People buy R/σ percent less, and each percent counts σ times in the wage. So this part is always −R, and the loans are always +R."},
+  {label: "The loans cancel everything", msg: "−2 − 2 + 2 is not zero. Something is left."}
+], {explain: "<b>“Fewer baskets”.</b> It is always as large as the rate rise: σ cancels."})
+```
+::: {.after}
+What is left is the part "less work": **cost = −(η/σ) × R**.
+:::
+::::
+
+:::: {.screen lesson="1" gate="r1-net"}
+### Use the rule
+
+After a surprise of one quarter, a loan village has
+
+**cost = −(η/σ) × R**
+
+- R: the bank's rate, in points from normal.
+- η: how fast work gets harder. σ: how fast a basket loses its worth.
+
+A third village has η = **3** and σ = **2**. The rate is R = **2**.
+
+[How far is the cost from normal, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-net", -3, 0.01, {
+  hints: [[(x) => Math.abs(x - 3) < 0.01, "Mind the minus: the demand road is the stronger one, so the cost falls."],
+          [(x) => Math.abs(x + 5) < 0.01, "That is the wage's fall without the loans: −(1 + 3/2) × 2. The loans take the 1 away."],
+          [(x) => Math.abs(x + 1.33) < 0.01, "You turned the fraction round. It is η/σ = 3/2."]],
+  hint: "−(3/2) × 2.",
+  explain: "−(3/2) × 2 = <b>−3</b>.",
+  ok: "Without loans the cost would fall by 5. The loans take 2 of it back, and 3 is left."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-eta"}
+### Can the loans draw level?
+
+Loan village again: σ = 1, and the rate is 2 points above normal for one quarter. Now you choose **η**, how fast work gets harder.
+
+**cost = −2 (fewer baskets) − 2η (less work) + 2 (loans)**
+
+```{ojs}
+sliderGate("r1-eta", {label: "η", min: 0, max: 3, step: 0.5, value: 1, digits: 1,
+  readout: (e) => `cost: −2 − ${(2 * e).toFixed(1)} + 2 = <b>${(e ? "−" : "") + (2 * e).toFixed(1)}</b>%`,
+  plot: (e) => Plot.plot({width: 340, height: 170, marginLeft: 92, marginRight: 12, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "% from normal", domain: [-6.4, 2.6]}, y: {label: null, domain: ["fewer baskets", "less work", "loans", "sum: cost"]},
+      marks: [Plot.barX([{k: "fewer baskets", v: -2, c: "#e8590c"}, {k: "less work", v: -2 * e, c: "#f59f00"}, {k: "loans", v: 2, c: "#c92a2a"}, {k: "sum: cost", v: -2 * e, c: "#4c6ef5"}], {x: "v", y: "k", fill: "c", insetTop: 4, insetBottom: 4}), Plot.ruleX([0], {stroke: "var(--lab-ink)"})]}),
+  test: (e) => Math.abs(e - 0) < 0.01,
+  hint: (e) => "The cost still falls. Which bar must disappear?",
+  ok: "With η = 0 work never gets harder, and the two roads draw level. η cannot be negative. So after a surprise of one quarter the loans can never win."})
+```
+
+[Find the η at which the rate rise does nothing to costs.]{.task}
+::::
+
+:::: {.screen lesson="1" gate="r1-rule"}
+### Now the bank reacts
+
+So far we fixed the rate. Now the bank follows its rule:
+
+**R = 2 × inflation + v**
+
+v is the surprise: the bank is stricter than its rule by v = **3** points, for one quarter.
+
+In cash village R = 2 fits: inflation is −0.5, and 2 × (−0.5) + 3 = 2. Would R = 2 also fit in loan village? Inflation there would be **−0.25**.
+
+[Which rate does the rule ask for then?]{.task}
+
+```{ojs}
+numberBox("r1-rule", 2.5, 0.01, {
+  hints: [[(x) => Math.abs(x - 2) < 0.01, "That is cash village. Put −0.25 into the rule."],
+          [(x) => Math.abs(x - 3.5) < 0.01, "Inflation is negative, so it lowers the rate: −0.5 + 3."]],
+  hint: "2 × (−0.25) + 3.",
+  explain: "2 × (−0.25) + 3 = <b>2.5</b>.",
+  ok: "2.5 and not 2. So R = 2 does not fit in loan village. Inflation has fallen less, so the bank takes back less of its strictness."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-solve"}
+### Find the rate that fits
+
+In loan village, one quarter: **inflation = −⅛ × R**. (That is ⅛ × cost, and the cost is −(η/σ) × R = −R, because η = σ = 1.)
+
+The rule: **R = 2 × inflation + 3**
+
+Put the first into the second: R = −¼ × R + 3. So **1.25 × R = 3**.
+
+[How large is R, in points from normal?]{.task}
+
+```{ojs}
+numberBox("r1-solve", 2.4, 0.01, {
+  hints: [[(x) => Math.abs(x - 3.75) < 0.01, "You multiplied by 1.25. Divide 3 by it."],
+          [(x) => Math.abs(x - 4) < 0.01, "That would be 3 divided by 0.75. But −¼R goes to the left with a plus: R + ¼R."],
+          [(x) => Math.abs(x - 2.5) < 0.01, "That was the first try on the last screen. Now solve exactly: 3 / 1.25."]],
+  hint: "3 / 1.25.",
+  explain: "3 / 1.25 = <b>2.4</b>.",
+  ok: "Check: inflation −⅛ × 2.4 = −0.3, and 2 × (−0.3) + 3 = 2.4. It fits."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-compare"}
+### Two villages, one surprise
+
+```{ojs}
+dataTable(["", "cash", "loan"], [["rate", "2", "2.4"], ["gap", "−2", "−2.4"], ["inflation", "−0.5", "−0.3"]])
+```
+
+<small>The same surprise, v = 3, for one quarter. In percent and points from normal.</small>
+
+[Which village is it?]{.task}
+
+```{ojs}
+sortItems("r1-compare", {
+  cats: ["cash", "loan"],
+  items: [
+    {text: "The bank ends up with the higher rate", cat: "loan", why: "2.4 against 2. The rule sees less success.", hint: "Compare the first line of the table."},
+    {text: "The deeper slump", cat: "loan", why: "−2.4 against −2: people react to the higher rate.", hint: "Which gap is further below zero?"},
+    {text: "The larger fall in inflation", cat: "cash", why: "−0.5 against −0.3. No loans push prices up.", hint: "Which number in the last line is further below zero?"},
+    {text: "Costs fall only through the wage", cat: "cash", why: "Without loans the wage is the whole story.", hint: "In which village is the interest rate a cost, too?"}
+  ],
+  ok: "With borrowed wages the bank pays more in output and gets less in inflation."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-price"}
+### The price of one point
+
+How much output does a village give up for one point less inflation? Divide the gap by inflation.
+
+- Cash village: 2 / 0.5 = **4** percent of output
+- Loan village: gap −**2.4**, inflation −**0.3**
+
+[How many percent of output does loan village give up for one point? (A positive number.)]{.task}
+
+```{ojs}
+numberBox("r1-price", 8, 0.02, {
+  hints: [[(x) => Math.abs(x - 0.125) < 0.004, "You turned it round. Divide the gap by inflation: 2.4 / 0.3."],
+          [(x) => Math.abs(x + 8) < 0.02, "Both numbers are negative, so their ratio is positive."]],
+  hint: "2.4 / 0.3.",
+  explain: "2.4 / 0.3 = <b>8</b>.",
+  ok: "Twice as much as in cash village. Slide 20 says it like this: to obtain the same reduction in inflation, the output gap must fall more."})
+```
+<small>[@lagoa2025cc, slide 20]</small>
+::::
+
+:::: {.screen lesson="1" gate="r1-chain"}
+### Why is the slump deeper?
+
+Loan village has the deeper slump, although its people react to the rate in the same way as in cash village.
+
+[Click the reasons in the right order.]{.task}
+
+```{ojs}
+clickOrder("r1-chain", {
+  items: [
+    {label: "So inflation falls less", why: "The cost road pushes against the demand road."},
+    {label: "So people buy less, and output falls more", why: "They react to the higher rate.", hint: "First something must happen to the rate."},
+    {label: "The higher rate makes loans for wages dearer", why: "The start: the rate is a cost of firms."},
+    {label: "So the bank's rule asks for a higher rate", why: "The rule looks at inflation, and sees little success.", hint: "What does the rule look at? That must come first."}
+  ],
+  order: ["The higher rate makes loans for wages dearer", "So inflation falls less", "So the bank's rule asks for a higher rate", "So people buy less, and output falls more"],
+  explain: "<b>Loans, inflation, rule, output.</b>",
+  ok: "These are reasons, not dates. In the model all of it happens in the same quarter."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-half"}
+### A surprise that fades slowly
+
+Now the bank stays strict for longer: in each quarter **half** of the surprise is left. So people expect half of today's gap and half of today's inflation for the next quarter. As before, R is the bank's rate, in points from normal.
+
+The firms' line in loan village is then
+
+**inflation = ½ × inflation + ¼ × gap + ⅛ × R**
+
+(½ × inflation is what they expect for the next quarter.) Bring it to the left, and multiply everything by 2:
+
+**inflation = ½ × gap + ? × R**
+
+[Which number belongs in front of R? (As a decimal.)]{.task}
+
+```{ojs}
+numberBox("r1-half", 0.25, 0.004, {
+  hints: [[(x) => Math.abs(x - 0.125) < 0.004, "That is the old number. Multiply it by 2, like the gap's ¼."],
+          [(x) => Math.abs(x - 0.0625) < 0.002, "Multiply by 2, do not divide."]],
+  hint: "2 × ⅛.",
+  explain: "2 × ⅛ = ¼ = <b>0.25</b>.",
+  ok: "Both roads count twice as much now. Firms see that the slump will last, and that loans will stay dear."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-point"}
+### Inflation for each point on the rate
+
+Loan village, a surprise of which half is left each quarter. How far does inflation fall for each point on the bank's rate R?
+
+**Households** compare the rate with the inflation they expect, and they expect half of today:
+
+gap = ½ × gap − (R − ½ × inflation)
+
+Bring ½ × gap to the left, and multiply by 2: **gap = −2 × R + inflation**
+
+**Firms** (from the last screen): **inflation = ½ × gap + ¼ × R**
+
+Put the households' line into the firms' line:
+
+inflation = −R + ½ × inflation + ¼ × R = ½ × inflation − ¾ × R
+
+[So inflation = ? × R. Which number is it?]{.task}
+
+```{ojs}
+numberBox("r1-point", -1.5, 0.01, {
+  hints: [[(x) => Math.abs(x + 0.75) < 0.01, "That is ½ × inflation. Multiply both sides by 2."],
+          [(x) => Math.abs(x - 1.5) < 0.01, "Mind the minus in front of ¾."]],
+  hint: "½ × inflation = −¾ × R. Times 2.",
+  explain: "½ × inflation = −¾ × R, so inflation = <b>−1.5</b> × R.",
+  ok: "Without loans ¼ × R is missing, and it would be −2 × R. The demand road is stronger here, too."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-fade"}
+### The rate of the slow surprise
+
+Loan village, half of the surprise left each quarter:
+
+- inflation = −1.5 × R
+- the bank's rule: R = 2 × inflation + v, with a surprise of v = **4**
+
+Together: R = −3 × R + 4.
+
+[How large is R in the first quarter?]{.task}
+
+```{ojs}
+numberBox("r1-fade", 1, 0.01, {
+  hints: [[(x) => Math.abs(x + 2) < 0.01, "Bring −3R to the left with a plus: R + 3R."],
+          [(x) => Math.abs(x - 1.33) < 0.01, "It is 4 × R on the left, not 3 × R."]],
+  hint: "4 × R = 4.",
+  explain: "R + 3R = 4, so R = <b>1</b>.",
+  ok: "Inflation is −1.5, and the gap −2 × 1 − 1.5 = −3.5. The bank is stricter by 4 points, and its rate rises by only 1."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-path"}
+### The impulse responses
+
+Half of everything is left after each quarter. In the first quarter:
+
+```{ojs}
+dataTable(["", "rate", "gap", "inflation"], [["cash", "0.8", "−3.2", "−1.6"], ["loan", "1", "−3.5", "−1.5"]])
+```
+
+```{ojs}
+Plot.plot({width: 340, height: 200, marginLeft: 36, style: {background: "transparent", color: "var(--lab-ink)"}, x: {label: "quarter", domain: [0, 5], ticks: [0, 1, 2, 3, 4, 5], tickFormat: d => String(d)}, y: {label: "inflation, %", domain: [-1.8, 0.2]},
+  marks: [Plot.ruleY([0], {stroke: "var(--lab-ink)"}), Plot.line(loanFade({v: 4}, {rho: 0.5, d: 2, k: 1 / 8, a: 1}, 5), {x: "t", y: "pi", stroke: "#c92a2a", strokeWidth: 3}), Plot.line(loanFade({v: 4}, {rho: 0.5, d: 2, k: 1 / 8, a: 0}, 5), {x: "t", y: "pi", stroke: "#4c6ef5", strokeWidth: 3, strokeDasharray: "6 4"})]})
+```
+
+<small>Red: loan village. Blue, dashed: cash village.</small>
+
+[What is the gap of loan village one quarter later, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-path", -1.75, 0.01, {
+  hints: [[(x) => Math.abs(x + 1.6) < 0.01, "That is cash village. Take half of loan village's gap."],
+          [(x) => Math.abs(x + 0.75) < 0.01, "That is inflation. The question is about the gap, −3.5."]],
+  hint: "Half of −3.5.",
+  explain: "½ × (−3.5) = <b>−1.75</b>.",
+  ok: "The loans change how large the effects are, not how long they last. Both villages recover at the same speed."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-closer"}
+### Why are they so close now?
+
+Inflation in the first quarter, in percent:
+
+```{ojs}
+dataTable(["surprise", "cash", "loan", "loan's rate"], [["one quarter, v = 3", "−0.5", "−0.3", "2.4"], ["fades by half, v = 4", "−1.6", "−1.5", "1"]])
+```
+
+After the slow surprise the two villages are almost alike.
+
+[Why?]{.task}
+
+```{ojs}
+choice("r1-closer", [
+  {label: "The bank's rate moves less, so loans get only a little dearer", ok: true, msg: "The loans cost the bank's rate. It rises by 1 point and not by 2.4. Expected inflation has fallen, and that pulls the rate down."},
+  {label: "Firms borrow less when the surprise lasts", msg: "In the model they always borrow the whole wage bill."},
+  {label: "People do not notice a slow surprise", msg: "They do: the gap is even larger, −3.5 instead of −2.4."}
+], {explain: "<b>The rate moves less.</b> And the cost road follows the rate."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-long"}
+### A very long surprise
+
+Now the bank stays strict for a very long time: **three quarters** of the surprise are left each quarter, v = 3. First quarter:
+
+```{ojs}
+dataTable(["", "rate", "gap", "inflation"], [["cash", "−1", "−2", "−2"], ["loan", "−1.2", "−1.5", "−2.1"]])
+```
+
+The bank's rate goes **down**, as in topic 2.7. People expect prices to fall for a long time, so even a low rate is a high *real* rate (the rate minus expected inflation).
+
+[Why does inflation now fall **more** in loan village?]{.task}
+
+```{ojs}
+choice("r1-long", [
+  {label: "Its slump is deeper", msg: "Look at the gaps: −1.5 is milder than −2."},
+  {label: "Loans cost the bank's rate, and that is below normal: loans are cheap", ok: true, msg: "Cheap loans lower costs. So the cost road now points in the same direction as the demand road."},
+  {label: "Its bank is less strict", msg: "Both banks are stricter by v = 3."}
+], {explain: "<b>Loans are cheap.</b> The cost road follows the bank's rate, not the real rate."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-sign"}
+### Which way does the cost road push?
+
+The **cost road** runs through the price of loans. Firms pay the bank's rate (the nominal rate) on their wage loans. The bank is strict in all of these cases.
+
+[What do the loans do to inflation?]{.task}
+
+```{ojs}
+sortItems("r1-sign", {
+  cats: ["up", "nothing", "down"],
+  items: [
+    {text: "A surprise of one quarter: the rate jumps up", cat: "up", why: "Dear loans, against the bank.", hint: "Are loans dearer or cheaper?"},
+    {text: "A surprise that fades by half: the rate rises by 1 point", cat: "up", why: "A little dearer, so a small push.", hint: "The rate is above normal. What does that do to loans?"},
+    {text: "A surprise after which the rate stays exactly where it was", cat: "nothing", why: "Loans cost the same as always, so the two villages do the same.", hint: "Does the price of a loan change?"},
+    {text: "A very long surprise: the rate goes down", cat: "down", why: "Cheap loans, on the bank's side.", hint: "The rate is below normal. What does that do to loans?"}
+  ],
+  ok: "The cost road follows the nominal rate. Strict policy and dear loans are not the same thing."})
+```
+::::
+
+:::: {.screen lesson="1" gate="r1-watch"}
+### Watch: a rate rise with two roads
+
+::: {#fig-lab-two-roads}
+<video controls playsinline preload="metadata" poster="../../../media/t32-two-roads-poster.jpg" src="../../../media/t32-two-roads.mp4">
+Your browser cannot play this video. Narrated clip (6:11), illustrative numbers. Transcript, step by step: (1) Puzzle: cash town pays wages out of today's sales, loan town borrows them. Everything else is the same. The central bank surprises both with a higher rate. Where does inflation fall more, and where is the slump deeper? (2) One quarter of surprise, tomorrow all is normal. Households, in both towns: gap x = −R-hat. Firms: π = 1/6 × x in cash town, π = 1/6 × x + 1/12 × R-hat in loan town. The bank, in both: R-hat = 1.5 π + v. Only one term differs. (3) First the rate is fixed at 3 points above normal in both towns. The gap is −3 in both, because no household borrows wages. (4) Cash town: 1/6 × (−3) = −0.5. Loan town: −0.5 (the demand road: people buy less) + 1/12 × 3 (the cost road: dearer loans) = −0.5 + 0.25 = −0.25. Inflation falls only half as much. (5) Pause: inflation is 1/12 of the cost. Cash town's cost falls by 6, loan town's by 6 − 3 = 3. The 6 has two parts: people eat less, and people work less. Which part do the loans cancel? (6) Fewer baskets −3, less work −3, loans +3. The loans cancel the baskets. Less work is left: −3. (7) Any town: x = −(1/σ) R-hat, where σ says how fast a basket loses its worth. In the wage it counts σ times: σx = −R-hat. So cost = −R-hat − (η/σ) R-hat + R-hat = −(η/σ) R-hat, where η says how fast work gets harder. In our town −1 × 3 = −3. After a short surprise the loans can never win. (8) Now the bank follows its rule, R-hat = 1.5 π + 3.75. Cash town: 1.5 × (−0.5) + 3.75 = 3, it fits. Loan town: 1.5 × (−0.25) + 3.75 = 3.38, not 3. Inflation falls less, so the bank stays stricter. (9) Solve for loan town: the cost is −R-hat, so π = −1/12 R-hat, so R-hat = −1/8 R-hat + 3.75, 9/8 R-hat = 3.75, R-hat = 3.33. Cash town against loan town: rate 3 and 3.33, gap −3 and −3.33, inflation −0.5 and −0.28. (10) Back to the same rate of 3: gap −3 in both towns, inflation −0.5 and −0.25. Gap for one point of inflation: 3/0.5 = 6 in cash town, 3/0.25 = 12 in loan town, twice as much. Slide 20 says the same about the best policy. (11) A surprise of 2.5 of which half is left each quarter: the rate rises by 1 in cash town and 1.18 in loan town, inflation falls by 1 and 0.88. The bank's rule fits: 1.5 × (−1) + 2.5 = 1 and 1.5 × (−0.88) + 2.5 = 1.18. Then everything halves each quarter. The towns are close, because the rate moves only a little. (12) If the surprise is 2.25 and three quarters of it are left each quarter, the bank's rate goes down: −0.75 and −0.9. Policy is still strict, because the real rate is high, but firms pay the bank's rate, so their loans are cheap. Inflation falls more in loan town: −2.1 against −2. The rule fits again: 1.5 × (−2) + 2.25 = −0.75 and 1.5 × (−2.1) + 2.25 = −0.9. (13) After a short surprise inflation falls more in cash town, and the slump is deeper in loan town. The demand road is stronger, the cost road takes a part of it back, and it follows the bank's rate: dear loans push prices up, cheap loans pull them down. Next: can the cost road ever win?
+</video>
+
+One surprise, two towns (narrated, 6:11).
+:::
+
+In @fig-lab-two-roads the town has k = 1/12 and σ = 1. In the first experiment the rate is 3 points above normal for one quarter. Suppose η were **2** instead of 1. Then inflation in loan town is −1/12 × (η/σ) × 3.
+
+[How much is it, in percent?]{.task}
+
+```{ojs}
+numberBox("r1-watch", -0.5, 0.004, {
+  hints: [[(x) => Math.abs(x + 0.25) < 0.004, "That is the clip's number, for η = 1."],
+          [(x) => Math.abs(x + 0.75) < 0.004, "That is cash town with η = 2. The loans take a part back."],
+          [(x) => Math.abs(x - 0.5) < 0.004, "Mind the minus."]],
+  hint: "−1/12 × 2 × 3 = −6/12.",
+  explain: "−1/12 × 2 × 3 = −6/12 = <b>−0.5</b>.",
+  ok: "The faster work gets harder, the more is left of the demand road."})
+```
+::::
+
+:::: {.screen lesson="1"}
+### Recap: one surprise, two villages
+
+```{ojs}
+recap(["The two models differ in one term: the rate in the firms' line.",
+  "Demand road: people buy less, work less, and ask for less pay. Cost road: loans get dearer.",
+  "After a surprise of one quarter the loans cancel the part “fewer baskets”. The part “less work” is left: cost = −(η/σ) × R.",
+  "With the bank's rule: a higher rate, a deeper slump, and a smaller fall in inflation.",
+  "One point less inflation costs more output when wages are borrowed.",
+  "If half of the surprise is left each quarter, the rate moves less, and the two villages are closer.",
+  "If the nominal rate goes down, loans are cheap, and the cost road helps the bank."])
+```
+<small>Next: can the cost road ever win, so that inflation rises after a rate rise? That part of topic 3.2 is not on the site yet.</small>
+::::
+
+:::::::::

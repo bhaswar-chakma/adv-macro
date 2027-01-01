@@ -1,0 +1,2354 @@
+---
+title: "3.1 When firms borrow to pay wages"
+subtitle: "Part 3 · The New Keynesian model with a cost channel"
+---
+
+::: {.callout-tip appearance="simple"}
+🎬🧪 **Study order: lecture, then lab, then this note.** [Lecture 3.1 →](lecture/01-borrowed-wages.qmd) · [Lab 3.1 →](lab/01-borrowed-wages.qmd)
+:::
+
+::: {.hook}
+The barista of Part 2 still earns €20 an hour. The machine still makes 10 cups in that hour. Nothing in the café has changed. But in the capital, the central bank has just raised its interest rate.
+**Does a cup of coffee now cost more to make?**
+:::
+
+In Part 2 the central bank could only reach a firm through its customers: a higher rate, less shopping, less work, lower wages. Part 3 adds a second road, and it leads straight into the firm's own accounts. It is called the **cost channel**. You met the idea in [topic 1.7](../01-evidence/07-var-evidence.qmd#cost-channel), as one possible answer to the price puzzle. Now it becomes part of the full model.
+
+We follow the slides on the cost channel [@lagoa2025cc, slides 3–14] and the paper behind them [@ravenna2006], with @walsh2017 [ch. 5] and the basics from @mankiw2013 [ch. 17 and 20].
+
+**What you'll learn in this part:** which pieces of Part 2 stay as they are, and which one changes; why a firm needs a loan to pay wages; what the gross interest rate $R$ is; how the loan enters the cost of one more unit, by hand and with the Lagrangian of slide 7; what one point on the rate does to costs, in percent; why real marginal cost is no longer the same as the share of wages; what happens to work and output when all prices are free, with a state, changing tastes and an interest rate in the model; and how the Phillips curve and the IS curve look when prices are sticky, and from which output the gap is measured.
+
+::::: {.step}
+## 1. Predict first
+
+::: {.mcq answer="3" data-kind="Predict"}
+Two cafés pay the same wage and have the same machine. Café A pays its staff out of today's sales. Café B pays its staff first and gets its money from the customers three months later. The interest rate goes up. For which café does one more cup become dearer to make, if wages stay the same?
+
+- For both: a higher rate makes everything dearer
+- For neither: the wage and the machine are the same
+- Only for café B
+
+::: {.explain}
+Café B must find the money for three months, and that has a price: the interest rate. In Part 2 all firms were like café A. In Part 3 all firms are like café B.
+:::
+:::
+:::::
+
+::::: {.step}
+## 2. The bank enters the wage bill {#borrow-wages}
+
+### 2.1 Who is on stage? {#stage}
+
+Slide 4 lists the players, and slides 3 and 7 add the lenders. Most of them are old friends [@lagoa2025cc, slides 3–7]:
+
+| who | what they do | new? |
+|---|---|---|
+| households | work, shop, save | as in [2.3](../02-new-keynesian/03-household.qmd) |
+| firms | hire, produce, set prices | **now they borrow** |
+| central bank | follows a Taylor rule | as in [2.5](../02-new-keynesian/05-three-equations.qmd) |
+| government | uses a part of output | **new**, [section 3](#government) |
+| intermediaries | lend to the firms | **new** |
+
+::: {.callout-note}
+## Basics: financial intermediary
+
+A **financial intermediary** stands between people who have money to spare and people who need some. Banks are the best-known kind: they take deposits from savers and use them to make loans [@mankiw2013, ch. 20, p. 571].
+
+| | today | in three months |
+|---|---|---|
+| Rita deposits €100 | −100 | +105 |
+| the bank lends it on | 0 | 0 |
+| a café borrows €100 | +100 | −105 |
+
+[From each one's own view, at 5% for three months. In our model the bank keeps nothing for itself. Illustrative numbers.]{.small}
+
+This is a commercial bank, like the one around the corner. It is not the **central bank**, which sets the interest rate for all of them.
+:::
+
+Slide 3 says: "Without the cost channel, the model has a standard structure" [@lagoa2025cc, slide 3]. So these results of Part 2 stay:
+
+- **When to spend:** the Euler equation, on slide 5 [(topic 2.3)](../02-new-keynesian/03-household.qmd).
+- **How much to work:** the real wage equals what people ask for, also on slide 5.
+- **When prices change:** the Calvo lottery, on slide 6 [(topic 2.2)](../02-new-keynesian/02-calvo-nkpc.qmd).
+
+[On slides 4 and 5 a new letter $\xi_t$ stands in front of $C$. It is a "taste shock": some days people simply enjoy shopping more. We need it only in [section 3](#taste).]{.small}
+
+**Some letters change their names.** The slides now use the letters of the paper:
+
+| | Part 2 | Part 3 |
+|---|---|---|
+| productivity | $Z_t$ | $A_t$ |
+| markup | $\mu$ | $\Phi$ ("capital phi") |
+| what firm $j$ makes | $c_{jt}$ | $y_{jt}$ |
+| real marginal cost | $\varphi_t$ | $\varphi_t$, the same |
+
+::: {.mcq answer="2"}
+Which part of the model must change if firms borrow to pay their workers?
+
+- The Calvo lottery: fewer firms may change their price
+- The cost of one more unit of output
+- The Euler equation of the household
+
+::: {.explain}
+The loan belongs to the firm's production costs. When it may change its price, and when households spend, are other questions. Their answers stay the same.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.2 Wages first, sales later {#loan}
+
+Follow the café through one quarter of a year. It needs 400 hours of work at €20. An hour makes 10 cups, and a cup sells for €4.
+
+- Wages: $400 \times 20 =$ €8,000
+- Cups: $400 \times 10 = 4{,}000$
+- Sales: $4{,}000 \times 4 =$ €16,000
+
+There is plenty of money. But it comes **late**. The staff wants its wage at the start of the quarter. The sales are in the bank account only at the end. So the café takes a loan of €8,000. The bank charges 5% for the quarter.
+
+| | start | end |
+|---|---|---|
+| loan | +8,000 | −8,000 |
+| wages | −8,000 | |
+| sales | | +16,000 |
+| interest | | **−400** |
+| **left** | **0** | **7,600** |
+
+[In euros. Interest: $0.05 \times 8{,}000 = 400$. A rate of 5% for one quarter is very high. We use it because its effect is easy to see. Illustrative numbers.]{.small}
+
+At an interest rate of zero, €8,000 would be left. Now it is €7,600. The €400 are a cost of making coffee, just like the wages.
+
+This is the assumption behind the whole of Part 3: "firms have to borrow from financial intermediares [sic] to pay salaries in advance" [@lagoa2025cc, slide 3].
+
+::: {.numq answer="240" tol="0.5"}
+A bakery needs €12,000 for wages at the start of the quarter and borrows all of it. The rate is 2% for the quarter. How much interest does it pay, in euros?
+
+::: {.explain}
+$0.02 \times 12{,}000 =$ **240** euros.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.3 The gross rate R {#gross-rate}
+
+At the end of the quarter the café pays back the loan **and** the interest:
+
+$$
+8{,}000 + 0.05 \times 8{,}000 = 8{,}400
+$$
+
+Take out the 8,000:
+
+$$
+8{,}000 \times (1 + 0.05) = 8{,}000 \times 1.05
+$$
+
+The number 1.05 tells how much must be paid back for **each euro** borrowed. It is called the **gross interest rate**:
+
+$$
+R_t = 1 + i_t
+$$ {#eq-gross-rate}
+
+- $i_t$: the interest rate, here 0.05. Only the interest.
+- $1$: the borrowed euro itself, which goes back too.
+
+| rate $i$ | gross rate $R$ | pay back for €100 |
+|---|---|---|
+| 0% | 1.00 | 100 |
+| 1% | 1.01 | 101 |
+| 5% | 1.05 | 105 |
+
+Now look at a single hour of work. The barista gets €20, all of it borrowed. So for the café one hour costs
+
+$$
+R_tW_t = 1.05 \times 20 = 21
+$$
+
+euros. This is slide 7's sentence: "the nominal cost of one unit of labour: $R_tW_t$" [@lagoa2025cc, slide 7].
+
+> The barista receives €20. The café pays €21. The bank stands in between.
+
+::: {.numq answer="20.4" tol="0.004"}
+The rate falls to 2% for the quarter. What does an hour of work cost the café now, in euros?
+
+::: {.explain}
+$R = 1.02$, and $1.02 \times 20 =$ **20.40**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.4 One more cup {#cup-with-loan}
+
+In [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#one-more-cup) one more cup cost €2: an hour costs 20 and makes 10 cups. Redo it with the loan:
+
+1. An hour costs $1.05 \times 20 =$ €21.
+2. It makes 10 cups. So one more cup costs $21/10 =$ **€2.10**.
+3. In cups: a cup sells for €4, so $\varphi = 2.10/4 =$ **0.525**. Without the loan it was 0.5.
+
+The same for other rates:
+
+| rate $i$ | hour, € | cup, € | $\varphi$ |
+|---|---|---|---|
+| 0% | 20.00 | 2.00 | **0.500** |
+| 1% | 20.20 | 2.02 | **0.505** |
+| 5% | 21.00 | 2.10 | **0.525** |
+| 10% | 22.00 | 2.20 | **0.550** |
+
+[Hour: $R \times 20$. Cup: divide by 10. $\varphi$: divide by the price, 4. Illustrative numbers.]{.small}
+
+Go down the table. The wage is €20 in every row, and the machine makes 10 cups in every row. Still, coffee becomes dearer to make. So the answer to our opening question is **yes**, if the café pays its wages with a loan and the wage itself stays at €20.
+
+Do the steps with letters. An hour costs $R_tW_t$. Divide by what it makes, $A_t$. Divide by the price level, $P_t$:
+
+$$
+\varphi_t = \frac{R_t\,(W_t/P_t)}{A_t}
+$$ {#eq-phi-loan}
+
+This is equation (6) of the slides and of the paper [@lagoa2025cc, slide 7; @ravenna2006, working paper p. 6]. Read its three parts:
+
+- $W_t/P_t$, the real wage: what the worker gets for an hour, in baskets. Up → cost up.
+- $R_t$, the gross rate: what the bank adds. Up → cost up.
+- $A_t$, productivity: what the hour makes. Up → cost down.
+
+At a rate of zero $R_t = 1$, and we are back in Part 2. The slide reminds you: "Before was $\varphi_t = \frac{(W_t/P_t)}{A_t}$."
+
+::: {.numq answer="0.63" tol="0.002"}
+A flower shop pays €30 an hour. An hour makes 5 bouquets. They sell for €10 each. The rate is 5% for the quarter, and all wages are borrowed. How large is $\varphi$?
+
+::: {.explain}
+An hour costs $1.05 \times 30 = 31.50$. A bouquet: $31.50/5 = 6.30$. In bouquets: $6.30/10 =$ **0.63**. Without the loan it would be 0.60.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: who gets the price of a cup? {#loan-widget}
+
+The bar in @fig-loan-cup is the price of one cup, €4. It is split between the barista, the bank and the café. (If a cup costs more than €4 to make, the bar runs past 4 and nothing is left for the café.)
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {loanCost} from "../../js/helpers.js"
+viewof lcI = Inputs.range([0, 20], {value: 5, step: 0.5, label: "rate i, % a quarter"})
+viewof lcW = Inputs.range([10, 30], {value: 20, step: 1, label: "wage W, € an hour"})
+viewof lcA = Inputs.range([8, 20], {value: 10, step: 0.5, label: "A: cups an hour"})
+lcR = loanCost(lcW, lcA, 4, lcI)
+```
+
+```{ojs}
+//| echo: false
+md`One more cup costs €**${lcR.mc.toFixed(3)}**: €${lcR.wage.toFixed(3)} for the barista and €**${lcR.interest.toFixed(3)}** for the bank. So φ = **${lcR.phi.toFixed(3)}**.${lcR.mc > 4.0005 ? ` That is more than the €4 it sells for: the café loses €${(lcR.mc - 4).toFixed(3)} on each cup.` : ""}`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-loan-cup
+//| fig-cap: "The price of one cup, split into wage (orange), interest (red) and what the café keeps (blue). Dashed line: half of the price, the cost at which the café has just the markup of 2 that it wants. Computed from the formula, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 130, marginLeft: 14, marginRight: 14, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "euros a cup →", domain: [0, 5]}, y: {axis: null, domain: [0, 1]},
+  marks: [
+    Plot.rect([0], {x1: 0, x2: lcR.wage, y1: 0.15, y2: 0.85, fill: "#e8590c"}),
+    Plot.rect([0], {x1: lcR.wage, x2: lcR.mc, y1: 0.15, y2: 0.85, fill: "#c92a2a"}),
+    Plot.rect([0], {x1: Math.min(lcR.mc, 4), x2: 4, y1: 0.15, y2: 0.85, fill: "#4c6ef5"}),
+    Plot.ruleX([2], {stroke: "currentColor", strokeWidth: 2.5, strokeDasharray: "5 4"})
+  ]
+})
+```
+:::
+
+1. Start at $i = 0$. The cost ends exactly at the dashed line: this is the café of Part 2.
+2. Raise the rate. The red part pushes the cost over the line. The café has less than the markup it wants, so it would like a higher price.
+3. Set $i = 20$ and look for a wage that brings the cost back to the line. No whole number fits exactly: $W = 17$ gives €2.04. The exact wage is $20/1.2 = 16.67$.
+4. Raise the wage at a rate of 5%. The red part grows too: a higher wage needs a larger loan.
+
+::: {.numq answer="2.1" tol="0.0045"}
+Set $W = 25$, $A = 12.5$ and $i = 5$. What does one more cup cost, in euros?
+
+::: {.explain}
+$1.05 \times 25/12.5 = 1.05 \times 2 =$ **2.10**. Wage and productivity are both 25% higher than before, so only the bank makes the difference to €2.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.5 Slide 7: the same with a Lagrangian {#loan-lagrangian}
+
+Slide 7 gets @eq-phi-loan from the firm's problem: make the ordered amount $y_{jt}$ as cheaply as possible. You know the method from [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#cost-lagrangian). Only the cost of an hour is new. It was $\frac{W_t}{P_t}$, and now it is $R_t\frac{W_t}{P_t}$ [@lagoa2025cc, slide 7]:
+
+$$
+\begin{aligned}
+\min_{N_{jt}}\ &\Big(R_t\frac{W_t}{P_t}\Big)N_{jt}\\
+&+ \varphi_t\left(y_{jt} - A_tN_{jt}\right)
+\end{aligned}
+$$ {#eq-loan-lagrangian}
+
+**Read the two parts:**
+
+- $\big(R_t\frac{W_t}{P_t}\big)N_{jt}$: wages **and** interest for $N_{jt}$ hours, in baskets.
+- $\varphi_t(y_{jt} - A_tN_{jt})$: the bracket counts the cups that are still missing. Each is charged at the price $\varphi_t$, the **multiplier**.
+
+**The slope for $N_{jt}$.** One more hour adds $R_t\frac{W_t}{P_t}$ to the first part. In the second part it makes $A_t$ cups, so $\varphi_tA_t$ goes away. In the best plan the two balance:
+
+$$
+R_t\frac{W_t}{P_t} - \varphi_tA_t = 0
+$$
+
+Bring the second term to the other side:
+
+$$
+\varphi_tA_t = R_t\frac{W_t}{P_t}
+$$
+
+Divide by $A_t$:
+
+$$
+\varphi_t = \frac{R_t\,(W_t/P_t)}{A_t}
+$$
+
+This is @eq-phi-loan again ✓. And as in Part 2, the multiplier **is** the cost of one more unit. The proof is the same. To make $y_{jt}$ cups the firm needs $y_{jt}/A_t$ hours, so its smallest cost is $R_t\frac{W_t}{P_t}\cdot\frac{y_{jt}}{A_t}$. The number in front of $y_{jt}$ is the slope, and it is $\varphi_t$.
+
+[Slide 7 writes $y_{it} = A_tN_{jt}$ in its first line. Both letters should be $j$: the same firm hires and produces.]{.small}
+
+::: {.mcq answer="1"}
+Which numbers in @eq-phi-loan can a single café decide?
+
+- None of them
+- Its real wage $W_t/P_t$
+- The gross rate $R_t$
+
+::: {.explain}
+Wage, price level, interest rate and technology are the same for all firms. That is why slide 7 can say "The real marginal cost is the same for all firms". No $j$ is left in the formula.
+:::
+:::
+:::::
+
+::::: {.step}
+### What if the café forgets the loan? {#too-low}
+
+Suppose the café still believes in the old number, $\varphi = 0.5$. It asks: is one more hour worth it?
+
+| | baskets |
+|---|---|
+| an hour costs $1.05 \times 20/4$ | 5.25 |
+| it makes 10 cups, each "worth" 0.5 | 5.00 |
+| **difference** | **−0.25** |
+
+Remember what $\varphi$ is in the Lagrangian: the price charged for a missing cup. At a price of 0.5 it would be cheaper to leave a cup missing than to make it. The café would hire nobody, and the ordered cups would not get made. So 0.5 cannot be the right price. Try 0.525: an hour makes cups worth $10 \times 0.525 = 5.25$, just what it costs. Only this number fits.
+
+So in this model the loan is not a detail for the accountant. It changes the number on which all prices are built: in [topic 2.1](../02-new-keynesian/01-price-setters.qmd#real-marginal-cost) firms put their markup on top of $\varphi_t$.
+
+::: {.numq answer="4.2" tol="0.004"}
+The café wants a markup of 2, that is, a price of twice its marginal cost. All wages are borrowed at 5% for the quarter. If it could choose freely, and nobody else changed anything, which price would it like, in euros?
+
+::: {.explain}
+$2 \times 2.10 =$ **4.20**. With the old cost of €2 it was €4.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.6 In percent: a rate rise is like a wage rise {#cost-hats}
+
+Normally the rate is not zero. Say it is 1% for a quarter, and the central bank raises it to 2%. How much dearer does the cup get?
+
+| | before | after |
+|---|---|---|
+| gross rate $R$ | 1.01 | 1.02 |
+| a cup, € | 2.02 | 2.04 |
+
+$2.04/2.02 = 1.0099$, so the cup costs **0.99%** more: about 1%. A wage rise of 1% would do nearly the same.
+
+:::::
+
+::::: {.step}
+### The same with hats {#loan-hats}
+
+Now in general, with the hats of [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#hats). A hat says how far something is from its normal value, in percent. The rules: products add, ratios subtract. Write $w_t = W_t/P_t$ for the real wage. Then @eq-phi-loan is $\varphi_t = R_tw_t/A_t$, and
+
+$$
+\hat\varphi_t = \hat R_t + \hat w_t - \hat A_t
+$$ {#eq-phi-loan-hat}
+
+- $+\hat R_t$: dearer loans. **The new term.**
+- $+\hat w_t$: dearer hours.
+- $-\hat A_t$: hours that make more.
+
+**What is $\hat R_t$?** With $R = 1 + i$:
+
+$$
+\hat R_t = \frac{R_t - R^{ss}}{R^{ss}} = \frac{i_t - i^{ss}}{1 + i^{ss}}
+$$
+
+($ss$: the normal value, the steady state.) On top the two 1s cancel. Below stands 1.01, which is almost 1. So $\hat R_t$ is almost the same as "points above the normal rate", the $\hat i_t$ of [topic 2.5](../02-new-keynesian/05-three-equations.qmd#is-hats): here 0.99 instead of 1.
+
+::: {.numq answer="1.5" tol="0.02"}
+The gross rate is 1% above normal. The real wage is 2% above normal. Productivity is 1.5% above normal. By how many percent is real marginal cost above normal?
+
+::: {.explain}
+$1 + 2 - 1.5 =$ **1.5**.
+:::
+:::
+:::::
+
+::::: {.step}
+### One quarter or one year? {#quarter-rate}
+
+Interest rates in the news are **annual** rates. But the café needs the loan for one quarter only, so it pays about a quarter of the annual rate.
+
+| annual rate | one quarter | $R$ | a cup, € |
+|---|---|---|---|
+| 4% | 1.00% | 1.0100 | 2.020 |
+| 5% | 1.25% | 1.0125 | 2.025 |
+
+[Divided by 4, without interest on interest. Illustrative numbers.]{.small}
+
+$2.025/2.020 = 1.0025$: one point more on the annual rate makes the cup only **0.25%** dearer. How long the firm waits for its money matters as much as the rate itself.
+
+::: {.callout-warning}
+## Common mistake
+"The central bank raises its rate by 1 point, so costs rise by 1%." That is true only if the loan runs for a whole year, or if the rate in the model is a rate per quarter. Our model counts in quarters, so its $R_t$ is a quarterly rate. Always ask: *1 point per what?*
+:::
+
+::: {.numq answer="0.5" tol="0.01"}
+The annual rate rises from 4% to 6%. A firm borrows all its wages for one quarter. By about how many percent does its marginal cost rise?
+
+::: {.explain}
+Per quarter the rate rises from 1% to 1.5%: half a point. $1.015/1.01 = 1.005$, so about **0.5**%.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.7 Which rate: nominal or real? {#which-rate}
+
+In the IS curve of [topic 2.5](../02-new-keynesian/05-three-equations.qmd#is-read) only the **real** rate counted: the nominal rate minus expected inflation. Here slide 7 says "gross **nominal** interest rate". Is that a mistake?
+
+No. Look at *when* the money moves:
+
+| | gives up | gets back | prices |
+|---|---|---|---|
+| household | a basket now | baskets **next** quarter | $P_t$ and $P_{t+1}$ |
+| café | wages **this** quarter | sales **this** quarter | only $P_t$ |
+
+A household that saves compares two quarters. If prices rise by 3% until then, its euros buy less, so inflation must be taken off. The café borrows and repays **within the same quarter**. It sells its cups at today's price $P_t$, and its debt is in today's euros. No price change lies in between, so there is nothing to take off.
+
+In numbers: the café owes €21 for each hour. At €4 a cup that is $21/4 = 5.25$ cups. The price of *next* quarter's coffee does not appear.
+
+So the same decision of the central bank enters our model twice, in two forms:
+
+- as a **real** rate $i_t - E_t\pi_{t+1}$ in the IS curve, where households decide *when* to spend,
+- as a **nominal** rate $R_t$ in the firms' costs.
+
+::: {.mcq answer="2"}
+The nominal rate rises by 1 point per quarter, and people expect inflation in the next quarter to rise by 1 point as well. What happens in the model, if the real wage and productivity stay the same?
+
+- Nothing: the real rate has not changed
+- Households have no reason to shop less, but the firms' costs rise
+- Households shop less, and the firms' costs stay the same
+
+::: {.explain}
+The real rate is unchanged, so the first road is closed. But the firms pay the nominal rate on their wage loans, and that has gone up. Without the cost channel the answer would have been "nothing".
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.8 The share of wages is no longer the whole cost {#share-with-loan}
+
+In [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#wage-share) real marginal cost was the same number as the share of wages in sales. Check it for the café with the loan:
+
+| per quarter | euros | share |
+|---|---|---|
+| sales | 16,000 | 1 |
+| wages | 8,000 | 0.500 |
+| interest | 400 | 0.025 |
+| left for the owner | 7,600 | 0.475 |
+
+The share of wages is still 0.5. But $\varphi = 0.525$. Wages are no longer the whole cost. The interest is missing.
+
+The slide calls the share of wages $S_t$, "the labour's share of income":
+
+$$
+S_t = \frac{W_tN_t}{P_tY_t}
+$$
+
+Put in $Y_t = A_tN_t$. The hours cancel:
+
+$$
+S_t = \frac{W_tN_t}{P_tA_tN_t} = \frac{W_t/P_t}{A_t}
+$$
+
+Compare with @eq-phi-loan. There stands the same fraction, times $R_t$. So
+
+$$
+\varphi_t = R_t\,S_t
+$$ {#eq-phi-rs}
+
+[@lagoa2025cc, slide 7; @ravenna2006, working paper p. 6]. Check: $1.05 \times 0.5 = 0.525$ ✓. In percent, a product becomes a sum [@lagoa2025cc, slide 12]:
+
+$$
+\hat\varphi_t = \hat R_t + \hat s_t
+$$
+
+**Why is this useful?** Nobody publishes marginal costs, but the share of wages is in the statistics, and so is the interest rate. If @eq-phi-rs is right, a researcher who uses the share of wages alone leaves something out. Whether $\hat R_t$ belongs next to it can be **tested**. Slides 21 to 24 do that, and so will topic 3.4.
+
+::: {.numq answer="0.78" tol="0.002"}
+A restaurant pays €60,000 in wages a quarter and sells for €80,000. It borrows all wages at 4% for the quarter. Work is its only input. How large is $\varphi$?
+
+::: {.explain}
+$S = 60{,}000/80{,}000 = 0.75$. Times $R = 1.04$: **0.78**.
+:::
+:::
+:::::
+
+::::: {.step}
+### Where does the interest go? {#interest-home}
+
+The €400 do not vanish. The café pays them to the bank. The bank had the money from savers, and pays the interest on to them [@ravenna2006, working paper pp. 5–6]. The savers are the households. They also own the café, and they are its staff. So all of the €16,000 comes home:
+
+| what the café pays | euros | goes to households as |
+|---|---|---|
+| wages | 8,000 | pay for work |
+| interest | 400 | return on savings |
+| profit | 7,600 | income of the owners |
+
+Then why does it matter? Because of what each hour **looks like** from the two sides:
+
+- for the café, one more hour costs €21,
+- for the barista, one more hour brings €20.
+
+The interest comes to households for their *savings*, not for working one more hour. So the café is less keen to hire, and nobody has a reason to work for less. Walsh puts it this way: "the nominal interest rate drives a wedge between the real wage and the marginal product of labor" [@walsh2017, ch. 5, p. 211]. A **wedge** is something that sits between two things and keeps them apart. (The markup of [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#firms-pay) is another wedge.)
+
+What this wedge does to work and output is the question of [section 3](#free-prices).
+
+::: {.mcq answer="3"}
+A friend says: "Households get the interest back anyway, so the cost channel changes nothing." What is wrong?
+
+- Households do not get it back: the bank keeps it
+- Nothing is wrong
+- They get it for saving, not for working. One more hour still costs the firm more than it brings the worker
+
+::: {.explain}
+Decisions depend on what **one more** hour costs and brings. The firm counts €21, the worker €20.
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.9 Two roads from the rate to the cost {#two-roads}
+
+Now put the old and the new road next to each other. The central bank raises its rate. In @eq-phi-loan-hat two terms move:
+
+| road | what happens | in $\hat\varphi_t$ |
+|---|---|---|
+| **demand** (Part 2) | people shop less, firms need less work, workers accept a lower real wage | $\hat w_t$ falls |
+| **cost** (new) | loans for wages become dearer | $\hat R_t$ rises |
+
+They pull in opposite directions. Two examples, with productivity as usual ($\hat A_t = 0$) and a gross rate 1% above normal:
+
+| | $\hat R_t$ | $\hat w_t$ | $\hat\varphi_t$ |
+|---|---|---|---|
+| wages react strongly | +1 | −2.0 | **−1.0** |
+| wages react weakly | +1 | −0.5 | **+0.5** |
+
+[In percent from normal. The reactions of the real wage are simply assumed here. Illustrative numbers.]{.small}
+
+In the first row costs fall, as in Part 2, only by less. In the second they rise. And costs drive inflation ([topic 2.2](../02-new-keynesian/02-calvo-nkpc.qmd)). So could a rate rise make inflation go *up*?
+
+The table cannot tell, because **we** chose the wage in it. In the full model nobody may choose it. The same rate rise that makes loans dearer also makes people shop less, and that decides how far the real wage falls. So the model itself picks the row, and perhaps it never picks one of them. Topic 3.2 works it out. Do not decide yet!
+:::::
+
+::::: {.step}
+### Try it: where do the two roads cancel? {#roads-widget}
+
+Move the three parts of @eq-phi-loan-hat yourself. All three are free here, as in the table above.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof trR = Inputs.range([-2, 2], {value: 1, step: 0.25, label: "R-hat: loans, %"})
+viewof trW = Inputs.range([-3, 3], {value: -2, step: 0.25, label: "w-hat: real wage, %"})
+viewof trA = Inputs.range([-2, 2], {value: 0, step: 0.25, label: "A-hat: productivity, %"})
+```
+
+```{ojs}
+//| echo: false
+trSg = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2)
+trPhi = trR + trW - trA
+```
+
+```{ojs}
+//| echo: false
+md`Real marginal cost: **${trSg(trPhi)}**% from normal. Share of wages: **${trSg(trW - trA)}**%. The firms' costs **${trPhi > 1e-9 ? "rise" : trPhi < -1e-9 ? "fall" : "stay normal"}**.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-two-roads
+//| fig-cap: "The three parts of real marginal cost and their sum, in percent from normal. Computed from the formula, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 210, marginLeft: 92, marginRight: 14, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "% from normal →", domain: [-7, 7]}, y: {label: null, domain: ["loans", "real wage", "productivity", "sum: cost"]},
+  marks: [
+    Plot.barX([{k: "loans", v: trR, c: "#c92a2a"}, {k: "real wage", v: trW, c: "#e8590c"}, {k: "productivity", v: -trA, c: "#2b8a3e"}, {k: "sum: cost", v: trPhi, c: "#4c6ef5"}], {x: "v", y: "k", fill: "c", insetTop: 4, insetBottom: 4}),
+    Plot.ruleX([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+In @fig-two-roads, leave the loans at +1 and move the real wage. At which value do the two roads cancel?
+
+::: {.numq answer="-1" tol="0.01"}
+Loans: $\hat R_t = +1$. Productivity: normal. Which $\hat w_t$ (in percent) leaves real marginal cost exactly at normal?
+
+::: {.explain}
+$1 + \hat w_t - 0 = 0$, so $\hat w_t =$ **−1**. If the real wage falls by more, costs fall. If it falls by less, they rise. So the question for topic 3.2 is: does it fall by more or by less than 1%?
+:::
+:::
+:::::
+
+::::: {.step}
+### 2.10 How realistic is this? {#how-real}
+
+**For it.** Firms really do wait for their money. In US data for 1995 to 2000, firms had on average the sales of 11 months tied up in stocks and unpaid bills, after subtracting the bills that they themselves had not yet paid [@ravenna2006, working paper pp. 3–4, reporting Barth and Ramey]. This is called **working capital**: money a firm needs to bridge the time between paying and being paid.
+
+**What about a firm with its own savings?** It pays no interest to a bank. But the money it uses for wages could have earned interest instead. It "gives up the interest it could have earned" [@mankiw2013, ch. 17, p. 515, on goods in storage]. A lost gain is a cost too, an **opportunity cost**. (Mankiw measures it with the *real* rate, because his goods are sold later, at later prices. In our model wages and sales lie in the same quarter, so it stays the nominal rate, as in [2.7](#which-rate).)
+
+**Against it, or at least open:**
+
+- The model takes the extreme case: **all** wages are borrowed, for the **whole** quarter. In reality some firms are paid before they pay. For them the channel is weaker.
+- Work is the only input. Loans for machines and materials are left out.
+- The bank lends at the same rate that savers get. In reality loans cost more. Part 4 is about that difference.
+
+How strong the channel is in the data is a question for estimation, not for a story. That is topic 3.4.
+
+::: {.mcq answer="2"}
+In one country most cafés are paid by card the same day, and pay their staff at the **end** of the month. How large is the cost channel there?
+
+- As large as in the model, because the central bank sets the rate for all
+- Close to zero, because they need no loan for wages
+- Larger, because the staff waits longer
+
+::: {.explain}
+The sales are there before the wages are due, so nothing must be bridged. (If anything, the *staff* lends to the café.) The cost channel is about who waits for the money.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-loan}
+
+@fig-t31-loan follows one hour of work from the bank to the price of a cup.
+
+:::: {#fig-t31-loan}
+<video controls playsinline preload="metadata" poster="../../media/t31-loan-poster.jpg" src="../../media/t31-loan.mp4">
+Your browser cannot play this video. Narrated clip (5:16), illustrative numbers. Transcript, step by step: (1) Puzzle: a barista earns €20 an hour and makes 10 cups in that hour. Wage and machine stay the same, but the central bank has raised its interest rate. Can that make a cup of coffee dearer to produce? (2) Part 2 said no: an hour costs €20 and makes 10 cups, so one more cup costs 20/10 = €2. A cup sells for €4, so in cups it costs 2/4 = 0.5. This is real marginal cost φ, the real wage divided by productivity (now written A). No interest rate is in it. (3) One quarter of a year: the staff wants its wages at the start, €8,000. The customers bring €16,000, but only at the end. The café has a gap to bridge and takes a loan. This is the one new assumption of Part 3. (4) The bank asks for 5% for the quarter: 0.05 × 8,000 = €400 interest, and €8,400 go back. For each borrowed euro that is 1.05, the gross interest rate R = 1 + i. (5) One hour: the barista gets €20, the café pays back R × W = 1.05 × 20 = €21. The difference, 21 − 20 = €1, goes to the bank. (6) Pause: an hour costs €21, makes 10 cups, and a cup sells for €4. What does one more cup cost, in euros and in cups? (7) 21/10 = €2.10, and 2.10/4 = 0.525. Before, it was 0.5. In letters: φ = R × (W/P) / A, gross rate times real wage, divided by productivity. (8) Slide 7 with a Lagrangian: minimise R × (W/P) × hours + φ × (cups ordered − A × hours). The bracket counts the missing cups, and φ is the price of a missing cup. One more hour: the first part rises by R × (W/P), the second falls by φ × A. The sum is zero, so φ × A = R × (W/P), and φ = R × (W/P) / A. (9) If the café still believes in φ = 0.5: an hour costs 1.05 × 5 = 5.25 cups and makes 10 × 0.5 = 5. 5 − 5.25 = −0.25: every hour would lose a quarter of a cup, so it would be cheaper to leave the cups missing than to make them. But they are ordered, so 0.5 is the wrong price. With 0.525 an hour makes 10 × 0.525 = 5.25: it fits. (10) In percent: the rate goes from 1% to 2% for the quarter, and a cup from €2.02 to €2.04, about 1% more. One point on the rate works like 1% on the wage. With hats: φ-hat = R-hat + w-hat − A-hat. The first term is new. (11) The price of a cup in shares: barista 2/4 = 0.5, bank 0.10/4 = 0.025, café 1 − 0.5 − 0.025 = 0.475. In Part 2 φ was the share of wages S. Now φ = R × S = 1.05 × 0.5 = 0.525. (12) Two roads from a higher rate to the cost: customers shop less, firms need less work, the real wage falls, costs go down. And loans for wages get dearer, costs go up. Which one wins depends on how far the wage falls. We may not simply choose that, the model has to tell us: topic 3.2. (13) So yes: with the same wage and the same machine, a higher rate makes a cup dearer to produce, if the café must pay its staff before it sells. Then the interest rate is a cost, like the wage. This is the cost channel. Next: what does it do to output, when all prices are free?
+</video>
+
+From a wage paid in advance to real marginal cost with an interest rate in it. Slides 3 and 7 (narrated, 5:16).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-loan}
+
+::: {.examlink}
+**Exercises 2018, section 3, first question:** "from the minimization of the real marginal cost of firms, show how we get the expression for the real marginal cost." (Strictly speaking, the firm minimises its real *cost*. The *marginal* cost is the result.) Write your answer first, then open the solution. Your formula sheet has the result, equation (6), but not the way to it.
+:::
+
+::: {.callout-tip collapse="true"}
+## Full answer (open after trying)
+
+**Set-up.** Firm $j$ produces $y_{jt} = A_tN_{jt}$, where $A_t$ is productivity and $N_{jt}$ is work, the only input. It must pay wages before it sells. So it borrows the wage bill $W_tN_{jt}$ from intermediaries at the gross nominal interest rate $R_t = 1 + i_t$, and repays $R_tW_tN_{jt}$ at the end of the period. One unit of work therefore costs $R_tW_t$, in real terms $R_t\frac{W_t}{P_t}$.
+
+**Problem.** Produce the amount $y_{jt}$ that is demanded at the lowest real cost:
+
+$$
+\begin{aligned}
+&\min_{N_{jt}}\ R_t\frac{W_t}{P_t}N_{jt}\\
+&\text{subject to}\quad y_{jt} = A_tN_{jt}
+\end{aligned}
+$$
+
+**Lagrangian,** with the multiplier $\varphi_t$:
+
+$$
+\begin{aligned}
+\mathcal{L} = {}&R_t\frac{W_t}{P_t}N_{jt}\\
+&+ \varphi_t\left(y_{jt} - A_tN_{jt}\right)
+\end{aligned}
+$$
+
+**First-order condition** for $N_{jt}$:
+
+$$
+R_t\frac{W_t}{P_t} - \varphi_tA_t = 0
+$$
+
+**Solve:**
+
+$$
+\varphi_t = \frac{R_t\,(W_t/P_t)}{A_t} = R_tS_t
+$$
+
+where $S_t = \frac{W_tN_t}{P_tY_t}$ is the share of wages in income.
+
+**Why $\varphi_t$ is the real marginal cost.** The smallest cost of $y_{jt}$ is $R_t\frac{W_t}{P_t}\frac{y_{jt}}{A_t}$. Its derivative for $y_{jt}$ is $\varphi_t$.
+
+**Interpretation.** One more unit needs $1/A_t$ units of work, and each costs the real wage plus the interest on it. Marginal cost rises with the real wage **and with the nominal interest rate**, and falls with productivity. It is the same for all firms. Without the cost channel, $R_t$ is missing: $\varphi_t = \frac{W_t/P_t}{A_t}$.
+:::
+
+**Practice.** A boat yard pays €24 for an hour of work. An hour makes 4 small parts, which sell for €10 each. It borrows all wages for one quarter at 2.5% for the quarter.
+
+(a) What does one more part cost, in euros and in parts?
+(b) How large is the share of wages, and how large is the share of interest in sales?
+(c) The rate rises to 3.5% for the quarter. By how many percent does marginal cost rise? Use the exact numbers, then the rule with hats.
+(d) By how much would the real wage have to change so that marginal cost stays as in (a)?
+
+::: {.numq answer="0.615" tol="0.0006"}
+Part (a): real marginal cost $\varphi$?
+
+::: {.explain}
+$1.025 \times 24 = 24.60$ an hour, $24.60/4 = 6.15$ a part, and $6.15/10 =$ **0.615**.
+:::
+:::
+
+::: {.numq answer="0.98" tol="0.021"}
+Part (c): rise of marginal cost, in percent (two decimals)?
+
+::: {.explain}
+$1.035/1.025 = 1.00976$: **0.98**%. The wage and productivity do not change, so the whole rise comes from $R$.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $R = 1.025$. An hour costs $1.025 \times 24 =$ €24.60. A part costs $24.60/4 =$ €6.15. In parts: $6.15/10 = 0.615$.
+
+**(b)** Share of wages: $S = \frac{24/4}{10} = \frac{6}{10} = 0.6$. Interest for one part: $6.15 - 6 =$ €0.15, a share of $0.15/10 = 0.015$. Together 0.615, which is $\varphi$. Check: $RS = 1.025 \times 0.6 = 0.615$ ✓.
+
+**(c)** Exact: $\varphi = 1.035 \times 0.6 = 0.621$, and $0.621/0.615 = 1.00976$, so +0.98%. With hats: $\hat R = \frac{0.035 - 0.025}{1.025} = 0.98\%$, and $\hat w = \hat A = 0$, so $\hat\varphi = 0.98\%$. If we had counted one point as 1%, we would have been wrong by only 0.02.
+
+**(d)** With hats $\hat w = -\hat R = -0.98\%$. Exact: the wage must be multiplied by $1.025/1.035 = 0.9903$, which is −0.97%.
+:::
+:::::
+
+::::: {.step}
+## Section 2 in brief {#brief-loan}
+
+::: {.takeaways}
+- **The new assumption (slides 3 and 7):** firms pay wages before they sell. They borrow the wage bill $W_tN_t$ and repay $R_tW_tN_t$, with $R_t = 1 + i_t$.
+- **Real marginal cost:** $\varphi_t = \dfrac{R_t(W_t/P_t)}{A_t} = R_tS_t$. In percent $\hat\varphi_t = \hat R_t + \hat w_t - \hat A_t = \hat R_t + \hat s_t$. In Part 2 there was no $R_t$.
+- **Size:** one point more on the rate *for the time of the loan* raises costs by about 1%, like a wage rise of 1%.
+- **It is the nominal rate,** because the loan is taken and repaid within one period.
+- **A wedge:** an hour costs the firm more than it brings the worker.
+- **Two roads:** a higher rate lowers costs through weak demand and lower wages, and raises them through dearer loans. Which one is stronger is the question of topic 3.2.
+:::
+
+*Next: [section 3](#free-prices), free prices again. In Part 2 the interest rate had no power over output when prices were free. Is that still true?*
+:::::
+
+::::: {.step}
+## 3. Free prices again: is the central bank still powerless? {#free-prices}
+
+Let us leave the single café and go back to the whole town of [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#town). Every firm can change its price at any moment ($\omega = 0$). This world is our **yardstick**: the output gap is measured from what the town would make with free prices.
+
+In Part 2 the central bank had no power in this world. Slide 27 of that lecture said: "Interest rates or money do not have an impact on output." But there, firms did not borrow.
+
+::: {.mcq answer="2" data-kind="Predict"}
+All prices are free, and firms borrow the money for wages. The interest rate goes up. What happens to the output of the town?
+
+- Nothing: firms put the interest into their prices, and that is all
+- It falls
+- It rises, because firms want to earn the interest back
+
+::: {.explain}
+The first half of the first answer is true: firms do put the interest into their prices. But that is not all. Follow what it does to the barista's pay, and through it to work and output. That is this section.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.1 Slide 8: what firms can pay {#pay-with-loan}
+
+Slide 8 takes three steps [@lagoa2025cc, slide 8]. You know the first two from [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#firms-pay).
+
+**Step 1.** A firm with a free price wants its markup $\Phi$ on top of its marginal cost:
+
+$$
+\frac{p_t^*}{P_t} = \frac{\theta}{\theta-1}\,\varphi_t = \Phi\,\varphi_t
+$$
+
+($p_t^*$: the best price. $P_t$: the price level. $\theta$: how easily customers switch to another shop.)
+
+**Step 2.** All firms are alike, so all choose the same price, $p_t^* = P_t$. The left side is 1. So
+
+$$
+\varphi_t = \frac{1}{\Phi}
+$$
+
+**Step 3, the new one.** Put in what $\varphi_t$ is now, from @eq-phi-loan. With $w_t = W_t/P_t$ for the real wage:
+
+$$
+\frac{R_tw_t}{A_t} = \frac{1}{\Phi}
+$$
+
+Multiply both sides by $A_t$:
+
+$$
+R_tw_t = \frac{A_t}{\Phi}
+$$ {#eq-pay-loan}
+
+This is equation (9a) of the slides. **In words:** out of each hour the firm can hand out $A_t/\Phi$ baskets. In Part 2 all of it went to the worker. Now it must be enough for the wage **and** for the interest on the wage. So the worker gets
+
+$$
+w_t = \frac{A_t}{\Phi R_t}
+$$
+
+**In the town:** working all of the time would make $A = 20$ baskets, and the markup is $\Phi = 2$. Firms can hand out $20/2 = 10$ baskets.
+
+| rate $i$ | $R$ | handed out | worker | bank |
+|---|---|---|---|---|
+| 0% | 1.00 | 10 | **10.00** | 0.00 |
+| 5% | 1.05 | 10 | **9.52** | 0.48 |
+| 10% | 1.10 | 10 | **9.09** | 0.91 |
+
+[In baskets, for all of the time. Worker: $10/R$. Bank: the rest. Illustrative numbers.]{.small}
+
+The middle column never moves. The firm keeps its markup in every row. **The interest comes out of the worker's pay.**
+
+::: {.numq answer="12.5" tol="0.03"}
+Another town: $A = 26$, $\Phi = 2$, and the rate is 4% for the quarter. What real wage do the firms pay, in baskets?
+
+::: {.explain}
+$26/2 = 13$ baskets to hand out, and $13/1.04 =$ **12.5**. The bank gets the other half basket.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.2 But firms can raise their prices! {#pass-on}
+
+They can, and they do. Watch what follows. The café of section 2 pays €20 an hour, makes 10 cups in it, and sells a cup for €4. Then the rate goes from 0 to 5%.
+
+1. A cup now costs €2.10 instead of €2. With its markup of 2 the café wants €4.20.
+2. All firms are in the same position. So all prices go up by 5%, and the price level is €4.20.
+3. The barista still gets €20. But that buys less: $20/4.20 = 4.76$ cups. Before, it was $20/4 = 5$.
+
+| | before | after |
+|---|---|---|
+| wage $W$, € | 20 | 20 |
+| price $P$, € | 4.00 | 4.20 |
+| real wage $w$, cups | 5.00 | **4.76** |
+| gross rate $R$ | 1.00 | 1.05 |
+| $R \times w$, cups | 5 | 5 |
+| $\varphi$ | 0.5 | 0.5 |
+
+[$\varphi = Rw/10$. Illustrative numbers. We keep the wage in euros at 20 to see the step. If it changed too, prices would change with it, and the real wage would again be 4.76.]{.small}
+
+So "passing on the interest" and "paying a lower real wage" are not two different things. The firms do pass it on. **Their customers are the workers.**
+
+::: {.mcq answer="1"}
+The firms have raised their prices by 5%. Is their real marginal cost $\varphi$ now above, at, or below $1/\Phi$?
+
+- At $1/\Phi$, as before
+- Above it: loans are dearer
+- Below it: prices are higher
+
+::: {.explain}
+Loans are dearer by 5%, and the real wage is lower by the same factor. In $\varphi = Rw/A$ the two cancel. With free prices $\varphi$ always ends at $1/\Phi$. That was step 2.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.3 How much do people work for that? {#work-less}
+
+The other side of the labour market is the households. Slide 9 recalls what they ask for a bit more work (slide 5, equation 4): $\frac{\chi N_t^\eta}{\xi_t C_t^{-\sigma}}$. For the moment, leave $\xi_t$ at 1, its normal value.
+
+In our town $\sigma = \eta = 1$ and $\chi = 2$. Everything that is made is eaten, so $C = Y = 20N$. As in topic 2.4 they ask for
+
+$$
+2N \times C = 2N \times 20N = 40N^2
+$$
+
+With the rate at 5%, firms pay 9.52. Try some values of $N$, the share of their time that people work:
+
+| $N$ | output $Y$ | they ask | firms pay |
+|---|---|---|---|
+| 0.500 | 10.00 | 10.00 | 9.52 |
+| **0.488** | **9.76** | **9.52** | **9.52** |
+| 0.470 | 9.40 | 8.84 | 9.52 |
+
+[$Y = 20N$. They ask: $40N^2$. Illustrative numbers. The exact $N$ is 0.48795.]{.small}
+
+- At **0.5**, the old amount of work, they ask for 10 and are offered less. Nobody wants to do the last bit of work.
+- At **0.47** they would gladly work more.
+- At **0.488** both sides agree.
+
+Output falls from 10 to **9.76** baskets, by 2.4%. All prices are free, no machine has broken, and nobody's wishes have changed. Only the interest rate is different.
+
+Slide 11 has this as a chain [@lagoa2025cc, slide 11]: "Increase $\hat R_t$ –» Increase cost of labour –» Decrease demand for labour –» Decrease output." Walsh says the same: "A rise in the interest rate increases labor costs for each value of the wage and has a negative effect on aggregate employment and output" [@walsh2017, ch. 5, p. 211, note 22].
+
+::: {.numq answer="0.4767" tol="0.0006"}
+The rate is 10%, so firms pay $10/1.10 = 9.09$ baskets. Solve $40N^2 = 9.09$. Which share of the time does the town work? (Three decimals.)
+
+::: {.explain}
+$N^2 = 9.09/40 = 0.2273$, and the square root is **0.477**. Output is $20 \times 0.4767 = 9.53$ baskets.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.4 A part for the government {#government}
+
+Slide 9 adds one more player. "A fraction $(1-\gamma_t)$ of production goes to public consumption" [@lagoa2025cc, slide 9].
+
+::: {.callout-note}
+## Basics: where does output go?
+
+All that a country makes is used by somebody [@mankiw2013, ch. 2, p. 27]:
+
+$$
+Y = C + I + G + NX
+$$
+
+- $C$, **consumption**: bought by households.
+- $I$, **investment**: new machines and buildings.
+- $G$, **government purchases**: what the state buys, such as roads, or the work of teachers. Pensions are not in it. They only move income from one person to another.
+- $NX$, **net exports**: sold abroad, minus bought abroad.
+
+In the US in 2010, output was 14,527 billion dollars, and 3,003 billion of it were government purchases [@mankiw2013, ch. 2, p. 29]. That is $3{,}003/14{,}527 = 21\%$.
+:::
+
+Our model has no investment and no foreign trade. So $Y_t = C_t + G_t$. If the state takes the share $1 - \gamma_t$, the households keep the share $\gamma_t$ ("gamma"):
+
+$$
+C_t = \gamma_tY_t
+$$ {#eq-resource}
+
+This is slide 9's **resource constraint**. Up to now we had $\gamma_t = 1$: no state.
+
+[On slide 4 the letter $\gamma$ stands for something else, the weight of money in people's wishes. That one plays no role here.]{.small}
+
+Now let the state take 36%, so $\gamma = 0.64$. (That is much. It gives round numbers.) The rate is back at zero, so firms pay 10 baskets.
+
+::: {.mcq answer="3" data-kind="Predict"}
+What happens to work and output in the town?
+
+- Work and output fall: the state takes part of the baskets away
+- Nothing changes: the state only spends what others would have eaten
+- Work and output rise, but people consume less
+
+::: {.explain}
+Look at the next step. The reason is the worth of a basket.
+:::
+:::
+:::::
+
+::::: {.step}
+### The new balance, with a state {#government-work}
+
+Suppose people went on working half of their time. The town would make 10 baskets, and only $0.64 \times 10 = 6.4$ would be left for them. With fewer baskets, one more basket is worth more to them. So they ask for less pay: $2N \times C = 2 \times 0.5 \times 6.4 = 6.4$. But the firms still pay 10. So people work more, until they ask for 10 again:
+
+| | no state | state takes 36% |
+|---|---|---|
+| work $N$ | 0.500 | **0.625** |
+| output $Y = 20N$ | 10.0 | **12.5** |
+| for the state | 0 | 4.5 |
+| consumption $C$ | 10.0 | **8.0** |
+| they ask, $2N \times C$ | 10 | 10 |
+
+[For the state: $0.36 \times 12.5 = 4.5$. Illustrative numbers.]{.small}
+
+More work, more output, **and** less to eat. People are poorer, and they work against it. It is the income effect of [topic 2.3](../02-new-keynesian/03-household.qmd#income-effect), turned around.
+
+Be careful with the direction, because it is easy to get wrong: a **larger** $\gamma_t$ means *more* for the households. Then they work less, and output **falls**.
+
+[In this model people do not feel any use of public goods. A school or a road is simply gone from their baskets. Slide 9 needs the state only as a source of shocks.]{.small}
+
+::: {.numq answer="8.94" tol="0.03"}
+A smaller state: $\gamma = 0.8$. The town then works $N = 0.559$ and makes 11.18 baskets. How many do the households consume?
+
+::: {.explain}
+$C = \gamma Y = 0.8 \times 11.18 =$ **8.94** baskets. Less than the 10 without a state, more than the 8 with $\gamma = 0.64$. Check: they ask for $2 \times 0.559 \times 8.94 = 10$ ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.5 The taste shock ξ {#taste}
+
+The last new letter is $\xi_t$. (It is read "ksi" or "xi". Slide 4 calls it "zeta", but zeta is $\zeta$.) It multiplies the utility of consumption, on slide 4:
+
+$$
+\frac{\xi_t\,C_t^{1-\sigma}}{1-\sigma}
+$$
+
+Normally $\xi_t = 1$. In a cheerful quarter it is larger: each basket gives more joy. One more basket is then worth $\xi_tC_t^{-\sigma}$, and people ask for **less** pay in baskets, because each basket pays them better:
+
+$$
+\frac{W_t}{P_t} = \frac{\chi N_t^{\eta}}{\xi_t\,C_t^{-\sigma}}
+$$
+
+Let $\xi$ rise from 1 to 1.21, with no state and a rate of zero. At the old $N = 0.5$ people ask for $10/1.21 = 8.26$ instead of 10. Firms pay 10. So people work more:
+
+| $\xi$ | $N$ | $Y = C$ | they ask, $2N \times C/\xi$ |
+|---|---|---|---|
+| 1 | 0.50 | 10 | 10 |
+| 1.21 | **0.55** | **11** | $12.1/1.21 = 10$ |
+
+They want more baskets, and they are ready to work for them.
+
+::: {.mcq answer="2"}
+In a gloomy quarter $\xi_t$ falls below 1. Prices are free. What happens to output?
+
+- It rises: people save more
+- It falls: a basket is worth less to people, so they ask for more pay and work less
+- Nothing: tastes cannot change how much an hour makes
+
+::: {.explain}
+An hour makes as much as before. But people decide how many hours they want to work, and that depends on what a basket is worth to them.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: a town that borrows its wages {#loan-town-widget}
+
+In @fig-loan-town the blue line is what firms pay, $\frac{A}{\Phi R}$. The orange curve is what people ask. Here $A = 20$, $\Phi = 2$ and $\sigma = \eta = 1$. Dashed: the same without loans, without a state and with normal tastes.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {loanTown, freeOutput} from "../../js/helpers.js"
+viewof ltI = Inputs.range([0, 20], {value: 0, step: 1, label: "rate i, % a quarter"})
+viewof ltG = Inputs.range([0.6, 1], {value: 1, step: 0.02, label: "γ: share for households"})
+viewof ltX = Inputs.range([0.7, 1.3], {value: 1, step: 0.01, label: "ξ: joy of a basket"})
+ltT = loanTown({R: 1 + ltI / 100, g: ltG, xi: ltX})
+```
+
+```{ojs}
+//| echo: false
+md`Firms pay **${ltT.wage.toFixed(2)}** baskets. The town works **${ltT.N.toFixed(3)}** of its time and makes **${ltT.Y.toFixed(2)}** baskets. The households consume **${ltT.C.toFixed(2)}** of them.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-loan-town
+//| fig-cap: "The labour market of the town with free prices. Blue: the real wage that firms can pay when they borrow it. Orange: the real wage that households ask for. Dashed: both without loans, state and taste shock. The green dot is the outcome, the grey one the outcome without the changes. Computed from slides 8 and 9, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 300, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "share of time worked, N →", domain: [0.2, 0.8]}, y: {label: "↑ real wage, baskets", domain: [0, 20]},
+  marks: [
+    Plot.ruleY([10], {stroke: "#4c6ef5", strokeOpacity: 0.7, strokeDasharray: "5 4", strokeWidth: 2}),
+    Plot.line(d3.range(0.2, 0.7001, 0.01), {x: d => d, y: d => 40 * d * d, stroke: "#e8590c", strokeOpacity: 0.7, strokeDasharray: "5 4", strokeWidth: 2, clip: true}),
+    Plot.ruleY([ltT.wage], {stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.line(d3.range(0.2, 0.8001, 0.01), {x: d => d, y: d => ltT.asks(d), stroke: "#e8590c", strokeWidth: 3, clip: true}),
+    Plot.dot([0.5], {x: d => d, y: 10, r: 5, fill: "#868e96"}),
+    Plot.dot([ltT.N], {x: d => d, y: ltT.wage, r: 7, fill: "#2f9e44"})
+  ]
+})
+```
+:::
+
+1. Raise only the rate. The **blue** line sinks, and the dot slides down along the orange curve: a lower real wage, less work.
+2. Set the rate back to 0 and lower $\gamma$. Now the **orange** curve moves to the right. The real wage stays at 10, and people work more.
+3. Set $\gamma$ back to 1 and move $\xi$. Again only the orange curve moves.
+4. Raise the rate to 10 and look for a $\gamma$ that brings work back to about 0.5. Is everything as before then? (No. The real wage is lower, and part of the baskets go to the state.)
+
+So the rate acts on what firms **pay**. The state and the taste shock act on what people **ask**.
+
+::: {.numq answer="9.13" tol="0.006"}
+Set $i = 20$, $\gamma = 1$ and $\xi = 1$. How many baskets does the town make? (Two decimals.)
+
+::: {.explain}
+**9.13**. Firms pay $10/1.2 = 8.33$. A rate of 20% for a quarter would be an extreme crisis, and output is 8.7% lower.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.6 Slides 9 to 11: solve for output {#solve-loan-output}
+
+Now for any town. We have four facts:
+
+| from | says |
+|---|---|
+| firms (9a) | $w_t = \frac{A_t}{\Phi R_t}$ |
+| households (4) | $w_t = \frac{\chi N_t^{\eta}}{\xi_tC_t^{-\sigma}}$ |
+| production | $Y_t = A_tN_t$ |
+| resources | $C_t = \gamma_tY_t$ |
+
+The plan: write everything with $Y_t$ and then solve for it.
+
+**Step 1.** Turn production around, $N_t = Y_t/A_t$. Put this and $C_t = \gamma_tY_t$ into the second line (slide 10):
+
+$$
+w_t = \frac{\chi\left(\frac{Y_t}{A_t}\right)^{\eta}}{\xi_t\left(\gamma_tY_t\right)^{-\sigma}}
+$$
+
+**Step 2.** Both sides of the labour market have the same $w_t$. So set the two equal:
+
+$$
+\frac{A_t}{\Phi R_t} = \frac{\chi\left(\frac{Y_t}{A_t}\right)^{\eta}}{\xi_t\left(\gamma_tY_t\right)^{-\sigma}}
+$$ {#eq-labour-loan}
+
+This is the last line of slide 10. The slides now jump to the result. Here is the way.
+
+**Step 3.** Open the two brackets: $\left(\frac{Y_t}{A_t}\right)^{\eta} = Y_t^{\eta}A_t^{-\eta}$ and $(\gamma_tY_t)^{-\sigma} = \gamma_t^{-\sigma}Y_t^{-\sigma}$:
+
+$$
+\frac{A_t}{\Phi R_t} = \frac{\chi\,Y_t^{\eta}A_t^{-\eta}}{\xi_t\,\gamma_t^{-\sigma}Y_t^{-\sigma}}
+$$
+
+**Step 4.** Collect $Y_t$. Dividing by $Y_t^{-\sigma}$ is multiplying by $Y_t^{\sigma}$, and $Y_t^{\eta}Y_t^{\sigma} = Y_t^{\sigma+\eta}$:
+
+$$
+\frac{A_t}{\Phi R_t} = \frac{\chi A_t^{-\eta}}{\xi_t\gamma_t^{-\sigma}}\;Y_t^{\sigma+\eta}
+$$
+
+**Step 5.** Multiply both sides by $\xi_t\gamma_t^{-\sigma}$ and by $A_t^{\eta}$, and divide by $\chi$. On the left, $A_t \times A_t^{\eta} = A_t^{1+\eta}$:
+
+$$
+\frac{\xi_t\,\gamma_t^{-\sigma}A_t^{1+\eta}}{\chi\,\Phi R_t} = Y_t^{\sigma+\eta}
+$$
+
+**Step 6.** Take the root: raise both sides to the power $\frac{1}{\sigma+\eta}$. We write $f$ for *flexible* prices:
+
+$$
+Y_t^f = \left[\frac{\xi_t\,\gamma_t^{-\sigma}A_t^{1+\eta}}{\chi\,\Phi R_t}\right]^{\frac{1}{\sigma+\eta}}
+$$ {#eq-yf-loan}
+
+This is slide 11 [@lagoa2025cc, slide 11; @ravenna2006, working paper p. 7, eq. 9].
+
+::: {.mcq answer="1"}
+Put $\xi_t = 1$, $\gamma_t = 1$ and $R_t = 1$ into @eq-yf-loan. What do you get?
+
+- The formula of topic 2.4, with $A$ for $Z$ and $\Phi$ for $\mu$
+- $Y_t^f = 1$
+- The formula of topic 2.4 without the markup
+
+::: {.explain}
+$\left(\frac{A_t^{1+\eta}}{\chi\Phi}\right)^{\frac{1}{\sigma+\eta}}$. A new model should contain the old one. This is a quick test you can do in every exam.
+:::
+:::
+:::::
+
+::::: {.step}
+### Check it with the four towns {#check-yf-loan}
+
+With $\sigma = \eta = 1$ and $\chi = \Phi = 2$ the formula is easy: $\gamma^{-\sigma} = 1/\gamma$, $A^{1+\eta} = 20^2 = 400$, $\chi\Phi = 4$, and the root is a square root.
+
+$$
+Y^f = \sqrt{\frac{\xi \times 400}{\gamma \times 4 \times R}} = \sqrt{\frac{100\,\xi}{\gamma R}}
+$$
+
+| town | inside the root | $Y^f$ |
+|---|---|---|
+| Part 2 | 100 | 10 |
+| $R = 1.05$ | $100/1.05 = 95.24$ | 9.76 |
+| $\gamma = 0.64$ | $100/0.64 = 156.25$ | 12.5 |
+| $\xi = 1.21$ | $121$ | 11 |
+
+All four are the numbers we found by hand ✓.
+
+**Read the formula like this:** on top stands what makes people and firms want *more* work: joy of baskets, good machines. Below stands what holds them back: the pain of work $\chi$, the markup $\Phi$, and now the bank's $R_t$. (And $\gamma_t^{-\sigma}$ is really $1/\gamma_t^{\sigma}$, so $\gamma_t$ belongs below too.)
+
+::: {.numq answer="12.2" tol="0.03"}
+Both at once: the state takes 36% ($\gamma = 0.64$) **and** the rate is 5%. How many baskets does the town make?
+
+::: {.explain}
+$\sqrt{\frac{100}{0.64 \times 1.05}} = \sqrt{148.8} =$ **12.2**. That is 2.4% less than the 12.5 without interest. The rate takes the same *percentage* from a rich and from a poor town.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.7 In percent: equation (1) {#yf-loan-hat}
+
+Look back at the numbers. A rate of 5% took output from 10 to 9.76 without a state, and from 12.5 to 12.2 with one. Both are 2.4% less. That is a hint: in percent, everything becomes simpler. Use the hat rules of [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#hats) on @eq-yf-loan:
+
+- a power comes down as a factor: $\frac{1}{\sigma+\eta}$, $1+\eta$ and $-\sigma$;
+- products add, ratios subtract;
+- constants ($\chi$, $\Phi$) have no hat.
+
+$$
+\begin{aligned}
+\hat Y_t^f = \frac{1}{\sigma+\eta}\Big[&(1+\eta)\,\hat A_t\\
+&- \sigma\,\hat\gamma_t\\
+&+ \hat\xi_t - \hat R_t\Big]
+\end{aligned}
+$$ {#eq-yf-loan-hat}
+
+This is equation (1) of slide 11, and it is on your formula sheet. (The slide adds "$\hat Y_t^f = Y_t^f - Y_{ss}^f$". Read it in logs: the distance in **percent**, not in baskets.)
+
+**Term by term:**
+
+- $(1+\eta)\hat A_t$: better machines. Firms pay more (the 1), and people are less tired (the $\eta$). As in Part 2.
+- $-\sigma\hat\gamma_t$: more baskets for the households. They ask for more, so they work less. **Minus.**
+- $+\hat\xi_t$: more joy from each basket. People ask for less. **Plus.**
+- $-\hat R_t$: dearer loans. Firms pay less. **Minus. This is the cost channel.**
+- $\frac{1}{\sigma+\eta}$: the brake. The more people's demands rise with output, the less output moves.
+
+For our town, $\sigma = \eta = 1$, one percent more of each does this:
+
+| +1% in | bracket | $\hat Y^f$ |
+|---|---|---|
+| $\hat A$ | $+2$ | **+1** |
+| $\hat\gamma$ | $-1$ | **−0.5** |
+| $\hat\xi$ | $+1$ | **+0.5** |
+| $\hat R$ | $-1$ | **−0.5** |
+
+::: {.numq answer="2" tol="0.01"}
+Another country: $\sigma = 2$, $\eta = 2$. Productivity is 3% above normal, households get 1% less than their normal share, and the gross rate is 3% above normal. Tastes are normal. By how many percent is free-price output above normal?
+
+::: {.explain}
+$\frac{1}{4}\left[3 \times 3 - 2 \times (-1) + 0 - 3\right] = \frac{1}{4}[9 + 2 - 3] = \frac{8}{4} =$ **2**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.8 How strong is the bank's hold on output? {#rate-strength}
+
+Move only the rate. Then $\hat Y_t^f = -\frac{1}{\sigma+\eta}\hat R_t$. One point more on the quarterly rate:
+
+| $\sigma$ | $\eta$ | real wage | $\hat Y^f$ |
+|---|---|---|---|
+| 1 | 0 | −1 | **−1.00** |
+| 1 | 1 | −1 | **−0.50** |
+| 1 | 4 | −1 | **−0.20** |
+| 3 | 1 | −1 | **−0.25** |
+
+[In percent, for $\hat R = 1$. The real wage: $\hat w = \hat A - \hat R$, from (9a).]{.small}
+
+The third column is the same in every row. Firms pay 1% less, whatever people are like. What differs is how people **answer** to 1% less pay:
+
+- **Large $\eta$:** work gets harder very fast. People would like to work about the same hours, whatever the pay. Output hardly moves. If $\eta$ grows without limit, the effect goes to zero [@ravenna2006, working paper p. 8].
+- **Large $\sigma$:** people who lose a little consumption feel it strongly. They do not want to work much less, because every basket counts.
+
+**And in the data?** The rate in the table is per quarter. One point on the *annual* rate is only a quarter of a point here. In our town that takes $0.25/2 = 0.125\%$ off output. So this road exists even with free prices, but it is narrow.
+
+::: {.numq answer="-0.5" tol="0.011"}
+$\sigma = 1.5$ and $\eta = 0.5$. The annual rate rises by 4 points, so the quarterly gross rate is about 1% higher. By how many percent does free-price output change?
+
+::: {.explain}
+$-\frac{1}{1.5+0.5} \times 1 =$ **−0.5**.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: four forces on output {#four-forces}
+
+@fig-four-forces shows the four terms of @eq-yf-loan-hat, each already multiplied by $\frac{1}{\sigma+\eta}$, and their sum.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof foA = Inputs.range([-2, 2], {value: 0, step: 0.5, label: "A-hat: machines, %"})
+viewof foG = Inputs.range([-2, 2], {value: 0, step: 0.5, label: "γ-hat: households' share, %"})
+viewof foX = Inputs.range([-2, 2], {value: 0, step: 0.5, label: "ξ-hat: tastes, %"})
+viewof foR = Inputs.range([-2, 2], {value: 1, step: 0.5, label: "R-hat: loans, %"})
+viewof foS = Inputs.range([0.5, 3], {value: 1, step: 0.5, label: "σ: value of baskets falls"})
+viewof foE = Inputs.range([0, 4], {value: 1, step: 0.5, label: "η: work gets harder"})
+foT = freeOutput({A: foA, g: foG, xi: foX, R: foR, s: foS, e: foE})
+```
+
+```{ojs}
+//| echo: false
+foSg = v => { const r = Math.abs(v) < 0.005 ? 0 : v; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); }
+```
+
+```{ojs}
+//| echo: false
+foM = [2, 5, 15].find(m => m >= Math.max(...[foT.pA, foT.pg, foT.px, foT.pR, foT.Y].map(Math.abs)))   // room for the longest bar
+```
+
+```{ojs}
+//| echo: false
+md`Free-price output: **${foSg(foT.Y)}**% from normal. Work: **${foSg(foT.N)}**%. Real wage: **${foSg(foT.w)}**%.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-four-forces
+//| fig-cap: "What moves output when all prices are free: the four terms of equation (1) on slide 11, and their sum. In percent from normal. The axis gets longer when the bars need it. Computed from the formula, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 230, marginLeft: 92, marginRight: 14, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "% from normal →", domain: [-foM, foM]}, y: {label: null, domain: ["machines", "share", "tastes", "loans", "sum: output"]},
+  marks: [
+    Plot.barX([{k: "machines", v: foT.pA, c: "#2b8a3e"}, {k: "share", v: foT.pg, c: "#868e96"}, {k: "tastes", v: foT.px, c: "#e8590c"}, {k: "loans", v: foT.pR, c: "#c92a2a"}, {k: "sum: output", v: foT.Y, c: "#4c6ef5"}], {x: "v", y: "k", fill: "c", insetTop: 4, insetBottom: 4}),
+    Plot.ruleX([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+1. Start with loans at +1 and everything else at 0. Move $\eta$ from 0 to 4 and watch the red bar shrink.
+2. Set $\sigma = \eta = 1$. How large must the taste shock be to make up for loans at +1? (Also +1: the two have the same size and opposite signs.)
+3. Raise only the machines to +1, with $\sigma = 1$. Move $\eta$. Output stays at +1, as in topic 2.4.
+
+::: {.numq answer="0.5" tol="0.011"}
+$\sigma = \eta = 1$, loans at +1, everything else normal. How far must $\hat A$ rise so that output is back at normal? (In percent.)
+
+::: {.explain}
+$\frac{1}{2}[2\hat A - 1] = 0$, so $\hat A =$ **0.5**. A better machine works on two sides at once, so half a percent is enough.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.9 Is money still neutral? {#neutral-again}
+
+Question 2(c) of the 2018 exam ends with: is money neutral in the long run? "Long run" means that all prices have had time to change, so it is the world of this section. In Part 2 the answer was yes ([topic 2.7](../02-new-keynesian/07-rate-rise.qmd#exam-neutral)). With the cost channel you must look more closely, because the central bank can change two things.
+
+**First: more money, once.** Take the town with a rate of 5%, where a cup costs €4.20 ([3.2](#pass-on)). The central bank doubles the amount of money. All prices double, all wages in euros double, and all loans double. The interest rate is as before.
+
+| | before | after |
+|---|---|---|
+| $W$, € | 20 | 40 |
+| $P$, € | 4.20 | 8.40 |
+| $W/P$, cups | 4.76 | 4.76 |
+| $R$ | 1.05 | 1.05 |
+
+[$20/4.20 = 40/8.40 = 4.76$. Illustrative numbers.]{.small}
+
+In @eq-yf-loan nothing has changed. Output stays. In this sense money is **still neutral**.
+
+That was the first thing the bank can change. The second is the interest rate.
+:::::
+
+::::: {.step}
+### And another interest rate? {#rate-for-good}
+
+Now $R_t$ stands in @eq-yf-loan. If the rate changes, output changes. So slide 11 concludes: "In this case interest rate has an impact on the flexible price output" [@lagoa2025cc, slide 11].
+
+**How can the rate change if all prices are free?** Take a rate that is higher *for good*. From the [Euler equation](../02-new-keynesian/03-household.qmd#euler-read) we know that the **real** rate has a normal value, which depends only on people's patience. Say it is 1% a quarter. The nominal rate is the real rate plus expected inflation. That is the Fisher equation of [topic 1.2](../01-evidence/02-money-output.qmd#fisher-eq). So a higher nominal rate for good comes with higher inflation:
+
+| inflation, a quarter | nominal rate | $Y^f$ |
+|---|---|---|
+| 0% | 1% | 9.95 |
+| 4% | 5% | 9.76 |
+
+[$Y^f = \sqrt{100/R}$. Real rate 1%, simple addition. Illustrative numbers.]{.small}
+
+In a town where wages must be borrowed, lasting inflation is not harmless, even if all prices are perfectly free. It makes the loans for wages dear. In Part 2 the two rows would have had the same output.
+
+::: {.mcq answer="3"}
+All prices are free, and firms borrow their wages. Which sentence is right?
+
+- The central bank can never change output
+- Every change in the amount of money changes output
+- Output depends on the nominal interest rate, but not on the price level
+
+::: {.explain}
+$P_t$ and $M_t$ are not in @eq-yf-loan. $R_t$ is.
+:::
+:::
+:::::
+
+::::: {.step}
+### 3.10 Two wedges, one direction {#two-wedges}
+
+Is less output a problem, or is it simply right when loans are dear? When the machines of topic 2.4 broke down, less output was the right answer. Here it is different. Look at what an hour makes and what the worker gets for it:
+
+| $\Phi$ | $R$ | an hour makes | worker gets | $Y^f$ |
+|---|---|---|---|---|
+| 1 | 1.00 | 20 | 20.00 | 14.14 |
+| 2 | 1.00 | 20 | 10.00 | 10.00 |
+| 2 | 1.05 | 20 | 9.52 | 9.76 |
+
+[For all of the time, no state. Worker: $20/(\Phi R)$. Illustrative numbers.]{.small}
+
+In all three towns an hour makes 20 baskets. But the worker sees fewer of them. The first wedge is the **markup**. The second is the **interest**. In @eq-yf-loan they stand side by side, as $\Phi R_t$. A rate of 5% on top of a markup of 2 works like a markup of $2 \times 1.05 = 2.1$.
+
+The interest is not lost, as we saw in [section 2](#interest-home). It comes back to the households, but not for working more. So, in a town without a state, hours are left out that would be worth it for the town: output is too small. The paper calls this a **distortion**: it would vanish if the nominal interest rate were zero [@ravenna2006, working paper p. 8].
+
+::: {.numq answer="2.2" tol="0.004"}
+The markup is 2 and the rate is 10% for the quarter. A town *without* loans has the same output. What is its markup?
+
+::: {.explain}
+$\Phi R = 2 \times 1.10 =$ **2.2**.
+:::
+:::
+:::::
+
+::::: {.step}
+### With a state, one force pushes the other way {#state-wedge}
+
+Of each extra basket a part goes to the state, but nobody thinks of that when deciding how much to work. So without the two wedges people would even work too *much* [@ravenna2006, working paper pp. 8–9]. Here is our town with $\gamma = 0.64$:
+
+| | $\Phi R$ | $Y^f$ |
+|---|---|---|
+| no wedges | 1 | 17.68 |
+| **best for the town** | | **14.14** |
+| both wedges | 2.1 | 12.20 |
+
+[$Y^f = \sqrt{\frac{400}{0.64 \times 2 \times \Phi R}}$. Best: the paper's equation (12), here $\sqrt{0.64} \times 17.68$. Illustrative numbers.]{.small}
+
+With our numbers the two wedges are the stronger force, so output is still too small. That holds as long as $\Phi R$ is larger than $1/\gamma$, here $2.1 > 1.56$.
+
+**Why this matters for the next section.** The output gap is the distance from $Y_t^f$. In Part 2 the central bank could not move this yardstick. Now its own rate stands in the yardstick. So what exactly is "the" gap?
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-free}
+
+@fig-t31-free follows the interest from the firm to the worker, and from there to the output of the town.
+
+:::: {#fig-t31-free}
+<video controls playsinline preload="metadata" poster="../../media/t31-free-poster.jpg" src="../../media/t31-free.mp4">
+Your browser cannot play this video. Narrated clip (5:54), illustrative numbers. Transcript, step by step: (1) Puzzle: in this town every price is free. In Part 2 the central bank was powerless here: it could move prices, but not output. Now firms borrow the money for wages, and the interest rate goes up. Is the bank still powerless? (2) The town of Part 2: working all of the time makes 20 baskets, the markup is 2, so firms hand out 20/2 = 10. People ask for 40 × N², where N is the share of their time that they work. At N = 0.5 that is 40 × 0.25 = 10. Both sides agree, and the town makes 20 × 0.5 = 10 baskets. (3) Now the 10 baskets must pay for the wage and the interest: R × w = A/Φ = 20/2 = 10. At 5% the real wage is 10/1.05 = 9.52, and 10 − 9.52 = 0.48 goes to the bank. (4) Why not charge more? They do. A café pays €20 an hour and wants 4 × 1.05 = €4.20 for a cup. All firms do the same. So €20 buy 20/4.20 = 4.76 cups, before 20/4 = 5. The customers who pay the interest are the workers. (5) Pause: the town is offered 9.52 instead of 10. Will it work more, less, or the same? (6) The labour market: people ask 40 N² (rising curve), firms pay 10, then 9.52 (flat line). At N = 0.5 people still ask for 10, and nobody pays that. They work less, until both agree at N = 0.488: 0.488 × 0.488 = 0.238, and 40 × 0.238 = 9.52. (7) Output: 20 × 0.488 = 9.76 baskets, before 10. Slide 11 as a chain: the rate goes up, work gets dearer, firms want less of it, output goes down. (8) The state: households keep the share γ, C = γY. With γ = 0.64 and a rate of zero they ask for 40 N² × 0.64. They work N = 0.625, where 40 × 0.625² × 0.64 = 10, what firms pay. The town makes 20 × 0.625 = 12.5 baskets, and the households get 0.64 × 12.5 = 8. More work, less to eat. (9) Tastes: a basket gives 21% more joy, ξ = 1.21. People ask for 40 N²/1.21. They work N = 0.55, where 40 × 0.55²/1.21 = 10, and the town makes 20 × 0.55 = 11. The rate changes what firms pay; the state and tastes change what people ask. (10) For any town: A/(ΦR) = χN^η/(ξC^(−σ)). η says how fast work gets harder, σ how fast a basket loses its worth, χ is the weight of work. Put in N = Y/A and C = γY. The powers of output add up: A/(ΦR) = χA^(−η)/(ξγ^(−σ)) × Y^(σ+η). Bring the rest to the other side, Y^(σ+η) = ξγ^(−σ)A^(1+η)/(χΦR), and take the root: the formula of slide 11. New is the gross rate R below the line. (11) In percent: Y-hat = [(1 + η) A-hat − σ γ-hat + ξ-hat − R-hat]/(σ + η). With σ = η = 1 the fraction is 1/2, so 1% more on the gross rate gives 1/2 × (−1) = −0.5% output. Part 2 had only the first term. (12) Is money still neutral? In the town with a rate of 5% the bank doubles the money, once: the wage goes from €20 to €40, a cup from €4.20 to €8.40, the real wage stays 20/4.20 = 40/8.40 = 4.76 cups, the interest rate is still 5%, so output stays at 9.76. In this sense money is neutral. But the interest rate is not. (13) So the central bank is not powerless, if firms borrow their wages: a higher rate makes work dearer, the real wage falls, people work less, and the town makes less. Next: sticky prices, and from which output do we measure the gap?
+</video>
+
+With free prices the interest rate now moves output. Slides 8 to 11 (narrated, 5:54).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-free}
+
+::: {.examlink}
+**A likely twist on exam 2018, question 2(c):** the same question, "output with flexible prices in deviations from the steady state", but with firms that borrow to pay wages. Your formula sheet gives equation (1), the result. It does not give the way, and not the meaning. Write your answer first, then open the solution.
+:::
+
+::: {.callout-tip collapse="true"}
+## Full answer (open after trying)
+
+**Firms.** With flexible prices all firms choose $\frac{p_t^*}{P_t} = \Phi\varphi_t$ with $\Phi = \frac{\theta}{\theta-1}$. They are identical, so $p_t^* = P_t$ and $\varphi_t = 1/\Phi$. Because the wage bill is borrowed at the gross rate $R_t$, $\varphi_t = \frac{R_tw_t}{A_t}$, where $w_t$ is the real wage and $A_t$ productivity. Hence
+
+$$
+w_t = \frac{A_t}{\Phi R_t}
+$$
+
+**Households** supply work until the real wage equals the marginal rate of substitution between leisure and consumption. $\xi_t$ is a taste shock, $\chi$ the weight of work:
+
+$$
+w_t = \frac{\chi N_t^{\eta}}{\xi_tC_t^{-\sigma}}
+$$
+
+**Production and resources.** $Y_t = A_tN_t$, and the households get the share $\gamma_t$ of output: $C_t = \gamma_tY_t$.
+
+**Equilibrium.** Set the two wages equal and replace $N_t$ and $C_t$:
+
+$$
+\frac{A_t}{\Phi R_t} = \frac{\chi\left(Y_t/A_t\right)^{\eta}}{\xi_t\left(\gamma_tY_t\right)^{-\sigma}}
+$$
+
+Solve for output:
+
+$$
+Y_t^f = \left[\frac{\xi_t\gamma_t^{-\sigma}A_t^{1+\eta}}{\chi\Phi R_t}\right]^{\frac{1}{\sigma+\eta}}
+$$
+
+**In percent deviations** ($\chi$ and $\Phi$ are constants):
+
+$$
+\begin{aligned}
+\hat Y_t^f = \frac{1}{\sigma+\eta}\Big[&(1+\eta)\hat A_t - \sigma\hat\gamma_t\\
+&+ \hat\xi_t - \hat R_t\Big]
+\end{aligned}
+$$
+
+**Interpretation.** Productivity and a taste for consumption raise flexible-price output. A larger share for households lowers it, because richer households work less. New is $-\hat R_t$: a higher nominal interest rate makes labour dearer for firms, so they demand less of it. The real wage, employment and output fall, although all prices are flexible. The price level and the amount of money do not appear, so a one-time change in money is still neutral. But a change in the nominal interest rate is not. Without the cost channel the last term is missing, and monetary policy has no effect on flexible-price output.
+:::
+
+**Practice.** A town has $\sigma = \eta = \tfrac12$, $\chi = 2$, $\Phi = 2$ and $A = 4$. All wages are borrowed. At first $\gamma = \xi = 1$.
+
+(a) Show that here $Y^f = 2/R$. How much does the town make at a rate of zero, and how much does it work?
+(b) The rate is 4% for the quarter. Find the real wage and output.
+(c) The rate is zero, and the state takes 36%. Find output and consumption.
+(d) By how many percent does output fall per point on the rate? Why is it more than in the town of this section?
+(e) A politician says: "Prices are free here, so the central bank can only make inflation, not harm." Answer in two sentences.
+
+::: {.numq answer="1.923" tol="0.006"}
+Part (b): output, in baskets?
+
+::: {.explain}
+$2/1.04 =$ **1.923**.
+:::
+:::
+
+::: {.numq answer="1.6" tol="0.006"}
+Part (c): consumption, in baskets?
+
+::: {.explain}
+$\gamma^{-\sigma} = 1/\sqrt{0.64} = 1/0.8 = 1.25$, so $Y = 2 \times 1.25 = 2.5$, and $C = 0.64 \times 2.5 =$ **1.6**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $\sigma + \eta = 1$, so there is no root to take: $Y^f = \frac{A^{1.5}}{\chi\Phi R}$. And $4^{1.5} = 4 \times \sqrt4 = 8$, so $Y^f = \frac{8}{2 \times 2 \times R} = \frac{2}{R}$. At $R = 1$ output is 2 baskets, and work is $N = Y/A = 2/4 = 0.5$.
+
+**(b)** Real wage: $\frac{A}{\Phi R} = \frac{4}{2 \times 1.04} = 1.923$ baskets, instead of 2. Output: $2/1.04 = 1.923$. (That the two numbers are equal is a coincidence of this town.) Check: work is $1.923/4 = 0.4808$, and people ask for $\chi N^{1/2}C^{1/2} = 2 \times 0.6934 \times 1.3868 = 1.923$ ✓.
+
+**(c)** $\gamma^{-1/2} = 1.25$. Output rises to 2.5 baskets, work to 0.625, consumption falls to 1.6. Check: $2 \times \sqrt{0.625} \times \sqrt{1.6} = 2 \times \sqrt{1} = 2$, what the firms pay ✓.
+
+**(d)** $\frac{1}{\sigma+\eta} = 1$: one percent less output per percent on $R$, twice as much as in the town of this section. With small $\sigma$ and $\eta$ people's demands hardly change with work and consumption, so there is little that brakes the fall.
+
+**(e)** With free prices the *price level* does not matter for output. But if firms borrow their wages, a higher nominal interest rate, such as the one that comes with lasting inflation, makes work dearer for firms and lowers real wages, work and output.
+:::
+:::::
+
+::::: {.step}
+## Section 3 in brief {#brief-free}
+
+::: {.takeaways}
+- **What firms pay (slide 8):** all prices are equal, so $\varphi_t = 1/\Phi$ and $R_tw_t = \frac{A_t}{\Phi}$. The interest comes out of the real wage: $w_t = \frac{A_t}{\Phi R_t}$.
+- **What people ask (slide 9):** $w_t = \frac{\chi N_t^{\eta}}{\xi_tC_t^{-\sigma}}$, with $C_t = \gamma_tY_t$. The state gets the share $1 - \gamma_t$.
+- **Output with free prices (slide 11):** $\hat Y_t^f$ is $\frac{1}{\sigma+\eta}$ times the sum of four forces: $(1+\eta)\hat A_t$, $-\sigma\hat\gamma_t$, $+\hat\xi_t$ and $-\hat R_t$.
+- **New:** $-\hat R_t$. A higher rate → dearer work → lower real wage → less work → less output, even with free prices.
+- **Money and the rate:** the amount of money and the price level are still neutral. The nominal interest rate is not.
+- **Two wedges:** the markup $\Phi$ and the gross rate $R_t$ both keep the real wage below what an hour makes.
+:::
+
+*Next: [section 4](#sticky-loan), sticky prices and two curves. There the question of the right yardstick comes back.*
+:::::
+
+::::: {.step}
+## 4. Sticky prices: two curves again {#sticky-loan}
+
+In section 3 all prices were free. Now the Calvo lottery is back: in each quarter only some firms may change their price ($\omega > 0$). In [topic 2.5](../02-new-keynesian/05-three-equations.qmd#complete) this gave three lines: the IS curve (households), the Phillips curve (firms) and the Taylor rule (central bank). Slides 12 to 14 do it again with firms that borrow their wages.
+
+The bank's rate was already in one of these lines besides the rule: in the IS curve, where it tells households when to spend.
+
+::: {.mcq answer="2" data-kind="Predict"}
+Firms now borrow the money for wages. Which line changes because of **that**?
+
+- The IS curve: the rate gets a larger effect on spending
+- The Phillips curve: the rate now stands there too
+- Both of them
+
+::: {.explain}
+The loan belongs to the firms, and the firms' line is the Phillips curve. (The IS curve will get new terms as well, but from the state and from tastes, not from the loans.) One question makes this section harder than it looks: against which output do we measure the gap?
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.1 Prices still follow costs {#pc-cost}
+
+Slide 12 begins with a line that you know from [topic 2.2](../02-new-keynesian/02-calvo-nkpc.qmd#nkpc) [@lagoa2025cc, slide 12]:
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + k\,\hat\varphi_t
+$$ {#eq-pc-cost-loan}
+
+- $E_t\pi_{t+1}$: the inflation that firms expect for the next quarter. $\beta$: the discount factor, almost 1.
+- $\hat\varphi_t$: real marginal cost, in percent from normal.
+- $k = \frac{(1-\omega)(1-\omega\beta)}{\omega}$: how strongly prices follow costs. It is the number that Part 2 called $\tilde k$.
+
+Why may we take it over without a new proof? Because Calvo's firms only ask *how large* their cost is. They do not ask what it is made of. If a cup costs 3% more, the new price is the same whether the barista or the bank gets the money.
+
+What is new is inside $\hat\varphi_t$. From [section 2](#share-with-loan):
+
+$$
+\hat\varphi_t = \hat R_t + \hat s_t
+$$
+
+($\hat R_t$: gross interest rate. $\hat s_t$: share of wages. Both in percent from normal.) The slide adds: "In the standard NKM: $\hat\varphi_t = \hat s_t$", where NKM is the New Keynesian model of Part 2.
+
+**In our town** three out of four firms keep their price, $\omega = \frac34$, and $\beta = 1$. So
+
+$$
+k = \frac{\frac14 \times \frac14}{\frac34} = \frac1{12}
+$$
+
+| | $\hat R$ | $\hat s$ | $\hat\varphi$ | $\frac1{12}\hat\varphi$ |
+|---|---|---|---|---|
+| dear wages | 0 | 3 | 3 | **0.25** |
+| dear loans | 3 | 0 | 3 | **0.25** |
+| both | 3 | 3 | 6 | **0.50** |
+
+[In percent from normal. Last column: today's inflation if nobody expects any. Illustrative numbers.]{.small}
+
+::: {.numq answer="0.75" tol="0.004"}
+In our town the share of wages is 5% above normal, and the gross rate is 1% above normal. People expect 0.25% inflation for the next quarter. How much inflation is there today, in percent?
+
+::: {.explain}
+$\hat\varphi = 1 + 5 = 6$, and $\frac1{12} \times 6 = 0.5$. Plus the expected 0.25: **0.75**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.2 One town, calculated by hand {#town-by-hand}
+
+Nobody reads the share of wages in the newspaper. They read about output. So slide 12 writes $\hat s_t$ with the output gap. First with numbers. Our town has $\sigma = \eta = 1$. This quarter:
+
+- output is 3% above normal, $\hat Y = 3$;
+- machines are 2% better than normal, $\hat A = 2$;
+- the gross interest rate is 1% above normal, $\hat R = 1$;
+- no state and normal tastes, $\hat\gamma = \hat\xi = 0$.
+
+| step | | result |
+|---|---|---|
+| work | $\hat Y - \hat A = 3 - 2$ | 1 |
+| baskets eaten | $\hat C = \hat Y$ | 3 |
+| wage people ask | $\eta \times 1 + \sigma \times 3$ | 4 |
+| share of wages | $\hat w - \hat A = 4 - 2$ | 2 |
+| **cost** | $\hat R + \hat s = 1 + 2$ | **3** |
+
+[In percent from normal. Illustrative numbers.]{.small}
+
+Line 3 is what people ask for, as in [section 3](#work-less): more pay if they work more ($\eta$) and if they have more to eat ($\sigma$). Prices are sticky now, but wages are not. So this line still holds.
+
+So real marginal cost is **3%** above normal. We used no gap and no yardstick for this. Keep the number. It will be our judge.
+
+::: {.numq answer="5" tol="0.01"}
+The same town in another quarter: output +3%, machines +1%, gross rate +1%. How far is real marginal cost from normal, in percent?
+
+::: {.explain}
+Work $3 - 1 = 2$. Wage $2 + 3 = 5$. Share of wages $5 - 1 = 4$. Plus the rate, 1: **5**. With weaker machines the same output costs more.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.3 Now with the output gap: two people, two answers {#two-answers}
+
+In [topic 2.4](../02-new-keynesian/04-marginal-cost.qmd#phi-gap) the cost was $\sigma + \eta$ times the output gap. Slide 12 uses this for the share of wages, and adds the rate:
+
+$$
+\hat R_t + \hat s_t = \hat R_t + (\sigma+\eta)\big(\hat Y_t - \hat Y_t^f\big)
+$$
+
+The **gap** is the distance from $\hat Y_t^f$, output with free prices, our yardstick. Ann and Ben both use this formula for our town ($\hat Y = 3$, $\hat A = 2$, $\hat R = 1$, $\sigma = \eta = 1$). They only need the yardstick. It is equation (1) of slide 11, which you know from [3.7](#yf-loan-hat):
+
+$$
+\begin{aligned}
+\hat Y_t^f = \tfrac{1}{\sigma+\eta}\big[&(1+\eta)\hat A_t - \sigma\hat\gamma_t\\
+&+ \hat\xi_t - \hat R_t\big]
+\end{aligned}
+$$
+
+In our town $\frac{1}{\sigma+\eta} = \frac12$ and $1+\eta = 2$, and the state and tastes are normal.
+
+**Ann** asks: what would the town make with free prices, if the rate were *normal*? She sets $\hat R = 0$, so only the machines count:
+
+$$
+\hat Y^f = \tfrac12\,[2 \times 2] = 2
+$$
+
+**Ben** looks at slide 11. Equation (1) there has the rate in it, so he puts today's rate in:
+
+$$
+\hat Y^f = \tfrac12\,[2 \times 2 - 1] = 1.5
+$$
+
+| | $\hat Y^f$ | gap | $2 \times$ gap | plus $\hat R$ |
+|---|---|---|---|---|
+| Ann | 2 | 1 | 2 | 3 |
+| Ben | 1.5 | 1.5 | 3 | 4 |
+
+[Gap: $3 - \hat Y^f$. Illustrative numbers.]{.small}
+
+::: {.mcq answer="1" data-kind="Predict"}
+Who is right? You have calculated the cost yourself in [4.2](#town-by-hand).
+
+- Ann
+- Ben
+- Both: a yardstick is a matter of taste
+
+::: {.explain}
+The cost is 3%. Ann gets 3, Ben gets 4. The next step shows what went wrong.
+:::
+:::
+:::::
+
+::::: {.step}
+### The judge decides {#count-once}
+
+Look at Ben's row again. His **fourth** column is already 3, the right answer! The high rate has made his yardstick lower. A lower yardstick makes the gap larger, by half a percent. And $2 \times 0.5 = 1$ is exactly the 1% for the dearer loans. So the loans are already in his gap. Then he adds $\hat R = 1$, and they are in it twice.
+
+There are two clean ways, and one mistake:
+
+| yardstick at | then the cost is | our town |
+|---|---|---|
+| the normal rate | $(\sigma+\eta)\,$gap $+ \hat R$ | $2 + 1 = 3$ ✓ |
+| today's rate | $(\sigma+\eta)\,$gap | $3$ ✓ |
+| today's rate | $(\sigma+\eta)\,$gap $+ \hat R$ | $3 + 1 = 4$ ✗ |
+
+::: {.callout-warning}
+## Common mistake
+Slide 11 has $\hat R_t$ **inside** $\hat Y_t^f$. Slide 12 has $+k\hat R_t$ **next to** the gap. If you take both literally, you count the interest twice. In the Phillips curve of slide 12, $\hat Y_t^f$ must be output with free prices **at the normal interest rate**: equation (1) with $\hat R_t = 0$.
+:::
+
+The slide itself gives a hint. It says that the formula for $\hat s_t$ comes "from the previous Chapter" [@lagoa2025cc, slide 12]. In that chapter, our Part 2, no interest rate stood in the yardstick.
+
+::: {.numq answer="6" tol="0.01"}
+$\sigma = 2$ and $\eta = 1$. Output is 1% above normal, and the gross rate is 3% above normal. Everything else is normal. Ben takes the yardstick at *today's* rate: $\hat Y^f = \frac13(-3) = -1$. How much is $(\sigma+\eta) \times$ his gap, without adding anything?
+
+::: {.explain}
+Gap $= 1 - (-1) = 2$, and $3 \times 2 =$ **6**. That is already the whole cost. Check it Ann's way: her yardstick is 0, her gap 1, and $3 \times 1 + 3 = 6$ ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.4 The same with letters {#share-gap}
+
+Now for any town. We follow the lines of our table in 4.2. The share of wages is the real wage minus productivity:
+
+$$
+\hat s_t = \hat w_t - \hat A_t
+$$
+
+**What people ask for.** From [3.5](#taste), $w_t = \frac{\chi N_t^\eta}{\xi_tC_t^{-\sigma}}$. In hats, powers come down, and $\xi_t$ stands below the line:
+
+$$
+\hat w_t = \eta\hat N_t + \sigma\hat C_t - \hat\xi_t
+$$
+
+**Work and consumption.** $\hat N_t = \hat Y_t - \hat A_t$, and $C_t = \gamma_tY_t$ gives $\hat C_t = \hat\gamma_t + \hat Y_t$. Put everything in:
+
+$$
+\begin{aligned}
+\hat s_t = {}&\eta(\hat Y_t - \hat A_t) + \sigma(\hat\gamma_t + \hat Y_t)\\
+&- \hat\xi_t - \hat A_t
+\end{aligned}
+$$
+
+**Collect.** First the two terms with $\hat Y_t$, then the rest:
+
+$$
+\begin{aligned}
+\hat s_t = {}&(\sigma+\eta)\hat Y_t\\
+&- \big[(1+\eta)\hat A_t - \sigma\hat\gamma_t + \hat\xi_t\big]
+\end{aligned}
+$$
+
+**Try it with our town** from [4.2](#town-by-hand) ($\hat Y = 3$, $\hat A = 2$): $2 \times 3 - [2 \times 2] = 2$. That is the share of wages in the table there ✓.
+
+There is no interest rate in this line. Remember that for the next step.
+:::::
+
+::::: {.step}
+### Look at the bracket {#star-yardstick}
+
+We have found $\hat s_t = (\sigma+\eta)\hat Y_t - \big[\dots\big]$. The bracket holds machines, the state and tastes: $(1+\eta)\hat A_t - \sigma\hat\gamma_t + \hat\xi_t$.
+
+You have seen it before. It is the bracket of equation (1) on slide 11, but **without** $\hat R_t$. So it is $(\sigma+\eta)$ times free-price output at the normal rate. The paper gives this yardstick its own name, with a star [@ravenna2006, working paper p. 16, eq. 24]:
+
+$$
+\begin{aligned}
+\hat Y_t^* = \tfrac{1}{\sigma+\eta}\big[&(1+\eta)\hat A_t\\
+&- \sigma\hat\gamma_t + \hat\xi_t\big]
+\end{aligned}
+$$ {#eq-star}
+
+With it the share of wages is
+
+$$
+\hat s_t = (\sigma+\eta)\big(\hat Y_t - \hat Y_t^*\big)
+$$ {#eq-share-gap}
+
+This is a proof of Ann's way. No $\hat R_t$ came in anywhere, because the worker gets $W_t$ and not $R_tW_t$. The loan joins only at the end, in $\hat\varphi_t = \hat R_t + \hat s_t$.
+
+**From now on** we write $\hat Y_t^f$ for this yardstick, as the slides do in the Phillips curve, and $x_t = \hat Y_t - \hat Y_t^f$ for the gap. Remember: *at the normal rate*.
+
+::: {.callout-note collapse="true"}
+## The paper's other form
+Equation (15) of the paper has $\hat R_t - \hat R_t^f$ in place of $\hat R_t$ [@ravenna2006, working paper p. 9]. There $\hat R_t^f$ is the nominal rate in the town with free prices, and the yardstick is calculated with that rate. So what the yardstick already contains is taken off again. If the bank keeps the rate at normal in that town, $\hat R_t^f = 0$, and we are back at slide 12. The paper does exactly this from p. 16 on.
+:::
+
+::: {.mcq answer="3"}
+The central bank raises its rate. What happens to the yardstick $\hat Y_t^f$ that we use from now on?
+
+- It falls, as on slide 11
+- It rises
+- Nothing
+
+::: {.explain}
+It is measured at the normal rate, whatever the bank does today. Only machines, the state and tastes move it. That is convenient: the bank cannot move the yardstick with which we judge it.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.5 Slide 12: the Phillips curve, complete {#pc-loan}
+
+Put @eq-share-gap into $\hat\varphi_t = \hat R_t + \hat s_t$, and this into @eq-pc-cost-loan:
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + k\big[(\sigma+\eta)x_t + \hat R_t\big]
+$$
+
+Multiply out the bracket:
+
+$$
+\begin{aligned}
+&\pi_t = \beta E_t\pi_{t+1}\\
+&\quad + k(\sigma+\eta)\,x_t + k\hat R_t
+\end{aligned}
+$$ {#eq-pc-loan}
+
+This is the last line of slide 12, and it is on your formula sheet [@lagoa2025cc, slide 12; @ravenna2006, working paper p. 16, eq. 28].
+
+- $\beta E_t\pi_{t+1}$: firms must live with today's price for some time, so they look ahead. As before.
+- $k(\sigma+\eta)x_t$: a boom. People work more and have more, so they ask for more pay. As before. $k(\sigma+\eta)$ is the $\kappa$ of [topic 2.5](../02-new-keynesian/05-three-equations.qmd#kappa).
+- $k\hat R_t$: dearer loans for wages. **New.** A plus, because a higher cost means higher prices.
+
+The next step tries it with numbers.
+:::::
+
+::::: {.step}
+### Four quarters in our town {#pc-loan-town}
+
+In our town $k = \frac1{12}$ and $\sigma + \eta = 2$, so $k(\sigma+\eta) = \frac16$. If nobody expects inflation, @eq-pc-loan is $\pi = \frac16x + \frac1{12}\hat R$:
+
+| | $x$ | $\hat R$ | $\frac16x$ | $\frac1{12}\hat R$ | $\pi$ |
+|---|---|---|---|---|---|
+| A | 3 | 0 | 0.50 | 0 | **0.50** |
+| B | 0 | 3 | 0 | 0.25 | **0.25** |
+| C | 3 | 3 | 0.50 | 0.25 | **0.75** |
+| D | −1.5 | 3 | −0.25 | 0.25 | **0** |
+
+[In percent. We chose the gap and the rate ourselves. Illustrative numbers.]{.small}
+
+- **B** is new. The town makes exactly what its yardstick says. In Part 2 prices would then stand still, unless a cost shock hit the firms. Here they rise, because the loans are dear.
+- **D** shows how much slump it takes to hide that. Inflation is zero, but output is 1.5% too low.
+
+And the town of 4.2? Its gap was 1 and its rate $+1$: $\frac16 + \frac1{12} = \frac3{12} = 0.25$. The same as $\frac1{12} \times 3$ ✓.
+
+::: {.numq answer="0.5" tol="0.004"}
+Another town: $k = 0.1$, $\sigma = 1$, $\eta = 2$. The gap is +1%, the gross rate is 2% above normal, and nobody expects inflation. How much inflation is there, in percent?
+
+::: {.explain}
+$0.1 \times 3 \times 1 = 0.3$ from the gap and $0.1 \times 2 = 0.2$ from the loans: **0.5**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.6 The bank moves the curve itself {#pc-loan-shift}
+
+Draw inflation against the gap. In [topic 2.5](../02-new-keynesian/05-three-equations.qmd#shift) a higher rate could only move the town **along** this line: less spending, a lower gap, less inflation. Now the rate also moves the **whole line**.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+import {pcLoan, naturalLoan} from "../../js/helpers.js"
+viewof plR = Inputs.range([-3, 6], {value: 3, step: 0.5, label: "R-hat: gross rate, %"})
+viewof plX = Inputs.range([-4, 4], {value: 0, step: 0.5, label: "output gap x, %"})
+viewof plE = Inputs.range([-0.5, 0.5], {value: 0, step: 0.25, label: "expected inflation, %"})
+plT = pcLoan({x: plX, R: plR, pe: plE})
+```
+
+```{ojs}
+//| echo: false
+plSg = (v, d = 2) => { const r = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(d); }
+```
+
+```{ojs}
+//| echo: false
+md`From the gap: **${plSg(plT.gap, 3)}**. From the loans: **${plSg(plT.loan, 3)}**. Expected: **${plSg(plE)}**. Inflation today: **${plSg(plT.pi, 3)}**%.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-pc-loan
+//| fig-cap: "The Phillips curve of our town with a cost channel. Blue: at your interest rate and expected inflation. Grey, dashed: at the normal rate with no expected inflation. Orange dot: your output gap. Computed from slide 12 with k = 1/12 and σ = η = 1, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 280, grid: true, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "output gap x, % →", domain: [-4.4, 4.4]}, y: {label: "↑ inflation, % per quarter", domain: [-1.6, 1.8]},
+  marks: [
+    Plot.ruleY([0], {stroke: "currentColor"}), Plot.ruleX([0], {stroke: "currentColor"}),
+    Plot.line([-4, 4], {x: d => d, y: d => d / 6, stroke: "#868e96", strokeWidth: 2, strokeDasharray: "5 4"}),
+    Plot.line([-4, 4], {x: d => d, y: d => pcLoan({x: d, R: plR, pe: plE}).pi, stroke: "#4c6ef5", strokeWidth: 3}),
+    Plot.dot([0], {x: plX, y: plT.pi, r: 7, fill: "#e8590c"})
+  ]
+})
+```
+:::
+
+In @fig-pc-loan:
+
+1. Start with the gap at 0 and move the rate. The dot goes up and down, although output does not move at all.
+2. Leave the rate at 3 and look for the gap with zero inflation. It is $-1.5$, town D.
+3. Set the rate to $-3$. A cheap rate pulls the line **down**: with the gap at 0, prices fall.
+4. Now try expected inflation. It moves the line as well, but for another reason: firms look ahead.
+
+**How strong is the new term?** One percent on $\hat R$ adds $k$, and one percent of gap adds $k(\sigma+\eta)$. So 1% on the rate does as much to prices as a gap of $\frac1{\sigma+\eta}$ percent, here half a percent.
+
+::: {.numq answer="-3" tol="0.01"}
+The gross rate is 6% above normal, and nobody expects inflation. Which gap keeps inflation at zero, in percent?
+
+::: {.explain}
+$\frac16x + \frac1{12} \times 6 = 0$, so $\frac16x = -\frac12$ and $x =$ **−3**. In general $x = -\frac{\hat R}{\sigma+\eta}$.
+:::
+:::
+:::::
+
+::::: {.step}
+### Is this just a cost shock? {#not-a-shock}
+
+In [topic 2.5](../02-new-keynesian/05-three-equations.qmd#cost-shock) dear coffee beans also pushed the whole line up. We called that a cost shock, $\varepsilon_t$. The picture is the same. The story is not:
+
+| | cost shock $\varepsilon_t$ | loans $k\hat R_t$ |
+|---|---|---|
+| comes from | outside the model | the bank's own decision |
+| who can stop it | nobody | the bank, by lowering its rate |
+| when the bank gets stricter | nothing happens to it | it gets **larger** |
+
+The last row is what Part 3 is about. In Part 2 the bank had a clean tool against inflation: its rate. Now the tool itself makes work dearer.
+
+Does the tool still work, then? @eq-pc-loan alone cannot say. A higher rate raises the last term, but it also lowers the gap. How far the gap falls is written in the *other* curve.
+
+::: {.mcq answer="2"}
+The gap and expected inflation stay as they are, and the bank lowers its rate. What does @eq-pc-loan say about inflation today?
+
+- It rises, because low rates are good for spending
+- It falls
+- It stays the same
+
+::: {.explain}
+The gap is held fixed, so nothing comes from spending. Cheaper loans mean lower costs, and that means less inflation. In a real town the gap would not stay fixed: more about that in topic 3.2.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.7 Slide 13: the Euler equation with tastes {#is-loan}
+
+Now the other curve. Slide 13 starts from the rule of the best saving plan, the Euler equation of [topic 2.3](../02-new-keynesian/03-household.qmd#euler-read). Only the taste shock $\xi_t$ is new in it [@lagoa2025cc, slide 13]:
+
+$$
+\begin{aligned}
+&\xi_tC_t^{-\sigma} = \beta E_t\Big[(1+i_t)\\
+&\quad \times \tfrac{P_t}{P_{t+1}}\,\xi_{t+1}C_{t+1}^{-\sigma}\Big]
+\end{aligned}
+$$
+
+- Left: what one more basket is worth today. $\xi_t$ says how much joy a basket gives today.
+- Right: what it brings if you save it. It earns interest, prices change, and next quarter's baskets have their own joy $\xi_{t+1}$.
+
+No loan for wages is in it. How a firm pays its staff is not a question for a saver.
+
+Now we turn it into percent, as always.
+:::::
+
+::::: {.step}
+### In percent from normal {#is-loan-hats}
+
+Take the Euler equation of the last step. As in [topic 2.5](../02-new-keynesian/05-three-equations.qmd#is-logs), products become sums, powers come down, and the constant $\beta$ drops out. $\frac{P_t}{P_{t+1}}$ becomes $-E_t\pi_{t+1}$, because dearer baskets next quarter make saving worth less. And $1 + i_t$ becomes $\hat R_t$:
+
+$$
+\begin{aligned}
+&\hat\xi_t - \sigma\hat C_t = \hat R_t - E_t\pi_{t+1}\\
+&\quad + E_t\hat\xi_{t+1} - \sigma E_t\hat C_{t+1}
+\end{aligned}
+$$
+
+Bring $\hat\xi_t$ to the right:
+
+$$
+\begin{aligned}
+&-\sigma\hat C_t = \hat R_t - E_t\pi_{t+1}\\
+&\quad + \big(E_t\hat\xi_{t+1} - \hat\xi_t\big) - \sigma E_t\hat C_{t+1}
+\end{aligned}
+$$
+
+Divide everything by $-\sigma$. All signs turn:
+
+$$
+\begin{aligned}
+&\hat C_t = E_t\hat C_{t+1}\\
+&\quad - \tfrac1\sigma\big(\hat R_t - E_t\pi_{t+1}\big)\\
+&\quad - \tfrac1\sigma\big(E_t\hat\xi_{t+1} - \hat\xi_t\big)
+\end{aligned}
+$$ {#eq-c-loan}
+
+The first two lines are Part 2. **The third line:** $E_t\hat\xi_{t+1} - \hat\xi_t$ is the change of tastes that people expect. If today is the cheerful quarter, it is negative. With the minus in front it becomes a plus: people spend more today.
+
+::: {.numq answer="2" tol="0.01"}
+$\sigma = 1$. Baskets give 2% more joy today, and next quarter all is normal: $\hat\xi_t = 2$, $E_t\hat\xi_{t+1} = 0$, $E_t\hat C_{t+1} = 0$. The real rate is normal. How far is consumption today from normal, in percent?
+
+::: {.explain}
+$0 - 0 - 1 \times (0 - 2) =$ **2**.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.8 Put the state in {#is-loan-output}
+
+We want output, not consumption. The households get $C_t = \gamma_tY_t$, so $\hat C_t = \hat\gamma_t + \hat Y_t$, today and in the next quarter. Put it into @eq-c-loan, and bring $\hat\gamma_t$ to the right:
+
+$$
+\begin{aligned}
+&\hat Y_t = E_t\hat Y_{t+1}\\
+&\quad - \tfrac1\sigma\big(\hat R_t - E_t\pi_{t+1}\big)\\
+&\quad - \tfrac1\sigma\big(E_t\hat\xi_{t+1} - \hat\xi_t\big)\\
+&\quad + \big(E_t\hat\gamma_{t+1} - \hat\gamma_t\big)
+\end{aligned}
+$$ {#eq-y-loan}
+
+This is the first line in hats on slide 13. Read it as the amount that people **and** the state want to buy. In our town ($\sigma = 1$), with a normal real rate:
+
+| today only | $\hat\xi$ | $\hat\gamma$ | $\hat Y$ |
+|---|---|---|---|
+| a cheerful quarter | +2 | 0 | **+2** |
+| the state buys more | 0 | −2 | **+2** |
+
+[The next quarter is normal. First row: $-(0 - 2) = 2$. Second row: $+(0 - (-2)) = 2$. Illustrative numbers.]{.small}
+
+The second row deserves a closer look. $\hat\gamma = -2$ means that households keep 2% less than their normal **share**. Yet output rises by 2%, so they eat as much as always: $\hat C = -2 + 2 = 0$. They smooth their consumption, and the state's extra purchases come on top.
+
+**And if it lasts?** Suppose that tastes, or the state's share, change for good. Then today and tomorrow move together, both brackets are zero, and nothing pushes today's spending above tomorrow's. Only *changes* count in this curve.
+
+::: {.mcq answer="3"}
+The state will buy more in the **next** quarter, and everybody knows it: $E_t\hat\gamma_{t+1} = -2$, $\hat\gamma_t = 0$. Expected output $E_t\hat Y_{t+1}$ is held fixed, and so is the real rate. What happens to output today?
+
+- It rises by 2%
+- Nothing: nothing has changed today
+- It falls by 2%
+
+::: {.explain}
+$+(-2 - 0) = -2$. With output fixed, the households will have fewer baskets next quarter. They want to smooth, so they already save today.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.9 Measured from the yardstick {#is-loan-gap}
+
+The Phillips curve speaks about the gap $x_t = \hat Y_t - \hat Y_t^f$. So we need the gap here too. It is the trick of [topic 2.5](../02-new-keynesian/05-three-equations.qmd#is-gap).
+
+**Line 1.** In @eq-y-loan subtract $\hat Y_t^f$ on both sides. On the right, also subtract $E_t\hat Y_{t+1}^f$ and add it again:
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+1}\\
+&\quad - \tfrac1\sigma\big(\hat R_t - E_t\pi_{t+1}\big)\\
+&\quad - \tfrac1\sigma\big(E_t\hat\xi_{t+1} - \hat\xi_t\big)\\
+&\quad + \big(E_t\hat Y_{t+1}^f - \hat Y_t^f\big)\\
+&\quad + \big(E_t\hat\gamma_{t+1} - \hat\gamma_t\big)
+\end{aligned}
+$$
+
+**Line 2.** The last three lines do not depend on the bank. (Slide 13 takes $\hat Y_t^f$ from equation (1). As before, we take it at the normal rate. So the bank is not in it.) Collect them under one name. So that we can take $\frac1\sigma$ out, multiply the last two by $\sigma$:
+
+$$
+\begin{aligned}
+\hat r_t^f = {}&-\big(E_t\hat\xi_{t+1} - \hat\xi_t\big)\\
+&+ \sigma\big(E_t\hat Y_{t+1}^f - \hat Y_t^f\big)\\
+&+ \sigma\big(E_t\hat\gamma_{t+1} - \hat\gamma_t\big)
+\end{aligned}
+$$ {#eq-rf-loan}
+
+**Line 3.** Now everything has a $\frac1\sigma$ in front:
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+1}\\
+&\quad - \tfrac1\sigma\big[\hat R_t - E_t\pi_{t+1} - \hat r_t^f\big]
+\end{aligned}
+$$ {#eq-is-loan}
+
+These are the last two formulas of slide 13 [@lagoa2025cc, slide 13; @ravenna2006, working paper p. 9, eq. 14, and technical appendix p. 2].
+
+**What is** $\hat r_t^f$? "The flexible price real interest rate", says the slide. It is the **natural rate** of [topic 2.5](../02-new-keynesian/05-three-equations.qmd#natural-rate): the real rate at which the gap is zero. In the formula of Part 2, $\hat r_t^f = \sigma(E_t\hat Y_{t+1}^f - \hat Y_t^f)$, only free-price output stood behind it, so machines. A festival was simply assumed there, as a number for $\hat u_t$. Now tastes and the state have their own place in the formula.
+
+::: {.mcq answer="1"}
+Compare @eq-is-loan with the IS curve of Part 2, $x_t = E_tx_{t+1} - \frac1\sigma(\hat r_t - \hat r_t^f)$. What has the cost channel changed in it?
+
+- Nothing. Only the natural rate has new shocks in it, and they come from tastes and the state
+- The rate now has a stronger effect on spending
+- The nominal rate has replaced the real rate
+
+::: {.explain}
+$\hat R_t - E_t\pi_{t+1}$ is the real rate $\hat r_t$. Slide 14 says it like this: "The only difference from the standard IS curve is the taste and government expenses shock."
+:::
+:::
+:::::
+
+::::: {.step}
+### Which rate does each quarter need? {#natural-loan}
+
+@eq-rf-loan has three brackets, and the yardstick moves too. So go slowly. Our town ($\sigma = \eta = 1$), three kinds of news, each **for one quarter only**. First the yardstick, $\hat Y^f = \frac12[2\hat A - \hat\gamma + \hat\xi]$, then the natural rate:
+
+| news today | $\hat Y^f$ | brackets | $\hat r^f$ |
+|---|---|---|---|
+| machines, $\hat A = 2$ | 2 | $0 - 2 + 0$ | **−2** |
+| joy, $\hat\xi = 2$ | 1 | $2 - 1 + 0$ | **+1** |
+| state, $\hat\gamma = -2$ | 1 | $0 - 1 + 2$ | **+1** |
+
+[Next quarter everything is normal. Brackets: the three lines of @eq-rf-loan in their order, so tastes, yardstick, state. Illustrative numbers.]{.small}
+
+**Read the rows as stories:**
+
+- **Machines.** The town can make 2% more, but only today. People want to spread the gain over time. To make them buy it now, the real rate must be 2 points lower.
+- **Joy.** People want to buy 2% more. They are also ready to work more for it, and that alone gives 1%. The other 1% is too much. A real rate 1 point higher takes it away.
+- **State.** The same numbers as with joy, for a similar reason. The state buys more. Households are poorer, so they work more, but that covers only half.
+
+::: {.numq answer="3" tol="0.01"}
+A country with $\sigma = 2$ and $\eta = 1$. Today only, baskets give 9% more joy ($\hat\xi = 9$). The yardstick is then $\frac13 \times 9 = 3$. How many points above normal is the natural rate?
+
+::: {.explain}
+$-(0 - 9) + 2 \times (0 - 3) = 9 - 6 =$ **3**.
+:::
+:::
+:::::
+
+::::: {.step}
+### Try it: one quarter of news, or many {#natural-loan-widget}
+
+In @fig-natural-loan the first bar is what the town **can** make with free prices (at the normal rate). The second is what people and the state **want** to buy if the real rate stays normal and the next quarter brings no gap. The third is the rate that would bring the two together.
+
+::: {.widget}
+```{ojs}
+//| echo: false
+viewof nlX = Inputs.range([-3, 3], {value: 2, step: 0.5, label: "ξ-hat: joy today, %"})
+viewof nlG = Inputs.range([-3, 3], {value: 0, step: 0.5, label: "γ-hat: households' share, %"})
+viewof nlA = Inputs.range([-3, 3], {value: 0, step: 0.5, label: "A-hat: machines today, %"})
+viewof nlP = Inputs.range([0, 1], {value: 0, step: 0.25, label: "share left next quarter"})
+nlT = naturalLoan({A: nlA, g: nlG, xi: nlX, rho: nlP})
+```
+
+```{ojs}
+//| echo: false
+md`The town can make **${plSg(nlT.Yf)}**%. People and the state want **${plSg(nlT.Y)}**%. Natural rate: **${plSg(nlT.r)}** points from normal.`
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-natural-loan
+//| fig-cap: "What the town can make, what is wanted at a normal real rate, and the natural rate. In percent or points from normal. Computed from slides 11 and 13 with σ = η = 1, illustrative numbers."
+Plot.plot({
+  width: Math.max(300, Math.min(600, width)), height: 190, marginLeft: 92, marginRight: 14, style: {background: "transparent", color: "var(--bs-body-color)"},
+  x: {label: "from normal →", domain: [-6.3, 6.3]}, y: {label: null, domain: ["can make", "wanted", "natural rate"]},
+  marks: [
+    Plot.barX([{k: "can make", v: nlT.Yf, c: "#4c6ef5"}, {k: "wanted", v: nlT.Y, c: "#e8590c"}, {k: "natural rate", v: nlT.r, c: "#2b8a3e"}], {x: "v", y: "k", fill: "c", insetTop: 4, insetBottom: 4}),
+    Plot.ruleX([0], {stroke: "currentColor"})
+  ]
+})
+```
+:::
+
+1. Start with joy at +2 and move the last slider from 0 to 1. The first bar stays. The second shrinks until it is as long as the first, and the natural rate goes to 0. News that stays needs no special rate.
+2. Set joy to 0 and the households' share to −2. The same picture as with joy.
+3. Now only the machines at +2. The first bar is longer than the second, so the natural rate is **negative**.
+
+::: {.numq answer="0.5" tol="0.011"}
+Joy is +2 today, and half of it is left in the next quarter (slider at 0.5). Everything else is normal. How many points above normal is the natural rate?
+
+::: {.explain}
+Yardstick today 1, next quarter 0.5. So $-(1 - 2) + (0.5 - 1) = 1 - 0.5 =$ **0.5**. Half of the joy is still there in the next quarter, so only the other half is a change. And only changes count.
+:::
+:::
+:::::
+
+::::: {.step}
+### 4.10 Slide 14: two equations, three unknowns {#close-loan}
+
+Put the two curves side by side with Part 2:
+
+| | Part 2 | with borrowed wages |
+|---|---|---|
+| IS curve | real rate against natural rate | **the same form** |
+| what stands in $\hat r^f_t$ | machines | machines, **tastes, state** |
+| Phillips curve | $k(\sigma+\eta)x_t$ | $k(\sigma+\eta)x_t + k\hat R_t$ |
+
+The unknowns are $x_t$, $\pi_t$ and $\hat R_t$. Slide 14: "We have 3 unknowns and 2 equations. We have to add a Taylor rule or a policy function" [@lagoa2025cc, slide 14]. In Part 2 it was the same. Somebody must say what the bank does. Take the rule of [topic 2.5](../02-new-keynesian/05-three-equations.qmd#rule-slide) without a policy shock:
+
+$$
+\hat R_t = 1.5\,\pi_t
+$$
+
+(There we wrote $\hat i_t$, in points from normal. $\hat R_t$ is the gross rate in percent from normal. The two numbers are almost the same, as we saw in [section 2](#loan-hats).)
+
+Now three equations stand for three unknowns, and the town has one answer. How to *find* it is the job of topic 3.2. But you can already **check** one.
+:::::
+
+::::: {.step}
+### Check an answer: a festival for one quarter {#check-festival}
+
+Our town again ($\sigma = \eta = 1$, $k = \frac1{12}$), with the rule $\hat R = 1.5\,\pi$. Joy is $\hat\xi = 5.4$, so the yardstick is $\frac12 \times 5.4 = 2.7$ and the natural rate $5.4 - 2.7 = 2.7$. Somebody tells you: $x = 2.1$, $\pi = 0.4$, $\hat R = 0.6$. Nobody expects a gap or inflation for the next quarter. True or not?
+
+| line | put in | result |
+|---|---|---|
+| IS | $0 - (0.6 - 0 - 2.7)$ | $2.1 = x$ ✓ |
+| Phillips | $\frac16 \times 2.1 + \frac1{12} \times 0.6$ | $0.4 = \pi$ ✓ |
+| rule | $1.5 \times 0.4$ | $0.6 = \hat R$ ✓ |
+
+[Phillips curve: $0.35 + 0.05$. Illustrative numbers.]{.small}
+
+All three fit. Without loans for wages the answer to the same festival would be $x = 2.16$, $\pi = 0.36$, $\hat R = 0.54$. So with the cost channel the bank ends up with a **higher rate and more inflation** after the same festival. The rate that is meant to calm prices makes work a little dearer on its way.
+
+::: {.numq answer="0.36" tol="0.001"}
+Check the Part 2 answer yourself. There the Phillips curve is $\pi = \frac16x$. What does it give for $x = 2.16$?
+
+::: {.explain}
+$2.16/6 =$ **0.36** ✓. And the other two lines: $-(0.54 - 2.7) = 2.16$ ✓, $1.5 \times 0.36 = 0.54$ ✓.
+:::
+:::
+:::::
+
+::::: {.step}
+### The clip for this section {#clip-curves}
+
+@fig-t31-curves follows Ann and Ben through slide 12, and then puts the two curves together.
+
+:::: {#fig-t31-curves}
+<video controls playsinline preload="metadata" poster="../../media/t31-curves-poster.jpg" src="../../media/t31-curves.mp4">
+Your browser cannot play this video. Narrated clip (6:37), illustrative numbers. Transcript, step by step: (1) Puzzle: Ann and Ben measure the same town in the same quarter, with the same formula from slide 12. Ann says that the cost of a cup is 3% above normal, Ben says 4%. Who made a mistake, and where? (2) Why it matters: prices are sticky, only one café in four may change its price. Inflation today is expected inflation plus k times real marginal cost φ, here k = 1/12. New is what is inside the cost: φ-hat = s-hat + R-hat, the share of wages plus the gross interest rate. If the cost is wrong, inflation is wrong too. (3) By hand, in percent from normal: output 3, machines 2, gross rate 1. Work 3 − 2 = 1. Baskets eaten 3. Wage they ask for: 1 + 3 = 4. Share of wages: 4 − 2 = 2. Cost: 2 + 1 = 3. (4) Pause: the same town, output 3, machines 2, gross rate 1. Both use φ-hat = 2 × gap + R-hat. The 2 is σ + η = 1 + 1: σ says how fast a basket loses its worth, η how fast work gets harder. The gap is output minus a yardstick, output with free prices. Ann takes the yardstick at the normal rate (rate 0), Ben at today's rate (rate 1). Why does Ben get one percent too much? (5) Ann: yardstick (1 + η) A-hat / (σ + η) = 1/2 × (2 × 2) = 2, gap 3 − 2 = 1, 2 × 1 = 2, plus the rate 2 + 1 = 3. It fits. (6) Ben: yardstick [(1 + η) A-hat − R-hat] / (σ + η) = 1/2 × (2 × 2 − 1) = 1.5, gap 3 − 1.5 = 1.5, 2 × 1.5 = 3. That is already the true cost: the high rate has lowered his yardstick, so the loans are already in his gap. He adds them again: 3 + 1 = 4. He has counted the rate twice. (7) Any town: s-hat = w-hat − A-hat and w-hat = η N-hat + σ C-hat − ξ-hat (more pay for more work, η, and for more baskets, σ; less if baskets give more joy), with N-hat = Y-hat − A-hat and C-hat = Y-hat + γ-hat. Put both in and collect: s-hat = (σ + η) Y-hat − [(1 + η) A-hat − σ γ-hat + ξ-hat]. The bracket is that of slide 11, but without an interest rate. So s-hat = (σ + η)(Y-hat − Y-hat^f), with the yardstick at the normal rate. (8) Slide 12: π = β × expected π + k(σ + η) x + k R-hat. The last term is new. With x = 1 and R-hat = 1: 1/6 × 1 + 1/12 × 1 = 0.25. By hand 1/12 × 3 = 0.25, the same. (9) Inflation against the gap: in Part 2 a higher rate moved the town only along the line. With a rate 3% above normal the whole line moves up by 1/12 × 3 = 0.25. Even with a gap of zero prices rise. (10) Slide 13, the IS curve: output today is expected output minus 1/σ times the real rate (Part 2), plus 1/σ times joy today compared with tomorrow, minus the households' share today compared with tomorrow. If the state takes more today, γ-hat is low and output is high. The loans for wages are not here: they are a cost of firms. (11) One cheerful quarter, joy 2 today and 0 tomorrow: people want to buy 1/σ × 2 = 2% more, the yardstick rises by 1/2 × 2 = 1, the gap is 2 − 1 = 1. With σ = 1, each point on the real rate takes 1% off what people buy. So one point above normal closes the gap: 1 − 1 = 0. This is the natural rate. (12) Slide 14: two equations, three unknowns (gap, inflation, rate). The missing line is the bank's rule, say R-hat = 1.5 π. A bigger festival with a natural rate of 2.7: x = 2.1, π = 0.4, R-hat = 0.6. Check: 2.7 − 0.6 = 2.1; 1/6 × 2.1 + 1/12 × 0.6 = 0.4; 1.5 × 0.4 = 0.6. All three lines fit. (13) Ben put the rate into the yardstick and added it again. Keep the yardstick at the normal rate, then the rate has its own place in the Phillips curve, with a plus. The bank's rate now has two effects: it lowers the gap, which pulls inflation down, and it makes loans dearer, which pushes inflation up. Which one wins? That is topic 3.2.
+</video>
+
+One town, one formula, two answers. Slides 12 to 14 (narrated, 6:37).
+::::
+:::::
+
+::::: {.step}
+### Exam link and practice {#practice-curves}
+
+::: {.examlink}
+**Exercises 2018, section 3, second question, first half:** "explain what is the main change that the cost channel introduces in the the [sic] New Keynesian Curve". The sentence goes on: "and its implication for the divine coincidence". You know this name from [topic 2.5](../02-new-keynesian/05-three-equations.qmd#rule-widget): without cost shocks, one interest rate can bring the gap *and* inflation to zero. What becomes of it when the rate itself is a cost is the subject of topic 3.3. Your formula sheet has the curve. It has neither the reason for the new term, nor the warning about the yardstick.
+:::
+
+::: {.callout-tip collapse="true"}
+## Full answer (open after trying)
+
+**The start is the same.** With Calvo pricing, inflation follows expected inflation and real marginal cost, where $k = \frac{(1-\omega)(1-\omega\beta)}{\omega}$:
+
+$$
+\pi_t = \beta E_t\pi_{t+1} + k\hat\varphi_t
+$$
+
+**The cost is new.** Firms pay wages before they sell, so they borrow the wage bill at the gross nominal rate $R_t$. Real marginal cost is $\varphi_t = R_tS_t$, in percent $\hat\varphi_t = \hat R_t + \hat s_t$, where $S_t$ is the labour share. Without the cost channel $\hat\varphi_t = \hat s_t$.
+
+**The labour share and the gap.** From labour supply, $\hat w_t = \eta\hat N_t + \sigma\hat C_t - \hat\xi_t$, with $\hat N_t = \hat Y_t - \hat A_t$, $\hat C_t = \hat\gamma_t + \hat Y_t$ and $\hat s_t = \hat w_t - \hat A_t$:
+
+$$
+\hat s_t = (\sigma+\eta)\big(\hat Y_t - \hat Y_t^f\big)
+$$
+
+Here $\hat Y_t^f$ is output with flexible prices **at the normal interest rate**.
+
+**The new curve:**
+
+$$
+\begin{aligned}
+&\pi_t = \beta E_t\pi_{t+1}\\
+&\quad + k(\sigma+\eta)\big(\hat Y_t - \hat Y_t^f\big) + k\hat R_t
+\end{aligned}
+$$
+
+**Interpretation.** The nominal interest rate now enters the Phillips curve directly, with a plus. A higher rate makes loans for wages dearer, this raises marginal cost, and firms that may change their price choose a higher one. So for a given gap and given expectations, a higher rate means *more* inflation. The bank's rate still works through demand as well: it lowers the gap. It now moves the economy along the curve **and** shifts the curve. Without the cost channel the last term is missing.
+
+**One more sentence for full marks:** the curve looks as if a cost shock had been added, but this term is not exogenous. It depends on the policy itself.
+:::
+
+**Practice.** A country has $\sigma = 2$, $\eta = 1$, $\beta = 1$ and $\omega = \frac12$. This quarter baskets give more joy, $\hat\xi = 5$, and the state buys more, $\hat\gamma = -2$. Machines are normal. The bank has set $\hat R = 1$. From the next quarter on, everything is normal, and everybody knows it.
+
+(a) How large is output today? Use @eq-y-loan.
+(b) Find the yardstick at the normal rate, and the gap.
+(c) Find the natural rate, and check the gap with the IS curve.
+(d) Find real marginal cost in two ways: through work, consumption and the wage, and through the gap.
+(e) How much inflation is there, and how much of it comes from the loans?
+(f) A friend puts $\hat R = 1$ into equation (1) of slide 11 and also adds $k\hat R$. Which inflation does the friend get?
+
+::: {.numq answer="4" tol="0.01"}
+Part (a): output, in percent from normal?
+
+::: {.explain}
+$-\frac12 \times 1 - \frac12 \times (0 - 5) + (0 + 2) = -0.5 + 2.5 + 2 =$ **4**.
+:::
+:::
+
+::: {.numq answer="3" tol="0.01"}
+Part (c): the natural rate, in points from normal?
+
+::: {.explain}
+Yardstick: $\frac13[-2 \times (-2) + 5] = 3$. So $-(0 - 5) + 2 \times (0 - 3) + 2 \times (0 + 2) = 5 - 6 + 4 =$ **3**.
+:::
+:::
+
+::: {.numq answer="2" tol="0.01"}
+Part (e): inflation, in percent?
+
+::: {.explain}
+$k = \frac{0.5 \times 0.5}{0.5} = 0.5$. Cost $3 \times 1 + 1 = 4$, and $0.5 \times 4 =$ **2**.
+:::
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution (open after answering)
+
+**(a)** $\hat Y = 0 - \frac12(1 - 0) - \frac12(0 - 5) + (0 - (-2)) = -0.5 + 2.5 + 2 = 4$.
+
+**(b)** $\hat Y^f = \frac{1}{2+1}\left[2 \times 0 - 2 \times (-2) + 5\right] = \frac93 = 3$. The gap is $x = 4 - 3 = 1$.
+
+**(c)** $\hat r^f = -(0 - 5) + 2(0 - 3) + 2(0 + 2) = 3$. IS curve: $x = 0 - \frac12[1 - 0 - 3] = 1$ ✓.
+
+**(d)** Work: $4 - 0 = 4$. Consumption: $-2 + 4 = 2$. Wage: $1 \times 4 + 2 \times 2 - 5 = 3$. Share of wages: $3 - 0 = 3$. Cost: $1 + 3 = 4$. Through the gap: $3 \times 1 + 1 = 4$ ✓.
+
+**(e)** $\pi = 0 + 0.5 \times 4 = 2$. From the gap $0.5 \times 3 \times 1 = 1.5$, from the loans $0.5 \times 1 = 0.5$.
+
+**(f)** The friend's yardstick is $\frac13[4 + 5 - 1] = 2.67$, the gap 1.33, and $3 \times 1.33 = 4$. That was already the whole cost. Plus 1 makes 5, and inflation $0.5 \times 5 = 2.5$ instead of 2. The interest has been counted twice.
+:::
+:::::
+
+::::: {.step}
+## Section 4 in brief {#brief-curves}
+
+::: {.takeaways}
+- **Prices follow costs,** as before: $\pi_t = \beta E_t\pi_{t+1} + k\hat\varphi_t$. New is the cost: $\hat\varphi_t = \hat R_t + \hat s_t$.
+- **The share of wages:** $\hat s_t = (\sigma+\eta)x_t$, where the gap $x_t$ is measured from free-price output **at the normal rate**.
+- **Count the rate once.** Either in the yardstick, or as $+k\hat R_t$. Never in both.
+- **Slide 12, the Phillips curve:** the gap term, plus $k\hat R_t$. The bank's rate shifts the curve. At the same gap, a higher rate means more inflation.
+- **Slide 13, the IS curve:** the same form as in Part 2. Tastes and the state move the natural rate $\hat r_t^f$, if they change over time.
+- **Slide 14:** two curves, three unknowns. A rule for the bank closes the model.
+:::
+:::::
+
+::::: {.step}
+## Topic 3.1 in one view {#topic-borrowed-wages}
+
+**The Phillips curve.** Who: firms. New: they borrow the wages.
+
+$$
+\begin{aligned}
+&\pi_t = \beta E_t\pi_{t+1}\\
+&\quad + k(\sigma+\eta)\,x_t + k\hat R_t
+\end{aligned}
+$$
+
+**The IS curve.** Who: households. New: tastes and the state, inside $\hat r_t^f$.
+
+$$
+\begin{aligned}
+&x_t = E_tx_{t+1}\\
+&\quad - \tfrac1\sigma\big[\hat R_t - E_t\pi_{t+1} - \hat r_t^f\big]
+\end{aligned}
+$$
+
+**The rule.** Who: the central bank. As in Part 2, for example $\hat R_t = \delta\pi_t + v_t$.
+
+| section | question | answer |
+|---|---|---|
+| 2 | What does an hour cost? | $R_tW_t$: the bank is in the wage bill |
+| 2 | And one more unit? | $\varphi_t = R_tS_t$ |
+| 3 | Can the rate move output if prices are free? | yes, down |
+| 4 | Which curve changes? | the Phillips curve: $+k\hat R_t$ |
+| 4 | The gap from where? | from free-price output at the normal rate |
+
+The topic began with a cup of coffee that got dearer, although wage and machine had not changed. Now this cup stands in the model, as one small term with a plus.
+
+*Next: [topic 3.2](02-two-roads.qmd). The bank raises its rate. One road pulls inflation down, the other pushes it up. Which one wins?*
+:::::
+
+## References
+
+::: {#refs}
+:::
